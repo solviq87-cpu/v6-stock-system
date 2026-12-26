@@ -36,7 +36,7 @@ test('WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正�
 
 test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）', () => {
   // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
-  const snapshots = new Set(['V6_BO/server.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
+  const snapshots = new Set(['V6_BO/server.js', 'V6_BO/src/core/market-request-governor.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
   let checked = 0;
   for (const x of all) for (const e of x.evidence) {
     if (e.kind !== 'file' || !e.sha256) continue;
@@ -88,4 +88,14 @@ test('WB-123 台账分母、183 分布与继承基线不变', () => {
   assert.equal(d.inheritedHead, '0b0101d3e756af9c49a4e67f50ea1e54328adb11');
   assert.equal(d.boundaries.length, 4);
   assert.equal(d.conversion.notClaimed.includes('不等于 1229 项全部完成'), true);
+});
+
+test('WB123 governor archive is distinct from the reviewed concurrent readback implementation', () => {
+  const file='V6_BO/src/core/market-request-governor.js';
+  const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+  const base=require('node:zlib').gunzipSync(fs.readFileSync(path.join(V,'fayo-1151-wb123','market-request-governor.js.gz')));
+  const current=fs.readFileSync(path.join(ROOT,file));
+  assert.equal(digest(base),'8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7');
+  assert.equal(digest(current),'5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49');
+  assert.notDeepEqual(base,current);
 });

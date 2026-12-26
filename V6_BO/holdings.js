@@ -3,6 +3,15 @@ const A = require('./analysis');
 const {holdingEvidence,asHoldingsAct}=require('./src/strategy/holding-signal-evidence');
 const {quoteSnapshotFields,quoteUseEligibility,fundsObservationView}=require('./src/core/quote-observation-view');
 
+// The declaration cost is a raw per-share amount. Reject explicit adjusted
+// inputs and contradictory aliases, including when the full-market cache is used.
+function declaredPriceBasis(row) {
+  try {
+    require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis(row);
+    return true;
+  } catch { return false; }
+}
+
 // 取某只票的利空标题（与 goodTitles 对称，用于综合判断）
 function badTitlesJoin(news, code) {
   if (!news || !news.badAll) return '';
@@ -388,7 +397,7 @@ module.exports = function createHoldings(dep) {
       return { ok: true, msg: `🔒 ${hit.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
     }
     const observedAt = _nowDate().getTime();
-    if (!snap || dep.isTradingTime?.() !== true || snap.priceBasis !== 'unadjusted' || ['suspended','halted'].includes(snap.tradeStatus) ||
+    if (!snap || dep.isTradingTime?.() !== true || snap.priceBasis !== 'unadjusted' || !declaredPriceBasis(snap) || ['suspended','halted'].includes(snap.tradeStatus) ||
         !quoteUseEligibility(snap,observedAt).canTrade || +snap.price.toFixed(4) <= 0) {
       return { ok:false, error:'缺少该股唯一有效的未复权现价，请稍后重试或手动填写成本价。' };
     }
@@ -714,6 +723,10 @@ module.exports = function createHoldings(dep) {
           quoteMode:st.quoteMode||'full-a-fallback',canTrade:quality.canTrade,canNotify:quality.canNotify});
       }
     }
+    for (const [code,row] of out) {
+      if(!declaredPriceBasis(row))out.set(code,{...row,price:null,preClose:null,pct:null,
+        priceBasisConflict:true,canTrade:false,canNotify:false});
+    }
     return out;
   }
 
@@ -724,6 +737,8 @@ module.exports = function createHoldings(dep) {
     const finish=result=>declaredVerdict(code,result,confirmedContext);
     const it = (HOLD.items || []).find(h => h.code === code) || {};
     const cost = num(it.cost), shares = num(it.shares);
+    if (snap && !declaredPriceBasis(snap))
+      return finish({ level:'none',acts:[],note:'价格口径与申报成本不符，无法估算' });
     const price = num(snap && snap.price);
     if (!price || !cost) return finish({ level: 'none', acts: [], note: '缺少行情或申报成本价，无法估算' });
     const pct = Number.isFinite(snap?.pct)?snap.pct:null;
@@ -1208,7 +1223,7 @@ module.exports = function createHoldings(dep) {
       const acts=quoteQuality.canNotify?observedActs.map(a=>({...a,canNotify:a.canNotify!==false})):[{
         type:'观察',urgent:false,quiet:true,canNotify:false,color:'info',
         text:'行情来源或原始时点证据不足，暂不给出交易动作',
-        why:({'invalid-price':'缺少有效价格','missing-source':'未提供报价来源',
+        why:snap.priceBasisConflict?'价格口径与申报成本不符，无法估算':({'invalid-price':'缺少有效价格','missing-source':'未提供报价来源',
           'missing-original-time':'未提供供应商原始报价时点','missing-received-time':'未记录本次接收时点',
           'future-original-time':'原始报价时点晚于当前时刻','invalid-reception-time':'原始与接收时点顺序异常',
           'stale-original-time':'原始报价已超过15秒','different-trade-date':'报价属于其他交易日期',

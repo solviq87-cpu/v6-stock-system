@@ -15,11 +15,19 @@ function paperReadEvidence({key, snapshot, account, replica, book, revision, led
   const day = aShareCalendarDate(now);
   const unknown = reason => {
     checks.delete(key);
-    return {...view, accountId:key, accounting:{...accounting, availableCash:null,
-      reservedCash:null, cashEvidence:{accountId:key, status:'unknown', day, canTrade:false, reason}}};
+    // Invalidate the top-level projection and its flattened receipt as well.
+    // Keep the pause token, which has its own independent write check.
+    const unavailable={availableCash:null,reservedCash:null,
+      cashEvidence:{accountId:key,status:'unknown',day,canTrade:false,reason}};
+    const current={...accounting,...unavailable,status:'unknown'};
+    for(const key of ['revision','fingerprint','checkedAt','source'])delete current[key];
+    return {...view,accountId:key,...(ledger?{}:unavailable),accounting:current};
   };
   if (replica) return unknown('副本不能确认主账户冻结金额');
   if (!book || book.revision !== revision || book.account.cash !== snapshot.cash ||
+      (cashContext && (cashContext.book?.fingerprint!==book.fingerprint || snapshot.cashEvidence?.status!=='reconciled' ||
+        snapshot.cashEvidence.accountId!==key || snapshot.cashEvidence.day!==day || snapshot.cashEvidence.checkedAt>now ||
+        snapshot.cashEvidence.fingerprint!==book.fingerprint || snapshot.cashEvidence.revision!==revision)) ||
       !/^[a-f0-9]{64}$/.test(book.fingerprint)) return unknown('权威账本版本或余额变化，请重新查询');
   if (!snapshot.audit?.ok || snapshot.audit.incomplete) return unknown('历史流水对账未通过');
   const report = reconcileAccountSnapshot(book, {tradeDate:day});

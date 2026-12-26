@@ -79,7 +79,25 @@ function loadContext(r) {
   const days = reports.map(x => x.day);
   const dates = input.tradeDates;
   const syms = input.stocks.map(s => s.symbol);
-  const bySym = new Map(input.stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
+  if (input.provider !== PROVIDER || input.priceAdjustment?.mode !== 'unadjusted' ||
+      input.priceAdjustment?.provider !== PROVIDER || !syms.length || new Set(syms).size !== syms.length ||
+      input.stocks.some(s => !/^\d{6}$/.test(s.symbol) || s.provider !== PROVIDER ||
+        s.source !== input.source || s.priceBasis !== 'unadjusted')) throw Error('学习历史输入证券身份或价格口径冲突');
+  if (dates.some((d, i) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || !Number.isFinite(cutoff(d)) ||
+        iso(cutoff(d)).slice(0, 10) !== d || i > 0 && d <= dates[i - 1]) ||
+      days.some((d, i) => !dates.includes(d) || i > 0 && d <= days[i - 1]))
+    throw Error('学习历史输入日期无效、重复或倒序');
+  // Duplicate rows are ambiguous even when the last one appears usable.
+  const bySym = new Map(input.stocks.map(s => {
+    const bars = new Map();
+    for (const b of s.bars) {
+      if (!b?.date) continue;
+      const conflict = b.symbol != null && b.symbol !== s.symbol || b.code != null && b.code !== s.symbol ||
+        b.provider != null && b.provider !== PROVIDER || b.source != null && b.source !== s.source;
+      bars.set(b.date, conflict || bars.has(b.date) ? null : b);
+    }
+    return [s.symbol, bars];
+  }));
   const bindings = inherited.fieldBindings;
   const formulaIds = Object.values(bindings).map(b => b.formulaId);
   const healthIds = Object.values(bindings).map(b => b.factorId);
@@ -88,7 +106,7 @@ function loadContext(r) {
     feed: { ...inherited.feed }, policy: { ...inherited.policy },
     packHash: hash(pack), // 与 factor-shadow-evolution.js 的 PACK_HASH 同构
     packWeights: Object.fromEntries(pack.factors.filter(f => formulaIds.includes(f.id)).map(f => [f.id, f.weight])),
-    lastRealDay: dates.at(-1), lastDataAt: iso(cutoff(dates.at(-1))),
+    lastRealDay: dates.at(-1), lastDataAt: lastObservation(bySym, dates.at(-1)),
   };
 }
 
@@ -130,16 +148,53 @@ function diagnosticPanelFallback(bySym, dates, syms, endIndex) {
 }
 const factorPanel = (bySym, dates, syms, idx) => VERIFY ? VERIFY.factorPanel(bySym, dates, syms, idx)
   : diagnosticPanelFallback(bySym, dates, syms, idx);
+// WB122 archives carry their own close and observation clocks. Never timestamp
+// the evidence by subtracting an arbitrary interval from the replay clock.
+// Re-read mutable flags and asOf on each request; cache only timestamp parsing.
+const parsedClocks = new WeakMap();
+function sourceClock(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return NaN;
+  const d = value.slice(0, 10);
+  return Number.isFinite(cutoff(d)) && iso(cutoff(d)).startsWith(d) ? Date.parse(value) : NaN;
+}
+function availableAt(bar, day, asOf) {
+  if (!bar || bar.date !== day || bar.closed !== true || bar.priceBasis !== 'unadjusted' ||
+      !Number.isSafeInteger(bar.volume) || !barValid(bar)) return null;
+  let t = parsedClocks.get(bar);
+  if (!t || t.day !== day || t.knownAt !== bar.knownAt || t.observedAt !== bar.observedAt) {
+    t = { day, knownAt: bar.knownAt, observedAt: bar.observedAt, close: Date.parse(day + 'T15:00:00+08:00'),
+      known: sourceClock(bar.knownAt), observed: sourceClock(bar.observedAt) };
+    parsedClocks.set(bar, t);
+  }
+  return t.known >= t.close && t.known <= t.observed && t.observed <= asOf ? t.observed : null;
+}
+function lastObservation(bySym, day) {
+  const at = cutoff(day);
+  const valid = [...bySym.values()].map(m => availableAt(m.get(day), day, at)).filter(finite);
+  return valid.length ? iso(Math.max(...valid)) : null;
+}
+function prefixAvailableAt(ctx, symbol, i, asOf) {
+  const bars = ctx.bySym.get(symbol);
+  if (i < 20 || !bars) return null;
+  let latest = 0;
+  for (let j = i - 20; j <= i; j++) {
+    const d = ctx.dates[j], observed = availableAt(bars.get(d), d, asOf);
+    if (observed === null) return null;
+    latest = Math.max(latest, observed);
+  }
+  return latest;
+}
 function diagnosticRows(ctx, day, idx, nowMs) {
   const panel = factorPanel(ctx.bySym, ctx.dates, ctx.syms, idx);
   const entries = Object.entries(ctx.bindings);
   const rows = panel.rows.map(r => {
     const row = { symbol: r.symbol, factorEvidence: {} };
+    const timestamp = prefixAvailableAt(ctx, r.symbol, idx, nowMs);
     for (const [field, b] of entries) {
-      const raw = r.values?.[b.formulaId] ?? null;
+      const raw = timestamp === null ? null : r.values?.[b.formulaId] ?? null;
       row[field] = project(b.formulaId, raw);
-      row.factorEvidence[field] = { source: PROVIDER, timestamp: nowMs - 3600000,
-        derivedFromRealBars: true, formulaId: b.formulaId, projection: b.projection,
+      row.factorEvidence[field] = { source: PROVIDER, timestamp,
+        derivedFromRealBars: timestamp !== null, formulaId: b.formulaId, projection: b.projection,
         rawFormulaValue: raw, inputFirstDay: r.inputFirstDay, inputLastDay: r.inputLastDay,
         inputSessions: r.inputSessions, inputArchive: REAL_INPUT, priceBasis: 'unadjusted', simulated: false };
     }
@@ -155,7 +210,8 @@ function healthSeries(ctx) {
     const idx = dates.indexOf(day), nowMs = closeOf(day) + 60000, frozenAt = nowMs - 1000;
     const { rows, futureLeak } = diagnosticRows(ctx, day, idx, nowMs);
     if (!baseline) baseline = freezeHealthBaseline({ schemaVersion: 1, feed, factorIds: healthIds, policy,
-      baseline: { schemaVersion: 1, feed, asOf: frozenAt, rows } }, { now: frozenAt });
+      baseline: { schemaVersion: 1, feed, asOf: frozenAt,
+        rows: diagnosticRows(ctx, day, idx, frozenAt).rows } }, { now: frozenAt });
     const health = evaluateFactorHealth(baseline, { schemaVersion: 1, feed, asOf: nowMs, rows }, { now: nowMs });
     const slim = health.factors.map(f => ({ factorId: f.factorId, status: f.status, reasons: f.reasons,
       validCount: f.validCount, validFraction: round(f.validFraction, 4), meanShift: round(f.meanShift, 4),
@@ -184,17 +240,21 @@ function icSeries(ctx) {
   for (let i = ctx.input.splitDay; i < ctx.dates.length - 1; i++) {
     const day = ctx.dates[i], next = ctx.dates[i + 1];
     const panel = factorPanel(ctx.bySym, ctx.dates, ctx.syms, i);
-    const fwd = ctx.syms.map(sym => {
-      const a = ctx.bySym.get(sym).get(day)?.close, b = ctx.bySym.get(sym).get(next)?.close;
-      return a > 0 && b > 0 ? b / a - 1 : null;
-    });
-    const ic = {};
+    const fwd = new Map();
+    for (const sym of ctx.syms) {
+      const bars = ctx.bySym.get(sym), target = bars.get(next);
+      if (prefixAvailableAt(ctx, sym, i, closeOf(day) + 60000) === null ||
+          availableAt(target, next, closeOf(next) + 60000) === null) continue;
+      const value = target.close / bars.get(day).close - 1;
+      if (finite(value)) fwd.set(sym, value);
+    }
+    const ic = {}, pairsByFactor = {};
     for (const id of ctx.formulaIds) {
-      const values = panel.rows.map(r => r.values?.[id] ?? null);
-      const pairs = values.map((v, k) => [v, fwd[k]]).filter(([v, f]) => finite(v) && finite(f));
+      const pairs = panel.rows.map(r => [r.values?.[id], fwd.get(r.symbol)]).filter(([v, f]) => finite(v) && finite(f));
+      pairsByFactor[id] = pairs.length;
       ic[id] = pairs.length >= 8 ? spearman(pairs.map(p => p[0]), pairs.map(p => p[1])) : null;
     }
-    out.push({ day, next, pairs: fwd.length, ic });
+    out.push({ day, next, pairs: fwd.size, pairsByFactor, ic });
   }
   return out;
 }
@@ -205,7 +265,7 @@ function frozenSignalQueue(ctx) {
   const signals = [];
   for (const day of days) for (const sym of ctx.syms) {
     const b = ctx.bySym.get(sym).get(day);
-    if (!b || !finite(b.close) || b.close <= 0) continue;
+    if (availableAt(b, day, cutoff(day)) === null) continue;
     signals.push({ signalId: 'WB129-' + day + '-' + sym, symbol: sym, system: 'research',
       cohort: 'wb129-real-input-queue', provenance: REAL_INPUT, signalDate: day,
       signalAt: cutoff(day), baselineClose: b.close });
@@ -214,10 +274,13 @@ function frozenSignalQueue(ctx) {
 }
 function marketSnapshot(ctx, day, observedAt) {
   return { schemaVersion: 1, feed: ctx.feed, asOf: day, observedAt, calendar: ctx.dates,
-    stocks: ctx.input.stocks.map(s => ({ symbol: s.symbol,
-      bars: s.bars.filter(b => b.date <= day).map(b => ({ date: b.date, close: b.close,
-        volume: b.volume, suspended: b.closed !== true })),
-      corporateActions: [] })) };
+    stocks: ctx.syms.map(symbol => {
+      const original = ctx.bySym.get(symbol);
+      const eligible = ctx.dates.filter(d => d <= day && availableAt(original.get(d), d, cutoff(d)) !== null)
+        .map(d => original.get(d));
+      return { symbol, bars: eligible.map(b => ({ date: b.date, close: b.close, volume: b.volume, suspended: false })),
+        corporateActions: eligible.filter(b => b.corporateAction === true).map(b => b.date) };
+    }) };
 }
 function forwardForDay(ctx, queue, day) {
   const now = cutoff(day) + 2000, observedAt = cutoff(day) + 1000;
@@ -236,6 +299,9 @@ function reviewEngineCheck(ctx, queue, day, horizon) {
   const sessions = ctx.dates.slice(si + 1, si + 1 + horizon);
   if (sessions.length !== horizon || sessions.at(-1) !== day) return null;
   const sym = signal.symbol, target = day;
+  if (sessions.some(d => availableAt(ctx.bySym.get(sym).get(d), d, cutoff(d)) === null))
+    return { engine: MODULE.review, target, status: 'invalid-bar', changePct: null, rawChangePct: null,
+      reason: '目标窗口缺少同证券同日截止前可知的已收盘原始行情' };
   const bars = sessions.map(d => {
     const b = ctx.bySym.get(sym).get(d);
     return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
@@ -297,20 +363,36 @@ function persistentRecords(ctx) {
     } catch { throw Error('学习档案读取不完整，试验预算未判定'); }
     const rel = path.relative(ctx.root, file).replace(/\\/g, '/');
     if (d?.mode === 'v6-factor-shadow-evolution-v1') trialArchives.push({ file: rel, report: d });
-    if (d?.mode === 'v6-shadow-candidate-prereg-v1' || d?.mode === SEED_MODE) preregistrations.push({ file: rel, record: d });
+    if (d?.mode === 'v6-shadow-candidate-prereg-v1' || d?.mode === SEED_MODE) {
+      // A directory hit alone is not a verified seed. Non-seed registrations
+      // require their original feature context and are inventory only here.
+      let verified = false;
+      if (d.mode === SEED_MODE) {
+        try { verifySeedRegistrationMetadata(d); verified = true; } catch { /* not verified */ }
+      }
+      preregistrations.push({ file: rel, record: d, verified });
+    }
     if (/^shadow-rollback-.*\.json$/.test(path.basename(file))) {
       try { rollbackReceipts.push({ file: rel, record: readShadowRollbackReceipt(file) }); }
       catch { /* A corrupt or unrelated receipt cannot establish a rollback. */ }
     }
-    if (d?.factorPromotionReview) promotionReviews.push({ file: rel, review: d.factorPromotionReview });
+    if (d?.mode === 'v6-factor-shadow-evolution-v1' && d.factorPromotionReview) {
+      const {fingerprint, ...payload} = d, review = d.factorPromotionReview;
+      if (d.schemaVersion !== 1 || d.shadowOnly !== true || d.canTrade !== false ||
+          d.productionWeightsChanged !== false || hash(payload) !== fingerprint ||
+          d.packFingerprint !== ctx.packHash || review.packFingerprint !== d.packFingerprint ||
+          review.candidateFingerprint !== d.trialAudit?.candidateFingerprint) continue;
+      try {
+        validateShadowReview(review);
+        promotionReviews.push({ file: rel, review, day: d.lastObservationDay });
+      } catch { /* an unverified fragment does not prove a shadow review */ }
+    }
   }
-  // 原预注册模块的真实拒绝判据（不用自报布尔冒充预注册）。
-  let preregRefusal;
-  try { verifySeedRegistrationMetadata(preregistrations[0]?.record ?? {}); preregRefusal = null; }
-  catch (e) { preregRefusal = e.message; }
-  let reviewRefusal;
-  try { validateShadowReview(promotionReviews[0]?.review ?? {}); reviewRefusal = null; }
-  catch (e) { reviewRefusal = e.message; }
+  preregistrations.sort((a,b) => (b.record.recordedAt || 0) - (a.record.recordedAt || 0));
+  promotionReviews.sort((a,b) => String(b.day).localeCompare(String(a.day)));
+  let preregRefusal, reviewRefusal;
+  try { verifySeedRegistrationMetadata({}); } catch (e) { preregRefusal = e.message; }
+  try { validateShadowReview({}); } catch (e) { reviewRefusal = e.message; }
   // An executor receipt alone does not identify a daily research trial.
   const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ report }) => {
     if (report.rollbackReviewSuggested !== true || report.packFingerprint !== record.packFingerprint ||
@@ -322,34 +404,56 @@ function persistentRecords(ctx) {
       report.factorPromotionReview.packFingerprint === record.packFingerprint; }
     catch { return false; }
   }));
-  return { filesScanned: files.length, trialArchives, preregistrations, rollbackReceipts: linked,
+  const inventory = { filesScanned: files.length, trialArchives, preregistrations, rollbackReceipts: linked,
     promotionReviews, preregRefusal, reviewRefusal };
+  return ctx.lastRealDay ? archivePrefix(inventory, ctx.lastRealDay) : inventory;
+}
+
+function archivePrefix(inventory, day) {
+  const at = cutoff(day);
+  const preregistrations = inventory.preregistrations.filter(({record:r}) =>
+    Number.isSafeInteger(r.registeredAt) && r.registeredAt > 0 && r.registeredAt <= at &&
+    (r.mode !== SEED_MODE || (Number.isSafeInteger(r.recordedAt) && r.recordedAt >= r.registeredAt && r.recordedAt <= at)));
+  return { ...inventory, preregistrations,
+    trialArchives: inventory.trialArchives.filter(({report}) => !(cutoff(report.lastObservationDay) > at)),
+    promotionReviews: inventory.promotionReviews.filter(x => cutoff(x.day) <= at),
+    rollbackReceipts: inventory.rollbackReceipts.filter(x => x.record.observedAt <= at) };
+
 }
 
 // 自动补采/恢复：真实调用原缺口发现与恢复决策（只读，不补造缺口记录）。
 function captureRecovery(ctx) {
   const dir = path.join(ctx.root, 'V6_BO', 'docs', 'validation', 'factor-learning-captures');
   const gaps = discoverCaptureGaps(dir);
+  return { captureDir: path.relative(ctx.root, dir).replace(/\\/g, '/'), ...captureThrough(gaps, ctx.lastRealDay) };
+}
+function captureThrough(all, day) {
+  const gaps = { partialDays: all.partialDays.filter(d => d <= day),
+    attemptDays: all.attemptDays.filter(x => x.day <= day), recordedGapDays: all.recordedGapDays.filter(d => d <= day) };
   const coverage = { status: 'unknown', expectedDays: null, capturedDays: null, missingCaptureDays: null,
     partialCaptureDays: gaps.partialDays, attemptDays: gaps.attemptDays, recordedGapDays: gaps.recordedGapDays };
-  const plan = captureRecoveryPlan(coverage, { asOf: ctx.lastRealDay, status: 'skip-no-captured-signal-days' }, 'observe');
-  return { captureDir: path.relative(ctx.root, dir).replace(/\\/g, '/'), gaps, plan,
+  const plan = captureRecoveryPlan(coverage, { asOf: day, status: 'skip-no-captured-signal-days' }, 'observe');
+  return { gaps, plan,
     engine: MODULE.maturity + ' / ' + MODULE.cycle };
 }
 
 // C22 六策略真实结构事实（费用口径仍待正式裁定，只作描述性竞争，不作认证）。
 function competitionThrough(ctx, day) {
   const idx = ctx.dates.indexOf(day);
-  const lastEvidenceDay = ctx.c22.perCode?.map(p => p.windowEnd).filter(Boolean).sort().at(-1) ?? null;
-  const byStrategy = new Map();
-  let samples = 0, excludedFuture = 0;
+  const sources = new Map(), byStrategy = new Map();
+  for (const p of ctx.c22.perCode || []) sources.set(p.code, sources.has(p.code) ? null : p);
+  // The future archive size is not a contemporaneous diagnostic.
+  const excludedFuture = null;
+  let samples = 0, lastEvidenceDay = null;
   for (const s of ctx.c22.signals) {
     const start = ctx.dates.indexOf(s.entryDay);
     if (start < 0 || !s.netReturnPctByHorizon || !finite(s.netReturnPctByHorizon['5'])) continue;
     const target = ctx.dates[start + 4];
     if (!target) continue;
-    const ti = ctx.dates.indexOf(target);
-    if (ti > idx || (lastEvidenceDay && target > lastEvidenceDay)) { excludedFuture++; continue; }
+    const source = sources.get(s.code);
+    if (start + 4 > idx || source?.status !== 'done' || !(target <= source.windowEnd) ||
+        !(s.signalDay >= source.windowStart && s.signalDay < s.entryDay)) continue;
+    if (!lastEvidenceDay || target > lastEvidenceDay) lastEvidenceDay = target;
     if (!byStrategy.has(s.strategy)) byStrategy.set(s.strategy, []);
     byStrategy.get(s.strategy).push({ day: target, netReturnPct: s.netReturnPctByHorizon['5'] });
     samples++;
@@ -404,9 +508,9 @@ function unavailability(ctx, capture, persistence, fourSystem) {
     { item: '持久原试验记录（v6-factor-shadow-evolution-v1 档案）', status: 'unavailable',
       reason: persistence.trialArchives.length ? null : '只读扫描真实档案目录未发现任何原影子演化试验档案；assessGlobalTrialBudget 返回 empty-input',
       lastValidAt: last, autoRecapture: recapture, nextCondition: '原自动盘后队列产出不可变 receipt/cohort/features 与已封存试验报告后，按原 6 次/90 独立信号日预算逐份复核' },
-    { item: '真实预注册候选', status: 'unavailable', reason: persistence.preregRefusal,
+    { item: '真实预注册候选', status: 'unavailable', reason: persistence.preregistrations.some(x => x.verified) ? '仅核验种子元数据，尚未验证原冻结前缀及独立保留集' : persistence.preregRefusal,
       lastValidAt: last, autoRecapture: recapture, nextCondition: '需 36+ 个真实冻结特征前缀与事前封存指纹，经 verifyPreregisteredCandidate 通过后才可查看独立保留日' },
-    { item: '影子审批回执 / 批准拒绝', status: 'unavailable', reason: persistence.reviewRefusal,
+    { item: '影子审批回执 / 批准拒绝', status: 'unavailable', reason: persistence.promotionReviews.length ? '影子研究回执不能证明正式批准或拒绝' : persistence.reviewRefusal,
       lastValidAt: last, autoRecapture: recapture, nextCondition: '原 factorPromotionReview 回执经 validateShadowReview 六项冻结字段核对，并由原负责人人工批准；未授权不晋级' },
     { item: '隔离环境真实回滚演练', status: 'unavailable',
       reason: persistence.rollbackReceipts.length ? null : '未发现 shadow-rollback-*.json 原回执；版本链指针存在不等于已核数据和预算不丢',
@@ -417,7 +521,7 @@ function unavailability(ctx, capture, persistence, fourSystem) {
     { item: '四体系同版本/成本/环境共同样本竞争', status: fourSystem.status,
       reason: fourSystem.reason, lastValidAt: last, autoRecapture: recapture,
       nextCondition: '需四体系同版本、时点、成本、环境与已成熟可核验共同样本，经 strategyCompetition 达到 30 样本/10 共同日门才形成描述性排名' },
-  ];
+  ].filter(item => item.reason !== null);
 }
 
 // Keep original file bindings while passing native, unwrapped archives to the
@@ -452,6 +556,7 @@ function buildDailyReport(ctx, n, prepared) {
     const observed = rows.filter(w => w.status === 'observed'), pending = rows.filter(w => w.status === 'pending');
     const unavailable = rows.filter(w => !['observed', 'pending'].includes(w.status));
     const fresh = observed.filter(w => w.targetDate === day);
+    excludedUnavailable += unavailable.length;
     research[horizon] = { tradingDays: horizon, engine: MODULE.forward, statuses: rows.length,
       observed: observed.length, pending: pending.length, unavailable: unavailable.length,
       unavailableKinds: unavailable.reduce((m, w) => (m[w.status] = (m[w.status] || 0) + 1, m), {}),
@@ -484,12 +589,13 @@ function buildDailyReport(ctx, n, prepared) {
       const target = ctx.dates[ti];
       if (ctx.dates.indexOf(target) > idx) continue;
       const b = ctx.bySym.get(s.symbol).get(target);
-      const valid = barValid({ ...b, knownAt: Date.parse(b.knownAt), observedAt: Date.parse(b.observedAt) });
-      const priceReturnPct = finite(b.close) && finite(s.baselineClose) ? (b.close / s.baselineClose - 1) * 100 : null;
+      const valid = availableAt(b, target, cutoff(target)) !== null;
+      const priceReturnPct = valid && finite(s.baselineClose) && s.baselineClose > 0 ? (b.close / s.baselineClose - 1) * 100 : null;
       rows.push({ signalId: s.signalId, symbol: s.symbol, signalDate: s.signalDate, target,
         grossPriceChangePct: round(priceReturnPct, 6), barValid: valid,
         legal: false, independent: false,
-        exclusionReason: '原独立日线源档接收时钟/公司行动证据缺失，reviewOriginalPriceWindow 未给出 observed 回执' });
+        exclusionReason: valid ? '原独立日线源档接收时钟/公司行动证据缺失，reviewOriginalPriceWindow 未给出 observed 回执'
+          : '缺少截止前可核实的同证券收盘原件' });
     }
     const maturedToday = rows.filter(r => r.target === day);
     reviewMatured += rows.length;
@@ -501,26 +607,35 @@ function buildDailyReport(ctx, n, prepared) {
   }
   // 预算：真实持久试验档案（无档案即 empty-input，绝不计 shadowTrialDays）。
   const { budget, consumed, files } = trialWindow(prepared.persistence.trialArchives, ctx.dates.slice(0, idx + 1), ctx.packHash);
-  const rollbacks = prepared.persistence.rollbackReceipts.filter(x => x.record.observedAt <= cutoff(day));
+  const archive = archivePrefix(prepared.persistence, day);
+  const registration = archive.preregistrations.find(x => x.verified);
+  const rollbacks = archive.rollbackReceipts;
   // 当日学习内容：真实健康诊断 + 真实成熟标签 + 真实 IC 诊断；规律新增/掉出取原健康原因集合之差。
   const prevReasons = n ? prepared.health[n - 1].reasons : [];
   const rulesAdded = h.reasons.filter(r => !prevReasons.includes(r));
   const rulesDropped = prevReasons.filter(r => !h.reasons.includes(r));
   const competition = competitionThrough(ctx, day);
   const decay = decayForDay(ctx, prepared.ic, day);
+  const currentIC = prepared.ic.find(row => row.next === day);
+  const capture = captureThrough(prepared.capture.gaps, day);
   return {
-    day, completedAt: iso(h.nowMs), asOfKnownData: day, noFutureData: h.futureLeak === false && (forward ? forward.asOf === day : true),
+    day, completedAt: iso(h.nowMs), completedAtBasis: 'historical-diagnostic-clock',
+    actualLearningCompletedAt: null, actualLearningSamples: null,
+    reportAsOf: iso(cutoff(day) + 3000), reportBasis: 'historical-replay-only',
+    asOfKnownData: day, noFutureData: h.futureLeak === false && (forward ? forward.asOf === day : true),
     archive: { entity: 'learning-daily-report', day, versionId: inherited.version.versionId,
       previousVersionId: inherited.version.previousVersionId, rollbackPointer: inherited.version.rollbackPointer,
       evidencePath: evidencePath(WB128_EVIDENCE, '/learning/dailyLearning/dailyReport/' + n),
       inheritedReport: evidencePath(WB128_EVIDENCE, '/learning/dailyReport/' + n) },
     dailyLearningContent: { engine: MODULE.health, healthVerifiedAgainstInherited: h.verified,
       health: h.slim, distinctHealthDigest: h.digest, validSamples: h.validSamples,
-      inputRows: h.rows.length, diagnosticProjectionOnly: true,
+      validSamplesUnit: 'factor-symbol-pairs', inputRows: h.rows.length, diagnosticProjectionOnly: true,
       maturedLabelTopics: Object.keys(newToday).filter(k => newToday[k] > 0).map(k => 'research-H' + k),
-      icDiagnostics: prepared.ic.find(x => x.next <= day)?.ic ?? null },
+      icDiagnostics: currentIC?.ic ?? null,
+      icWindow: currentIC ? { featureDay: currentIC.day, targetDay: currentIC.next,
+        pairsByFactor: currentIC.pairsByFactor, diagnosticOnly: true } : null },
     newValidSamples: { today: newLegal, cumulativeThroughDay: prepared.cumulativeLegal[n],
-      legalIndependentOnly: true, excludedDuplicate, excludedUnavailableOrFuture: excludedUnavailable,
+      legalIndependentOnly: true, historicalReplayOnly: true, excludedDuplicate, excludedUnavailableOrFuture: excludedUnavailable,
       engine: MODULE.forward },
     exclusions: { duplicateTargetWindow: excludedDuplicate, unavailableOrFuture: excludedUnavailable,
       reviewLabelsWithoutIndependentReceipt: reviewMatured, reviewLegalIndependent: reviewLegal,
@@ -544,16 +659,20 @@ function buildDailyReport(ctx, n, prepared) {
     shadowTrial: { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
       realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected },
     approval: { approvedPromotions: 0, rejectedProposals: 0,
-      rejectionReason: prepared.persistence.reviewRefusal, requiresOriginalHumanApproval: true,
-      preregistrationStatus: prepared.persistence.preregistrations.length ? 'persisted' : 'unavailable',
-      preregistrationRefusal: prepared.persistence.preregRefusal },
+      rejectionReason: archive.promotionReviews.length ? '原影子回执仅供研究，正式晋级仍需负责人审批' : archive.reviewRefusal,
+      requiresOriginalHumanApproval: true,
+      preregistrationStatus: registration ? 'persisted' : 'unavailable',
+      preregistrationRecordedAt: registration?.record.recordedAt ?? null,
+      preregistrationMetadataOnly: true,
+      preregistrationRefusal: registration ? null : archive.preregRefusal },
     version: { versionId: inherited.version.versionId, previousVersionId: inherited.version.previousVersionId,
       rollbackPointer: inherited.version.rollbackPointer, chainLinkIntact: prepared.chainLinks[n],
       realRollbackVerified: rollbacks.length > 0,
       rollbackReceipts: rollbacks.map(x => x.file),
       productionWeightsChanged: false },
-    recovered: { autoRecaptureAction: prepared.capture.plan.action,
-      captureGaps: prepared.capture.gaps, lastValidAt: ctx.lastDataAt,
+    recovered: { autoRecaptureAction: capture.plan.action, captureGaps: capture.gaps,
+      lastValidAt: lastObservation(ctx.bySym, day),
+      lastValidAtBasis: 'latest-archived-bar-observation-for-day',
       nextCondition: '原自动盘后队列产出不可变捕获回执与真实源档，并按原预算/审批/回滚门逐项复核' },
   };
 }
@@ -664,6 +783,9 @@ function queryLearningDailyHistory(ledger, query = {}) {
   return { status: total ? 'real-archived-daily-reports' : 'no-matching-archive', total, returned: rows.length,
     rows: rows.map(x => ({ day: x.day, completedAt: x.completedAt, versionId: x.archive.versionId,
       previousVersionId: x.archive.previousVersionId, evidencePath: x.archive.evidencePath,
+      completedAtBasis: x.completedAtBasis, actualLearningCompletedAt: x.actualLearningCompletedAt,
+      actualLearningSamples: x.actualLearningSamples, reportAsOf: x.reportAsOf, reportBasis: x.reportBasis,
+      icDiagnostics: x.dailyLearningContent.icDiagnostics, icWindow: x.dailyLearningContent.icWindow,
       newValidSamples: x.newValidSamples, learningContentVerified: x.dailyLearningContent.healthVerifiedAgainstInherited,
       rules: x.rules, maturityLabels: { newToday: x.maturityLabels.newToday,
         trainingEligibleRecords: x.maturityLabels.trainingEligibleRecords },

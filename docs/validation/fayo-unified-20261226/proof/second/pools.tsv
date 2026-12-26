@@ -1,0 +1,30 @@
+id	group	label	poolKey	originalSource	phoenixSource	minimumRole	historicalEvidence	editState	editMs	viewState	viewMs	consumer	example
+POOL01	精选与扫描	系统精选	ranked	state:pool	dashboard.rows（回退 pool）	view	需真实数据	未判定	373	未判定	2492	V6_BO/public/nova/market.js:44	未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选
+POOL02	精选与扫描	量化候选	quant	/api/quant-picks	/api/quant-picks	view	已保留-真实消费者与真实输入	未判定	226	未判定	243	V6_BO/server.js:31096 V6_BO/server.js:31633 V6_BO/server.js:31680 V6_BO/server.js:31697 V6_BO/public/nova/market.js:45 V6_BO/public/nova/muse-wiring-shell.mjs:275	"读取结果 · 全部市场 · 交易日待核验
+未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+POOL03	盘中与短线	竞价共振	auction	/api/auction-resonance	/api/auction-resonance	view	已保留-真实消费者与真实输入	未判定	192	未判定	169	V6_BO/server.js:31633 V6_BO/server.js:31699 V6_BO/public/nova/market.js:46 V6_BO/public/nova/muse-wiring-shell.mjs:276	"读取结果 · 全部市场 · 交易日待核验
+未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+POOL04	盘中与短线	盘中强势	intraday	/api/intraday-strong	/api/intraday-strong	view	需真实数据	未判定	257	未判定	239	V6_BO/server.js:31633 V6_BO/server.js:31750 V6_BO/public/nova/market.js:47 V6_BO/public/nova/muse-wiring-shell.mjs:277	"读取结果 · 全部市场 · 交易日待核验
+未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+POOL05	连板接力	一进二	relay-first	state:yierList	state.yierList	edit	需真实数据	未判定	335	仅编辑可见	176	V6_BO/public/nova/market.js:48 V6_BO/public/nova/muse-wiring-shell.mjs:278 V6_BO/src/core/decision-model.mjs:296	未判定 · 未取得完整扫描回执
+POOL06	连板接力	二进三	relay-second	state:lianbanList	state.lianbanList(isSecondBoard)	edit	需真实数据	未判定	347	仅编辑可见	127	V6_BO/public/nova/market.js:49 V6_BO/public/nova/market.js:50 V6_BO/public/nova/muse-wiring-shell.mjs:279 V6_BO/public/nova/muse-wiring-shell.mjs:280 V6_BO/src/core/decision-model.mjs:297	未判定 · 未取得完整扫描回执
+POOL07	连板接力	连板接力	relay-next	state:lianbanList	state.lianbanList	edit	需真实数据	未判定	280	仅编辑可见	150	V6_BO/public/nova/market.js:49 V6_BO/public/nova/market.js:50 V6_BO/public/nova/muse-wiring-shell.mjs:279 V6_BO/public/nova/muse-wiring-shell.mjs:280 V6_BO/src/core/decision-model.mjs:297	未判定 · 未取得完整扫描回执
+POOL08	盘中与短线	异动轨迹	movement	state:abMove	state.abMove	view	需真实数据	未判定	285	未判定	151	V6_BO/server.js:15255 V6_BO/public/nova/market.js:51 V6_BO/public/nova/market.js:872 V6_BO/public/nova/market.js:875 V6_BO/public/nova/market.js:2413 V6_BO/public/nova/muse-wiring-shell.mjs:281	未判定 · 未取得完整扫描回执 · 后端未下发该池字段
+POOL09	精选与扫描	十四条件	conditions	state:myrules	state.myrules	view	已保留-真实消费者与真实输入	未判定	171	未判定	170	V6_BO/public/nova/market.js:52 V6_BO/public/nova/market.js:2430 V6_BO/public/nova/market.js:2438 V6_BO/public/nova/muse-wiring-shell.mjs:282 V6_BO/src/core/market-display-snapshot.js:270 V6_BO/src/core/dashboard-view.js:449 V6_BO/src/core/dashboard-view.js:479	未判定 · 未取得完整扫描回执
+POOL10	盘中与短线	重点跟踪	focused	state:focused	dashboard.rows(focused)	view	需真实数据	未判定	243	未判定	133	V6_BO/public/nova/market.js:53	未判定 · 未取得完整扫描回执
+POOL11	精选与扫描	全部命中	matches	/api/v6/matches	/api/v6/matches	view	需真实数据	未发布	217	未发布	285	V6_BO/server.js:26785 V6_BO/server.js:31083 V6_BO/server.js:31088 V6_BO/server.js:31096 V6_BO/server.js:31104 V6_BO/server.js:31624 V6_BO/public/nova/market.js:54 V6_BO/public/nova/market.js:2767	尚无已完成的量化六条件扫描快照
+POOL12	趋势形态	趋势轨道	trend	state:trendPool	state.trendPool	view	需真实数据	未判定	374	未判定	236	V6_BO/public/nova/market.js:55 V6_BO/public/nova/muse-wiring-shell.mjs:285	未判定 · 未取得完整扫描回执
+POOL13	趋势形态	形态前沿	ztpre	state:ztPre	state.ztPre	view	需真实数据	未运行	313	未运行	156	V6_BO/public/nova/market.js:56 V6_BO/public/nova/market.js:2314 V6_BO/public/nova/muse-wiring-shell.mjs:286	本批次未运行（本次服务启动后）
+POOL14	精选与扫描	全市场扫描	scan	state:trendScan	state.trendScan	view	需真实数据	未运行	164	未运行	224	V6_BO/public/nova/market.js:57 V6_BO/public/nova/market.js:2314 V6_BO/public/nova/muse-wiring-shell.mjs:287	本批次未运行（本次服务启动后）
+POOL15	趋势形态	稳态上行	steady	state:steadyUp	state.steadyUp	view	需真实数据	未运行	234	未运行	166	V6_BO/public/nova/market.js:58 V6_BO/public/nova/muse-wiring-shell.mjs:288	本批次未运行（本次服务启动后）
+POOL16	趋势形态	小阳线	smallyang	state:smallyang	state.smallyang	view	需真实数据	未判定	229	未判定	147	V6_BO/public/nova/market.js:59 V6_BO/public/nova/muse-wiring-shell.mjs:289	未判定 · 未取得完整扫描回执 · 后端未下发该池字段
+POOL17	趋势形态	蓄势池	pre	state:pre	state.pre	view	需真实数据	未判定	469	未判定	123	V6_BO/server.js:4399 V6_BO/public/nova/market.js:60 V6_BO/public/nova/muse-wiring-shell.mjs:290	未判定 · 未取得完整扫描回执
+POOL18	连板接力	补涨链	buzhang	state:buzhang	state.buzhang	view	需真实数据	未判定	291	未判定	107	V6_BO/public/nova/market.js:61 V6_BO/public/nova/muse-wiring-shell.mjs:291	未判定 · 未取得完整扫描回执 · 后端未下发该池字段
+POOL19	连板接力	涨停图谱	limits	state:ztPool	state.ztReviewPool	view	需真实数据	未判定	485	未判定	149	V6_BO/public/nova/market.js:62	未判定 · 未取得完整扫描回执
+POOL20	趋势形态	洗盘趋势	wash	/api/wash-trend	/api/wash-trend	edit	需真实数据	未判定	211	仅编辑可见	98	V6_BO/server.js:31633 V6_BO/server.js:31634 V6_BO/server.js:31768 V6_BO/server.js:31771 V6_BO/public/nova/market.js:63 V6_BO/public/nova/muse-wiring-shell.mjs:293	"读取结果 · 全部市场 · 交易日待核验
+未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+POOL21	盘中与短线	封板前哨	preseal	/api/preseal	/api/preseal	edit	需真实数据	未判定	167	仅编辑可见	80	V6_BO/server.js:26771 V6_BO/server.js:31743 V6_BO/public/nova/market.js:64 V6_BO/public/nova/muse-wiring-shell.mjs:294	"当日涨停池待确认 · 保留记录，待复核
+
+读取结果 · 全部市场 · 交易日待核验
+未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+POOL22	盘中与短线	短线速览	shortline	/api/shortline	/api/shortline	edit	需真实数据	未判定	162	仅编辑可见	98	V6_BO/server.js:30819 V6_BO/public/nova/market.js:65 V6_BO/public/nova/market.js:1803 V6_BO/public/nova/market.js:1944 V6_BO/public/nova/muse-wiring-shell.mjs:295	未判定 · 尚无该日策略归档 · 本池尚无盘中归档

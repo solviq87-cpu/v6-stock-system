@@ -3,7 +3,7 @@
 const R=require(require('node:path').resolve('src/core/overnight-gap-risk-evaluation')),assert=require('node:assert/strict');
 const tradeDate='2026-12-25',t=Date.parse(tradeDate+'T09:25:12+08:00'),code='600000';
 function risk(gap,raw=true){
- const quote={code,quoteAt:t-500,receivedAt:t,price:(100+gap)/10,preClose:10,auctionEvidenceKind:'provider-opening-field-before-continuous',quoteSource:'tencent'};
+ const quote={code,quoteAt:t-500,receivedAt:t,price:(100+gap)/10,open:(100+gap)/10,volume:10000,amount:(100+gap)*1000,preClose:10,auctionEvidenceKind:'provider-opening-field-before-continuous',quoteSource:'tencent'};
  return R.evaluateOvernightGapRisk({code,phase:'auction-0925',knownAt:t,asOf:t,tradeDate,prevClose:10,openGapUnit:'percent',openGapPct:gap,auctionEvidence:raw?quote:undefined});
 }
 const cases=[null,risk(-6,false),risk(-5),risk(-3),risk(-1)];

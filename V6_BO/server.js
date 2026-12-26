@@ -16032,6 +16032,49 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
     yield await Promise.all(slice.map(read));
   }
 }
+// Applied after quantHistoryBatches has checked provider, symbol and OHLC.
+// A prior close remains useful for context, never as today's price or volume.
+// A forming daily bar may confirm an observation, not a completed candle.
+function confirmedLotsAtPrice(q,k,day,now){
+  const {dailyEvidenceAvailable,sameQuotedPrice}=require('./src/core/kline-source-continuity');
+  const {quoteMeasureFields}=require('./src/core/quote-observation-view');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const bar=k?.rows?.at(-1);
+  if(!bar||bar.date!==day||k.code!==q.code||k.adjust!=='qfq'||q.priceBasis!=='unadjusted'||
+     !Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0||q.quoteAt>now||aShareCalendarDate(q.quoteAt)!==day||
+     k.observedAt>k.receivedAt||bar.observedAt>k.receivedAt||bar.receivedAt>k.receivedAt||
+     !Number.isSafeInteger(k.receivedAt)||k.receivedAt<=0||k.receivedAt>now||aShareCalendarDate(k.receivedAt)!==day||
+     !sameQuotedPrice(q.price,bar.close)||!sameQuotedPrice(q.preClose,k.rows.at(-2)?.close)||
+     !Number.isFinite(q.pct)||
+     !(Number.isFinite(q.preClose)&&q.preClose>0)||
+     q.pct>0&&q.price<=q.preClose||q.pct<0&&q.price>=q.preClose)return null;
+  for(const x of [k,bar]){
+    if(!dailyEvidenceAvailable(x,now)||x.receivedAt>now||x.observedAt>now||
+       x.tradeDate!=null&&x.tradeDate!==day||x.suspended===true||x.tradable===false||
+       x.volumeUnitConflict||x.volumeUnit!=null&&x.volumeUnit!=='lots'||
+       x.sharesPerLot!=null&&x.sharesPerLot!==100)return null;
+  }
+  const shares=quoteMeasureFields(q).volumeShares;
+  if(!(shares>0)||k.volumeUnit!=='lots'||!(bar.volume>0))return null;
+  // A provider may store a rounded lot count alongside the exact share count.
+  const daily=bar.reportedVolumeShares??quoteMeasureFields({...bar,volumeUnit:'lots'}).volumeShares;
+  if(!Number.isSafeInteger(daily)||daily<=0||
+     bar.reportedVolumeShares!=null&&Math.round(daily/100)!==bar.volume)return null;
+  // A newer cumulative tick can only add volume. Test both endpoints
+  // against the rule, never revise the original K-line in the cache.
+  if(shares!==daily&&(shares<daily||k.receivedAt>=q.quoteAt))return null;
+  return shares/100;
+}
+// Keep the established pct > 0 definition. During a live scan, neither
+// a forming row nor one from a future session is a completed daily observation.
+function positiveThreeThrough(rows,day,live) {
+  if(!Array.isArray(rows)||!rows.length)return false;
+  const end=rows.length-(live&&rows.at(-1).date===day?1:0);
+  if(end<3)return false;
+  return rows.slice(end-3,end).every(r=>r.date<=day&&(!live||r.date<day)&&
+    r.closed!==false&&!r.suspended&&r.tradable!==false&&Number.isFinite(r.pct)&&r.pct>0);
+}
+
 async function quantPicksScan(opts = {}) {
   const max = opts.max || 20;
   const force = opts.force || false;
@@ -16169,12 +16212,17 @@ async function quantPicksScan(opts = {}) {
       const zt90 = limitWindow.filter(r => A.isLimitUp(code, s.name, r.pct)).length;
 
       // 连续3日上涨
-      const up3 = rows.slice(-3).length === 3 && rows.slice(-3).every(r => +r.pct > 0);
+      const up3=positiveThreeThrough(rows,day,session.trading);
 
       // 近期成交量温和放大：最近3日成交量均值 > 前3日成交量均值
       const volRecent = rows.slice(-3).filter(r => r.volume > 0);
       const volPrev = rows.slice(-6, -3).filter(r => r.volume > 0);
-      const volumeHistoryReady=volRecent.length>0&&volPrev.length>0&&
+      const liveLots=previousOnly?null:confirmedLotsAtPrice(s,k,day,now);
+      const confirmedVolume=liveLots!==null;
+      const liveConditions=!confirmedVolume||liveLots===last.volume?conditions:
+        require('./src/core/quant-history-conditions').quantHistoryConditions(
+          [...rows.slice(-21,-1),{...last,volume:liveLots}],pct,turnover);
+      const volumeHistoryReady=confirmedVolume&&volRecent.length>0&&volPrev.length>0&&
         Number.isFinite(conditions.volume5)&&Number.isFinite(conditions.high20)&&conditions.high20>0&&
         rows.slice(-6).every(r=>Number.isFinite(r.volume)&&r.volume>=0);
       const volExpand = volRecent.length && volPrev.length &&
@@ -16215,7 +16263,7 @@ async function quantPicksScan(opts = {}) {
       }
 
       // 条件2：缩量上涨回调不破五日线
-      if (conditions.shrink) {
+      if (confirmedVolume && conditions.shrink && liveConditions.shrink) {
         hit.push({ id: 2, text: `条件2：缩量上涨·换手率倍数${turnoverRatio != null ? turnoverRatio : '-'}·${previousOnly?'前一交易日收盘':session.trading?'未收盘日线价':'日线价'}${last.close.toFixed(2)} 守五日线${ma5.toFixed(2)}` });
       }
 
@@ -16239,7 +16287,9 @@ async function quantPicksScan(opts = {}) {
         turnover > 3 &&
         price > 2.5 &&
         ma60 != null && +last.close >= ma60 * 0.995 &&
-        volExpand &&
+        confirmedVolume && volExpand &&
+        (volRecent.reduce((a,r)=>a+r.volume,0)-last.volume+liveLots)/volRecent.length >
+          volPrev.reduce((a,r)=>a+r.volume,0)/volPrev.length &&
         hotSectors.has(secName) &&
         secZT >= 1
       ) {
@@ -16247,7 +16297,7 @@ async function quantPicksScan(opts = {}) {
       }
 
       // 条件6（li 轮·调研共识「起涨形态」头号信号）：均线多头(MA5>MA10>MA20) + 放量突破20日新高
-      if (conditions.breakout) {
+      if (confirmedVolume && price >= s.preClose && pct >= 0 && conditions.breakout && liveConditions.breakout) {
         hit.push({ id: 6, text: `条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数${turnoverRatio != null ? turnoverRatio : '-'}` });
       }
 
@@ -16344,6 +16394,7 @@ async function quantPicksScan(opts = {}) {
       note: `收到 ${counts.receivedRows} 行，实际判定 ${totalScanned} 只，样本内命中 ${uniq.length} 只。` +
         (expiredTailsRemoved?' 其中 '+expiredTailsRemoved+' 只已剔除过期当日线，仅用此前已收盘日线。':'')+
         (priorArchiveUsed?' 其中 '+priorArchiveUsed+' 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。':'')+
+        (counts.missingVolumeHistory?' '+counts.missingVolumeHistory+' 只量能历史不足或同日量价未核齐，缺证条件不作命中。':'')+
         (baseResearch?' 行情按原始时点用于基础研究，仅供观察。':'')+
         (scanCoverage.completeForScope?'':' 存在未判定的股票或字段。')+
         (uniq.length?'':' 本轮不能证明全市场零命中。')+
@@ -20507,9 +20558,9 @@ function paperCheckAll(pm) {
 // ⛔ 抽成函数是为了让两个实例的【展示口径】完全一致 —— 各写一份必然分叉（bu 轮教训）。
 function paperSnap(key, pmPaper, cashContext) {
   const cfg = PAPER_CFG[key], acc = PAPER[key];
-  const eq = paperEquity(key, pmPaper);
-  return {
-    accountId:key,...require('./src/core/paper-unified-view').paperCashEvidence(acc,key,cashContext),
+  const view = require('./src/core/paper-unified-view');
+  return view.paperSnapshotValuation({
+    accountId:key,...view.paperCashEvidence(acc,key,cashContext),
     // The pause control must remain available even if a cash calculation is
     // missing. Bind it to the same original book, never to a replica version.
     trackingRevision:cashContext?.book?.revision??null,
@@ -20517,8 +20568,6 @@ function paperSnap(key, pmPaper, cashContext) {
     enabled: acc.enabled, name: cfg.name, initial: cfg.initial, cash: acc.cash, realized: acc.realized,
     executionPolicy: {maxPositions:cfg.maxPos,allocationPct:98/cfg.maxPos,
       stopLossPct:cfg.sl*100,takeProfitPct:cfg.tp*100,stopMode:'account-atr-trailing'},
-    equity: +eq.toFixed(2), marketValue: +(eq - acc.cash).toFixed(2),
-    totalPnl: +(eq - cfg.initial).toFixed(2), totalPct: +((eq / cfg.initial - 1) * 100).toFixed(2),
     positions: Object.values(acc.positions).map(pp => {
       const price = pmPaper.get(pp.code) || pp.lastPrice || pp.buyPrice;
       const selected=pmPaper.valuationObservations?.get(pp.code), contract=require('./src/core/quote-observation-view');
@@ -20531,7 +20580,6 @@ function paperSnap(key, pmPaper, cashContext) {
       //    同一张表上"持有 8 天"配一条"持有超 4 个交易日"的卖出理由，谁看都像算错了。
       //    现在两处同为交易日口径，另给 natDays 供文案说明休市占了几天。
       return { ...pp, lastPrice: price,valuationQuote,
-        pnl: +(price * pp.shares - (pp.basis || pp.buyPrice * pp.shares)).toFixed(2), pnlPct: +((price / pp.buyPrice - 1) * 100).toFixed(2),
         days:Number(pp.buyTs)>0?tradeDaysSince(pp.buyTs):pp.buyDate?tradeDaysSince(Date.parse(pp.buyDate+'T00:00:00+08:00')):null,
         natDays:Number(pp.buyTs)>0?Math.max(0,Math.floor((Date.now()-Number(pp.buyTs))/86400000)):null,
         bad: newsWarnsCode(pp.code) };
@@ -20560,7 +20608,7 @@ function paperSnap(key, pmPaper, cashContext) {
     //    以前面板照常显示成当下的资产，用户周末打开看到收益率只会以为那是今天的。
     //    没有持仓时价格不参与估值，就不需要标注（避免无谓的警示）。
     pxBasis: Object.keys(acc.positions || {}).length ? quoteBasis(10 * 60 * 1000) : null
-  };
+  },cashContext?.book);
 }
 
 // ---------------- 4.6 消息面：利空雷达 + 利好消息近3日归档（东财7×24 · 关键词分类 · stockList代码联动） ----------------
@@ -30507,7 +30555,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         return reply(200,{ok:true,...HD.pendingDeclaration(),declarationRevision:current});
       if(version!==current)
         return reply(409,{ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'});
-      return reply(200,{ok:true,...r,declarationRevision:version});
+      let openingRisk;
+      if(views[0]==='declared'&&r.items?.length)try{
+        const now=Date.now(),tradeDate=aShareCalendarDate(now);
+        openingRisk=OvernightGapRisk.declaredOpeningRisk({
+          positions:r.items,rows:S.stocks,now,tradeDate,receipt:boundMarketReceipt(tradeDate,now),
+          ticks:S.lastPx,comparisons:decisionCrossChecks
+        });
+      }catch{/* Optional observation must not block the declared book. */}
+      return reply(200,{ok:true,...r,declarationRevision:version,...(openingRisk?{openingRisk}:{})});
     })
       .catch(e => reply(200, { ok: false, error: (e && e.message) || '持仓计算失败' }));
     return;

@@ -47,15 +47,14 @@ function stablePublicationSlots(rows){
   }
   return true;
 }
-function batchDiscoveryCodes(batch,needSpeed=false){
+function discoveryGroups(batch){
   if(!Number.isSafeInteger(batch?.receivedAt)||batch.receivedAt<=0||
     !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||
-    batch.now-batch.receivedAt>NOMINATION_MAX_AGE_MS||!stablePublicationSlots(batch.rows))return [];
+    batch.now-batch.receivedAt>NOMINATION_MAX_AGE_MS||!stablePublicationSlots(batch.rows))return null;
   // Cached ordering is a property of the publication. Its rows must still
   // be within their original price window and trading session at this read.
-  const currentCodes=rows=>rows.filter(row=>baseQuoteEligibility(row,batch.now).screeningEligible).map(row=>row.code);
   const cached=batchCache.get(batch.rows);
-  if(cached?.at===batch.receivedAt)return currentCodes(needSpeed?cached.probes:cached.ranked);
+  if(cached?.at===batch.receivedAt)return cached;
   // Only a frozen, plain, primitive-row publication has a stable identity.
   // A mutable provider array may be corrected in place without changing its receipt.
   const cacheable=Object.isFrozen(batch.rows)&&batch.rows.every(row=>row&&Object.isFrozen(row)&&
@@ -71,8 +70,17 @@ function batchDiscoveryCodes(batch,needSpeed=false){
   // the speed rule or grants a strategy, signal or notification permission.
   const probes=base.filter(missingSpeed)
     .sort((a,b)=>a.code.localeCompare(b.code));
-  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,ranked,probes});
-  return currentCodes(needSpeed?probes:ranked);
+  const groups={at:batch.receivedAt,ranked,probes};
+  if(cacheable)batchCache.set(batch.rows,groups);
+  return groups;
+}
+function currentDiscoveryCodes(batch,groups,needSpeed){
+  if(!groups)return [];
+  const rows=needSpeed?groups.probes:groups.ranked;
+  return rows.filter(row=>baseQuoteEligibility(row,batch.now).screeningEligible).map(row=>row.code);
+}
+function batchDiscoveryCodes(batch,needSpeed=false){
+  return currentDiscoveryCodes(batch,discoveryGroups(batch),needSpeed);
 }
 const continuationPlanners=new WeakMap();
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=MAX_MARKET_INSTANT;
@@ -235,18 +243,22 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   // Follow publicly evidenced matches and active observations alongside new discoveries.
   // The rotating half continues to cover candidates outside the priority group.
   const follow = publicFollowCodes(batch);
-  const discoveries = batchDiscoveryCodes(batch);
+  // Reserve only spare transport places. Do not include personal holdings
+  // in any of the original portfolio, watch or public reporting populations.
+  const available = MONITOR_CAPACITY - requested.size;
+  const privateCount = batch?.reserveFocus?.(new Set(requested),available);
+  const seats = available - (Number.isInteger(privateCount)&&privateCount>=0&&privateCount<=available?privateCount:0);
+  // Scan a mutable publication once per synchronous plan. The private
+  // reservation callback has completed, and this partition never survives
+  // to another plan unless it already qualified for the frozen cache.
+  const groups = discoveryGroups(batch);
+  const discoveries = currentDiscoveryCodes(batch,groups,false);
   const publicQueue = [];
   for (let i = 0; i < Math.max(follow.length, discoveries.length); i++) {
     if (i < follow.length) publicQueue.push(follow[i]);
     if (i < discoveries.length) publicQueue.push(discoveries[i]);
   }
   const publicCandidates = [...new Set(publicQueue)].filter(code => !requested.has(code));
-  // Reserve only spare transport places. Do not include personal holdings
-  // in any of the original portfolio, watch or public reporting populations.
-  const available = MONITOR_CAPACITY - requested.size;
-  const privateCount = batch?.reserveFocus?.(new Set(requested),available);
-  const seats = available - (Number.isInteger(privateCount)&&privateCount>=0&&privateCount<=available?privateCount:0);
   let cursor=batch?.afterCode||'';
   let selected=publicCandidates;
   if(publicCandidates.length>seats){
@@ -266,7 +278,7 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   const speedCodes=[];
   const free=seats-selected.length;
   if(free>0&&batch?.enableSpeedObservation===true){
-    const probes=batchDiscoveryCodes(batch,true).filter(code=>!requested.has(code)&&batch.rosterCodes?.has(code));
+    const probes=currentDiscoveryCodes(batch,groups,true).filter(code=>!requested.has(code)&&batch.rosterCodes?.has(code));
     if(probes.length){
       const start=(Math.floor(batch.receivedAt/allMarket.producerMs)*free)%probes.length;
       for(const code of [...probes.slice(start),...probes.slice(0,start)].slice(0,free)){

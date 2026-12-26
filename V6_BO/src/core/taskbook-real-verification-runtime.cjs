@@ -474,6 +474,17 @@ function verifyFactors(root, dates, syms, bySym, split) {
 // 二、原复盘引擎逐笔真实历史次日后效核对（132 笔平仓不冒充复盘）
 // ---------------------------------------------------------------------------
 const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]); // 原任务书第九章五期限口径
+// WB122 replay only. A local replay receipt cannot predate the archived
+// source or override a suspension, adjustment or corporate action.
+const {barValid: replayBarValid} = require('./learning-outcome-integrity');
+const {validPublication: replayClockValid} = require('./corporate-actions');
+function replayBarUsable(bar, day) {
+  if (!bar || bar.date !== day || bar.closed !== true || bar.priceBasis !== 'unadjusted' ||
+      bar.corporateAction || bar.halt || !replayBarValid(bar) ||
+      !replayClockValid(bar.knownAt) || !replayClockValid(bar.observedAt)) return false;
+  const known = Date.parse(bar.knownAt), observed = Date.parse(bar.observedAt);
+  return known >= Date.parse(day + 'T15:00:00+08:00') && known <= observed && observed <= closeOf(day) + 1000;
+}
 function nextSessionReview(root, business, dates, bySym, syms) {
   const bu = business.candidate;
   const buys = bu.fillsDetail.filter(f => f.side === 'BUY');
@@ -482,6 +493,18 @@ function nextSessionReview(root, business, dates, bySym, syms) {
   const horizonStats = REVIEW_HORIZONS.map(days => ({ days, observed: 0, unavailable: 0, mismatches: 0 }));
   for (const f of buys) {
     const i = dates.indexOf(f.tradingDay);
+    const stock = bySym.get(f.code);
+    if (i < 0 || !syms.includes(f.code) || !replayBarUsable(stock?.get(f.tradingDay), f.tradingDay)) {
+      unavailable++;
+      for (const h of horizonStats) h.unavailable++;
+      const rejected = { fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
+        status: 'invalid-fill-session', targetDay: null, changePct: null, targetClose: null };
+      detail.push(rejected);
+      horizonDetail.push({ ...rejected, sessionsAvailable: 0, windows: Object.fromEntries(REVIEW_HORIZONS.map(d =>
+        [d, { status: rejected.status, targetDay: null, changePct: null, targetClose: null,
+          recomputedChangePct: null, arithmeticConsistent: null }])) });
+      continue;
+    }
     const sessions = dates.slice(i + 1, i + 21); // 最多 20 个真实后续交易日
     if (sessions.length < 1) {
       unavailable++;
@@ -493,8 +516,9 @@ function nextSessionReview(root, business, dates, bySym, syms) {
             recomputedChangePct: null, arithmeticConsistent: true }])) });
       continue;
     }
-    const bars = sessions.map(d => {
-      const b = bySym.get(f.code).get(d);
+    const gap = sessions.findIndex(d => !replayBarUsable(stock.get(d), d));
+    const bars = (gap < 0 ? sessions : sessions.slice(0, gap)).map(d => {
+      const b = stock.get(d);
       // 档案真实声明的原始报价首次可知时点单独保留；knownAt 是本地回看回执，不是首次可知时点。
       return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
         knownAt: closeOf(d) + 1000, corporateAction: false, corporateActionKnownAt: closeOf(d),
@@ -502,10 +526,6 @@ function nextSessionReview(root, business, dates, bySym, syms) {
         declaredSourceTimeRole: 'frozen-archive-replay', localReplayReceiptAt: closeOf(d) + 1000,
         independentSameDaySourceArchive: false };
     });
-    const asOf = closeOf(sessions.at(-1)) + 60000, recordedAt = asOf + 1000, now = recordedAt + 1000;
-    const ev = { kind: 'analysis', recordedAt, hash: sha256('wb128-archive-' + f.id),
-      data: { provider: PROVIDER, symbol: f.code, priceBasis: 'unadjusted',
-        observationHash: sha256(JSON.stringify(bars)), asOf, bars } };
     const pick = { code: f.code, source: PROVIDER, priceBasis: 'unadjusted', price: f.price };
     const windows = {};
     for (const days of REVIEW_HORIZONS) {
@@ -516,6 +536,18 @@ function nextSessionReview(root, business, dates, bySym, syms) {
           note: '真实后续交易日不足，不补零、不推断后效' };
         continue;
       }
+      if (days > bars.length) {
+        horizonStats.find(h => h.days === days).unavailable++;
+        windows[days] = { status: 'unavailable-archive-window', firstMissingOrInvalidDay: sessions[gap],
+          targetDay: sessions[days - 1], changePct: null, targetClose: null,
+          recomputedChangePct: null, arithmeticConsistent: null };
+        continue;
+      }
+      const prefix = bars.slice(0, days), asOf = closeOf(sessions[days - 1]) + 60000;
+      const recordedAt = asOf + 1000, now = recordedAt + 1000;
+      const ev = { kind: 'analysis', recordedAt, hash: sha256('wb128-archive-' + f.id + '-' + days),
+        data: { provider: PROVIDER, symbol: f.code, priceBasis: 'unadjusted',
+          observationHash: sha256(JSON.stringify(prefix)), asOf, bars: prefix } };
       let w;
       try { w = reviewOriginalPriceWindow(pick, sessions.slice(0, days), days, [ev], now, false); }
       catch (e) { w = { status: 'engine-error', reason: e.message }; }
@@ -605,11 +637,12 @@ function freezeDailyCohorts(dates, syms, bySym, split) {
   const first = Math.max(21, split - 60);
   for (let i = first; i <= dates.length - 1; i++) {
     const day = dates[i], now = cutOffOf(day);
-    const signals = syms.map(sym => ({
+    const signals = syms.filter(sym => replayBarUsable(bySym.get(sym)?.get(day), day)).map(sym => ({
       signalId: 'WB129-' + day + '-' + sym, symbol: sym, system: 'research',
       cohort: 'wb129-original-after-close-queue', provenance: REAL_INPUT,
       signalDate: day, signalAt: now, baselineClose: bySym.get(sym).get(day).close,
     }));
+    if (!signals.length) continue;
     const cohort = freezeCohort({ schemaVersion: 1, feed, signals }, { now, recordProtocol: true });
     // 原模块复算冻结载荷（与 forward-signal-observer.verifyCohort 同一不可变指纹口径）。
     const { fingerprint, ...payload } = cohort;
@@ -627,13 +660,16 @@ function freezeDailyCohorts(dates, syms, bySym, split) {
 function marketPayload(feed, dates, syms, bySym, asOfIdx, fromIdx) {
   const asOf = dates[asOfIdx];
   const stocks = syms.map(sym => {
-    const m = bySym.get(sym), bars = [];
+    const m = bySym.get(sym), bars = [], corporateActions = [];
     for (let k = fromIdx; k <= asOfIdx; k++) {
-      const b = m.get(dates[k]);
-      if (!b) continue;
+      const b = m?.get(dates[k]);
+      if (b?.corporateAction) corporateActions.push(dates[k]);
+      // Retain a continuous prefix. Never jump a missing session or fill
+      // an explicitly unresolved action with a later gross price.
+      if (!replayBarUsable(b, dates[k])) break;
       bars.push({ date: b.date, close: b.close, volume: b.volume, suspended: false });
     }
-    return { symbol: sym, bars, corporateActions: [] };
+    return { symbol: sym, bars, corporateActions };
   });
   return { schemaVersion: 1, feed, asOf, observedAt: cutOffOf(asOf), calendar: dates, stocks,
     corporateActionDeclaration: 'archive-declared-empty-not-independent-source' };
@@ -664,16 +700,22 @@ function maturedLabelsForDay(dayIdx, dates, syms, bySym, chain) {
     }
     if (ORIGINAL_HORIZONS.includes(h)) {
       const sessions = dates.slice(srcIdx + 1, srcIdx + 1 + h), target = sessions.at(-1);
+      const complete = new Set(market.stocks.filter(s => s.bars.length === h + 1).map(s => s.symbol));
       for (const s of entry.cohort.signals) {
-        const bar = bySym.get(s.symbol).get(target);
+        const bar = complete.has(s.symbol) ? bySym.get(s.symbol).get(target) : null;
         const pct = s.baselineClose > 0 && bar ? (bar.close / s.baselineClose - 1) * 100 : null;
         labels.push({ horizonKind: 'original', horizon: h, signalId: s.signalId, symbol: s.symbol,
-          signalDay: s.signalDate, targetDay: target, status: finite(pct) ? 'observed' : 'missing-or-suspended',
+          signalDay: s.signalDate, targetDay: target, status: finite(pct) ? 'observed' : 'unavailable-archive-window',
           returnPct: finite(pct) ? round(pct, 6) : null, source: 'frozen-archive-real-close',
           basis: 'unadjusted-gross-price-change' });
       }
       // 原复盘引擎对真实子集的逐期限算术核对（不是自报通过）。
       for (const s of entry.cohort.signals.slice(0, 3)) {
+        if (!complete.has(s.symbol)) {
+          engineChecks.push({ horizon: h, symbol: s.symbol, status: 'unavailable-archive-window',
+            changePct: null, recomputedChangePct: null, arithmeticConsistent: null });
+          continue;
+        }
         const bars = sessions.map(d => {
           const b = bySym.get(s.symbol).get(d);
           return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,

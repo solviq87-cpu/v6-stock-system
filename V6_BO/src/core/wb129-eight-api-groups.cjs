@@ -232,10 +232,15 @@ function groupLearningDaily(c, spec) {
     proj('dailyReportArchive.previousVersionId', last.archive.previousVersionId, 'buildLearningDailyLedger→dailyReports[108].archive', last.archive.evidencePath, '版本链核对'),
     proj('history.status', hist.status, 'queryLearningDailyHistory', V(c, 'wb128Verification') + '#/learning/dailyLearning/dailyReport', '按日日报历史查询'),
     proj('history.total', hist.total, 'queryLearningDailyHistory', V(c, 'wb128Verification'), '按日日报历史查询'),
-    proj('history.rows[0].completedAt', hist.rows[0]?.completedAt ?? null, 'queryLearningDailyHistory→rows', V(c, 'wb128Verification'), '完成时点'),
-    proj('newValidSamples.today', last.newValidSamples.today, 'buildLearningDailyLedger→dailyReports[108]', V(c, 'wb122'), '当日新增有效样本'),
-    proj('newValidSamples.cumulativeThroughDay', last.newValidSamples.cumulativeThroughDay, 'buildLearningDailyLedger→dailyReports[108]', V(c, 'wb122'), '当日新增有效样本累计'),
+    proj('history.rows[0].completedAt', hist.rows[0]?.completedAt ?? null, 'queryLearningDailyHistory→rows', V(c, 'wb128Verification'), '历史诊断时点（实际学习完成时间未知）'),
+    proj('newValidSamples.today', last.newValidSamples.today, 'buildLearningDailyLedger→dailyReports[108]', V(c, 'wb122'), '历史回放当日成熟样本'),
+    proj('newValidSamples.cumulativeThroughDay', last.newValidSamples.cumulativeThroughDay, 'buildLearningDailyLedger→dailyReports[108]', V(c, 'wb122'), '历史回放累计成熟样本'),
+    proj('reportClock', { completedAtBasis: last.completedAtBasis, reportAsOf: last.reportAsOf,
+      reportBasis: last.reportBasis, actualLearningCompletedAt: last.actualLearningCompletedAt,
+      actualLearningSamples: last.actualLearningSamples }, 'buildLearningDailyLedger→dailyReports[108]',
+      last.archive.evidencePath, '回放范围与实际学习回执分列'),
     proj('dailyLearningContent', { validSamples: last.dailyLearningContent.validSamples,
+      validSamplesUnit: last.dailyLearningContent.validSamplesUnit, icWindow: last.dailyLearningContent.icWindow,
       inputRows: last.dailyLearningContent.inputRows,
       health: last.dailyLearningContent.health.map(x => ({ factorId: x.factorId, status: x.status, validCount: x.validCount })),
       icDiagnostics: last.dailyLearningContent.icDiagnostics,
@@ -252,7 +257,7 @@ function groupLearningDaily(c, spec) {
         { maturedLabels: v.maturedLabels, legalIndependent: v.legalIndependent, excluded: v.excluded, exclusionReason: v.exclusionReason }])),
       trialBudget: last.trialBudget, shadowTrial: last.shadowTrial, approval: last.approval },
       'forward-signal-observer.js / daily-pick-review.js / factor-global-trial-budget.js', V(c, 'wb128Verification'), '候选级验证明细'),
-    proj('completedAt', last.completedAt, 'buildLearningDailyLedger→dailyReports[108]', last.archive.evidencePath, '完成时点'),
+    proj('completedAt', last.completedAt, 'buildLearningDailyLedger→dailyReports[108]', last.archive.evidencePath, '历史诊断时点（实际学习完成时间未知）'),
   ];
   g.projections = p.concat([
     proj('version', last.version, 'WB128 继承 109 个版本 ID + 逐日链核对', V(c, 'wb128Verification'), '正式/影子身份与版本'),
@@ -299,9 +304,11 @@ function groupLearningDaily(c, spec) {
       last.maturityLabels.research['60'].observed > 0 && last.exclusions.reviewLegalIndependent === 0 &&
       last.trialBudget.status === 'budget-available' && last.approval.preregistrationStatus === 'unavailable',
       'real-runtime-response', [V(c, 'wb128Verification')]),
-    cond('G1-7', '完成时点', { completedAt: last.completedAt, asOfKnownData: last.asOfKnownData,
+    cond('G1-7', '历史诊断时点（缺实际学习回执）', { completedAt: last.completedAt, asOfKnownData: last.asOfKnownData,
+      completedAtBasis: last.completedAtBasis, actualLearningCompletedAt: last.actualLearningCompletedAt,
       noFutureData: last.noFutureData },
-      !Number.isNaN(Date.parse(last.completedAt)) && last.noFutureData === true,
+      last.completedAtBasis === 'historical-diagnostic-clock' && last.reportBasis === 'historical-replay-only' &&
+      Date.parse(last.completedAt) <= Date.parse(last.reportAsOf) && last.noFutureData === true,
       'real-runtime-response', [last.archive.evidencePath]),
   ];
   g.unavailable = [
@@ -469,7 +476,7 @@ function groupShadowApproval(c, spec) {
     proj('approvalAndRollback', { approval: last.approval, rollbackPointer: last.version.rollbackPointer,
       rollbackReceipts: last.version.rollbackReceipts, realRollbackVerified: last.version.realRollbackVerified,
       preregistrationStatus: last.approval.preregistrationStatus, rejectionReason: last.approval.rejectionReason,
-      completedAt: last.completedAt, evidencePath: last.archive.evidencePath,
+      completedAt: last.completedAt, completedAtBasis: last.completedAtBasis, approvedAt: null, evidencePath: last.archive.evidencePath,
       approver: null, beforeValue: null, afterValue: null },
       V(c, 'wb128Verification') + '#/learning', V(c, 'wb128Verification'),
       '变更前后数值/原因/时点/真实审批状态/审批人/批准拒绝/证据和回滚',
@@ -502,7 +509,7 @@ function groupShadowApproval(c, spec) {
     cond('G3-3', '真实审批状态/原因/时点/证据和回滚',
       { rejectionReason: last.approval.rejectionReason, requiresOriginalHumanApproval: last.approval.requiresOriginalHumanApproval,
         preregistrationStatus: last.approval.preregistrationStatus, preregistrationRefusal: last.approval.preregistrationRefusal,
-        completedAt: last.completedAt, evidencePath: last.archive.evidencePath,
+        completedAt: last.completedAt, completedAtBasis: last.completedAtBasis, approvedAt: null, evidencePath: last.archive.evidencePath,
         rollbackPointer: last.version.rollbackPointer, realRollbackVerified: last.version.realRollbackVerified },
       typeof last.approval.rejectionReason === 'string' && last.approval.requiresOriginalHumanApproval === true &&
       last.approval.preregistrationStatus === 'unavailable' && !Number.isNaN(Date.parse(last.completedAt)) &&

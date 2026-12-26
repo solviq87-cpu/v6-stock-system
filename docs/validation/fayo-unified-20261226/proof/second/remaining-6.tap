@@ -1,0 +1,472 @@
+TAP version 13
+# Subtest: real recorded 2026 Shanghai/Shenzhen calendar retains 242 explicit sessions
+ok 1 - real recorded 2026 Shanghai/Shenzhen calendar retains 242 explicit sessions
+  ---
+  duration_ms: 1.499789
+  type: 'test'
+  ...
+# Subtest: complete observed daily bars report provider-calendar shape consistency, never exchange/live certification
+ok 2 - complete observed daily bars report provider-calendar shape consistency, never exchange/live certification
+  ---
+  duration_ms: 13.835738
+  type: 'test'
+  ...
+# Subtest: two numerically identical histories may BOTH omit an open day; explicit coverage audit catches it
+ok 3 - two numerically identical histories may BOTH omit an open day; explicit coverage audit catches it
+  ---
+  duration_ms: 13.610339
+  type: 'test'
+  ...
+# Subtest: a verified-shape BaoStock suspension row is only provider-declared, no fake candle is created
+ok 4 - a verified-shape BaoStock suspension row is only provider-declared, no fake candle is created
+  ---
+  duration_ms: 24.588382
+  type: 'test'
+  ...
+# Subtest: suspended source record claiming real turnover is contradictory and never normalized
+ok 5 - suspended source record claiming real turnover is contradictory and never normalized
+  ---
+  duration_ms: 1.694682
+  type: 'test'
+  ...
+# Subtest: a purported suspension on an existing OHLC trading date is quarantined, not accepted as a real halt
+ok 6 - a purported suspension on an existing OHLC trading date is quarantined, not accepted as a real halt
+  ---
+  duration_ms: 33.900857
+  type: 'test'
+  ...
+# Subtest: nontrading official holidays cannot become daily price bars even if prices are self-consistent
+ok 7 - nontrading official holidays cannot become daily price bars even if prices are self-consistent
+  ---
+  duration_ms: 9.850807
+  type: 'test'
+  ...
+# Subtest: zero-volume day cannot be inferred to be a certified suspended stock
+ok 8 - zero-volume day cannot be inferred to be a certified suspended stock
+  ---
+  duration_ms: 9.506056
+  type: 'test'
+  ...
+# Subtest: bad explicit halt evidence rejects missing time, wrong symbol and future claims
+ok 9 - bad explicit halt evidence rejects missing time, wrong symbol and future claims
+  ---
+  duration_ms: 6.138476
+  type: 'test'
+  ...
+# Subtest: respect calendar first observation, closed sessions and the end of known coverage
+ok 10 - respect calendar first observation, closed sessions and the end of known coverage
+  ---
+  duration_ms: 46.051226
+  type: 'test'
+  ...
+# Subtest: source dataset and optional suspension arrays must obey strict A-share constraints
+ok 11 - source dataset and optional suspension arrays must obey strict A-share constraints
+  ---
+  duration_ms: 25.329939
+  type: 'test'
+  ...
+# Subtest: 非法买入日或证券不能回看档案首日，正常模拟成交以买入价核算
+ok 12 - 非法买入日或证券不能回看档案首日，正常模拟成交以买入价核算
+  ---
+  duration_ms: 8.817701
+  type: 'test'
+  ...
+# Subtest: 模拟复盘与两种学习期限均拒绝缺档、停牌、迟到及非最终日线
+ok 13 - 模拟复盘与两种学习期限均拒绝缺档、停牌、迟到及非最终日线
+  ---
+  duration_ms: 508.147629
+  type: 'test'
+  ...
+# Subtest: 第3交易日缺档或公司行动仅影响跨过该日的窗口，保留已成熟的第一日结果
+ok 14 - 第3交易日缺档或公司行动仅影响跨过该日的窗口，保留已成熟的第一日结果
+  ---
+  duration_ms: 130.095253
+  type: 'test'
+  ...
+# Subtest: official fixed POST; research only, exact source clock and no credential echo
+ok 15 - official fixed POST; research only, exact source clock and no credential echo
+  ---
+  duration_ms: 121.916215
+  type: 'test'
+  ...
+# Subtest: no credential makes zero requests
+ok 16 - no credential makes zero requests
+  ---
+  duration_ms: 0.331639
+  type: 'test'
+  ...
+# Subtest: invalid credential makes zero requests
+ok 17 - invalid credential makes zero requests
+  ---
+  duration_ms: 0.273562
+  type: 'test'
+  ...
+# Subtest: no entitlement makes zero requests
+ok 18 - no entitlement makes zero requests
+  ---
+  duration_ms: 0.238419
+  type: 'test'
+  ...
+# Subtest: insufficient budget makes zero requests
+ok 19 - insufficient budget makes zero requests
+  ---
+  duration_ms: 3.639982
+  type: 'test'
+  ...
+# Subtest: closed market makes zero requests
+ok 20 - closed market makes zero requests
+  ---
+  duration_ms: 0.332511
+  type: 'test'
+  ...
+# Subtest: wrong symbol rejects without leaking response
+ok 21 - wrong symbol rejects without leaking response
+  ---
+  duration_ms: 21.583105
+  type: 'test'
+  ...
+# Subtest: duplicate rows rejects without leaking response
+ok 22 - duplicate rows rejects without leaking response
+  ---
+  duration_ms: 16.669015
+  type: 'test'
+  ...
+# Subtest: unknown timestamp rejects without leaking response
+ok 23 - unknown timestamp rejects without leaking response
+  ---
+  duration_ms: 40.423476
+  type: 'test'
+  ...
+# Subtest: future timestamp rejects without leaking response
+ok 24 - future timestamp rejects without leaking response
+  ---
+  duration_ms: 12.368808
+  type: 'test'
+  ...
+# Subtest: invalid date rejects without leaking response
+ok 25 - invalid date rejects without leaking response
+  ---
+  duration_ms: 12.865787
+  type: 'test'
+  ...
+# Subtest: missing price rejects without leaking response
+ok 26 - missing price rejects without leaking response
+  ---
+  duration_ms: 9.877015
+  type: 'test'
+  ...
+# Subtest: duplicate price rejects without leaking response
+ok 27 - duplicate price rejects without leaking response
+  ---
+  duration_ms: 32.177883
+  type: 'test'
+  ...
+# Subtest: provider error rejects without leaking response
+ok 28 - provider error rejects without leaking response
+  ---
+  duration_ms: 40.915262
+  type: 'test'
+  ...
+# Subtest: unknown quota rejects without leaking response
+ok 29 - unknown quota rejects without leaking response
+  ---
+  duration_ms: 7.875471
+  type: 'test'
+  ...
+# Subtest: unexpected usage rejects without leaking response
+ok 30 - unexpected usage rejects without leaking response
+  ---
+  duration_ms: 14.226166
+  type: 'test'
+  ...
+# Subtest: exact 15s boundary; old and cross-date quotes stay dated
+ok 31 - exact 15s boundary; old and cross-date quotes stay dated
+  ---
+  duration_ms: 27.689312
+  type: 'test'
+  ...
+# Subtest: transport timeout and oversized body fail closed, no retry
+ok 32 - transport timeout and oversized body fail closed, no retry
+  ---
+  duration_ms: 233.302061
+  type: 'test'
+  ...
+# Subtest: redirect is rejected even if a transport reports HTTP 200
+ok 33 - redirect is rejected even if a transport reports HTTP 200
+  ---
+  duration_ms: 26.106868
+  type: 'test'
+  ...
+# Subtest: clock rollback rejected
+ok 34 - clock rollback rejected
+  ---
+  duration_ms: 22.434449
+  type: 'test'
+  ...
+# Subtest: Shenzhen identity, no invented time aliases
+ok 35 - Shenzhen identity, no invented time aliases
+  ---
+  duration_ms: 0.772213
+  type: 'test'
+  ...
+# Subtest: covered weekday excluded by research calendar does not spend quota
+ok 36 - covered weekday excluded by research calendar does not spend quota
+  ---
+  duration_ms: 0.22584
+  type: 'test'
+  ...
+# Subtest: calendar unknown, malformed, or unreadable fails closed before quota use
+ok 37 - calendar unknown, malformed, or unreadable fails closed before quota use
+  ---
+  duration_ms: 0.407304
+  type: 'test'
+  ...
+# Subtest: original bundled calendar refuses a weekday beyond its coverage SH
+ok 38 - original bundled calendar refuses a weekday beyond its coverage SH
+  ---
+  duration_ms: 4.24951
+  type: 'test'
+  ...
+# Subtest: iFinD respects year-end and May closures before any request SH
+ok 39 - iFinD respects year-end and May closures before any request SH
+  ---
+  duration_ms: 112.088203
+  type: 'test'
+  ...
+# Subtest: iFinD accepts covered year-end and reopening dates only as research observations SH
+ok 40 - iFinD accepts covered year-end and reopening dates only as research observations SH
+  ---
+  duration_ms: 51.543704
+  type: 'test'
+  ...
+# Subtest: original bundled calendar refuses a weekday beyond its coverage SZ
+ok 41 - original bundled calendar refuses a weekday beyond its coverage SZ
+  ---
+  duration_ms: 5.891593
+  type: 'test'
+  ...
+# Subtest: iFinD respects year-end and May closures before any request SZ
+ok 42 - iFinD respects year-end and May closures before any request SZ
+  ---
+  duration_ms: 80.763566
+  type: 'test'
+  ...
+# Subtest: iFinD accepts covered year-end and reopening dates only as research observations SZ
+ok 43 - iFinD accepts covered year-end and reopening dates only as research observations SZ
+  ---
+  duration_ms: 122.235086
+  type: 'test'
+  ...
+# Subtest: receipt clock jumping to another session day cannot return a quote
+ok 44 - receipt clock jumping to another session day cannot return a quote
+  ---
+  duration_ms: 6.485197
+  type: 'test'
+  ...
+# Subtest: configured free grant is used without a separate enable flag
+ok 45 - configured free grant is used without a separate enable flag
+  ---
+  duration_ms: 20.942702
+  type: 'test'
+  ...
+# Subtest: missing entitlement or governor denial never spends quota
+ok 46 - missing entitlement or governor denial never spends quota
+  ---
+  duration_ms: 4.670344
+  type: 'test'
+  ...
+# Subtest: a failed physical request consumes a reservation without retries
+ok 47 - a failed physical request consumes a reservation without retries
+  ---
+  duration_ms: 14.388039
+  type: 'test'
+  ...
+# Subtest: WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正式签收
+ok 48 - WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正式签收
+  ---
+  duration_ms: 4.014186
+  type: 'test'
+  ...
+# Subtest: WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）
+ok 49 - WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）
+  ---
+  duration_ms: 694.086363
+  type: 'test'
+  ...
+# Subtest: WB-123 47 候选证据集与 WB-120 原复核记录逐项一致（按各自原验收条件，不叠加）
+ok 50 - WB-123 47 候选证据集与 WB-120 原复核记录逐项一致（按各自原验收条件，不叠加）
+  ---
+  duration_ms: 1.891779
+  type: 'test'
+  ...
+# Subtest: WB-123 39 项 B 补证与 46 项 A 直接继承口径正确，不重复开发/计数
+ok 51 - WB-123 39 项 B 补证与 46 项 A 直接继承口径正确，不重复开发/计数
+  ---
+  duration_ms: 7.297431
+  type: 'test'
+  ...
+# Subtest: WB-123 台账分母、183 分布与继承基线不变
+ok 52 - WB-123 台账分母、183 分布与继承基线不变
+  ---
+  duration_ms: 0.320693
+  type: 'test'
+  ...
+# Subtest: WB123 governor archive is distinct from the reviewed concurrent readback implementation
+ok 53 - WB123 governor archive is distinct from the reviewed concurrent readback implementation
+  ---
+  duration_ms: 0.888739
+  type: 'test'
+  ...
+# Subtest: H3 敏感键：api_key/privateKey/sessionId/sharecode 等全过滤
+ok 54 - H3 敏感键：api_key/privateKey/sessionId/sharecode 等全过滤
+  ---
+  duration_ms: 1.868715
+  type: 'test'
+  ...
+# Subtest: H3 普通键下敏感字符串值脱敏（webhook/Bearer/query/userinfo）
+ok 55 - H3 普通键下敏感字符串值脱敏（webhook/Bearer/query/userinfo）
+  ---
+  duration_ms: 18.740039
+  type: 'test'
+  ...
+# Subtest: H3 导出整包过滤 + 循环引用不崩
+ok 56 - H3 导出整包过滤 + 循环引用不崩
+  ---
+  duration_ms: 0.941618
+  type: 'test'
+  ...
+# Subtest: H3 各导出点接入 redactSensitive（整包过滤）
+ok 57 - H3 各导出点接入 redactSensitive（整包过滤）
+  ---
+  duration_ms: 28.199832
+  type: 'test'
+  ...
+# Subtest: P0 短线 hub 深链 16 个既有 nova 路由
+ok 58 - P0 短线 hub 深链 16 个既有 nova 路由
+  ---
+  duration_ms: 9.37551
+  type: 'test'
+  ...
+# Subtest: C39 assistantCardRows：缺失未判定不转储
+ok 59 - C39 assistantCardRows：缺失未判定不转储
+  ---
+  duration_ms: 0.821337
+  type: 'test'
+  ...
+# Subtest: C34 sourceAuthRows：只读受限 + 不拉 source-all
+ok 60 - C34 sourceAuthRows：只读受限 + 不拉 source-all
+  ---
+  duration_ms: 0.35908
+  type: 'test'
+  ...
+# Subtest: C35 releaseCardRows：count 不一致标未判定+issue
+ok 61 - C35 releaseCardRows：count 不一致标未判定+issue
+  ---
+  duration_ms: 1.419027
+  type: 'test'
+  ...
+# Subtest: C38 abnormalMoveRows：partial 不假绿
+ok 62 - C38 abnormalMoveRows：partial 不假绿
+  ---
+  duration_ms: 13.190326
+  type: 'test'
+  ...
+# Subtest: C04 auctionStrongRows：sent=true 拒绝呈现为 dry 预览
+ok 63 - C04 auctionStrongRows：sent=true 拒绝呈现为 dry 预览
+  ---
+  duration_ms: 0.66389
+  type: 'test'
+  ...
+# Subtest: C03 scanStatusRows：缺字段未判定 + scan-now 边界
+ok 64 - C03 scanStatusRows：缺字段未判定 + scan-now 边界
+  ---
+  duration_ms: 0.489908
+  type: 'test'
+  ...
+# Subtest: C24 isEmptyArchiveError：空档案识别、真错误不吞
+ok 65 - C24 isEmptyArchiveError：空档案识别、真错误不吞
+  ---
+  duration_ms: 0.429607
+  type: 'test'
+  ...
+# Subtest: M8 C37 cards 任意数组不直接计数
+ok 66 - M8 C37 cards 任意数组不直接计数
+  ---
+  duration_ms: 44.610782
+  type: 'test'
+  ...
+# Subtest: M8 C37 positions/账本 empty 与数量矛盾标待核验
+ok 67 - M8 C37 positions/账本 empty 与数量矛盾标待核验
+  ---
+  duration_ms: 0.531791
+  type: 'test'
+  ...
+# Subtest: M8 reviewEnvelopeState has 不恒真
+ok 68 - M8 reviewEnvelopeState has 不恒真
+  ---
+  duration_ms: 0.414965
+  type: 'test'
+  ...
+# Subtest: M1/M10/L1 market 候选身份与节流口径（源码断言）
+ok 69 - M1/M10/L1 market 候选身份与节流口径（源码断言）
+  ---
+  duration_ms: 3.114891
+  type: 'test'
+  ...
+# Subtest: H4/M5/M7/L3 muse-live 守卫与 handoff 落点（源码断言）
+ok 70 - H4/M5/M7/L3 muse-live 守卫与 handoff 落点（源码断言）
+  ---
+  duration_ms: 3.098616
+  type: 'test'
+  ...
+# Subtest: M9 server 防御：publishedAt/watch.items/study.facts（源码断言）
+ok 71 - M9 server 防御：publishedAt/watch.items/study.facts（源码断言）
+  ---
+  duration_ms: 44.798991
+  type: 'test'
+  ...
+# Subtest: 导航命名对齐：市场/持仓/推送落点不变
+ok 72 - 导航命名对齐：市场/持仓/推送落点不变
+  ---
+  duration_ms: 1.30119
+  type: 'test'
+  ...
+# Subtest: committed sw.js hash matches precache content (stale-hash gate)
+ok 73 - committed sw.js hash matches precache content (stale-hash gate)
+  ---
+  duration_ms: 25.58266
+  type: 'test'
+  ...
+# Subtest: CLI --check passes on the committed tree and writes nothing
+ok 74 - CLI --check passes on the committed tree and writes nothing
+  ---
+  duration_ms: 529.574996
+  type: 'test'
+  ...
+# Subtest: changing a precached asset changes the cache hash; unchanged tree is deterministic
+ok 75 - changing a precached asset changes the cache hash; unchanged tree is deterministic
+  ---
+  duration_ms: 10.598557
+  type: 'test'
+  ...
+# Subtest: missing precache asset fails closed instead of hashing air
+ok 76 - missing precache asset fails closed instead of hashing air
+  ---
+  duration_ms: 3.371457
+  type: 'test'
+  ...
+# Subtest: assetPathFor maps entry aliases and strips cache-busting queries
+ok 77 - assetPathFor maps entry aliases and strips cache-busting queries
+  ---
+  duration_ms: 0.274284
+  type: 'test'
+  ...
+1..77
+# tests 77
+# suites 0
+# pass 77
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2231.820243

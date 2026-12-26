@@ -35,7 +35,22 @@ test('legacy recovery desktop and phone retain their historical version and exac
  }
  // 86f308f5 corrected only the legacy auction denominator and its disclosure.
  // Pin both exact inputs and prove their protected outputs differ only there.
- const controller=read('public/assets/app.js'),correctedPrimary=`  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
+ // Invert only the reviewed renderPaper lines and verify each of the
+ // three input/output pairs, even when running without Git metadata.
+ const paper=read('public/assets/app.js');
+ const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
+ assert.equal(digest(paper),'39300eaa677052a8de97fd95ca94ef05b873b01fa56a32a1f5542af72c17d92a');
+ const render=require('../src/server/legacy-controller');
+ const paperServed=render(Buffer.from(paper));
+ assert.equal(digest(paperServed),'0fe7a20576b566282e3837f3a6114a48498b5d1036bd9be22cbb4b1f6b4ef5d5');
+ assert.deepEqual(render(paperServed),paperServed);
+ assert.throws(()=>render(Buffer.from(paper+'\n')),/Unknown/);
+ const lines=paper.split(/(?<=\n)/);
+ for(const [start,count,prior] of [...require('./helpers/legacy-paper-delta.json')].reverse()){
+   assert.ok(start>=2915&&start+count<=2978);
+   lines.splice(start,count,prior);
+ }
+ const controller=lines.join(''),correctedPrimary=`  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
   const list=primary.filter(x=>x.reviewScope==='opening');
   const indicative=primary.filter(x=>x.reviewScope==='indicative').length;
 `,frozenPrimary="  const list = (items || []).filter(x => x && x.outcome);\n",correctedDisclosure=`  if(primary.length>list.length)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+(primary.length-indicative-list.length)+' 条，均不计入开盘样本。</p>';

@@ -1,5 +1,7 @@
 // 凤凰 UI 线子任务F round2 回归：红方高4/中10/低5 + 设计落地投影。
 // 原反例复跑：畸形回包、敏感转储、假绿口径不得换容易样例。
+import vm from 'node:vm';
+import { aShareCalendarDate } from '../src/core/a-share-calendar.js';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -198,7 +200,28 @@ test("H4/M5/M7/L3 muse-live 守卫与 handoff 落点（源码断言）", () => {
 
 test("M9 server 防御：publishedAt/watch.items/study.facts（源码断言）", () => {
   const server = read("../server.js");
-  assert.match(server, /Number\.isSafeInteger\(acquisition\.publishedAt\)/);
+  assert.match(server, /const acquisition=boundMarketReceipt\(day\|\|session\.day\)/);
+  const body=server.match(/function boundMarketReceipt\([\s\S]+?\n\}/)?.[0];
+  assert.match(body,/Number\.isSafeInteger\(a\.publishedAt\)/);
+  const t=Date.parse('2026-12-25T15:01:00+08:00');
+  const S={};
+  const project=vm.runInNewContext('('+body+')',{S,aShareCalendarDate});
+  const day='20261225';
+  assert.equal(project(day,t),null);
+  S.marketAcquisition={stockSnapshotAt:t,publishedAt:t};
+  assert.equal(project(day,t),null);
+  S.stocksAt=t; S.stocksVersion='batch-one';
+  const receipt={snapshotVersion:S.stocksVersion,stockSnapshotAt:t,publishedAt:t};
+  for(const patch of [{snapshotVersion:'other'},{stockSnapshotAt:t-1},{publishedAt:undefined},
+    {publishedAt:t-1},{publishedAt:t+1},{publishedAt:t-.5},{publishedAt:Infinity}]){
+    S.marketAcquisition={...receipt,...patch};
+    assert.equal(project(day,t),null);
+  }
+  S.marketAcquisition=receipt;
+  assert.equal(project(day,t),receipt);
+  assert.equal(project('20261224',t),null);
+  S.marketAcquisition={...receipt,publishedAt:t+86400000};
+  assert.equal(project(day,t+86400000),null);
   assert.match(server, /Array\.isArray\(watch\.items\)/);
   assert.match(server, /typeof study\.facts==='object'/);
   assert.match(server, /Number\.isSafeInteger\(S\.marketAcquisition\.publishedAt\)/);

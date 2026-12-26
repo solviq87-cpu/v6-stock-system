@@ -18,13 +18,14 @@ for(const symbol of ['600000','000001','920001']){
 check('before observed',C.readResearchCalendar({asOf:'2026-12-25T08:12:03.464Z'}).calendar.to,'2026-12-31');
 check('learning next',I.nextDay('20261231'),'2027-01-04');
 const at=s=>Date.parse('2026-12-25T'+s+'+08:00'),t=at('09:25:15'),code='600000',tradeDate='2026-12-25';
-const auctionEvidence={code,quoteAt:t-1000,receivedAt:t,preClose:10,price:9.5,quoteSource:'eastmoney',auctionEvidenceKind:'provider-opening-field-before-continuous'};
+const auctionEvidence={code,open:9.5,volume:10000,amount:95000,quoteAt:t-1000,receivedAt:t,preClose:10,price:9.5,quoteSource:'eastmoney',auctionEvidenceKind:'provider-opening-field-before-continuous'};
 const auction={code,phase:'auction-0925',tradeDate,asOf:t,knownAt:t,prevClose:10,openGapPct:-5,auctionEvidence};
 const pre={...auction,phase:'pre-close',knownAt:at('15:00:00'),asOf:at('15:00:00'),auctionEvidence:undefined};
 const risk=(label,o,want='unknown')=>check(label,R.evaluateOvernightGapRisk(o).level,want);
 risk('pre leaking next gap',pre);risk('pre leaking reversal',{...pre,openGapPct:null,factors:{reversalAfterSpikePct:5}});
+risk('label without opening volume',{...auction,auctionEvidence:{...auctionEvidence,volume:undefined}});
 risk('bare',{...auction,auctionEvidence:undefined});risk('verified boundary',auction,'high');
-risk('minus three',{...auction,openGapPct:-3,auctionEvidence:{...auctionEvidence,price:9.7}},'elevated');
+risk('minus three',{...auction,openGapPct:-3,auctionEvidence:{...auctionEvidence,open:9.7,price:9.7,amount:97000}},'elevated');
 risk('conflict',{...auction,openGapPct:1});risk('wrong code',{...auction,auctionEvidence:{...auctionEvidence,code:'000001'}});
 risk('future',{...auction,auctionEvidence:{...auctionEvidence,receivedAt:t+1}});
 risk('duplicate',{...auction,previous:R.evaluateOvernightGapRisk(auction)});

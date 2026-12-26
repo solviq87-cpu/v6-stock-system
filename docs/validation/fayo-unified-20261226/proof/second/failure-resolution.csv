@@ -1,0 +1,26 @@
+原选集,归属,原测试文件,原失败名,当前通过名,TAP序号
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变,冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变,609
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节,只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节,610
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,the recovery fix leaves all other Phoenix signal dependencies byte-identical,the recovery fix leaves all other Phoenix signal dependencies byte-identical,611
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要,1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要,612
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,"Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest","Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",613
+clock/annual,WB129原失败,V6_BO/tests/wb129-architecture-audit.test.mjs,the aligned first callback changes only the timer adapter in the frozen Phoenix server,the aligned first callback changes only the timer adapter in the frozen Phoenix server,614
+clock/annual,WB129原失败,V6_BO/tests/wb129-baseline-p0-audit.test.mjs,冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包,冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包,629
+clock/annual,WB129原失败,V6_BO/tests/wb129-closure-substance.test.mjs,四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变,四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变,634
+clock/annual,WB129原失败,V6_BO/tests/wb129-closure-substance.test.mjs,八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变,八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变,638
+clock/annual,WB129原失败,V6_BO/tests/wb129-closure-substance.test.mjs,九、partitionEvidence 真实发现机制、验证依据与未预填边界,九、partitionEvidence 真实发现机制、验证依据与未预填边界,639
+clock/annual,WB129原失败,V6_BO/tests/wb129-closure-substance.test.mjs,"S3-K3 requires both independent restores, the exact server and private-read denial","S3-K3 requires both independent restores, the exact server and private-read denial",641
+clock/annual,WB129原失败,V6_BO/tests/wb129-intraday-consumers.test.mjs,一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据,一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据,655
+clock/annual,总市值旧口径,V6_BO/tests/wb129-strategy-pools.test.mjs,四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同,四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同,688
+clock/annual,总市值旧口径,V6_BO/tests/wb129-strategy-pools.test.mjs,九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先,九、用户主筛沪深主板总市值 50–300 亿元偏好、趋势向上、不追高、整体风险优先,693
+clock/annual,WB129原失败,V6_BO/tests/wb129-strategy-pools.test.mjs,十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行,十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行,695
+clock/annual,总市值旧口径,V6_BO/tests/wb129-strategy-pools.test.mjs,十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存,十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存,699
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-final-acceptance.test.js,A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分,A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分,340
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-final-acceptance.test.js,A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门,A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门,341
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-final-acceptance.test.js,A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变,A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变,342
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分,G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分,348
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回,G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回,349
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝,G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝,350
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝,G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝,351
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用,G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用,352
+clock/gap-neutral,低开证据,V6_BO/tests/overnight-gap-risk-evaluation.test.js,G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实,G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实,353

@@ -2920,13 +2920,16 @@ function renderPaper(suf, p, mirror) {
   //    现在由渲染方统一拼出来：副本身份 + 运行态 + 策略参数，一行说清楚。
   if (info) info.textContent = (mirror ? '🖥 副本实例 · 模拟盘由线上运行（此处为同步过来的账） · ' : '') +
     `${p.enabled && !mirror ? '▶ 自动交易中' : (mirror ? '' : '⏸ 已暂停')} · 初始 ${(p.initial / 10000).toFixed(0)} 万 · ${suf === 'Pool' ? '新进池买入·止盈8%/止损-3%·收益联动' : '涨停预选买入·止盈10%/止损-3%·收益联动'}`;
-  const pnl = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
+  const amount = v => Number.isFinite(v) ? v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const pnl = v => Number.isFinite(v) ? `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${v}</span>` : '—';
   document.getElementById('pp' + suf + 'Summary').innerHTML =
-    `<span class="tag">总资产 <b>${Math.round(p.equity).toLocaleString()}</b></span>` +
-    `<span class="tag">总收益 ${pnl(p.totalPnl)}（<b class="${p.totalPct > 0 ? 'up' : p.totalPct < 0 ? 'down' : ''}">${p.totalPct > 0 ? '+' : ''}${p.totalPct}%</b>）</span>` +
+    `<span class="tag">总资产 <b>${amount(p.equity)}</b></span>` +
+    `<span class="tag">总收益 ${pnl(p.totalPnl)}（<b class="${p.totalPct > 0 ? 'up' : p.totalPct < 0 ? 'down' : ''}">${Number.isFinite(p.totalPct) ? (p.totalPct>0?'+':'') + p.totalPct + '%' : '—'}</b>）</span>` +
     `<span class="tag">已实现盈亏 ${pnl(p.realized)}</span>` +
-    `<span class="tag">现金 <b>${Math.round(p.cash).toLocaleString()}</b></span>` +
-    `<span class="tag">持仓市值 ${Math.round(p.marketValue).toLocaleString()}</span>` +
+    `<span class="tag">现金 <b>${amount(p.cash)}</b>${p.cash<0?' · 余额异常':''}</span>` +
+    `<span class="tag">持仓市值 ${amount(p.marketValue)}</span>` +
+    (!Number.isFinite(p.equity) ? '<span class="tag">估值待核 · 请检查报价与账本</span>' :
+      p.valuationDay ? `<span class="tag">按 ${esc(p.valuationDay)} 盘后价格估值</span>` : '') +
     `<span class="tag">持仓 ${(p.positions || []).length} 只</span>` +
     // ⛔ 2026-10-08 补（cz 轮）：账户余额与逐笔流水是两份独立记录的账，以前从没对过。
     //    对不上时（改过本金 / 回拉把两套来源的流水归并 / 有成交没写进流水）以前完全看不出来，
@@ -2955,14 +2958,14 @@ function renderPaper(suf, p, mirror) {
   const valuationLabel = x => {
     const q=x.valuationQuote;
     if(!q)return '估值来源或时点未知';
-    if(q.valuationKind==='cost-basis')return '按成本估值 · 无报价';
+    if(q.valuationKind==='cost-basis')return '按成本估值的参考价 · 无报价，浮盈待核';
     if(q.valuationKind==='carried-mark')return '沿用上次价 · 时点未知';
     const source=({eastmoney:'东财',tencent:'腾讯',sina:'新浪',ths:'同花顺'})[q.quoteSource]||'未标明来源';
     const status=({'recent-unverified':'近时点未认证',stale:'原报价较旧',future:'时序异常',unknown:'原时点未知'})[q.quoteStatus]||'时点未知';
-    return `${source} · ${status} · 仅估值`;
+    return `${source} · ${q.tradeDate ? q.tradeDate+' · ' : ''}${status} · ${x.valuationIssue || '仅估值'}`;
   };
   document.getElementById('pp' + suf + 'Pos').innerHTML = '<tr><th>股票</th><th>买入价</th><th>估值价</th><th>盈亏</th><th>盈亏%</th><th>股数</th><th>持有</th><th>买入理由</th></tr>' +
-    (pos.length ? pos.map(x => `<tr${x.bad ? ' style="background:#fff5f5"' : ''}><td><b class="kl-link" onclick="openKline('${x.code}')" title="点开看K线：成本/止损/止盈线、买卖点、做T/锁仓、量能/大单资金/洗盘出货判定">${x.name}</b> <span class="muted">${x.code}</span>${x.bad ? ' <span class="tag" style="background:#ffe3e3;color:#c92a2a">⚠️利空</span>' : ''}</td><td>${x.buyPrice}</td><td>${x.lastPrice}<div class="muted" style="font-size:11px">${esc(valuationLabel(x))}</div></td><td>${pnl(x.pnl)}</td><td class="${x.pnlPct > 0 ? 'up' : x.pnlPct < 0 ? 'down' : ''}">${x.pnlPct > 0 ? '+' : ''}${x.pnlPct}%</td><td>${x.shares}</td><td>${x.days==null?'日期未知':x.days+'交易日'}</td><td class="muted">${x.reason || ''}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">暂无持仓（等待新信号触发自动买入）</td></tr>');
+    (pos.length ? pos.map(x => `<tr${x.bad ? ' style="background:#fff5f5"' : ''}><td><b class="kl-link" onclick="openKline('${x.code}')" title="点开看K线：成本/止损/止盈线、买卖点、做T/锁仓、量能/大单资金/洗盘出货判定">${x.name}</b> <span class="muted">${x.code}</span>${x.bad ? ' <span class="tag" style="background:#ffe3e3;color:#c92a2a">⚠️利空</span>' : ''}</td><td>${Number.isFinite(x.buyPrice) ? x.buyPrice : '—'}</td><td>${Number.isFinite(x.lastPrice) && x.lastPrice>0 ? x.lastPrice : '—'}<div class="muted" style="font-size:11px">${esc(valuationLabel(x))}</div></td><td>${Number.isFinite(x.pnl) ? pnl(x.pnl) : '—'}</td><td class="${x.pnlPct > 0 ? 'up' : x.pnlPct < 0 ? 'down' : ''}">${Number.isFinite(x.pnlPct) ? (x.pnlPct > 0 ? '+' : '') + x.pnlPct + '%' : '—'}</td><td>${x.shares}</td><td>${x.days==null?'日期未知':x.days+'交易日'}</td><td class="muted">${x.reason || ''}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">暂无持仓（等待新信号触发自动买入）</td></tr>');
   const tr = (p.trades || []).slice(0, 12);
   // ⛔ du 轮：同一份流水在系统里其实是三个数 —— 这里只画 12 笔、接口只给 30 笔、
   //    而对账按全量算。不把真实总数标出来，用户会以为看到的就是全部。

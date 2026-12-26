@@ -172,6 +172,6 @@ test('真实分钟行情输入与冻结接口未变', () => {
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, 'bbe2ddea47d5329fdfb80217f4f6e44538a82b34eedeaf65d137c6fc794b740d');
+  assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
   assert.equal(SEEDS.length, 26);
 });

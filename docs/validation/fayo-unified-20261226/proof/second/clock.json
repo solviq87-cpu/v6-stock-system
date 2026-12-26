@@ -1,0 +1,53 @@
+{
+  "test": "synthetic source-time contract",
+  "cases": {
+    "absent": {
+      "status": "insufficient-data",
+      "knownAt": null,
+      "level": "unknown",
+      "reason": "invalid-clock-security-or-phase"
+    },
+    "noIndependentClose": {
+      "status": "insufficient-data",
+      "knownAt": null,
+      "level": "unknown",
+      "reason": "缺少独立核验的前收盘价"
+    },
+    "sourceTime": {
+      "status": "insufficient-data",
+      "knownAt": 1798181913000,
+      "level": "unknown",
+      "reason": "收盘阶段没有经过验证的前夜预测，不得默认低风险，仅保留观察时钟"
+    },
+    "wrongDay": {
+      "status": "insufficient-data",
+      "knownAt": null,
+      "level": "unknown",
+      "reason": "invalid-clock-security-or-phase"
+    },
+    "future": {
+      "status": "insufficient-data",
+      "knownAt": null,
+      "level": "unknown",
+      "reason": "invalid-clock-security-or-phase"
+    },
+    "naked": {
+      "status": "insufficient-data",
+      "knownAt": null,
+      "level": "unknown",
+      "reason": "invalid-clock-security-or-phase"
+    },
+    "auction": {
+      "status": "evaluated",
+      "knownAt": 1798161912000,
+      "level": "high",
+      "reason": null
+    },
+    "conflict": {
+      "status": "insufficient-data",
+      "knownAt": 1798161912000,
+      "level": "unknown",
+      "reason": "开盘缺口与原价不一致"
+    }
+  }
+}

@@ -144,6 +144,24 @@ def validate_whole36_composition(audit, actual_conditions, approved, approved_wh
 # candidate first, then feed the exact previous generation through every
 # existing check, including older historical bindings. Never read Git at run time.
 def previous_generation(path, raw, audit_sha):
+    # The cross-year calendar and delayed-label checks changed one #1151
+    # source. Restore only its reviewed predecessor before verifying all
+    # existing intermediate archives and the original signed audit below.
+    if path == 'V6_BO/src/core/learning-outcome-integrity.js':
+        directory = HERE / 'source-continuity-1151-calendar'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != '58de4d5c82ef0efa918ce9b101cb4fc551c0e7e949a193eed09f383b83507d16':
+            raise ValueError('DTL #1151 calendar continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL #1151 calendar candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL #1151 calendar source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL #1151 calendar predecessor changed: ' + path)
+
     # The integrated candidate extends (never replaces) the #1149 binding.
     # Recover only the exact bytes expected at the previous checkpoint. This
     # verifies historical records, not acceptance of the new implementation.

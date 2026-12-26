@@ -4,7 +4,7 @@ const txt = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const arr = v => (Array.isArray(v) ? v : []);
 export function bjTime(v) {
   const t = typeof v === 'number' ? v : Date.parse(v ?? '');
-  return Number.isFinite(t) && t > 0 ? new Date(t + 28800000).toISOString().slice(0, 19).replace('T', ' ') + ' 北京时间' : '未判定';
+  return Number.isSafeInteger(t) && t > 0 && t <= 8640000000000000 - 28800000 ? new Date(t + 28800000).toISOString().slice(0, 19).replace('T', ' ') + ' 北京时间' : '未判定';
 }
 const MISSING = '未判定 · 待后台补齐';
 
@@ -41,15 +41,20 @@ export function learningHistoryRow(learnHistory, selectedDate) {
 
 // 1. 每日学习日报：learn-status / learn-fused / learnall-status / agent-status / learnHistory
 // selectedDate 为日期切换选定日（优先于 today）；两者都缺省时只列可切换日期，不把全部流水冒充当日。
-export function learningDailyRows({ learnStatus, learnFused, learnall, agent, learnHistory, today, selectedDate } = {}) {
+export function learningDailyRows({ learnStatus, learnFused, learnall, agent, learnHistory, today, selectedDate, now = Date.now() } = {}) {
   const rows = [];
   const counts = learnStatus?.status?.counts || {};
+  const asOf = Number.isSafeInteger(now) && now > 0 && now <= 8640000000000000 - 28800000 ? now : null;
+  const validClock = t => Number.isSafeInteger(t) && t > 0 && t <= asOf;
+  const validCount = n => Number.isSafeInteger(n) && n >= 0;
+  const countText = n => validCount(n) ? n : '未判定';
   const audit = learnFused?.report?.audit || {};
   rows.push(['学习日报 · 有效样本',
-    num(counts.matured) != null ? `已成熟 ${counts.matured} · 待回验 ${counts.pending ?? '未判定'} · 总记录 ${counts.total ?? '未判定'}` : MISSING]);
+    validCount(counts.matured) && (!validCount(counts.total) || counts.matured + (validCount(counts.pending) ? counts.pending : 0) <= counts.total)
+      ? `已成熟 ${counts.matured} 条记录 · 待回验 ${countText(counts.pending)} · 总记录 ${countText(counts.total)} · 未核独立样本数` : MISSING]);
   rows.push(['学习日报 · 剔除情况',
-    num(audit.included) != null
-      ? `纳入 ${audit.included} · 无效 ${audit.invalid ?? '未判定'} · 作废 ${audit.voided ?? '未判定'} · 事后 ${audit.posthoc ?? '未判定'} · 退役 ${audit.retired ?? '未判定'} · 待成熟 ${audit.pending ?? '未判定'}`
+    validCount(audit.included)
+      ? `纳入 ${audit.included} · 无效 ${countText(audit.invalid)} · 作废 ${countText(audit.voided)} · 事后 ${countText(audit.posthoc)} · 退役 ${countText(audit.retired)} · 待成熟 ${countText(audit.pending)}`
       : MISSING]);
   const rules = [...arr(learnall?.rulesUp3?.single), ...arr(learnall?.rulesZt?.single)].slice(0, 5);
   rows.push(['学习日报 · 当前规律（非今日新增）',
@@ -60,11 +65,20 @@ export function learningDailyRows({ learnStatus, learnFused, learnall, agent, le
   rows.push(['学习日报 · 因子衰减与淘汰',
     shadow ? `影子状态 ${shadow} · 衰减因子与淘汰原因明细${MISSING}` : MISSING]);
   rows.push(['学习日报 · 候选验证',
-    learnFused?.report ? `历史频率校验（非独立样本外验证）· 融合样本 ${learnFused.report.fusedN ?? '未判定'} · 就绪 ${learnFused.report.ready === true ? '是' : '否'} · 候选级验证明细${MISSING}`
+    learnFused?.report ? `历史频率校验（非独立样本外验证）· 融合样本 ${countText(learnFused.report.fusedN)} · 就绪 ${learnFused.report.ready === true ? '是' : learnFused.report.ready === false ? '否' : '未判定'} · 候选级验证明细${MISSING}`
       : MISSING]);
   const op = learnStatus?.status?.operation || {};
+  // A failure has an end clock too. The historical replay clock and the
+  // database write clock cannot replace a successful operation receipt.
+  const finished = op.state === 'success' && validClock(op.finishedAt) &&
+    (op.startedAt === undefined || validClock(op.startedAt) && op.startedAt <= op.finishedAt);
+  const state = ({failed: '处理失败', running: '处理中', idle: '尚无处理记录'})[op.state];
+  const operation = finished ? `最近一次处理完成 ${bjTime(op.finishedAt)}${op.newOutcomes === 0 ? ' · 未净增成熟标签' : ''}`
+    : `${state || '处理时钟待核对'} · 学习完成时间未判定`;
+  const lastDay = normalizeLearnDate(learnall?.lastDay);
+  const stored = validClock(learnall?.updatedAt) && lastDay && lastDay <= bjTime(learnall.updatedAt).slice(0, 10);
   rows.push(['学习日报 · 学习完成时间',
-    `信号学习 ${op.finishedAt ? bjTime(op.finishedAt) : '未判定'} · 全市场学习入库日 ${txt(learnall?.lastDay) || '未判定'} · 落盘 ${learnall?.updatedAt ? bjTime(learnall.updatedAt) : '未判定'}`]);
+    `${operation} · 全市场学习入库日 ${stored ? lastDay : '未判定'} · 落盘 ${stored ? bjTime(learnall.updatedAt) : '未判定'}`]);
   const dates = learnHistoryDates(learnHistory);
   const day = normalizeLearnDate(selectedDate) || normalizeLearnDate(today);
   rows.push(['学习日报 · 可切换日期',

@@ -123,7 +123,7 @@ test('bad explicit halt evidence rejects missing time, wrong symbol and future c
   assert.throws(()=>auditDailySessionCoverage(d,{now,suspensions:[s]}));
  }
 });
-test('before calendar was first observed or outside 2026 coverage, audit status remains unavailable',()=>{
+test('respect calendar first observation, closed sessions and the end of known coverage',()=>{
  const older=dataset(dates.slice(0,32));
  const preClock=Date.parse('2026-11-11T10:00:00+08:00');
  assert.ok(older.asOf<='2026-11-11');
@@ -137,7 +137,26 @@ test('before calendar was first observed or outside 2026 coverage, audit status 
   }))}]};
  const t=Date.parse('2027-03-01T12:00:00+08:00');
  const r=auditDailySessionCoverage(next,{now:t});
- assert.equal(r.status,'calendar-unavailable');
+ // This fixture contains weekdays, including New Year's Day. The later
+ // bulletin identifies the conflict, not an absent calendar.
+ assert.equal(r.status,'source-calendar-conflict');
+ assert.ok(r.bySymbol[0].holidayOrClosedSessionBars.includes('2027-01-01'));
+ assert.equal(r.completeByProviderEvidence,false);
+ const known=require('../config/research-calendar-2027.json');
+ const audit=(ds,at)=>auditDailySessionCoverage({...next,asOf:ds.at(-1),
+   stocks:[{...next.stocks[0],bars:ds.map(date=>({...next.stocks[0].bars[0],date}))}]},{now:at});
+ const open=known.sessions.filter(s=>s.open).map(s=>s.date).slice(0,32);
+ assert.equal(open[0],'2027-01-04');
+ const consistent=audit(open,t);
+ assert.equal(consistent.status,'open-session-shape-consistent-unverified');
+ assert.equal(consistent.bySymbol[0].calendarOpenSessionsInSpan,32);
+ assert.equal(consistent.canTrade,false);
+ const beyond=open.map(d=>'2028'+d.slice(4));
+ const outside=audit(beyond,Date.parse('2028-03-01T12:00:00+08:00'));
+ assert.equal(outside.status,'calendar-unavailable');
+ assert.equal(outside.completeByProviderEvidence,false);
+ assert.equal(outside.exchangeVerified,false);
+ assert.equal(outside.canTrade,false);
  assert.equal(r.exchangeVerified,false);assert.equal(r.canTrade,false);
 });
 test('source dataset and optional suspension arrays must obey strict A-share constraints',()=>{

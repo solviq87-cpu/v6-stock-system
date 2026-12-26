@@ -1,0 +1,428 @@
+{
+ "recordedAt": "2026-12-26T09:58:11.703Z",
+ "sha": "b7d3c4d76525a60173225e7e0e3f4ba57380dd7d",
+ "node": "v22.23.4",
+ "source": "Synthetic capacity prefixes. Only phase transitions call the original persistence modules, never the transport.",
+ "externalDispatches": 0,
+ "outcomes": [
+  {
+   "start": 4092,
+   "rotate": false,
+   "queued": true,
+   "reserved": true,
+   "gate": true,
+   "modeled": {
+    "ok": true,
+    "msg": "ok"
+   },
+   "settled": {
+    "ok": true,
+    "msg": "ok"
+   },
+   "left": 0,
+   "captures": [
+    {
+     "ok": true,
+     "total": 4093
+    },
+    {
+     "ok": true,
+     "total": 4094
+    },
+    {
+     "ok": true,
+     "total": 4095
+    }
+   ],
+   "verified": true,
+   "total": 4095,
+   "afterRestart": "accepted",
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1629173,
+   "segments": 0,
+   "head": "1656ef6284390f0395d6d12bb00ee7c40783466dc752be6426e22547e6ec4082"
+  },
+  {
+   "start": 4093,
+   "rotate": false,
+   "queued": true,
+   "reserved": true,
+   "gate": true,
+   "modeled": {
+    "ok": true,
+    "msg": "ok"
+   },
+   "settled": {
+    "ok": true,
+    "msg": "ok"
+   },
+   "left": 0,
+   "captures": [
+    {
+     "ok": true,
+     "total": 4094
+    },
+    {
+     "ok": true,
+     "total": 4095
+    },
+    {
+     "ok": true,
+     "total": 4096
+    }
+   ],
+   "verified": true,
+   "total": 4096,
+   "afterRestart": "accepted",
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1629571,
+   "segments": 0,
+   "head": "5f96055ad0e81e434c29ef4965bb674d0bc04e733c7c0e45b57ca14a7deef6a4"
+  },
+  {
+   "start": 4094,
+   "rotate": false,
+   "queued": true,
+   "reserved": {
+    "ok": false,
+    "why": "通知档案不可用，该条未发送"
+   },
+   "gate": false,
+   "modeled": null,
+   "settled": null,
+   "left": 0,
+   "captures": [
+    {
+     "ok": true,
+     "total": 4095
+    },
+    {
+     "ok": false,
+     "code": "PUSHLOG_ORIGINAL_RECEIPT_CAPACITY",
+     "buffered": false
+    }
+   ],
+   "verified": true,
+   "total": 4095,
+   "afterRestart": "unknown",
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1628091,
+   "segments": 0,
+   "head": "06cff36d8d48ddbf3e6555c1ad3529680378fdc8fe71e69eb86b69268f428dad"
+  },
+  {
+   "start": 4095,
+   "rotate": false,
+   "queued": true,
+   "reserved": {
+    "ok": false,
+    "why": "通知档案不可用，该条未发送"
+   },
+   "gate": false,
+   "modeled": null,
+   "settled": null,
+   "left": 1,
+   "captures": [
+    {
+     "ok": true,
+     "total": 4096
+    },
+    {
+     "ok": false,
+     "code": "PUSHLOG_ORIGINAL_SCAN_LIMIT",
+     "buffered": true
+    }
+   ],
+   "verified": true,
+   "total": 4096,
+   "afterRestart": "unknown",
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1628489,
+   "segments": 0,
+   "head": "0e401ca22ffc4ba2209d2c7c976a9c7ef0e8973811c6365ca3252ddfb8b563c7"
+  },
+  {
+   "start": 4096,
+   "rotate": false,
+   "queued": false,
+   "reserved": false,
+   "gate": false,
+   "modeled": null,
+   "settled": null,
+   "left": 1,
+   "captures": [
+    {
+     "ok": false,
+     "code": "PUSHLOG_ORIGINAL_SCAN_LIMIT",
+     "buffered": true
+    }
+   ],
+   "verified": true,
+   "total": 4096,
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1627962,
+   "segments": 0,
+   "head": "f03386af46339a6118aa84fabd1d68d626894d3438a1acf6b52d0097ff6bda1b"
+  },
+  {
+   "start": 4094,
+   "rotate": true,
+   "queued": true,
+   "reserved": {
+    "ok": false,
+    "why": "通知档案不可用，该条未发送"
+   },
+   "gate": false,
+   "modeled": null,
+   "settled": null,
+   "left": 0,
+   "captures": [
+    {
+     "ok": true,
+     "total": 4095
+    },
+    {
+     "ok": false,
+     "code": "PUSHLOG_ORIGINAL_RECEIPT_CAPACITY",
+     "buffered": false
+    }
+   ],
+   "verified": true,
+   "total": 4095,
+   "afterRestart": "unknown",
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1628728,
+   "segments": 1,
+   "head": "06cff36d8d48ddbf3e6555c1ad3529680378fdc8fe71e69eb86b69268f428dad"
+  },
+  {
+   "start": 4096,
+   "rotate": true,
+   "queued": false,
+   "reserved": false,
+   "gate": false,
+   "modeled": null,
+   "settled": null,
+   "left": 1,
+   "captures": [
+    {
+     "ok": false,
+     "code": "PUSHLOG_ORIGINAL_SCAN_LIMIT",
+     "buffered": true
+    }
+   ],
+   "verified": true,
+   "total": 4096,
+   "retry": false,
+   "receiver": false,
+   "verifiedDuplicate": true,
+   "bytes": 1628601,
+   "segments": 1,
+   "head": "f03386af46339a6118aa84fabd1d68d626894d3438a1acf6b52d0097ff6bda1b"
+  }
+ ],
+ "growth": [
+  {
+   "n": 1,
+   "bytes": 360,
+   "p50": 0.068,
+   "p95": 0.326,
+   "p99": 0.335,
+   "samples": [
+    0.326,
+    0.183,
+    0.066,
+    0.068,
+    0.107,
+    0.073,
+    0.191,
+    0.07,
+    0.069,
+    0.041,
+    0.243,
+    0.077,
+    0.04,
+    0.032,
+    0.03,
+    0.032,
+    0.201,
+    0.05,
+    0.033,
+    0.335,
+    0.095,
+    0.186,
+    0.137,
+    0.115,
+    0.028,
+    0.029,
+    0.026,
+    0.043,
+    0.062,
+    0.038,
+    0.028
+   ]
+  },
+  {
+   "n": 128,
+   "bytes": 50440,
+   "p50": 1.541,
+   "p95": 3.282,
+   "p99": 4.575,
+   "samples": [
+    2.817,
+    3.282,
+    1.211,
+    1.316,
+    1.341,
+    2.499,
+    1.707,
+    2.661,
+    1.166,
+    2.911,
+    2.77,
+    1.256,
+    0.983,
+    1.541,
+    2.699,
+    2.453,
+    2.697,
+    4.575,
+    0.83,
+    0.784,
+    1.024,
+    1.512,
+    1.746,
+    1.929,
+    1.734,
+    1.276,
+    3.002,
+    0.962,
+    0.821,
+    0.777,
+    0.662
+   ]
+  },
+  {
+   "n": 1024,
+   "bytes": 405306,
+   "p50": 8.528,
+   "p95": 25.263,
+   "p99": 39.079,
+   "samples": [
+    8.335,
+    13.52,
+    8.528,
+    7.783,
+    10.723,
+    12.721,
+    8.702,
+    15.849,
+    25.263,
+    14.54,
+    39.079,
+    9.25,
+    6.507,
+    12.096,
+    5.765,
+    9.099,
+    5.492,
+    5.926,
+    8.493,
+    6.846,
+    9.825,
+    5.909,
+    6.812,
+    9.614,
+    6.745,
+    10.506,
+    6.081,
+    8.165,
+    11.543,
+    5.613,
+    7.769
+   ]
+  },
+  {
+   "n": 4096,
+   "bytes": 1627962,
+   "p50": 30.959,
+   "p95": 73.417,
+   "p99": 90.742,
+   "samples": [
+    73.417,
+    90.742,
+    33.867,
+    29.552,
+    24.453,
+    37.931,
+    28.055,
+    33.865,
+    33.783,
+    27.859,
+    32.043,
+    22.671,
+    31.816,
+    28.924,
+    32.6,
+    34.637,
+    29.711,
+    23.326,
+    38.516,
+    31.392,
+    36.474,
+    25.311,
+    52.728,
+    21.365,
+    28.67,
+    28.545,
+    30.959,
+    34.112,
+    25.076,
+    25.163,
+    28.497
+   ]
+  }
+ ],
+ "first": {
+  "sequence": 1,
+  "previousHash": null,
+  "kind": "pushlog-original-records",
+  "records": [
+   {
+    "recordHash": "1736bbcef175d3544d9240aa1c756f5c7fb1c93e280d47e23e9d0b8162631c44",
+    "occurrence": 1,
+    "record": {
+     "kind": "synthetic-audit-no-send",
+     "synthetic": true,
+     "index": 1
+    }
+   }
+  ],
+  "fingerprint": "ddfbc3688c2e15ea1388cbbbcd08ed1a7d0243773a5c3095fe089a44c4c14932"
+ },
+ "max": {
+  "maxInputRecords": 4096,
+  "maxInputBytes": 8388608,
+  "maxRecordBytes": 262144,
+  "maxPendingRecords": 4096,
+  "maxPendingBytes": 8388608,
+  "maxNodes": 100000,
+  "maxDepth": 32,
+  "maxScanEvents": 4096,
+  "maxScanRecords": 100000,
+  "maxScanBytes": 142606336,
+  "maxScanMillis": 2000
+ }
+}

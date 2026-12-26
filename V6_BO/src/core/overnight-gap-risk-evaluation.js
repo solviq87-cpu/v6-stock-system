@@ -12,7 +12,8 @@
  * 竞价低开, dtl-nextbatch2-consumers.test.js:87/95 auctionGapPct /
  * maxFadeFromOpenPct). No new strategy weight, threshold or return is defined.
  */
-const {QUOTE_NOTIFY_MAX_AGE_MS,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteSourceIsLiveObservation,baseQuoteEligibility}=require('./quote-observation-view');
+const {cacheAction}=require('./quote-publication-order');
 const {projectAuctionIntradayWindows}=require('./market-mechanism-risk');
 const CN_OFFSET=8*3600000;
 const validCode=x=>typeof x==='string'&&/^(?:60|68|00|30)\d{4}$/.test(x);
@@ -150,7 +151,10 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  if(phase==='auction-0925'&&minuteOf(source.quoteAt)<565)
   return reject('竞价原始时点/采集时点不可信');
  if(asOf-source.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return reject('原始报价已过即时使用期');
- if(phase==='auction-0925'&&source.open!=null&&source.open!==source.price)
+ // Keep the actual opening field and positive auction turnover required by
+ // auctionSourceRows. A copied phase tag is not a substitute for those fields.
+ if(phase==='auction-0925'&&(source.open!==source.price||!finite(source.amount)||source.amount<=0||
+    !finite(source.volume)||source.volume<=0))
   return reject('开盘撮合价与原始开盘价冲突');
  if(phase==='auction-0925'&&source.auctionEvidenceKind!=='provider-opening-field-before-continuous')
   return reject('缺开盘撮合证据');
@@ -158,6 +162,14 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  if(!finite(observedOpen)||observedOpen<=0||phase==='post-open'&&(observedOpen!==openPrice||
     source.receivedAt>source.knownAt||!finite(source.price)||source.price<=0||!finite(source.volume)||source.volume<=0))
   return reject('缺真实开盘或承接记录');
+ // The vendor's reported daily change describes the current tick, not the
+ // opening price after 09:30. Apply the same two-decimal reconciliation as
+ // the declared gap; an optional missing range does not imply a zero range.
+ if((source.priceConflict!=null&&source.priceConflict!==false)||
+    (source.pct!=null&&(!finite(source.pct)||Math.abs((source.price/prevClose-1)*100-source.pct)>0.00500001))||
+    (source.high!=null&&(!finite(source.high)||source.high<Math.max(source.price,observedOpen)))||
+    (source.low!=null&&(!finite(source.low)||source.low<=0||source.low>Math.min(source.price,observedOpen))))
+  return reject('同一报价的涨跌幅或高低价与开盘、现价和前收不一致');
  if(previous?.phase==='auction-0925'&&previous.status==='evaluated'&&
     (previous.evidence?.observedOpen!==observedOpen||previous.evidence?.prevClose!==prevClose))
   return reject('竞价与开盘后证据的开盘价或前收不一致');
@@ -275,6 +287,50 @@ function gateOpportunity(opportunityScore,risk){
    evaluated?'未触发独立风险否决':'证据不足，保留原机会分，不据此上调',
   opportunityScore,riskLevel:risk?.level??'unknown',riskTarget:'lowOpenNext'};
 }
-module.exports={evaluateOvernightGapRisk,riskOverridesOpportunity,gateOpportunity,
+// Read only the committed, same-day universe. The existing strong-auction
+// winners omit declines by design. Never join a newer tick with an old open.
+function declaredOpeningRisk({positions,rows,now,tradeDate,receipt,ticks,comparisons}){
+ const codes=new Set(positions.map(p=>p?.code));
+ if(!codes.size||codes.size!==positions.length||!Number.isSafeInteger(now)||
+    !validDay(tradeDate)||dayOf(now)!==tradeDate)return null;
+ const minute=minuteOf(now);
+ const phase=minute>=565&&minute<566?'auction-0925':
+  minute>=570&&now<=phaseCutoff(tradeDate,'post-open')?'post-open':null;
+ if(!phase)return null;
+ const result={mode:'declared-opening-observation',phase,asOf:now,tradeDate,total:codes.size,
+  rows:[],researchOnly:true,canTrade:false,canNotify:false};
+ if(!receipt||!Array.isArray(rows)||receipt.received!==rows.length||
+    receipt.canTrade!==false||receipt.canNotify!==false||
+    !Number.isSafeInteger(receipt.startedAt)||receipt.startedAt<=0||
+    !Number.isSafeInteger(receipt.stockSnapshotAt)||receipt.stockSnapshotAt>now||
+    receipt.startedAt>receipt.stockSnapshotAt||dayOf(receipt.startedAt)!==tradeDate)return result;
+ const held=new Map();
+ for(const q of rows)if(codes.has(q?.code))held.set(q.code,held.has(q.code)?null:q);
+ const auction=phase==='auction-0925';
+ const rowsForPhase=auction?require('./auction-source-rows').auctionSourceRows([...held.values()],3,now):held.values();
+ for(const q of rowsForPhase){
+  if(!q||!validCode(q.code)||q.priceBasis!=='unadjusted'||q.listingSupplement||
+     q.symbol!=null&&q.symbol!==q.code||q.receivedAt<receipt.startedAt||q.receivedAt>receipt.stockSnapshotAt||
+     ![q.open,q.preClose,q.volume,q.amount].every(v=>finite(v)&&v>0)||
+     !auction&&!baseQuoteEligibility(q,now).screeningEligible)continue;
+  const tick=ticks?.get(q.code),comparison=comparisons?.get(q.code);
+  if(tick&&(!Number.isSafeInteger(tick.quoteAt)||['hold','conflict'].includes(cacheAction(tick,q))||
+     tick.quoteAt===q.quoteAt&&(tick.incompleteWire||
+      tick.wireQuote?.open!=null&&tick.wireQuote.open!==q.open||
+      tick.wireQuote?.preClose!=null&&tick.wireQuote.preClose!==q.preClose)))continue;
+  if(/conflict|ambiguous/i.test(comparison?.status))continue;
+  const observed=evaluateOvernightGapRisk({code:q.code,tradeDate,phase,asOf:now,knownAt:now,
+   prevClose:q.preClose,openGapPct:(q.open-q.preClose)/q.preClose*100,openGapUnit:OPEN_GAP_UNIT,
+   ...(auction?{auctionEvidence:q}:{openPrice:q.open,postOpenEvidence:{...q,knownAt:q.knownAt??q.receivedAt}})});
+  if(observed.status!=='evaluated')continue;
+  result.rows.push({code:q.code,open:q.open,prevClose:q.preClose,gapPct:observed.openGapPct,
+   level:observed.level,quoteSource:q.quoteSource,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   validUntil:Math.min(q.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS,phaseCutoff(tradeDate,phase)-(auction?1:0)),
+   ...(auction?{}:{moveFromOpenPct:round((q.price/q.open-1)*100)})});
+ }
+ result.rows.sort((a,b)=>a.gapPct-b.gapPct||a.code.localeCompare(b.code));
+ return result;
+}
+module.exports={evaluateOvernightGapRisk,riskOverridesOpportunity,gateOpportunity,declaredOpeningRisk,
  unifyOpenGap,PHASES,CATEGORIES,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT,
  SIGNIFICANT_LOW_OPEN_PCT,ELEVATED_LOW_OPEN_PCT};

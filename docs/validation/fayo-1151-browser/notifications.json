@@ -19,7 +19,7 @@
       "files": 5,
       "retained": 1,
       "removed": 0,
-      "createdAt": "2026-12-26T09:36:03.223Z"
+      "createdAt": "2026-12-26T09:52:19.611Z"
     },
     {
       "encrypted": true,
@@ -27,7 +27,7 @@
       "files": 5,
       "retained": 2,
       "removed": 0,
-      "createdAt": "2026-12-26T09:36:04.732Z"
+      "createdAt": "2026-12-26T09:52:20.974Z"
     },
     {
       "encrypted": true,
@@ -35,14 +35,14 @@
       "files": 5,
       "retained": 2,
       "removed": 1,
-      "createdAt": "2026-12-26T09:36:05.968Z"
+      "createdAt": "2026-12-26T09:52:22.181Z"
     }
   ],
   "keys": {
     "keyCount": 4,
-    "source": "ec99415799e2bc375062d2928151a8a1893ce2c01d07cf08155988c04f2f51d1",
-    "restored": "ec99415799e2bc375062d2928151a8a1893ce2c01d07cf08155988c04f2f51d1",
-    "afterRetry": "ec99415799e2bc375062d2928151a8a1893ce2c01d07cf08155988c04f2f51d1",
+    "source": "6a34a13a2f971a4db33ff39eced019e3a8e4fd2b50d9b60a5a98206453af8e1d",
+    "restored": "6a34a13a2f971a4db33ff39eced019e3a8e4fd2b50d9b60a5a98206453af8e1d",
+    "afterRetry": "6a34a13a2f971a4db33ff39eced019e3a8e4fd2b50d9b60a5a98206453af8e1d",
     "added": 0,
     "headUnchanged": true
   },
@@ -60,12 +60,12 @@
   ],
   "setupCalls": 2,
   "recoveryCalls": 0,
-  "pushlogHash": "0aba416af9cdabe2707fa443e01ba006037cc216a5cf0b2fdc9a82dcf3dcd7fc",
+  "pushlogHash": "c9ab46a0161d9c4be1247b700f632932b72b63bde7a018d6f310cfc1aaa9aa43",
   "sourceCount": 4,
   "scope": "isolated device pairing, no configured delivery",
   "indexEntries": 0,
   "physicalDevice": false,
   "externalDelivery": false,
-  "serverSha256": "d72be671efe6ec3a53b236c69e385d2703fbdef006c27e24df7bf734936faee6",
-  "verifiedAt": "2026-12-26T09:36:15.155525+00:00"
+  "serverSha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "verifiedAt": "2026-12-26T09:52:36.904028+00:00"
 }

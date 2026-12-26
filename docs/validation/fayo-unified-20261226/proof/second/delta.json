@@ -1,0 +1,57 @@
+{
+  "timeUTC": "2026-12-26T09:57:36.607791+00:00",
+  "ops": "6da56fdc24e758923c54addc844ae8515038d559",
+  "candidate": "5d152f790b450e57abe7c43c61638549b9793f23",
+  "previous": "464507439b5ab7f1cebd55fc1fb35b7af557c7f7",
+  "historic": "d6b9211a62ee1adc145f79b592a3efe3508f7364",
+  "middle": "00f819aa8f3e67a3ebc3cf7f10d9152723082848",
+  "releaseDrill": "1fefc40924b551914a5c57950bc7abfb4e3bf4d844d3bf66ddb65542cf6f5e8e",
+  "method": "static reproduction only. No install, no change to REVISIONS.",
+  "originalContract": {
+    "paths": 24,
+    "passed": true,
+    "notCovered": 0,
+    "rejectedBySuffix": {},
+    "selectedExamples": [],
+    "pathFingerprint": "0a0a1ef038ee8ac37871500f59351a1483bac83eed22bb5bdc41b1b2e06352f6"
+  },
+  "withNewCandidate": {
+    "paths": 1724,
+    "passed": false,
+    "notCovered": 1216,
+    "rejectedBySuffix": {
+      ".css": 1,
+      ".json": 2,
+      ".md": 2,
+      ".mjs": 772,
+      ".py": 438,
+      ".sh": 1
+    },
+    "selectedExamples": [
+      "config/research-calendar-2027.json",
+      "public/nova/learning-readout.mjs",
+      "public/nova/phoenix-business-readouts.mjs"
+    ],
+    "pathFingerprint": "40f0e471ae1372a6da52146cc2e880dfba20ee3bb97ab6451c81d4074589582f"
+  },
+  "previousToNew": {
+    "paths": 1721,
+    "passed": false,
+    "notCovered": 1216,
+    "rejectedBySuffix": {
+      ".css": 1,
+      ".json": 2,
+      ".md": 2,
+      ".mjs": 772,
+      ".py": 438,
+      ".sh": 1
+    },
+    "selectedExamples": [
+      "config/research-calendar-2027.json",
+      "public/nova/learning-readout.mjs",
+      "public/nova/phoenix-business-readouts.mjs"
+    ],
+    "pathFingerprint": "131e2bade0a290ae3917f2f1de798b7ad8ea7d0e20635f9e92efbbac8443fa93"
+  },
+  "trackedCandidateFilesOutsideExcludedDirs": 3529
+}

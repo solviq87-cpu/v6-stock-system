@@ -632,7 +632,7 @@ function substanceProbes(root, closure, verification, acceptance) {
   // WB126 recorded the pre-Phoenix server. Require both exact byte identities;
   // never reinterpret the earlier HTTP receipt as a test of this candidate.
   const serverPairVerified = declaredServerSha === '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2' &&
-    serverSha === 'd72be671efe6ec3a53b236c69e385d2703fbdef006c27e24df7bf734936faee6';
+    serverSha === 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3';
   const contractFaces = a.productionHttp?.phoenixContractFaces ?? null;
   const httpIntegration = a.productionHttp?.realHttpIntegration ?? null;
   const intradayItems = a.intradayRuntime?.intraday8 ?? [];

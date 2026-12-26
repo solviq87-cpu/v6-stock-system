@@ -5,6 +5,15 @@ const fs=require('node:fs'),path=require('node:path');
 const {createOpenFixture}=require('./helpers/v6-studio-fixture');
 const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
 const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
+// The unadorned studio rows have no units or price basis. Preserve the
+// original zero-turnover cases with explicit same-day shrink evidence.
+function shrinkEvidence(i){
+ return `{
+   const q=S.stocks[${i}], k=S.klines.get(q.code);
+   Object.assign(q,{preClose:10,priceBasis:'unadjusted',volume:100000,volumeUnit:'lots'});
+   klineSet(q.code,{...k,adjust:'qfq',frequency:'1d',volumeUnit:'lots',sharesPerLot:100,src:'tx'});
+ }`;
+}
 const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
 async function fixture(t,setup,count=10,base=source){
  assert.ok(source.includes(anchor));
@@ -23,6 +32,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
   S.stocks[0].pct=0;
   S.stocks[0].receivedAt=S.stocksAt+1; // non-winner received after the batch
   S.stocks[1].turnover=0;
+  ${shrinkEvidence(1)}
   S.klines.delete('600002');
   S.stocks.push({...S.stocks[3],price:88});
   delete S.stocks[5].pct; delete S.stocks[5].turnover;
@@ -78,6 +88,7 @@ test('passive reads share the same pass, preserve zero, and never persist a simu
    S.ztDay='20261116'; S.ztDayProbed=true;
    S.mainline={sourceDay:'20261113',items:[{sector:'旧主线'}]};
    S.stocks[1].pct=0; S.stocks[2].turnover=0;
+   ${shrinkEvidence(2)}
    const smooth=scoreSmoothOf;
    scoreSmoothOf=(code,raw,dry)=>{
      if(!dry)throw Error('GET must not change score history');
@@ -791,6 +802,7 @@ test('same batch concurrent quant readers join one scan and respect individual l
 
 test('live quant scan rejects a shortened turnover denominator and retains independent hits',async t=>{
  const f=await fixture(t,`
+  ${shrinkEvidence(1)}
   const k=S.klines.get('600001');
   S.klines.set('600001',{...k,rows:k.rows.map((r,i)=>i===k.rows.length-3?{...r,turnover:null}:r)});
  `,3);
@@ -852,4 +864,14 @@ test('watch uses the same closed stock identity as search, never a client name, 
   assert.deepEqual(result.body.items.find(x=>x.code===code),{code,name:code==='600001'?'同批':''});
  }
  assert.equal((await f.request(path)).body.items.length,4);
+});
+
+test('a zero-turnover row with no units and basis cannot inherit a shrink hit from an unbound daily series',async t=>{
+ const f=await fixture(t,'S.stocks[0].turnover=0;',1);
+ const r=(await f.request('/api/quant-picks?max=1')).body;
+ assert.equal(r.totalScanned,1);
+ assert.equal(r.scanCoverage.missingVolumeHistory,1);
+ assert.equal(r.scanCoverage.zeroHitsVerified,false);
+ assert.equal(r.items.length,0);
+ assert.equal((await f.request('/api/v6/matches')).body.totalStocks,0);
 });

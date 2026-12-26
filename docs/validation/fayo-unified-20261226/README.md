@@ -16,3 +16,42 @@
 - cap/browser 指 proof/cap-browser.json，隔离浏览器走原 HTTP 路由的合成边界样本。总市值 50–300 亿只标偏好，流通判据独立。quotes/after、quotes/perf 对应 proof/after.tap 与 perf.json。原 5582 条规模的 CPU 投影不能推断现场采集速度。当前 5 秒重点监控目标和 15 秒证据有效期保持。历史窗口缺证据时继续标缺口。
 - logic 指 ../fayo-logic-20261226/ 的原实测与工具。http、cents 是临时账户实测。原始 A01 在 proof/plan.json、freeze、replay.json，沿用以前预注册的时序研究，50 基点时失效，不升级。benchmark.md 和 proof/sources.json 为此前公开能力比较，沿用原日期与限制。matrix 指本目录。ops 见独立运维分支。
 - 回退对照 2b95326e，保留账本和历史回执。不要以回退程序冲销账目。未部署、未合并、未签收、未调整权重和正式阈值。不得把本阶段结果当成全部任务完成。
+
+## 统一候选第二批
+
+远端第一批为 b2219bca5a07d98a9e28623dcec1fb3e77f90c12，回滚候选可用其源树。以下路径位于 proof/second/。文件和运行选集有重叠，不加总。保留正式分母、原权重和风险阈值。
+
+|风险与原范围|已经复现的情况及处置|验真和限制|
+|---|---|---|
+|P0 02、07、08 量化池与全部命中|server.js 的 quantPicksScan 使用前收日线也可产生条件 2、5、6。开 6.28、高 6.40、现 5.83 的合成样本曾同时命中 5、6。改为同日、同基准、价格和累计量可核对。较新累计量需单调，两端分别满足原判据。盘中连涨只读此前三个完成日，仍沿用原 pct 正值定义。|sameday-red.tap.gz、quant-http-before.tap.gz、quant-guard.tap、tests/fayo-quant-dated-http.test.js。12 股原 HTTP 测试两端同批 4 票。遇前收冲突保守漏选，缺单位计入未判定。全部命中是量化六条件并集。|
+|P0 09、14 申报风险|C09 从原 holdings 的 declared 视图读取同一批次的开盘观察。拒绝开盘、前收、方向、OHLC、相同时间行情冲突。申报成本与前后复权价不能混算。|c09.log、tests/fayo-c09-quote-integrity.test.js、fayo-declared-price-basis.test.js。临时账户、合成行情。已发生低开与盘后风险仍须区分。|
+|P0 13、14、22 模拟权益|账本成本 1005 元，市值 1001 元，原页面写亏 4 元却涨 0.1%。统一为亏 0.4%。报价早于变动、缺价缺成本或来源冲突时留空。复读失败清空可用现金，按结算日回退已实现收益。|tests/fayo-paper-book-mark.test.js、fayo-paper-snapshot-wiring.test.js。三代旧桌面控制器输入和保护后输出均锁定，复测含篡改拒绝。未改变下单引擎。|
+|P0 12、15、16 研究时点|nextSessionReview 找不到买入日时下标回绕到档案起点。原 7 月日报还可能读到 12 月的恢复、竞争和预注册。无效日、停牌、非最终、复权与迟报按缺口处理，分期限截断。RankIC 按对应交易日配对并列各因子分母。|horizon-after.json、horizons.tap、tests/fayo-ledger-replay-boundary.test.js。135 笔模拟买入，614 个可复算窗口，61 个未成熟。历史回放时间、实际学习完成、审批时刻分列。|
+|P1 15、17、19、20|复用 C19 公告原档和个股详情，双向关联、错股拒绝、跨日清屏。C23 不把失败任务的结束时间写成学习完成。C19、C23、C37 的读回时刻统一为北京时间。|c19.json、c19.log、c23.log。上交所和巨潮原档，003025 的行情为隔离样本。代码关联仍需主体核实，无实时覆盖声明。|
+|P1 18、21、29|已复核的本地请求在同步仍显示待处理时禁止再次入队。原界面现有提示。独立的第二条待处理样本仍须通过确认及入队。|native-browser.json 两宽度，临时系统、无发布消费者。review.json 与 delta.json 是独立运维复核。旧验收器拒绝新程序，单独备份 V6_BO 会漏掉根目录学习档案。现场生产仍须另核。|
+|P2 05、23|同一次重点监控计划复用发现排序。保留每次阅读的时效核验及 10 分钟、5 秒、15 秒三种时钟。|monitor-comparison.json。5582 行相同合成输入交替各 28 次，3 票 CPU 中位 3.70→1.85ms、220 票 8.17→5.85ms。后者 P95 25.80→36.36ms，尾延时未证改善。历史 27/40 只表示窗口的发布时间，逐股即时覆盖仍未知。|
+
+### 复跑
+
+先在独立完整检出安装项目已锁定的依赖。以下命令从仓库根运行。浏览器用本地 Chromium 和临时隔离账号。回放不得配置生产服务。
+
+```sh
+D=docs/validation/fayo-unified-20261226
+T=$(mktemp -d)
+python "$D/tools/regressions.py" > "$T/resolution.csv"
+cmp "$T/resolution.csv" "$D/proof/second/failure-resolution.csv"
+python "$D/tools/audit-a01.py"
+node "$D/tools/confirm-horizons.cjs"
+node "$D/tools/contracts.cjs" > "$T/contracts.json"
+(cd V6_BO && node --test --test-concurrency=3 --test-timeout=300000 --test-reporter=tap $(cat ../"$D/proof/second/stitched"))
+(cd V6_BO && node ../"$D/tools/browser.cjs" && node ../"$D/tools/http.cjs")
+(cd V6_BO && python ../"$D/tools/c19_real.py" "$T/news.json" && python ../"$D/tools/pools.py" "$T/pools.json")
+(cd V6_BO && node ../"$D/tools/focus-perf.cjs")
+bash docs/validation/fayo-logic-20261226/tools/replay.sh "$T/isolation"
+```
+
+原 16 个失败与 9 个低开失败按全名无交集，前 16 中 13 个与 WB129 原失败相同。两个改名断言逐名对应，见 failure-resolution.csv。stitched.tap 是 5d152f790 的定向 759 项，horizons.tap 是 4d83e9372 更新后 100 项，另有旧控制器和跨年分组复核。首批远端 V6 CI 51929427718 工件 17905068916 记录 8 条失败，full-red.json 保留该原件。UI 51929427724 另记已复核请求被拒绝。后续状态需按新头独立核对。
+
+研究 A01 沿用冻结版本，未新增参数或再训练。audit-a01.py 按原名册、交易日和单据独立重算既有价格路径、成本和时间分割。留出期 1.2 倍量分组只有 24 个事件、13 个交易日，20/50/100 个基点的日等权均值分别为 1.094、−28.906、−78.906 个基点。最后 4 个交易日没有输入，档案时钟也不能证明初次采集。1 日期限无法作为当日买卖成交。结论为证据不足，未升级为策略。
+
+完整清单、编号状态和证据包中的历史 SHA 仅限各自已跑范围。没有自动签收。本批不合并、不部署、不触发真实消息或真实账户。

@@ -38,14 +38,30 @@ async function reveal(target){for(let n=0;n<8&&!await target.isVisible();n++){co
   assert.equal(await main.getByRole('checkbox',{name:'选择发布请求 隔离功能验收',exact:true}).count(),0);
   // Only the disposable origin can consume this synthetic inbox. Exercise
   // authenticated sync and reload instead of bypassing read-only presentation.
-  const synced=await f.request('/api/release/sync-box','POST',{requests:listed.requests});
+  const alternate={file:'second-isolated.md',summary:'另一独立待处理项',status:'pending'};
+  const synced=await f.request('/api/release/sync-box','POST',{requests:[...listed.requests,alternate]});
   assert.equal(synced.body.ok,true,JSON.stringify(synced.body));
   const reread=pending('/api/release/requests','GET');
   await main.getByRole('button',{name:'重新读取',exact:true}).click();
   assert.equal((await(await reread).json()).source,'synced');
   await main.getByRole('checkbox',{name:'选择发布请求 隔离功能验收',exact:true}).check();record('releaseRequests',{rows:1,stage:listed.requests[0].status,nativeSelection:true});
   const stage=main.locator('select[name="stage"]');const update=pending('/api/release/update');await main.getByRole('button',{name:'更新所选处理阶段',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const updated=await(await update).json();assert.equal(updated.ok,true,JSON.stringify(updated));assert.equal(updated.stage,'verified');await page.getByRole('alertdialog').waitFor({state:'detached'});assert.match(fs.readFileSync(path.join(process.env.RELEASE_BOX,'fixture-row.md'),'utf8'),/状态：verified/);record('releaseUpdate',{stage:'verified',nativeReviewedContract:true,persisted:true});
-  await main.getByRole('checkbox',{name:'选择发布请求 隔离功能验收',exact:true}).check();const published=await reviewed(main.getByRole('button',{name:'发布所选请求',exact:true}),'/api/release/publish');assert.equal(published.queued,true);const commands=fs.readdirSync(path.join(f.tmp,'release_command.d'));assert.equal(commands.length,1);assert.equal(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).status,'pending');record('releasePublish',{queued:1,executed:0,isolatedQueueHasNoPublisher:true,notDeployed:true});
+  // The verified request must remain blocked even while its synced row
+  // still says pending. Only a distinct pending entry may exercise the queue.
+  await main.getByText('本地已复核 · 同步仍待处理',{exact:true}).waitFor();
+  const stale=main.getByRole('checkbox',{name:'选择发布请求 隔离功能验收',exact:true});
+  await stale.check();
+  const submit=main.getByRole('button',{name:'发布所选请求',exact:true});
+  await submit.click();
+  await page.getByText('所选请求已处理或状态待核，请重新读取后只选择待处理项',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('alertdialog').count(),0);
+  await stale.uncheck();
+  const denied=await f.request('/api/release/publish','POST',{files:[listed.requests[0].file],force:false});
+  assert.equal(denied.body.ok,false);assert.match(denied.body.error,/状态已变更/);
+  assert.equal(fs.existsSync(path.join(f.tmp,'release_command.d'))?fs.readdirSync(path.join(f.tmp,'release_command.d')).length:0,0);
+  await main.getByRole('checkbox',{name:'选择发布请求 另一独立待处理项',exact:true}).check();
+  const published=await reviewed(main.getByRole('button',{name:'发布所选请求',exact:true}),'/api/release/publish');assert.equal(published.queued,true);const commands=fs.readdirSync(path.join(f.tmp,'release_command.d'));assert.equal(commands.length,1);assert.equal(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).status,'pending');assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).files,[alternate.file]);
+  record('releasePublish',{blockedReviewed:true,queued:1,executed:0,isolatedQueueHasNoPublisher:true,notDeployed:true});
   await go('#/settings/channels');const probe=pending('/api/test-push');await main.getByRole('button',{name:'发送通道自检',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const blocked=await(await probe).json();assert.equal(blocked.ok,false);assert.match(blocked.error,/私密通道尚未配置/);await page.getByRole('alertdialog').getByText(blocked.error,{exact:true}).waitFor();await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();record('testPush',{blockedBeforeSend:true,noConfiguredChannel:true,deliveryNotClaimed:true});
   await go('#/lab/backtest');const cache=panel('服务端历史库');const capabilities=await action(cache,'读取数据能力','/api/research/capabilities','GET');assert.equal(capabilities.capabilities.liveProviderVerified,false);assert.equal(capabilities.memoryKlineCount,3);const capacity=cache.locator('section').filter({has:page.getByRole('heading',{name:'研究容量',exact:true})}).last();
   await capacity.getByText('内存 K 线条目',{exact:true}).waitFor();

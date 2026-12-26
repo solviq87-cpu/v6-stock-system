@@ -22,7 +22,7 @@ test('DTL continuity rejects candidate drift, reassigned audit and damaged histo
  const child=spawnSync(process.env.V6_NATIVE_PYTHON||'python3',['-c',`
 from pathlib import Path
 from unittest.mock import patch
-import hashlib, json, runpy
+import gzip, hashlib, json, runpy
 folder=Path('V6_BO/docs/validation/digital-twin-20261211')
 read=runpy.run_path(str(folder/'check_acceptance_80.py'))['previous_generation']
 manifest=folder/'source-continuity-1149/manifest.json'
@@ -59,6 +59,39 @@ for name,row in bindings.items():
             try:read(name,current,audit)
             except ValueError:continue
             raise AssertionError(name)
+# The extra checkpoint must authenticate the immediately preceding source,
+# not just the original audit. Damage only this generation in each probe.
+checkpoint=folder/'source-continuity-1151-calendar'
+pinned=json.loads((checkpoint/'manifest.json').read_bytes())
+name='V6_BO/src/core/learning-outcome-integrity.js'
+assert set(pinned)=={name}
+row=pinned[name]
+assert row['source']=='1e9469d84063fbc5449cd0c56b59e9b3d5f9d639'
+assert row['candidateSource']=='4d83e93720024061b8505e5c3f62f4246ce16e48'
+assert row['audits']==bindings[name]['audits']
+current=Path(name).read_bytes()
+packed=(checkpoint/(Path(name).name+'.gz')).read_bytes()
+prior=gzip.decompress(packed)
+assert hashlib.sha256(current).hexdigest()==row['candidate']
+assert hashlib.sha256(packed).hexdigest()==row['archive']
+assert hashlib.sha256(prior).hexdigest()==row['base']==bindings[name]['candidate']
+for audit in row['audits']:
+    assert hashlib.sha256(read(name,current,audit)).hexdigest()==rows[name]['base']
+    for data,identity in [(prior,audit),(current+b' ',audit),(current,'0'*64)]:
+        try:read(name,data,identity)
+        except ValueError:continue
+        raise AssertionError('unbound calendar input')
+    for filename in ('manifest.json',Path(name).name+'.gz'):
+        changed=(checkpoint/filename).resolve()
+        with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+            try:read(name,current,audit)
+            except ValueError:continue
+            raise AssertionError(filename)
+    gzip_decompress=gzip.decompress
+    with patch.object(gzip,'decompress',lambda b:prior+b' ' if b==packed else gzip_decompress(b)):
+        try:read(name,current,audit)
+        except ValueError:continue
+        raise AssertionError('damaged intermediate source')
 `],{cwd:root,encoding:'utf8'});
  assert.equal(child.status,0,child.stderr);
 });
