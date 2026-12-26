@@ -339,3 +339,19 @@ test('same-close declines retain unknown observations and isolate inconsistent b
  assert.equal(declineLines(meta,page),null);
  assert.equal(declineLines(meta,{...page,scan:meta}),null);
 });
+
+test('same archived search row keeps its dated review after restart without replacing a live or ambiguous quote',()=>{
+ const {recoveredSearchReview}=require('../src/server/close-scan-runtime');
+ const row={code:'600884',tradeDate:day,price:9.69,quoteAt:at,receivedAt:at+1,canTrade:false,canNotify:false};
+ const scan={day,snapshotId:'9'.repeat(24),reportedBars:new Map([[row.code,{quote:{...row}}]])};
+ const version='a'.repeat(64),receipt={status:'historical-snapshot',consumerKind:'historical-recovery',
+  consumerVersion:version,persistedVersion:version};
+ const check=(q=row,source=[q],status=receipt)=>recoveredSearchReview(scan,q,source,version,status);
+ assert.deepEqual(check(),{closeDay:day,closeSnapshotId:scan.snapshotId,historicalOnly:true,canTrade:false,canNotify:false});
+ for(const change of [{price:9.7},{quoteAt:at-1},{receivedAt:at+2},{canTrade:true},{canNotify:true},{tradeDate:'2025-03-04'}])
+  assert.equal(check({...row,...change}),null);
+ assert.equal(check(row,[{...row}]),null);
+ assert.equal(check(row,[row,{...row}]),null);
+ for(const change of [{status:'normal'},{consumerKind:'live-collection'},{consumerVersion:'bad'},{persistedVersion:'bad'}])
+  assert.equal(check(row,[row],{...receipt,...change}),null);
+});

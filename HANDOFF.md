@@ -1,3 +1,7 @@
+## 2026-12-26 · PR #1151 · 增量日线与恢复
+
+[TXT 交接](docs/validation/fayo-1151-handoff.txt)及[本轮回读](docs/validation/fayo-1151-progress.md#batch350)。仅候选，无迁移或生产变更。可单独检出 82203c67 对照，不覆盖持久化目录。
+
 ## 2026-12-26 · PR #1151 · 报价与收盘联动
 
 79330c88 为本批回退对照，保留独立快照与私有权限。仅隔离验证，禁止直接合并或部署。见[实际读数、复核范围与缺口](docs/validation/fayo-1151-progress.md#batch345)。

@@ -1,0 +1,105 @@
+{
+  "symbol": "600884",
+  "provider": "sina",
+  "source": {
+    "source": "sina",
+    "provider": "sina",
+    "requestUrl": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600884&scale=240&ma=no&datalen=4",
+    "retrievedAt": 1798271118018,
+    "firstObservedAt": 1798271118018,
+    "sourceTimestamp": null,
+    "rawByteLength": 446,
+    "rawHash": "c38a6db5cbdfc64fee1760f1d093e57cfb452f9041583da66e043bddbf2a1289",
+    "hashBasis": "raw-response-bytes"
+  },
+  "scope": "Archived same-provider real response. Received on Saturday, not admissible for Friday trading. No broker or learning input.",
+  "quote": {
+    "price": 9.69,
+    "amount": 204200000,
+    "quoteAt": 1798186498000,
+    "receivedAt": 1798269169723,
+    "volume": 209828,
+    "volumeUnit": "lots"
+  },
+  "before": {
+    "length": 120,
+    "last": {
+      "close": 9.84,
+      "date": "2026-12-21",
+      "firstObservedAt": 1797854507253,
+      "high": 9.86,
+      "knownAt": 1797854507253,
+      "low": 9.6,
+      "open": 9.64,
+      "priceBasis": "unadjusted",
+      "priceKnownAt": 1797854507253,
+      "provider": "sina",
+      "source": "sina",
+      "volume": 22578198
+    },
+    "hash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+    "prior": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61"
+  },
+  "after": {
+    "length": 124,
+    "hash": "388e9a11b0beb55f2c6a4ada18390112a928a3ca3dfa34f06f384759dcde3c7f",
+    "added": [
+      {
+        "close": 9.85,
+        "date": "2026-12-22",
+        "firstObservedAt": 1798271118018,
+        "high": 10.05,
+        "knownAt": 1798271118018,
+        "low": 9.8,
+        "open": 9.81,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1798271118018,
+        "provider": "sina",
+        "source": "sina",
+        "volume": 23931717
+      },
+      {
+        "close": 9.72,
+        "date": "2026-12-23",
+        "firstObservedAt": 1798271118018,
+        "high": 9.94,
+        "knownAt": 1798271118018,
+        "low": 9.68,
+        "open": 9.9,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1798271118018,
+        "provider": "sina",
+        "source": "sina",
+        "volume": 20235001
+      },
+      {
+        "close": 9.7,
+        "date": "2026-12-24",
+        "firstObservedAt": 1798271118018,
+        "high": 9.83,
+        "knownAt": 1798271118018,
+        "low": 9.66,
+        "open": 9.73,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1798271118018,
+        "provider": "sina",
+        "source": "sina",
+        "volume": 14328105
+      },
+      {
+        "close": 9.69,
+        "date": "2026-12-25",
+        "firstObservedAt": 1798271118018,
+        "high": 9.86,
+        "knownAt": 1798271118018,
+        "low": 9.64,
+        "open": 9.68,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1798271118018,
+        "provider": "sina",
+        "source": "sina",
+        "volume": 20982826
+      }
+    ]
+  }
+}

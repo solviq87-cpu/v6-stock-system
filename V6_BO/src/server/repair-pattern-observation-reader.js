@@ -104,17 +104,14 @@ function sourceRows(raw, provider, code) {
   return byDate;
 }
 
-function readProvider(root, code, provider, asOf, openDates, saved) {
-  const observed = saved || readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
-  if (!observed.stock || !observed.observations.length) return null;
-  const reference = observed.observations.at(-1);
+function readRevision(root, code, provider, asOf, reference, expected) {
   const file = path.join(root, code, digest([provider, 'unadjusted']), String(reference.revision).padStart(6, '0') + '.json');
   const latest = JSON.parse(readPrivateFile(file, 512 * 1024).toString('utf8'));
   const {observationHash, ...body} = latest;
   // readObservedStock validates the entire original chain. Re-reading context
   // must still match that exact immutable revision, including a racing change.
   if (!hashOk(observationHash) || observationHash !== reference.observationHash || digest(body) !== observationHash ||
-      digest(latest.stock) !== digest(observed.stock) || latest.revision !== reference.revision ||
+      (expected && digest(latest.stock) !== digest(expected)) || latest.revision !== reference.revision ||
       latest.observedAt !== reference.observedAt || latest.recordedAt !== reference.recordedAt) throw Error('原观察版本不一致');
   const stock = latest.stock, original = latest.rawStock, context = latest.context;
   const evidence = context?.sourceEvidence, rawEvidence = context?.rawEvidence, units = context?.units;
@@ -134,17 +131,43 @@ function readProvider(root, code, provider, asOf, openDates, saved) {
   if (raw.length !== rawEvidence.byteLength || crypto.createHash('sha256').update(raw).digest('hex') !== rawEvidence.sha256) throw Error('原响应档案哈希不一致');
   const response = provider === 'sina' ? require('../research/public-history-fallback').archivedSinaRows(code, evidence, raw) :
     sourceRows(raw, provider, code);
+  return {stock, original, response, units, observationHash};
+}
+
+function readProvider(root, code, provider, asOf, openDates, saved) {
+  const observed = saved || readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
+  if (!observed.stock || !observed.observations.length) return null;
+  const reference = observed.observations.at(-1);
+  const revision = ref => readRevision(root, code, provider, asOf, ref,
+    ref === reference ? observed.stock : null);
+  const current = revision(reference);
+  const {stock, units, observationHash} = current;
   const projected = new Map(stock.bars.map(row => [row.date, row]));
   const classes = new Map(observed.sampleClassification.rows.map(row => [row.date, row.status]));
-  const selected = original.bars.slice(-MAX_BARS);
+  // A small append is not a complete window. Only recover its prefix from
+  // contiguous, independently checked originals in this exact revision chain.
+  const selected = [];
+  const dates = [...openDates];
+  let offset = stock.bars.length;
+  for (let i = observed.observations.length - 1; i >= 0 && selected.length < MIN_BARS; --i) {
+    const part = i === observed.observations.length - 1 ? current : revision(observed.observations[i]);
+    const segment = part.original.bars.slice(selected.length - MAX_BARS);
+    if (part !== current || segment.length < MIN_BARS) {
+      if (!segment.length || segment.length > offset ||
+          !segment.every((bar, j) => bar.date === stock.bars[offset - segment.length + j].date)) return null;
+      if (selected.length && dates[dates.indexOf(segment.at(-1).date) + 1] !== selected[0].bar.date) return null;
+    }
+    selected.unshift(...segment.map(bar => ({bar, rawBar: part.response.get(bar.date), received: part.stock.observedAt})));
+    offset -= segment.length;
+  }
   if (selected.length < MIN_BARS) return null;
   let previous = null;
-  const rows = selected.map(bar => {
-    const rawBar = response.get(bar.date), stored = projected.get(bar.date);
+  const rows = selected.map(({bar, rawBar, received}) => {
+    const stored = projected.get(bar.date);
     if (!rawBar || !stored || classes.get(bar.date) === 'nonstandard' || !openDates.has(bar.date) ||
-        !assessDailyBarFinality(bar.date, {observedAt: stock.observedAt, now: asOf}).usable ||
+        !assessDailyBarFinality(bar.date, {observedAt: received, now: asOf}).usable ||
         ['open', 'high', 'low', 'close', 'volume'].some(key => rawBar[key] !== bar[key] || stored[key] !== bar[key]) ||
-        (bar.amount ?? null) !== rawBar.amount || !timeOk(stored.knownAt) || stored.knownAt > stock.observedAt ||
+        (bar.amount ?? null) !== rawBar.amount || !timeOk(stored.knownAt) || stored.knownAt > received ||
         stored.source !== provider || stored.provider !== provider || stored.priceBasis !== 'unadjusted') throw Error('原观察K线来源、日期或字段不一致');
     const out = {date: bar.date, open: bar.open, high: bar.high, low: bar.low, close: bar.close,
       volume: bar.volume, amount: bar.amount ?? null, pct: previous === null ? null : (bar.close / previous - 1) * 100,

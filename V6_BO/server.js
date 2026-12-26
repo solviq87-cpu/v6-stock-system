@@ -27997,7 +27997,9 @@ function handle(req, res, u, body) {
           continue;
         }
         const currentQuote=detailQuote(code,null,searchAt);
-        items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote});
+        const review=bound&&currentQuote&&require('./src/server/close-scan-runtime')
+          .recoveredSearchReview(scan,s,S.stocks,S.stocksVersion,_stocksSnapshotRuntime?.status());
+        items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote,...review});
       }
       if (items.length >= 15) break;
     }

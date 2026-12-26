@@ -7,6 +7,20 @@ const {buildCloseScan}=require('../core/close-market-scan');
 const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:false,
  liveCertified:false,completeForScope:false,fullMarketVerified:false};
 
+// After restart a recovered quote shadows the same row in the dated
+// search pool. Only attach a review handle to the identical original.
+// Keep the search quote itself, never replace it with the daily close.
+function recoveredSearchReview(scan, row, rows, version, receipt) {
+ const bound=scan?.reportedBars?.get(row.code)?.quote;
+ if(!bound||receipt?.status!=='historical-snapshot'||receipt.consumerKind!=='historical-recovery'||
+    !version||receipt.consumerVersion!==version||receipt.persistedVersion!==version||
+    row.tradeDate!==scan.day||row.canTrade!==false||row.canNotify!==false||
+    !require('node:util').isDeepStrictEqual(row,bound))return null;
+ const matches=rows.filter(x=>x?.code===row.code);
+ if(matches.length!==1||matches[0]!==row)return null;
+ return {closeDay:scan.day,closeSnapshotId:scan.snapshotId,historicalOnly:true,canTrade:false,canNotify:false};
+}
+
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources,market}=scan;
  const index=scan.benchmark,last=index?.records?.at(-1),prior=index?.records?.at(-2);
@@ -222,4 +236,4 @@ if(!isMainThread&&workerData?.kind==='close-market'){
   parentPort.postMessage({kind:'close-input-gap',...e.gap});
  }
 }
-module.exports={createCloseScanRuntime,summary,page,display};
+module.exports={createCloseScanRuntime,recoveredSearchReview,summary,page,display};
