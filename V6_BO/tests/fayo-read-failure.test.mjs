@@ -10,7 +10,7 @@ const start=page.indexOf('  function requestFailure('), end=page.indexOf('  /* l
 assert.ok(start>0&&end>start);
 const path='/api/quant-picks?board=all&max=50';
 const read=vm.runInNewContext(page.slice(start,end)+';requestFailure',{
-  CFG:{endpoints:{opportunities:'/api/quant-picks',matches:'/api/v6/matches',paperLedger:'/api/paper/ledger',paper:'/api/paper',workspace:'/api/research/workspace'}},
+  CFG:{endpoints:{stock:'/api/analyze',opportunities:'/api/quant-picks',matches:'/api/v6/matches',paperLedger:'/api/paper/ledger',paper:'/api/paper',workspace:'/api/research/workspace'}},
   envelope:(data,status,error)=>({data,status,error}),matchScopeText,reconciledQuantStages,receiptOk
 });
 const result=(status,body,p=path)=>read({status,body},'测试读取',false,p,true);
@@ -92,4 +92,20 @@ test('全部命中凭原快照库区分未发布和损坏，拒绝使用错误�
   assert.equal(result(200,{...empty,hidden:true},url).error.code,'READ_ONLY');
   assert.equal(result(429,empty,url).error.code,'RATE_LIMITED');
   assert.equal(result(503,empty,url).error.code,'SERVICE_ERROR');
+});
+test('C19 个股数据缺失仅解释本股的原始拒读回执，不覆盖鉴权和历史批次错误',()=>{
+  const body={ok:false,code:'003025',error:'暂无K线和可核验的行情'},url='/api/analyze?code=003025';
+  const receipt=result(200,body,url);
+  assert.equal(receipt.error.code,'NOT_READY');
+  assert.match(receipt.error.message,/日线.*行情/);
+  assert.equal(receipt.error.allowDigest,false);
+  assert.equal(receipt.data,null);
+  for(const [other,p] of [[{...body,code:'600000'},url],[{...body,error:'私密详情'},url],
+    [body,url+'&date=2026-12-25'],[body,url+'&code=600000'],[body,'/api/stock-news-risk?code=003025']]){
+    const failure=result(200,other,p);
+    assert.equal(failure.error.code,'REJECTED');
+    assert.doesNotMatch(failure.error.message,/私密详情|日线/);
+  }
+  assert.equal(result(401,body,url).error.code,'LOCKED');
+  assert.equal(result(200,{...body,hidden:true},url).error.code,'READ_ONLY');
 });

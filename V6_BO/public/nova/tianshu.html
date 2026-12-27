@@ -2501,6 +2501,9 @@ window.TIANSHU_CLUES = [
           {ok:false,reason:body.reason,capacity,lastSuccessfulCheck});
       }
       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
+      if(status===200&&body?.ok===false&&body.error==="暂无K线和可核验的行情"&&
+        typeof body.code==="string"&&/^\d{6}$/.test(body.code)&&path===CFG.endpoints.stock+"?code="+body.code)
+        return failure("NOT_READY","该股暂无日线和可核验的行情");
       // The matches store has no scan counters until its first publication.
       // Its two negative receipts must not be confused with an empty page.
       if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&receiptOk?.(body)===false&&
