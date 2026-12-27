@@ -73,7 +73,7 @@ test('drawer archived close only accepts a sourced, received daily bar for the s
   assert.equal(archivedStockQuote(bars,'600010',priorDay,at(priorDay)),null);
 });
 
-test('public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions',async()=>{
+test('owner preview shows one collection entry and dated source outcomes, while missing and former roles get no market data',async()=>{
   const {renderPulse}=await import('../public/nova/market.js');
   class Element {
     constructor(tag){this.tag=tag;this.children=[];}
@@ -87,13 +87,18 @@ test('public market shows one collection entry with source outcomes and dated sc
   global.Node=Element;global.document={createElement:t=>new Element(t),createTextNode:s=>s};
   try{
     const route={sub:'market-overview'};
-    const read=state=>renderPulse(route,{state,canEdit:false}).textContent;
+    const read=state=>renderPulse(route,{state,role:'edit',canEdit:false,readOnlyPreview:true}).textContent;
     const empty=read({});
     assert.equal(empty.match(/行情来源与补采状态/g)?.length,1);
     assert.doesNotMatch(empty,/未判定|炸板率|价时点待核验|涨停家数/);
     const recovery={referenceDay,phase:'partial',lastAttemptAt:now,sources:[{name:'原始池',status:'available'},{name:'交易所批次',status:'retrying'}],
       metrics:{upLimit:point(13)}, coverage:[{scope:'深交所主板',source:'交易所批次',day:priorDay,observed:12,total:48,adv:4,dec:8,knownAt:now}]};
     const shown=read({marketRecovery:recovery});
+    for(const role of [undefined,'view']){
+      const locked=renderPulse(route,{state:{marketRecovery:recovery},role,canEdit:true}).textContent;
+      assert.match(locked,/请先验证本人身份/);
+      assert.doesNotMatch(locked,/行情来源与补采状态|原始池|交易所批次|深交所主板|2026-11-19/);
+    }
     assert.match(shown,/上次有效 · 2026-11-19 · 原始池/);assert.match(shown,/深交所主板 · 已覆盖部分/);
     assert.match(shown,/上涨 4 家 · 下跌 8 家/);assert.match(shown,/已核 12 \/ 48 只 · 2026-11-19 · 交易所批次/);
     assert.match(shown,/最近尝试/);assert.match(shown,/交易所批次 · 等待重试/);assert.doesNotMatch(shown,/未判定/);
