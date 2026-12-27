@@ -54,3 +54,16 @@ test('原 64 条保留 53 条有限证据，8 条审批与 3 个字段撤销，�
   assert.deepEqual(closure.completeIds,[]);assert.deepEqual(closure.retiredIds,['FN072']);
   assert.equal(closure.signoffDelta,0);
 });
+
+test('field lookup keeps all historical card numbers without reviving shared access',async()=>{
+ const {fieldDependencies}=await import('../public/nova/field-dependencies.mjs');
+ const {registry}=await import('../public/nova/muse-wiring-registry.mjs');
+ const rows=fieldDependencies();
+ assert.equal(rows.length,268);
+ const retired=rows.filter(row=>row.retired);
+ assert.deepEqual(retired.map(row=>row.id),[50,59,60,61,62,63,64,65,83,84].map(n=>'FD0'+n));
+ for(const row of retired){
+  assert.deepEqual(row.cards,row.id==='FD050'?['C13','C33']:['C15']);
+  for(const id of row.cards)assert.ok(!registry.fieldsForCard(id,row.method).some(f=>f.path===row.route&&f.field===row.field));
+ }
+});

@@ -183,3 +183,21 @@ test('local first setup refuses public, linked and malformed bootstrap files bef
   assert.equal(fs.existsSync(path.join(f.root,'run/process.json')),false);
  }
 });
+
+test('WSL status reaches first-run consent without writing, recovery journal blocks status and init',t=>{
+ const {root,bundle}=setup(t);
+ const invoke=(action,...args)=>{
+  const result=spawnSync('bash',[path.resolve(__dirname,'../deploy/windows-host',action+'.sh'),'--home',root,...args],{encoding:'utf8'});
+  return [result.status,JSON.parse(result.stdout).code];
+ };
+ assert.deepEqual(invoke('check'),[0,'not-initialized']);
+ assert.equal(fs.existsSync(root),false);
+ const recovery=root+'.updater';
+ fs.mkdirSync(recovery,{mode:0o700});
+ const sentinel=path.join(recovery,'transaction.json');
+ fs.writeFileSync(sentinel,'pending');
+ assert.deepEqual(invoke('check'),[2,'update-recovery-required']);
+ assert.deepEqual(invoke('init','--bundle',bundle),[2,'update-recovery-required']);
+ assert.equal(fs.readFileSync(sentinel,'utf8'),'pending');
+ assert.equal(fs.existsSync(root),false);
+});

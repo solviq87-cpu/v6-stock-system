@@ -31,11 +31,13 @@ export function fieldDependencies(){
   }
  }
  const rows=registry.fields.map((f,i)=>{
-  const id='FD'+String(i+1).padStart(3,'0'),cards=bindings.get(f);
+  const id='FD'+String(i+1).padStart(3,'0');
   const meta=fieldSemantic({id,method:f.method,route:f.path,path:f.field});
   // Keep the original graph and numbers. Only an exact retired binding may
   // lack a live dictionary entry. A mismatch still invalidates the lookup.
   const retired=retiredOwnerItem(id);
+  // Retired fields have no live bindings. Resolve only their historical card IDs.
+  const cards=retired?registry.cardsForRoute(f.method+" "+f.path).map(card=>card.id):bindings.get(f);
   if(!cards?.length||meta.typeSource!=='registry'||retired!==retiredOwnerField(f.path,f.field)||
     meta.meaningSource!==(retired?'retired':'dictionary'))throw Error('字段定义缺失');
   return {id,retired,method:f.method,route:f.path,field:f.field,interface:f.method+' '+f.path,
