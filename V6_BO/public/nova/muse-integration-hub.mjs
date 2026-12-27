@@ -1,4 +1,4 @@
-import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
+import { retiredOwnerItem, isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 // 全系统业务集成hub：统一派发已完成模块，区分接线/实测/签收。
 import {dispatchP1bSimple,P1B_SIMPLE56_IDS} from './muse-p1b-handler-complete.mjs';
 import {P2B_GUARD_IDS,P2B_CONTRACT_IDS,P2B_BLOCKED_IDS,P2B_CLASSIFICATION,P2B_COUNTS} from './muse-p2b-permission-guard.mjs';
@@ -631,8 +631,11 @@ function runP1b82Execution(id,payload,safeOpts){
   return{id,ok:false,state:'rejected',wired:true,route:'p1b82-execution',level:'partial',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',error:'p1b82-execution-instance-invalid',reason:'opts.p1b82Execution 须为 createP1b82HubExecution 实例，畸形注入零执行'};
  const req=safeOpts.p1b82Req&&typeof safeOpts.p1b82Req==='object'&&!Array.isArray(safeOpts.p1b82Req)?safeOpts.p1b82Req:{};
  const ctx=safeOpts.p1b82Ctx&&typeof safeOpts.p1b82Ctx==='object'&&!Array.isArray(safeOpts.p1b82Ctx)?safeOpts.p1b82Ctx:{};
+ const permissions=isolatedOwnerPermissions(ctx);
+ if(!permissions.length||['role','sessionRole'].some(k=>k in safeOpts&&safeOpts[k]!=='edit'))
+  return{id,ok:false,state:'rejected',executed:false,persisted:false,wired:true,route:'p1b82-execution',level:'partial',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',error:'permission-denied'};
  const trusted=safeOpts.p1b82Trusted&&typeof safeOpts.p1b82Trusted==='object'&&!Array.isArray(safeOpts.p1b82Trusted)?safeOpts.p1b82Trusted:undefined;
- const r=ex.dispatch(id,{...req,payload},{...ctx,...(trusted?{trusted}:{})});
+ const r=ex.dispatch(id,{...req,payload},{...ctx,permissions,...(trusted?{trusted}:{})});
  return{...r,wired:true,route:'p1b82-execution',level:'partial'};}
 export function dispatchIntegrated(id,payload={},opts={}){
  // batch84:编号 trim 归一;P2B/FD/batch82 大写口径,15.a/80.i 等

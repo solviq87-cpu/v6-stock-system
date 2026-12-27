@@ -35,13 +35,14 @@
 //     archivePhantom 只归档显式 phantom 标记，未结算无持仓者
 //     只列 suspect 不删证据，归档区可回读、重复归档 no-op。
 //  7) 审计链：每账 append-only 哈希链（seq/prevHash/hash），
-//     verifyAudit 可复算；收据回读须同账号 + V/E 权限。
+//     verifyAudit 可复算；收据回读须同一所有者账号 + E 权限。
 // 红线：isolated=true、countsAsReal=false、formallyAcceptedNew=0；
 // 不操作真实账户、模拟账不冒充真实持仓、真实数据导入不做；
 // 正式入口/真实回包/主工程签收仍属外部层，本模块不冒充完成。
 
 // 中央集成判定真源：拒绝信封（ok=false/success=false/error）
 // 零执行/不报正常，业务字段不误杀。
+import { isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -573,7 +574,7 @@ export function createP1bLedgerIsolation() {
     if (req.action !== undefined && req.action !== action
       && req.action !== titleAction)
       return reject(id, 'action-mismatch');
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
+    const perms = isolatedOwnerPermissions(ctx);
     if (!perms.includes('E'))
       return reject(id, 'permission-denied', { requiredLetter: 'E' });
     if (!str(ctx.accountId))
@@ -648,8 +649,8 @@ export function createP1bLedgerIsolation() {
 
   function readback(receiptId, ctx = {}) {
     if (!isObj(ctx)) ctx = {};
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    if (!(perms.includes('V') || perms.includes('E')))
+    const perms = isolatedOwnerPermissions(ctx);
+    if (!perms.includes('E'))
       return reject(null, 'permission-denied');
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');
@@ -663,8 +664,8 @@ export function createP1bLedgerIsolation() {
 
   function snapshot(ctx = {}) {
     if (!isObj(ctx)) ctx = {};
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    if (!(perms.includes('V') || perms.includes('E')))
+    const perms = isolatedOwnerPermissions(ctx);
+    if (!perms.includes('E'))
       return reject(null, 'permission-denied');
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');
@@ -692,8 +693,8 @@ export function createP1bLedgerIsolation() {
 
   function verifyAudit(ctx = {}) {
     if (!isObj(ctx)) ctx = {};
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    if (!(perms.includes('V') || perms.includes('E')))
+    const perms = isolatedOwnerPermissions(ctx);
+    if (!perms.includes('E'))
       return reject(null, 'permission-denied');
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');

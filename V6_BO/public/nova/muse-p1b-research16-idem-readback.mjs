@@ -14,7 +14,7 @@
 //     （replayed:true, executed:false），revision 不增、不重跑。
 //     校验失败/版本冲突不占键，修正后同键可重试。
 //  3) 回读契约（#1149 隔离内定版，不声称真实后端已有此 GET）：
-//     GET 同路由 + receiptId；须可信 ctx.accountId 且具 V 或 E
+//     GET 同路由 + receiptId；须可信 ctx.accountId 且具本人 E
 //     字母（补 p1b82 readback 无权限门的缺口）；跨账号与不存在
 //     同报 receipt-not-found，不泄露存在性。
 //  4) 收据防篡改：payload 指纹 + 逐账号序号 + 前收据哈希链 +
@@ -30,6 +30,7 @@
 // 不冒充真实落库/真实回包；真实后端执行、正式入口、签收归外部。
 // 中央集成判定真源：拒绝信封（ok=false/success=false/error）
 // 零执行/不报正常，业务字段不误杀。
+import { isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { p1b82Contract, createP1b82IsolatedBackend }
   from './muse-p1b82-isolation.mjs';
@@ -145,8 +146,6 @@ export function createResearch16Isolated(opts = {}) {
   };
   const reject = (id, error, extra = {}) =>
     ({ id, ...BASE, state: 'rejected', executed: false, error, ...extra });
-  const permsOf = ctx => Array.isArray(ctx?.permissions)
-    ? ctx.permissions : [];
 
   // post(id, req, ctx)：req={method,route,payload,idempotencyKey,
   // expectedRevision?}；ctx={accountId,permissions[]} 可信注入。
@@ -158,7 +157,7 @@ export function createResearch16Isolated(opts = {}) {
     if (req.method !== 'POST') return reject(id, 'method-not-allowed');
     if (req.route !== c.route) return reject(id, 'route-mismatch');
     if (!str(ctx.accountId)) return reject(id, 'account-context-missing');
-    if (!permsOf(ctx).includes('E'))
+    if (!isolatedOwnerPermissions(ctx).includes('E'))
       return reject(id, 'permission-denied', { requiredLetter: 'E' });
     if (!str(req.idempotencyKey))
       return reject(id, 'idempotency-key-required');
@@ -188,7 +187,7 @@ export function createResearch16Isolated(opts = {}) {
       { method: 'POST', route: c.route, action: c.action, payload,
         idempotencyKey: `${id}:${req.idempotencyKey}`,
         expectedRevision: req.expectedRevision },
-      { accountId: ctx.accountId, permissions: permsOf(ctx) });
+      { accountId: ctx.accountId, permissions: isolatedOwnerPermissions(ctx) });
     if (got.state !== 'executed-isolated')
       return reject(id, got.error ?? 'execution-rejected',
         got.currentRevision !== undefined
@@ -219,8 +218,8 @@ export function createResearch16Isolated(opts = {}) {
     if (req.method !== 'GET') return reject(id, 'method-not-allowed');
     if (req.route !== c.route) return reject(id, 'route-mismatch');
     if (!str(ctx.accountId)) return reject(id, 'account-context-missing');
-    if (!(permsOf(ctx).includes('V') || permsOf(ctx).includes('E')))
-      return reject(id, 'permission-denied', { requiredLetter: 'V|E' });
+    if (!isolatedOwnerPermissions(ctx).includes('E'))
+      return reject(id, 'permission-denied', { requiredLetter: 'E' });
     const entry = accounts.get(ctx.accountId)?.byReceipt.get(receiptId);
     // 跨账号、串 handler、不存在同报，不泄露存在性。
     if (!entry || entry.receipt.id !== id)
@@ -236,6 +235,7 @@ export function createResearch16Isolated(opts = {}) {
     const id = receipt?.id ?? null;
     if (!isObj(receipt) || !str(ctx.accountId))
       return reject(id, 'receipt-or-account-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(id, 'permission-denied');
     if (fpOf(coreOf(receipt)) !== receipt.receiptHash)
       return reject(id, 'receipt-hash-mismatch');
     const entry = accounts.get(ctx.accountId)
@@ -258,6 +258,7 @@ export function createResearch16Isolated(opts = {}) {
   function snapshot(ctx = {}) {
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const st = accounts.get(ctx.accountId);
     const byHandler = {};
     for (const e of st?.byReceipt.values() ?? [])

@@ -3,6 +3,29 @@
 // edit 为已认证所有者。READ_ONLY_ROUTES 表示 GET 请求，不再定义观看身份。
 export const normalizeRole = r => r === 'edit' ? 'edit' : 'unknown';
 
+// P1-B receives explicit host permissions, never permissions in a payload.
+// E is the sole account grant. M additionally restricts a market contract.
+// V is retained in the historical contract tables only, never as a grant.
+export function isolatedOwnerPermissions(ctx) {
+  try {
+    if (!ctx || typeof ctx !== 'object' || Array.isArray(ctx)) return [];
+    const fields = Object.getOwnPropertyDescriptors(ctx);
+    const accountId = fields.accountId?.value;
+    if (typeof accountId !== 'string' || !accountId.trim()) return [];
+    for (const key of ['role', 'sessionRole'])
+      if (key in ctx && fields[key]?.value !== 'edit') return [];
+    const raw = fields.permissions?.value;
+    if (!Array.isArray(raw) || raw.length > 3) return [];
+    const permissions = new Set();
+    for (let i = 0; i < raw.length; i++) {
+      const perm = Object.getOwnPropertyDescriptor(raw, i)?.value;
+      if (!['V', 'E', 'M'].includes(perm)) return [];
+      if (perm !== 'V') permissions.add(perm);
+    }
+    return permissions.has('E') ? [...permissions] : [];
+  } catch { return []; }
+}
+
 // Only for the in-memory archive verifier. This grants no server privileges,
 // performs no request and cannot authenticate a browser or an API caller.
 export function archiveSessionRole(session) {

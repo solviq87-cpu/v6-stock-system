@@ -17,6 +17,7 @@ const E = { accountId: 'acct-a', permissions: ['E'], nowMs: NOW,
   today: '2026-12-19' };
 const V = { ...E, permissions: ['V'] };
 const M = { ...E, permissions: ['M'] };
+const ownerMarket = { ...E, permissions: ['E', 'M'] };
 const ROUTE = { FN040: '/api/research/order-account',
   FN042: '/api/research/order-account', FN043: '/api/research/order-account',
   FN044: '/api/research/order-account', FN045: '/api/research/order-account',
@@ -33,7 +34,7 @@ function write(be, id, payload, over = {}, ctx = E) {
     action: ACTION[id], payload, idempotencyKey: `k-${++seq}`,
     expectedRevision: be.snapshot(ctx).revision, ...over }, ctx);
 }
-const read = (be, id, payload = {}, ctx = V) => be.dispatch(id,
+const read = (be, id, payload = {}, ctx = E) => be.dispatch(id,
   { method: 'POST', route: ROUTE[id], action: ACTION[id], payload }, ctx);
 const rt = (be, id, method, route, payload, ctx) =>
   be.dispatch(id, { method, route, payload }, ctx);
@@ -229,7 +230,7 @@ test('FN044/045/046 证据：预检绑定/过期/陈旧/单次消费/分母只�
     hash: 'zz' }], requiredKinds: ['risk'] }).error, 'evidence-hash-invalid');
 });
 
-test('FN040 read：V/E 可读 M 不可，分页与脱敏（不回显证据 ref）', () => {
+test('FN040 read：仅本人 E 可读，分页与脱敏（不回显证据 ref）', () => {
   const be = createAuthorityLedger();
   write(be, 'FN042', { limits: { maxPosPct: 20 } });
   write(be, 'FN043', { date: '2026-12-18', cash: 1, marketValue: 2,
@@ -244,13 +245,19 @@ test('FN040 read：V/E 可读 M 不可，分页与脱敏（不回显证据 ref�
   assert.deepEqual(r.result.evidenceKindCounts, { risk: 1 });
   assert.ok(!JSON.stringify(r).includes('secret-path'));
   assert.equal(read(be, 'FN040', {}, E).state, 'executed-isolated');
-  assert.equal(read(be, 'FN040', {}, M).error, 'permission-denied');
+  for (const denied of [V, M, { accountId: E.accountId }, { ...E, role: 'view' }]) {
+    assert.equal(read(be, 'FN040', {}, denied).error, 'permission-denied');
+    assert.equal(read(be, 'FN046', {}, denied).error, 'permission-denied');
+    assert.equal(be.readback('r1', denied).error, 'permission-denied');
+    assert.equal(be.snapshot(denied).error, 'permission-denied');
+    assert.equal(be.verifyChain(denied).error, 'permission-denied');
+  }
   assert.equal(read(be, 'FN040', { limit: 0 }).error, 'limit-invalid');
   assert.equal(read(be, 'FN040', { beforeDate: '2026-12-18' })
     .result.settlements.length, 0);
   // 陈旧读防护
   assert.equal(be.dispatch('FN040', { method: 'POST', route: ROUTE.FN040,
-    action: 'read', payload: {}, expectedRevision: 0 }, V).error,
+    action: 'read', payload: {}, expectedRevision: 0 }, E).error,
     'revision-conflict');
 });
 
@@ -298,10 +305,11 @@ test('审计哈希链：变更入链、预检/读不入链、verifyChain 可重�
   assert.equal(be.verifyChain({ ...E, accountId: 'acct-b' }).chainLength, 0);
 });
 
-test('RT041 雷达：GET 只认 M（E 不代偿），POST 只认 E 且载荷校验', () => {
+test('RT041 雷达：GET 需本人 E 和原 M 授权，POST 只认 E 且载荷校验', () => {
   const be = createAuthorityLedger();
   const route = '/api/opportunity-radar';
-  assert.equal(rt(be, 'RT041', 'GET', route, { limit: 10 }, M).state,
+  assert.equal(rt(be, 'RT041', 'GET', route, {}, M).error, 'permission-denied');
+  assert.equal(rt(be, 'RT041', 'GET', route, { limit: 10 }, ownerMarket).state,
     'allowed-isolated');
   assert.equal(rt(be, 'RT041', 'GET', route, {}, E).error, 'permission-denied');
   assert.equal(rt(be, 'RT041', 'GET', route, {}, V).error, 'permission-denied');
@@ -321,20 +329,21 @@ test('RT041 雷达：GET 只认 M（E 不代偿），POST 只认 E 且载荷校�
     'route-mismatch');
 });
 
-test('RT042 接收端：GET/POST 只认 V，POST 限非变更 ack/query', () => {
+test('RT042 接收端：GET/POST 仅本人操作，POST 限非变更 ack/query', () => {
   const be = createAuthorityLedger();
   const route = '/api/opportunity-radar/receiver';
-  assert.equal(rt(be, 'RT042', 'GET', route, {}, V).state, 'allowed-isolated');
-  assert.equal(rt(be, 'RT042', 'POST', route, { eventId: 'e1', ack: true }, V)
+  assert.equal(rt(be, 'RT042', 'GET', route, {}, E).state, 'allowed-isolated');
+  assert.equal(rt(be, 'RT042', 'POST', route, { eventId: 'e1', ack: true }, E)
     .result.mutated, false);
-  assert.equal(rt(be, 'RT042', 'POST', route, { eventId: 'e1' }, E).error,
+  assert.equal(rt(be, 'RT042', 'GET', route, {}, V).error, 'permission-denied');
+  assert.equal(rt(be, 'RT042', 'POST', route, { eventId: 'e1' }, V).error,
     'permission-denied');
   assert.equal(rt(be, 'RT042', 'POST', route,
-    { limits: { maxPosPct: 1 } }, V).error, 'unknown-field:limits');
-  assert.equal(rt(be, 'RT042', 'POST', route, {}, V).error,
+    { limits: { maxPosPct: 1 } }, E).error, 'unknown-field:limits');
+  assert.equal(rt(be, 'RT042', 'POST', route, {}, E).error,
     'receiver-payload-empty');
   assert.match(rt(be, 'RT042', 'POST', route,
-    { eventId: 'e1', role: 'admin' }, V).error, /self-reported-identity/);
+    { eventId: 'e1', role: 'admin' }, E).error, /self-reported-identity/);
 });
 
 test('RT011 账户摘要：GET 只认 E，V/M 不得代读，无载荷', () => {
@@ -401,7 +410,7 @@ test('账号隔离：账本/限额/结算互不可见', () => {
   write(be, 'FN042', { limits: { maxPosPct: 20 } });
   const b = { ...E, accountId: 'acct-b' };
   assert.deepEqual(be.snapshot(b).limits, {});
-  assert.equal(read(be, 'FN040', {}, { ...V, accountId: 'acct-b' })
+  assert.equal(read(be, 'FN040', {}, { ...E, accountId: 'acct-b' })
     .result.settlementCount, 0);
   assert.equal(be.snapshot(E).limits.maxPosPct, 20);
 });
@@ -478,17 +487,17 @@ test('fail-closed 补强：深嵌套/坏可信时钟/超量证据/假 since 日�
   for (let i = 0; i < 40; i++) { cur.n = {}; cur = cur.n; }
   assert.equal(write(be, 'FN042', deep).error, 'payload-too-deep');
   assert.equal(be.dispatch('FN040', { method: 'POST', route: ROUTE.FN040,
-    action: 'read', payload: {} }, { ...V, today: '2026-02-30' }).error,
+    action: 'read', payload: {} }, { ...E, today: '2026-02-30' }).error,
     'trusted-today-invalid');
   assert.equal(be.dispatch('FN040', { method: 'POST', route: ROUTE.FN040,
-    action: 'read', payload: {} }, { ...V, nowMs: NaN }).error,
+    action: 'read', payload: {} }, { ...E, nowMs: NaN }).error,
     'trusted-now-invalid');
   const many = Array.from({ length: 1001 },
     (_, i) => ({ kind: 'risk', ref: `ev/${i}` }));
   assert.equal(write(be, 'FN044', { evidence: many,
     requiredKinds: ['risk'] }).error, 'evidence-too-many-must-shard');
   assert.equal(rt(be, 'RT041', 'GET', '/api/opportunity-radar',
-    { since: '2026-02-30' }, M).error, 'since-invalid');
+    { since: '2026-02-30' }, ownerMarket).error, 'since-invalid');
   // FN097 sourceRef 不再静默丢弃，坏类型拒绝
   const rows = [{ date: '2026-12-18', code: '600000', qty: 1, price: 9 }];
   assert.equal(write(be, 'FN097', { rows, sourceRef: 42 }).error,

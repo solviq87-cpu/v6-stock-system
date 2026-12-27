@@ -23,6 +23,7 @@
 // 中央集成判定真源：样本包整包经 payloadRejection 核查（拒绝
 // 信封不算样本）；后端写载荷只核 ok/success/error 信封键，
 // locked/status 等业务字段不误杀（同 p3a ack 闸门口径分工）。
+import { isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -648,9 +649,10 @@ export function createP1b82IsolatedBackend() {
       if (req.route !== route) return reject(id, 'route-mismatch');
       const letter = methods[req.method];
       if (!letter) return reject(id, 'method-not-allowed');
-      const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-      if (!perms.includes(letter))
-        return reject(id, 'permission-denied', { requiredLetter: letter });
+      const perms = isolatedOwnerPermissions(ctx);
+      const requiredLetter = letter === 'V' ? 'E' : letter;
+      if (!perms.includes(requiredLetter))
+        return reject(id, 'permission-denied', { requiredLetter });
       return { id, ...BASE, state: 'allowed-isolated', route,
         method: req.method, letter };
     }
@@ -662,11 +664,8 @@ export function createP1b82IsolatedBackend() {
     if (req.route !== route) return reject(id, 'route-mismatch');
     if (req.action !== undefined && req.action !== action)
       return reject(id, 'action-mismatch');
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    // V 类读：V 或 E 均可；E 类写：必须 E。自报权限在 payload 内剥离。
-    if (letter === 'E' ? !perms.includes('E')
-      : !(perms.includes('V') || perms.includes('E')))
-      return reject(id, 'permission-denied', { requiredLetter: letter });
+    if (!isolatedOwnerPermissions(ctx).includes('E'))
+      return reject(id, 'permission-denied', { requiredLetter: 'E' });
     if (!str(ctx.accountId)) return reject(id, 'account-context-missing');
     const stripped = [];
     const payload = stripSecrets(isObj(req.payload) ? req.payload : {},
@@ -720,6 +719,7 @@ export function createP1b82IsolatedBackend() {
   // 回读：仅同 accountId 可读自己的收据/快照，跨账号一律 not-found。
   function readback(receiptId, ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const st = accounts.get(ctx.accountId);
     const r = st?.receipts.get(receiptId);
     return r ? { ...clone(r), readback: true }
@@ -727,6 +727,7 @@ export function createP1b82IsolatedBackend() {
   }
   function snapshot(ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const st = stateOf(ctx.accountId);
     return { ...BASE, state: 'snapshot-isolated', revision: st.revision,
       holdings: [...st.holdings.values()].map(clone),

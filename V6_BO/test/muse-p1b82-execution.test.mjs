@@ -84,17 +84,28 @@ test('三组真执行+落盘+回读+幂等重放/冲突，countsAsReal 恒 false
   assert.equal(rt.state, 'allowed-isolated', rt.error);
   assert.equal(rt.result.breadthPct, 60);
   assert.equal(rt.countsAsReal, false);
-  // 回读：同账号 V 可读，跨账号 not-found，无权限拒绝
-  const back = ex.readback(l1.executionReceiptId, V);
+  // 回读限所有者。撤销身份、声明冲突和缺权限均不得重放或获取快照。
+  const prior = ex.status().journalEntries;
+  for (const ctx of [V, { ...E, role: 'view' }, { ...E, sessionRole: 'view' },
+      { ...E, permissions: ['M'] }, { accountId: E.accountId }]) {
+    assert.equal(ex.readback(l1.executionReceiptId, ctx).error, 'permission-denied');
+    assert.equal(ex.snapshot(ctx).error, 'permission-denied');
+    assert.equal(ex.dispatch('42.b', { payload: samples42, idempotencyKey: 'k-r' }, ctx).error,
+      'permission-denied');
+    assert.equal(ex.dispatch('FN113', { payload: {}, idempotencyKey: 'k-h' }, ctx).error,
+      'permission-denied');
+    assert.equal(ex.status().journalEntries, prior);
+  }
+  const back = ex.readback(l1.executionReceiptId, E);
   assert.equal(back.readback, true);
   assert.equal(back.result.holding.qty, 100);
   assert.equal(ex.readback(l1.executionReceiptId,
-    { accountId: 'acct-b', permissions: ['V'] }).error,
+    { accountId: 'acct-b', permissions: ['E'] }).error,
     'receipt-not-found');
   assert.equal(ex.readback(l1.executionReceiptId,
     { accountId: 'acct-a', permissions: [] }).error,
     'permission-denied');
-  const snap = ex.snapshot(V);
+  const snap = ex.snapshot(E);
   assert.deepEqual(snap.byGroup,
     { research38: 1, handler16: 1, ledgerRoute28: 3 });
   assert.equal(snap.ledger.holdings.rows.length, 1);
@@ -122,9 +133,9 @@ test('重启恢复：同 storage 新实例重放重建，幂等/回读/状态延
     { payload: { code: '600000', qty: 100, cost: 10 },
       idempotencyKey: 'k1', expectedRevision: 0 }, E);
   assert.equal(again.replayed, true);
-  assert.equal(ex2.snapshot(V).ledger.holdings.rows.length, 1);
+  assert.equal(ex2.snapshot(E).ledger.holdings.rows.length, 1);
   // 回读旧收据
-  assert.equal(ex2.readback(l1.executionReceiptId, V).readback, true);
+  assert.equal(ex2.readback(l1.executionReceiptId, E).readback, true);
   // 预检令牌重启后仍可消费（nowMs 在 TTL 内）
   const imp = ex2.dispatch('FN045',
     { payload: { previewToken: pv.result.previewToken,
@@ -194,7 +205,7 @@ test('日志损坏/篡改 fail-closed；落盘失败毒化不报假成功', () =
     { payload: { code: '000001', qty: 1, cost: 1 },
       idempotencyKey: 'k2', expectedRevision: 1 }, E).error,
     'execution-journal-corrupt');
-  assert.equal(ex2.readback('x', V).error,
+  assert.equal(ex2.readback('x', E).error,
     'execution-journal-corrupt');
   // 非 JSON 同样 fail-closed，不静默清空
   storage.setItem(key, '{broken');
@@ -269,7 +280,35 @@ test('hub 接线：注入执行实例同步真执行，未注入如实贴标，�
   assert.equal(bad.error, 'p1b82-execution-instance-invalid');
   // 重启后 hub 执行延续（新实例同 storage）
   const ex2 = createP1b82HubExecution({ storage });
-  const back = ex2.readback(r.executionReceiptId, V);
+  const back = ex2.readback(r.executionReceiptId, E);
   assert.equal(back.readback, true);
   assert.equal(back.result.holding.code, '600000');
+});
+
+test('隔离执行层不会把旧权限、冲突身份或账号名直接转交注入实例', () => {
+  let calls = 0;
+  const p1b82Execution = { dispatch() { calls++; return { ok: true }; } };
+  for (const opts of [{ p1b82Ctx: V }, { p1b82Ctx: { accountId: E.accountId } },
+      { p1b82Ctx: E, role: 'view' }, { p1b82Ctx: { ...E, role: 'view' } },
+      { p1b82Ctx: { ...E, sessionRole: 'view' } }]) {
+    for (const run of [dispatchIntegrated, dispatchP1b82Isolated]) {
+      const result = run('FN022', {}, { ...opts, p1b82Execution });
+      assert.equal(result.error, 'permission-denied');
+      assert.equal(result.executed, false);
+    }
+  }
+  assert.equal(calls, 0);
+});
+
+test('隔离回执重放前复核 E 和路由原有的 M 条件，禁用 V', () => {
+  const ex = createP1b82Execution();
+  const req = { method: 'GET', payload: {}, idempotencyKey: 'read-contract' };
+  const market = { ...E, permissions: ['E', 'M'] };
+  const old = ex.dispatch('RT041', req, market);
+  assert.equal(old.state, 'allowed-isolated');
+  assert.equal(ex.dispatch('RT041', req, E).error, 'permission-denied');
+  assert.equal(ex.dispatch('RT041', req, market).replayed, true);
+  assert.equal(ex.dispatch('RT042', req, E).state, 'allowed-isolated');
+  assert.equal(ex.dispatch('RT042', req, V).error, 'permission-denied');
+  assert.equal(ex.status().journalEntries, 2);
 });

@@ -304,7 +304,10 @@ test('写门禁：权限/路由/动作/串户/自报剥离/revision/幂等', () 
 test('账号隔离与回读权限：跨账号 receipt-not-found，快照不串户', () => {
   const b = createP1bLedgerIsolation(); const w = writer(b);
   const r = w('FN022', { code: '600000', qty: 100, cost: 10 });
-  assert.equal(b.readback(r.receiptId, V).readback, true);
+  assert.equal(b.readback(r.receiptId, V).error, 'permission-denied');
+  assert.equal(b.snapshot(V).error, 'permission-denied');
+  assert.equal(b.verifyAudit(V).error, 'permission-denied');
+  assert.equal(b.readback(r.receiptId, E).readback, true);
   assert.equal(b.readback(r.receiptId,
     { accountId: 'acct-b', permissions: ['E'] }).error,
     'receipt-not-found');
@@ -312,7 +315,7 @@ test('账号隔离与回读权限：跨账号 receipt-not-found，快照不串�
     { accountId: 'acct-a', permissions: [] }).error,
     'permission-denied');
   assert.equal(b.snapshot({ accountId: 'acct-b',
-    permissions: ['V'] }).holdings.rows.length, 0);
+    permissions: ['E'] }).holdings.rows.length, 0);
   assert.equal(b.snapshot({ accountId: 'acct-a', permissions: [] })
     .error, 'permission-denied');
   // 红线字段恒定
