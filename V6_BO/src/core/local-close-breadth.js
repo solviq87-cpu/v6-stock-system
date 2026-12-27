@@ -2,7 +2,7 @@
 const {marketEvidenceAdverse} = require('./market-evidence-quality');
 const {analyzeMarketBreadth} = require('./market-breadth');
 const {aShareCalendarDate, isAShareCalendarDate} = require('./a-share-calendar');
-const {readBoundedJson} = require('./bounded-evidence-json');
+const {readBoundedJsonEvidence} = require('./bounded-evidence-json');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -54,9 +54,19 @@ function localCloseBreadth(state, directory) {
     const stat = fs.lstatSync(file,{bigint:true});
     const key = [file,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
     if (lastRead?.key === key) return lastRead.value;
-    const {roster, snapshot, summary, excludedQuotes = []} = readBoundedJson(file,
+    const {raw,data:{roster, snapshot, summary, excludedQuotes = []}} = readBoundedJsonEvidence(file,
       {maxBytes:12*1024*1024,rejectPublic:true,localOnly:true});
-    if ([snapshot,summary,roster].some(x=>marketEvidenceAdverse(x)) || snapshot.date !== day || snapshot.source !== 'tencent' || roster.source !== 'sina-hs_a' ||
+    // Only a pinned post-session reconstruction matching a previously recorded
+    // exchange membership may enter review. This is never a live listing.
+    const exchange=roster.source==='exchange-roster';
+    if(exchange){
+      const receipt=require('./close-membership-receipts.json')[day];
+      if(!receipt||roster.observedAfterSession!==true||roster.canTrade!==false||roster.canNotify!==false||
+         roster.securitiesSha256!==receipt.membershipSha256||receipt.originalReceiptAt>roster.fetchedAt||
+         summary.rosterSource!==roster.source||summary.rosterAt!==roster.fetchedAt||
+         require('node:crypto').createHash('sha256').update(raw).digest('hex')!==receipt.archiveSha256)return null;
+    }
+    if ([snapshot,summary,roster].some(x=>marketEvidenceAdverse(x)) || snapshot.date !== day || snapshot.source !== 'tencent' || (!exchange && roster.source !== 'sina-hs_a') ||
         roster.entries.length > 6000 || roster.entries.length < 4000 ||
         !Number.isSafeInteger(roster.fetchedAt) || roster.fetchedAt <= 0 || roster.fetchedAt > Date.now() ||
         roster.entries.some(r => !/^\d{6}$/.test(r.code)) ||
@@ -79,7 +89,7 @@ function localCloseBreadth(state, directory) {
       Object.freeze({scope:'close-omissions-only',day,knownAt:Math.max(roster.fetchedAt,...excludedQuotes.map(q=>q.receivedAt)),
         total:b.omittedCount,reasons:Object.freeze(reasons),canTrade:false,canNotify:false}) : null;
     const value = Object.freeze({kind:'local-close-breadth',omissionReview,day,scope:'沪深北 A 股有量样本',
-      source:'腾讯收盘行情 · 新浪名册',observed:b.observed,total:b.universeSize,
+      source:exchange?'腾讯收盘行情 · 交易所名册（盘后核对）':'腾讯收盘行情 · 新浪名册',observed:b.observed,total:b.universeSize,
       adv:b.up,dec:b.down,flat:b.flat,upLimit:null,downLimit:null,
       amountYuan:b.amountObserved === b.observed ? b.observedAmount : null,
       quoteAt:Math.max(...snapshot.stocks.map(q => q.quoteAt)),

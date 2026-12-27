@@ -1517,7 +1517,7 @@ function desk(ctx){
         report.prepend(detail('历史证券与行业归属',n('p',history.date+' · '+history.source),
           n('p','仅核对导入样本。主档名不代表当日简称。行业只取同日记录，不参与评分。','fy-note'),query,list));
       }
-      if(data.historicalOnly&&data.closeReceipt)report.prepend(n('p','腾讯收盘行情 · 新浪名册 · 行情时间 '+clock(data.closeReceipt.quoteAt)+' · 证据可知时间 '+clock(data.closeReceipt.knownAt),'fy-note'));
+      if(data.historicalOnly&&data.closeReceipt)report.prepend(n('p','腾讯收盘行情 · 行情时间 '+clock(data.closeReceipt.quoteAt)+' · 证据可知时间 '+clock(data.closeReceipt.knownAt),'fy-note'));
       return report;
     }
   });root.append(o.body);

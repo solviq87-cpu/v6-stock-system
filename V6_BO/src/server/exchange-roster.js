@@ -400,7 +400,7 @@ function createExchangeRoster(app){
   const value=loadDay(day);
   return value?.changes?.status==='differences-pending'?null:value;
  }
- function refresh(session,now=Date.now()){
+ function refresh(session,now=Date.now(),{listingOnly=false}={}){
   const day=dayAt(now);
   if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60)return;
   // Check durable evidence on the existing market timer, outside quote reads.
@@ -409,7 +409,7 @@ function createExchangeRoster(app){
    if(!snapshot)lastAttempt=0;
   }
   const roster=loadDay(day);
-  if(roster){refreshNotices(roster,now);return;}
+  if(roster){if(!listingOnly)refreshNotices(roster,now);return;}
   if(inFlight||now-lastAttempt<3600000)return;
   inFlight=true;lastAttempt=now;
   execFile(process.env.V6_MODEL_PYTHON||'python3',['-I','-B',path.join(app,'scripts','exchange-roster.py'),root,'--recover'],{timeout:240000},error=>{

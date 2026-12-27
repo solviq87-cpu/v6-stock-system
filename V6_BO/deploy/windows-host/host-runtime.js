@@ -174,10 +174,40 @@ async function installPayload(root,payload,files){
   if(failure)throw failure.reason;
  }
 }
+// An optional private review is pinned by the verified source tree. Never
+// infer a current trading session or write these files into live quote caches.
+function reviewFiles(bundle,payload){
+ const base=path.join(bundle,'review');
+ try{requireThat(fs.lstatSync(base).isDirectory(),'invalid-payload');}
+ catch(e){if(e.code==='ENOENT')return [];throw e;}
+ const records=json(path.join(payload,'src/core/close-membership-receipts.json'),1024*1024);
+ const files=new Map();
+ for(const [day,record] of Object.entries(records)){
+  requireThat(/^\d{4}-\d{2}-\d{2}$/.test(day),'invalid-manifest');
+  files.set('close/'+day+'.json',record.archiveSha256);
+  for(const [symbol,hash] of Object.entries(record.history)){
+   requireThat(/^\d{6}$/.test(symbol)&&!files.has('kline/'+symbol+'.json'),'invalid-manifest');
+   files.set('kline/'+symbol+'.json',hash);
+  }
+ }
+ requireThat(JSON.stringify(walk(base))===JSON.stringify([...files.keys()].sort()),'manifest-file-set-mismatch');
+ let size=0;
+ return [...files].map(([name,hash])=>{
+  const bytes=read(path.join(base,name),name.startsWith('close/')?12*1024*1024:2*1024*1024);
+  size+=bytes.length;
+  requireThat(size<=64*1024*1024&&digest(bytes)===hash,'manifest-hash-mismatch');
+  return {name,bytes};
+ });
+}
 async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
  requireFreshRoot(root);
+ const review=reviewFiles(bundle,payload);
  fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(path.join(root,'app'),{mode:0o700});fs.mkdirSync(path.join(root,'run'),{mode:0o700});
  await installPayload(root,payload,manifest.files);
+ if(review.length){
+  for(const name of ['review','review/close','review/kline'])fs.mkdirSync(path.join(root,name),{mode:0o700});
+  for(const {name,bytes} of review)writeNew(path.join(root,'review',name),bytes);
+ }
  writeNew(path.join(root,'app/config.json'),safeConfig);writeNew(path.join(root,'app/paper.json'),{pool:{enabled:false},pre:{enabled:false}});
  writeNew(path.join(root,'run/smoke-guard.cjs'),smokeGuard(root));writeNew(path.join(root,'run/smoke-violations.log'),'');
  const serialized=JSON.stringify(manifest)+'\n';writeNew(path.join(root,'source-manifest.json'),serialized);writeNew(path.join(root,'source-sha'),manifest.sourceSha+'\n');
@@ -193,6 +223,15 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
  const port=deps.port||8787;requireThat(await portFree(port),'port-in-use');let child;
  const childEnv=childEnvironment(env,port,smoke),setupToken=localSetupToken(root);
  if(setupToken)childEnv.QD_SETUP_TOKEN=setupToken;
+ if(!smoke){
+  childEnv.V6_LOCAL_READONLY_MARKET='1';
+  const archive=path.join(root,'review');
+  if(fs.existsSync(archive)){
+   for(const folder of [archive,path.join(archive,'close'),path.join(archive,'kline')])privateDir(folder);
+   childEnv.V6_LOCAL_BREADTH_DIR=path.join(archive,'close');
+   childEnv.V6_CLOSE_HISTORY_DIR=path.join(archive,'kline');
+  }
+ }
  if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS='--require '+JSON.stringify(guard);}
  const out=fs.openSync(path.join(root,'run/server.log'),fs.constants.O_CREAT|fs.constants.O_WRONLY|fs.constants.O_APPEND|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK,0o600);
  try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');

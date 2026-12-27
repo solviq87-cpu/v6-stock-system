@@ -102,7 +102,7 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
   if(b?.day===date&&b.kind==='local-close-breadth'&&b.canTrade===false&&b.canNotify===false&&
      [b.adv,b.dec,b.flat,b.observed,b.total].every(count)&&b.observed>0&&b.observed<=b.total&&
      b.adv+b.dec+b.flat===b.observed)
-   facts.push(date+' 腾讯收盘与新浪名册 · 有量 '+b.observed+'/'+b.total+' · 涨 '+b.adv+' 跌 '+b.dec+' 平 '+b.flat+' · 不作实时信号');
+   facts.push(date+' '+b.source+' · 有量 '+b.observed+'/'+b.total+' · 涨 '+b.adv+' 跌 '+b.dec+' 平 '+b.flat+' · 不作实时信号');
  }
  if(id==='C05'){
   const items=table['/api/search']?.items;

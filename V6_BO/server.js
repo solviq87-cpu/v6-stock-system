@@ -25325,6 +25325,9 @@ const _httpBootstrap = createDashboardServer({
       const displaySnapshotTimer=setInterval(()=>{try{
         const session=marketDisplaySession();marketDisplayState();
         if(!isReplica())exchangeRoster.refresh(session);
+        else if(process.env.V6_LOCAL_READONLY_MARKET==='1'&&process.env.HOST==='127.0.0.1'&&
+          process.env.V6_ISOLATED_BOOT_SMOKE!=='1'&&!S.config?.syncUpstream?.enabled)
+          exchangeRoster.refresh(session,Date.now(),{listingOnly:true});
         const closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
         sharedDabanke(session,closedDay);
         if(session.trading)sessionAuctionDisplay(session,closedDay,marketRecovery().display());
