@@ -68,7 +68,7 @@ function verifyBundle(bundle){rootPath(bundle,{allowMounted:true});const manifes
  for(const f of manifest.files)requireThat(digest(read(path.join(payload,f.path),64*1024*1024))===f.sha256,'manifest-hash-mismatch');return {manifest,payload};}
 function childEnvironment(env,port,smoke){return {PATH:env.PATH||'/usr/bin:/bin',HOME:os.homedir(),LANG:'C.UTF-8',NODE_ENV:'production',TZ:'Asia/Shanghai',
  HOST:'127.0.0.1',PORT:String(port),QD_CLOUD:'1',QD_PUBLIC_URL:'http://127.0.0.1:'+port,QD_PUSH_FORCE:'0',V6_ENABLE_OFFLINE_ORDER_API:'0',V6_AUTO_STOCK_OBSERVATIONS:'0',
- ...(smoke?{V6_ISOLATED_BOOT_SMOKE:'1'}:{})};}
+ ...(smoke?{V6_ISOLATED_BOOT_SMOKE:'1'}:{V6_WINDOWS_OWNER_RECOVERY:'1'})};}
 // Never inherit a shell token. A new installation has one local, private
 // bootstrap capability outside both the app payload and its public directory.
 // Once the original account exists, startup never reads or forwards that file.

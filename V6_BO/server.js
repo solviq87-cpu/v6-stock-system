@@ -25917,8 +25917,21 @@ function checkSensitiveOtp(req, body, purpose, binding = '') {
 function consumeSensitiveOtp(req, body, purpose, binding = '') {
   return privateOtp.grant(sensitiveOtpScope(req, purpose, binding), body?.otpToken, true);
 }
-function reserveOwnerRecovery(code, purpose) {
-  if (S.config?.pushRole === 'replica' || isReplica()) return false;
+function reserveOwnerRecovery(code, purpose, req) {
+  // The standalone desktop uses replica mode to block outbound delivery.
+  // Only its local account can redeem the OS owner's one-use reset key.
+  if (S.config?.pushRole === 'replica' || isReplica() || process.env.V6_WINDOWS_OWNER_RECOVERY) {
+    const upstream = S.config?.syncUpstream;
+    const authority = '127.0.0.1:' + PORT;
+    const headers = req?.headers || {};
+    if (process.env.V6_WINDOWS_OWNER_RECOVERY !== '1' || process.env.V6_ISOLATED_BOOT_SMOKE === '1' ||
+        S.config?.pushRole !== 'replica' || upstream?.enabled !== false || upstream.url || upstream.token ||
+        process.env.V6_USER_SETTINGS_DIR !== undefined || process.env.QD_TRUSTED_PROXY_IPS ||
+        HOST !== '127.0.0.1' || process.env.QD_PUBLIC_URL !== 'http://' + authority ||
+        req?.socket?.localAddress !== HOST || req.socket.remoteAddress !== HOST || req.socket.localPort !== Number(PORT) ||
+        headers.host !== authority || Object.keys(headers).some(name => /^(?:forwarded$|x-forwarded-|x-real-ip$)/.test(name)) ||
+        !sameOriginOk(req, {})) return false;
+  }
   return require('./src/server/owner-recovery').reserve(ACCESS_FILE, accessSecret, purpose, code);
 }
 function invalidateSensitiveOtp() {
@@ -28221,7 +28234,7 @@ function handle(req, res, u, body) {
     if (npwd && (npwd.length < 4 || npwd.length > PWD_MAXLEN)) return json(res, { ok: false, error: '新密码至少 4 位，且不超过 200 位' });
     let recoveryReservation;
     if (recoveryCode) {
-      if (rt || !npwd || kick || !(recoveryReservation = reserveOwnerRecovery(recoveryCode, 'reset-password'))) {
+      if (rt || !npwd || kick || !(recoveryReservation = reserveOwnerRecovery(recoveryCode, 'reset-password', req))) {
         return json(res, { ok: false, error: '请核对本次用途的一次性应急密钥、有效时间和新密码。' });
       }
     } else {
