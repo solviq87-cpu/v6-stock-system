@@ -4,6 +4,7 @@ on:
     branches: ['audit/fayo-ci-evidence-8f12e034']
 permissions:
   actions: read
+  contents: read
 jobs:
   extract:
     runs-on: ubuntu-latest
@@ -38,8 +39,20 @@ jobs:
                       data=z.read(f)
                       if f.endswith('.json'):
                           obj=json.loads(data)
-                          print('FIELDS',list(obj)[:12] if isinstance(obj,dict) else len(obj))
+                          print('FULL',obj['complete'],len(obj['failures']),obj['sha256'])
+                          for item in obj['failures']:
+                              print('FAIL',json.dumps(item,ensure_ascii=False)[:420])
                       else: tap(data)
           print('BACKEND')
-          tap(fetch('jobs/161293590634/logs'))
           PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8f12e034feb92b6b52790b706a82739c6ac7f529
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.4'
+      - name: Verify owner and private route offline without credentials
+        working-directory: V6_BO
+        run: |
+          node --test tests/feishu-dual-channel-integration.test.js tests/feishu-principal-binding.test.js tests/feishu-unknown-no-retry.test.js tests/access-settings-authority.test.js tests/owner-recovery.test.js tests/paper-publication-integrity.test.js tests/capture-opening-1228.test.js
