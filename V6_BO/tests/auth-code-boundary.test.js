@@ -109,3 +109,18 @@ test('wrong authorization attempts remain rate limited and never issue a device'
   const f=fixture();for(let i=0;i<5;i++)assert.equal(f.redeem('000000').ok,false);
   assert.match(f.redeem('000000').error,/锁定/);assert.equal(f.devices,0);
 });
+
+test('the owner gate rejects repeated identity, confirmation and device fields before issuing a grant',()=>{
+  const f=fixture(), parse=f.context.ownerAuthInput;
+  for(const raw of ['{"role":"view","role":"edit","confirm":true}',
+    '{"role":"edit","confirm":false,"con\\u0066irm":true}',
+    '{"role":"edit","confirm":false,"confirm":true}',
+    '{"role":"edit","fp":"former","fp":"owner"}',
+    '{"role":"edit","confirm":true,"target":{"role":"edit"}}']){
+    for(const path of ['/api/auth/code','/api/lock/revoke','/api/lock/trust'])assert.equal(parse(path,raw),null);
+  }
+  const name='Owner "role": phone';
+  assert.equal(parse('/api/lock/trust',JSON.stringify({role:'edit',name})).name,name);
+  assert.equal(f.outbox.length,0);
+  assert.equal(f.issue().ok,true);
+});

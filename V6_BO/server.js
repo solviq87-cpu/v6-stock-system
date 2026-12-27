@@ -26092,6 +26092,12 @@ function ownerAuthInput(p, raw) {
   let input;
   try { input = JSON.parse(raw || '{}'); } catch { return null; }
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  // Authentication payloads are flat. JSON.parse alone would silently
+  // replace a conflicting identity, device or refusal with the last value.
+  let keyCount=0;
+  for (const field of String(raw||'').matchAll(/"(?:[^"\\]|\\.)*"\s*(:?)/g))
+    if (field[1]) keyCount++;
+  if (keyCount!==Object.keys(input).length || Object.values(input).some(value=>value!==null && typeof value==='object')) return null;
   const legacyAuto = ['/api/lock/unlock','/api/lock/trust'].includes(p) && input.role === 'auto';
   if (Object.hasOwn(input,'role') && input.role !== 'edit' && !legacyAuto) return null;
   return input;

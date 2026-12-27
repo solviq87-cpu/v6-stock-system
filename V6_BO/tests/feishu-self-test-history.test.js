@@ -88,7 +88,7 @@ async function fixture(t,mode='accepted'){
       });
     });req.on('error',reject);req.end(method==='POST'?input:undefined);
   });
-  return {state,config,request,c,probe:()=>request('POST','/api/test-push'),history:()=>request('GET','/api/push-log')};
+  return {state,config,request,c,probe:()=>request('POST','/api/test-push',undefined,'{"confirm":true}'),history:()=>request('GET','/api/push-log')};
 }
 
 async function roundTrip(t,mode){
@@ -156,16 +156,17 @@ test('original private self-test still refuses viewers, missing private channels
 
 test('private probe denies malformed inputs and conflicting targets before any transport or log write',async t=>{
   const f=await fixture(t);
-  for(const raw of ['{','[]','null','false','{"confirm":false}','{"confirm":"true"}',
-    '{"token":"other"}','{"webhook":"not-a-target"}','{"channel":"public"}']){
+  for(const raw of ['','{}','{"token":"isolated-editor-session"}','{"confirm":false,"confirm":true}',
+    '{"confirm":false,"con\\u0066irm":true}','{','[]','null','false','{"confirm":false}','{"confirm":"true"}',
+    '{"token":"other","confirm":true}','{"webhook":"not-a-target","confirm":true}','{"channel":"public","confirm":true}']){
     const r=await f.request('POST','/api/test-push',undefined,raw);
     assert.equal(r.code,'INVALID_PROBE',raw);
   }
-  for(const suffix of ['?token=another','?token=isolated-editor-session&token=isolated-editor-session','?purpose=x']){
-    assert.equal((await f.request('POST','/api/test-push'+suffix)).code,'INVALID_PROBE');
+  for(const suffix of ['?token=isolated-editor-session','?token=another','?token=isolated-editor-session&token=isolated-editor-session','?purpose=x']){
+    assert.equal((await f.request('POST','/api/test-push'+suffix,undefined,'{"confirm":true}')).code,'INVALID_PROBE');
   }
   for(const token of ['','non-editor','expired-token']){
-    const r=await f.request('POST','/api/test-push',token);
+    const r=await f.request('POST','/api/test-push',token,'{"confirm":true}');
     assert.equal(r.readOnly,true);
   }
   assert.equal(f.state.log.length,0);
