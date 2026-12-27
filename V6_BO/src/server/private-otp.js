@@ -41,13 +41,21 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
   const resendRemaining = (record,time) => Math.max(0, Math.ceil(Math.min(record.lastSend + 60000 - time,
     (elapsed.get(record)?.lastSend ?? lastMonotonic) + 60000 - lastMonotonic) / 1000));
 
+  const budgetExpired = (hit, time) => time - hit.t >= 10 * 60 * 1000;
   function takeBudget(kind, id, max) {
     const limitKey = hash(kind, id);
     const time = readClock();
     if (time === null) return false;
     let hit = hits.get(limitKey);
-    if (!hit || time - hit.t >= 10 * 60 * 1000) {
-      if (hits.size >= 5000 && !hit) return false;
+    if (!hit || budgetExpired(hit, time)) {
+      // Reinsert renewed windows in start order. At capacity inspect just
+      // the oldest entry; never evict an active limit to admit a new key.
+      if (hit) hits.delete(limitKey);
+      else if (hits.size >= 5000) {
+        const [oldest, window] = hits.entries().next().value;
+        if (!budgetExpired(window, time)) return false;
+        hits.delete(oldest);
+      }
       hit = { t: time, n: 0 };
       hits.set(limitKey, hit);
     }
@@ -119,13 +127,19 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
       deliveryStatus: record.deliveryStatus, deliveryChannel: 'private-feishu',
       note: resend ? '已提交私密飞书，尚未确认送达，以最新验证码为准' : '请使用最近一次发送的验证码' };
   }
-  function lookup(scope, ticket) {
+  function lookup(scope, ticket, isGrant = false) {
     const time = readClock();
     if (time === null) return null;
     if (!scope || !validToken(ticket)) return null;
-    const record = records.get(ticket);
-    if (!record || record.origin !== scopeKey(scope) || expires(record,time)) return null;
-    return {record,time};
+    const id = isGrant ? 'R' + hash('grant', ticket) : ticket;
+    const record = records.get(id);
+    if (!record || record.origin !== scopeKey(scope)) return null;
+    if (expires(record,time)) {
+      if (isGrant) records.delete(id);
+      else removeTicket(id, record);
+      return null;
+    }
+    return {id,record,time};
   }
   function status(scope, ticket) {
     const found = lookup(scope, ticket);
@@ -156,13 +170,9 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     return result;
   }
   function grant(scope, token, consume) {
-    const time = readClock();
-    if (time === null) return false;
-    if (!scope || !validToken(token)) return false;
-    const id = 'R' + hash('grant', token);
-    const record = records.get(id);
-    if (!record || record.origin !== scopeKey(scope) || expires(record,time)) return false;
-    if (consume) records.delete(id);
+    const found = lookup(scope, token, true);
+    if (!found) return false;
+    if (consume) records.delete(found.id);
     return true;
   }
   return { issue, verify, status, grant, hash, takeBudget, clear: () => records.clear() };
