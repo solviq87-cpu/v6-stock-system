@@ -1,0 +1,51 @@
+{
+  "head": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "runs": {
+    "legacy": {
+      "tests": 75,
+      "pass": 75,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "c7b6b96b5ab11353c83b5787aa35274329f955dc28d57a0c2bbdade3a52426df",
+      "start": "2026-12-27T05:21:34Z",
+      "end": "2026-12-27T05:23:21Z"
+    },
+    "selection": {
+      "tests": 136,
+      "pass": 136,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "fed61fed2eae2ee87497be55aba80b4d96bf8c933b9530dc037e582fdbc05005",
+      "start": "2026-12-27T05:23:21Z",
+      "end": "2026-12-27T05:28:23Z"
+    },
+    "radarPrior": {
+      "tests": 228,
+      "pass": 228,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "ad083f78c7cdb2d45b1e2ea3836bac229dc9562c782fa66918c7f242b2383772",
+      "start": "2026-12-27T05:28:23Z",
+      "end": "2026-12-27T05:28:37Z"
+    }
+  },
+  "outputs": {
+    "c32-boundaries": "fb1bd989a767708c43c935d724fbfcb90d6a1d41e797095830bda54f292ebbea",
+    "c32": "ce402e11b4777e27c83817dc48962951312b4176954a99967965731cbb36bf7f",
+    "cards": "3f770f234552cde835a7047c0517bf9f542c401442513995eb4e72a655f5f35d",
+    "forward": "3f226a07a78cf6684666900251dc101392f2e0c3a69bac6e946de7f948de54b9",
+    "full": "78504b769679a0f721f984902a0fa22158d5e8291cee928a7c27408e5b1cd18f",
+    "layout": "cdb3259e9329947fe09c13a29e2a702fecbb995df2b4c490aa4c62006d68ad55",
+    "mixed": "994142405fd726b84c8d17e5a6682e12d92890a740415eb5af1140e73314b185",
+    "radar": "cbcf683b54df228245b6d0fd34e4852655460063fb3d7dcf5229e293d965233b",
+    "risk": "9784edff82b3f9c0200ce68cbf76de4771dfe30f9a98a0b6ad364ed71976fdc5",
+    "sparse": "15e11eb4c9cb1307258e5e69638081a8d5129a9ba8f387207f1e44cd0f3dee59",
+    "sweep": "23aeab9cc8f36dfdd6e3ac3d5c0f19f9e76950fc2c7b919aa0e1bf5d3b749a92"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "node": "v22.23.4",
+  "patches": [
+    "business/head-aa52/limit-reference.patch"
+  ],
+  "moduleSHA256": "b82d01233fe688386f0332065b2c9a64e9376430e3700a9c2c5f06bc9be582ad",
+  "verifiedInputReceipts": 23,
+  "overlaidRows": 654,
+  "negativeRejected": [
+    "symbol",
+    "st",
+    "unknownRisk",
+    "date",
+    "open",
+    "zero",
+    "subfen",
+    "wrongReference",
+    "time",
+    "future",
+    "hash",
+    "duplicate"
+  ],
+  "scope": "Retrospective diagnostics only. Day-level SZSE references matched to private quote-audit.py extract. No archived pre-open release time. Other venues remain proxy. Security eligibility, corporate payouts, order-book fill and authorized costs are not supplied.",
+  "arms": {
+    "legacy.candidate": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 135,
+      "closedTrades": 132,
+      "openPositions": 3,
+      "early": 4,
+      "realizedPnl": -60866.76,
+      "feeTotal": 27388.74,
+      "finalEquity": 927391.26,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 298,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 72,
+        "previousCloseProxyChecks": 226,
+        "corrected": [
+          {
+            "code": "002594",
+            "day": "2026-07-31",
+            "pre": 9584,
+            "upper": 10542,
+            "lower": 8626
+          },
+          {
+            "code": "300750",
+            "day": "2026-08-10",
+            "pre": 38667,
+            "upper": 46400,
+            "lower": 30934
+          }
+        ]
+      }
+    },
+    "legacy.baseline": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 108,
+      "closedTrades": 105,
+      "openPositions": 3,
+      "early": 2,
+      "realizedPnl": -74981.03,
+      "feeTotal": 21856.74,
+      "finalEquity": 925676.26,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 228,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 54,
+        "previousCloseProxyChecks": 174,
+        "corrected": []
+      }
+    },
+    "fixed.candidate": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 133,
+      "closedTrades": 128,
+      "openPositions": 5,
+      "early": 0,
+      "realizedPnl": -56939.45,
+      "feeTotal": 26717.12,
+      "finalEquity": 927863.88,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 292,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 69,
+        "previousCloseProxyChecks": 223,
+        "corrected": [
+          {
+            "code": "002594",
+            "day": "2026-07-31",
+            "pre": 9584,
+            "upper": 10542,
+            "lower": 8626
+          },
+          {
+            "code": "300750",
+            "day": "2026-08-10",
+            "pre": 38667,
+            "upper": 46400,
+            "lower": 30934
+          }
+        ]
+      }
+    },
+    "fixed.baseline": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 106,
+      "closedTrades": 103,
+      "openPositions": 3,
+      "early": 0,
+      "realizedPnl": -76364.84,
+      "feeTotal": 21441.6,
+      "finalEquity": 926129.4,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 224,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 52,
+        "previousCloseProxyChecks": 172,
+        "corrected": []
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "sha": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "sources": {
+    "docs/validation/fayo-1149-closing-continuation.json": "9217d75d6157e68224cd774e76aecc88c8b8ab1d7ec5240e43ec4267a91c22e4",
+    "docs/validation/fayo-1149-down-archive.json": "d24dede56e8c1820ebbe08fcb1be805e69b11dc9b22d7b3c75e3fe162bc60f46",
+    "docs/validation/fayo-1149-continuation-recovered.json": "c57f24990ed805109e87197cf6cbd00f6443647191a1523981bec5add65da2a9",
+    "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835"
+  },
+  "priorControlInputs": {
+    "streak.json": "444bd90dba3c47e8e46f553cd4ee1b55782478e687af92a89682931f6cc180bf",
+    "adjacent.json": "4b2bbe1e424b5c1367fba0fdc85c0ceacb20e61dffde4844d99facab656a2f96"
+  },
+  "scope": "One Sohu daily history request using the same approved query limits for the Shanghai examples. The reference is the previous traded price implied by the change. No exchange certification, inference of a price-move cause, intraday timing or strategy change.",
+  "receipt": {
+    "name": "review-sh5.raw",
+    "requestAt": "2026-12-27T06:01:15.513+00:00",
+    "receivedAt": "2026-12-27T06:01:17.368+00:00",
+    "status": 200,
+    "size": 5622,
+    "sha256": "26fa63938a13ca5372bc2e9bc45aad496c5d5c062030a60fc4c67e28c69f0bc4"
+  },
+  "previousChainReceipt": "2026-12-27T06:00:51.551864+00:00",
+  "delaySeconds": 23.961136,
+  "rawBars": 50,
+  "tickCalculationsAgree": 50,
+  "directPreviousPriceAgreements": 45,
+  "earlierRawOverlap": {
+    "600567": 5,
+    "605255": 5
+  },
+  "originalPartialCases": [
+    {
+      "day": "2026-12-18",
+      "symbol": "600567",
+      "priorSession": "2026-12-17",
+      "claim": 1,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-18",
+      "symbol": "603009",
+      "priorSession": "2026-12-17",
+      "claim": 1,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-18",
+      "symbol": "600606",
+      "priorSession": "2026-12-17",
+      "claim": 1,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-21",
+      "symbol": "603580",
+      "priorSession": "2026-12-18",
+      "claim": 1,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-21",
+      "symbol": "600606",
+      "priorSession": "2026-12-17",
+      "claim": 2,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-21",
+      "symbol": "605255",
+      "priorSession": "2026-12-18",
+      "claim": 1,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    },
+    {
+      "day": "2026-12-25",
+      "symbol": "605255",
+      "priorSession": "2026-12-18",
+      "claim": 5,
+      "predecessorNonLimit": true,
+      "entireStreakAgrees": true,
+      "closingAgreement": true
+    }
+  ],
+  "additionalDistinctDateCodes": 10,
+  "identityDigest": "60a72b614ccb4a2157fb9fa07012c22acfbff795b4484d59a048247bdd63f2ed",
+  "joined": [
+    {
+      "day": "2026-12-18",
+      "rows": 12,
+      "matchedStreakTicks": 19,
+      "precedingSessionNonLimit": 12,
+      "precedingSessionSuspended": 0
+    },
+    {
+      "day": "2026-12-21",
+      "rows": 10,
+      "matchedStreakTicks": 20,
+      "precedingSessionNonLimit": 10,
+      "precedingSessionSuspended": 0
+    },
+    {
+      "day": "2026-12-25",
+      "rows": 66,
+      "matchedStreakTicks": 97,
+      "precedingSessionNonLimit": 65,
+      "precedingSessionSuspended": 1
+    }
+  ],
+  "rows": 88,
+  "claimedStreakTicks": 136,
+  "causesVerified": 0
+}

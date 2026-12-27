@@ -1,0 +1,129 @@
+{
+ "observed": {
+  "19739e0ab5c7fef6c40ec41002877c2fe1c30e89": {
+   "tree": "959202feff5ad8ee2c71019341966d14f7a95584",
+   "modes": {
+    "original-capture.json": "d1e0a6ea81789a13eb66e1f6fb995043dc0ba10bbc09f1f509b34470d29cf922",
+    "original-ext.json": "f6a7ebdb8b40ed6210335ff5f65fc4b887be15801211586723d8b9a3fd2482de",
+    "v2-capture.json": "962a73353abf4796d76e46c5d8c900407862680fb48a05209f9ab5c2e7506473",
+    "v2-ext.json": "05c8e3d23a4e7ee0533a351d5deed7015405057a4aaa7ae0823ad470aa85b50f"
+   },
+   "tests": [
+    {
+     "tests": 12,
+     "pass": 1,
+     "fail": 11,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [
+      "SYS46 standalone capture declines late hit price before writing",
+      "SYS46 standalone capture declines future industry revision before writing",
+      "SYS46 standalone capture declines future quote source before writing",
+      "SYS46 standalone capture declines late total before writing",
+      "SYS46 standalone capture declines evidence recorded before receipt before writing",
+      "SYS46 standalone capture declines unfinished daily bar before writing",
+      "SYS46 standalone capture declines daily bar before close before writing",
+      "SYS46 standalone capture declines adjusted daily price before writing",
+      "SYS46 standalone capture declines conflicting hit symbol before writing",
+      "SYS46 standalone capture declines stale proof before writing",
+      "SYS46 bridge checks an explicit per-bar clock before conversion"
+     ],
+     "testNamesSha": "d9f140d055e8a25657cc2bd6d5a9b0a55413ffb6d062194eada17c756ebe2544",
+     "rawSHA": "e39afb50ab1c2642b3454584d8a464097a5bc4ea07fe9f0ec3ceb55ad62cd6ba"
+    },
+    {
+     "tests": 12,
+     "pass": 12,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [],
+     "testNamesSha": "d9f140d055e8a25657cc2bd6d5a9b0a55413ffb6d062194eada17c756ebe2544",
+     "rawSHA": "1102bcd30f174df8aef4ed01b1df9be561c1847271bb6640206fbaa6b47f2062"
+    },
+    {
+     "tests": 405,
+     "pass": 405,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [],
+     "testNamesSha": "ceccb3c02319cbf1688524248613743394ead29825027aac01da2f6017b0e93c",
+     "rawSHA": "2bc9c4fa505ec0f77ff4b778b1714ad6425463e3dd3d4fe044d10c2969616556"
+    },
+    {
+     "tests": 405,
+     "pass": 405,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [],
+     "testNamesSha": "ceccb3c02319cbf1688524248613743394ead29825027aac01da2f6017b0e93c",
+     "rawSHA": "2bd00cc267e14b1575f5e761e1bdfa21998a2ced4b1eab2ad9a8640ae0929f5a"
+    }
+   ]
+  },
+  "aa526144453b477752f72deb06c00f3418e3e3d7": {
+   "tree": "15f88cb413a4d9ee412019300339fef1dcacdc21",
+   "modes": {
+    "original-capture.json": "d1e0a6ea81789a13eb66e1f6fb995043dc0ba10bbc09f1f509b34470d29cf922",
+    "original-ext.json": "f6a7ebdb8b40ed6210335ff5f65fc4b887be15801211586723d8b9a3fd2482de",
+    "v2-capture.json": "962a73353abf4796d76e46c5d8c900407862680fb48a05209f9ab5c2e7506473",
+    "v2-ext.json": "05c8e3d23a4e7ee0533a351d5deed7015405057a4aaa7ae0823ad470aa85b50f"
+   },
+   "tests": [
+    {
+     "tests": 12,
+     "pass": 1,
+     "fail": 11,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [
+      "SYS46 standalone capture declines late hit price before writing",
+      "SYS46 standalone capture declines future industry revision before writing",
+      "SYS46 standalone capture declines future quote source before writing",
+      "SYS46 standalone capture declines late total before writing",
+      "SYS46 standalone capture declines evidence recorded before receipt before writing",
+      "SYS46 standalone capture declines unfinished daily bar before writing",
+      "SYS46 standalone capture declines daily bar before close before writing",
+      "SYS46 standalone capture declines adjusted daily price before writing",
+      "SYS46 standalone capture declines conflicting hit symbol before writing",
+      "SYS46 standalone capture declines stale proof before writing",
+      "SYS46 bridge checks an explicit per-bar clock before conversion"
+     ],
+     "testNamesSha": "d9f140d055e8a25657cc2bd6d5a9b0a55413ffb6d062194eada17c756ebe2544",
+     "rawSHA": "e9127afe8c2670944a940fd751f42dd76e11fff5867a030cbc0cc3d8bfd72c9d"
+    },
+    {
+     "tests": 12,
+     "pass": 12,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [],
+     "testNamesSha": "d9f140d055e8a25657cc2bd6d5a9b0a55413ffb6d062194eada17c756ebe2544",
+     "rawSHA": "c57fde185a89b3ac47c27c8a92d14232b75d51d305415f203c7dff15d7cc0963"
+    },
+    {
+     "tests": 405,
+     "pass": 405,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "failed": [],
+     "testNamesSha": "ceccb3c02319cbf1688524248613743394ead29825027aac01da2f6017b0e93c",
+     "rawSHA": "adf74aeb31db3fba2ba062d3509d70b5814e8cf9b79310eff5f594192f4fcd61"
+    }
+   ]
+  }
+ },
+ "hashScope": "original local stdout files, only failures and aggregate counts retained",
+ "scenarioSource": "b3854b0ab97803cf3fd36ce93e91009bfed64aa7f80cf0269abeec1705de4e4c"
+}

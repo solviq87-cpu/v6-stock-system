@@ -1,0 +1,1514 @@
+{
+ "start": "2026-12-27T05:28:58.274Z",
+ "end": "2026-12-27T05:30:03.552Z",
+ "mode": "full",
+ "node": "v22.23.4",
+ "head": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+ "synthetic": true,
+ "realForwardAdded": 0,
+ "scheduleChanged": false,
+ "originalFixture": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e",
+ "source": {},
+ "seal": [
+  "56169179b2ac751acea13f99ce541f59ceeb5bbe372a9fa83e85ec8ebb68a492",
+  "f2211fb98a2574aa2421ce500124f03ed7297df8480399de4703a3a163fd7de4",
+  "c018fb12dc250e2913a3c8a255de548a22a21b2abe1bcb6095aaad7447fbeebc"
+ ],
+ "subprocessReads": [
+  0,
+  1,
+  5,
+  20,
+  59,
+  60
+ ],
+ "last": {
+  "status": "recorded",
+  "firstDay": "2026-11-16",
+  "asOf": "2027-02-17",
+  "targetDay": "2027-02-17",
+  "frozenDays": 1,
+  "signals": 6,
+  "elapsed": 60,
+  "recorded": 60,
+  "missing": 0,
+  "observed": 6,
+  "missingOrSuspended": 0,
+  "corporateAction": 0,
+  "immature": 0,
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false,
+  "eligibleForPromotion": false,
+  "productionWeightsChanged": false,
+  "prospectiveCertified": false,
+  "verifiedLive": false
+ },
+ "rows": [
+  {
+   "day": "2026-11-16",
+   "k": 0,
+   "recorded": 0,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "calendar-incomplete": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1e7d8dd9a9d86111b00cd9a25065f4da821f0319cb93230f215cb037d4b9c8b7"
+  },
+  {
+   "day": "2026-11-17",
+   "k": 1,
+   "recorded": 1,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "55ce7cf054c835fecf4893cddd4329f0c28e6ade4874253bb460bbd0fd7431c9"
+  },
+  {
+   "day": "2026-11-18",
+   "k": 2,
+   "recorded": 2,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "7e6533872916f73ef2006d1b00a84f4a3ad9b9587602b607b0d713a5a68e0bb3"
+  },
+  {
+   "day": "2026-11-19",
+   "k": 3,
+   "recorded": 3,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "d1d51b022061057240d149225f7186de25609c101688a2d743eebe5f5da94851"
+  },
+  {
+   "day": "2026-11-20",
+   "k": 4,
+   "recorded": 4,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "ea5b7ad0cc52e2365bff233cacd007ab5b3a930cfeb46b3deefca6552affaab7"
+  },
+  {
+   "day": "2026-11-23",
+   "k": 5,
+   "recorded": 5,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "b2fe74d8de8c552a9c1263f94b17e5241c1107eda901bc96a510e7f8fa39f83b"
+  },
+  {
+   "day": "2026-11-24",
+   "k": 6,
+   "recorded": 6,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "7a2c5c62b14d1688cfb69428eb8f39195ad7677d7fcef470fb5630a9da72babb"
+  },
+  {
+   "day": "2026-11-25",
+   "k": 7,
+   "recorded": 7,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "fc6f4d3b83010e8075a816c14e7e8705e5e0a4c5b1f0b6f122bb3e31bbf8ad4f"
+  },
+  {
+   "day": "2026-11-26",
+   "k": 8,
+   "recorded": 8,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "c37b3e08a5f9d713389d5c074275bd913a3b471d8fbc71bad6b9ff494b0155bd"
+  },
+  {
+   "day": "2026-11-27",
+   "k": 9,
+   "recorded": 9,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "7d66ba5a923eb440d78bfc84b5055d6a492dfbad0976678c6f875ab30b60f273"
+  },
+  {
+   "day": "2026-11-30",
+   "k": 10,
+   "recorded": 10,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "ff3bb336a90aab2a06de9c13cf23886d77965d88479385bc09305add1ffb6ed4"
+  },
+  {
+   "day": "2026-12-01",
+   "k": 11,
+   "recorded": 11,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "6998f0c2d881794f0e36960af83e31f919691e9984b02aa87cfdf6d93e13857a"
+  },
+  {
+   "day": "2026-12-02",
+   "k": 12,
+   "recorded": 12,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "b9a8105c8523227faab78b4e53723847defca0c1d062e2c76c04a2590f2d7a3c"
+  },
+  {
+   "day": "2026-12-03",
+   "k": 13,
+   "recorded": 13,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "f124210c639c346f6780c6a249d4ea066276944631d83f7d394e522fc4fd6d1e"
+  },
+  {
+   "day": "2026-12-04",
+   "k": 14,
+   "recorded": 14,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "a38132d14e6636bb411877fcce3f8b1079a31b39bbb7a0f4f43ef6ffbe899279"
+  },
+  {
+   "day": "2026-12-07",
+   "k": 15,
+   "recorded": 15,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "0939bf06297b11e286dea08ad99332b360c38540b701c6ffc8a6728f98668340"
+  },
+  {
+   "day": "2026-12-08",
+   "k": 16,
+   "recorded": 16,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "5cd551db3129475fac4eadbd0cbef28685d41ff22ac77efa2c8c534a5188fcf2"
+  },
+  {
+   "day": "2026-12-09",
+   "k": 17,
+   "recorded": 17,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "98a1e2284e2363597f780ba8dcd588d35f28fc5d7940c37d5dc48009298a1547"
+  },
+  {
+   "day": "2026-12-10",
+   "k": 18,
+   "recorded": 18,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "9f0f82419d3f684ebcddde09ee4c631d6d91f663db50efc989e4b2680a83a44d"
+  },
+  {
+   "day": "2026-12-11",
+   "k": 19,
+   "recorded": 19,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "05746ed044b339f553709168dac7777cffdad79c3d3b8f69f66aad3f35c2a42c"
+  },
+  {
+   "day": "2026-12-14",
+   "k": 20,
+   "recorded": 20,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "d12c32eb7d79f200a826816aa48886df5d0dcbe30d3b11109277e38d9223c84e"
+  },
+  {
+   "day": "2026-12-15",
+   "k": 21,
+   "recorded": 21,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "0b7976709b28730be0a0a466245b8213dac4c252ff4f86d50f464fb0f7fd3fa3"
+  },
+  {
+   "day": "2026-12-16",
+   "k": 22,
+   "recorded": 22,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "07416adde664d73e3a840a0a91264efb836d865ab8d6ca8346e3bfc97b3b7d42"
+  },
+  {
+   "day": "2026-12-17",
+   "k": 23,
+   "recorded": 23,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "894a1bd324c82f719305465185ca7669ccb89218268346b0153a5540f1d36558"
+  },
+  {
+   "day": "2026-12-18",
+   "k": 24,
+   "recorded": 24,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "50f8cbb74155804d82c14e047833962da4182961876ae1604064c9546aa4dc7b"
+  },
+  {
+   "day": "2026-12-21",
+   "k": 25,
+   "recorded": 25,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "974399f72d99f516433f9217cdfa8e9a442571a5247c5c7247dbae61fd34ec42"
+  },
+  {
+   "day": "2026-12-22",
+   "k": 26,
+   "recorded": 26,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "d671dfeeac741060cdd63ce8b11307fb716cc69376e8868f6ca43ee636d01e55"
+  },
+  {
+   "day": "2026-12-23",
+   "k": 27,
+   "recorded": 27,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "e303cbb36f9e032d8d2834ab931bca697481f8d3087c8aa820ae40cc7d03bc30"
+  },
+  {
+   "day": "2026-12-24",
+   "k": 28,
+   "recorded": 28,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "39c1ac046265a298267ec087c30cf31c9ec54a518e8e0db9b868e3f0da75457d"
+  },
+  {
+   "day": "2026-12-25",
+   "k": 29,
+   "recorded": 29,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "63b30b1a10c594f8adecb514619541258cfd8ddd49025541d4fed6cac8d36024"
+  },
+  {
+   "day": "2026-12-28",
+   "k": 30,
+   "recorded": 30,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "03fbd3685d8a8f051eb5866338343f838af73bbab3408894cc5dc4739cef6efc"
+  },
+  {
+   "day": "2026-12-29",
+   "k": 31,
+   "recorded": 31,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "3608257cc27cad299de211598f96cb9d26764999fd93c86646cc712851ddf4c8"
+  },
+  {
+   "day": "2026-12-30",
+   "k": 32,
+   "recorded": 32,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "41c94e97af67e2c5e0d0e8a8c3e4dac97c3c640847795cf7223c39d0d4404e64"
+  },
+  {
+   "day": "2026-12-31",
+   "k": 33,
+   "recorded": 33,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "763efdaedfe81473bfd6639c38dc33ed7e00bc131a4c1156823f85e78af159da"
+  },
+  {
+   "day": "2027-01-04",
+   "k": 34,
+   "recorded": 34,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "b1ce9ac28790a2279af910070b5f206636274bb6d90a5857079bc32db412fcd1"
+  },
+  {
+   "day": "2027-01-05",
+   "k": 35,
+   "recorded": 35,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "4d178907917a9372789185ec62cc5b20fca5a37aa1841bbdcd9fc22f4eb9ce9d"
+  },
+  {
+   "day": "2027-01-06",
+   "k": 36,
+   "recorded": 36,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "7e050281a1addc6de5e156cde1fcef15358ba416548ec679dae39975efb67ef3"
+  },
+  {
+   "day": "2027-01-07",
+   "k": 37,
+   "recorded": 37,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "0c57a8876fb864e1430402d09b0cb765bf2667bfd36350e86062653d66f4ced4"
+  },
+  {
+   "day": "2027-01-08",
+   "k": 38,
+   "recorded": 38,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "0639c4a938ade420dab9dc0ec658db0a91ca11723284922c829b444b8045d307"
+  },
+  {
+   "day": "2027-01-11",
+   "k": 39,
+   "recorded": 39,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "5f619fdf35a658fc742230d796d07e0fb0c33eb76fc7486618502e3545af3e1e"
+  },
+  {
+   "day": "2027-01-12",
+   "k": 40,
+   "recorded": 40,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "badb50d864a877e3d8668a472f27f407f3c83580211f672b5424fb9042776e5e"
+  },
+  {
+   "day": "2027-01-13",
+   "k": 41,
+   "recorded": 41,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "23def03e79bf19b2094435ae8efd1ee5a799968e5dda1666ef2885d1252c3b17"
+  },
+  {
+   "day": "2027-01-14",
+   "k": 42,
+   "recorded": 42,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "5e724e152e151e54d57cc528ac51549437f4e01f8610bc8c6a6b41e4e3102551"
+  },
+  {
+   "day": "2027-01-15",
+   "k": 43,
+   "recorded": 43,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "9d193d1f5e67a9a7511519388e2c28a1eb16c1369f35673f3d42d54df40a6a8f"
+  },
+  {
+   "day": "2027-01-18",
+   "k": 44,
+   "recorded": 44,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "277043ae04bc579aa43e4ae1c641ca81bff3de8e77de399efee5cc73479b1fae"
+  },
+  {
+   "day": "2027-01-19",
+   "k": 45,
+   "recorded": 45,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "2f7dc086d40dc0b7d58ccabb7353ccb6ea82b662c7fc828f1dcf4fd63aa5340c"
+  },
+  {
+   "day": "2027-01-20",
+   "k": 46,
+   "recorded": 46,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "c59f675fc6133d5b17036514a498741787c93a52ec029eca59500ced62cb4d09"
+  },
+  {
+   "day": "2027-01-21",
+   "k": 47,
+   "recorded": 47,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "73a4472ef54acc912f187142f226f4bdd02fc8441d812a53b04828f30f29ed73"
+  },
+  {
+   "day": "2027-01-22",
+   "k": 48,
+   "recorded": 48,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1f622d6afeb6e3cdcf3bf79783f1f57c43ec74064a0739052eb9656a1ef4af35"
+  },
+  {
+   "day": "2027-01-25",
+   "k": 49,
+   "recorded": 49,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "97b90742d3adb5a5385c7f8724bf8dc7e8ab1273142d784a1510056a1acfc140"
+  },
+  {
+   "day": "2027-01-26",
+   "k": 50,
+   "recorded": 50,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "bf4c64754e95f38776dda526e0d65ec43ba9efdebadefecf0e8986da4ff77344"
+  },
+  {
+   "day": "2027-01-27",
+   "k": 51,
+   "recorded": 51,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "e9d18416c78542e298008dec0a52046495710989f2c0c3791a57879d1da64f67"
+  },
+  {
+   "day": "2027-01-28",
+   "k": 52,
+   "recorded": 52,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "df770d970aedd2d2901e3c65173a22b28224f9e6b6f2e37eff79f4ffbb145662"
+  },
+  {
+   "day": "2027-01-29",
+   "k": 53,
+   "recorded": 53,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "bdc6e73aa9b9064cce720b19531982545a1a5eabae7e920c7665ede51cf1b01c"
+  },
+  {
+   "day": "2027-02-01",
+   "k": 54,
+   "recorded": 54,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "8838d7b58075a5abf0bf069b37458fbfe3b116c24c57fd5a84a8c73c1e113c0c"
+  },
+  {
+   "day": "2027-02-02",
+   "k": 55,
+   "recorded": 55,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1ae1faac4d8c1dd7578afdf0511c7fc845620d02516bb46e7a4e6b4f7024fc4e"
+  },
+  {
+   "day": "2027-02-03",
+   "k": 56,
+   "recorded": 56,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "2d08e6318a88637e3fbd089fc582d10c8404245594ab40e616e71c83fb8c517a"
+  },
+  {
+   "day": "2027-02-04",
+   "k": 57,
+   "recorded": 57,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "893e0583761e8d68fc14ce1ceb771be3236e9a35799ccdce31a09eb7e8f4436d"
+  },
+  {
+   "day": "2027-02-15",
+   "k": 58,
+   "recorded": 58,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "9615355dc311d122d4811f541cf80d9330fade99a1940a036a99024b2dd433e5"
+  },
+  {
+   "day": "2027-02-16",
+   "k": 59,
+   "recorded": 59,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "45da4865f34a0286c791585957baeded73a147eb77a07adad3cd9a5c72b77807"
+  },
+  {
+   "day": "2027-02-17",
+   "k": 60,
+   "recorded": 60,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "observed": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "43e7c5ef977642fd84f30039ee5a0aae2187ca54a59b0a6fb3ff532381977fa5"
+  }
+ ]
+}

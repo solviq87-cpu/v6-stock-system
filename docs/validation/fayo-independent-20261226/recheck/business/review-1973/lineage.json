@@ -1,0 +1,158 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "previous": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "scope": "Read-only record reconstruction. Published independent signals remain distinct from central merit-list records, empty original journals and demonstration widgets. No new observation, permission or sign-off.",
+  "sources": {
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "docs/validation/fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+    "docs/validation/fayo-1151-wb123/server.js.gz": "2e0a27fc65ffa1a3befa5664dd27dcb0160c53bdf8ecacc901067ce5d6f7b19e",
+    "docs/validation/fayo-wb122-original-archive-restoration-20261225.json": "a8d18522ad5bbd45810550ec1a04758f84f2d56b04872723f50fc5a11ee437d8",
+    "docs/validation/fayo-1149-control-review.json": "10694b985143c190e8de3c5fe59de56bf186fdaa799ea6a0bcde29891f8aeafb",
+    "docs/validation/fayo-1149-review-core.json": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2",
+    "docs/validation/fayo-1149-pick-journal.json": "608843429bbc4b626b2f4121393772a64ef488e5d7c20b78ea5e8474db5d80c7",
+    "docs/validation/fayo-1149-frozen-stage-route.json": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+    "docs/validation/fayo-1149-review-entry.json": "0aee5281594db2b6bc452c1d1130b8094c3c3999a2279693d609a7c9422d1463",
+    "docs/validation/fayo-1149-review-cohort.json": "be34ee084c7c9ed738bbaf6a5e8dabf9f55ef016cc7ef625a33d76381f2fc2f1",
+    "docs/validation/fayo-1149-review-price-windows.json": "19589bf81025d47a82da20b54a53c241168249a9dd3b71f2c7de7ca102a7d8e4",
+    "docs/validation/fayo-1151-browser/10584ca5/pick-review.json": "a3879427bf64f79f654640e5829487346f49b97262c48aaca45091dee7ae87f0",
+    "docs/validation/fayo-1151-browser/10584ca5/journal-checks.json": "dea3367d052c266f2e95cca0afa285ef6ccb1c10ca410a95d68e13cc0084f888",
+    "docs/validation/fayo-1149-pm-20261223.json": "f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf",
+    "docs/validation/fayo-1151-browser/review-82203c67/ev15.json": "1f94f5dc5b3547f84cc94f781d84a35122a16ec3af0f338c7795f103f4e1a325",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json": "5bc9d7274c922700e60884f857da1046b7527ea47f964424ed173e7c21c0215c"
+  },
+  "addedDocs": {
+    "docs/validation/fayo-unified-20261226/proof/recheck-1973/README.md": "dcd5192357c263ba616eec4a0d847f38db43afcf4d57aaaf968626d6e9019d8c",
+    "docs/validation/fayo-unified-20261226/proof/recheck-5bc8/README.md": "47b7a5bea95da82f6e4543e3321fec0f5799958ba1d3ad9cd63f6b2dba53775a"
+  },
+  "retainedTextCheck": {
+    "objectsWithPhrases": 28,
+    "sameObjectDate": 2,
+    "requirementOrSourceCode": 2,
+    "possiblePriceHits": 1,
+    "excludedPriceHit": {
+      "instrument": "600000",
+      "lastBar": "2026-11-30"
+    },
+    "directCausesInCheckedHits": 0
+  },
+  "early": [
+    {
+      "date": "2026-12-04",
+      "unavailable": 1,
+      "selectionRows": 0,
+      "controls": 0,
+      "outcomeReceipts": 1,
+      "observed": 0
+    },
+    {
+      "date": "2026-12-07",
+      "unavailable": 3,
+      "selectionRows": 0,
+      "controls": 0,
+      "outcomeReceipts": 1,
+      "observed": 0
+    }
+  ],
+  "historicalNoFreeze": {
+    "dates": [
+      "2026-12-18",
+      "2026-12-21"
+    ],
+    "views": 6,
+    "unknownSelected": true,
+    "separateScan21": {
+      "scanned": 27,
+      "excludedByRule": {
+        "suRun": 15,
+        "trSealed": 4,
+        "suGentle": 7,
+        "suMa": 1
+      },
+      "published": 0
+    }
+  },
+  "summaryArchive": {
+    "combinedFreezeDigests": 9,
+    "unavailable22": 5,
+    "independent22": 4,
+    "originalCountByDay": false,
+    "derivedUIRows": 4,
+    "synthetic": true,
+    "syntheticCohort": true,
+    "retainedCards": [
+      "C23",
+      "C37"
+    ],
+    "entriesPerView": 5,
+    "independentFortyDayDisplay": {
+      "versions": 48,
+      "readDays": 40,
+      "noPublicationDays": 38,
+      "unreadableDays": 0
+    }
+  },
+  "stageOnly": {
+    "day": "2026-12-22",
+    "code": "000837",
+    "publishedInIndependentBatch": true,
+    "elapsedFromQuoteMS": 451415,
+    "receivedLagMS": 4711,
+    "thresholdCleared": true,
+    "trade": false,
+    "notify": false,
+    "otherCodeNotPrescreened": "600884"
+  },
+  "perSessionOnly": [
+    {
+      "session": "2026-12-23/pm",
+      "partialSignals": 370,
+      "sourcedAndTimed": 363,
+      "within15s": 354,
+      "tradePermitted": 0
+    },
+    {
+      "session": "2026-12-25/am",
+      "partialSignals": 450,
+      "sourcedAndTimed": 430,
+      "within15s": 349,
+      "tradePermitted": 0
+    },
+    {
+      "session": "2026-12-25/pm",
+      "partialSignals": 364,
+      "sourcedAndTimed": 361,
+      "within15s": 324,
+      "tradePermitted": 0
+    }
+  ],
+  "independentOnly": [
+    {
+      "day": "2026-12-22",
+      "centralFreezes": 5,
+      "status": "coverage-incomplete",
+      "producers": {
+        "yier": 8,
+        "lianban": 2,
+        "candidate-pool": 10,
+        "trend-pool": 7
+      },
+      "versions": 27,
+      "calendarKnown": 81,
+      "noDateAsFrozen": 54
+    },
+    {
+      "day": "2026-12-25",
+      "centralFreezes": 18,
+      "status": "coverage-incomplete",
+      "producers": {
+        "yier": 6,
+        "lianban": 2
+      },
+      "versions": 8,
+      "calendarKnown": 16,
+      "noDateAsFrozen": 24
+    }
+  ],
+  "observedOwnerScheduleLink": 0,
+  "combinedFormalCount": null
+}

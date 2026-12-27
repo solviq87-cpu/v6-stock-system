@@ -1,0 +1,552 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "scope": "Exact known hash and 64-hex identifier search. Current validation trees and locally available Git history after the cutoff. gzip and zip inspected without extraction. No external folders, credentials, suppliers or production. A text match alone is not a source event.",
+  "since": "2026-12-18T00:00:00+08:00",
+  "trees": [
+    "docs/validation",
+    "V6_BO/docs/validation"
+  ],
+  "isShallow": true,
+  "sources": {
+    "docs/validation/fayo-1149-review-core.json": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2",
+    "docs/validation/fayo-1149-pick-journal.json": "608843429bbc4b626b2f4121393772a64ef488e5d7c20b78ea5e8474db5d80c7",
+    "docs/validation/fayo-1151-browser/10584ca5/pick-review.json": "a3879427bf64f79f654640e5829487346f49b97262c48aaca45091dee7ae87f0",
+    "docs/validation/fayo-1149-frozen-stage-route.json": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+    "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/checks.json": "7c5e58fa2c9bf17b3ff1ccaa773525f52adc2a99811e81b3c45ff04657afa51e",
+    "docs/validation/fayo-1151-browser/10584ca5/journal-checks.json": "dea3367d052c266f2e95cca0afa285ef6ccb1c10ca410a95d68e13cc0084f888",
+    "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9",
+    "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+    "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d"
+  },
+  "targets": 32,
+  "scanned": {
+    "head": 8337,
+    "gzip": 1094,
+    "unpacked": 10133,
+    "zip": 20,
+    "members": 788,
+    "older": 1028
+  },
+  "matches": {
+    "EV05pair": [
+      {
+        "blob": "9e8e2661e3f13f2f06d67e559d28701f46c3ef27",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/dom.json"
+      },
+      {
+        "blob": "a0c3df2e09d09601cc42c3337e57f230afaa50c4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/pinned-dom.json"
+      },
+      {
+        "blob": "e8dbdfdfe4005da6ad350c7cddc240a77c9f579b",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/checks.json"
+      }
+    ],
+    "EV05trigger": [
+      {
+        "blob": "4fe4f94fc30725c329dfc8d0eec3eb5c7c69166e",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/quotes/checks.json",
+        "identityField": true
+      },
+      {
+        "blob": "9e8e2661e3f13f2f06d67e559d28701f46c3ef27",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/dom.json"
+      },
+      {
+        "blob": "a0c3df2e09d09601cc42c3337e57f230afaa50c4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/pinned-dom.json"
+      },
+      {
+        "blob": "e8dbdfdfe4005da6ad350c7cddc240a77c9f579b",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/checks.json"
+      }
+    ],
+    "central22-1": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      }
+    ],
+    "central22-2": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      }
+    ],
+    "central22-3": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      }
+    ],
+    "central22-4": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      }
+    ],
+    "central22-5": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      }
+    ],
+    "downBody25": [
+      {
+        "blob": "2412c632762df3bd3eb744486bfacda7f6c38ea4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/prior-regression.json"
+      },
+      {
+        "blob": "475004e3f6ec617a927d99b40948b347e9a8c172",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/full-final.json"
+      },
+      {
+        "blob": "4ab72ca267127124141a6bb8caec57f0dd95657d",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-82203c67/combined-current.json"
+      },
+      {
+        "blob": "53fa9935ff0ab6a18ea410d3444111165e7d5ba7",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/prior.json"
+      },
+      {
+        "blob": "6f8cbd7e6bca2750a90f7a2d1e8b5f185faa67c6",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json"
+      },
+      {
+        "blob": "820ffc33122c2f26c6134aabc6549f0f7ebb59ec",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/combined.json"
+      }
+    ],
+    "downDay25": [
+      {
+        "blob": "075d2a59156c59f86d9287d7b73ff38b0322af37",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/result.json"
+      },
+      {
+        "blob": "137d1dce3713a3efa2a35f7f3cb1bebe96b73762",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/comparison.json"
+      },
+      {
+        "blob": "2412c632762df3bd3eb744486bfacda7f6c38ea4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/prior-regression.json"
+      },
+      {
+        "blob": "4ab72ca267127124141a6bb8caec57f0dd95657d",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-82203c67/combined-current.json"
+      },
+      {
+        "blob": "53fa9935ff0ab6a18ea410d3444111165e7d5ba7",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/prior.json"
+      },
+      {
+        "blob": "6f8cbd7e6bca2750a90f7a2d1e8b5f185faa67c6",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json"
+      },
+      {
+        "blob": "7c57f8b12a3e09fbe2261e800d2e9aad36b07b94",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/checks.json"
+      },
+      {
+        "blob": "820ffc33122c2f26c6134aabc6549f0f7ebb59ec",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/combined.json"
+      },
+      {
+        "blob": "87081ca5bbe93d348258b673f7fb048b2530b4d9",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/schedule/isolated.json"
+      },
+      {
+        "blob": "943baeaa37612b7e638ac2a88f09446cc0755b6d",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/sector/sector.json"
+      },
+      {
+        "blob": "da7a47a12d33ee525837c1df8f6017366e97802a",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/switched.json"
+      }
+    ],
+    "downDigest25": [
+      {
+        "blob": "6f8cbd7e6bca2750a90f7a2d1e8b5f185faa67c6",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json"
+      }
+    ],
+    "downFile25": [
+      {
+        "blob": "2412c632762df3bd3eb744486bfacda7f6c38ea4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/prior-regression.json"
+      },
+      {
+        "blob": "53fa9935ff0ab6a18ea410d3444111165e7d5ba7",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/prior.json"
+      },
+      {
+        "blob": "6f8cbd7e6bca2750a90f7a2d1e8b5f185faa67c6",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json"
+      },
+      {
+        "blob": "7c57f8b12a3e09fbe2261e800d2e9aad36b07b94",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/checks.json"
+      }
+    ],
+    "downRecord25": [
+      {
+        "blob": "075d2a59156c59f86d9287d7b73ff38b0322af37",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/result.json"
+      },
+      {
+        "blob": "2412c632762df3bd3eb744486bfacda7f6c38ea4",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/prior-regression.json"
+      },
+      {
+        "blob": "53fa9935ff0ab6a18ea410d3444111165e7d5ba7",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/prior.json"
+      },
+      {
+        "blob": "6f8cbd7e6bca2750a90f7a2d1e8b5f185faa67c6",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json"
+      },
+      {
+        "blob": "7c57f8b12a3e09fbe2261e800d2e9aad36b07b94",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/checks.json"
+      },
+      {
+        "blob": "87081ca5bbe93d348258b673f7fb048b2530b4d9",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-79330c88/schedule/isolated.json"
+      },
+      {
+        "blob": "943baeaa37612b7e638ac2a88f09446cc0755b6d",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-4d7a387a/sector/sector.json"
+      }
+    ],
+    "independent22-1": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      },
+      {
+        "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pick-journal.json"
+      }
+    ],
+    "independent22-2": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      },
+      {
+        "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pick-journal.json"
+      }
+    ],
+    "independent22-3": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "97023480f5ef6e5566c49a2ffcf192af61946f5a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-frozen-stage-route.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      },
+      {
+        "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pick-journal.json"
+      }
+    ],
+    "independent22-4": [
+      {
+        "blob": "6c137f68e36e9f8874f866cf62438c60301fdcfe",
+        "container": false,
+        "path": "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+      },
+      {
+        "blob": "abd078bddc5135efa9e1ffb7a86fc5fb149d427d",
+        "container": false,
+        "path": "docs/validation/fayo-1149-review-core.json"
+      },
+      {
+        "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pick-journal.json"
+      }
+    ],
+    "independent25-1": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independent25-2": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-1": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-2": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-3": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-4": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-5": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-6": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-7": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "independentSignal25-8": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      }
+    ],
+    "index22": [
+      {
+        "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pick-journal.json"
+      }
+    ],
+    "index23pm": [
+      {
+        "blob": "1969860ffb752744279b58e70413c39b89b9a36a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-pm-20261223.json"
+      },
+      {
+        "blob": "9c90ac789974cea78bd04cedf13ec8272d94b225",
+        "container": false,
+        "path": "docs/validation/fayo-1149-case252.json"
+      },
+      {
+        "blob": "cba7b88e17d5e2fafac508fefd0f76d33335dc96",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/journal-checks.json"
+      }
+    ],
+    "index25": [
+      {
+        "blob": "4e13942f74c3a437a5c89e91dde74a5598d4b130",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/pick-review.json"
+      },
+      {
+        "blob": "7b84b8b08d261d0c525c262c3f612232e28ad3de",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-33e7d725/news/results.json"
+      },
+      {
+        "blob": "cba7b88e17d5e2fafac508fefd0f76d33335dc96",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/journal-checks.json"
+      }
+    ],
+    "index25am": [
+      {
+        "blob": "cba7b88e17d5e2fafac508fefd0f76d33335dc96",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/10584ca5/journal-checks.json"
+      },
+      {
+        "blob": "e8a2b9ea848c760b85a5a5bc921f1261b0aa165a",
+        "container": false,
+        "path": "docs/validation/fayo-1151-browser/review-82203c67/ev15.json"
+      }
+    ],
+    "stageJournal22": [
+      {
+        "blob": "97023480f5ef6e5566c49a2ffcf192af61946f5a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-frozen-stage-route.json"
+      }
+    ],
+    "stageSignal22": [
+      {
+        "blob": "97023480f5ef6e5566c49a2ffcf192af61946f5a",
+        "container": false,
+        "path": "docs/validation/fayo-1149-frozen-stage-route.json",
+        "identityField": true
+      }
+    ]
+  },
+  "wholeByteMatches": [],
+  "candidateEventContainers": [],
+  "typedMarkers": {
+    "daily-pick-freeze": 1,
+    "daily-pick-outcomes": 1
+  },
+  "typedFiles": [
+    {
+      "blob": "4c4abb340df653810964c03cfa303e21b7b1e157",
+      "container": false,
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+      "type": "daily-pick-freeze",
+      "day22": false,
+      "day25": false,
+      "hasHashLink": false
+    },
+    {
+      "blob": "4c4abb340df653810964c03cfa303e21b7b1e157",
+      "container": false,
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+      "type": "daily-pick-outcomes",
+      "day22": false,
+      "day25": false,
+      "hasHashLink": false
+    }
+  ],
+  "skipped": [],
+  "causeTerms": {
+    "objects": 28,
+    "sameObjectDate": [
+      {
+        "blob": "3519d41e81d2b039edeb4139bd0c46a7f227622e",
+        "container": false,
+        "path": "docs/validation/fayo-wb129-technical-174-batch-submission-20261226.md",
+        "possibleDate": true
+      },
+      {
+        "blob": "97401da39909a1ae07382fe12a6bd9eb6b759ac6",
+        "container": true,
+        "path": "docs/validation/fayo-1151-wb123/server.js.gz",
+        "possibleDate": true
+      }
+    ]
+  },
+  "possiblePriceFiles": [
+    {
+      "blob": "c2cca1e6cb0d60be0c8bd281fe922002877ee32d",
+      "container": true,
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "mentions": [
+        "603009"
+      ]
+    }
+  ]
+}

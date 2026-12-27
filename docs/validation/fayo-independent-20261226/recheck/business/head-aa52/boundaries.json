@@ -1,0 +1,174 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "node": "v22.23.4",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "module": "25117571375e41782c9c87f48f229ae06bddd982d1d0fb00fb148f88b1a39f23",
+  "scope": "Ordinary local paper research snapshots. The first case is the original archive. All other rows vary a copied row of the archive only, as non-production controls, not historical market evidence. No formal signatures, ledger or communication.",
+  "cases": [
+    {
+      "tag": "archived",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": true,
+      "originalSaleValued": true,
+      "drawdownAvailable": true,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": []
+    },
+    {
+      "tag": "suspended",
+      "purchased": true,
+      "sold": "2026-07-27",
+      "charges": 183.24,
+      "closedNet": 230.76,
+      "nextValued": true,
+      "originalSaleValued": false,
+      "drawdownAvailable": false,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": [
+        [
+          "2026-07-23",
+          "execution-evidence-missing"
+        ],
+        [
+          "2026-07-24",
+          "execution-evidence-missing"
+        ]
+      ]
+    },
+    {
+      "tag": "low-volume",
+      "purchased": true,
+      "sold": "2026-07-24",
+      "charges": 182.94,
+      "closedNet": 3.06,
+      "nextValued": true,
+      "originalSaleValued": true,
+      "drawdownAvailable": true,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": [
+        [
+          "2026-07-23",
+          "execution-evidence-missing"
+        ]
+      ]
+    },
+    {
+      "tag": "zero-volume",
+      "purchased": true,
+      "sold": "2026-07-27",
+      "charges": 183.24,
+      "closedNet": 230.76,
+      "nextValued": true,
+      "originalSaleValued": false,
+      "drawdownAvailable": false,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": [
+        [
+          "2026-07-23",
+          "execution-evidence-missing"
+        ],
+        [
+          "2026-07-24",
+          "execution-evidence-missing"
+        ]
+      ]
+    },
+    {
+      "tag": "exact-volume",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": true,
+      "originalSaleValued": true,
+      "drawdownAvailable": true,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": []
+    },
+    {
+      "tag": "halted-entry",
+      "purchased": false,
+      "sold": null,
+      "charges": null,
+      "closedNet": null,
+      "nextValued": true,
+      "originalSaleValued": true,
+      "drawdownAvailable": true,
+      "first": null,
+      "firstRaw": null,
+      "third": null,
+      "thirdRaw": null,
+      "deferred": []
+    },
+    {
+      "tag": "late-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "unavailable-archive-window",
+      "firstRaw": null,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": []
+    },
+    {
+      "tag": "foreign-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "corporate-action-unknown",
+      "firstRaw": 802.068966,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": []
+    },
+    {
+      "tag": "duplicate-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": []
+    }
+  ],
+  "leg": {
+    "code": "688981",
+    "buy": "2026-07-20",
+    "next": "2026-07-21",
+    "sale": "2026-07-23",
+    "shares": 600
+  }
+}

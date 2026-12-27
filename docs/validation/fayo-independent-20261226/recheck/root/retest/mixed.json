@@ -1,0 +1,197 @@
+{
+ "start": "2026-12-27T05:28:38.175Z",
+ "end": "2026-12-27T05:28:47.499Z",
+ "mode": "mixed",
+ "node": "v22.23.4",
+ "head": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+ "synthetic": true,
+ "realForwardAdded": 0,
+ "scheduleChanged": false,
+ "originalFixture": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e",
+ "source": {},
+ "seal": [
+  "56169179b2ac751acea13f99ce541f59ceeb5bbe372a9fa83e85ec8ebb68a492",
+  "f2211fb98a2574aa2421ce500124f03ed7297df8480399de4703a3a163fd7de4",
+  "c018fb12dc250e2913a3c8a255de548a22a21b2abe1bcb6095aaad7447fbeebc"
+ ],
+ "subprocessReads": [
+  0,
+  1,
+  5,
+  20,
+  59,
+  60
+ ],
+ "last": {
+  "status": "recorded",
+  "firstDay": "2026-11-16",
+  "asOf": "2027-02-17",
+  "targetDay": "2027-02-17",
+  "frozenDays": 1,
+  "signals": 6,
+  "elapsed": 60,
+  "recorded": 5,
+  "missing": 55,
+  "observed": 4,
+  "missingOrSuspended": 1,
+  "corporateAction": 1,
+  "immature": 0,
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false,
+  "eligibleForPromotion": false,
+  "productionWeightsChanged": false,
+  "prospectiveCertified": false,
+  "verifiedLive": false
+ },
+ "rows": [
+  {
+   "day": "2026-11-16",
+   "k": 0,
+   "recorded": 0,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "calendar-incomplete": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1e7d8dd9a9d86111b00cd9a25065f4da821f0319cb93230f215cb037d4b9c8b7"
+  },
+  {
+   "day": "2026-11-17",
+   "k": 1,
+   "recorded": 1,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "55ce7cf054c835fecf4893cddd4329f0c28e6ade4874253bb460bbd0fd7431c9"
+  },
+  {
+   "day": "2026-11-23",
+   "k": 5,
+   "recorded": 2,
+   "missing": 3,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "b648c65a8aa79d0c4e1ac03665892d0c7cc02394df18210ab6f6c479ef779474"
+  },
+  {
+   "day": "2026-12-14",
+   "k": 20,
+   "recorded": 3,
+   "missing": 17,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "33ae9f72b7cd2bd4ab5eaa5770eb0e1a46d1a37864ff4b2df35d0be88c43ff7f"
+  },
+  {
+   "day": "2027-02-16",
+   "k": 59,
+   "recorded": 4,
+   "missing": 55,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "704b080c60b062325690ea6c0e54b4a33c2749787483ab22012b7898bd93a04b"
+  },
+  {
+   "day": "2027-02-17",
+   "k": 60,
+   "recorded": 5,
+   "missing": 55,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "missing-or-suspended": 1,
+     "corporate-action-unresolved": 1,
+     "observed": 4,
+     "exactZero": 1
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1c37016f182e9e509778c258ca3fa8c60883844f970ad200bd3d119203360d88"
+  }
+ ]
+}

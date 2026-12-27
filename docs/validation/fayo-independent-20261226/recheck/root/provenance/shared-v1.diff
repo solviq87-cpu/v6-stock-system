@@ -1,0 +1,191 @@
+diff --git a/V6_BO/src/core/factor-authorized-market-bridge.js b/V6_BO/src/core/factor-authorized-market-bridge.js
+index 21324d60..7c5d6c76 100644
+--- a/V6_BO/src/core/factor-authorized-market-bridge.js
++++ b/V6_BO/src/core/factor-authorized-market-bridge.js
+@@ -7,6 +7,7 @@
+ const crypto=require('node:crypto');
+ const {validateImport}=require('./market-data-center');
+ const {aShareCalendarDate}=require('./a-share-calendar');
++const {adverse}=require('./factor-capture-provenance');
+ const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const finite=x=>typeof x==='number'&&Number.isFinite(x);
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
+@@ -63,6 +64,8 @@ function adaptAuthorizedHistory(history,{now=Date.now()}={}){
+   });
+   stocks.push({symbol,bars,corporateActions:row.corporateActions.slice()});
+  }
++ if(adverse(history,'historyFile'))
++  throw Error('历史市场数据的来源、证券、权限或采集时点冲突');
+  const payload={
+   schemaVersion:1,
+   feed:{source:'imported',provider:history.provider,datasetId:history.datasetId,
+diff --git a/V6_BO/src/core/factor-capture-provenance.js b/V6_BO/src/core/factor-capture-provenance.js
+new file mode 100644
+index 00000000..b9441031
+--- /dev/null
++++ b/V6_BO/src/core/factor-capture-provenance.js
+@@ -0,0 +1,62 @@
++'use strict';
++// Shared by the daily cycle and standalone capture. Verify the originals before
++// writing any artifact. This does not certify the source or change strategy rules.
++const {observedTime}=require('./research-calendar-source');
++const {researchBoundary}=require('./factor-research-boundary');
++const {marketEvidenceAdverse}=require('./market-evidence-quality');
++// Examine explicit provenance on the input, its feed and individual
++// securities before conversion strips those fields. Never infer a feed
++// identity from a provider name, free text or a numerical score.
++const clocks=['knownAt','firstKnownAt','firstObservedAt','receivedAt','availableAt','observedAt',
++ 'recordedAt','retrievedAt','timestamp','publishedAt'];
++function contradictory(row,cutoff,symbol,bar=false){
++ if(!row||typeof row!=='object'||Array.isArray(row))return false;
++ if(!researchBoundary(row)||symbol&&['symbol','code'].some(k=>Object.hasOwn(row,k)&&String(row[k])!==symbol))return true;
++ for(const k of clocks){
++  if(!Object.hasOwn(row,k))continue;
++  const value=row[k],at=observedTime(value);
++  if(!Number.isFinite(at)||at>cutoff||typeof value==='string'&&/\.\d{4,}/.test(value))return true;
++  if(bar&&k==='firstObservedAt'&&at<Date.parse(row.date+'T15:00:00+08:00'))return true;
++ }
++ return false;
++}
++// Check the actual capture fields against their own snapshot, before the
++// market adapter and hit/factor projections can omit those declarations.
++// Nested diagnostics and exchange eligibility are not execution permissions.
++function sourceMismatch(root,kind){
++ const cutoff=kind==='historyFile'?root.observedAt:root.asOf;
++ if(contradictory(root,cutoff)||contradictory(root.feed,cutoff))return true;
++ const list=rows=>Array.isArray(rows)?rows:[];
++ if(kind==='historyFile')return list(root.stocks).some(stock=>{
++  const symbol=String(stock?.symbol??stock?.code??'');
++  return contradictory(stock,cutoff,symbol)||list(stock?.bars).some(b=>contradictory(b,cutoff,symbol,true));
++ });
++ if(kind==='picksFile')return list(root.items).some(item=>
++  contradictory(item,cutoff,item?.code)||list(item?.hit).some(hit=>contradictory(hit,cutoff,item?.code)));
++ return list(root.rows).some(row=>{
++  const symbol=String(row?.code??row?.symbol??'');
++  if(row?.feed?.datasetId!==undefined&&row.feed.datasetId!==root.feed?.datasetId)return true;
++  return [row,row?.feed,row?.industryEvidence,...Object.values(row?.factorEvidence??{})]
++   .some(proof=>contradictory(proof,cutoff,symbol));
++ });
++}
++function adverse(root,kind){
++ if(sourceMismatch(root,kind))return true;
++ const pending=[root];
++ while(pending.length){
++  const row=pending.pop();
++  if(!row||typeof row!=='object')continue;
++  if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
++    Object.hasOwn(row,'isMock')&&row.isMock!==false||
++    Object.hasOwn(row,'stale')&&row.stale!==false||
++    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
++      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
++    [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim()))))return true;
++  for(const key of Object.keys(row)){
++   const value=row[key];
++   if(value&&typeof value==='object')pending.push(value);
++  }
++ }
++ return false;
++}
++module.exports={adverse};
+diff --git a/V6_BO/src/core/factor-evidence-capture.js b/V6_BO/src/core/factor-evidence-capture.js
+index ea71da1d..c17a6348 100644
+--- a/V6_BO/src/core/factor-evidence-capture.js
++++ b/V6_BO/src/core/factor-evidence-capture.js
+@@ -8,6 +8,7 @@ const pack=require('../../strategies/extended-factor-pack.json');
+ const {freezeCurrentPicks}=require('./quant-picks-eod-freeze');
+ const {freezeFeatureEpisode,normalizeFactorObservation}=require('./factor-shadow-evolution');
+ const {normalizeSizeEvidence}=require('./factor-size-style-evidence');
++const {adverse}=require('./factor-capture-provenance');
+ 
+ const DAY=86400000;
+ const chinaDay=time=>new Date(time+8*3600000).toISOString().slice(0,10);
+@@ -112,6 +113,9 @@ function captureFactorEpisode({candidates,market,factorSnapshot,now=Date.now()}=
+   return {signalId:signal.signalId,symbol:signal.symbol,
+    signalDate:signal.signalDate,values,evidence,...(industry?{industry}:{}),...(size?{sizeEvidence:size}:{})};
+  });
++ // Keep existing shape errors and check the original fields before publishing.
++ if(adverse(candidates,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
++  throw Error('冻结研究的来源、证券、权限或采集时点冲突');
+  const features=freezeFeatureEpisode({cohort,feed:factorSnapshot.feed,
+   factorIds:selected.ids,rows,marketContext:factorSnapshot.marketContext},{now});
+  if(features.cohortFingerprint!==cohort.fingerprint)
+diff --git a/V6_BO/src/core/factor-forward-progress.js b/V6_BO/src/core/factor-forward-progress.js
+index ca3bcf0b..08459b1c 100644
+--- a/V6_BO/src/core/factor-forward-progress.js
++++ b/V6_BO/src/core/factor-forward-progress.js
+@@ -7,11 +7,11 @@ const {readBoundedJson}=require('./bounded-evidence-json');
+ const {verifyDailyCapture,hash}=require('./factor-maturity-manifest');
+ const {verifyAndJoin}=require('./factor-shadow-evolution');
+ const {evaluateForward}=require('./forward-signal-observer');
+-const {readResearchCalendar,symbolExchange,observedTime}=require('./research-calendar-source');
++const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+ const {isAShareCalendarDate:validDay,aShareCalendarDate:day}=require('./a-share-calendar');
+ const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
+ const {readAgentStatus}=require('./factor-research-agent');
+-const {marketEvidenceAdverse}=require('./market-evidence-quality');
++const {adverse}=require('./factor-capture-provenance');
+ const policy=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,autoPromotion:false,
+  eligibleForPromotion:false,productionWeightsChanged:false,prospectiveCertified:false,verifiedLive:false});
+ const ready='research-cycle-completed-not-certified';
+@@ -29,61 +29,6 @@ function target(config,event){
+  need(sealed(event?.eventFingerprint));
+  return localPath(path.join(config.outputDir,'forward-60',event.eventFingerprint+'.json'));
+ }
+-// Examine explicit provenance on the input, its feed and individual
+-// securities before conversion strips those fields. Never infer a feed
+-// identity from a provider name, free text or a numerical score.
+-const clocks=['knownAt','firstKnownAt','firstObservedAt','receivedAt','availableAt','observedAt',
+- 'recordedAt','retrievedAt','timestamp','publishedAt'];
+-function contradictory(row,cutoff,symbol,bar=false){
+- if(!row||typeof row!=='object'||Array.isArray(row))return false;
+- if(!researchBoundary(row)||symbol&&['symbol','code'].some(k=>Object.hasOwn(row,k)&&String(row[k])!==symbol))return true;
+- for(const k of clocks){
+-  if(!Object.hasOwn(row,k))continue;
+-  const value=row[k],at=observedTime(value);
+-  if(!Number.isFinite(at)||at>cutoff||typeof value==='string'&&/\.\d{4,}/.test(value))return true;
+-  if(bar&&k==='firstObservedAt'&&at<Date.parse(row.date+'T15:00:00+08:00'))return true;
+- }
+- return false;
+-}
+-// Check the actual capture fields against their own snapshot, before the
+-// market adapter and hit/factor projections can omit those declarations.
+-// Nested diagnostics and exchange eligibility are not execution permissions.
+-function sourceMismatch(root,kind){
+- const cutoff=kind==='historyFile'?root.observedAt:root.asOf;
+- if(contradictory(root,cutoff)||contradictory(root.feed,cutoff))return true;
+- const list=rows=>Array.isArray(rows)?rows:[];
+- if(kind==='historyFile')return list(root.stocks).some(stock=>{
+-  const symbol=String(stock?.symbol??stock?.code??'');
+-  return contradictory(stock,cutoff,symbol)||list(stock?.bars).some(b=>contradictory(b,cutoff,symbol,true));
+- });
+- if(kind==='picksFile')return list(root.items).some(item=>
+-  contradictory(item,cutoff,item?.code)||list(item?.hit).some(hit=>contradictory(hit,cutoff,item?.code)));
+- return list(root.rows).some(row=>{
+-  const symbol=String(row?.code??row?.symbol??'');
+-  if(row?.feed?.datasetId!==undefined&&row.feed.datasetId!==root.feed?.datasetId)return true;
+-  return [row,row?.feed,row?.industryEvidence,...Object.values(row?.factorEvidence??{})]
+-   .some(proof=>contradictory(proof,cutoff,symbol));
+- });
+-}
+-function adverse(root,kind){
+- if(sourceMismatch(root,kind))return true;
+- const pending=[root];
+- while(pending.length){
+-  const row=pending.pop();
+-  if(!row||typeof row!=='object')continue;
+-  if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
+-    Object.hasOwn(row,'isMock')&&row.isMock!==false||
+-    Object.hasOwn(row,'stale')&&row.stale!==false||
+-    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
+-      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
+-    [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim()))))return true;
+-  for(const key of Object.keys(row)){
+-   const value=row[key];
+-   if(value&&typeof value==='object')pending.push(value);
+-  }
+- }
+- return false;
+-}
+ // Equal bars across symbols can still omit an open day or include a holiday.
+ // Check each exchange before allowing either CLI to write. Missing inputs
+ // remain the responsibility of the original, more specific source preflight.

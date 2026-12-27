@@ -1,0 +1,342 @@
+{
+  "mode": "historical-reconstruction-only",
+  "protocolHash": "570271ff2171c9cd43716bbd22435ea83452e65f8dd5d64c7600e21168354f5a",
+  "executedAt": 1798348821121,
+  "files": {
+    "taskbook-real-verification-runtime.cjs": "5ca9ff5cf3c3f3dc4dc75c946fe8d9f608eb68c4eca6b1604cefafaa68d84695",
+    "forward-signal-observer.js": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+    "forward-tracking-store.js": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+    "forward-rule-audit.js": "b0dad1f6dadfc0cc1d93e9485b90f3b8648ef31276cacb8e07c7f83a1c848a2f",
+    "forward-daily-intake.js": "1bdaa80f2ab75dc27ae808187778b7e5a3bda1b57da81a7654d54b51f38133d7",
+    "forward-daily-rollup.js": "6ee2f182545d03ea6b69501e03fd4d8da48c617125813af3560a75e5857d3214",
+    "model-forward-evaluation.js": "17aa4787c1c5cd74ed2cd4a7955500258c275b18b5a23cf5c7a15cb2f898e0ef"
+  },
+  "forecast": {
+    "path": "../docs/validation/fayo-1149-forward-seal.json",
+    "archiveSha256": "6ccf126c2a6a47c90fba2a654d71ae934864c3959bbdfe454aa26a6b3e251c04",
+    "runId": "d7629b7512a32736680dd27ae98ea4b192bd6d1288cdc2f0cf895831ab043191",
+    "forecastId": "ae8237741177394d3bdc284eecf89432b1a87a31914641d1ece3e9db3c3e17ff",
+    "inputFingerprint": "d81da78fd8377ca41f53ffacc133bfd38082f0654d2d268f2b1c182870b22150",
+    "provider": "tencent",
+    "code": "600519",
+    "model": {
+      "id": "LogDrift20",
+      "revision": "v1",
+      "trainingCutoff": "2026-12-18"
+    },
+    "origin": "2026-12-18",
+    "recordedAt": 1797803117056,
+    "deadline": 1797816600000,
+    "exactFrozenReadback": true,
+    "receipt": {
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:15:30.419966+00:00",
+      "knownAt": "2026-12-26T13:15:32.574762+00:00",
+      "bytes": 14637,
+      "sha256": "fe09e52e8a06da849b4b475d92bcdd68293bac198a481f5b061739d4f9e456d6"
+    },
+    "overlap": 120,
+    "commonOhlc": 120,
+    "postOriginOhlcMatchedWB122": 5,
+    "beforeArrival": [
+      "missing-outcome",
+      "missing-outcome"
+    ],
+    "lateRejected": "已超过下一交易日开盘，不能补存为前向预测",
+    "wrongTargetRejected": "预测周期、目标日期、点值或分位数无效",
+    "afterArrival": [
+      {
+        "h": 5,
+        "day": "2026-12-25",
+        "state": "observed-unverified",
+        "absoluteError": 7.278954,
+        "naiveError": 15.05,
+        "drift20Error": 7.278954,
+        "priceChangePct": 0.992456,
+        "action": "unknown"
+      },
+      {
+        "h": 1,
+        "day": "2026-12-21",
+        "state": "observed-unverified",
+        "absoluteError": 17.061033,
+        "naiveError": 15.51,
+        "drift20Error": 17.061033,
+        "priceChangePct": -1.02279,
+        "action": "unknown"
+      }
+    ],
+    "caution": "Reconstructed native read inputs, not the source journal. Late observation, not proof of first-receipt completeness or new production forecast."
+  },
+  "mechanics": {
+    "revisions": [
+      {
+        "asOf": "2026-09-24",
+        "revision": 1,
+        "sha256": "5abd6ee32fb614d31a04485b1a65594c6144d4ba7107467f8ae43c7a9006bb93",
+        "observed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": [
+          24,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-09-28",
+        "revision": 2,
+        "sha256": "b817b043c893dbf068a79ca44f8a287245b1fa9637918c09f8d9d5ff3d1636a2",
+        "observed": [
+          24,
+          0,
+          0,
+          0
+        ],
+        "pending": [
+          0,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-10-08",
+        "revision": 5,
+        "sha256": "bec80fe437b6edb0b25515d4473ed903456fa0f86849b36ccb759757e13bbb21",
+        "observed": [
+          24,
+          0,
+          0,
+          0
+        ],
+        "pending": [
+          0,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-10-09",
+        "revision": 6,
+        "sha256": "92912be2a63d149431d1e0fb66e84f581d073fe15f66e96365c9abeaef0a3adc",
+        "observed": [
+          24,
+          24,
+          0,
+          0
+        ],
+        "pending": [
+          0,
+          0,
+          24,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-10-29",
+        "revision": 20,
+        "sha256": "230d098fd1254198aedfaae7268e1620faf61c27437defdcf124f8bc63a0d97c",
+        "observed": [
+          24,
+          24,
+          0,
+          0
+        ],
+        "pending": [
+          0,
+          0,
+          24,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-10-30",
+        "revision": 21,
+        "sha256": "2794a13bb68ff3d8b298d3c7442dd4065b14969ea3b5980ebaede13fc040e599",
+        "observed": [
+          24,
+          24,
+          24,
+          0
+        ],
+        "pending": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-12-24",
+        "revision": 60,
+        "sha256": "922e7c0fe249019b1aba8dbe5ec0cce1e561dd4d01c06aaf3933c2171a19c846",
+        "observed": [
+          24,
+          24,
+          24,
+          0
+        ],
+        "pending": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "asOf": "2026-12-25",
+        "revision": 61,
+        "sha256": "403766c0236049daedf7df2453564fbe835e0058647a5acc586f365707d83e72",
+        "observed": [
+          24,
+          24,
+          24,
+          24
+        ],
+        "pending": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "idempotent": 61,
+    "arithmetic": 3792,
+    "pending": 2064,
+    "restart": {
+      "revision": 61,
+      "integrity": "ac607fc7bf4fb56955a37e5b8e7384ec08f21777fea7b63b2c9ad9d3525a32ae"
+    },
+    "guards": {
+      "rollback": "更旧的行情不能覆盖较新追踪证据",
+      "reprice": "已经成熟的观察发生倒退或改价，需独立对账",
+      "replacedId": "冻结信号指纹或时点不符",
+      "rehashedTamper": "规则审核指标与冻结价格报告不一致",
+      "liveBackfill": "只有当日收盘后四小时内可冻结新信号，历史补跑禁止倒填",
+      "tooEarly": "观察快照来源或收盘截止时点无效",
+      "duplicate": "信号ID/时间/来源或基准收盘无效",
+      "lateEligibility": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "maturity": {
+      "1": {
+        "fromSignal": "2026-09-24",
+        "toSignal": "2026-12-24",
+        "fromTarget": "2026-09-28",
+        "toTarget": "2026-12-25",
+        "observed": 1440,
+        "positive": 674,
+        "flat": 58,
+        "nonPositive": 766,
+        "meanPct": -0.030193
+      },
+      "5": {
+        "fromSignal": "2026-09-18",
+        "toSignal": "2026-12-18",
+        "fromTarget": "2026-09-28",
+        "toTarget": "2026-12-25",
+        "observed": 1440,
+        "positive": 696,
+        "flat": 15,
+        "nonPositive": 744,
+        "meanPct": -0.137757
+      },
+      "20": {
+        "fromSignal": "2026-08-28",
+        "toSignal": "2026-11-27",
+        "fromTarget": "2026-09-28",
+        "toTarget": "2026-12-25",
+        "observed": 1440,
+        "positive": 664,
+        "flat": 12,
+        "nonPositive": 776,
+        "meanPct": -0.851116
+      },
+      "60": {
+        "fromSignal": "2026-07-03",
+        "toSignal": "2026-09-24",
+        "fromTarget": "2026-09-28",
+        "toTarget": "2026-12-25",
+        "observed": 1440,
+        "positive": 772,
+        "flat": 1,
+        "nonPositive": 668,
+        "meanPct": -1.136698
+      }
+    },
+    "currentAsOf": {
+      "1": {
+        "observed": 1416,
+        "calendar-incomplete": 24
+      },
+      "5": {
+        "observed": 1320,
+        "calendar-incomplete": 120
+      },
+      "20": {
+        "observed": 960,
+        "calendar-incomplete": 480
+      },
+      "60": {
+        "calendar-incomplete": 1440
+      }
+    },
+    "summary": {
+      "ok": true,
+      "changed": true,
+      "revision": 1,
+      "signals": 500,
+      "cohorts": 60,
+      "totalArchivedSignals": 1440,
+      "canTrade": false,
+      "canNotify": false,
+      "nativeProjectionObserved": [
+        476,
+        380,
+        20,
+        0
+      ]
+    },
+    "appendedCalendarReadOnly": [
+      {
+        "tradingDays": 1,
+        "targetDate": "2026-12-28",
+        "status": "pending",
+        "priceReturnPct": null
+      },
+      {
+        "tradingDays": 5,
+        "targetDate": "2027-01-04",
+        "status": "pending",
+        "priceReturnPct": null
+      },
+      {
+        "tradingDays": 20,
+        "targetDate": "2027-01-25",
+        "status": "pending",
+        "priceReturnPct": null
+      },
+      {
+        "tradingDays": 60,
+        "targetDate": "2027-03-30",
+        "status": "pending",
+        "priceReturnPct": null
+      }
+    ],
+    "cohortFingerprint": "a605a7542b114f0525e7197d928321a6144decad2b21ac82fb813692d7b66e06",
+    "snapshotSHA": "403766c0236049daedf7df2453564fbe835e0058647a5acc586f365707d83e72"
+  }
+}

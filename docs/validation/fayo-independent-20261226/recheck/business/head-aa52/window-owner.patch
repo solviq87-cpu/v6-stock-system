@@ -1,0 +1,11 @@
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -276,7 +276,7 @@
+   const fixed = run(true, false), control = run(false, false);
+   if (fixed.earlyExitCount || control.earlyExitCount || !fixed.auditOk || !control.auditOk)
+     throw Error('持有期或账本对账失败');
+-  const review = VERIFY.nextSessionReview(root, { candidate: fixed }, dates, bySym, syms, { requireActionEvidence: true });
++  const review = VERIFY.nextSessionReview(root, { candidate: fixed }, dates, usable, syms, { requireActionEvidence: true });
+   const fixedHorizon = {
+     mode: 'historical-paper-full-sessions', candidate: fixed, baseline: control,
+     nextSessionReview: review, canTrade: false, productionWeightsChanged: false,

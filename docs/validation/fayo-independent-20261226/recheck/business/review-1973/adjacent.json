@@ -1,0 +1,55 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "sources": {
+    "docs/validation/fayo-1149-closing-continuation.json": "9217d75d6157e68224cd774e76aecc88c8b8ab1d7ec5240e43ec4267a91c22e4",
+    "docs/validation/fayo-1149-down-archive.json": "d24dede56e8c1820ebbe08fcb1be805e69b11dc9b22d7b3c75e3fe162bc60f46"
+  },
+  "local": [
+    {
+      "file": "halts.xlsx",
+      "sha256": "1f6c16bc43fff724258abc7de091cf0633cfa130a3f0ae6863d683e1af9c640e",
+      "at": "2026-12-26T13:05:57.610+00:00",
+      "rows": [
+        16
+      ]
+    },
+    {
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "at": "2026-12-26T13:00:10.891+00:00",
+      "rows": [
+        1178,
+        4122,
+        7066,
+        10010,
+        12953
+      ]
+    }
+  ],
+  "poolHash": "faf829c9fed1c0cf5ad03e7a9f01b8e3d8796f078bf6c3e13dd9cae9097ba30e",
+  "day": "2026-12-25",
+  "scope": "A halt explains the absent prior print only. The notice supplies a halt reason and effective dates only. Non-membership in a prior complete pool is indirect evidence, not a direct daily bar.",
+  "observedPrecedingSessionNonlimit": 64,
+  "afterHalt": {
+    "code": "002689",
+    "lastTradingDay": "2026-12-23",
+    "lastActiveLimit": false,
+    "suspension": "2026-12-24",
+    "noVolume": true,
+    "reopened": "2026-12-25",
+    "nameChange": true,
+    "referenceAgrees": true,
+    "reportedDays": 1,
+    "atLimit": true,
+    "cause": null
+  },
+  "priorNonMemberOnly": {
+    "code": "605255",
+    "previousPoolDay": "2026-12-18",
+    "previousPoolCount": 12,
+    "directPreviousCloseOnFile": false,
+    "subsequentConfirmed": 5,
+    "firstDay": "2026-12-21",
+    "cause": null
+  }
+}

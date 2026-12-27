@@ -1,0 +1,76 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "node": "v22.23.4",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "module": "5457c9280c025f051abf156585a22fec734dc5af3502d5f3f19a9451fdeb4741",
+  "scope": "Ordinary local paper research snapshots. The first case is the original archive. All other rows vary a copied row of the archive only, as non-production controls, not historical market evidence. No formal signatures, ledger or communication.",
+  "cases": [
+    {
+      "tag": "archived",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": true,
+      "originalSaleValued": true,
+      "drawdownAvailable": true,
+      "first": "corporate-action-unknown",
+      "firstRaw": 10.344828,
+      "third": "corporate-action-unknown",
+      "thirdRaw": 0.062069,
+      "deferred": []
+    },
+    {
+      "tag": "late-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "unavailable-archive-window",
+      "firstRaw": null,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": []
+    },
+    {
+      "tag": "foreign-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "unavailable-archive-window",
+      "firstRaw": null,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": []
+    },
+    {
+      "tag": "duplicate-window",
+      "purchased": true,
+      "sold": "2026-07-23",
+      "charges": 192.06,
+      "closedNet": 7007.94,
+      "nextValued": false,
+      "originalSaleValued": true,
+      "drawdownAvailable": false,
+      "first": "unavailable-archive-window",
+      "firstRaw": null,
+      "third": "unavailable-archive-window",
+      "thirdRaw": null,
+      "deferred": []
+    }
+  ],
+  "leg": {
+    "code": "688981",
+    "buy": "2026-07-20",
+    "next": "2026-07-21",
+    "sale": "2026-07-23",
+    "shares": 600
+  }
+}

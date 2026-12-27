@@ -1,0 +1,49 @@
+{
+ "head": "649386b78cd12f41f0698da6368d01a2973d6f23",
+ "full": {
+  "tests": 19120,
+  "pass": 19118,
+  "fail": 1,
+  "cancelled": 1,
+  "skipped": 0,
+  "todo": 0,
+  "sha256": "23af544649dc5748a2a7ba6e066091a9a800c9186f1a37df0856d353159b78ec",
+  "duration": 3442013.629684,
+  "start": "2026-12-27T04:56:51Z",
+  "finish": "2026-12-27T05:54:43Z",
+  "concurrency": 2,
+  "exit": 1,
+  "store": "spawnSync ETIMEDOUT 45000",
+  "queue": "testTimeoutFailure 300000"
+ },
+ "store": {
+  "tests": 21,
+  "pass": 21,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "sha256": "d30f98521202248113d7f2e420a1ddafafd3c1f8ec9fca2969087a1cca0c3fd9",
+  "duration": 97229.515663,
+  "at": "2026-12-27T05:54:00Z",
+  "end": "2026-12-27T05:55:37Z",
+  "file": "1ea6add094f0b045308624532c020d7e59ec5265d8128bf75c37af6cd927914b",
+  "control": "a full validated 180 revision by 500 bar archive can be read with a 96MiB heap",
+  "controlDuration": 43177.239784
+ },
+ "queue": {
+  "tests": 26,
+  "pass": 26,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "sha256": "07e096c40adbc6fb2abdc4f7b59999096388b94fda9944454b9ed61892866f6b",
+  "duration": 164202.950269,
+  "at": "2026-12-27T05:55:37Z",
+  "end": "2026-12-27T05:58:22Z",
+  "file": "5cc05e353c1b0f4233e53d88b087f97e3559230b0b496e5e4802e9fe076e959c",
+  "control": "intent capacity is 1000, duplicates still reuse the archive at capacity",
+  "controlDuration": 162362.073931
+ }
+}

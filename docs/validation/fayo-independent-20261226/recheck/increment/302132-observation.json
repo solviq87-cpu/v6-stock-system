@@ -1,0 +1,137 @@
+{
+  "oldPatchHash": "27fdff9478645ffb8b781a19c38310c7a476f5fd41efb076a9c1903a30c1a261",
+  "extractedSubsetSha256": "b868a385aba5fa2776c4163303599128cdcc3b78f713e07a094551a004842d1c",
+  "venue": {
+    "exchange-members-20261202.tsv": {
+      "hash": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+      "row": 2906
+    },
+    "szse-xlsx.raw.gz": {
+      "hash": "d78657a4c0e2f8520a7bd774fdd168724617b7f995d100840646a5b13f32280e",
+      "row": 2907
+    },
+    "szroster.xlsx": {
+      "hash": "191ef388fc770e8d08716c5cc63d5a7ed6907a5941cd48fb0292774ca14a687e",
+      "row": 2907
+    },
+    "quotes2026-12-212026-12-25.xlsx": {
+      "hash": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "row": 2945
+    }
+  },
+  "identity": [
+    "302132",
+    "创业板",
+    "中航成飞",
+    "2010-08-27"
+  ],
+  "before": {
+    "runtime": "v22.23.4",
+    "sourceSha": {
+      "stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+      "public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+      "public-stock-status-evidence.js": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+      "public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903"
+    },
+    "actualPacket": {
+      "hash": "23c2e0a209a2cd1251ba222a6593a5945c62e8e03c326f0d962ac91153c22e94",
+      "membersRequested": 46,
+      "receivedAt": 1798291298111,
+      "sliceOffset": 13460,
+      "sliceBytes": 501,
+      "sliceSha": "c7bef43c5fad022284e54d22d3efff659b3c53ae71108e5f7269dfa9ff8c9ef4",
+      "parsedShares": 11620500,
+      "sourceTime": 1798186497000,
+      "actualDirectParser": "accepted"
+    },
+    "negative": {
+      "30213": false,
+      "300750": true,
+      "301072": true,
+      "302131": false,
+      "302133": false,
+      "399106": false,
+      "689009": false,
+      "3021321": false,
+      "302132 ": false,
+      "000001": true
+    },
+    "validate": "股票、来源、历史长度或板块参数无效",
+    "empty": "读取档案需要明确股票与来源",
+    "historyID": false,
+    "history": {
+      "rejected": "A股代码无效",
+      "targets": []
+    },
+    "2026-12-25": {
+      "rejected": "A股代码无效"
+    },
+    "2026-12-24": {
+      "rejected": "A股代码无效"
+    },
+    "scope": "Read-only empty archive; requestJson is a local adapter. Only the exact Tencent line is replayed. No actual history, entitlement, order or strategy eligibility inferred."
+  },
+  "after": {
+    "runtime": "v22.23.4",
+    "sourceSha": {
+      "stock-observation-research.js": "2041ea950ccaebf466534fc6b2ae47b397ca42332d944b14c445af245e96036c",
+      "public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+      "public-stock-status-evidence.js": "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b",
+      "public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903"
+    },
+    "actualPacket": {
+      "hash": "23c2e0a209a2cd1251ba222a6593a5945c62e8e03c326f0d962ac91153c22e94",
+      "membersRequested": 46,
+      "receivedAt": 1798291298111,
+      "sliceOffset": 13460,
+      "sliceBytes": 501,
+      "sliceSha": "c7bef43c5fad022284e54d22d3efff659b3c53ae71108e5f7269dfa9ff8c9ef4",
+      "parsedShares": 11620500,
+      "sourceTime": 1798186497000,
+      "actualDirectParser": "accepted"
+    },
+    "negative": {
+      "30213": false,
+      "300750": true,
+      "301072": true,
+      "302131": false,
+      "302133": false,
+      "399106": false,
+      "689009": false,
+      "3021321": false,
+      "302132 ": false,
+      "000001": true
+    },
+    "validate": "accepted",
+    "empty": "empty",
+    "historyID": true,
+    "history": {
+      "status": "unknown",
+      "rows": 0,
+      "targets": [
+        "sz302132"
+      ]
+    },
+    "2026-12-25": {
+      "status": "observed-unverified",
+      "sourceDay": "2026-12-25",
+      "upper": 63.36,
+      "lower": 42.24,
+      "receivedAt": 1798291298111,
+      "preopenObserved": false,
+      "dividends": "unknown",
+      "halts": "unknown"
+    },
+    "2026-12-24": {
+      "status": "dated-snapshot",
+      "sourceDay": "2026-12-25",
+      "upper": 63.36,
+      "lower": 42.24,
+      "receivedAt": 1798291298111,
+      "preopenObserved": false,
+      "dividends": "unknown",
+      "halts": "unknown"
+    },
+    "scope": "Read-only empty archive; requestJson is a local adapter. Only the exact Tencent line is replayed. No actual history, entitlement, order or strategy eligibility inferred."
+  }
+}

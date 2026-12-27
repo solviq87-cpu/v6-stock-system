@@ -1,0 +1,548 @@
+{
+  "scope": "Constructed protocol controls, no live response. Daily counts after writing to isolated scratch and independently reading back. FN083 invokes candidate fixture and its native bridge, separate from FN082.",
+  "hashes": {
+    "src/core/eastmoney-current-board-members.js": "ef3de25d440b46b17dcfc34baee6c20c82d32e3b5f18fd94f963ad082155f5aa",
+    "src/core/public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4",
+    "src/core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6",
+    "src/core/sector-breadth-market-bridge.js": "8f1f6a9557dd9a20655b8cd16ad3395754277566a1f642b3a0849423be27a0a5",
+    "src/core/sector-member-identity-proof.js": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39",
+    "tests/helpers/sector-replay-fixture.js": "1e8b9690b77e70e7e45ff76949b6a54e5ca2be1d9778617d2967738383181e5f",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "fn082": {
+    "sameDay": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": []
+    },
+    "firstPageFuture": {
+      "firstFieldMs": 1000,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "future",
+      "tradeDate": null,
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": []
+    },
+    "secondPageOnTime": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1100",
+      "selectedReceiptMs": 2000,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": []
+    },
+    "clearlyFuture": {
+      "firstFieldMs": 4000,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "future",
+      "tradeDate": null,
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": []
+    },
+    "firstPagePrevious": {
+      "firstFieldMs": -86400000,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "historical-snapshot",
+      "tradeDate": "2026-12-24",
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": []
+    },
+    "otherCategoryMissing": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": false,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": [
+        "分页记录缺失或重叠"
+      ]
+    },
+    "catalogueMissing": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": false,
+      "catalogueFetched": 100,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": [
+        "分页记录缺失或重叠"
+      ]
+    },
+    "catalogueDuplicate": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": false,
+      "catalogueFetched": 100,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": [
+        "分页身份、名称、市场或唯一性无效"
+      ]
+    },
+    "catalogueChanged": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": false,
+      "catalogueFetched": 100,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": [
+        "分页期间总数变化"
+      ]
+    },
+    "memberPageMissing": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": null,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": [
+        "分页记录缺失或重叠"
+      ]
+    },
+    "memberDuplicate": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": null,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": [
+        "分页身份、名称、市场或唯一性无效"
+      ]
+    },
+    "memberTotalChanged": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": null,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": [
+        "分页期间总数变化"
+      ]
+    },
+    "memberVenueConflict": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": null,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": false,
+      "admitted": false,
+      "frozen": 0,
+      "accepted": 0,
+      "errors": [
+        "分页身份、名称、市场或唯一性无效"
+      ]
+    },
+    "memberPreviousQuote": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-25",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": []
+    },
+    "flowPrevious": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": "2026-12-24",
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": []
+    },
+    "flowFuture": {
+      "firstFieldMs": 0,
+      "rawPagesMs": [
+        0,
+        2000
+      ],
+      "selected": "BK1000",
+      "selectedReceiptMs": 0,
+      "catalogueComplete": true,
+      "catalogueFetched": 101,
+      "memberPages": 2,
+      "memberCount": 101,
+      "quoteStatus": "dated-source-unverified",
+      "tradeDate": "2026-12-25",
+      "flowLatest": null,
+      "eligible": true,
+      "admitted": true,
+      "frozen": 1,
+      "accepted": 1,
+      "errors": [
+        "资金日期、重复或字段无效"
+      ]
+    }
+  },
+  "fn083": {
+    "sameDay": {
+      "status": "descriptive-unverified",
+      "reason": "replayed-supplied-captures-only",
+      "current": true,
+      "historical": 23,
+      "missing": [],
+      "rejected": []
+    },
+    "missingMiddle": {
+      "status": "descriptive-unverified",
+      "reason": "replayed-supplied-captures-only",
+      "current": true,
+      "historical": 22,
+      "missing": [
+        "2026-09-07"
+      ],
+      "rejected": []
+    },
+    "missingRecord": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": []
+    },
+    "duplicate": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "duplicate-daily-evidence"
+        }
+      ]
+    },
+    "membershipAfterStart": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-replay-membership-version-or-point-in-time-invalid"
+        }
+      ]
+    },
+    "membershipPrevious": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-replay-membership-version-or-point-in-time-invalid"
+        }
+      ]
+    },
+    "quotePrevious": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-derived-or-member-identity-mismatch"
+        }
+      ]
+    },
+    "quoteFuture": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-derived-or-member-identity-mismatch"
+        }
+      ]
+    },
+    "changedMembers": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-derived-or-member-identity-mismatch"
+        }
+      ]
+    },
+    "changedVersion": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-derived-or-member-identity-mismatch"
+        }
+      ]
+    },
+    "changedProvider": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "invalid-capture-contract"
+        }
+      ]
+    },
+    "quoteTruncated": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "capture-derived-or-member-identity-mismatch"
+        }
+      ]
+    },
+    "clockMismatch": {
+      "status": "unknown",
+      "reason": "latest-session-evidence-missing",
+      "current": false,
+      "historical": 23,
+      "missing": [
+        "2026-10-02"
+      ],
+      "rejected": [
+        {
+          "tradeDate": "2026-10-02",
+          "reason": "invalid-capture-contract"
+        }
+      ]
+    }
+  }
+}

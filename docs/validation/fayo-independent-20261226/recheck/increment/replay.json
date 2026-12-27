@@ -1,0 +1,50 @@
+{
+  "candidate": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "runtime": "v22.23.4",
+  "networkInterfaces": [
+    "lo"
+  ],
+  "tests": [
+    "tests/eastmoney-current-board-members.test.js",
+    "tests/public-sector-research.test.js",
+    "tests/sector-relations-capture-bridge.test.js",
+    "tests/eastmoney-selected-category-independent.test.js"
+  ],
+  "patchHashes": {
+    "fn082-incomplete.diff": "8f0eca68e6cc7fdcfc90538ade70cf556d1b8b6307de6a20b1be8844a57b516c",
+    "fn082-incomplete.test.diff": "48d2a5269f9153d617e82887d2227a7fe4e52f54692eaef0d36fdde7caa6cdb3",
+    "fn082-page-clock.diff": "9a746d7bc0b89dbd4993665fb8aa2847c52deafa33db9679b7e21461ac15b9e9",
+    "fn082-page-clock.test.diff": "b61828bedba07eea73e55343bf01ce2aa9c63c596e32535fd564f1125da06051"
+  },
+  "controls": {
+    "before": {
+      "total": 47,
+      "originalTestsPassed": 45,
+      "passCount": 45,
+      "newFailures": [
+        "a later directory page must not lend its clock to an earlier quote",
+        "partial selected categories cannot freeze a daily quote; other categories are independent"
+      ],
+      "nativeFile": "boards-before.json",
+      "nativeSha256": "3db6b8050c3acf7c99044da2cfd1f375355161fafaec3aa811bab68cdfb78be0"
+    },
+    "clock": {
+      "total": 47,
+      "originalTestsPassed": 45,
+      "passCount": 46,
+      "newFailures": [
+        "partial selected categories cannot freeze a daily quote; other categories are independent"
+      ],
+      "nativeFile": "boards-clock.json",
+      "nativeSha256": "56b2cf87600ded9c3078ddb192a46f0fbc65f7a4df8d45add8a10de3d53d7b83"
+    },
+    "both": {
+      "total": 47,
+      "originalTestsPassed": 45,
+      "passCount": 47,
+      "newFailures": [],
+      "nativeFile": "boards-both.json",
+      "nativeSha256": "fe819699024d85d611b3e6bdee5590c11fe0fccedc315c8711ea5ffbd0091bd9"
+    }
+  }
+}

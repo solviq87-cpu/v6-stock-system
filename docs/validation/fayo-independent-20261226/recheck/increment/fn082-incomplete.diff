@@ -1,0 +1,13 @@
+--- a/V6_BO/src/core/eastmoney-current-board-members.js
++++ b/V6_BO/src/core/eastmoney-current-board-members.js
+@@ -177,7 +177,9 @@
+     } catch (error) { captureError('flow', code, error); return { status: 'unknown', records: [], lastTradeDate: null, sourceTimestamp: null, historicalMembershipVerified: false, unit: 'CNY' }; }
+   }
+   const boards = await Promise.all(selection.map(async selected => {
+-    const found = byID.get(boardID(selected));
++    // A partial category can include duplicate or conflicting identities.
++    // Keep its directory and raw evidence but do not freeze its daily return.
++    const found = catalogue.categories[selected.category].complete ? byID.get(boardID(selected)) : null;
+     const [members, flowHistory] = await Promise.all([pages(MEMBERS, selected.category, selected.code), flow(selected.code)]);
+     const raw = found?.raw, quoteAt = found?.quoteAt ?? null;
+     const validQuote = quoteAt !== null && quoteAt <= found.observedAt;

@@ -1,0 +1,116 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "node": "v22.23.4",
+  "sources": {
+    "V6_BO/src/core/closing-pool-archive.js": "4062b8477b6d758baf4252101b3fee7ffb251bdbf6a676582aad0c47cbbdc935",
+    "V6_BO/src/core/shortline-structure.js": "e6a51d89e7832b20994e4aa32fbe4504cad7bfa21e58cbb87a6a3b3a674cb4a6",
+    "V6_BO/src/research/shortline-market-backfill.js": "c73c5031e567678888d72af9675dc657e6669c4e0005727a7e0bd50c6045da55",
+    "V6_BO/src/core/close-review-evidence.js": "12cd9ecdf36dd5d68c8f4bae0b1db5167053469f5cd81102596267c769fec73c",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "V6_BO/public/nova/review-pool-contract.mjs": "6fd77c46a63a843a5dc112753acb3b3cf37bc276f71ec611943b0ff914c5362c",
+    "V6_BO/public/nova/market.js": "988e1581cbb96c85c668cce0655ef5c54c660172e88614c2c24165b8cb0de696",
+    "docs/validation/fayo-1149-closing-continuation.json": "9217d75d6157e68224cd774e76aecc88c8b8ab1d7ec5240e43ec4267a91c22e4",
+    "docs/validation/fayo-1149-down-archive.json": "d24dede56e8c1820ebbe08fcb1be805e69b11dc9b22d7b3c75e3fe162bc60f46",
+    "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9"
+  },
+  "scope": "No acquisition. Re-read original down-only evidence, not any paired market feed or attribution. Only the Eastmoney packet uses its later retained receipt. The UI supplied displayed Tencent times and prices, not receipt times. Local replay marks those displayed quotes as re-read now. The missing sealed comparison is a deliberately empty fixture. No reconstruction of an original closing pair hash or day-specific cause.",
+  "retainedPacket": {
+    "sha256": "faf829c9fed1c0cf5ad03e7a9f01b8e3d8796f078bf6c3e13dd9cae9097ba30e",
+    "receivedAt": 1798291768659,
+    "packetHash": "b2d7df2e6fe756e08b421ec2ba18daa31913505288e6a83764aba259ce041d56",
+    "priorReceiptDifferent": true,
+    "retainedFields": 16
+  },
+  "replayAt": 1798350653187,
+  "prior18SupplementOnly": {
+    "rows": 12,
+    "checked": true,
+    "pairClockLowerBound": true
+  },
+  "prior21ProjectionOnly": {
+    "rows": 10,
+    "matched": true
+  },
+  "archive25": {
+    "originalScreenPaths": 2,
+    "displayedQuotes": 66,
+    "matched": 66,
+    "canTrade": false,
+    "canNotify": false,
+    "missingYesterday": true,
+    "firstReceiptPreserved": true,
+    "afterRestart": true,
+    "storeRejects": [
+      "wrongDay",
+      "reportedCount",
+      "duplicate",
+      "beforeClose",
+      "nonpositiveDays",
+      "negativeBreak",
+      "missingSeal",
+      "invalidStatus"
+    ],
+    "serverRejects": [
+      "missing",
+      "differentName",
+      "cent",
+      "percent",
+      "permission",
+      "wrongDate",
+      "future",
+      "count",
+      "sealed"
+    ],
+    "pageRejects": [
+      "nonHistorical",
+      "permitted",
+      "missingCount",
+      "differentRowDay",
+      "lateQuote",
+      "rowReceivedAfterPair",
+      "notDown"
+    ]
+  },
+  "impliedOnly": "The extra price reference is derived from the same source percentage and rounded to cents. It is not independent venue evidence, cause or confirmation of a prior close.",
+  "stats": [
+    {
+      "asOf": "2026-12-18",
+      "rows": 12,
+      "priceAndPercentAgree": 12,
+      "impliedLimitTicksAgree": 12,
+      "maxDeviationCents": 0.0000061,
+      "openedSymbols": 8,
+      "breaks": 67,
+      "hasSealTime": 12,
+      "reasonVerified": 0
+    },
+    {
+      "asOf": "2026-12-21",
+      "rows": 10,
+      "priceAndPercentAgree": 10,
+      "impliedLimitTicksAgree": 10,
+      "maxDeviationCents": 0.0000246,
+      "openedSymbols": 2,
+      "breaks": 11,
+      "hasSealTime": 10,
+      "reasonVerified": 0
+    },
+    {
+      "asOf": "2026-12-25",
+      "rows": 66,
+      "priceAndPercentAgree": 66,
+      "impliedLimitTicksAgree": 66,
+      "maxDeviationCents": 0.0000283,
+      "openedSymbols": 39,
+      "breaks": 223,
+      "hasSealTime": 66,
+      "reasonVerified": 0
+    }
+  ],
+  "adjacent18to21": {
+    "repeat": 5,
+    "impliedPreEqualsPriorClose": 5,
+    "daysAdvanceByOne": 5,
+    "includes600606": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+ "run": 52063819297,
+ "job": 160983318869,
+ "artifact": 17958501699,
+ "archiveHash": "sha256:8175533048ee592c2e8a26f89cd585d6c6d146e2494efb9c7c2645a5e67a6b93",
+ "failureHash": "7e4e7ca8ff2a0aaae7f2e9634a50ba66cb30f1fcf8f9ea7c63d490ec12fb1c47",
+ "tree": "15f88cb413a4d9ee412019300339fef1dcacdc21",
+ "provisional": "3a6fe546c2fbae5f2c2c4ee246cafa30fab9a71f",
+ "failed": {
+  "number": 6631,
+  "title": "C23 研究、复盘和历史查询不能跨过未解决的公司行动或窗口缺口",
+  "duration_ms": "270.781033",
+  "location": "V6_BO/tests/fayo-ledger-window-events.test.js:9:1",
+  "failureType": "testCodeFailure",
+  "code": "ERR_ASSERTION",
+  "nested": false,
+  "timeout": false
+ },
+ "isolated": {
+  "aa526144453b477752f72deb06c00f3418e3e3d7": {
+   "counts": {
+    "tests": 22,
+    "pass": 21,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "tap": "08348a1191ef77fbc3d5c183ee6a50cd7a588a4d887db4985f82dc6de55c6700",
+   "contrast": "78004b83a06bd39f7f77e0fc322e9333aefd15ff301916b0d8d29de462b1485d"
+  },
+  "54040488e65584a4ce80c9a1e77ad3088028864d": {
+   "counts": {
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "tap": "3c7ccbd26285be5bcbc70e8c95574761feb3ed64fc24c34b4fbdcf10ee3d4c4a",
+   "contrast": "78004b83a06bd39f7f77e0fc322e9333aefd15ff301916b0d8d29de462b1485d"
+  }
+ }
+}

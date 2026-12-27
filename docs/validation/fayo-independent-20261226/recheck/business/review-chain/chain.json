@@ -1,0 +1,689 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "node": "v22.23.4",
+  "sources": {
+    "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+    "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+    "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "V6_BO/src/core/recommendation-evidence-review.js": "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3",
+    "V6_BO/src/core/pick-review-diagnostics.js": "e24c325fa17163212edb3f27a3eda4bbfbbd8c6068ff85e2853ad51df9383db0",
+    "V6_BO/src/core/research-workspace-decision.js": "253b356fce356a885362194c1e9d5e21b47d71be0e1dd38b9cfde1b58f133b71",
+    "V6_BO/src/core/strategy-health-monitor.js": "cd4bd78a19ce9593fac7743a7f6d461b87547a3c2f9e795967972f84680555ec",
+    "V6_BO/src/core/research-job-metadata.js": "c233508efda74b2611c7376bfdeed0e36add8abc5bcd41a788b88c509065003b",
+    "V6_BO/src/core/pick-review-horizons.js": "058c980c438c87cf8e93d3fc52ad5ea58593daadbac72b42bbcd14655ee60ce7",
+    "V6_BO/src/core/research-workspace-store.js": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+    "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "V6_BO/config/research-calendar-2027.json": "77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b",
+    "docs/validation/fayo-1149-frozen-stage-route.json": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+    "docs/validation/fayo-1149-pick-journal.json": "608843429bbc4b626b2f4121393772a64ef488e5d7c20b78ea5e8474db5d80c7"
+  },
+  "scope": "Independent test only. Reuse the published price, timing, provider and late Tencent source bytes. No original journal is manufactured. A distinct test version and incomplete list create a separate signal in a disposable archive. Earlier registration clocks are historical controls only. No timer, collector, replacement, account, live credit or promotion.",
+  "raw": {
+    "sha256": "15a7c4d4e8a430324cbe2457feaa3372b4812cd7c1d69bbf7171d566163ec875",
+    "provider": "tencent",
+    "receivedAt": 1798292103689,
+    "independentSignalPrefix": "965063c8",
+    "independentFreezePrefix": "06fd41bd",
+    "asOf": 1798347600000,
+    "independentBatchCount": 10,
+    "originalPriceBasisRecorded": false,
+    "quoteToEvaluationMs": 451415,
+    "orders": 0,
+    "notifications": 0,
+    "rawWindowDigest": "4d260d7f77f7019363d087173333076d0e019c3882e2261d690b453d1d8ed8de"
+  },
+  "runs": [
+    {
+      "name": "late-cutoff",
+      "registered": 1798347600000,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "late-observation",
+        "late-observation",
+        "late-observation",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "f75929153603f2ebd77f004c7203c53704a5964284dff2e85f1d248752de860a",
+      "firstOutcome": [
+        "late-observation",
+        "late-observation",
+        "late-observation",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "open-boundary",
+      "registered": 1797989400000,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "late-observation",
+        "late-observation",
+        "late-observation",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "94c0dd427a4c4b5173430b0912562a055dd66e0e69b71ab09604d4a478a088ac",
+      "firstOutcome": [
+        "late-observation",
+        "late-observation",
+        "late-observation",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "open-minus-1ms",
+      "registered": 1797989399999,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "89511c885119b477f6db19195abd42d8b6f232bc313454a9a72c753bc582e200",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "undeclared-basis",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "eefe57adbfa2c33a24143570a88e1083441db7858284d3c10107b9a064d45a2b",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [
+        "ORIGINAL_PRICE_BASIS_UNVERIFIED"
+      ],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "declared-fixture",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": false,
+      "originalTaskStatus": [
+        "original-evidence-incomplete",
+        "original-evidence-incomplete",
+        "original-evidence-incomplete",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "f78819664274fe05c4b0b09b59acdd6c868277481e5bbb500070b4a9cb9bf9cc",
+      "firstOutcome": [
+        "original-evidence-incomplete",
+        "original-evidence-incomplete",
+        "original-evidence-incomplete",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "SIMULATED_RESEARCH_EVIDENCE",
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "raw-assume-unadjusted",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "no-rule",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-missing-middle",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-middle-no-volume",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-middle-suspended",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-middle-action",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-action-known-after",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-declared-no-action",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "controlled-changed-identity",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "alternating-declarations",
+      "registered": 1797921612553,
+      "distinctFromOriginal": true,
+      "firstRegistrationRetained": true,
+      "atSelection": true,
+      "originalTaskStatus": [
+        "registered",
+        "registered",
+        "registered",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "taskIdsDigest": "2472b07800548ca3072e50f125f52990f9187e7f0565244e94a618038f0ceced",
+      "firstOutcome": [
+        "awaiting-original-evidence",
+        "awaiting-original-evidence",
+        "pending-close",
+        "calendar-unknown",
+        "calendar-unknown"
+      ],
+      "reportedMissing": [],
+      "firstReasons": [
+        "ATTACHED_QUOTE_UNAVAILABLE"
+      ]
+    }
+  ],
+  "missingRule": {
+    "centralStatus": "no-freeze",
+    "centralCounts": null,
+    "centralNoFreezeDays": 40,
+    "independentNoFreezeDays": 39,
+    "missingIdentity": 1,
+    "invalidOriginalRows": 1,
+    "versions": 1,
+    "windows": 5,
+    "observed": 0,
+    "pending": 0,
+    "unknown": 5,
+    "measuredReturns": 0,
+    "ranking": false,
+    "orders": false,
+    "notifications": false
+  },
+  "replay": {
+    "checks": [
+      {
+        "horizon": 1,
+        "target": "2026-12-23",
+        "atTargetClose": "awaiting-original-evidence",
+        "beforeReceipt": "awaiting-original-evidence",
+        "atReceipt": "corporate-action-unknown",
+        "rawChangePct": -2.670112,
+        "unknownActionDays": 1,
+        "netReturn": null,
+        "attributable": null
+      },
+      {
+        "horizon": 3,
+        "target": "2026-12-25",
+        "atTargetClose": "awaiting-original-evidence",
+        "beforeReceipt": "awaiting-original-evidence",
+        "atReceipt": "corporate-action-unknown",
+        "rawChangePct": 14.470284,
+        "unknownActionDays": 3,
+        "netReturn": null,
+        "attributable": null
+      }
+    ],
+    "rounds": [
+      {
+        "states": [
+          "awaiting-original-evidence",
+          "awaiting-original-evidence",
+          "pending-close",
+          "calendar-unknown",
+          "calendar-unknown"
+        ],
+        "additionalDemand": 1,
+        "journalRows": 2,
+        "checkedAt": 1798347600000,
+        "reviewDigest": "7db516d81e2c254366de1deab731ef46df11aee21cf000ca90202bf66b809156",
+        "workerRereadMatches": true,
+        "summary": {
+          "centralStatus": "no-freeze",
+          "centralCounts": null,
+          "centralNoFreezeDays": 40,
+          "independentNoFreezeDays": 39,
+          "missingIdentity": 0,
+          "invalidOriginalRows": 0,
+          "versions": 1,
+          "windows": 5,
+          "observed": 0,
+          "pending": 1,
+          "unknown": 4,
+          "measuredReturns": 0,
+          "ranking": false,
+          "orders": false,
+          "notifications": false
+        }
+      },
+      {
+        "states": [
+          "corporate-action-unknown",
+          "corporate-action-unknown",
+          "pending-close",
+          "calendar-unknown",
+          "calendar-unknown"
+        ],
+        "additionalDemand": 1,
+        "journalRows": 3,
+        "checkedAt": 1798347600000,
+        "reviewDigest": "2b3bba2303b54c5934fc8c28bf3021cb1c46905d7f58159ae8e7a5b0a3de8ff6",
+        "workerRereadMatches": true,
+        "summary": {
+          "centralStatus": "no-freeze",
+          "centralCounts": null,
+          "centralNoFreezeDays": 40,
+          "independentNoFreezeDays": 39,
+          "missingIdentity": 0,
+          "invalidOriginalRows": 0,
+          "versions": 1,
+          "windows": 5,
+          "observed": 0,
+          "pending": 1,
+          "unknown": 4,
+          "measuredReturns": 0,
+          "ranking": false,
+          "orders": false,
+          "notifications": false
+        }
+      },
+      {
+        "states": [
+          "corporate-action-unknown",
+          "corporate-action-unknown",
+          "pending-close",
+          "calendar-unknown",
+          "calendar-unknown"
+        ],
+        "additionalDemand": 1,
+        "journalRows": 3,
+        "checkedAt": 1798347600000,
+        "reviewDigest": "2b3bba2303b54c5934fc8c28bf3021cb1c46905d7f58159ae8e7a5b0a3de8ff6",
+        "workerRereadMatches": true,
+        "summary": {
+          "centralStatus": "no-freeze",
+          "centralCounts": null,
+          "centralNoFreezeDays": 40,
+          "independentNoFreezeDays": 39,
+          "missingIdentity": 0,
+          "invalidOriginalRows": 0,
+          "versions": 1,
+          "windows": 5,
+          "observed": 0,
+          "pending": 1,
+          "unknown": 4,
+          "measuredReturns": 0,
+          "ranking": false,
+          "orders": false,
+          "notifications": false
+        }
+      }
+    ],
+    "taskIDsStable": true,
+    "duplicateReviewReused": true,
+    "originalSignalRestored": false,
+    "officialObservationCount": 0
+  },
+  "controlledLifecycle": [
+    {
+      "control": "original",
+      "first": "corporate-action-unknown",
+      "third": "corporate-action-unknown",
+      "entries": 2,
+      "summary": {
+        "centralStatus": "no-freeze",
+        "centralCounts": null,
+        "centralNoFreezeDays": 40,
+        "independentNoFreezeDays": 39,
+        "missingIdentity": 0,
+        "invalidOriginalRows": 0,
+        "versions": 1,
+        "windows": 5,
+        "observed": 0,
+        "pending": 1,
+        "unknown": 4,
+        "measuredReturns": 0,
+        "ranking": false,
+        "orders": false,
+        "notifications": false
+      }
+    },
+    {
+      "control": "declared-no-action",
+      "first": "observed",
+      "third": "observed",
+      "entries": 3,
+      "summary": {
+        "centralStatus": "no-freeze",
+        "centralCounts": null,
+        "centralNoFreezeDays": 40,
+        "independentNoFreezeDays": 39,
+        "missingIdentity": 0,
+        "invalidOriginalRows": 0,
+        "versions": 1,
+        "windows": 5,
+        "observed": 2,
+        "pending": 1,
+        "unknown": 2,
+        "measuredReturns": 2,
+        "ranking": false,
+        "orders": false,
+        "notifications": false
+      }
+    },
+    {
+      "control": "middle-action",
+      "first": "observed",
+      "third": "conflict",
+      "entries": 4,
+      "summary": {
+        "centralStatus": "no-freeze",
+        "centralCounts": null,
+        "centralNoFreezeDays": 40,
+        "independentNoFreezeDays": 39,
+        "missingIdentity": 0,
+        "invalidOriginalRows": 0,
+        "versions": 1,
+        "windows": 5,
+        "observed": 1,
+        "pending": 1,
+        "unknown": 3,
+        "measuredReturns": 1,
+        "ranking": false,
+        "orders": false,
+        "notifications": false
+      }
+    }
+  ],
+  "alteredInputsOnly": {
+    "missing-middle": {
+      "first": "corporate-action-unknown",
+      "third": "awaiting-original-evidence",
+      "demand": 1,
+      "receiptReused": true
+    },
+    "middle-no-volume": {
+      "first": "corporate-action-unknown",
+      "third": "suspended-or-no-volume",
+      "demand": 1,
+      "receiptReused": true
+    },
+    "middle-suspended": {
+      "first": "corporate-action-unknown",
+      "third": "suspended-or-no-volume",
+      "demand": 1,
+      "receiptReused": true
+    },
+    "middle-action": {
+      "first": "observed",
+      "third": "corporate-action-present",
+      "demand": 0,
+      "receiptReused": true
+    },
+    "action-known-after": {
+      "first": "corporate-action-unknown",
+      "third": "corporate-action-unknown",
+      "demand": 1,
+      "receiptReused": true
+    },
+    "declared-no-action": {
+      "first": "observed",
+      "third": "observed",
+      "demand": 0,
+      "receiptReused": true
+    },
+    "changed-identity": {
+      "first": "corporate-action-unknown",
+      "third": "invalid-bar",
+      "demand": 1,
+      "receiptReused": true
+    }
+  }
+}

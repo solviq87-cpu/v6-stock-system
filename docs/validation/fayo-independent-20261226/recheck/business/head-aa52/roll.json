@@ -1,0 +1,201 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "parent": "5bc89ed6264da4541fe8cc3ddf1e94bc590dd0af",
+  "scope": "Four native paper arms recomputed from the exact original. No second HTTP import of identical fills. The initial HTTP exercise is inherited only when its UI, ledger, accounting and service modules, original simulated fills, corporate-action sources and data clocks match.",
+  "receipts": {
+    "costs.cjs": "d3adfcca5dfdd86d17b37ba219a049854f332ca6ce2a7c2ae13608ce98d35566",
+    "book.cjs": "de287babd68566ff41e24c2fae1eac16308158bbaafe675fc0ffb1744eb2604c",
+    "replay.cjs": "21fc09e0f3a849b17296fe836584acfc02850bf5a50c88aba143b269e39b496b",
+    "legacy-http.json": "38e53c7a78237d7b9f6d18f0a92484e2a1fdfde1334e9287dd57de6d2491c626",
+    "fixed-http.json": "f3f4be2a129b48375b39b113d77f36dad29bdd3ed32c6c9c2876ad0a1610f7a1",
+    "authority.cjs": "4a44f31c47f2102847523eaa62bf7c3e2bda76e9367d954397c84acae7184f38",
+    "authority.json": "263c441e9640cd582e214e945e9248fbac6c10f6e556c66492bfa56f2c2b6000",
+    "costs.json": "3ac6de92879cdd4a993ae053232e4086725bc70f34fade60e16c558febe677c7",
+    "manual-before.json": "67540dfcc4dd183324ba0cdb47f236df6d84dac2b9a14ca12c0bc0da121921ac",
+    "manual-after.json": "1788841c504334740ec0edd0466bc6307411267ff98e71298eafda886fba4278"
+  },
+  "unchanged": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/operations.js": "388e0732e932792871bec9fdfff2926024d9a1a26c65dda894300e59be6cb7b7",
+    "public/nova/account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63",
+    "src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+    "src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3",
+    "src/core/trading-fees.js": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8",
+    "src/core/paper-order-lifecycle.js": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b",
+    "src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "src/core/paper-fill-evidence.js": "1509e071683f2ed3fdb06a776c4b851dd7ebeac333a74c181e757da1c6f712d0",
+    "src/core/paper-plan-observer.js": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17"
+  },
+  "sameAsPriorCostProof": {
+    "fixed.candidate": {
+      "identical": true,
+      "digestOriginalFills": "92f9d2c8d5e8796b2ed2cc6cffcc884992328f8cc4e5763c7709c492c822eebe",
+      "digestClosed": "cfa7c59becf39d3f91e2746b396bbc4b9226c100614974941bc921c1dc3110ab",
+      "tally": {
+        "fills": 261,
+        "matchedOpen": 261,
+        "observedDayVolumeBound": 261,
+        "insideReferenceBand": 261,
+        "wholeLots": 261,
+        "T1": 128,
+        "shorterThanThree": 0,
+        "exReference": 2
+      },
+      "closed": 128,
+      "openBuys": 5,
+      "gross": -30620,
+      "fees": 26319.45,
+      "net": -56939.45,
+      "wins": 59,
+      "feesAll": 26717.12,
+      "hypotheticalCreditBeforeTax": 3284,
+      "identicalRatesRounding": {
+        "changed": 20,
+        "netServiceFeeDeltaCents": -8,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600030",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 132.81,
+          "service": 132.82,
+          "cents": 1
+        }
+      }
+    },
+    "fixed.baseline": {
+      "identical": true,
+      "digestOriginalFills": "c943e62a47540c0bfcab7ce5e81f4558963e3beea6b770a9843dd4d941e41131",
+      "digestClosed": "d63bb5ddd2656ffee1b8108d93c7df874796134d494d3a861a569fab35155b1a",
+      "tally": {
+        "fills": 209,
+        "matchedOpen": 209,
+        "observedDayVolumeBound": 209,
+        "insideReferenceBand": 209,
+        "wholeLots": 209,
+        "T1": 103,
+        "shorterThanThree": 0,
+        "exReference": 0
+      },
+      "closed": 103,
+      "openBuys": 3,
+      "gross": -55160,
+      "fees": 21204.84,
+      "net": -76364.84,
+      "wins": 42,
+      "feesAll": 21441.6,
+      "hypotheticalCreditBeforeTax": 2340,
+      "identicalRatesRounding": {
+        "changed": 15,
+        "netServiceFeeDeltaCents": 1,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600000",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 129.87,
+          "service": 129.88,
+          "cents": 1
+        }
+      }
+    },
+    "fixed.httpFills": 261,
+    "legacy.candidate": {
+      "identical": true,
+      "digestOriginalFills": "44f19a99814b92cfd15d71094b2c2958dfcc9627632442594f9fd44f82ed334f",
+      "digestClosed": "f5b189c84354f9a41a6df48a6384f3750d838628e80507055347cb75fb733239",
+      "tally": {
+        "fills": 267,
+        "matchedOpen": 267,
+        "observedDayVolumeBound": 267,
+        "insideReferenceBand": 267,
+        "wholeLots": 267,
+        "T1": 132,
+        "shorterThanThree": 4,
+        "exReference": 2
+      },
+      "closed": 132,
+      "openBuys": 3,
+      "gross": -33717,
+      "fees": 27149.76,
+      "net": -60866.76,
+      "wins": 60,
+      "feesAll": 27388.74,
+      "hypotheticalCreditBeforeTax": 3284,
+      "identicalRatesRounding": {
+        "changed": 21,
+        "netServiceFeeDeltaCents": -9,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600030",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 132.81,
+          "service": 132.82,
+          "cents": 1
+        }
+      }
+    },
+    "legacy.baseline": {
+      "identical": true,
+      "digestOriginalFills": "f65a8595dfbd9aae760a522cb508a550f9e2802a9402b5a9e48e6391176c85e1",
+      "digestClosed": "0f5fa8fc84984ee7534dd1273e0e3d7da78e013d3c73fbf398797529b33affd3",
+      "tally": {
+        "fills": 213,
+        "matchedOpen": 213,
+        "observedDayVolumeBound": 213,
+        "insideReferenceBand": 213,
+        "wholeLots": 213,
+        "T1": 105,
+        "shorterThanThree": 2,
+        "exReference": 0
+      },
+      "closed": 105,
+      "openBuys": 3,
+      "gross": -53359,
+      "fees": 21622.03,
+      "net": -74981.03,
+      "wins": 43,
+      "feesAll": 21856.74,
+      "hypotheticalCreditBeforeTax": 2340,
+      "identicalRatesRounding": {
+        "changed": 17,
+        "netServiceFeeDeltaCents": -1,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600000",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 129.87,
+          "service": 129.88,
+          "cents": 1
+        }
+      }
+    },
+    "legacy.httpFills": 267
+  },
+  "changed": {
+    "src/core/total-taskbook-closure-runtime.cjs": "25117571375e41782c9c87f48f229ae06bddd982d1d0fb00fb148f88b1a39f23",
+    "src/core/taskbook-real-verification-runtime.cjs": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673",
+    "src/core/fayo-integration-runtime.cjs": "b2bbe44ab20849ae0909c7db8ccb307eed7325bd499c647f8900cbf6f7b50fe8",
+    "public/nova/muse-p1b-handler-complete.mjs": "5e4c06722907b00e250062869d661c75f454f754bc6bb9a2a582eaefaa189b64",
+    "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4"
+  },
+  "computedSHA": "5596c1ab40752488248b53c6e1da154f6af13759f87f86def97218c3aeb1e744",
+  "issuer": "ee321fbf2c857e7a0b4d8d47adc1d812f2cd2feac8c6079414a5bcd1fb6fe5f1",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+}

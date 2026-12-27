@@ -1,0 +1,109 @@
+{
+  "sha": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "node": "v22.23.4",
+  "archives": {
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "docs/validation/fayo-wb121-holdout-real-input-20261225.json": "4f5a0f451290b17e6e3e178fd0ac956c851864d53765414dd4e47b656b4b9535",
+    "docs/validation/fayo-wb121-real-history-holdout-20261225.json": "2e3ab3b0102725f2f7e28105da5f159dc946b97e8776973ad84aa031163a4472",
+    "docs/validation/fayo-wb128-real-verification-20261226.json": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5",
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/src/strategy/public-factor-features.js": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "V6_BO/strategies/research36.json": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2"
+  },
+  "mode": "wb129-stage45-c23-research-evidence",
+  "scope": "Unmodified historical research builder. Fixed sessions and legacy are distinct. The top-level cost and the admission drawdown still refer to the legacy series. No strategy promotion or new backtest claim.",
+  "cost": {
+    "arm": "legacy.candidate",
+    "paidFeeBps": 8,
+    "sellerTaxBps": 5,
+    "fills": 267,
+    "stressed": [
+      {
+        "multiple": 1,
+        "feeSum": 27388.74,
+        "feeDelta": 0,
+        "realizedFeeDelta": 0,
+        "netPnl": -60866.76,
+        "maxDrawdownPct": 10.4884,
+        "finalEquity": 927391.26,
+        "days": 109,
+        "wholeCurveMatches": true
+      },
+      {
+        "multiple": 2,
+        "feeSum": 54777.19,
+        "feeDelta": 27388.45,
+        "realizedFeeDelta": 27149.46,
+        "netPnl": -88016.22,
+        "maxDrawdownPct": 12.5781,
+        "finalEquity": 900002.81,
+        "days": 109,
+        "wholeCurveMatches": true
+      },
+      {
+        "multiple": 4,
+        "feeSum": 109554.27,
+        "feeDelta": 82165.53,
+        "realizedFeeDelta": 81448.58,
+        "netPnl": -142315.34,
+        "maxDrawdownPct": 16.8387,
+        "finalEquity": 845225.73,
+        "days": 109,
+        "wholeCurveMatches": true
+      }
+    ]
+  },
+  "businessFixedCost": {
+    "arm": "fixed.candidate",
+    "paidFeeBps": 8,
+    "sellerTaxBps": 5,
+    "fills": 261,
+    "stressed": [
+      {
+        "multiple": 1,
+        "feeSum": 26717.12,
+        "feeDelta": 0,
+        "realizedFeeDelta": 0,
+        "netPnl": -56939.45,
+        "maxDrawdownPct": 10.4427,
+        "finalEquity": 927863.88,
+        "days": 109,
+        "wholeCurveMatches": true
+      },
+      {
+        "multiple": 2,
+        "feeSum": 53433.96,
+        "feeDelta": 26716.84,
+        "realizedFeeDelta": 26319.15,
+        "netPnl": -83258.6,
+        "maxDrawdownPct": 12.467,
+        "finalEquity": 901147.04,
+        "days": 109,
+        "wholeCurveMatches": true
+      },
+      {
+        "multiple": 4,
+        "feeSum": 106867.86,
+        "feeDelta": 80150.74,
+        "realizedFeeDelta": 78957.69,
+        "netPnl": -135897.14,
+        "maxDrawdownPct": 16.594,
+        "finalEquity": 847713.14,
+        "days": 109,
+        "wholeCurveMatches": true
+      }
+    ]
+  },
+  "originalRiskMaxDD": 10.4884,
+  "originalRiskStressDD": [
+    10.4884,
+    12.5781,
+    16.8387
+  ],
+  "riskRefersTo": "legacy.candidate",
+  "fixedPerformanceCertified": false,
+  "canTrade": false,
+  "canApprove": false,
+  "formallyPromoted": 0
+}

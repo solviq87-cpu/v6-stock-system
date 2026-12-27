@@ -1,0 +1,648 @@
+{
+  "sha": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "previous": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "sources": {
+    "V6_BO/src/core/wb129-research-evidence.cjs": "3e9bda906404a1ca8f99a3745d2084a8e737a27d1864ff2a500f4c836c023b33",
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "25117571375e41782c9c87f48f229ae06bddd982d1d0fb00fb148f88b1a39f23",
+    "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673",
+    "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "V6_BO/src/core/paper-order-lifecycle.js": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "V6_BO/src/strategy/kline-bar-validation.js": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17"
+  },
+  "previousModule": "709b94a13af91f94dd994dd89e6e1228dc6eebd5a4d04b2d2581ae15abc973d5",
+  "node": "v22.23.4",
+  "scope": "Use archived WB122 opens and closes, ledger shares and fill chronology, integer fen and separate half-up commission and seller tax. Reprice the same filled orders in place. No training, strategy approval, action adjustment, brokerage receipt, real funds or external request. Baselines are also passed as candidate for the same independent calculation.",
+  "arms": {
+    "legacy.candidate": {
+      "fills": 267,
+      "closed": 132,
+      "open": 3,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "44f19a99814b92cfd15d71094b2c2958dfcc9627632442594f9fd44f82ed334f",
+        "closed": "f5b189c84354f9a41a6df48a6384f3750d838628e80507055347cb75fb733239",
+        "daily": "15789030744feac8568bf1bb0fe948e5f156bf94a2e00ef32205d5dd123e9ade"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 27388.74,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -60866.76,
+          "maxDrawdownPct": 10.4884,
+          "finalEquity": 927391.26,
+          "closedFees": 27149.76,
+          "openFees": 238.98,
+          "openFeeDelta": 0.0,
+          "commission": 20930.86,
+          "sellTax": 6457.88,
+          "cashFloor": 437569.67,
+          "finalCash": 640166.26,
+          "grossUnrealizedAtEnd": -11503.0,
+          "feeAudit": "6c4c80b749daaebec09753bbdf05c3fe3d16796a8d319dbd838c1173ba44ef2a",
+          "pairedAudit": "e0eeec0055d3c949ee9434fb9085ebf75749c21559ff185def4cf5a63e990a60",
+          "dailyAudit": "6ee52eac57364bb804fa8677905765a0c70ed68349b71fa47423525b854f7efe",
+          "unpriced": [],
+          "priorNet": -60866.76,
+          "priorMaxDrawdownPct": 10.4884,
+          "priorFinal": 927391.26
+        },
+        {
+          "multiple": 2,
+          "feeSum": 54777.19,
+          "feeDelta": 27388.45,
+          "realizedFeeDelta": 27149.46,
+          "netPnl": -88016.22,
+          "maxDrawdownPct": 12.5781,
+          "finalEquity": 900002.81,
+          "closedFees": 54299.22,
+          "openFees": 477.97,
+          "openFeeDelta": 238.99,
+          "commission": 41861.63,
+          "sellTax": 12915.56,
+          "cashFloor": 432214.37,
+          "finalCash": 612777.81,
+          "grossUnrealizedAtEnd": -11503.0,
+          "feeAudit": "a1048a39db34a85bd5745264a0ce155fd82624048f4fd4b596bdada0e5f64f09",
+          "pairedAudit": "9087108dcfd7acc76b5e9a24757a251463969e00625533559bb497d2b391200d",
+          "dailyAudit": "297540761fbd9f207938102bfa110768a0eb5e22ea27017f8832279d7d687189",
+          "unpriced": [],
+          "priorNet": -88255.21,
+          "priorMaxDrawdownPct": 12.5781,
+          "priorFinal": 900002.81
+        },
+        {
+          "multiple": 4,
+          "feeSum": 109554.27,
+          "feeDelta": 82165.53,
+          "realizedFeeDelta": 81448.58,
+          "netPnl": -142315.34,
+          "maxDrawdownPct": 16.8387,
+          "finalEquity": 845225.73,
+          "closedFees": 108598.34,
+          "openFees": 955.93,
+          "openFeeDelta": 716.95,
+          "commission": 83723.2,
+          "sellTax": 25831.07,
+          "cashFloor": 421503.81,
+          "finalCash": 558000.73,
+          "grossUnrealizedAtEnd": -11503.0,
+          "feeAudit": "658f9aae25eaeb48f6b48b07ab116f1d8b85375e45c277436b987b18edfcc597",
+          "pairedAudit": "4777bde0ecc425888e0901f9f3f0f70c5ce8ebcfa062ca7548c00a9151e29f62",
+          "dailyAudit": "9593176acf1f899caecabe77cf7140434302886b70e3f60122498f764bcea160",
+          "unpriced": [],
+          "priorNet": -143032.29,
+          "priorMaxDrawdownPct": 16.8387,
+          "priorFinal": 845225.73
+        }
+      ]
+    },
+    "legacy.baseline": {
+      "fills": 213,
+      "closed": 105,
+      "open": 3,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "f65a8595dfbd9aae760a522cb508a550f9e2802a9402b5a9e48e6391176c85e1",
+        "closed": "0f5fa8fc84984ee7534dd1273e0e3d7da78e013d3c73fbf398797529b33affd3",
+        "daily": "a5b240d0d465b7575e8235b6cdd0db30f1472140bdd1ae98e122ea1bf8f2d724"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 21856.74,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -74981.03,
+          "maxDrawdownPct": 7.8742,
+          "finalEquity": 925676.26,
+          "closedFees": 21622.03,
+          "openFees": 234.71,
+          "openFeeDelta": 0.0,
+          "commission": 16718.78,
+          "sellTax": 5137.96,
+          "cashFloor": 435388.61,
+          "finalCash": 631402.26,
+          "grossUnrealizedAtEnd": 892.0,
+          "feeAudit": "edc2ac0fc6a9dca63c2b002aabd13ec467f2606061d31981f947c71fec4a8489",
+          "pairedAudit": "e07702399c0d802a26068fd75305985e8843de344cefd403fd34601ca83fc85b",
+          "dailyAudit": "708c461663fec837716cd9c787b0e0eadd0ce5b077e44f3ab71fcb4c29bd5870",
+          "unpriced": [],
+          "priorNet": -74981.03,
+          "priorMaxDrawdownPct": 7.8742,
+          "priorFinal": 925676.26
+        },
+        {
+          "multiple": 2,
+          "feeSum": 43713.43,
+          "feeDelta": 21856.69,
+          "realizedFeeDelta": 21621.98,
+          "netPnl": -96603.01,
+          "maxDrawdownPct": 10.0158,
+          "finalEquity": 903819.57,
+          "closedFees": 43244.01,
+          "openFees": 469.42,
+          "openFeeDelta": 234.71,
+          "commission": 33437.55,
+          "sellTax": 10275.88,
+          "cashFloor": 416065.29,
+          "finalCash": 609545.57,
+          "grossUnrealizedAtEnd": 892.0,
+          "feeAudit": "eb8c017496b8e89d34f23609759d54c0f63101a7942c62b78f7450b0e291105a",
+          "pairedAudit": "f3ccdf2188d17e5e28f4dcea0a550932b486a945aef4fb88cca97b7ca35012f9",
+          "dailyAudit": "d0be8e1181b2d195b0d981433cae760a50a0307b5ca107ac0df04df73af6f62f",
+          "unpriced": [],
+          "priorNet": -96837.72,
+          "priorMaxDrawdownPct": 10.0158,
+          "priorFinal": 903819.57
+        },
+        {
+          "multiple": 4,
+          "feeSum": 87426.85,
+          "feeDelta": 65570.11,
+          "realizedFeeDelta": 64866.0,
+          "netPnl": -139847.03,
+          "maxDrawdownPct": 14.3271,
+          "finalEquity": 860106.15,
+          "closedFees": 86488.03,
+          "openFees": 938.82,
+          "openFeeDelta": 704.11,
+          "commission": 66875.12,
+          "sellTax": 20551.73,
+          "cashFloor": 377418.6,
+          "finalCash": 565832.15,
+          "grossUnrealizedAtEnd": 892.0,
+          "feeAudit": "e95dd1397b21268bbf1ea472f05f3f62ec95c36fed6041db6dd559122ff34b87",
+          "pairedAudit": "6669f034f98c3744f7fbc984996e536e92dfb441c127e152fe7b2184aa2f76bf",
+          "dailyAudit": "4d5eb8e022adf172c590bc272a308e3e8b78bdfe4bc8243e935ac7d43f306d4a",
+          "unpriced": [],
+          "priorNet": -140551.14,
+          "priorMaxDrawdownPct": 14.3271,
+          "priorFinal": 860106.15
+        }
+      ]
+    },
+    "fixed.candidate": {
+      "fills": 261,
+      "closed": 128,
+      "open": 5,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "92f9d2c8d5e8796b2ed2cc6cffcc884992328f8cc4e5763c7709c492c822eebe",
+        "closed": "cfa7c59becf39d3f91e2746b396bbc4b9226c100614974941bc921c1dc3110ab",
+        "daily": "02ca9ef260b8f4686ad9ab859b6e2f63423ac3bf919df5bb8f4deeef7ffad0f5"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 26717.12,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -56939.45,
+          "maxDrawdownPct": 10.4427,
+          "finalEquity": 927863.88,
+          "closedFees": 26319.45,
+          "openFees": 397.67,
+          "openFeeDelta": 0.0,
+          "commission": 20456.35,
+          "sellTax": 6260.77,
+          "cashFloor": 437569.67,
+          "finalCash": 445565.88,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "d0fe8008ad7e72ca69df958dc98780016be119cc92917e5b3d4b1b0ba64b67e2",
+          "pairedAudit": "52311738cae00689211826232790e01432b1be80ce752670792526b1a01cdbd6",
+          "dailyAudit": "3e6ec475dc3488441106b6b49f0398ae2cb0dcbbd0cbbe293b5eb71334ae2dd7",
+          "unpriced": [],
+          "priorNet": -56939.45,
+          "priorMaxDrawdownPct": 10.4427,
+          "priorFinal": 927863.88
+        },
+        {
+          "multiple": 2,
+          "feeSum": 53433.96,
+          "feeDelta": 26716.84,
+          "realizedFeeDelta": 26319.15,
+          "netPnl": -83258.6,
+          "maxDrawdownPct": 12.467,
+          "finalEquity": 901147.04,
+          "closedFees": 52638.6,
+          "openFees": 795.36,
+          "openFeeDelta": 397.69,
+          "commission": 40912.61,
+          "sellTax": 12521.35,
+          "cashFloor": 418849.04,
+          "finalCash": 418849.04,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "67a5a59363ff90f195dcba1d1c002a33acefafc2a85435d266baa4668efbaf9b",
+          "pairedAudit": "33063be449c662dd1136c7c93f52b240e1d9b3b8d8662d937f95d775810ff94c",
+          "dailyAudit": "c686594e47fb3422a355e1db8984f82b692d03572fc3272f879842a0ec4e61db",
+          "unpriced": [],
+          "priorNet": -83656.29,
+          "priorMaxDrawdownPct": 12.467,
+          "priorFinal": 901147.04
+        },
+        {
+          "multiple": 4,
+          "feeSum": 106867.86,
+          "feeDelta": 80150.74,
+          "realizedFeeDelta": 78957.69,
+          "netPnl": -135897.14,
+          "maxDrawdownPct": 16.594,
+          "finalEquity": 847713.14,
+          "closedFees": 105277.14,
+          "openFees": 1590.72,
+          "openFeeDelta": 1193.05,
+          "commission": 81825.19,
+          "sellTax": 25042.67,
+          "cashFloor": 365415.14,
+          "finalCash": 365415.14,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "5fe091a90a529fd84226470e35c15a20e8aadd412e0848ff31410d04d1090a6f",
+          "pairedAudit": "9180c9bbac87abca68deb8da14daa5dd79bc91f3275ca7d584cbf6637aa1e9b6",
+          "dailyAudit": "5b542ca04d71161ec4bc9bfdcac899b9ba81177fbaf13a6644ffd1a417b9527b",
+          "unpriced": [],
+          "priorNet": -137090.19,
+          "priorMaxDrawdownPct": 16.594,
+          "priorFinal": 847713.14
+        }
+      ]
+    },
+    "fixed.baseline": {
+      "fills": 209,
+      "closed": 103,
+      "open": 3,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "c943e62a47540c0bfcab7ce5e81f4558963e3beea6b770a9843dd4d941e41131",
+        "closed": "d63bb5ddd2656ffee1b8108d93c7df874796134d494d3a861a569fab35155b1a",
+        "daily": "d98b5c35b7dfd7e4426c9a0cdc86de5fca599e47ea48bdd547211ccf09508273"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 21441.6,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -76364.84,
+          "maxDrawdownPct": 7.8742,
+          "finalEquity": 926129.4,
+          "closedFees": 21204.84,
+          "openFees": 236.76,
+          "openFeeDelta": 0.0,
+          "commission": 16403.32,
+          "sellTax": 5038.28,
+          "cashFloor": 435388.61,
+          "finalCash": 627446.4,
+          "grossUnrealizedAtEnd": 2731.0,
+          "feeAudit": "fc34522e066e4124a89b44c27b6a7022f54426bcf03ec663f0e45ba563abd1ac",
+          "pairedAudit": "3a1d816ed3077dd5a3e08f52974317d93f0181c8a9665f85bf8f12863cd9e3eb",
+          "dailyAudit": "69f8f5774edf644b0c944a4cc620bee8e5f0d21f66b69d11806e20613f6a903c",
+          "unpriced": [],
+          "priorNet": -76364.84,
+          "priorMaxDrawdownPct": 7.8742,
+          "priorFinal": 926129.4
+        },
+        {
+          "multiple": 2,
+          "feeSum": 42883.18,
+          "feeDelta": 21441.58,
+          "realizedFeeDelta": 21204.81,
+          "netPnl": -97569.65,
+          "maxDrawdownPct": 9.9665,
+          "finalEquity": 904687.82,
+          "closedFees": 42409.65,
+          "openFees": 473.53,
+          "openFeeDelta": 236.77,
+          "commission": 32806.64,
+          "sellTax": 10076.54,
+          "cashFloor": 416065.29,
+          "finalCash": 606004.82,
+          "grossUnrealizedAtEnd": 2731.0,
+          "feeAudit": "654d11addc3f474eec3d76b9a3f5cd3b9e5dde6045d678539f3380f90f9314ba",
+          "pairedAudit": "87e871b44b1440720dbc6f95df9faf48f90957662a8d80349176150d36c9387b",
+          "dailyAudit": "a784e72beceed9076eb2aebaef7337a8e5ab6b7e15d68d7277ea4506cc7e6519",
+          "unpriced": [],
+          "priorNet": -97806.42,
+          "priorMaxDrawdownPct": 9.9665,
+          "priorFinal": 904687.82
+        },
+        {
+          "multiple": 4,
+          "feeSum": 85766.35,
+          "feeDelta": 64324.75,
+          "realizedFeeDelta": 63614.46,
+          "netPnl": -139979.3,
+          "maxDrawdownPct": 14.1579,
+          "finalEquity": 861804.65,
+          "closedFees": 84819.3,
+          "openFees": 947.05,
+          "openFeeDelta": 710.29,
+          "commission": 65613.31,
+          "sellTax": 20153.04,
+          "cashFloor": 377418.6,
+          "finalCash": 563121.65,
+          "grossUnrealizedAtEnd": 2731.0,
+          "feeAudit": "e1abd9a14f610b9d0a49bd53a54c9bd601287d1c304ea2320e1f1858dc182686",
+          "pairedAudit": "6c2a4b9c7f0d7d0d951833f677604773bdefdf03c7dc00da63f8d79224affd97",
+          "dailyAudit": "84a5ae927efad7b357f4fa57ccad0834def9f18687a618e72cd0245efb99daf2",
+          "unpriced": [],
+          "priorNet": -140689.59,
+          "priorMaxDrawdownPct": 14.1579,
+          "priorFinal": 861804.65
+        }
+      ]
+    }
+  },
+  "sourceControls": [
+    {
+      "kind": "intermediate-halt",
+      "code": "688981",
+      "day": "2026-07-23",
+      "oldMarks": [
+        0,
+        -725.78,
+        -2177.3
+      ],
+      "moved": "2026-07-27",
+      "fills": 261,
+      "closed": 128,
+      "open": 5,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "82bf3f9c0db5241833b8402468d8047fea74fcab31bb054fa8b2101f523f28aa",
+        "closed": "9f9032f42eeb3f45e6086dc91db9e4bd7608c978deb4787611748a7465d08372",
+        "daily": "5a641ab11ac2749162bc17e8fcf6a9e5ca8912f4a1cb61240edaf475f710db86"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 26708.3,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -63716.63,
+          "maxDrawdownPct": null,
+          "finalEquity": 921086.7,
+          "closedFees": 26310.63,
+          "openFees": 397.67,
+          "openFeeDelta": 0.0,
+          "commission": 20450.92,
+          "sellTax": 6257.38,
+          "cashFloor": 430792.49,
+          "finalCash": 438788.7,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "97a2bfe854dbd9a79d0e3d5d5f558dca308d55f1a0f231e3a4cbb69d9b4ee0d1",
+          "pairedAudit": "7e7d6f93bd54f27505b7ff8d0d28226dd68259061b6aff73b466c01e25b18d15",
+          "dailyAudit": "13efa760853db62f6eab49e8a6133d5839f2b8a1df88fd0bc6cd726b517100b7",
+          "unpriced": [
+            "2026-07-23"
+          ],
+          "priorNet": -63716.63,
+          "priorMaxDrawdownPct": 100,
+          "priorFinal": 921086.7
+        },
+        {
+          "multiple": 2,
+          "feeSum": 53416.31,
+          "feeDelta": 26708.01,
+          "realizedFeeDelta": 26310.32,
+          "netPnl": -90026.95,
+          "maxDrawdownPct": null,
+          "finalEquity": 894378.69,
+          "closedFees": 52620.95,
+          "openFees": 795.36,
+          "openFeeDelta": 397.69,
+          "commission": 40901.75,
+          "sellTax": 12514.56,
+          "cashFloor": 412080.69,
+          "finalCash": 412080.69,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "544f62a63ef1967165ec4aa0685eb34954174ddaa89e128f1ef91e6f57068387",
+          "pairedAudit": "1b553010eed8b83144e5625d73b52b98d89e13b2cc6471e99e00fa3bee5d6a0b",
+          "dailyAudit": "e7ba8d30f4b08b471f79b4b5ebe4c36c25a4a4868b819113ea6786a793ac84f5",
+          "unpriced": [
+            "2026-07-23"
+          ],
+          "priorNet": -90424.64,
+          "priorMaxDrawdownPct": 100.072,
+          "priorFinal": 894378.69
+        },
+        {
+          "multiple": 4,
+          "feeSum": 106832.57,
+          "feeDelta": 80124.27,
+          "realizedFeeDelta": 78931.22,
+          "netPnl": -142647.85,
+          "maxDrawdownPct": null,
+          "finalEquity": 840962.43,
+          "closedFees": 105241.85,
+          "openFees": 1590.72,
+          "openFeeDelta": 1193.05,
+          "commission": 81803.47,
+          "sellTax": 25029.1,
+          "cashFloor": 358664.43,
+          "finalCash": 358664.43,
+          "grossUnrealizedAtEnd": -14799.0,
+          "feeAudit": "ff762103185465ad4fa287e59e2533e9184fec1c2d8eb00aa12e7ddfae7ccf4b",
+          "pairedAudit": "ec9c56c5adb53a546937fcf72a591396fc8321591f66f5100613953ff08afae4",
+          "dailyAudit": "d059c7f8d7b34d24f48cb7bd5b5f1658b191967dcfc882844db193cbd9a16b18",
+          "unpriced": [
+            "2026-07-23"
+          ],
+          "priorNet": -143840.9,
+          "priorMaxDrawdownPct": 100.2161,
+          "priorFinal": 840962.43
+        }
+      ]
+    },
+    {
+      "kind": "terminal-no-volume",
+      "code": "000858",
+      "day": "2026-12-25",
+      "oldMarks": [
+        0,
+        -26716.84,
+        -80150.74
+      ],
+      "moved": null,
+      "fills": 261,
+      "closed": 128,
+      "open": 5,
+      "days": 109,
+      "ledgerDigests": {
+        "fills": "92f9d2c8d5e8796b2ed2cc6cffcc884992328f8cc4e5763c7709c492c822eebe",
+        "closed": "cfa7c59becf39d3f91e2746b396bbc4b9226c100614974941bc921c1dc3110ab",
+        "daily": "731465d1ecf61d138e605f812d333d9d127373aa1f872e3fc08519fb687eaa61"
+      },
+      "runs": [
+        {
+          "multiple": 1,
+          "feeSum": 26717.12,
+          "feeDelta": 0.0,
+          "realizedFeeDelta": 0.0,
+          "netPnl": -56939.45,
+          "maxDrawdownPct": null,
+          "finalEquity": null,
+          "closedFees": 26319.45,
+          "openFees": 397.67,
+          "openFeeDelta": 0.0,
+          "commission": 20456.35,
+          "sellTax": 6260.77,
+          "cashFloor": 437569.67,
+          "finalCash": 445565.88,
+          "grossUnrealizedAtEnd": null,
+          "feeAudit": "d0fe8008ad7e72ca69df958dc98780016be119cc92917e5b3d4b1b0ba64b67e2",
+          "pairedAudit": "52311738cae00689211826232790e01432b1be80ce752670792526b1a01cdbd6",
+          "dailyAudit": "4f7d85357ea01525128f1dfe88fa49bed78cd5aed97295daa1586dbe3d276450",
+          "unpriced": [
+            "2026-12-25"
+          ],
+          "priorNet": -56939.45,
+          "priorMaxDrawdownPct": 100,
+          "priorFinal": 0
+        },
+        {
+          "multiple": 2,
+          "feeSum": 53433.96,
+          "feeDelta": 26716.84,
+          "realizedFeeDelta": 26319.15,
+          "netPnl": -83258.6,
+          "maxDrawdownPct": null,
+          "finalEquity": null,
+          "closedFees": 52638.6,
+          "openFees": 795.36,
+          "openFeeDelta": 397.69,
+          "commission": 40912.61,
+          "sellTax": 12521.35,
+          "cashFloor": 418849.04,
+          "finalCash": 418849.04,
+          "grossUnrealizedAtEnd": null,
+          "feeAudit": "67a5a59363ff90f195dcba1d1c002a33acefafc2a85435d266baa4668efbaf9b",
+          "pairedAudit": "33063be449c662dd1136c7c93f52b240e1d9b3b8d8662d937f95d775810ff94c",
+          "dailyAudit": "1040be2af92cee7b287df68036f2e5a123607990d4baa617926b84eac0bf8add",
+          "unpriced": [
+            "2026-12-25"
+          ],
+          "priorNet": -83656.29,
+          "priorMaxDrawdownPct": 102.5951,
+          "priorFinal": -26716.84
+        },
+        {
+          "multiple": 4,
+          "feeSum": 106867.86,
+          "feeDelta": 80150.74,
+          "realizedFeeDelta": 78957.69,
+          "netPnl": -135897.14,
+          "maxDrawdownPct": null,
+          "finalEquity": null,
+          "closedFees": 105277.14,
+          "openFees": 1590.72,
+          "openFeeDelta": 1193.05,
+          "commission": 81825.19,
+          "sellTax": 25042.67,
+          "cashFloor": 365415.14,
+          "finalCash": 365415.14,
+          "grossUnrealizedAtEnd": null,
+          "feeAudit": "5fe091a90a529fd84226470e35c15a20e8aadd412e0848ff31410d04d1090a6f",
+          "pairedAudit": "9180c9bbac87abca68deb8da14daa5dd79bc91f3275ca7d584cbf6637aa1e9b6",
+          "dailyAudit": "05045a2e556a1881a7a65622aa3d7376fefe69cba1d356dd6f9cfe944eb020e4",
+          "unpriced": [
+            "2026-12-25"
+          ],
+          "priorNet": -137090.19,
+          "priorMaxDrawdownPct": 107.886,
+          "priorFinal": -80150.74
+        }
+      ]
+    }
+  ],
+  "curveControls": [
+    {
+      "mode": "legacy.candidate",
+      "nullCases": 109,
+      "allSeriesCells": 35643,
+      "otherInvalidVariants": 4,
+      "emptyCurve": true
+    },
+    {
+      "mode": "legacy.baseline",
+      "nullCases": 109,
+      "allSeriesCells": 35643,
+      "otherInvalidVariants": 4,
+      "emptyCurve": true
+    },
+    {
+      "mode": "fixed.candidate",
+      "nullCases": 109,
+      "allSeriesCells": 35643,
+      "otherInvalidVariants": 4,
+      "emptyCurve": true
+    },
+    {
+      "mode": "fixed.baseline",
+      "nullCases": 109,
+      "allSeriesCells": 35643,
+      "otherInvalidVariants": 4,
+      "emptyCurve": true
+    }
+  ],
+  "pairControls": [
+    {
+      "name": "missingDetail",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "incomplete",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "quantity",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "symbol",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "duplicateSell",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "reversedType",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "doubledTradeId",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "missingOrder",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "lostRealized",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 0
+    },
+    {
+      "name": "onlyOpen",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    },
+    {
+      "name": "empty",
+      "realizedUnknown": 3,
+      "matchedDeltaUnknown": 3
+    }
+  ]
+}

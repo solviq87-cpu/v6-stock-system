@@ -1,0 +1,94 @@
+{
+ "start": "2026-12-27T05:28:54.987Z",
+ "end": "2026-12-27T05:28:57.317Z",
+ "mode": "sparse",
+ "node": "v22.23.4",
+ "head": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+ "synthetic": true,
+ "realForwardAdded": 0,
+ "scheduleChanged": false,
+ "originalFixture": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e",
+ "source": {},
+ "seal": [
+  "56169179b2ac751acea13f99ce541f59ceeb5bbe372a9fa83e85ec8ebb68a492",
+  "f2211fb98a2574aa2421ce500124f03ed7297df8480399de4703a3a163fd7de4",
+  "c018fb12dc250e2913a3c8a255de548a22a21b2abe1bcb6095aaad7447fbeebc"
+ ],
+ "subprocessReads": [
+  0,
+  60
+ ],
+ "last": {
+  "status": "recorded",
+  "firstDay": "2026-11-16",
+  "asOf": "2027-02-17",
+  "targetDay": "2027-02-17",
+  "frozenDays": 1,
+  "signals": 6,
+  "elapsed": 60,
+  "recorded": 1,
+  "missing": 59,
+  "observed": 6,
+  "missingOrSuspended": 0,
+  "corporateAction": 0,
+  "immature": 0,
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false,
+  "eligibleForPromotion": false,
+  "productionWeightsChanged": false,
+  "prospectiveCertified": false,
+  "verifiedLive": false
+ },
+ "rows": [
+  {
+   "day": "2026-11-16",
+   "k": 0,
+   "recorded": 0,
+   "missing": 0,
+   "tally": {
+    "1": {
+     "calendar-incomplete": 6
+    },
+    "5": {
+     "calendar-incomplete": 6
+    },
+    "20": {
+     "calendar-incomplete": 6
+    },
+    "60": {
+     "calendar-incomplete": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "1e7d8dd9a9d86111b00cd9a25065f4da821f0319cb93230f215cb037d4b9c8b7"
+  },
+  {
+   "day": "2027-02-17",
+   "k": 60,
+   "recorded": 1,
+   "missing": 59,
+   "tally": {
+    "1": {
+     "observed": 6
+    },
+    "5": {
+     "observed": 6
+    },
+    "20": {
+     "observed": 6
+    },
+    "60": {
+     "observed": 6
+    }
+   },
+   "readVerified": true,
+   "previewReadOnly": true,
+   "duplicate": "unchanged",
+   "archive": "5c4f34559b8b1f6d5393aebcee8afce0614bc12be9774fa697f7520002e55a81"
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "scope": "Three supplier dates, no new acquisition. Exact per-share tick under the current research rule, assuming ordinary limit eligibility. SZSE bars carry venue reference prices. Shanghai references are derived from Sohu close minus absolute change, not certified venue values. No causal attribution, live trigger, execution or inferred membership on a missing day.",
+  "sources": {
+    "docs/validation/fayo-1149-closing-continuation.json": "9217d75d6157e68224cd774e76aecc88c8b8ab1d7ec5240e43ec4267a91c22e4",
+    "docs/validation/fayo-1149-down-archive.json": "d24dede56e8c1820ebbe08fcb1be805e69b11dc9b22d7b3c75e3fe162bc60f46",
+    "docs/validation/fayo-1149-continuation-recovered.json": "c57f24990ed805109e87197cf6cbd00f6443647191a1523981bec5add65da2a9",
+    "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835"
+  },
+  "localReceipts": [
+    {
+      "file": "emlimit.json",
+      "knownAt": "2026-12-26T13:29:28.659+00:00",
+      "sha256": "faf829c9fed1c0cf5ad03e7a9f01b8e3d8796f078bf6c3e13dd9cae9097ba30e"
+    },
+    {
+      "file": "quotes2026-12-072026-12-11.xlsx",
+      "knownAt": "2026-12-26T13:03:07.333+00:00",
+      "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e"
+    },
+    {
+      "file": "quotes2026-12-142026-12-18.xlsx",
+      "knownAt": "2026-12-26T13:00:47.621+00:00",
+      "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de"
+    },
+    {
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "knownAt": "2026-12-26T13:00:10.891+00:00",
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6"
+    },
+    {
+      "file": "sohuProbe.json",
+      "knownAt": "2026-12-26T13:27:53.373+00:00",
+      "sha256": "9ca47954bbc47e3f1f49f70ef5cf60e53d26861df15bc921cbf9dd702b9ea3ec"
+    },
+    {
+      "file": "sohu1.json",
+      "knownAt": "2026-12-26T13:28:24.100+00:00",
+      "sha256": "5ceaaf46def287a0fe6f8d9be678c3583de948211667598e0d1dfe14ad26493b"
+    },
+    {
+      "file": "sohu2.json",
+      "knownAt": "2026-12-26T13:28:28.624+00:00",
+      "sha256": "262ad2c5bb64a0387d68ba4c8a8122823cde5add4d6f6f3c4fa99bd8fdf474a5"
+    },
+    {
+      "file": "sohu3.json",
+      "knownAt": "2026-12-26T13:28:33.220+00:00",
+      "sha256": "b614cc782270056a6d171deb57e2acaeb35e4cf1b26f660bae415ae5bb0ba575"
+    },
+    {
+      "file": "sohu4.json",
+      "knownAt": "2026-12-26T13:28:38.172+00:00",
+      "sha256": "d5d997172a8988c5ce239b690de0f4daeb6fd92b8588ae7cf191757990535ade"
+    },
+    {
+      "file": "sohu5.json",
+      "knownAt": "2026-12-26T13:28:44.900+00:00",
+      "sha256": "aea774b11dc4c6336076072f783f4302edbbf3581b2cf79321a209ff2253c5f2"
+    }
+  ],
+  "codes": 78,
+  "uniqueDayChecks": 186,
+  "groups": [
+    {
+      "day": "2026-12-18",
+      "counts": {
+        "rows": 12,
+        "consecutiveClaimed": 19,
+        "consecutiveDayTicksMatched": 16,
+        "terminalTickMatched": 9,
+        "terminalUnobserved": 3,
+        "consecutiveGreaterThanOne": 3,
+        "streakPricesComplete": 9,
+        "streakIncludingPredecessor": 9,
+        "mismatches": 0,
+        "dailyTraceSHA256": "f9192773e8a88f2714ae838dba9d971366f7015b37084a7b7b2ce7a8c0d2feb4"
+      },
+      "partialOrConflict": [
+        {
+          "code": "600567",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 0,
+          "missing": [
+            "2026-12-17",
+            "2026-12-18"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": false
+        },
+        {
+          "code": "603009",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 0,
+          "missing": [
+            "2026-12-17",
+            "2026-12-18"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": false
+        },
+        {
+          "code": "600606",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 0,
+          "missing": [
+            "2026-12-17",
+            "2026-12-18"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": false
+        }
+      ]
+    },
+    {
+      "day": "2026-12-21",
+      "counts": {
+        "rows": 10,
+        "consecutiveClaimed": 20,
+        "consecutiveDayTicksMatched": 17,
+        "terminalTickMatched": 8,
+        "terminalUnobserved": 2,
+        "consecutiveGreaterThanOne": 5,
+        "streakPricesComplete": 8,
+        "streakIncludingPredecessor": 7,
+        "mismatches": 0,
+        "dailyTraceSHA256": "522edbd9f05415cb90cf31f57ba76a17b46294b96e488e247da95b37dda5d34f"
+      },
+      "partialOrConflict": [
+        {
+          "code": "603580",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 0,
+          "missing": [
+            "2026-12-18",
+            "2026-12-21"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": true
+        },
+        {
+          "code": "600606",
+          "sourceClaim": 2,
+          "confirmedLimitDays": 0,
+          "missing": [
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-21"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": false
+        },
+        {
+          "code": "605255",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 1,
+          "missing": [
+            "2026-12-18"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": true
+        }
+      ]
+    },
+    {
+      "day": "2026-12-25",
+      "counts": {
+        "rows": 66,
+        "consecutiveClaimed": 97,
+        "consecutiveDayTicksMatched": 97,
+        "terminalTickMatched": 66,
+        "terminalUnobserved": 0,
+        "consecutiveGreaterThanOne": 11,
+        "streakPricesComplete": 66,
+        "streakIncludingPredecessor": 64,
+        "mismatches": 0,
+        "dailyTraceSHA256": "06664ecc88e05643b9febc34018004fcb57f5654f2aa9016bec63246e160b71b"
+      },
+      "partialOrConflict": [
+        {
+          "code": "002689",
+          "sourceClaim": 1,
+          "confirmedLimitDays": 1,
+          "missing": [
+            "2026-12-24"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": false
+        },
+        {
+          "code": "605255",
+          "sourceClaim": 5,
+          "confirmedLimitDays": 5,
+          "missing": [
+            "2026-12-18"
+          ],
+          "oppositeInside": 0,
+          "predecessorWasLimit": null,
+          "predecessorNotListedInOtherCompletePool": true
+        }
+      ]
+    }
+  ],
+  "overlap": [
+    {
+      "from": "2026-12-18",
+      "to": "2026-12-21",
+      "tradingSteps": 1,
+      "sameSymbols": 5,
+      "unchangedRunContinues": 5,
+      "newSeparateRun": 0,
+      "durationConflict": 0
+    },
+    {
+      "from": "2026-12-18",
+      "to": "2026-12-25",
+      "tradingSteps": 5,
+      "sameSymbols": 4,
+      "unchangedRunContinues": 3,
+      "newSeparateRun": 1,
+      "durationConflict": 0
+    },
+    {
+      "from": "2026-12-21",
+      "to": "2026-12-25",
+      "tradingSteps": 4,
+      "sameSymbols": 4,
+      "unchangedRunContinues": 4,
+      "newSeparateRun": 0,
+      "durationConflict": 0
+    }
+  ]
+}

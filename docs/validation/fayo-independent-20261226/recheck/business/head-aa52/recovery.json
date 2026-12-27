@@ -1,0 +1,150 @@
+{
+  "sha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "startedAt": "2026-12-27T05:45:14.550Z",
+  "node": "v22.23.4",
+  "scope": "One temporary owner, two local Chromium profiles. The first revokes only the second disposable session by the normal device UI. The unbound setup window is closed first, both owner devices log in normally before revocation. A prior successful holdings GET is delayed until the normal session refresh. No old viewer actions, real account, OTP request, hook, public delivery, external transport, installation or release. Counts and booleans only. This repeat also delays one unmodified native list response after revocation until the usual secondary session refresh.",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+    "public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "public/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+    "public/nova/tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "setup": 1,
+  "unlocks": 2,
+  "revocations": 1,
+  "deniedWrites": 0,
+  "legacyListCallsBlocked": 3,
+  "externalBlocked": 0,
+  "privateProbeRequests": 0,
+  "forgotRequests": 0,
+  "accountsWritten": 0,
+  "sessions": [
+    {
+      "width": 1440,
+      "firstSetup": true,
+      "pageErrors": 0,
+      "nativeLanding": true,
+      "afterLogin": {
+        "active": true,
+        "stateActive": true,
+        "secretsConfigured": true,
+        "legacyStatusField": true,
+        "legacyIdleField": true,
+        "deviceCount": 0,
+        "allOwnerDevices": true,
+        "paperReadable": true,
+        "dualPaper": true,
+        "deliveryFlagUncertified": true
+      }
+    },
+    {
+      "width": 1440,
+      "firstSetup": false,
+      "pageErrors": 0,
+      "nativeLanding": true,
+      "afterLogin": {
+        "active": true,
+        "stateActive": true,
+        "secretsConfigured": true,
+        "legacyStatusField": true,
+        "legacyIdleField": true,
+        "deviceCount": 1,
+        "allOwnerDevices": true,
+        "paperReadable": true,
+        "dualPaper": true,
+        "deliveryFlagUncertified": true
+      }
+    },
+    {
+      "width": 390,
+      "firstSetup": false,
+      "pageErrors": 1,
+      "nativeLanding": true,
+      "afterLogin": {
+        "active": true,
+        "stateActive": true,
+        "secretsConfigured": true,
+        "legacyStatusField": true,
+        "legacyIdleField": true,
+        "deviceCount": 2,
+        "allOwnerDevices": true,
+        "paperReadable": true,
+        "dualPaper": true,
+        "deliveryFlagUncertified": true
+      },
+      "lastErrorKind": "TypeError",
+      "errorLine": "8481",
+      "errors": [
+        {
+          "phase": "release-held",
+          "kind": "TypeError",
+          "line": "8481",
+          "lines": [
+            "8481",
+            "8486",
+            "8539"
+          ]
+        }
+      ]
+    }
+  ],
+  "phase": "done",
+  "browser": "156.0.8078.79",
+  "cancelledNoWrite": true,
+  "beforeCanRead": true,
+  "heldHTTP": 200,
+  "revoked": {
+    "http": 200,
+    "ok": true,
+    "one": true
+  },
+  "adminAfter": {
+    "active": true,
+    "stateActive": true,
+    "secretsConfigured": true,
+    "legacyStatusField": true,
+    "legacyIdleField": true,
+    "deviceCount": 1,
+    "allOwnerDevices": true,
+    "paperReadable": true,
+    "dualPaper": true,
+    "deliveryFlagUncertified": true
+  },
+  "expiredImmediately": false,
+  "listStatus": 200,
+  "returnedToLogin": false,
+  "delayedReleased": true,
+  "listReleased": true,
+  "beforeReload": {
+    "absent": true,
+    "login": false,
+    "privateDOM": false
+  },
+  "followup": {
+    "ms": 1652,
+    "visible": true,
+    "absent": true,
+    "privateNodes": 0
+  },
+  "afterReload": {
+    "absent": true,
+    "privateDOM": false
+  },
+  "bannerAfter": true,
+  "adminAfterReload": {
+    "active": true,
+    "stateActive": true,
+    "secretsConfigured": true,
+    "legacyStatusField": true,
+    "legacyIdleField": true,
+    "deviceCount": 1,
+    "allOwnerDevices": true,
+    "paperReadable": true,
+    "dualPaper": true,
+    "deliveryFlagUncertified": true
+  },
+  "done": true,
+  "finishedAt": "2026-12-27T05:46:41.187Z"
+}

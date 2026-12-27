@@ -1,0 +1,19 @@
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -1890,9 +1890,15 @@
+   if (![fixed.candidate, fixed.baseline].every(t => t?.auditOk === true &&
+       t.exitPolicy === 'full-sessions-only' && t.earlyExitCount === 0 &&
+       t.fillsAreRealTrades === false && t.totalFills === t.buyFills + t.sellFills &&
+-      t.buyFills === t.closedTrades + t.openPositionsAtEnd) ||
++      t.buyFills === t.closedTrades + t.openPositionsAtEnd && t.sellFills === t.closedTrades &&
++      Array.isArray(t.fillsDetail) && t.fillsDetail.length === t.totalFills &&
++      Array.isArray(t.closedTradeDetails) && t.closedTradeDetails.length === t.closedTrades &&
++      Array.isArray(t.openAtEnd) && t.openAtEnd.length === t.openPositionsAtEnd) ||
+       !Array.isArray(review?.detail) || review.simulatedFillsReviewed !== fixed.candidate.buyFills ||
+       review.detail.length !== review.simulatedFillsReviewed ||
++      !Array.isArray(review.horizonDetail) || review.horizonDetail.length !== review.detail.length ||
++      review.horizonDetail.some((r,i) => !r?.fillId || r.fillId !== review.detail[i]?.fillId ||
++        [1,3,5,10,20].some(d => !r.windows?.[d]?.status)) ||
+       review.observed + review.unavailable !== review.simulatedFillsReviewed) return missing;
+   const unavailableByReason = Object.create(null);
+   for (const row of review.detail) {

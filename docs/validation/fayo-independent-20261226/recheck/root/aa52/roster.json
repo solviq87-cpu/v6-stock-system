@@ -1,0 +1,215 @@
+{
+  "digests": {
+    "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+    "docs/validation/fayo-product-closure-20261202/quote-recovery.json": "47f5a3b72864c3f8debed8d6c6a274dcfc1d0242f94ddae2e8d8616ee225452e",
+    "docs/validation/fayo-product-closure-20261202/exchange-members-20261202.tsv": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+    "docs/validation/fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "source-coverage-audit": "80d20361694bfa32816e65d6d4c1e8f8e1749dac46f773da607bb9bac46e412c",
+    "public-stock-history": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+    "market-governance-projection": "0292a128f80a6bd2b68aa798762f80782f2bc6f2b19530a8b0fc2c2ea7303f52",
+    "market-batch-evidence": "4791ab05db8c3a24b5974d2a2cc2351808fd63c0b715f64f124effe67313a859",
+    "a-share-price-limit": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "research-calendar-source": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84"
+  },
+  "classification": {
+    "code": "302132",
+    "publicStock": false,
+    "exchange": "SZSE",
+    "board": null
+  },
+  "audits": {
+    "all": {
+      "unresolved": [
+        "302132"
+      ],
+      "rosterBound": true,
+      "denominator": 5581,
+      "covered": 0,
+      "missing": 5581,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "sz": {
+      "unresolved": [
+        "302132"
+      ],
+      "rosterBound": true,
+      "denominator": 2905,
+      "covered": 0,
+      "missing": 2905,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "other": {
+      "unresolved": [],
+      "rosterBound": true,
+      "denominator": 2676,
+      "covered": 0,
+      "missing": 2676,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "earlierQuoteCodes": {
+      "unresolved": [
+        "302132"
+      ],
+      "rosterBound": true,
+      "denominator": 5573,
+      "covered": 0,
+      "missing": 5573,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "withoutException": {
+      "unresolved": [],
+      "rosterBound": true,
+      "denominator": 5580,
+      "covered": 0,
+      "missing": 5580,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "lateSZ": {
+      "unresolved": [
+        "302132"
+      ],
+      "rosterBound": true,
+      "denominator": 2906,
+      "covered": 0,
+      "missing": 2906,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "lateBSE": {
+      "unresolved": [],
+      "rosterBound": true,
+      "denominator": 359,
+      "covered": 0,
+      "missing": 359,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "laterShanghaiNames": {
+      "unresolved": [],
+      "rosterBound": true,
+      "denominator": 2317,
+      "covered": 0,
+      "missing": 2317,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {},
+      "complete": false
+    },
+    "adjacentCodeControl": {
+      "unresolved": [
+        "302133"
+      ],
+      "rosterBound": false,
+      "denominator": 1,
+      "covered": 0,
+      "missing": null,
+      "invalid": 0,
+      "reason": "INVALID_ROSTER",
+      "states": {},
+      "complete": false
+    },
+    "otherUnsupportedControl": {
+      "unresolved": [
+        "689009"
+      ],
+      "rosterBound": false,
+      "denominator": 1,
+      "covered": 0,
+      "missing": null,
+      "invalid": 0,
+      "reason": "INVALID_ROSTER",
+      "states": {},
+      "complete": false
+    },
+    "indexControl": {
+      "unresolved": [
+        "399106"
+      ],
+      "rosterBound": false,
+      "denominator": 1,
+      "covered": 0,
+      "missing": null,
+      "invalid": 0,
+      "reason": "INVALID_ROSTER",
+      "states": {},
+      "complete": false
+    }
+  },
+  "projection": {
+    "outerRosterBound": true,
+    "scopedRows": 8,
+    "states": {
+      "unknown": 8
+    },
+    "coverage": {
+      "rosterBound": true,
+      "denominator": 5581,
+      "covered": 0,
+      "missing": 5581,
+      "invalid": 8,
+      "reason": "INVALID_IDENTITY",
+      "states": {},
+      "complete": false
+    }
+  },
+  "pairs": {
+    "onlyCode": {
+      "rosterBound": true,
+      "denominator": 1,
+      "covered": 1,
+      "missing": 0,
+      "invalid": 0,
+      "reason": null,
+      "states": {
+        "observed": 2
+      },
+      "complete": true,
+      "crossSourceAgreements": 1
+    },
+    "withOther": {
+      "rosterBound": true,
+      "denominator": 2,
+      "covered": 1,
+      "missing": 1,
+      "invalid": 0,
+      "reason": "INCOMPLETE_COVERAGE",
+      "states": {
+        "observed": 2
+      },
+      "complete": false,
+      "crossSourceAgreements": 1
+    },
+    "neighbor": {
+      "rosterBound": false,
+      "denominator": 2,
+      "covered": 0,
+      "missing": null,
+      "invalid": 0,
+      "reason": "INVALID_ROSTER",
+      "states": {},
+      "complete": false,
+      "crossSourceAgreements": 0
+    }
+  },
+  "scope": "Roster checks without prices are denominator tests only. Projection includes the eight archived stale supplement rows, a controlled receipt digest and no claim that it was the actual published snapshot. The 12/22 matched quote pair tests the effect of adding 302132 as an unquoted name. No price or timestamp was assigned to that code. The Shanghai search list is not a full historical membership record."
+}
