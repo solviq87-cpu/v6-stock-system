@@ -27415,6 +27415,8 @@ function handle(req, res, u, body) {
     (async () => {
       try {
         const params=u.searchParams;
+        if(params.getAll('day').length>1||params.getAll('prefer').length>1)
+          throw Error('日线标注的收盘日期与来源偏好须唯一');
         if(params.has('snapshot')&&(!focusDate||!closeScanRuntime||
            ['snapshot','day'].some(k=>params.getAll(k).length!==1)||params.get('day').replace(/-/g,'')<focusDate))
           throw Error('请选择包含该日的收盘批次');
@@ -27423,7 +27425,8 @@ function handle(req, res, u, body) {
            params.get('day').replace(/-/g,'')<focusDate))throw Error('请选择包含该日的历史档案');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):
           process.env.V6_LOCAL_READONLY_MARKET==='1'&&closeScanRuntime?.localHistory(code,params.get('day'));
-        if(localMarks&&!archived?.estimatedOnly)throw Error('本地日线档案已变更，请重新查询');
+        if((localMarks||!params.has('snapshot')&&params.has('day')&&process.env.V6_LOCAL_READONLY_MARKET==='1')&&
+           !archived?.estimatedOnly)throw Error('本地日线档案已变更，请重新查询');
         if(params.has('snapshot')&&(!archived||archived.snapshotId!==params.get('snapshot')||
            archived.quote?.code!==code||archived.quote.tradeDate!==params.get('day')))
           throw Error('收盘批次已变更，请重新选择');
@@ -27648,10 +27651,13 @@ function handle(req, res, u, body) {
             throw Error('公告仅接受单一证券代码');
           return json(res,{ok:true,code,issuer:issuerProjection(code)},req);
         }
+        if(params.getAll('day').length>1)throw Error('收盘日期须唯一');
         if(params.has('snapshot')&&(!closeScanRuntime||['snapshot','day'].some(k=>params.getAll(k).length!==1)))
           throw Error('请重新选择收盘批次');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):
           process.env.V6_LOCAL_READONLY_MARKET==='1'&&closeScanRuntime?.localHistory(code,params.get('day'));
+        if(params.has('day')&&!archived&&process.env.V6_LOCAL_READONLY_MARKET==='1')
+          throw Error('指定日期没有可核验的本地日线');
         json(res, await analyzeStock(code, isEditorReq(req, tok),archived));
       }
       catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }

@@ -84,3 +84,28 @@ test('local close lookup supplies identity only, preserves provider precedence a
  assert.deepEqual(find('000003').items,[{...symbols[3],price:null,pct:null,currentQuote:null}]);
  assert.equal(find('历史样本3').items[0].code,'000003');
 });
+
+test('analysis and daily marks reject ambiguous dates before any archive, market, or account lookup',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {createRequire}=await import('node:module');
+ const file=new URL('../server.js',import.meta.url),source=readFileSync(file,'utf8');
+ for(const path of ['/api/analyze','/api/kline-marks']){
+  const start=source.indexOf("if (p === '"+path+"' && req.method === 'GET') {");
+  const end=source.indexOf('\n  }',start);
+  assert.ok(start>0&&end>start);
+  let reads=0;
+  const controller=new Function('u','p','req','res','json','require','closeScanRuntime','process',
+    source.slice(start,end+4));
+  const runtime={localHistory(){reads++},chart(){reads++}};
+  const queries=['day=2026-12-24&day=2026-12-25','day=2026-12-25&day=2026-12-24'];
+  if(path.endsWith('marks'))queries.push('prefer=reported&prefer=other','prefer=other&prefer=reported');
+  for(const query of queries){
+   const url=new URL('http://localhost'+path+'?code=000837&'+query);
+   const reply=await new Promise(resolve=>controller(url,path,{method:'GET'},{},(_,value)=>resolve(value),
+    createRequire(file),runtime,{env:{V6_LOCAL_READONLY_MARKET:'1'}}));
+   assert.equal(reply.ok,false);
+   assert.match(reply.error,/唯一/);
+   assert.equal(reads,0);
+  }
+ }
+});
