@@ -254,3 +254,37 @@ test('an original quote changed to its limit during final snapshot staging canno
  rejectWithoutFinancialChange(x,quote);assert.equal(changed,true);assertNoStagedSnapshot(x);
  assert.deepEqual(x.app.audit().events[0].reasonCodes,['AUTOMATIC_QUOTE_PRICE_LIMIT']);
 });
+
+for(const side of ['buy','sell']){
+ test('automatic '+side+' refuses a quote from before open even when just one second old',t=>{
+  const x=setup(t,{side,at:Date.parse('2026-11-05T09:30:00+08:00')});
+  rejectWithoutFinancialChange(x,{...x.quote(1000),canTrade:true},/连续竞价/);
+ });
+ for(const boundary of ['11:29:59.500','14:56:59.500']){
+  test('automatic '+side+' cannot publish when the account fsync crosses '+boundary,t=>{
+   const x=setup(t,{side,at:Date.parse('2026-11-05T'+boundary+'+08:00')});
+   const check=delayFinalSnapshotSync(t,x,500);
+   rejectWithoutFinancialChange(x,{...x.quote(1000),canTrade:true},/连续竞价/);check();
+   assertNoStagedSnapshot(x);
+   assert.equal(x.make().read().account.events.length,0);
+  });
+ }
+}
+
+test('automatic fills still accept exact openings and the last millisecond of each continuous window',t=>{
+ for(const time of ['09:30:00.000','11:29:59.999','13:00:00.000','14:56:59.999']){
+  const x=setup(t,{at:Date.parse('2026-11-05T'+time+'+08:00')});
+  assert.equal(x.save({...x.quote(0),canTrade:true}).account.events.length,1);
+ }
+});
+for(const [time,age,delay,reason] of [['11:29:59.500',1000,500,/连续竞价/],['10:00:00',180000,1,/过期/]]){
+ test('manual paper refuses stale or out-of-session quotes on the final fsync at '+time,t=>{
+  const x=setup(t,{at:Date.parse('2026-11-05T'+time+'+08:00')});
+  x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+  const quote={...x.quote(age),source:'simulated',mode:'simulated'},raw=fs.readFileSync(x.file);
+  const check=delayFinalSnapshotSync(t,x,delay);
+  assert.throws(()=>x.app.fill('manual','manual-fill',quote),reason);check();
+  assert.deepEqual(fs.readFileSync(x.file),raw);
+  assert.equal(x.make().read().orders.manual.state.status,'pending');
+ });
+}

@@ -340,3 +340,32 @@ test('status polling alone clears revoked device snapshots before a caller inspe
  assert.throws(()=>c.record('v6.app.state'),e=>e.code==='NOT_SYNCHRONIZED');
  assert.equal(f.requests.length,1);
 });
+
+test('a later applied revision cannot confirm an acknowledgement for a different CAS operation',async()=>{
+ let reads=0;
+ const client=createClient({getToken:()=>EDIT,allowMutations:true,requestIdFactory:()=>'phone_ack_001',
+  fetchImpl:async(_,options)=>options.method==='GET'
+    ?json(reads++===0?readReply():readReply(3,[row(1,90000)]))
+    :json({ok:true,writeContract:'cas-v1',revision:3,appliedRevision:3,reused:false})});
+ await client.load();
+ await code(()=>client.commit(row(1,90000)),'WRITE_ACK_UNVERIFIED');
+ assert.equal(client.status().pendingWrite,true);
+ assert.equal(client.status().loaded,false);
+});
+
+test('a rotated identity between POST and readback does not send a follow-up GET with the old token',async()=>{
+ let auth=EDIT;
+ const methods=[];
+ const client=createClient({getToken:()=>auth,allowMutations:true,requestIdFactory:()=>'phone_ack_002',
+  fetchImpl:async(_,options)=>{
+   methods.push(options.method);
+   if(options.method==='GET')return json(readReply());
+   auth='new-owner-token';
+   return json({ok:true,writeContract:'cas-v1',revision:2,appliedRevision:2,reused:false});
+  }});
+ await client.load();
+ await code(()=>client.commit(row(1,90000)),'AUTH_CHANGED');
+ assert.deepEqual(methods,['GET','POST']);
+ assert.equal(client.status().loaded,false);
+ assert.equal(client.status().pendingWrite,false);
+});

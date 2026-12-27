@@ -267,3 +267,25 @@ test('orphaned append-stage file blocks all CAS observations and writes until ma
  fs.unlinkSync(stage); // fixture-only supervised cleanup, never automatic in production
  assert.equal(f.store.read().revision,1);
 });
+
+test('bootstrap and append require scalar request identity before writing any event',t=>{
+ for(const requestId of [undefined,12345678,['request_0001'],{}]){
+  const f=fixture(t),records=[ledger()];
+  code(()=>f.store.bootstrap({records,expectedSourceHash:digest({records}),operatorApproved:true,requestId}),'EXPLICIT_OPERATOR_APPROVAL_REQUIRED');
+  assert.equal(f.store.read().status,'uninitialized');
+  seed(f,records);
+  const before=f.store.read();
+  code(()=>f.store.upsert({expectedRevision:1,requestId,record:news('{}')}),'EXPECTED_REVISION_REQUIRED');
+  assert.deepEqual(createCloudRecordsCasStore(f.root).read(),before);
+ }
+});
+
+test('a full 32-record snapshot remains readable after updates and refuses an additional name',t=>{
+ const f=fixture(t);
+ seed(f,[ledger(),...Array.from({length:31},(_,i)=>({name:'v6.cache.'+i,content:'{}'}))]);
+ const input={expectedRevision:1,requestId:'cache_limit_001',record:news('{}')};
+ code(()=>f.store.upsert(input),'INVALID_RECORD');
+ assert.equal(f.store.read().revision,1);
+ f.store.upsert({...input,record:ledger(account(1,91000))});
+ assert.equal(createCloudRecordsCasStore(f.root).read().records.length,32);
+});

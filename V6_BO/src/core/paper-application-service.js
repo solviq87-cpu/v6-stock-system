@@ -48,6 +48,13 @@ function requireCurrentAutomaticQuote(quote,now){
  }
  requireConsistentExecutionQuote(quote);
 }
+function requireContinuousQuote(quote,now){
+ if(!require('./paper-plan-observer').sessions(quote.tradeDate)
+   .some(([start,end])=>start<=quote.timestamp&&quote.timestamp<=now&&now<end)){
+  const error=Error('报价及成交须在同一连续竞价时段，集合竞价只作观察');
+  error.reasonCodes=['EXECUTION_OUTSIDE_CONTINUOUS_SESSION'];throw error;
+ }
+}
 // Guard new executions only. Historical evidence and idempotent retries retain
 // their original timestamps, including old date-only records.
 function requireExecutionClock(book,executionAt,now){
@@ -107,7 +114,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   validateAccount(next.account);assertAccountReconciliation(next,reservationClock());defensiveStatus(next);if(next.legacy)next.legacy=projectLegacy(next);next.revision=previousRevision+1;delete next.fingerprint;next.fingerprint=hash(next);
   const encoded=JSON.stringify(next)+'\n';if(Buffer.byteLength(encoded)>20*1024*1024)throw Error('账户快照超过20MiB上限，拒绝覆盖原文件');
   if(validateBeforeWrite)validateBeforeWrite();
-  atomicWrite(file,encoded,{beforeRename:validateBeforeWrite||undefined});return next;
+  atomicWrite(file,encoded,{beforeRename:validateBeforeWrite?()=>validateBeforeWrite(true):undefined});return next;
  }
  function mutate(fn){if(readOnly)throw Error('只读账户服务禁止修改');return withAccountLock(file,()=>{
   rejectionAudit.read({limit:1});
@@ -203,7 +210,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(status==='allowed'){
     // The final account reread can consume the remainder of the original
     // quote window, even while the five-second preview budget is respected.
-    try{requireCurrentAutomaticQuote(quote,finishedAt);}
+    try{requireCurrentAutomaticQuote(quote,finishedAt);requireContinuousQuote(quote,finishedAt);}
     catch(error){status='unknown';reasonCodes=error.reasonCodes||['ACCOUNT_PREVIEW_QUOTE_INVALID'];reason=error.message;}
    }
    const equity=valuation.every(row=>Number.isFinite(row.price))&&s?s.account.cash+valuation.reduce((sum,row)=>sum+row.quantity*row.price,0):null;
@@ -246,6 +253,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
     return unknown('ACCOUNT_PREVIEW_QUOTE_INVALID','原账户预检报价缺失、过期或不一致');
    try{
     requireCurrentAutomaticQuote(quote,now);
+    requireContinuousQuote(quote,now);
     requireExecutionClock(s,now,now);
     if(!Number.isSafeInteger(quote.volume))return unknown('ACCOUNT_PREVIEW_QUOTE_INVALID','原账户预检成交量不是有效整数股数');
    }catch(error){return unknown(error.reasonCodes?.[0]||'ACCOUNT_PREVIEW_QUOTE_INVALID',error.message);}
@@ -359,10 +367,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   // These are ordinary manual fills. An indicative quote cannot establish an auction match.
   // paper-fill-evidence checks all five prices together against the declared basis.
   const {boardOf}=require('./a-share-price-limit');
-  if(boardOf(String(item.order.symbol))){
-   if(!require('./paper-plan-observer').sessions(quote.tradeDate).some(([a,b])=>a<=quote.timestamp&&now<b))
-    throw Error('报价及成交须在同一连续竞价时段，集合竞价只作观察');
-  }
+  const continuousOnly=!!boardOf(String(item.order.symbol));
+  if(continuousOnly)requireContinuousQuote(quote,now);
   if(orderExpired(item.order,null,now)||item.order.timeInForce==='DAY'&&quote.tradeDate!==item.order.tradeDate||
      item.order.expiresAt!==undefined&&(!Number.isSafeInteger(item.order.expiresAt)||now>=item.order.expiresAt))
    throw Error('委托已过期，不能继续成交');
@@ -393,6 +399,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    const commitAt=clock();
    requireExecutionClock(s,now,commitAt);
    if(orderExpired(item.order,null,commitAt))throw Error('委托已过期，不能继续成交');
+   if(continuousOnly)requireContinuousQuote(quote,commitAt);
+   if(commitAt-quote.timestamp>180000)throw Error('成交前行情已过期');
   }};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
  function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null,expectedFingerprint=null}={}){return mutate(s=>{
@@ -471,7 +479,16 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(p.shares>0&&cents(legacy.positions[code].basis)!==cents(p.basis))throw Error('修复持仓成本与权威账本不符，禁止旁路修复');
   }
   s.legacy={...legacy,positions:{...legacy.positions},trades:projected.trades};
-  return {snapshot:s,validateBeforeWrite:()=>{const now=clock();for(const quote of newExecutionQuotes)requireCurrentAutomaticQuote(quote,now);if(latestExecutionAt!==null)requireExecutionClock(s,latestExecutionAt,now);}};
+  return {snapshot:s,validateBeforeWrite:(beforeRename=false)=>{
+   const now=clock();
+   for(const quote of newExecutionQuotes){
+    requireCurrentAutomaticQuote(quote,now);
+    // The provider clock and the actual commit must be in one session.
+    // Neither the caller's initial check nor a <15s age spans an auction.
+    if(beforeRename)requireContinuousQuote(quote,now);
+   }
+   if(latestExecutionAt!==null)requireExecutionClock(s,latestExecutionAt,now);
+  }};
  });}
  function settle(event,expectedRevision){return mutate(s=>{
   if(!s)throw Error('账户未创建');const old=(s.corporateEvents||[]).find(e=>e.eventId===event?.eventId);

@@ -510,10 +510,13 @@ const cardPriceBasis=row=>{
  if(!values.length)return null;
  return ['unadjusted','qfq','hfq'].includes(values[0])&&values.every(value=>value===values[0])?values[0]:'unknown';
 };
-const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','imported','testSample','readOnlyBackup'].some(k=>r?.[k]===true)||
+export const withdrawnQuote=r=>
  ['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>r?.[k]!==undefined&&r[k]!==false)||
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r?.[k]!=null)||
- ['conflict','conflicting','unknown','future','invalid','retracted','withdrawn','revoked','invalidated','superseded','expired'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
+ ['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(status=>r?.evidenceStatus===status||r?.quoteStatus===status);
+const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','imported','testSample','readOnlyBackup'].some(k=>r?.[k]===true)||
+ withdrawnQuote(r)||
+ ['conflict','conflicting','unknown','future','invalid'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
  /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
 // A fresh-looking timestamp cannot promote a delayed or rejected source
 // to the independent current-price slot. Preserve the original record below.

@@ -223,3 +223,33 @@ test('pinned HTTP ledger blocks fork and incomplete stage even when format and h
  assert.equal((await get(f)).status,503,'fork remains invalid after stage cleanup');
  assert.equal(f.store.read().revision,2);
 });
+
+test('invalid request IDs and array names never create unreceipted writes or shadow accounts',async t=>{
+ const f=await testServer(t);
+ const before=f.store.read();
+ for (const body of [payload(1,undefined),payload(1,12345678),payload(1,['phone_0001']),
+    {...payload(1,'phone_0001'),name:['v6.app.state'],content:'invalid'}]){
+  const result=await get(f,'/api/records','editor-token-123',{method:'POST',body});
+  assert.equal(result.status,400);
+  assert.deepEqual(f.store.read(),before);
+ }
+});
+
+test('a fresh global revision cannot authorize rolling a newer balance back to an old account revision',async t=>{
+ const f=await testServer(t);
+ const post=body=>get(f,'/api/records','editor-token-123',{method:'POST',body});
+ const first=payload(1,'phone_update',90000);
+ assert.equal((await post(first)).status,200);
+ assert.equal((await post({name:'v6.news.pool',content:'{}',expectedRevision:2,requestId:'news_update'})).status,200);
+ const before=f.store.read();
+ for(const revision of [0,1]){
+  const result=await post({...payload(3,'stale_desktop'),content:state(revision,100000)});
+  assert.equal(result.status,409);
+  assert.deepEqual(f.store.read(),before);
+ }
+ assert.equal((await post(first)).body.reused,true);
+ assert.equal((await post({...payload(3,'fresh_desktop'),content:state(2,80000)})).status,200);
+ const restored=createCloudRecordsCasStore(f.root).read();
+ assert.equal(restored.records.find(r=>r.name==='v6.app.state').content.cash,80000);
+ assert.equal(restored.revision,4);
+});

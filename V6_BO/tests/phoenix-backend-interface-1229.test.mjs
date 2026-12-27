@@ -20,7 +20,8 @@ const { loadInterfaceBundle, interfaceById, buildEnvelope, summary } = require('
 const { diagnosticImplementationManifest, SEEDS } = require('../src/core/evolution-diagnostic-version');
 const { buildSignalRuleSourceManifest } = require('../src/core/signal-rule-manifest');
 const server = fs.readFileSync(path.join(ROOT, 'V6_BO/server.js'), 'utf8');
-const serverRoutes = new Set([...server.matchAll(/['"](\/api\/[A-Za-z0-9_.\/-]+)['"]/g)].map(m => m[1]));
+const literalRoutes = source => new Set([...source.matchAll(/['"](\/api\/[A-Za-z0-9_.\/-]+)['"]/g)].map(m => m[1]));
+const serverRoutes = literalRoutes(server);
 const cards = new Map(api.cards.map(c => [c.id, c]));
 
 test('WB-124 凤凰 42 条后端契约与 22 条待指派路由真实派生、零签收', () => {
@@ -70,7 +71,23 @@ test('WB-124 9 项真实路由指派逐条来自凤凰 API.json 且在当前 ser
       assert.equal(x.routeVerifiedInServerJs, false, x.id);
     }
   }
-  assert.equal(serverRoutes.size, d.frozenInterfaceRecheck.serverJsLiteralRouteCount);
+  // WB124 counted literal strings, including prefixes. Compare the complete
+  // sets so an unrelated route cannot compensate for a lost business path.
+  const original = require('node:zlib').gunzipSync(fs.readFileSync(path.join(V, 'fayo-1151-wb123/server.js.gz')));
+  const frozen = literalRoutes(original.toString('utf8'));
+  assert.equal(frozen.size, d.frozenInterfaceRecheck.serverJsLiteralRouteCount);
+  const retired = new Set(['/api/lock/pending-list', '/api/lock/pending-approve',
+    '/api/lock/pending-status', '/api/feishu/probe']);
+  const prefixes = new Set(['/api/auth/', '/api/lock/']);
+  assert.deepEqual(frozen.difference(serverRoutes), retired);
+  assert.deepEqual(serverRoutes.difference(frozen), prefixes);
+  for (const prefix of prefixes) assert.ok(server.includes("p.startsWith('" + prefix + "')"));
+  const targets = new Set(api.cards.flatMap(c => c.targetRoutes));
+  assert.equal(targets.size, 105);
+  assert.deepEqual(targets.difference(frozen), new Set());
+  // owner-only-access-http.test.js exercises GET and POST rejection.
+  assert.deepEqual(targets.difference(serverRoutes),
+    new Set(['/api/lock/pending-list', '/api/lock/pending-approve']));
 });
 
 test('WB-124 接口模块严格实现六条契约：信封/缺值/时点/权限/敏感/证据', () => {

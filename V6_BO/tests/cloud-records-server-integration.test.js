@@ -163,6 +163,21 @@ test('real legacy V6 login gates the opt-in private CAS route and preserves hist
  const after=await request(port,'/api/records',{token});
  assert.equal(after.body.revision,2);
  assert.equal(JSON.parse(after.body.records[0].content).cash,90000);
+ const id=crypto.createHash('sha256').update(login.body.deviceToken).digest('hex');
+ const revoke=confirm=>request(port,'/api/lock/revoke',{method:'POST',token,body:{id,confirm}});
+ assert.equal((await revoke(false)).body.code,'CONFIRM_REQUIRED');
+ assert.equal((await request(port,receiptPath,{token:login.body.deviceToken})).status,200);
+ assert.equal((await revoke(true)).body.revoked,1);
+ for(const credential of [token,login.body.deviceToken]){
+  for(const [method,route] of [['GET','/api/records'],['GET',receiptPath],['POST','/api/records']]){
+   const denied=await request(port,route,{method,token:credential,...(method==='POST'?{body:update}:{})});
+   assert.equal(denied.status,401);
+   assert.equal(denied.body.code,'LOGIN_REQUIRED');
+   assert.equal(denied.body.records,undefined);
+   assert.equal(denied.body.receipt,undefined);
+  }
+ }
+ assert.equal(f.store.read().revision,2);
 });
 
 

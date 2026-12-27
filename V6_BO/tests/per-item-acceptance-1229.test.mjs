@@ -36,7 +36,8 @@ test('WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正�
 
 test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）', () => {
   // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
-  const snapshots = new Set(['V6_BO/server.js', 'V6_BO/src/core/market-request-governor.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
+  const snapshots = new Set(['V6_BO/server.js', 'V6_BO/src/core/market-request-governor.js',
+    'V6_BO/src/core/market-sector-stock-linkage.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
   let checked = 0;
   for (const x of all) for (const e of x.evidence) {
     if (e.kind !== 'file' || !e.sha256) continue;
