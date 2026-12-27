@@ -20,7 +20,16 @@ from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
-launch=runpy.run_path(str(Path(__file__).with_name('check-close-workbench.py')))['launch']
+_launch=runpy.run_path(str(Path(__file__).with_name('check-close-workbench.py')))['launch']
+
+
+def launch(directory,*args,**kwargs):
+    # The disposable owner has a pre-authorized device. No password-only fallback.
+    owner=runpy.run_path(str(Path(__file__).with_name('verify_wash55.py')))['seed_owner'](directory)
+    proc,_=_launch(directory,*args,restored=True,**kwargs)
+    return proc,owner
+
+
 ZONE=ZoneInfo('Asia/Shanghai')
 POOLS={'FD182':'quant-picks','FD200':'auction-resonance','FD229':'intraday-strong'}
 RECOMPUTE={'FD191':('quant','quant-picks'),'FD209':('auction','auction-resonance'),
@@ -1124,9 +1133,13 @@ def local_edit_session(page,base,password):
     # Only the disposable verifier knows this password. Never persist its token.
     if not re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base):
         raise ValueError('仅允许隔离本机实例')
-    login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'},max_redirects=0)
+    login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'FAYO_WASH_EDITOR'},
+        headers={'Origin':base,'Authorization':'Bearer '+password.desktop},max_redirects=0)
     try:
-        token=login.json().get('token') if login.ok else None
+        result=login.json() if login.ok else {}
+        token=result.get('token')
+        if not result.get('ok') or not result.get('deviceToken'):raise ValueError('隔离设备未授权')
+        password.desktop=result['deviceToken']
         if not isinstance(token,str) or not token:raise ValueError('隔离编辑登录失败')
         return token
     finally:

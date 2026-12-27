@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "mode": "public-quote-probe",
+  "code": "600000",
+  "generatedAt": 1798366292925,
+  "probeOnly": true,
+  "canTrade": false,
+  "verifiedLive": false,
+  "paidServicesUsed": false,
+  "sources": [
+    {
+      "id": "tencent",
+      "status": "stale-or-invalid",
+      "lastQuote": {
+        "exchange": "SH",
+        "code": "600000",
+        "currency": "CNY",
+        "adjustment": "unadjusted",
+        "volumeUnit": "share",
+        "status": "normal",
+        "timestamp": 1798186495000,
+        "price": 10.9,
+        "previousClose": 10.81,
+        "volume": 40113800
+      },
+      "receivedAt": 1798366291569
+    },
+    {
+      "id": "eastmoney",
+      "status": "unavailable",
+      "error": "HTTP 502",
+      "failureKind": "http-error",
+      "httpStatus": 502
+    },
+    {
+      "id": "sina",
+      "status": "stale-or-invalid",
+      "lastQuote": {
+        "exchange": "SH",
+        "code": "600000",
+        "currency": "CNY",
+        "adjustment": "unadjusted",
+        "volumeUnit": "share",
+        "status": "normal",
+        "timestamp": 1798184098000,
+        "price": 10.9,
+        "previousClose": 10.81,
+        "volume": 40113771
+      },
+      "receivedAt": 1798366292924
+    }
+  ],
+  "attempts": [
+    {
+      "id": "tencent",
+      "firstStatus": "stale-or-invalid",
+      "retried": false
+    },
+    {
+      "id": "eastmoney",
+      "firstStatus": "unavailable",
+      "retried": false
+    },
+    {
+      "id": "sina",
+      "firstStatus": "stale-or-invalid",
+      "retried": false
+    }
+  ],
+  "warning": "一次性公开地址连通检查；非付费API、持续采集、交易所认证或商业转发许可。旧价格只作带日期快照。"
+}

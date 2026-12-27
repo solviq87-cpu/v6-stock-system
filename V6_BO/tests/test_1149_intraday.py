@@ -15,21 +15,23 @@ class SessionRenewal(unittest.TestCase):
     def test_new_session_on_long_observation_without_repeating_writes(self):
         page=Mock()
         login=page.request.post
-        login.side_effect=[Mock(ok=True,**{'json.return_value':{'token':t}}) for t in ('first','second')]
+        login.side_effect=[Mock(ok=True,**{'json.return_value':{'token':t,'ok':True,'deviceToken':'device-'+t}}) for t in ('first','second')]
         page.request.get.return_value.json.return_value={'locked':True}
         with patch.object(m['time'],'monotonic',side_effect=[0,3300,3300]),patch.dict(m['collect'].__globals__,clock=lambda:at('10:13')):
-            r=m['collect'](page,None,'http://127.0.0.1:8123','local',True,0,skip_lock=True)
+            r=m['collect'](page,None,'http://127.0.0.1:8123',Mock(desktop='original'),True,0,skip_lock=True)
         self.assertEqual(r['sessionRenewals'],[at('10:13')])
         self.assertEqual(page.request.get.call_args.kwargs['headers']['Authorization'],'Bearer second')
         self.assertEqual(login.call_count,2)
+        self.assertEqual([c.kwargs['headers']['Authorization'] for c in login.call_args_list],
+                         ['Bearer original','Bearer device-first'])
         self.assertTrue(all(c.args[0].endswith('/api/lock/unlock') and c.kwargs['max_redirects']==0 for c in login.call_args_list))
         self.assertNotIn('second',str(r))
 
     def test_denied_renewal_stops_without_read_or_recompute(self):
         page=Mock()
-        page.request.post.side_effect=[Mock(ok=True,**{'json.return_value':{'token':'first'}}),Mock(ok=False)]
+        page.request.post.side_effect=[Mock(ok=True,**{'json.return_value':{'token':'first','ok':True,'deviceToken':'device-first'}}),Mock(ok=False)]
         with patch.object(m['time'],'monotonic',side_effect=[0,3300]),patch.dict(m['collect'].__globals__,clock=lambda:at('10:13')):
-            r=m['collect'](page,None,'http://127.0.0.1:8123','local',True,60,focus_page=True)
+            r=m['collect'](page,None,'http://127.0.0.1:8123',Mock(desktop='original'),True,60,focus_page=True)
         self.assertEqual(r['errors'],{'session-renewal':'ValueError'})
         self.assertEqual(r['evidence'],{})
         page.request.get.assert_not_called()
