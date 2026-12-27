@@ -1,0 +1,42 @@
+[
+  {
+    "width": 390,
+    "role": "edit",
+    "calls": [
+      200
+    ],
+    "errors": [],
+    "prevented": [],
+    "rows": "异动状态\n部分覆盖 · asOf 2026-11-16 14:00:00 北京时间\n命中 / 覆盖\n2 / 2\n行情快照时点\n2026-11-16 13:59:59 北京时间\n回包说明\n近 3 个交易日累计涨幅，候选 5 只，实际判定 4 只，缺有效日线 1 只，尚未处理 0 只。已判定样本命中 2 只。\n异动 · 隔离测试0 600000\n未判定 · 6.14% · 2026-11-16 13:59:59 北京时间 · 未判定\n异动 · 隔离测试1 600001\n未判定 · 4.82% · 2026-11-16 13:59:59 北京时间 · 未判定\n触发边界\n本卡只读缓存结果（GET cacheOnly），不强制扫描；强制扫描请到编辑工作区\nradar\n未知\nfastMoves.schemaVersion\n1\nfastMoves.servedAt\n1794808800000\nfastMoves.trading\ntrue\nfastMoves.isSnapshot\nfalse\nfastMoves.fastStockMoves\n未知\nfastMoves.providerLimits\n4 项\nfastMoves.providerLimits[0].provider\neastmoney\nfastMoves.providerLimits[0].active\n0\nfastMoves.providerLimits[0].queued",
+    "bounds": [
+      326,
+      326,
+      390,
+      390
+    ]
+  },
+  {
+    "width": 1440,
+    "role": "edit",
+    "calls": [
+      200
+    ],
+    "errors": [],
+    "prevented": [],
+    "rows": "异动状态\n部分覆盖 · asOf 2026-11-16 14:00:00 北京时间\n命中 / 覆盖\n2 / 2\n行情快照时点\n2026-11-16 13:59:59 北京时间\n回包说明\n近 3 个交易日累计涨幅，候选 5 只，实际判定 4 只，缺有效日线 1 只，尚未处理 0 只。已判定样本命中 2 只。\n异动 · 隔离测试0 600000\n未判定 · 6.14% · 2026-11-16 13:59:59 北京时间 · 未判定\n异动 · 隔离测试1 600001\n未判定 · 4.82% · 2026-11-16 13:59:59 北京时间 · 未判定\n触发边界\n本卡只读缓存结果（GET cacheOnly），不强制扫描；强制扫描请到编辑工作区\nradar\n未知\nfastMoves.schemaVersion\n1\nfastMoves.servedAt\n1794808800000\nfastMoves.trading\ntrue\nfastMoves.isSnapshot\nfalse\nfastMoves.fastStockMoves\n未知\nfastMoves.providerLimits\n4 项\nfastMoves.providerLimits[0].provider\neastmoney\nfastMoves.providerLimits[0].active\n0\nfastMoves.providerLimits[0].queued",
+    "bounds": [
+      447,
+      447,
+      1440,
+      1440
+    ]
+  },
+  {
+    "width": 390,
+    "role": "view",
+    "calls": [],
+    "errors": [],
+    "prevented": [],
+    "label": "部分未接通\n缺少有效交易日，请刷新行情\n异动行情未返回\n涨幅异动明细仅编辑身份可见\n异动证据回包未通过核对\n异动证据\n未判定 · abnormal-move 回包未核平\n"
+  }
+]

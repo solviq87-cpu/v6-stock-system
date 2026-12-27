@@ -56,10 +56,25 @@ export function learningDailyRows({ learnStatus, learnFused, learnall, agent, le
     validCount(audit.included)
       ? `纳入 ${audit.included} · 无效 ${countText(audit.invalid)} · 作废 ${countText(audit.voided)} · 事后 ${countText(audit.posthoc)} · 退役 ${countText(audit.retired)} · 待成熟 ${countText(audit.pending)}`
       : MISSING]);
-  const rules = [...arr(learnall?.rulesUp3?.single), ...arr(learnall?.rulesZt?.single)].slice(0, 5);
+  // mineRules already emits percentage points for both targets. A value below
+  // one is a small percentage too. labelZt also accepts intraday near-limits.
+  const up = arr(learnall?.rulesUp3?.single), near = arr(learnall?.rulesZt?.single);
+  const threshold = num(learnall?.labelThr);
+  const upLabel = threshold != null ? `次日涨幅≥${threshold}%` : '次日涨幅达标';
+  function ruleLine(label, rule) {
+    const hasSample = validCount(rule?.n) && rule.n > 0;
+    const rate = num(rule?.rate), lift = num(rule?.lift);
+    const pct = hasSample && rate != null && rate >= 0 && rate <= 100 ? rate.toFixed(1) + '%' : null;
+    const ratio = pct && lift != null && lift >= 0 ? `为基准的 ${lift} 倍` : '基准倍数未判定';
+    return `${label} · ${txt(rule?.txt) || '规律未判定'}（样本 ${countText(rule?.n)} · 命中率 ${pct || '未判定'} · ${ratio}）`;
+  }
+  const rules = [];
+  for (let i = 0; i < Math.max(up.length, near.length) && rules.length < 5; i++) {
+    if (i < up.length) rules.push(ruleLine(upLabel, up[i]));
+    if (i < near.length && rules.length < 5) rules.push(ruleLine('次日近涨停（含盘中）', near[i]));
+  }
   rows.push(['学习日报 · 当前规律（非今日新增）',
-    rules.length ? rules.map(r => `${txt(r.txt) || '规律'}（样本 ${r.n ?? '未判定'} · 命中率 ${num(r.rate) != null ? (r.rate * 100).toFixed(1) + '%' : '未判定'} · 提升 ${r.lift ?? '未判定'}）`).join('；')
-      : '未取得规律榜单 · 今日新增/掉出规律' + MISSING]);
+    rules.length ? rules.join('；') : '未取得规律榜单 · 今日新增/掉出规律' + MISSING]);
   rows.push(['学习日报 · 当日新增样本', MISSING + '（后台未下发当日新增计数）']);
   const shadow = txt(agent?.agent?.shadowStatus) || txt(agent?.shadowStatus);
   rows.push(['学习日报 · 因子衰减与淘汰',

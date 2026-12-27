@@ -795,6 +795,12 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 #cardData-C20 :is(dt,.fy-muted){color:var(--muted)}
 #cardData-C20 dd{margin:0}
 #cardData-C20 h3{margin:14px 0 6px}
+:is(#cardData-C23,#cardData-C37) .kv{grid-template-columns:minmax(0,30%) minmax(0,1fr);overflow-wrap:anywhere}
+:is(#cardData-C23,#cardData-C37) .kv dd{margin:0;text-align:left;line-height:1.65}
+@media(max-width:640px){
+  :is(#cardData-C23,#cardData-C37) .kv{grid-template-columns:minmax(0,1fr);gap:4px}
+  :is(#cardData-C23,#cardData-C37) .kv dt{margin-top:8px;font-weight:600}
+}
 
 /* ===== 批次I 双端几何：主要触控目标≥44px、证据小字≥12px、输入≥16px、toast高于modal =====
    只用 min-height/min-width/字号/z-index，不改布局语言与视觉层级。 */
@@ -2435,6 +2441,7 @@ window.TIANSHU_CLUES = [
     ({marginDisclosure}=await import("/nova/margin-disclosure.mjs"));
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
+    ({radarEmptyMessage}=await import("/nova/discovery-map.mjs"));
     ({capSummary}=await import("/nova/close-review.js"));
     focusReadout=await import("/nova/focus-receipt.mjs");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
@@ -3284,19 +3291,37 @@ window.TIANSHU_CLUES = [
     arr(data&&data.emptyNotes).forEach(function(note){rows.push(["暂无记录（非过期）",String(note)])});
     return rows;
   }
+  var radarEmptyMessage;
   function mapRadar(d){
     var out=[];
-    arr(d&&d.opportunityRadar&&d.opportunityRadar.items).forEach(function(x){
-      var name=firstStr(x,["name","title","stockName"])||firstStr(x,["code","symbol"])||"雷达信号";
-      var why=evidenceText(x).join("；")||firstStr(x,["status","state","kind"])||"机会雷达真实信号";
-      out.push([name+(x&&x.code?" "+x.code:""),why,
-        x&&(x.blocked||x.risk)?"warn":"ok"]);
-      if(x&&(x.code||x.symbol))regStock(x,"机会雷达");
+    const now=Date.now(),frame=d?.opportunityRadar;
+    const trading=(d?.marketClock?.trading??d?.trading)===true&&!d.marketFrozen&&!d.isSnapshot&&!d.snapshotRetained;
+    const observed=t=>Number.isSafeInteger(t)&&t>=1e12&&t<=now&&dayAt(t)===dayAt(now);
+    const liveFrame=trading&&frame?.status==="observed"&&!frame.error&&frame.day===dayAt(now)&&observed(frame.asOf);
+    // A retained trigger is useful for lookup, never a fresh mark in the shared stock list.
+    function registerHistory(x,pool){
+      if(x?.code||x?.symbol)regStock({code:x.code||x.symbol,name:x.name,sector:x.sector,strategyVersion:x.strategyVersion,
+        risk:x.risk,invalidWhen:x.invalidWhen,opposition:x.opposition,reason:evidenceText(x).join("；"),canTrade:false,canNotify:false},pool);
+    }
+    arr(frame?.items).forEach(function(x){
+      if(!x||typeof x!=="object")return;
+      const name=firstStr(x,["name","title","stockName"])||firstStr(x,["code","symbol"])||"雷达记录";
+      const reason=x.kind==="invalid"?"已失效":x.kind==="conflict"?"证据冲突":x.kind==="waiting"?"待确认":
+        x.executionRestriction?"成交受限":x.blocked||x.risk||x.bad?"风险待核":null;
+      const fresh=liveFrame&&!reason&&x.kind==="observed"&&x.currentValid===true&&
+        typeof x.code==="string"&&/^\d{6}$/.test(x.code)&&str(x.currentQuoteSource)&&Number.isFinite(x.currentPrice)&&x.currentPrice>0&&
+        observed(x.observedAt)&&x.observedAt<=frame.asOf&&observed(x.currentQuoteAt)&&x.currentQuoteAt<=frame.asOf&&
+        now-x.currentQuoteAt<=15000&&!x.sourceConflict&&!x.quoteSourceConflict&&x.quoteStatus!=="conflict";
+      const why=[reason||(!fresh?"未确认":null),...evidenceText(x)].filter(Boolean).join("；");
+      out.push([name+(x.code?" "+x.code:""),why,fresh?"ok":"warn",
+        {label:"雷达观察",since:frame.asOf,until:fresh?x.currentQuoteAt+15001:0,clock:timeText(x.currentQuoteAt)}]);
+      if(fresh)regStock({...x,price:x.currentPrice,pct:x.currentPct,quoteAt:x.currentQuoteAt,
+        quoteSource:x.currentQuoteSource,canTrade:false,canNotify:false},"机会雷达");
+      else registerHistory(x,"机会雷达");
     });
     var fm=d&&(d.fastStockMoves||d.marketFastStockMoves);
-    const now=Date.now(),windowInfo=nativeMarket.fastObservationWindow(fm,now);
-    const current=fm?.phase&&!fm.failed&&fm.tradeDate===dayAt(now)&&
-      (d.marketClock?.trading??d.trading)===true&&!d.marketFrozen&&!d.isSnapshot&&!d.snapshotRetained;
+    const windowInfo=nativeMarket.fastObservationWindow(fm,now);
+    const current=trading&&fm?.phase&&!fm.failed&&fm.tradeDate===dayAt(now);
     arr(fm&&(fm.items||fm.moves||fm.list)).forEach(function(x){
       if(!x||typeof x!=="object")return;
       const fresh=current&&windowInfo.fresh(x)&&dayAt(x.quoteAt)===fm.tradeDate&&
@@ -3309,17 +3334,25 @@ window.TIANSHU_CLUES = [
     });
     arr(d&&d.intradayDiscoveries&&(d.intradayDiscoveries.items||d.intradayDiscoveries.signals))
       .forEach(function(x){
+        if(!x||typeof x!=="object")return;
         out.push([(firstStr(x,["name","title"])||x.code||"盘中发现")+(x.code?" "+x.code:""),
-          evidenceText(x).join("；")||"盘中发现真实信号","ok"]);
-        if(x.code)regStock(x,"盘中发现");
+          ["盘中发现留档",timeText(x.quoteAt),...evidenceText(x)].join(" · "),"warn"]);
+        registerHistory(x,"盘中发现");
       });
     arr(d&&d.signals).slice(0,10).forEach(function(x){
       if(!x||typeof x!=="object")return;
       out.push([(firstStr(x,["name","title"])||x.code||"信号")+(x.code?" "+x.code:""),
-        evidenceText(x).join("；")||firstStr(x,["kind","type","status"])||"真实信号",
-        x.bad?"warn":"ok"]);
-      if(x.code)regStock(x,"信号");
+        [x.bad?"风险信号留档":"信号留档",timeText(x.quoteAt),evidenceText(x).join("；")||firstStr(x,["kind","type","status"])].filter(Boolean).join(" · "),
+        "warn"]);
+      registerHistory(x,"信号");
     });
+    if(!out.length){
+      const receipt=frame?.scanReceipt,zero=frame?.status==="valid-empty";
+      const trusted=frame?.scope==="original-journal-observed-candidates"&&Array.isArray(frame.items)&&!frame.items.length&&
+        observed(frame.asOf)&&(!zero||!frame.error&&frame.total===0&&receipt?.day===frame.day&&observed(receipt.checkedAt)&&
+        receipt.checkedAt<=frame.asOf&&receipt.qualified>0&&Array.isArray(frame.statusEvidenceMissing)&&!frame.statusEvidenceMissing.length);
+      out.empty=radarEmptyMessage(trusted?frame:null);
+    }
     out.total=out.length;return out;
   }
   var SIX_FORMS=[["N字反转","research/n-reversal","研究形态 · 实验定义"],
@@ -3496,6 +3529,76 @@ window.TIANSHU_CLUES = [
       snapshotDay:d.snapshotDay||null,marketFrozen:!!(d.marketFrozen||d.isSnapshot||dash.marketFrozen),
       closeSession:d.closeSession||null,raw:d};
   }
+  // Reuse the declaration clock on both boot and manual reads. The producer
+  // sums unrounded lot values for positionPct but rounds each displayed market.
+  function declaredRiskSnapshot(book,now=Date.now()){
+    const unknown={marks:null,warnings:null};
+    // A session can read the book before the market modules finish loading.
+    if(typeof declarationValuation!=="function")return unknown;
+    const marks=declarationValuation(book,now);
+    if(!marks||book.readOnly||book.needPassword)return unknown;
+    const {items,summary}=book;
+    if([summary,...items].some(row=>row.partial||row.hidden||row.denied||row.needPassword||row.readOnly))return unknown;
+    if(book.valuationStatus==="empty")
+      return summary.positionPct===0&&summary.market===0&&summary.profit===0?{marks,warnings:0}:unknown;
+    for(const item of items){
+      const q=item.quoteQuality;
+      if(q&&(q.quoteAt>now||q.receivedAt>now||q.receivedAt<q.quoteAt))return unknown;
+    }
+    if(!marks.expiresAt)return {marks,warnings:null};
+    let exact=0,market=0;
+    for(const item of items){
+      const value=item.price*item.shares;
+      const amount=+value.toFixed(0);
+      if(!Number.isSafeInteger(amount)||item.market!==amount)return unknown;
+      exact+=value;market+=amount;
+    }
+    if(!Number.isSafeInteger(market)||market!==summary.market||
+       +(exact/summary.capital*100).toFixed(1)!==summary.positionPct)return unknown;
+    let warnings=0;
+    for(const item of items){
+      if(!Array.isArray(item.acts))return {marks,warnings:null};
+      for(const action of item.acts){
+        if(!action||typeof action!=="object"||Array.isArray(action))return {marks,warnings:null};
+        if(action.urgent||action.color==="danger"||action.color==="warn")warnings++;
+      }
+    }
+    return {marks,warnings};
+  }
+  function declaredRows(d,existing){
+    // A stop warning belongs to one quote. Missing capital or a second
+    // unpriced security invalidates the total but not this observation.
+    const now=Date.now(),snapshot=declaredRiskSnapshot(d,now);
+    return arr(d.items).map(function(h){
+      const prior=existing?.get(h.code);
+      const i=existing?prior?.s:regStock({code:h.code,name:h.name},"持仓");
+      const q=h.quoteQuality,at=q?.quoteAt,received=q?.receivedAt;
+      const priced=snapshot.marks&&d.valuationStatus!=="pending"&&Number.isFinite(h.price)&&h.price>0;
+      const timed=priced&&Number.isSafeInteger(at)&&at>0&&Number.isSafeInteger(received)&&at<=received&&received<=now;
+      const last=prior?.lastMark;
+      const conflict=timed&&last&&(at<last.at||at===last.at&&(h.price!==last.price||last.disputed));
+      const lastMark=timed&&(!last||at>last.at)?{at,price:h.price}:
+        conflict&&at===last.at?{...last,disputed:true}:last;
+      const price=priced&&!conflict?h.price:null;
+      const current=timed&&!conflict&&q.canNotify===true&&q.quoteStatus==="recent-unverified"&&
+        q.missingReason===null&&q.quoteSource&&h.valuationOnly===false&&Array.isArray(h.acts)&&
+        h.acts.every(a=>a&&typeof a==="object"&&!Array.isArray(a));
+      const midnight=(Math.floor((at+28800000)/86400000)+1)*86400000-28800000;
+      const until=current?Math.min(at+15001,midnight):0;
+      const fresh=until>now;
+      const acts=fresh?h.acts:[];
+      const warning=acts.find(a=>a.urgent||a.color==="danger"||a.color==="warn");
+      const state=conflict?"报价回拨或同刻冲突，请重读":!fresh?(price?"仅估值，风险待核对":"估值待核对"):
+        warning?.type||(h.level==="danger"?"危险":h.level==="warn"?"警戒":"持有");
+      return {s:i,code:h.code,cost:num(h.cost),sel:num(h.sel)>0?num(h.sel):null,
+        price,pct:price?num(h.pct):null,shares:num(h.shares),lastMark,conflict:!!conflict,until:fresh?until:0,
+        market:price?num(h.market):null,weight:price?num(h.weight):null,profitAmt:price?num(h.profitAmt):null,
+        floatPct:price?num(h.floatPct):null,locked:!!h.locked,muted:typeof h.muted==="boolean"?h.muted:null,
+        state:(h.locked?"已锁仓 · ":"")+state,
+        tag:!fresh?"amber":h.level==="danger"||warning?.color==="danger"?"red":warning||h.level==="warn"?"amber":"green",
+        acts,level:h.level||null,raw:h};
+    }).filter(function(h){return h.s>=0});
+  }
   function projectWatches(data){
     if(!watchContract.validWatchList(data))return null;
     var starred={},subs=data.items.map(function(w){
@@ -3533,7 +3636,8 @@ window.TIANSHU_CLUES = [
     config: CFG,
     timeText: timeText,
     bindDeclarationSummary:function(node,view){bindDeclarationSummary(node,view)},
-    declarationValuation:function(book){return declarationValuation(book)},
+    declarationValuation:function(book){return declaredRiskSnapshot(book).marks},
+    declaredRows:declaredRows,
     declarationTerms:function(book){return declarationTerms(book)},
     newsDeclaration:function(){
       const who=readSelection();
@@ -3979,22 +4083,7 @@ window.TIANSHU_CLUES = [
           var d=r[0].data;
           if(!d||typeof d!=="object")return envelope(null,"error",{code:"SHAPE_TODO",
             message:"holdings() 已连通但返回形状不符，暂不渲染"});
-          var list=arr(d.items||d.holdings||d.rows);
-          var holdings=list.map(function(h){
-            var i=regStock({code:h.code,name:h.name},"持仓");
-            var price=d.valuationStatus!=="pending"&&num(h.price)>0?num(h.price):null;
-            var pending=price===null||h.valuationOnly!==false||h.quoteQuality?.canNotify!==true;
-            var acts=arr(h.acts);
-            var urgent=acts.filter(function(a){return a&&(a.urgent||a.color==="danger"||a.color==="warn")});
-            return {s:i,code:h.code,cost:num(h.cost),sel:num(h.sel)>0?num(h.sel):null,
-              price:price,pct:price?num(h.pct):null,shares:num(h.shares),
-              market:num(h.market),weight:num(h.weight),profitAmt:num(h.profitAmt),
-              floatPct:price?num(h.floatPct):null,locked:!!h.locked,muted:typeof h.muted==="boolean"?h.muted:null,
-              state:pending?(h.locked?"已锁仓 · ":"")+(price?"仅估值，风险待核对":"估值待核对"):h.locked?"已锁仓":(urgent.length?urgent[0].type:
-                (h.level==="danger"?"危险":h.level==="warn"?"警戒":"持有")),
-              tag:pending?"amber":h.level==="danger"?"red":h.level==="warn"?"amber":"green",
-              acts:acts,level:h.level||null,raw:h};
-          }).filter(function(h){return h.s>=0});
+          var holdings=declaredRows(d);
           return envelope({holdings:holdings,summary:d.summary||null,cfg:d.cfg||null,
             level:d.level||null,valuationStatus:d.valuationStatus||null,
             ops:r[1].status!=="error"?r[1].data:null,raw:d},
@@ -4017,7 +4106,8 @@ window.TIANSHU_CLUES = [
           privateRead(CFG.endpoints.paperScore,"paperScore()"),
           privateRead(CFG.endpoints.paperReport,"paperReport()"),
           privateRead(CFG.endpoints.riskCenter+"?advanced=1","riskCenter()"),
-          import("/nova/risk-workbench-read-scope.mjs").catch(()=>null)
+          import("/nova/risk-workbench-read-scope.mjs").catch(()=>null),
+          import("/nova/risk-position-evidence.mjs").catch(()=>null)
         ]).then(function(r){
           if(r[0].status==="error"&&r[2].status==="error")return r[0];
           var d=r[0].status==="ok"&&r[0].data||{};
@@ -4027,14 +4117,9 @@ window.TIANSHU_CLUES = [
             var report=r[7].validateRiskRead(r[1].data,"pool");
             if(r[7].boundRiskAlerts(report))wb=report;
           }catch{} // Independent of declared valuation and paper balances.
-          var alerts=wb?wb.alerts.groups:[];
-          var rows=arr(d.items),empty=d.valuationStatus==="empty"&&Array.isArray(d.items)&&!rows.length;
-          var valued=d.valuationStatus==="valued"&&rows.length===sum.count&&rows.length>0&&rows.every(h=>num(h?.price)>0);
-          var complete=empty||valued&&rows.every(h=>h.valuationOnly===false&&h.quoteQuality?.canNotify===true&&Array.isArray(h.acts));
-          var warnings=complete?rows.reduce(function(a,h){
-            return a+h.acts.filter(function(x){
-              return x&&(x.urgent||x.color==="danger"||x.color==="warn")}).length;
-          },0):null;
+          var alerts=wb?wb.alerts.groups:[],positionEvidence=null;
+          if(wb)try{positionEvidence=r[8]?.riskPositionEvidence(wb)}catch{}
+          var snapshot=declaredRiskSnapshot(d);
           var cap=Number.isFinite(cfg.maxPosPct)?cfg.maxPosPct:null;
           if(cap<0||cap>100)cap=null;
           var paper=r[2].status!=="error"?(r[2].data?.paper||r[2].data):null;
@@ -4047,9 +4132,9 @@ window.TIANSHU_CLUES = [
             risk:{capital:Number.isFinite(sum.capital)&&sum.capital>0?"¥ "+fmtNum(sum.capital,Number.isInteger(sum.capital)?0:2):sum.capital===0?"未设总资金":"未知",
               singleCap:"未知（申报簿未提供）",
               totalCap:cap!=null?cap+"%":"未知",
-              exposure:declarationValuation(d)?.exposure||"估值不完整，仓位未知",
+              exposure:snapshot.marks?.exposure||"估值不完整，仓位未知",
               stopPct:num(cfg.stopPct),reducePct:num(cfg.reducePct),takePct:num(cfg.takePct),
-              warnings:warnings,alerts:alerts,level:d.level||null,
+              warnings:snapshot.warnings,warningExpiresAt:snapshot.marks?.expiresAt,alerts:alerts,level:d.level||null,
               valuationStatus:d.valuationStatus||null},
             sim:paper?{a:balances[0],b:balances[1],
               pool:paper.pool,pre:paper.pre}:null,
@@ -4057,7 +4142,7 @@ window.TIANSHU_CLUES = [
             ledger:r[3].status!=="error"?r[3].data:null,
             executionScore:r[4].status!=="error"?r[4].data:null,
             executionReport:r[5].status!=="error"?r[5].data:null,
-            workbench:wb,raw:d,
+            workbench:wb,positionEvidence,raw:d,
             riskCenter:(function(){
               var rc=r[6];
               if(rc.status==="empty")return {state:"unjudged",reason:"只读身份不读取交叉风险证据"};
@@ -5626,8 +5711,8 @@ window.TIANSHU_CLUES = [
             ["总资金",env.data.risk?.capital||"未判定"],
             ["单票上限",env.data.risk?.singleCap||"未判定（后端未提供 singleCap 语义）"],
             ["总仓位上限",env.data.risk?.totalCap||"未判定"],
-            ["当前总仓位",env.data.risk?.exposure||"未判定"],
-            ["警告数",env.data.risk?.warnings==null?"未判定":env.data.risk.warnings+" 项"],
+            ["读取时总仓位",env.data.risk?.exposure||"未判定"],
+            ["读取时警告数",env.data.risk?.warnings==null?"未判定":env.data.risk.warnings+" 项"],
             ["交叉风险",rc.state==="ok"?"已读取 · 支持 "+rc.supportsTotal+" · 反证 "+rc.contraTotal+
               " · 缺失 "+rc.missingTotal+(rc.generatedAt?" · 生成 "+new Date(rc.generatedAt+28800000).toISOString().slice(0,19).replace("T"," ")+" 北京时间":" · 生成时点未判定")
               :"未判定 · "+(rc.reason||"未取得")]];
@@ -5838,6 +5923,7 @@ function finishNewsBookRead(ticket,book){
   if(book?.declarationRevision&&muteRevision&&book.declarationRevision!==muteRevision){
     muteRevision=null;
     showDeclarationTerms("申报簿已变化，请刷新页面同步持仓表");
+    withdrawDeclaredRows();renderDeskStamps();
     for(const id of ["08","09"])$("#holdingMute"+id).textContent="";
     renderOpeningRisk09();
   }
@@ -6998,9 +7084,9 @@ $("#radarList").innerHTML=RADAR.length?RADAR.map(function(r){
   }else if(move&&!radarSuspended&&move.since>now&&move.until>move.since){
     radarDeadline=Math.min(radarDeadline,move.since);
   }
-  const label=move?(active?"异动观察":"历史观察")+" · "+move.clock+" · ":"";
+  const label=move?(active?move.label||"异动观察":"历史观察")+" · "+move.clock+" · ":"";
   return '<div class="list-item"><span class="dot '+(move&&!active?"warn":r[2])+'"></span><div><b>'+esc(r[0])+'</b><div class="small muted">'+esc(label+r[1])+"</div></div></div>";
-}).join(""):"<p class='small muted' style='padding:10px 2px'>异动盯盘当前无真实信号（零命中与未接通分开：接口状态见检测中心）。</p>";
+}).join(""):"<p class='small muted' style='padding:10px 2px'>"+esc(!radarSuspended&&RADAR.empty||"雷达状态待核验，不能当作零机会。")+"</p>";
 
 }
 renderRadar();
@@ -7955,8 +8041,9 @@ function declaredStock(h){
   var s=STOCKS[h.s];
   if(!isLive())return s;
   var q=h.raw.quoteQuality;
-  return {...s,price:h.price,pct:h.pct,quoteAt:h.price?q?.quoteAt:null,quoteSource:h.price?q?.quoteSource:null,quoteConflict:false,pool:"持仓"};
+  return {...s,raw:h.raw,price:h.price,pct:h.pct,quoteAt:h.price?q?.quoteAt:null,quoteSource:h.price?q?.quoteSource:null,quoteConflict:false,pool:"持仓"};
 }
+function renderDeclaredRows(){
 $("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   var s=declaredStock(h);
   var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
@@ -7981,6 +8068,8 @@ $("#homeHoldings").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   });
 }).join(""):"<div class='state-box'>持仓为空或未接通：暂无数据，不以演示持仓填充。</div>";
 fitAllTracks();
+}
+renderDeclaredRows();
 function renderMutedHoldings(){
   var text=HOLDINGS.map(h=>h.code+" "+(h.muted===true?"已暂停申报持仓提醒":h.muted===false?"未单独静音":"静音待核")).join(" · ");
   for(const id of ["08","09"]){
@@ -8012,11 +8101,55 @@ function showDeclarationTerms(line,marks){
     node.textContent=line;node.hidden=!line;
   });
 }
-if(isLive()&&editorMenu()){
-  const book=bootData(boot.holdings,{}).raw,other=_risk.raw;
-  const shared=book?.declarationRevision===other?.declarationRevision?book:null;
-  showDeclarationTerms(TianShuAPI.declarationTerms(shared),TianShuAPI.declarationValuation(shared));
+var declaredRowExpiry;
+function showCurrentDeclaration(book){
+  const shared=muteRevision&&muteRevision===book?.declarationRevision&&
+    muteRevision===_risk?.raw?.declarationRevision?book:null;
+  const changed=book?.declarationRevision&&!shared;
+  const marks=TianShuAPI.declarationValuation(shared);
+  clearTimeout(declaredRowExpiry);
+  if(marks){
+    const existing=new Map(HOLDINGS.map(h=>[h.code,h]));
+    const rows=TianShuAPI.declaredRows(shared,existing);
+    if(rows.length===existing.size&&rows.length===shared.items.length){
+      if(rows.some(row=>row.conflict)){
+        RISK={...RISK,warnings:null};
+        showDeclarationTerms("报价回拨或同刻冲突，组合估值待核，请重读风控");
+      }else showDeclarationTerms(TianShuAPI.declarationTerms(shared),marks);
+      HOLDINGS=rows;
+      renderDeclaredRows();renderDeclaredDashboard();
+      scheduleDeclaredExpiry();
+      return;
+    }
+  }
+  showDeclarationTerms(changed?"申报簿版本待核对，请刷新页面同步持仓表":"申报估值待核对，请重读风控");
+  withdrawDeclaredRows();
 }
+function withdrawDeclaredRows(){
+  HOLDINGS=HOLDINGS.map(h=>({...h,price:null,pct:null,floatPct:null,market:null,weight:null,profitAmt:null,
+    state:"申报估值待核，请刷新",tag:"amber",until:0,acts:[]}));
+  renderDeclaredRows();renderDeclaredDashboard();
+}
+function scheduleDeclaredExpiry(){
+  clearTimeout(declaredRowExpiry);
+  const deadline=HOLDINGS.reduce((min,h)=>h.until?Math.min(h.until,min):min,Infinity);
+  if(Number.isFinite(deadline))declaredRowExpiry=setTimeout(expireDeclaredRows,Math.max(1,deadline-Date.now()));
+}
+function expireDeclaredRows(){
+  if(!isLive()||!editorMenu()||!HOLDINGS.length)return;
+  const now=Date.now();
+  let changed=false;
+  HOLDINGS=HOLDINGS.map(h=>{
+    if(!h.until||now<h.until&&now>=h.raw.quoteQuality.receivedAt&&
+       muteRevision&&muteRevision===_risk.raw?.declarationRevision)return h;
+    changed=true;
+    return {...h,state:"历史估值 · 风险待核",until:0,acts:[],tag:"amber"};
+  });
+  if(changed){renderDeclaredRows();renderDeclaredDashboard()}
+  scheduleDeclaredExpiry();
+}
+document.addEventListener("visibilitychange",expireDeclaredRows);
+if(isLive()&&editorMenu())showCurrentDeclaration(_risk.raw);
 function showHoldingCheck(line){
   for(const id of ["riskResult","riskReceipt07","riskReceipt08"]){
     var node=$("#"+id);
@@ -8593,15 +8726,37 @@ if(isLive()){
   [["C17","#sectorList","查看板块联动与参考指数"],["C38","#radarList","查看雷达快照与接收记录"]].forEach(function(spec){
     var id=spec[0];
     if(id==="C38")[$(spec[1]),$("#dashStatusRows + div")].forEach(function(node){node.insertAdjacentHTML(node.id?"afterend":"beforeend",
-      "<a class='btn small' href='/nova/index.html#/opportunities/intraday'>雷达接收与异动盯盘设置</a>");});
+      "<a class='btn small' href='/nova/index.html#/opportunities/intraday'>雷达接收与异动盯盘设置"+(editorMenu()?" · 次日复盘与战绩":"")+"</a>");});
     $(spec[1]).insertAdjacentHTML("afterend","<div style='margin-top:10px'>"+
       "<button class='btn small' data-card-load='"+id+"'>"+spec[2]+"</button> "+
       "<span class='stamp warn' id='stamp-"+id+"'>待读取</span><div id='cardData-"+id+"'></div></div>");
   });
 }
+// Invalidate the manual cache-only reading without refreshing the scanner.
+// An older deadline must not overwrite a later click or a day/role change.
+var moveExpiry,moveReceipt;
+function checkMoveReceipt(){
+  clearTimeout(moveExpiry);
+  const r=moveReceipt;
+  if(!r||!r.panel.isConnected){moveReceipt=null;return}
+  const now=Date.now();
+  if(now>=r.at&&now<=r.through){
+    moveExpiry=setTimeout(checkMoveReceipt,Math.min(2147483647,r.through-now+1));
+    return;
+  }
+  moveReceipt=null;
+  for(const line of r.panel.querySelectorAll("[data-move-evidence]"))line.remove();
+  const note=document.createElement("p");
+  note.className="small muted";note.textContent="涨幅异动的时点已失效，请重新读取。其余为原雷达快照。";
+  r.panel.before(note);
+  const stamp=$("#stamp-C38");
+  stamp.textContent="异动待重读";stamp.className="stamp warn";
+}
+document.addEventListener("visibilitychange",checkMoveReceipt);
 function renderCardRows(cardId,env){
   var box=document.getElementById("cardData-"+cardId),stamp=document.getElementById("stamp-"+cardId);
   if(!box)return;
+  if(cardId==="C38"){clearTimeout(moveExpiry);moveReceipt=null}
   if(cardId==="C23"||cardId==="C37")box.dataset.reviewDay=env.data?.raw?.cases?.day||"";
   var isEmpty=env.status==="empty";
   if(env.status==="error"){
@@ -8643,6 +8798,8 @@ function renderCardRows(cardId,env){
     stamp.textContent="已核对 36 条 · 收盘复盘";stamp.className="stamp ready";return;
   }
   box.innerHTML=warning+(rows.length?"<dl class='kv'>"+rows.map(function(r){
+      if(cardId==="C38"&&/^(异动状态|命中 \/ 已判定|判定覆盖|行情快照时点|回包说明|异动 · |异动条目)/.test(r[0]))
+        return "<dt data-move-evidence>"+esc(r[0])+"</dt><dd data-move-evidence>"+esc(r[1])+"</dd>";
       if(cardId==="C23"&&r[0].startsWith("学习日报 · 历史学习记录"))
         return "<dt data-learning-history>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>";
       if(cardId==="C17"&&Array.isArray(r[2]))return "<dt>"+esc(r[0])+"</dt><dd>"+r[2].map(function(x){
@@ -8710,6 +8867,13 @@ function renderCardRows(cardId,env){
     }else{
       stamp.textContent=(isLive()?(cardId==="C28"?"模拟风控证据齐备":"已读取"):"ready · 演示")+" · "+readAt;
       stamp.className="stamp ready";
+    }
+  }
+  if(cardId==="C38"){
+    const move=env.data?.raw?.abnormal,panel=box.querySelector(".kv");
+    if(panel&&Number.isSafeInteger(move?.asOf)&&Number.isSafeInteger(move.validThrough)){
+      moveReceipt={panel,at:move.asOf,through:move.validThrough};
+      checkMoveReceipt();
     }
   }
 }
@@ -8971,6 +9135,18 @@ $$(".desk-groups .dgroup-head").forEach(function(h){
 });
 
 /* ===== 桌面仪表盘渲染（数据经 market() 信封） ===== */
+function renderDeclaredDashboard(){
+  $("#dashHoldRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
+    var s=declaredStock(h);
+    var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
+      (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
+    return '<tr class="rowlink" data-stock="'+h.s+'"><td><b>'+esc(s.name)+'</b> <span class="muted num">'+s.code+'</span></td>'+
+      '<td class="r num">'+fmtPrice(h.cost)+'</td><td class="r num col-opt">'+fmtPrice(h.sel)+'</td><td class="r num">'+fmtPrice(s.price)+'</td>'+
+      '<td class="r num '+pctCls(pl)+'">'+fmtPct(pl,1)+'</td>'+
+      '<td><span class="tag '+h.tag+'">'+esc(h.state)+'</span></td>'+
+      '<td class="col-opt ev-cell">'+esc(s.risk||"风险字段后端未提供")+'</td></tr>';
+  }).join(""):"<tr><td colspan='7' class='muted'>持仓为空或未接通，不以演示持仓填充。</td></tr>";
+}
 function renderDashboard(){
   $("#kpiRow").innerHTML=DASH.kpis.length?DASH.kpis.map(function(k){
     return '<div class="kpi"><div class="lb">'+esc(k[0])+(isLive()?"":"（演示）")+'</div><div class="vl '+k[3]+'">'+esc(k[1])+
@@ -9049,17 +9225,7 @@ function renderDashboard(){
       '<div class="meta"><span>'+esc(t[3])+'</span><span>'+esc(t[4])+'</span><span>只比较不改阈值</span></div></button>';
   }).join(""):"<div class='state-box'>策略接口暂无可显示条目，不以演示策略填充。</div>";
 
-  /* 持仓风险表 */
-  $("#dashHoldRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
-    var s=STOCKS[h.s];
-    var pl=(typeof h.floatPct==="number")?h.floatPct:
-      (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
-    return '<tr class="rowlink" data-stock="'+h.s+'"><td><b>'+esc(s.name)+'</b> <span class="muted num">'+s.code+'</span></td>'+
-      '<td class="r num">'+fmtPrice(h.cost)+'</td><td class="r num col-opt">'+fmtPrice(h.sel)+'</td><td class="r num">'+fmtPrice(s.price)+'</td>'+
-      '<td class="r num '+pctCls(pl)+'">'+fmtPct(pl,1)+'</td>'+
-      '<td><span class="tag '+h.tag+'">'+esc(h.state)+'</span></td>'+
-      '<td class="col-opt ev-cell">'+esc(s.risk||"风险字段后端未提供")+'</td></tr>';
-  }).join(""):"<tr><td colspan='7' class='muted'>持仓为空或未接通，不以演示持仓填充。</td></tr>";
+  renderDeclaredDashboard();
 
   /* 推送与检测状态 */
   
@@ -9074,6 +9240,8 @@ function renderDashboard(){
    C02/C03 过期判定沿既有口径：盘中报价年龄 15 秒门禁（同 stockStamp/盘中过期判定）；
    休市为历史快照、交易时段未知、时点异常或来源待核验一律 warn 并标时点，不报 ready。
    由 chanRender 每 tick 重判，停更后不会停留在 ready。 */
+var warningExpiry;
+document.addEventListener("visibilitychange",renderDeskStamps);
 function renderDeskStamps(){
   var setStamp=function(id,text,cls){var el=$(id);if(el){el.textContent=text;el.className="stamp "+cls}};
   if(!isLive()){
@@ -9111,7 +9279,16 @@ function renderDeskStamps(){
   if(oppCount)setStamp("#deskStampC03","C03 · 重点 "+oppCount+" 只"+quoteNote+poolNote,
     fresh&&poolDay&&poolDay===_mkt.tradeDate?"ready":"warn");
   else setStamp("#deskStampC03","C03 · 未判定 · 暂无重点股","warn");
-  var warnCount=RISK&&typeof RISK.warnings==="number"?RISK.warnings:null;
+  var now=Date.now(),until=RISK?.warningExpiresAt;
+  var sameBook=editorMenu()&&muteRevision&&_risk?.raw?.declarationRevision===muteRevision;
+  var clockOk=Number.isSafeInteger(_risk?.readAt)&&_risk.readAt<=now;
+  var current=sameBook&&clockOk&&(_risk.raw.valuationStatus==="empty"||
+    Number.isSafeInteger(until)&&now<until&&until-now<=15001);
+  var warnCount=current&&Number.isSafeInteger(RISK?.warnings)?RISK.warnings:null;
+  clearTimeout(warningExpiry);
+  if(current&&Number.isSafeInteger(until)&&until>now)
+    warningExpiry=setTimeout(renderDeskStamps,until-now);
+  else if(Number.isSafeInteger(until))RISK={...RISK,warnings:null};
   var rc=_risk&&_risk.riskCenter;
   var rcOk=!!(rc&&rc.state==="ok");
   var riskReadAt=_risk&&typeof _risk.readAt==="number"?_risk.readAt:null;
@@ -9119,7 +9296,7 @@ function renderDeskStamps(){
   var riskFresh=rcOk&&riskReadAt&&riskAge>=0&&riskAge<=300000&&
     !(_risk.partialErrors&&_risk.partialErrors.length);
   if(HOLDINGS.length||warnCount!=null||rc)
-    setStamp("#deskStampC09","C08 · C09 · 持仓 "+HOLDINGS.length+" 只 · 警告 "+
+    setStamp("#deskStampC09","C08 · C09 · 持仓 "+(sameBook?HOLDINGS.length+" 只":"待核")+" · 警告 "+
       (warnCount==null?"未判定":warnCount+" 项")+" · 交叉风险 "+(rcOk?"已读取":"未判定")+
       (riskReadAt?" · 读取 "+timeText(riskReadAt):" · 读取时点未判定"),
       warnCount==null||warnCount>0||!riskFresh?"warn":"ready");
@@ -9503,6 +9680,34 @@ function renderOpeningRisk09(){
   el.style.whiteSpace="pre-line";el.textContent=lines.join("\n");
   if(valid.length)openingRiskTimer=setTimeout(renderOpeningRisk09,Math.max(1,Math.min(...valid.map(x=>x.validUntil))-now+1));
 }
+var positionTimer;
+function renderPositionEvidence(){
+  clearTimeout(positionTimer);
+  const old=$("#positionEvidence09");
+  old?.remove();
+  const view=_risk?.positionEvidence,now=Date.now();
+  if(!isLive()||!editorMenu()||!view||document.hidden)return;
+  const node=document.createElement("div");
+  node.id="positionEvidence09";node.className="small muted";
+  node.style.cssText="overflow-wrap:anywhere;line-height:1.6;margin-block:8px";
+  $("#riskAlerts").prepend(node);
+  const left=view.expiresAt-now;
+  if(now<_risk.readAt||left<=0||left>15000){
+    _risk.positionEvidence=null;
+    node.textContent="模拟盘 A · 报价时点失效，请重读风控核对集中度与持仓消息。";
+    return;
+  }
+  const title=document.createElement("b");
+  title.textContent="模拟盘 A · 持仓风险（独立于申报持仓）";node.append(title);
+  node.style.fontSize="13px";
+  for(const text of view.rows){
+    const line=document.createElement("div");
+    line.style.marginTop="4px";
+    line.textContent=text;node.append(line);
+  }
+  positionTimer=setTimeout(renderPositionEvidence,left);
+}
+document.addEventListener("visibilitychange",renderPositionEvidence);
 function renderModeUI(){
   var live=TIANSHU_CONFIG.mode==="live";
   document.body.setAttribute("data-mode",TIANSHU_CONFIG.mode);
@@ -9538,6 +9743,7 @@ function renderModeUI(){
       }).join("")
       :"<div class='small muted'>风险提醒：暂无或风险证据不可用（不报安全）。</div>";
   }
+  renderPositionEvidence();
   var riskAtEl=$("#riskReadAt");
   if(riskAtEl)riskAtEl.textContent="读取时点："+(_risk&&_risk.readAt?timeText(_risk.readAt):"未判定");
   var rcb=$("#riskCenterBox"),rc=live&&editorMenu()?_risk.riskCenter:null;
@@ -9891,15 +10097,26 @@ $("#riskReload")?.addEventListener("click",async function(){
   if(!editorMenu()){toast("重读申报风控需要编辑权限");return}
   var seq=++riskReloadSeq,btn=this;btn.disabled=true;
   const bookRead=beginNewsBookRead();
+  if(RISK){
+    RISK={...RISK,warnings:null};
+    _risk={..._risk,risk:RISK,positionEvidence:null};
+    renderPositionEvidence();
+    showDeclarationTerms("正在重读申报风控");
+    clearTimeout(declaredRowExpiry);
+    withdrawDeclaredRows();
+    renderDeskStamps();
+  }
   if(_risk?.raw?.openingRisk){_risk={..._risk,raw:{..._risk.raw,openingRisk:null}};renderOpeningRisk09()}
   try{
     var env=await TianShuAPI.risk();
     if(seq!==riskReloadSeq||!editorMenu())return;
     if(bookRead.turn!==newsBookTurn&&(!newsBook?.book?.declarationRevision||
        newsBook.book.declarationRevision!==env.data?.raw?.declarationRevision)){
+      showDeclarationTerms("申报簿已变化，请重读风控");
       $("#riskReadAt").textContent="申报簿已另行读取，早先风控回包不采用，请重读风控";return;
     }
     if(env.status==="error"){
+      showDeclarationTerms("申报风控重读失败，请重试");
       $("#riskReadAt").textContent="重读失败 "+clock(new Date())+"："+env.error.message+"（下表为旧读数）";
       toast(env.error.message);return;
     }
@@ -9909,7 +10126,7 @@ $("#riskReload")?.addEventListener("click",async function(){
       $("#riskCapital").textContent=RISK.capital;
       $("#riskSingleCap").textContent=RISK.singleCap;
       $("#riskTotalCap").textContent=RISK.totalCap;
-      $("#riskExposure").textContent=RISK.exposure;
+      showCurrentDeclaration(_risk.raw);
     }
     renderModeUI();renderDeskStamps();
     toast(env.data.partialErrors&&env.data.partialErrors.length

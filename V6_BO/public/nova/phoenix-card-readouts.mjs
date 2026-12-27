@@ -299,7 +299,7 @@ export function radarScopeRows(...replies) {
 
 // C38 异动证据（abnormal-move GET cacheOnly 只读呈现）。
 // 第二参可选传雷达回包（market-frame/receiver），用于呈现 publicOnly 范围旗。
-export function abnormalMoveRows(reply, radarReply) {
+export function abnormalMoveRows(reply, radarReply, now = Date.now()) {
   const d = reply && typeof reply === "object" ? reply : null;
   if (!d || typeof d.status !== "string")
     return { rows: [["异动证据", UNJUDGED + " · abnormal-move 回包未核平"],
@@ -311,26 +311,84 @@ export function abnormalMoveRows(reply, radarReply) {
   if (d.status !== "ok") issues.push("异动证据状态 " + (statusNames[d.status] || d.status));
   const items = Array.isArray(d.items) ? d.items : null;
   if (!items) issues.push("异动证据 items 缺失");
+  // scanAbnormalMove returns page count, hit total, then the independently
+  // evaluated denominator. Missing history is outside that denominator.
+  const c = d.scanCoverage;
+  const modern = "totalScanned" in d || (c && typeof c === "object");
+  const complete = !!c && c.evaluated > 0 && c.missingHistory === 0 && c.unprocessed === 0;
+  const covered = c && [c.evaluated, c.eligible, c.missingHistory, c.unprocessed].every(isCount) &&
+    c.evaluated === d.totalScanned && c.eligible === c.evaluated + c.missingHistory + c.unprocessed &&
+    c.completeForEligible === complete &&
+    d.status === (complete ? "ok" : c.evaluated ? "partial" : "unavailable");
+  const counts = covered && items && d.total === c.reportedHits &&
+    (d.total === null ? !complete && d.count === null && !items.length :
+      isCount(d.total) && d.total <= c.evaluated && d.count === items.length &&
+      d.count <= d.total && (d.count > 0 || (complete && d.total === 0)));
+  const expired = !isTime(now) || !isTime(d.asOf) || d.asOf > now ||
+    (d.validThrough != null && (!isTime(d.validThrough) || d.validThrough < now));
+  // Check only evidence supplied by this receipt. Older journal entries
+  // never borrow a closing price or a timestamp from the current stock list.
+  const symbols = new Set();
+  const invalidHit = modern && items && items.some(item => {
+    if (typeof item?.code !== "string" || !/^\d{6}$/.test(item.code) || symbols.has(item.code)) return true;
+    symbols.add(item.code);
+    const h = item.historyEvidence;
+    const day = poolArchiveDate(item.evidenceDay);
+    const end = h?.endBasis === "daily-bar" ? h.endClose :
+      h?.endBasis === "intraday-quote" ? h.endPrice : null;
+    if (!day || h?.endDay !== day || !poolArchiveDate(h.startDay) || h.startDay >= day ||
+        item.days !== 3 || !Number.isFinite(h.startClose) || h.startClose <= 0 ||
+        !Number.isFinite(end) || end <= 0 || !Number.isFinite(item.gain) ||
+        !Number.isFinite(item.threshold) || item.threshold <= 0) return true;
+    for (const at of [item.quoteAt, item.receivedAt, h.endQuoteAt, h.receivedAt]) {
+      if (at != null && (!isTime(at) || at > d.asOf)) return true;
+    }
+    if (item.quoteAt != null && (beijingTime(item.quoteAt).slice(0, 10) !== day ||
+        (item.receivedAt != null && item.receivedAt < item.quoteAt))) return true;
+    if (h.endBasis === "intraday-quote" && (!isTime(h.endQuoteAt) ||
+        h.endQuoteAt !== item.quoteAt || (h.expiresAt != null && (!isTime(h.expiresAt) || h.expiresAt < now)))) return true;
+    const gain = (end - h.startClose) / h.startClose * 100;
+    // The provider classifies on the raw gain, then rounds only for display.
+    return !Number.isFinite(gain) || +gain.toFixed(2) !== item.gain ||
+      (item.nearThr != null && (!Number.isFinite(item.nearThr) || gain < item.nearThr)) ||
+      item.status !== (gain >= item.threshold ? "top" : "near");
+  });
+  const conflict = modern && (!counts || invalidHit);
+  if (expired) issues.push("异动证据已过期或时点待核对");
+  if (conflict) issues.push(invalidHit ? "异动逐票时点、身份或区间涨幅不一致" : "异动分母与命中记录不一致");
+  const usable = !expired && !conflict && items;
+  const visible = usable ? items.slice(0, 8) : [];
+  const state = expired ? "时点失效" : conflict ? "分母待核对" : statusNames[d.status] || UNJUDGED;
   const rows = [
-    ["异动状态", (statusNames[d.status] || d.status) + " · asOf " +
-      (beijingTime(d.asOf) || UNJUDGED)],
-    ["命中 / 覆盖", (isCount(d.count) ? d.count : UNJUDGED) + " / " +
-      (isCount(d.total) ? d.total : UNJUDGED) +
-      (text(d.scanCoverage, 120) ? " · " + text(d.scanCoverage, 120) : "")],
+    ["异动状态", state + " · " + (beijingTime(d.asOf) || UNJUDGED)],
+    ["命中 / 已判定", usable && counts && c.evaluated > 0
+      ? (d.total ?? UNJUDGED) + " / " + c.evaluated +
+        (d.count == null ? "" : " · 本页 " + d.count + " 只 · 展示 " + visible.length + " 只")
+      : UNJUDGED],
+    ["判定覆盖", usable && counts && c.eligible > 0
+      ? c.evaluated + " / " + c.eligible + " · 缺日线 " + c.missingHistory + " · 未处理 " + c.unprocessed
+      : UNJUDGED],
     ["行情快照时点", beijingTime(d.stockSnapshotAt) || UNJUDGED],
   ];
-  if (text(d.note, 200)) rows.push(["回包说明", text(d.note, 200)]);
-  for (const item of (items || []).slice(0, 8)) {
+  if (usable && text(d.note, 200)) rows.push(["回包说明", text(d.note, 200)]);
+  for (const item of visible) {
     const o = item && typeof item === "object" ? item : {};
+    const stage = o.status === "top" ? "达到" : o.status === "near" ? "接近" : null;
+    const gain = o.days === 3 && Number.isFinite(o.gain) ? "3 日累计 " + o.gain + "%" : UNJUDGED;
+    const threshold = stage && Number.isFinite(o.threshold) ? stage + " " + o.threshold + "% 观察阈值" +
+      (o.status === "near" && Number.isFinite(o.nearThr) ? "（接近线 " + o.nearThr + "%）" : "") : null;
+    const end = o.historyEvidence, day = poolArchiveDate(o.evidenceDay);
+    const basis = end?.endBasis === "intraday-quote" ? "盘中" : end?.endBasis === "daily-bar" ? "日线" : null;
+    const endpoint = day && end?.endDay === day && basis ? basis + "终点 " + day : null;
     rows.push(["异动 · " + (text(o.name, 40) || "") + " " +
       (/^\d{6}$/.test(o.code || "") ? o.code : UNJUDGED),
-      [text(o.kind, 40) || text(o.type, 40) || UNJUDGED,
-       typeof o.pct === "number" && Number.isFinite(o.pct) ? o.pct + "%" : UNJUDGED,
-       beijingTime(o.at) || beijingTime(o.quoteAt) || UNJUDGED,
-       text(o.reason, 120) || UNJUDGED].join(" · ")]);
+      [gain, threshold || text(o.kind, 40) || text(o.type, 40),
+       "当日 " + (Number.isFinite(o.pct) ? o.pct + "%" : UNJUDGED), endpoint,
+       beijingTime(o.quoteAt) || beijingTime(o.at), text(o.reason, 120)].filter(Boolean).join(" · ")]);
   }
-  if (items && !items.length && d.status === "ok")
-    rows.push(["异动条目", "本次缓存扫描无命中（不等于全市场无异动）"]);
+  if (usable && !items.length && d.status === "ok")
+    rows.push(["异动条目", counts && d.total === 0 ? "本次缓存扫描无命中（不等于全市场无异动）"
+      : "未返回条目，覆盖待核对（不等于全市场无异动）"]);
   rows.push(...radarScopeRows(d, radarReply));
   rows.push(["触发边界", "本卡只读缓存结果（GET cacheOnly），不强制扫描；强制扫描请到编辑工作区"]);
   return { rows, issues };

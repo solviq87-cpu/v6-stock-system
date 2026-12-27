@@ -35,12 +35,23 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
     !Number.isSafeInteger(parts[0]?.revision)||parts[0].revision<1)return base;
  const p=parts[0],raw=p.strategyEvidence;
  if(!Array.isArray(raw)||raw.length>24)return base;
+ // A fresh quote may predate the revision carrying a renewed rule hit.
+ // firstSeenAt survives such revisions and cannot substitute for observedAt.
+ if(Object.hasOwn(p,'observedAt')&&!atDay(p.observedAt))return base;
  const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
  let missing=0;
+ if(raw.length&&(!str(p.strategyVersion)||Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==p.strategyVersion))
+  conflicts.add('record-rule-version-mismatch');
  if(quoteConflict===true||p.kind==='conflict'||row.kind==='conflict')conflicts.add('original-quote-conflict');
  if(row.currentValid===true&&(row.kind!=='observed'||p.kind!=='observed'))conflicts.add('inconsistent-current-state');
  for(const hit of raw){
   if(!str(hit?.id)||!str(hit?.version)||!str(hit?.source)||!atDay(hit?.quoteAt)||!atDay(hit?.firstSeenAt)){missing++;continue;}
+  if(p.observedAt!=null&&(hit.quoteAt>p.observedAt||hit.firstSeenAt>p.observedAt)){
+   missing++;conflicts.add('rule-after-revision');continue;
+  }
+  if(Object.hasOwn(hit,'price')&&!positive(hit.price)){
+   missing++;conflicts.add('invalid-rule-price');continue;
+  }
   if(['code','symbol'].some(k=>Object.hasOwn(hit,k)&&hit[k]!==row.code)){
    missing++;conflicts.add('original-rule-security-conflict');continue;
   }
@@ -63,7 +74,7 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  }
  const currentClock=dayOf(now)===day&&atDay(row.currentQuoteAt)&&now-row.currentQuoteAt<=15000&&str(row.currentQuoteSource)&&
   typeof row.currentPrice==='number'&&Number.isFinite(row.currentPrice)&&row.currentPrice>0;
- const confirmed=conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
+ const confirmed=!missing&&conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
  for(const [key,g]of groups){
   const ambiguous=g.identities.size!==1||g.prices.size>1||byId.get(g.id).size!==1||(str(p.strategyVersion)&&p.strategyVersion!==g.version);
   const sample=g.identities.size===1?[...g.identities.values()][0]:null;

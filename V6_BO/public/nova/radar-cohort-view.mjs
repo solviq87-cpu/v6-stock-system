@@ -136,7 +136,7 @@ function dailyReadout(r){
 export function cohortReadout(r,request){
  const unknown=['跨日战绩回执待核验'];
  if(!validCohortScope(request)||r?.schemaVersion!==1||r.scope!=='editor-public-radar-strategy-cohort-v1'||
-  r.fromDay!==request.fromDay||r.day!==request.day||r.code!==request.code||!time(r.asOf)||new Date(r.asOf+28800000).toISOString().slice(0,10)<r.day||
+  r.fromDay!==request.fromDay||r.day!==request.day||r.code!==request.code||!time(r.asOf)||r.asOf>Date.now()||new Date(r.asOf+28800000).toISOString().slice(0,10)<r.day||
   r.basis!=='first-discovery-to-next-session-close-gross-price-change'||!['fullMarketCertified','historyCompletenessCertified','performanceCertified','rankingModified','canTrade'].every(k=>r[k]===false)||
   !['independentEvidenceCount','probability','winRate','realizedProfit'].every(k=>r[k]===null))return unknown;
  const header=(r.code||'所请求留存范围')+' · '+r.fromDay+' 至 '+r.day+' · 截至 '+dateTime(r.asOf);
@@ -156,7 +156,10 @@ export function cohortReadout(r,request){
  const complete=r.scopeComplete&&c.unattributedRoots===0,keys=new Set(),lines=[];
  for(const g of r.strategies){
   const key=JSON.stringify([g?.id,g?.version]),ps=g?.providers;
-  if(keys.has(key)||!label(g?.id)||!label(g.version)||!stats(g)||!g.samples||g.samples>c.samples-c.unattributedRoots||g.observed>c.observed||
+  // Strategies can overlap. Each one is still a subset of the same roots.
+  if(keys.has(key)||!label(g?.id)||!label(g.version)||!stats(g)||!g.samples||g.samples>c.samples-c.unattributedRoots||
+    fields.some(k=>g[k]>c[k])||g.observedDays>c.observedDays||
+    g.observed>0&&g.observed===c.observed&&!equal(g.averagePriceChangePct,c.averagePriceChangePct)||
     !Array.isArray(ps)||!ps.length||ps.length>g.samples||!conserve(g,ps)||g.providerScope!==(ps.length>1?'mixed-original-providers':'single-original-provider')||
     !comparison(g,complete,ps.length>1)||new Set(ps.map(x=>x.provider)).size!==ps.length||
     !ps.every(x=>label(x.provider)&&comparison(x,complete))||!conserve(g.early,ps.map(x=>x.early))||!conserve(g.late,ps.map(x=>x.late)))return unknown;

@@ -1,3 +1,7 @@
+## 2026-12-27 · PR #1151 · 持仓与雷达时点
+
+[原入口、反例与复现](docs/validation/fayo-unified-20261226/proof/risk-radar/README.md)。未部署，无迁移。回退本增量至 3e29ad44，静态缓存版本一并还原，运行账本保留。所有者及通知专线仍独立。
+
 ## 2026-12-26 · PR #1151 · 增量日线与恢复
 
 [TXT 交接](docs/validation/fayo-1151-handoff.txt)及[本轮回读](docs/validation/fayo-1151-progress.md#batch350)。仅候选，无迁移或生产变更。可单独检出 82203c67 对照，不覆盖持久化目录。

@@ -1,0 +1,6 @@
+{"time":1796351410000,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":1796351409500,"valid":true,"priority":"confirmed-observation","aligned":2,"confluence":"multiple-same-quote","exact":2,"conflicts":[]}
+{"time":1796351409999,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":1796351409500,"valid":true,"priority":"unknown","aligned":null,"conflicts":[]}
+{"time":1796351409800,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":1796351409500,"valid":true,"priority":"unknown","aligned":null,"conflicts":[]}
+{"time":1796351409799,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":null,"valid":false,"priority":"unknown","aligned":null,"conflicts":[]}
+{"time":1796351410000,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":1796351409500,"valid":true,"priority":"confirmed-observation","aligned":2,"confluence":"multiple-same-quote","exact":2,"conflicts":[]}
+{"time":1796351426000,"revision":2,"first":1796351400000,"confirmed":1796351410000,"quote":null,"valid":false,"priority":"archive-review","aligned":0,"confluence":"no-current-confirmation","exact":0,"conflicts":[]}
