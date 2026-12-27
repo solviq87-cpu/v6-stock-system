@@ -55,6 +55,13 @@ try {
             $available+= $d
         }
     }
+    # Preserve an explicitly selected distro; never silently switch to another ledger.
+    $preferred=$null
+    if(Test-Path -LiteralPath $distributionFile -PathType Leaf) {
+        $preferred=([IO.File]::ReadAllText($distributionFile)).Trim()
+        if($preferred -notin @('Ubuntu-24.04','Ubuntu')) { throw '已保存的 Ubuntu 选择无效，拒绝自动修改账户位置。' }
+        if($available -notcontains $preferred) { throw '上次安装使用的 Ubuntu 不可用；拒绝切换到另一个账户环境。' }
+    }
     if($available.Count -eq 0) {
         if(-not (Consent '此电脑还没有 Ubuntu WSL。是否允许执行微软官方 WSL 安装？Windows 可能要求管理员批准、重启以及第一次设置 Ubuntu 用户密码。')) {
             Notice '已保留桌面快捷方式。以后双击它，可继续检查环境；本次未安装 WSL。'
@@ -65,19 +72,13 @@ try {
         Notice '已执行微软 WSL 安装。若提示需要重启，请先重启 Windows；然后打开 Ubuntu 完成首次本机用户设置，再双击桌面「天枢智策 V6」，选择「继续安装环境」。'
         exit 0
     }
-    # Preserve an explicitly selected distro; never silently switch to another ledger.
-    $preferred=$null
-    if(Test-Path -LiteralPath $distributionFile -PathType Leaf) {
-        $preferred=([IO.File]::ReadAllText($distributionFile)).Trim()
-        if($preferred -notin @('Ubuntu-24.04','Ubuntu')) { throw '已保存的 Ubuntu 选择无效，拒绝自动修改账户位置。' }
-        if($available -notcontains $preferred) { throw '上次安装使用的 Ubuntu 不可用；拒绝切换到另一个账户环境。' }
-    }
     # WSL boots with the existing default user; never create a Linux user or reset a password.
     $oldLocations=@()
     foreach($d in $available) {
-        $found=(& $wsl.Source --distribution $d --exec bash -c 'if [ -e "$HOME/.tian-shu-local" ]; then printf EXISTING; else printf NONE; fi' 2>$null | Out-String).Trim()
+        $found=(& $wsl.Source --distribution $d --exec bash -c 'root=$HOME/.tian-shu-local; if [[ $HOME != /* || $HOME == / || ! -d $HOME || ! -x $HOME || -L $root || -L $root.updater ]]; then printf UNSAFE; elif [[ -d $root ]]; then printf EXISTING; elif [[ -e $root ]]; then printf UNSAFE; elif [[ -e $root.updater ]]; then printf RECOVERY; else printf NONE; fi' 2>$null | Out-String).Trim()
         if($LASTEXITCODE -ne 0) { throw ('无法检查 '+$d+' 的已有数据。请先从开始菜单打开 Ubuntu 完成首次设置。') }
         if($found -eq 'EXISTING') { $oldLocations+= $d }
+        elseif($found -eq 'RECOVERY') { throw ('发现 '+$d+' 的独立更新或恢复目录。请先完成原账户恢复，不得在其他 Ubuntu 新建账户。') }
         elseif($found -ne 'NONE') { throw ('无法确认 '+$d+' 的原安装目录。') }
     }
     if($oldLocations.Count -gt 1) { throw '发现多个 Ubuntu 账户目录。为了保护原有账本，不能自动选择。' }
@@ -104,7 +105,7 @@ try {
         }
     }
     function Node-Ready([string]$d) {
-        $rawVersion=(& $wsl.Source --distribution $d --exec bash -c 'export PATH="$HOME/.local/bin:$PATH"; node --version' 2>$null | Out-String).Trim()
+        $rawVersion=(& $wsl.Source --distribution $d --exec bash -c 'export PATH="$HOME/.local/bin:$PATH"; command -v node >/dev/null || exit 7; node --version' 2>$null | Out-String).Trim()
         if($LASTEXITCODE -ne 0 -or $rawVersion -notmatch '^v([0-9]+)\.([0-9]+)\.') { return $false }
         $major=[int]$Matches[1];$minor=[int]$Matches[2]
         return ($major -gt 22 -or ($major -eq 22 -and $minor -ge 6))
@@ -141,8 +142,15 @@ try {
         if($line.Count -ne 1) { throw ('无法可靠读取 '+$action+' 的后台状态。') }
         return ($line[0] | ConvertFrom-Json)
     }
+    $installed=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    if($installed -cnotmatch '^[a-f0-9]{40}$') { throw '安装包版本无效。' }
     $status=Run-Control 'Status'
+    # Reinstallation is not consent to start or stop a different backend.
+    if($status.code -ne 'not-initialized' -and $status.sourceSha -cne $installed) {
+        throw '已有后台与安装包版本不同。未启动、停止或替换原后台，请先通过原管理器核对版本和更新记录。'
+    }
     if($status.code -eq 'not-initialized') {
+        if($oldLocations.Count -ne 0) { throw '已发现的安装目录在检查期间消失，拒绝重复建账。' }
         if(-not (Consent '没有发现本程序在当前 Ubuntu 用户目录的正式安装。是否建立全新的私有本机研究账户？模拟自动交易和外发通知保持关闭，不接管已有云端账户。')) {
             Notice '未新建本机账户。你随时可以在桌面程序里继续安装。'
             exit 0
@@ -166,8 +174,8 @@ try {
         throw '后台未通过本机健康检查。运行目录和备份保持原样。'
     }
     # The Phoenix home and the owner login shell are distinct HTTP entries.
-    $installed=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
-    if($installed -cnotmatch '^[a-f0-9]{40}$' -or $ready.sourceSha -cne $installed) {
+    $checkedPackage=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    if($checkedPackage -cne $installed -or $ready.sourceSha -cne $installed) {
         throw '运行版本与安装包不同。已保留原账户，请在桌面管理器核对原版本，勿重复初始化。'
     }
     function Check-Entry([string]$uri,[string]$asset,[string]$marker) {
