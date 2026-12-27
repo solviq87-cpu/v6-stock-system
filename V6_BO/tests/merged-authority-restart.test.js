@@ -34,11 +34,21 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
  const salt=crypto.randomBytes(16).toString('hex');
  let device=crypto.randomBytes(32).toString('hex');
  fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{[crypto.createHash('sha256').update(device).digest('hex')]:{role:'edit',fp:'restart-test'}}}));
- const calendarDate=new Date(Date.now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
+ // Keep all three isolated server boots and simulated quotes on the same
+ // continuous-session clock. Real timers, sockets and process exits still run.
+ const calendarDate='2026-11-05';
+ const offset=Date.parse(calendarDate+'T09:30:10+08:00')-Date.now();
+ const clock=path.join(tmp,'restart-clock.cjs');
+ fs.writeFileSync(clock,`const RealDate=Date;
+ global.Date=class extends RealDate {
+  constructor(...args){super(...(args.length?args:[RealDate.now()+(${offset})]));}
+  static now(){return RealDate.now()+(${offset});}
+ };`);
+ fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
 
  let child,logs='';
  const start=async()=>{
-  child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json')},stdio:['ignore','pipe','pipe']});
+  child=spawn(process.execPath,['--require',clock,'server.js'],{cwd:tmp,env:{...process.env,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json')},stdio:['ignore','pipe','pipe']});
   child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
   for(let i=0;i<100;i++){
    if(child.exitCode!==null)throw Error('server exited '+logs.slice(-1500));
@@ -53,8 +63,14 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
   await start();let token=await login();
   const command=async b=>{const r=await request(p,'/api/research/order-account','POST',{accountId:'pool',...b},token);assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.result;};
   await command({action:'submit',order:{orderId:'restart300',symbol:'600000',side:'buy',quantity:300,limitPrice:10,tradeDate:calendarDate}});
-  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:Date.now(),volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
+  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:Date.now()+offset,volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
   const fill={action:'fill',orderId:'restart300',eventId:'restart100',quote};
+  const before=await command({action:'read'});
+  const denied=await request(p,'/api/research/order-account','POST',{accountId:'pool',...fill,
+   quote:{...quote,timestamp:Date.parse(calendarDate+'T09:29:59+08:00')}},token);
+  assert.equal(denied.body.ok,false);
+  assert.match(denied.body.error,/连续竞价/);
+  assert.deepEqual(await command({action:'read'}),before);
   const partial=await command(fill);assert.equal(partial.orders.restart300.state.status,'partial');assert.equal(partial.account.cash,98995);assert.equal(partial.account.positions['600000'].quantity,100);
   await stop();await start();token=await login();
   assert.deepEqual(await command({action:'read'}),partial);
