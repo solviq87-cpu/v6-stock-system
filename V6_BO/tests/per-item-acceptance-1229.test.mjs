@@ -97,6 +97,23 @@ test('WB123 governor archive is distinct from the reviewed concurrent readback i
   const base=require('node:zlib').gunzipSync(fs.readFileSync(path.join(V,'fayo-1151-wb123','market-request-governor.js.gz')));
   const current=fs.readFileSync(path.join(ROOT,file));
   assert.equal(digest(base),'8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7');
-  assert.equal(digest(current),'5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49');
+  // Account for exactly the reviewed desktop-only refusal, byte for byte.
+  // Require its position before budget allocation and keep the original
+  // concurrent reader digest binding every byte outside the insertion.
+  const guard=`    // A Windows review installation is permitted to read the attached archive
+    // only. Refuse even fallback and worker calls before touching the shared
+    // provider budget. This is local policy, never a supplier response.
+    if(process.env.V6_LOCAL_READONLY_MARKET==='1'){
+      const error=restrictionError(provider,null,null,'local-readonly');
+      error.message='本机仅供历史复盘，未向行情源发送请求';
+      error.rejectedBeforeStart=true;
+      return Promise.reject(error);
+    }
+`;
+  const offset=current.indexOf(guard+'    const bucket = bucketFor(provider);\n    bucket.measurement.submitted++;');
+  assert.ok(offset>0);
+  assert.equal(offset,current.lastIndexOf(guard));
+  const reviewed=Buffer.concat([current.subarray(0,offset),current.subarray(offset+Buffer.byteLength(guard))]);
+  assert.equal(digest(reviewed),'5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49');
   assert.notDeepEqual(base,current);
 });

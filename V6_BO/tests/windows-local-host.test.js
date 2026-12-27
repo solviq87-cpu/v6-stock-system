@@ -201,3 +201,21 @@ test('WSL status reaches first-run consent without writing, recovery journal blo
  assert.equal(fs.readFileSync(sentinel,'utf8'),'pending');
  assert.equal(fs.existsSync(root),false);
 });
+
+test('a disabled upstream with a residual URL or token cannot start the standalone desktop',async t=>{
+ const f=setup(t);
+ await f.run('init',['--bundle',f.bundle]);
+ const file=path.join(f.root,'app/config.json'),config=JSON.parse(fs.readFileSync(file));
+ const url='https://example.invalid',token='isolated-test-only';
+ for(const residual of [{url},{token},{url,token}]){
+  const raw=JSON.stringify({...config,syncUpstream:{enabled:false,...residual}});
+  fs.writeFileSync(file,raw);
+  for(const flags of [[],['--smoke']]){
+   const result=await f.run('start',flags,{port:await freePort()});
+   assert.equal(result.code,'external-delivery-not-disabled');
+   assert.equal(JSON.stringify(result).includes(token),false);
+   assert.equal(fs.existsSync(path.join(f.root,'run/process.json')),false);
+   assert.equal(fs.readFileSync(file,'utf8'),raw);
+  }
+ }
+});

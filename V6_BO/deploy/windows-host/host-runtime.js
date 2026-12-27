@@ -106,7 +106,10 @@ return child();};}cp.exec=child;cp.execSync=child;cp.fork=child;require('node:wo
 `;}
 function metadata(root,deps={}){privateDir(root);const meta=json(path.join(root,'installation.json'),16384,true);requireThat(meta&&meta.schemaVersion===1&&(meta.ready===true||meta.ready===false&&updateGuard(root,deps)===true)&&SHA.test(meta.sourceSha)&&HASH.test(meta.manifestHash),'invalid-installation');privateDir(path.join(root,'app'));privateDir(path.join(root,'run'));return meta;}
 function safeStartup(root,deps={}){const config=json(path.join(root,'app/config.json'),16384,true),paper=json(path.join(root,'app/paper.json'),4*1024*1024,true);
- requireThat(config.pushRole==='replica'&&config.syncUpstream?.enabled===false&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>!Object.hasOwn(config,k)||config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
+ // A disabled legacy sync URL/token can still be consumed by replica polling
+ // and prevents local owner recovery. Do not edit or migrate private settings.
+ const upstream=config.syncUpstream;
+ requireThat(config.pushRole==='replica'&&upstream?.enabled===false&&!upstream.url&&!upstream.token&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>!Object.hasOwn(config,k)||config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
  requireThat(paper.pool?.enabled===false&&paper.pre?.enabled===false,'paper-not-disabled');
  const manifestBytes=read(path.join(root,'source-manifest.json'),8*1024*1024,true),meta=metadata(root,deps);requireThat(digest(manifestBytes)===meta.manifestHash,'installed-manifest-changed');const manifest=JSON.parse(manifestBytes);
  // Top-level JSON seeds may be maintained by the server; executable source remains fixed.
