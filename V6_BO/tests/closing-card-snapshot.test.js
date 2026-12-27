@@ -408,3 +408,10 @@ test('only a newer reconciled zero survives restart and agrees with the unpaged 
  assert.equal(classify({...page,totalSignals:1},'matches'),'unjudged');
  assert.equal(classify({...page,offset:1},'matches'),'unjudged');
 });
+
+test('closing cards reuse the display window without a reverse module dependency',()=>{
+  const display=require('../src/core/market-display-snapshot');
+  assert.equal(beforeClose,display.beforeClose);
+  const source=fs.readFileSync(require.resolve('../src/core/market-display-snapshot'),'utf8');
+  assert.ok(!require('../src/core/wb129-architecture-audit.cjs').parseLiteralImports(source).includes('./closing-card-snapshot'));
+});

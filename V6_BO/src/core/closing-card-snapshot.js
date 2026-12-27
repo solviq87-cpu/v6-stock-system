@@ -6,7 +6,7 @@ const fs = require('node:fs'),
 const { quoteObservationView } = require('./quote-observation-view');
 const { sameSourceIndexDiffers, crossSourceIndexDiffers } = require('./session-index-feed');
 const { isAShareCalendarDate } = require('./a-share-calendar');
-const { marketFieldDay } = require('./market-display-snapshot');
+const { marketFieldDay, beforeClose } = require('./market-display-snapshot');
 const STATE_FIELDS = [
   'pool',
   'global',
@@ -124,11 +124,6 @@ function latestIndexObservations(saved, current, now) {
     indices.push({...clean(row), ...quoteObservationView(row, now)});
   }
   return indices;
-}
-function beforeClose(now) {
-  const d = new Date(now + 28800000),
-    m = d.getUTCHours() * 60 + d.getUTCMinutes();
-  return (m >= 555 && m <= 690) || (m >= 780 && m < 900);
 }
 // Lunch is part of today's session. Only pre-open, exchange holidays and
 // after-close reads use the shared end-of-day bundle.

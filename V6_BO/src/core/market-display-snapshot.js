@@ -26,6 +26,12 @@ const dayOf = at => validTime(at)
   ? new Date(at + 8 * 3600000).toISOString().slice(0,10).replaceAll('-','') : '';
 const validDay = day => typeof day === 'string' && /^\d{8}$/.test(day) &&
   dayOf(Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T04:00:00Z')) === day;
+// Display-only minute window. It grants no execution or trading authority.
+function beforeClose(now) {
+  const d = new Date(now + 28800000),
+    m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return (m >= 555 && m <= 690) || (m >= 780 && m < 900);
+}
 function normalizedDay(v){
  const raw=typeof v==='string'?v:Number.isSafeInteger(v)&&v>=10000000&&v<=99999999?String(v):'';
  const day=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw.replaceAll('-',''):raw;
@@ -276,7 +282,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     const today=dayOf(now),sourceDay=originalQuoteDay(state,now,isSessionDay);
     // A retained provider quote can seed an old installation, but cannot replace
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
-    const liveWindow=require('./closing-card-snapshot').beforeClose(now);
+    const liveWindow=beforeClose(now);
     const currentSession=openDay&&liveWindow&&sourceDay===today;
     const baseObservation=currentSession?baseStockObservation(state,now):null;
     // A fresh quote from the closing auction can advance the presentation
@@ -396,4 +402,4 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
   }
   return {select};
 }
-module.exports={createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay};
+module.exports={beforeClose,createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay};
