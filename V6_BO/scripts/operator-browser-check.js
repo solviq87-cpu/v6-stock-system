@@ -1,27 +1,31 @@
 #!/usr/bin/env node
 'use strict';
-// Optional end-to-end browser check against a fresh, isolated server.
-// Fixture account, credentials and evidence never enter the real deployment.
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),net=require('node:net'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+// Historical research page in an isolated recovery fixture only. Both readers
+// must log in again with their own device and the same owner's password.
+const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
 (async()=>{
- const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-operator-browser-'));
- const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
- const copy=rel=>{const source=path.join(root,rel);if(fs.existsSync(source))fs.cpSync(source,path.join(temp,rel),{recursive:true});};
- for(const rel of ['server.js','src','strategies','public','package.json'])copy(rel);
- for(const name of fs.readdirSync(root))if(name.endsWith('.js')&&name!=='server.js')copy(name);
- const salt=crypto.randomBytes(16).toString('hex'),password='fixture-'+crypto.randomBytes(8).toString('hex');fs.writeFileSync(path.join(temp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync(password,salt,32).toString('hex'),devices:{}}));
  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10),prior=new Date(Date.parse(today)-86400000).toISOString().slice(0,10);
- fs.writeFileSync(path.join(temp,'calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-fixture-not-official',from:prior,to:today,sessions:[{date:prior,open:true},{date:today,open:true}]}));
- const child=spawn(process.execPath,['server.js'],{cwd:temp,env:{...process.env,PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_ORDER_ACCOUNTS_DIR:path.join(temp,'data/order-accounts'),V6_TRADING_CALENDAR_FILE:path.join(temp,'calendar.json'),V6_RESEARCH_CACHE_DIR:path.join(temp,'empty-cache')},stdio:['ignore','pipe','pipe']});let logs='';child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
+ const calendar={schemaVersion:1,exchange:'SSE',source:'test-fixture-not-official',from:prior,to:today,sessions:[{date:prior,open:true},{date:today,open:true}]};
+ const widths=[1536,390];
+ const fixture=await createFixture({count:0,legacyFrontend:true,enrolled:widths.map(width=>'operator-browser-'+width),
+  extraGuard:`{
+   const path=require('node:path');
+   process.env.V6_ORDER_ACCOUNTS_DIR=path.join(__dirname,'data/order-accounts');
+   process.env.V6_RESEARCH_CACHE_DIR=path.join(__dirname,'empty-cache');
+   process.env.V6_TRADING_CALENDAR_FILE=path.join(__dirname,'calendar.json');
+   require('node:fs').writeFileSync(process.env.V6_TRADING_CALENDAR_FILE,JSON.stringify(${JSON.stringify(calendar)}));
+  }`});
+ const {port}=fixture;
  let browser;const report=[];
  try{
-  let ready=false;for(let i=0;i<100;i++){if(child.exitCode!==null)throw Error('Isolated server exited');try{const r=await fetch(`http://127.0.0.1:${port}/api/lock/status`);if(r.ok){ready=true;break;}}catch{}await delay(100);}assert.ok(ready,'Isolated server failed to start');
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||undefined,headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
-  for(const width of [1536,390]){
+  for(const width of widths){
    const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   const login=await page.request.post(`http://127.0.0.1:${port}/api/lock/unlock`,{data:{password,role:'edit',fp:'operator-browser-'+width}});const auth=await login.json();assert.equal(auth.ok,true);
+   const {body:auth}=await fixture.relogin('operator-browser-'+width);
+   assert.equal(auth.ok,true);assert.equal(auth.role,'edit');
+   assert.notEqual(auth.token,fixture.token);
    await page.goto(`http://127.0.0.1:${port}/research.html`);await page.locator('#token').fill(auth.token);
    const api=async(action,extra={})=>{const r=await page.request.post(`http://127.0.0.1:${port}/api/research/order-account`,{headers:{Authorization:'Bearer '+auth.token},data:{accountId:'pool',action,...extra}});const result=await r.json();assert.equal(result.ok,true,result.error);return result.result;};
    await page.locator('#authorityRead').click();await page.waitForFunction(()=>document.getElementById('authorityStatus').textContent.includes('主账户已刷新'));
@@ -45,6 +49,6 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
    const layout=await page.evaluate(()=>({viewport:innerWidth,bodyWidth:document.body.scrollWidth}));assert.ok(layout.bodyWidth<=width);assert.deepEqual(errors,[]);
    report.push({width,...layout,previewReadOnly:true,importAtomic:true,cashUnchanged:true,noOrders:true,readiness:true,adaptiveForecastCards:8,researchRevisionUnchanged:true,accountSwitchInvalidates:true,uncaughtErrors:errors.length});await page.close();
   }
- }finally{if(browser)await browser.close();child.kill('SIGTERM');await delay(300);if(child.exitCode===null)child.kill('SIGKILL');fs.rmSync(temp,{recursive:true,force:true});}
- console.log(JSON.stringify({ok:true,fixtureOnly:true,report},null,2));
+ }finally{try{await browser?.close();}finally{await fixture.close();}}
+ console.log(JSON.stringify({ok:true,fixtureOnly:true,scope:'legacy recovery only',report},null,2));
 })().catch(e=>{console.error(String(e.stack||e));process.exitCode=1;});
