@@ -265,7 +265,14 @@ function syntheticScores(rows, ids, orientation, weights) {
   if (usable.length < ids.length + 1) return null;
   const cols = Object.fromEntries(ids.map(id => [id, percentileScore(usable.map(r => r.values[id]))]));
   if (Object.values(cols).some(c => c === null)) return null;
-  return { rows: usable, scores: usable.map((r, i) => ids.reduce((s, id) => s + (orientation[id] || 1) * (weights[id] || 1) * cols[id][i], 0) / ids.length) };
+  // Mean ranks are multiples of 1/(2*n). Sum their integer numerators
+  // before dividing in the unit-weight arm, so genuine ties stay tied.
+  if (ids.every(id => (weights[id] ?? 1) === 1 && Math.abs(orientation[id] ?? 1) === 1)) {
+    const m = 2 * usable.length;
+    return { rows: usable, scores: usable.map((_, i) => ids.reduce((s, id) =>
+      s + (orientation[id] ?? 1) * Math.round(m * cols[id][i]), 0) / (m * ids.length)) };
+  }
+  return { rows: usable, scores: usable.map((r, i) => ids.reduce((s, id) => s + (orientation[id] ?? 1) * (weights[id] ?? 1) * cols[id][i], 0) / ids.length) };
 }
 
 // 去同义消融：原因子冗余模块（训练折）+ 抑制后合成 RankIC 对照。

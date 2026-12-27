@@ -11,6 +11,10 @@ const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
 const {isPublicAshareSymbol}=require('./public-stock-history');
+// The official 2026-12-02 roster includes 302132 (ChiNext). Limit this
+// evidence to coverage accounting. It grants no trading or history access
+// and does not establish membership of any neighbouring 302xxx issue.
+const coverageSymbol=s=>isPublicAshareSymbol(s)||s==='302132';
 const ABSENCE_STATES=new Set(['unknown','stale','legal-close','true-zero']);
 // WB07: identity vocabulary is closed. A caller cannot invent a unit or
 // adjustment label; mixed legal values still surface as batch MIX conflicts.
@@ -40,7 +44,7 @@ function quoteIdentity(row,context){
  for(const k of IDENTITY_FIELDS){
   if(typeof row[k]!=='string'||!row[k].trim()||row[k]!==row[k].trim())return null;
  }
- if(!isPublicAshareSymbol(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
+ if(!coverageSymbol(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
  if(!UNIT_VALUES.has(row.unit)||!ADJUST_VALUES.has(row.adjust))return null;
  const originAt=researchInstant(row.originClock),receivedAt=researchInstant(row.receivedAt),firstKnownAt=researchInstant(row.firstKnownAt);
  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt)
@@ -78,7 +82,7 @@ function auditQuoteCoverage(input){
  if(!Number.isInteger(d)||d<=0)return empty;
  const supplied=input.roster instanceof Set?[...input.roster]:Array.isArray(input.roster)?input.roster:null;
  const rosterValid=supplied!==null&&supplied.length===d&&new Set(supplied).size===d&&
-  supplied.every(isPublicAshareSymbol);
+  supplied.every(coverageSymbol);
  if(supplied!==null&&!rosterValid)return Object.freeze({...empty,denominatorKnown:true,denominator:d,
   missing:null,reason:'INVALID_ROSTER'});
  const roster=rosterValid?new Set(supplied):null,rows=Array.isArray(input.rows)?input.rows:[];

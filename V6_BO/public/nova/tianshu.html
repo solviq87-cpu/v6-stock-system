@@ -10144,7 +10144,7 @@ $("#riskReload")?.addEventListener("click",async function(){
   if(_risk?.raw?.openingRisk){_risk={..._risk,raw:{..._risk.raw,openingRisk:null}};renderOpeningRisk09()}
   try{
     var env=await TianShuAPI.risk();
-    if(seq!==riskReloadSeq||!editorMenu())return;
+    if(seq!==riskReloadSeq||!editorMenu()||!btn.isConnected)return;
     if(bookRead.turn!==newsBookTurn&&(!newsBook?.book?.declarationRevision||
        newsBook.book.declarationRevision!==env.data?.raw?.declarationRevision)){
       showDeclarationTerms("申报簿已变化，请重读风控");

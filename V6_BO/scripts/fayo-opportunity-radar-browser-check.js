@@ -86,6 +86,14 @@ async function workspaceSamples(root,now){
   observationHash:observation.observationHash,bars:observation.stock.bars},{requestId:'radar_browser_original_prices',now});
  const priceOnlyReceipt=require('../src/core/radar-next-session-review').readRadarNextSessionReview({
   root:path.join(root,historyDay),workspaceRoot,day:historyDay,code,now});
+ // Use the original first-confirmation receipt for every scenario. A mock
+ // with only the price and ID cannot prove this was the selected source.
+ const discovery=priceOnlyReceipt.rows[0].anchor;
+ assert.equal(discovery.rootSignalId,hash(2));
+ assert.equal(discovery.source,'tencent');
+ assert.equal(discovery.discoveredAt,Date.parse(historyDay+'T10:30:00+08:00'));
+ assert.equal(discovery.quoteAt,discovery.discoveredAt-200);
+ assert.equal(discovery.price,10);
  assert.equal(priceOnlyReceipt.rows[0].status,'corporate-action-unknown');assert.equal(priceOnlyReceipt.observedCount,0);
  assert.deepEqual(priceOnlyReceipt.rows[0].priceObservation.ohlc,{open:10,high:12,low:9,close:11});
  function nextSession(missing=false,priceOnly=false){
@@ -94,7 +102,7 @@ async function workspaceSamples(root,now){
    status:'available',rootCount:1,observedCount:missing?0:1,basis:'first-discovery-to-next-session-close-gross-price-change',
    returnPct:null,netReturn:null,realizedProfit:null,rankingModified:false,canTrade:false,
    rows:[{rootSignalId:id,targetDay:'2026-11-23',calendarHash:hash(500),status:missing?'missing-bar':'observed-price-change',
-    anchor:{rootSignalId:id,code,day:historyDay,priceBasis:'unadjusted',price:10},changePct:missing?null:0,close:missing?null:10,receivedAt:now-1,
+    anchor:{...discovery},changePct:missing?null:0,close:missing?null:10,receivedAt:now-1,
     binding:missing?null:{rootSignalId:id,anchorArchiveId:hash(12),targetBarArchiveHash:hash(13),observationHash:hash(14),calendarHash:hash(500)}}]};
   if(!missing)Object.assign(result.rows[0],{ohlc:{open:10,high:12,low:9,close:10},sessionRange:{openChangePct:0,highChangePct:20,lowChangePct:-10,favorableExcursionPct:20,adverseExcursionPct:10}});
   return result;
