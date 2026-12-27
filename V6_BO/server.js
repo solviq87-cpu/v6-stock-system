@@ -14943,11 +14943,22 @@ function sharedMarketRead(kind,edit) {
   // market snapshot. Both clients can reject a changed role before painting.
   state.sessionRole=edit?'edit':null;
   state.snapshotSchemaVersion=1;
+  delete state.localMarket;
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit){
     state.pushLogRevision={boot:RUNNING_RELEASE.capturedAt,revision:PUSH_LOG.readRevision||0};
     state.learningRevision=typeof LEARNALL.modelFingerprint==='function'?LEARNALL.modelFingerprint(LA_DB):null;
     state.systemReadiness=systemReadinessFor();
+    // Local installation diagnostics are a read-time projection. They never
+    // enable a provider or disclose credentials, file paths or remote URLs.
+    if(kind==='state'&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&process.env.HOST==='127.0.0.1'&&
+       state.systemReadiness?.instanceRole==='replica'&&S.config?.syncUpstream?.enabled===false){
+      const {sourceLineage}=require('./src/core/data-source-lineage');
+      state.localMarket={
+        syncEnabled:false,reviewConfigured:!!(process.env.V6_LOCAL_BREADTH_DIR&&process.env.V6_CLOSE_HISTORY_DIR),
+        publicQuotesPending:['tencent','eastmoney','sina'].every(id=>sourceLineage(id)?.access==='permission-review')
+      };
+    }
     // An in-process persisted revision is only a wake-up hint. The protected
     // configuration endpoint still verifies the durable file before use.
     const revision=S.config.userSettingsRevision===undefined?editorConfigRevision():S.config.userSettingsRevision;

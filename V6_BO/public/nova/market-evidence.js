@@ -9,6 +9,27 @@ const chinaDay = now => finite(now) && now > 0 && now < 8e15
 const fingerprint = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const short = (value,max=70) => typeof value === 'string' ? value.slice(0,max) : '';
 
+// A clock identifies the requested session, never the date of a missing quote.
+export function missingLocalMarket(state,now=Date.now()){
+  const clock=state?.marketClock,local=state?.localMarket;
+  if(state?.authenticated!==true||state.sessionRole!=='edit'||state.snapshotSchemaVersion!==1||
+     local?.syncEnabled!==false||typeof local.reviewConfigured!=='boolean'||
+     !validDay(clock?.day)||clock.day!==chinaDay(now)||typeof clock.trading!=='boolean'||
+     clock.trading!==state.trading||state.stocksAt!==0||state.snapshotDay||state.snapshotRetained||
+     state.closeScan||state.localCloseBreadth||state.marketAcquisition||state.closeInputGap)return null;
+  const target=clock.trading?clock.day:state.closeSession?.day;
+  if(clock.trading?clock.openDay!==true||state.closeSession!=null:
+     state.closeSession?.archiveOnlyRead!==true||state.freezeUnavailable!==true||
+     !Number.isSafeInteger(clock.nextOpenAt)||clock.nextOpenAt<=now||!validDay(target)||target>clock.day)return null;
+  const session=clock.trading?'盘中':'休市';
+  const reason=clock.trading?'本机未启用行情同步，请核实授权和采集状态。':
+    local.reviewConfigured?'本机未载入该日复盘，请核对原件日期和完整性。':
+    '本机未启用行情同步，也未配置收盘复盘。请接入获准行情或导入该日复盘原件。';
+  return {session,target,until:Math.min(Date.parse(clock.day+"T00:00:00+08:00")+86400000,clock.trading?Infinity:clock.nextOpenAt),
+    detail:'目标交易日 '+target+' · 暂无行情快照，无法判定选股命中数。'+reason+
+      (local.publicQuotesPending===true?'腾讯、东方财富、新浪的报价许可待核实。':'')};
+}
+
 export function normalizeCandles(rows,{now=Date.now()}={}) {
   const today=chinaDay(now);
   if(!Array.isArray(rows)||!today)return [];
