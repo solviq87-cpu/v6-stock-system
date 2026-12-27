@@ -420,24 +420,35 @@ export function extractC18(payload, opts = {}) {
   badPresent(out, p, 'archiveDay', v => day10(v) !== null);
   badPresent(out, p, 'source', v => str(v) !== null);
   out.source = str(p.source) ? redactText(str(p.source)) : null;
-  const clock = timeMs(p.clockAt ?? p.asOf);
+  // Reject out-of-range numbers before ISO conversion. The historical
+  // dispatcher supplies its own cut-off. Direct reads use the local clock.
+  const readTime = v => {
+    if (typeof v === 'string' && (!day10(v) ||
+        !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(v))) return null;
+    const ms = timeMs(v);
+    return Number.isSafeInteger(ms) && ms <= 8640000000000000 ? ms : null;
+  };
+  const clock = readTime(p.clockAt ?? p.asOf);
   out.clockAt = iso(clock);
-  const now = timeMs(opts.nowAt);
-  if (clock && now && clock > now + 5 * 60000)
+  const now = readTime(opts.nowAt === undefined ? opts.now ?? Date.now() : opts.nowAt);
+  if (!now || (opts.now !== undefined && readTime(opts.now) !== now))
+    out.conflicts.push('读取时点无效或冲突');
+  if (clock && now && clock > now)
     out.conflicts.push('clockAt在未来');
   out.isEstimate = bool(p.isEstimate);
   out.claimedAsTrade = bool(p.claimedAsTrade);
   out.ratioPct = fin(p.ratioPct ?? p.ratio);
   const caliber = str(p.caliber);
-  if (caliber && caliber !== 'etf' && caliber !== 'large-fund'
+  if (caliber !== 'etf' && caliber !== 'large-fund'
       && p.claimedEtf === true)
     out.conflicts.push('非ETF口径冒充ETF大资金');
-  out.tradeClaimAllowed = Object.is(out.isEstimate, false)
-    && out.claimedAsTrade === true;
   if (out.isEstimate === true && out.claimedAsTrade === true)
     out.conflicts.push('估计值冒充成交记录');
-  return finish(out,
+  finish(out,
     ['amount', 'unit', 'source', 'clockAt', 'isEstimate', 'claimedAsTrade']);
+  out.tradeClaimAllowed = out.state === 'ready' && out.isEstimate === false
+    && out.claimedAsTrade === true;
+  return out;
 }
 
 // C19 政策事件与新闻：发布时间≤可知时间；撤回/失效/缺源时

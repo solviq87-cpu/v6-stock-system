@@ -228,3 +228,62 @@ test('candidate/core adapters: missing payload undecided, C03 from routes', () =
   assert.equal(core.undecided.length, 41);
   assert.equal(core.remaining.formallyAcceptedNew, 0);
 });
+
+test('C18 does not declare a retained row ready before its observation clock', () => {
+  const p = OK.C18[0], at = Date.parse(p.clockAt);
+  assert.equal(M.extractC18(p, {nowAt: at}).state, 'ready');
+  assert.equal(M.extractC18(p, {nowAt: at - 1}).state, 'conflict');
+  assert.equal(M.extractC18({...p,clockAt: null}, {nowAt: at}).state, 'missing');
+});
+
+test('C18 missing sources and contradictory claims cannot authorize a trade label', () => {
+  const p = {...OK.C18[0], isEstimate: false, claimedAsTrade: true};
+  assert.equal(M.extractC18(p, { nowAt: p.clockAt }).tradeClaimAllowed, true);
+  for (const bad of [{source:null}, {caliber:'stock',claimedEtf:true}, {isEstimate:true}]) {
+    const observed = M.extractC18({...p,...bad}, { nowAt: p.clockAt });
+    assert.notEqual(observed.state, 'ready');
+    assert.equal(observed.tradeClaimAllowed, false);
+  }
+});
+
+test('C18 dispatch rejects a late or contradictory receipt without losing reported zero', () => {
+  const p = { ...OK.C18[0], amount: 0, isEstimate: false, claimedAsTrade: true };
+  const nowAt = Date.parse(p.clockAt);
+  const good = D.dispatchP1a43('C18', p, { nowAt });
+  assert.equal(good.amount, 0);
+  assert.equal(good.state, 'ready');
+  assert.equal(good.tradeClaimAllowed, true);
+  assert.equal(good.realPayloadVerified, false);
+  for (const [delta, opts] of [
+    [{}, { now: nowAt - 1 }], [{}, { now: nowAt + 1, nowAt }],
+    [{}, { nowAt: NaN }], [{}, { nowAt, day: DAY, tradeDay: '2026-12-17' }],
+    [{ clockAt: '2026-02-30T15:00:00+08:00' }, { nowAt }],
+    [{ clockAt: '2026-12-18T11:00:00' }, { nowAt }],
+    [{ clockAt: 1e22 }, { nowAt }], [{ clockAt: null }, { nowAt }],
+    [{ claimedEtf: true }, { nowAt }], [{ source: '' }, { nowAt }],
+    [{ unit: '' }, { nowAt }], [{ isEstimate: true }, { nowAt }]
+  ]) {
+    const r = D.dispatchP1a43('C18', { ...p, ...delta }, opts);
+    assert.notEqual(r.state, 'ready', JSON.stringify([delta, opts]));
+    assert.equal(r.tradeClaimAllowed, false);
+    assert.equal(r.formallyAcceptedNew, 0);
+  }
+});
+
+test('C18 central dispatch keeps contradictory financial evidence out of every trade claim', async () => {
+  const { dispatchIntegrated } = await import('../public/nova/muse-integration-hub.mjs');
+  const p = { ...OK.C18[0], isEstimate: false, claimedAsTrade: true };
+  const at = Date.parse(p.clockAt);
+  for (const [row, nowAt, valid] of [
+    [p, at, true], [p, at - 1, false], [{ ...p, source: null }, at, false],
+    [{ ...p, caliber: 'stock', claimedEtf: true }, at, false],
+    [{ ...p, isEstimate: true }, at, false],
+  ]) {
+    const result = dispatchIntegrated('C18', row, { nowAt });
+    assert.equal(result.route, 'p1a-dispatch');
+    assert.equal(result.tradeClaimAllowed, valid);
+    assert.equal(result.state === 'ready', valid);
+    assert.equal(result.ok, false);
+    assert.equal(result.acceptance, 'not-formally-accepted');
+  }
+});

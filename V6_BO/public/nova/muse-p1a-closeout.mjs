@@ -1494,6 +1494,7 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
     payloadSource, closure });
   // ok/acceptance/signoff 后置覆盖提取器自报，防单条自报刷绿签收。
   return { ...r, state, ok, missing, conflicts, wired: true, tier,
+    ...(key === 'C18' && state !== 'ready' ? { tradeClaimAllowed: false } : {}),
     extractor: true, acceptance, signoffDelta: 0,
     formallyAcceptedNew: 0, route: 'p1a-dispatch',
     sourceRoute: un.sourceRoute, payloadSource,
