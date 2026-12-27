@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RETIRED_OWNER_ITEMS, permissionFor} from '../public/nova/muse-wiring-permissions.mjs';
+import {RETIRED_OWNER_ITEMS, permissionFor, retiredOwnerRoute} from '../public/nova/muse-wiring-permissions.mjs';
 import {dispatchIntegrated,dispatchP3aWriteIsolated,dispatchP3a69LocalBackend} from '../public/nova/muse-integration-hub.mjs';
 import {dispatchBinding} from '../public/nova/muse-wiring-runtime.mjs';
 import {semanticsEntryGate} from '../public/nova/muse-wiring-envelope.mjs';
@@ -36,6 +36,7 @@ test('原 16 项保留编号，空载荷、带签收标志的旧回执和自报�
   }
   assert.equal(calls,0);
   for(const path of ['/api/lock/pending-approve','/api/lock/pending-list','/api/lock/pending-status','/api/feishu/probe']){
+    assert.equal(retiredOwnerRoute(path),true);
     for(const method of ['GET','POST'])assert.equal(permissionFor('edit',method,path).allow,false);
   }
 });

@@ -26,7 +26,8 @@ export function retiredOwnerItem(id) {
   return typeof id==='string' && RETIRED_OWNER_ITEMS.includes(id.trim().toUpperCase());
 }
 export function retiredOwnerRoute(route) {
-  return route==='/api/lock/pending-list' || route==='/api/lock/pending-approve';
+  return route==='/api/lock/pending-list' || route==='/api/lock/pending-approve' ||
+    route==='/api/lock/pending-status' || route==='/api/feishu/probe';
 }
 export function retiredOwnerField(route, field) {
   return route==='/api/lock/status' && field==='hasViewPassword' ||
