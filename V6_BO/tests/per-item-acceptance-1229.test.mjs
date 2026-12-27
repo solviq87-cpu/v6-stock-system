@@ -95,7 +95,23 @@ test('WB123 governor archive is distinct from the reviewed concurrent readback i
   const file='V6_BO/src/core/market-request-governor.js';
   const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
   const base=require('node:zlib').gunzipSync(fs.readFileSync(path.join(V,'fayo-1151-wb123','market-request-governor.js.gz')));
-  const current=fs.readFileSync(path.join(ROOT,file));
+  const candidate=fs.readFileSync(path.join(ROOT,file));
+  // MD10 covers the interval between the transport marker and invocation.
+  // Verify this unique insertion, then require the exact b661848bd bytes
+  // before applying the independent historical desktop check below.
+  const dispatch=`    // The process may be suspended after start() but before https.get,
+    // execFile or fetch is invoked. Match the shared journal's conservative
+    // boundary at synchronous dispatch return, before awaiting the response.
+    if (!sharedStarts && minIntervalMs && (transport || fetchStarted)) {
+      const dispatchedAt = readClock();
+      if (dispatchedAt !== null) bucket.lastStartAt = dispatchedAt;
+    }
+`;
+  const position=candidate.indexOf(dispatch+'    Promise.resolve(result).then(\n');
+  assert.ok(position>0);
+  assert.equal(position,candidate.lastIndexOf(dispatch));
+  const current=Buffer.concat([candidate.subarray(0,position),candidate.subarray(position+Buffer.byteLength(dispatch))]);
+  assert.equal(digest(current),'db53ca953a6418fe805e12441d013660739b9cbfef57c3660afe697afebc086a');
   assert.equal(digest(base),'8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7');
   // Account for exactly the reviewed desktop-only refusal, byte for byte.
   // Require its position before budget allocation and keep the original

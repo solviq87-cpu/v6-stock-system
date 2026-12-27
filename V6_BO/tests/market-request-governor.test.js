@@ -928,3 +928,24 @@ test('local read-only desktop refuses every supplier before acquiring a budget o
  delete process.env.V6_LOCAL_READONLY_MARKET;
  assert.equal(await g.run(TX,task),1);
 });
+
+test('suspension between wire observation and synchronous transport invocation cannot shorten the start interval',async()=>{
+ for(const kind of ['node-https','curl','fetch']){
+  const clock=fakeClock(),governor=create(clock,{maxActive:2}),wire=[],held=deferred();
+  function send(attempt){
+   if(kind==='fetch')attempt.fetchStart();
+   else attempt.start(kind);
+   if(!wire.length)clock.stall(45);
+   wire.push(clock.elapsed());
+   return held.promise;
+  }
+  const jobs=[governor.run(EM,send),governor.run(EM_HISTORY,send)];
+  await clock.advance(999);
+  assert.deepEqual(wire,[45],kind);
+  await clock.advance(1);
+  assert.deepEqual(wire,[45,1045],kind);
+  held.resolve();
+  await Promise.all(jobs);
+  assert.equal(clock.timerCount(),0);
+ }
+});

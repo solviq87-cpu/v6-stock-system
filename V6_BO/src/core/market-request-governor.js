@@ -703,6 +703,13 @@ function createMarketRequestGovernor({
     let result;
     try { result = item.task(receipt); }
     catch (error) { result = Promise.reject(error); }
+    // The process may be suspended after start() but before https.get,
+    // execFile or fetch is invoked. Match the shared journal's conservative
+    // boundary at synchronous dispatch return, before awaiting the response.
+    if (!sharedStarts && minIntervalMs && (transport || fetchStarted)) {
+      const dispatchedAt = readClock();
+      if (dispatchedAt !== null) bucket.lastStartAt = dispatchedAt;
+    }
     Promise.resolve(result).then(
       value => {
         bucket.active--;
