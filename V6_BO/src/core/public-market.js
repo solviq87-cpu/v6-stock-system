@@ -177,4 +177,34 @@ function matchesIndexLabel(symbol,name){
 function matchesTencentIndex(symbol,fields){
   return fields[2]===symbol.slice(2)&&(!fields[1]||fields[1]==='0'||matchesIndexLabel(symbol,fields[1]));
 }
-module.exports={sameTencentCloseAmount,matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+// An auction minute and a matched opening print consume the same dated
+// supplier envelope. Validate its declarations before discarding any layers.
+function auctionPacketMatches(provider,packet,code,day,receivedAt,symbol){
+  if(!Number.isSafeInteger(receivedAt)||!packet?.data||!['tencent','eastmoney'].includes(provider))return false;
+  const {barOwnersMatch}=require('../strategy/kline-bar-validation');
+  const {quoteSourceAllowsUse,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+  const layers=[packet,packet.data];
+  if(provider==='tencent'){
+    // The top-level code is a protocol result, not a security identifier.
+    if(packet.code!=null&&packet.code!==0)return false;
+    layers[0]={...packet,code:undefined};
+    const series=packet.data[symbol];
+    if(!series)return false;
+    layers.push(series,series.data,series.qt);
+  }
+  if(!barOwnersMatch({code,feed:{source:provider}},layers))return false;
+  return layers.every(row=>{
+    if(!quoteSourceAllowsUse({quoteSource:provider,...row})||row.ok===false||row.success===false||
+       row.rc!=null&&row.rc!==0&&row.rc!=='0'||row.canNotify!==undefined&&row.canNotify!==true||
+       row.baseAnalysisAllowed!==undefined&&row.baseAnalysisAllowed!==true||
+       row.day!=null&&row.day!==day||row.tradeDate!=null&&row.tradeDate!==day)return false;
+    if(['status','state'].some(k=>typeof row[k]==='string'&&/^(?:error|failed|rejected|unavailable|invalid)$/i.test(row[k].trim())))return false;
+    if([row.source,row.provider,row.quoteProvider,row.quoteSource].some(label=>label!=null&&
+       !quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:label})))return false;
+    if(provider==='eastmoney'&&row.eastmoneyMarketId!=null&&
+       String(row.eastmoneyMarketId)!==(/^(?:6|9(?!2))/.test(code)?'1':'0'))return false;
+    const clocks=[row.quoteAt,row.sourceAt,row.receivedAt,row.knownAt,receivedAt].filter(v=>v!=null);
+    return clocks.every((v,i)=>Number.isSafeInteger(v)&&v>0&&(!i||clocks[i-1]<=v));
+  });
+}
+module.exports={auctionPacketMatches,sameTencentCloseAmount,matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};

@@ -558,7 +558,7 @@ const radarScoreVersion=require('node:crypto').createHash('sha256')
 const APP_VER = '20261217ao'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
-const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
+const { userSettingsFile } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces, workbenchLayout } = require('./src/server/user-config-store');
 const assistantSettings = require('./src/server/investment-assistant-settings');
 const {createAssistantPolicyBridge} = require('./src/server/investment-assistant-policy');
@@ -17686,7 +17686,7 @@ async function settleKlineDayCache(force) {
     function saveCorrection(){
       const memory=S.klines.get(code);
       if(memory&&memory!==k&&memory.receivedAt>(k.receivedAt??0))throw Error('已有更新日线，待核对');
-      writePrivateSettings(file,JSON.stringify(k),{beforeRename(){
+      require('./src/server/settings-paths').writePrivateSettings(file,JSON.stringify(k),{beforeRename(){
         if(fs.readFileSync(file,'utf8')!==original)throw Error('日线已更新，需重读');
       }});
       klineSet(code,k);
@@ -25382,7 +25382,7 @@ _httpBootstrap.server.on('error', e => {
 // 密码只用 scrypt 派生 + 加盐哈希保存在 access.json，绝不存明文；校验用 timingSafeEqual 防时序探测
 const ACCESS_FILE = userSettingsFile(__dirname, 'access.json');
 const crypto = require('crypto');
-let accessSecret = require('./src/server/access-settings').loadAccessSettings(ACCESS_FILE, __dirname);
+let {initial:accessSecret, writePrivateSettings} = require('./src/server/access-settings').openAccessStore(ACCESS_FILE, __dirname);
 function saveAccess() {
   try { writePrivateSettings(ACCESS_FILE, JSON.stringify(accessSecret)); return true; }
   catch { console.error('[lock] 认证配置保存失败，请核对私有卷'); return false; }

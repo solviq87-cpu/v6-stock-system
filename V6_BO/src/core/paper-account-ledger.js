@@ -69,6 +69,24 @@ function validateAccount(account) {
     }
   }
 }
+// The transaction ID protects a single request, not the order's remaining
+// shares. Old API callers may omit quantity, but a recorded limit is binding.
+function checkOrderCapacity(events, order, fill) {
+  const limit = Object.hasOwn(order, 'quantity') ? numeric(order.quantity) : null;
+  if (limit !== null && (!Number.isSafeInteger(limit) || limit <= 0)) throw Error('委托数量无效');
+  let total = numeric(fill.quantity);
+  for (const event of events) {
+    if (event.orderId !== order.orderId) continue;
+    if (String(event.symbol) !== String(order.symbol) || event.side !== order.side ||
+        (Object.hasOwn(event, 'orderQuantity') && event.orderQuantity !== limit))
+      throw Error('委托标识与已入账证券、方向或数量冲突');
+    if (!Number.isSafeInteger(event.quantity) || event.quantity <= 0) throw Error('委托历史成交数量无效');
+    if (event.eventId !== fill.eventId) total += event.quantity;
+  }
+  if (!Number.isSafeInteger(total) || (limit !== null && total > limit))
+    throw Error('累计成交数量超过委托数量');
+  return limit;
+}
 function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   const file = path.resolve(filePath);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -100,8 +118,10 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         // Keep the legacy request hash; separately verify the evidence actually posted.
         const priorEvidence=fillEvidenceOf(prior);
         if ((priorEvidence?.fingerprint ?? null) !== (fillEvidence?.fingerprint ?? null)) throw new Error('成交事件ID冲突：已入账报价证据不一致');
+        checkOrderCapacity(account.events, order, fill);
         return { ...account, idempotent: true };
       }
+      const orderQuantity = checkOrderCapacity(account.events, order, fill);
       const gross = money(qty * price);
       if (gross <= 0) throw new Error('成交金额舍入后必须为正数');
       let costBasis=0;
@@ -136,6 +156,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
       }
       if(account.cash<0)throw new Error('成交费用超过现金余额，拒绝透支');
       const event = { eventId: fill.eventId, orderId: order.orderId, symbol: order.symbol, side: order.side, quantity: qty, price, fee, gross, costBasis:money(costBasis), realizedPnl:order.side==='sell'?money(gross-fee-costBasis):0, tradeDate, cashAfter: account.cash,
+        ...(orderQuantity === null ? {} : {orderQuantity}),
         ...(fillEvidence?{timestamp:fillEvidence.executionAt,fillEvidence:JSON.parse(JSON.stringify(fillEvidence))}:{}) };
       account.events.push(event); Object.defineProperty(account.eventHashes, fill.eventId, {value:eventHash, enumerable:true, configurable:true, writable:true});
       account.updatedAt = new Date().toISOString();
@@ -156,4 +177,4 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   }
   return Object.freeze({ transact, read });
 }
-module.exports = { createPaperAccountLedger, validateAccount, availableLotQuantity, validatePositionQuantities };
+module.exports = { createPaperAccountLedger, checkOrderCapacity, validateAccount, availableLotQuantity, validatePositionQuantities };

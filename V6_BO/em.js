@@ -1926,6 +1926,7 @@ async function fetchAuctionTicksEM(code, targetTradeDate, recordBytes) {
   }
   if (!bars.length) return null;
   bars.sort((a, b) => a.quoteAt - b.quoteAt);
+  if (!require('./src/core/public-market').auctionPacketMatches('eastmoney',j,code,[...dates][0],receivedAt)) return null;
   // The supplier's session survives weekends; reception time never supplies its date.
   return { code, preClose, bars, tradeDate: [...dates][0], quoteSource: 'eastmoney-auction', receivedAt };
 }
@@ -1947,6 +1948,7 @@ function parseTxAuctionMinute(j, code, targetTradeDate, receivedAt = Date.now())
   const tradeDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
   if (!Number.isFinite(Date.parse(tradeDate)) || new Date(tradeDate).toISOString().slice(0, 10) !== tradeDate) return null;
   if (targetTradeDate !== undefined && tradeDate !== targetTradeDate) return null;
+  if (!require('./src/core/public-market').auctionPacketMatches('tencent',j,code,tradeDate,receivedAt,symbol)) return null;
   const qt = payload.qt && payload.qt[symbol];
   if (providerDay(tradeDate) === false || !Array.isArray(qt) || qt[2] !== code ||
       typeof qt[30] !== 'string' || !qt[30].startsWith(rawDate)) return null;

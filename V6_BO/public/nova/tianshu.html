@@ -6229,7 +6229,14 @@ function go(view,anchor,restoring){
   else bb.classList.remove("show");
   if(!restoring||view==="stock")window.scrollTo({top:0,behavior:restoring||returnCtx?.id?"instant":"smooth"});
   requestAnimationFrame(function(){if(typeof fitAllTracks==="function")fitAllTracks()});
-  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},80)}
+  if(anchor)setTimeout(function(){
+    var el=document.getElementById(anchor);
+    // The chart points at the mobile list. Desktop moves the single C38
+    // reader into the dashboard. Centre its button, not a long open receipt.
+    if(anchor==="catalog-C38"||(anchor==="radarList"&&!el?.getClientRects().length))
+      el=$('[data-card-load="C38"]')||el;
+    if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+  },80);
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-go]");

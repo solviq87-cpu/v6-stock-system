@@ -153,3 +153,52 @@ test('retired records cannot supersede the owner on load and legacy evidence sta
     assert.throws(()=>loadAccessSettings(x.file,x.app),/私有认证配置无效/);
   }
 });
+
+test('only one fresh owner can publish, and an obsolete writer cannot restore a revoked device', t=>{
+  const x=fixture(t), {openAccessStore}=require('../src/server/access-settings');
+  const first=openAccessStore(x.file,x.app);
+  const other=openAccessStore(x.file,x.app);
+  first.writePrivateSettings(x.file,JSON.stringify(x.stale));
+  assert.throws(()=>other.writePrivateSettings(x.file,JSON.stringify(x.latest)));
+  const stale=openAccessStore(x.file,x.app);
+  first.writePrivateSettings(x.file,JSON.stringify(x.latest));
+  assert.throws(()=>stale.writePrivateSettings(x.file,JSON.stringify(x.stale)));
+  assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
+});
+
+test('owner writes reject a busy guard, allow a clean retry and reject a replaced guard', t=>{
+  const x=fixture(t), {openAccessStore}=require('../src/server/access-settings');
+  const {acquireAccountGuard}=require('../src/core/account-process-lock');
+  writePrivateSettings(x.file,JSON.stringify(x.stale));
+  const current=openAccessStore(x.file,x.app);
+  const publish=()=>current.writePrivateSettings(x.file,JSON.stringify(x.latest));
+  const held=acquireAccountGuard(x.file);
+  try {
+    assert.throws(publish,{lockCode:'ACCOUNT_BUSY'});
+    assert.deepEqual(loadAccessSettings(x.file,x.app),x.stale);
+  }finally{fs.closeSync(held);}
+  publish();
+  fs.renameSync(x.file+'.guard',x.file+'.guard.saved');
+  fs.writeFileSync(x.file+'.guard','',{mode:0o600});
+  assert.throws(()=>current.writePrivateSettings(x.file,JSON.stringify(x.stale)));
+  assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
+});
+
+test('owner writer detects a volume update during staging and never publishes its stale copy', t=>{
+  const x=fixture(t), {openAccessStore}=require('../src/server/access-settings');
+  writePrivateSettings(x.file,JSON.stringify(x.stale));
+  const current=openAccessStore(x.file,x.app);
+  const link=fs.linkSync;
+  let changed=false;
+  t.mock.method(fs,'linkSync',function(from,to){
+    link(from,to);
+    if (from!==x.file || changed) return;
+    changed=true;
+    fs.writeFileSync(x.file+'.incoming',JSON.stringify(x.latest),{mode:0o600});
+    fs.renameSync(x.file+'.incoming',x.file);
+  });
+  assert.throws(()=>current.writePrivateSettings(x.file,JSON.stringify(x.stale)));
+  assert.equal(changed,true);
+  assert.deepEqual(fs.readdirSync(x.volume).sort(),['access.json','access.json.guard']);
+  assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
+});

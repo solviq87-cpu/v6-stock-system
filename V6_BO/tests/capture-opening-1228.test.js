@@ -328,3 +328,23 @@ test('a malformed first wire clock cannot be replaced by the minute receipt or l
   }
   assert.deepEqual(unexpected,[]);
 });
+
+test('Tencent auction rejects conflicting ownership, day and clock before projection on every path',async()=>{
+  const {parseTxAuctionMinute}=require('../em');
+  for(const field of [{symbol:'000001'},{exchange:'SZSE'},{tradeDate:'2026-12-25'},
+      {day:'2026-12-25'},{knownAt:now+1},{sourceAt:now+1},{withdrawn:true},{quoteProvider:'eastmoney'}]){
+    for(const pick of [p=>p,p=>p.data,p=>p.data.sh600000,p=>p.data.sh600000.qt,p=>p.data.sh600000.data]){
+      const packet=JSON.parse(raw);
+      Object.assign(pick(packet),field);
+      const bytes=Buffer.from(JSON.stringify(packet)),records=[];
+      const row=await route({stage:'indicative',code},(...a)=>records.push(receipt(...a)),['tencent'],
+        {...restrict,clock:()=>now,wire:async()=>({raw:bytes})});
+      assert.deepEqual(records,[receipt('tencent',bytes,now)]);
+      assert.equal(row,null,JSON.stringify(field));
+      assert.equal(parseTxAuctionMinute(packet,code,day,now),null);
+    }
+  }
+  const good=JSON.parse(raw);
+  Object.assign(good.data.sh600000,{code,exchange:'SH',tradeDate:day,knownAt:now});
+  assert.equal(parseTxAuctionMinute(good,code,day,now).bars[0].price,10.1);
+});

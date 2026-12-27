@@ -142,3 +142,36 @@ test('committed marker sync failure retains a recoverable prepare and exactly on
   assert.equal(x.ledger.read().cash,8995);
   assert.equal(restarted.recover().recoveredCount,0);
 });
+
+test('a new transaction ID cannot expand an already filled order or leave a replayable intent', t=>{
+  const x=fixture(t);
+  const posted=x.tx.apply('tx-first',order,fill,date).account;
+  const version=fs.readFileSync(x.file);
+  const next={...fill,eventId:'another',sequence:2};
+  for(const change of [{},{quantity:200},{quantity:200,symbol:'000001'}]){
+    assert.throws(()=>x.tx.apply('tx-next',{...order,...change},next,date),/委托/);
+  }
+  assert.deepEqual(fs.readFileSync(x.file),version);
+  assert.equal(x.tx.inspect().length,1);
+  assert.equal(x.tx.recover().recoveredCount,0);
+  assert.equal(x.ledger.read().cash,posted.cash);
+});
+
+test('distinct partial fills respect the original size across reopens and idempotent retries', t=>{
+  const x=fixture(t), twoLots={...order,quantity:200};
+  x.tx.apply('p1',twoLots,fill,date);
+  const ledger=createPaperAccountLedger(x.file);
+  const second={...fill,eventId:'p2',sequence:2};
+  const full=ledger.transact(twoLots,second,date);
+  assert.equal(full.cash,7990);
+  assert.equal(full.positions[order.symbol].quantity,200);
+  assert.equal(ledger.transact(twoLots,second,date).idempotent,true);
+  const snapshot=fs.readFileSync(x.file);
+  assert.throws(()=>ledger.transact({...twoLots,quantity:300},second,date),/委托/);
+  const overflow={...second,eventId:'p3',sequence:3};
+  for(const changed of [twoLots,{...twoLots,quantity:300},{...twoLots,quantity:undefined},
+       {orderId:order.orderId,symbol:order.symbol,side:order.side}]){
+    assert.throws(()=>ledger.transact(changed,overflow,date),/委托/);
+  }
+  assert.deepEqual(fs.readFileSync(x.file),snapshot);
+});

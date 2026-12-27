@@ -2,6 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {isDeepStrictEqual} = require('node:util');
+const {withAccountLock} = require('../core/account-process-lock');
 const { writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES } = require('./settings-paths');
 const {readBoundedEvidenceBytes}=require('../core/bounded-evidence-json');
 const { readPrincipalIdentity } = require('./assistant-principal-identity');
@@ -83,4 +85,47 @@ function loadAccessSettings(file, appDir) {
 function readPersistedPrincipalIdentity(file,{now}={}) {
   return readPrincipalIdentity(readAccess(file),{now});
 }
-module.exports = { loadAccessSettings, readPersistedPrincipalIdentity };
+// Bind writes to the owner snapshot loaded by this server. A reset, device
+// touch or login must never replace a newer revocation from another writer.
+function openAccessStore(file, appDir) {
+  const directory = path.dirname(file);
+  function identity(name, isDir = false) {
+    const stat = fs.lstatSync(name, {bigint:true});
+    if (!(isDir ? stat.isDirectory() : stat.isFile())) throw Error('认证存储身份无效');
+    return stat.dev + ':' + stat.ino;
+  }
+  const root = identity(directory,true);
+  let saved = loadAccessSettings(file, appDir);
+  let guard = saved ? identity(file+'.guard') : null;
+  function verifyStorage() {
+    if (identity(directory,true) !== root || identity(file+'.guard') !== guard)
+      throw Error('认证存储已更换，请重新核验私有卷');
+  }
+  function verify() {
+    verifyStorage();
+    const current = readAccess(file);
+    if (current) current.devices ||= {};
+    if (!isDeepStrictEqual(current,saved)) throw Error('认证记录已更新，请重读本人账户');
+    verifyStorage();
+  }
+  function persist(target, text) {
+    if (target !== file) throw Error('认证保存路径不一致');
+    if (typeof text !== 'string' || Buffer.byteLength(text)>MAX_AUTHORITY_SETTINGS_BYTES)
+      throw Error('认证设置字节超限或编码无效');
+    const next = JSON.parse(text);
+    next.devices ||= {};
+    if (!guard) {
+      if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
+      markAccessSettingsInitialized(file,true);
+      guard = identity(file+'.guard');
+    }
+    withAccountLock(file, () => {
+      verify();
+      writePrivateSettings(file,text,{beforeRename:verify});
+      saved = next;
+    },{expectedGuardIdentity:guard,oldLockRecovery:false});
+  }
+  return {initial:structuredClone(saved),writePrivateSettings:persist};
+}
+
+module.exports = { loadAccessSettings, readPersistedPrincipalIdentity, openAccessStore };

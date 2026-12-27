@@ -77,7 +77,9 @@ function validation(input,plan){const {a,b}=validatePlan(input,plan),g=plan.gate
 }
 function holdoutFromVerifiedEvaluation(input,plan,evaluation){if(!evaluation.selectedId)return {eligible:false,reason:'NO_VALIDATED_CANDIDATE'};const {b,c}=validatePlan(input,plan),candidate=evaluation.candidates.find(x=>x.id===evaluation.selectedId),g=plan.gates,reference=segment(input,baseline(input),b+1,c),referenceStress=segment(input,baseline(input),b+1,c,g.costStressBps),result=segment(input,candidate.parameters,b+1,c),stress=segment(input,candidate.parameters,b+1,c,g.costStressBps);return {selectedId:candidate.id,reference,referenceStress,result,stress,eligible:pass(result,g,reference)&&pass(stress,g,referenceStress)};}
 // The exported entry point must not accept a caller-invented winner.
-// Registry methods already replay validation and use the private helper.
+// Registry methods already compare the same loaded evaluation with a fresh
+// validation in this synchronous call. Only then use the private helper.
+// No replay result is retained across operations, reads or commit checks.
 function holdout(input,plan,evaluation){
  if(!evaluation||hash(validation(input,plan))!==hash(evaluation))throw Error('验证结果复算不一致，拒绝读取样本外');
  return holdoutFromVerifiedEvaluation(input,plan,evaluation);
@@ -140,7 +142,7 @@ function validateRegistryHistory(s,plan,input){
  // The current promote() gate still forbids creating a new such transition.
  if(repeatedPromotion){
   let matched=false;
-  try{matched=hash(validation(input,plan))===hash(s.evaluation)&&hash(holdout(input,plan,s.evaluation))===hash(s.holdout);}catch{}
+  try{matched=hash(validation(input,plan))===hash(s.evaluation)&&hash(holdoutFromVerifiedEvaluation(input,plan,s.evaluation))===hash(s.holdout);}catch{}
   if(!matched)reject();
  }
 }
@@ -160,8 +162,8 @@ function createRegistry(root){
  });}
  function freeze(input,plan){validatePlan(input,plan);baseline(input);safe(root);fs.mkdirSync(root,{mode:0o700});atomicWrite(inputFile,JSON.stringify(input)+'\n');atomicWrite(planFile,JSON.stringify(plan)+'\n');const s={schemaVersion:1,mode:'research-learning-registry',revision:1,inputFingerprint:hash(input),planFingerprint:hash(plan),stage:'frozen',active:'baseline',events:[],canTrade:false,brokerConnected:false};atomicWrite(file,JSON.stringify(seal(s))+'\n');return seal(s);}
  function evaluate(expected){return mutate(expected,(s,input,plan)=>{if(s.evaluation)return null;s.evaluation=validation(input,plan);s.stage='validated';return s;});}
- function testHoldout(expected){return mutate(expected,(s,input,plan)=>{if(!s.evaluation)throw Error('先完成训练与验证');if(s.holdout)return null;if(hash(validation(input,plan))!==hash(s.evaluation))throw Error('验证结果复算不一致');s.holdout=holdout(input,plan,s.evaluation);s.stage='holdout-tested';return s;});}
- function verify({replay=false}={}){const {s,input,plan}=load();if(replay){if(s.evaluation&&hash(validation(input,plan))!==hash(s.evaluation))throw Error('验证结果复算不一致');if(s.holdout&&hash(holdout(input,plan,s.evaluation))!==hash(s.holdout))throw Error('样本外结果复算不一致');}return {verified:true,replayed:replay,revision:s.revision,stage:s.stage,active:s.active,canTrade:false};}
+ function testHoldout(expected){return mutate(expected,(s,input,plan)=>{if(!s.evaluation)throw Error('先完成训练与验证');if(s.holdout)return null;if(hash(validation(input,plan))!==hash(s.evaluation))throw Error('验证结果复算不一致');s.holdout=holdoutFromVerifiedEvaluation(input,plan,s.evaluation);s.stage='holdout-tested';return s;});}
+ function verify({replay=false}={}){const {s,input,plan}=load();if(replay){if(s.evaluation&&hash(validation(input,plan))!==hash(s.evaluation))throw Error('验证结果复算不一致');if(s.holdout&&hash(holdoutFromVerifiedEvaluation(input,plan,s.evaluation))!==hash(s.holdout))throw Error('样本外结果复算不一致');}return {verified:true,replayed:replay,revision:s.revision,stage:s.stage,active:s.active,canTrade:false};}
  function promote(expected,{marketContext}={}){
  let gateCheckedAt=null;
  const assessGate=(plan,asOf)=>{
@@ -181,7 +183,7 @@ function createRegistry(root){
   // Rollback retires this frozen experiment's candidate for new promotions.
   // Previously recorded, valid lifecycle transitions remain readable.
   if(s.active==='baseline'&&s.events.some(e=>e.type==='rollback'))throw Error('候选已回滚隔离，须使用新冻结实验重新验证');
-  if(hash(validation(input,plan))!==hash(s.evaluation)||hash(holdout(input,plan,s.evaluation))!==hash(s.holdout))throw Error('晋级前复算不一致');
+  if(hash(validation(input,plan))!==hash(s.evaluation)||hash(holdoutFromVerifiedEvaluation(input,plan,s.evaluation))!==hash(s.holdout))throw Error('晋级前复算不一致');
   // An already promoted profile is a no-op; market evidence is required only
   // when an actual immutable registry pointer would change.
   if(s.active===s.evaluation.selectedId)return null;

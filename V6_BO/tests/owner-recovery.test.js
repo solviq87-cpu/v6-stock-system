@@ -134,3 +134,28 @@ test('a rollback handle cannot release a later reservation or be used twice', {s
  assert.equal(newer.release(),true);assert.equal(newer.release(),false);
  assert.equal(consume(file,account,'reset-password',code,1002),true);
 });
+
+test('an emergency reset cannot overwrite a newer device revocation on the private volume', {skip:!supported}, async t=>{
+  const {createFixture}=require('./helpers/v6-studio-fixture');
+  const volume=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-owner-volume-'));
+  let server;
+  t.after(async()=>{if(server)await server.close();fs.rmSync(volume,{recursive:true,force:true});});
+  server=await createFixture({count:0,privateSettingsDir:volume});
+  const file=path.join(volume,'access.json');
+  const key=enroll(file,'reset-password');
+  const persisted=JSON.parse(fs.readFileSync(file));
+  const [device]=Object.keys(persisted.devices);
+  assert.ok(device);
+  // A second commit to the disposable volume occurred after this reader loaded it.
+  delete persisted.devices[device];
+  persisted.revoked={...persisted.revoked,[device]:Date.now()};
+  const updated=JSON.stringify(persisted);
+  require('../src/server/settings-paths').writePrivateSettings(file,updated);
+  const result=await server.request('/api/lock/reset-pwd','POST',{
+    recoveryCode:key.code,newPassword:require('node:crypto').randomBytes(24).toString('hex')
+  },'');
+  assert.equal(result.body.ok,false);
+  assert.equal(Object.hasOwn(result.body,'token'),false);
+  assert.ok(fs.readFileSync(file,'utf8')===updated);
+  assert.equal(consume(file,persisted,'reset-password',key.code),true);
+});

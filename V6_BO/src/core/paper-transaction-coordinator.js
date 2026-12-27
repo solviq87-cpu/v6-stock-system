@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { acquireProcessLock, releaseProcessLock } = require('./process-file-lock');
+const {checkOrderCapacity} = require('./paper-account-ledger');
 const {encodePaperRecord,replacePaperRecord} = require('./paper-record-io');
 const MAX_BYTES = 1024 * 1024;
 const hash = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -42,6 +43,7 @@ function createPaperTransactionCoordinator({ledger,journalDir}) {
     const {order,fill,tradeDate}=tx,id=fill.eventId;
     const event=Array.isArray(account?.events)?account.events.find(e=>e.eventId===id):null;
     if(!event||!account.eventHashes||!Object.hasOwn(account.eventHashes,id)||account.eventHashes[id]!==hash({orderId:order.orderId,fill,tradeDate})||event.orderId!==order.orderId||String(event.symbol)!==String(order.symbol)||event.side!==order.side||event.quantity!==numeric(fill.quantity)||event.price!==numeric(fill.price)||event.fee!==feeOf(fill)||event.tradeDate!==tradeDate)throw new Error('已提交事务与权威成交账本不一致，拒绝自动补写');
+    checkOrderCapacity(account.events,order,fill);
   }
   function seal(x,status){
     const {transactionId,order,fill,tradeDate}=x;
@@ -64,6 +66,9 @@ function createPaperTransactionCoordinator({ledger,journalDir}) {
     try {
       if(fs.existsSync(file)){const old=readTxn(file);if(hash({order:old.order,fill:old.fill,tradeDate:old.tradeDate})!==hash({order,fill,tradeDate}))throw new Error('事务ID内容冲突');if(old.status==='committed'){assertPosted(old);return { ...old, idempotent:true };}}
       else {
+        // Avoid creating a known-invalid recovery intent. The ledger repeats
+        // the check under its writer lock, including on crash recovery.
+        checkOrderCapacity(ledger.read().events,order,fill);
         const prepared=seal({schemaVersion:1,transactionId:id,order,fill,tradeDate},'prepared');
         const reserve='committed'.length-'prepared'.length;
         replacePaperRecord(file,encodePaperRecord(prepared,MAX_BYTES-reserve));

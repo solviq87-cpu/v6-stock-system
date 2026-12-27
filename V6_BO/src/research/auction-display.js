@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node
 const {requestResearchBytes}=require('../core/research-curl-bytes');
 const cutoffArchive=require('./auction-cutoff');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
-const {timestamp,quoteTransportFailureKind,tencentVolumeUnit}=require('../core/public-market');
+const {auctionPacketMatches,timestamp,quoteTransportFailureKind,tencentVolumeUnit}=require('../core/public-market');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const symbol=code=>/^(?:60|68)\d{4}$/.test(code)?'sh'+code:/^(?:00|30)\d{4}$/.test(code)?'sz'+code:null;
 const finitePositive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -19,6 +19,7 @@ function openingPrint(code,day,details,minute,knownAt){
   const id=symbol(code),source=minute?.data?.[id],at=cutoff(day);
   if(!id||minute?.code!==0||!Number.isSafeInteger(knownAt)||at>knownAt||
     String(source?.data?.date)!==day.replaceAll('-',''))return null;
+  if(!auctionPacketMatches('tencent',minute,code,day,knownAt,id))return null;
   const quote=source.qt?.[id],first=source.data.data?.[0];
   if(!Array.isArray(quote)||quote[2]!==code||!nameOk(quote[1])||!/^0930 /.test(first))return null;
   let quoteAt;try{quoteAt=timestamp(quote[30]);}catch{return null;}
