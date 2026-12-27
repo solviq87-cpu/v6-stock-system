@@ -36,3 +36,20 @@ test('缺失字段显—不填零，真实零保留', () => {
   const empty = registry.buildCardViewModel('C12', {}, v => formatField(v));
   assert.ok(empty.routes[0].fields.every(x => x.displayValue === '—'));
 });
+
+test('保留原编号索引，旧审批和查看字段不能从旧回包变成可用卡片', () => {
+  const payload = {
+    '/api/lock/pending-list': {ok:true,items:[{id:'retired-approval'}]},
+    '/api/lock/devices': {ok:true,viewIdleHours:72,items:[{role:'edit',idleLeftHours:48}]},
+    '/api/lock/status': {ok:true,hasViewPassword:true}
+  };
+  for (const card of registry.cards) {
+    const view=registry.buildCardViewModel(card,payload);
+    for (const route of view.routes) {
+      assert.ok(!route.path.startsWith('/api/lock/pending-'));
+      assert.ok(!route.fields.some(field => ['viewIdleHours','items[].idleLeftHours','hasViewPassword'].includes(field.field)));
+    }
+  }
+  assert.equal(registry.stats().routes,105);
+  assert.equal(registry.stats().fields,268);
+});

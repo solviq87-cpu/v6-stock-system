@@ -232,7 +232,7 @@ const CONTRACT_ROUTES = {
   RT079: ['/api/research/paper-account', [['GET', 'E'], ['POST', 'E']]],
   RT091: ['/api/risk-workbench', [['GET', 'E']]],
   RT092: ['/api/risk-workbench/alerts', [['POST', 'E']]],
-  RT094: ['/api/settings/feishu', [['GET', 'T'], ['POST', 'T']]],
+  RT094: ['/api/settings/feishu', [['GET', 'T']]],
   RT005: ['/api/auth/code', [['POST', 'E']]],
   RT009: ['/api/config', [['GET', 'E'], ['POST', 'E']]],
   RT027: ['/api/lock/bind-phone', [['POST', 'T']]],

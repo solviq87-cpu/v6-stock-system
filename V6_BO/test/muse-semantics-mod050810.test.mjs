@@ -37,11 +37,10 @@ const VALID = {
   C07: { channel: 'feishu-private', configVersion: 3, currentVersion: 3, confirmed: true,
     claimedEnabledRuleIds: ['r1'], rules: [
       { id: 'r1', enabled: true, visibility: 'private' },
-      { id: 'r2', enabled: false, visibility: 'public' }] },
+      { id: 'r2', enabled: false, visibility: 'private' }] },
   C25: { onFailure: 'stop', onTimeout: 'stop',
     routes: [
-      { channelId: 'ch-pub', kind: 'public', audience: 'all' },
-      { channelId: 'ch-priv', kind: 'private', audience: 'owner' }],
+      { channelId: 'ch-priv', kind: 'private', audience: 'owner', ownerBound: true }],
     edit: { channelId: 'ch-priv', expectedVersion: 2, currentVersion: 2, verified: true } },
   RT094: { role: 'edit', method: 'GET' },
   RT103: { role: 'edit', method: 'POST', purpose: 'test-push', channelId: 'ch-priv',
@@ -51,8 +50,8 @@ const VALID = {
       action: 'retry-queue', recoveredAt: NOW + 5000 }] },
   SYS23: { sentBeforeRestart: [{ idempotencyKey: 'k1', digest: 'd1', recipientId: 'owner' }],
     pendingAfterRestart: [
-      { id: 'n1', idempotencyKey: 'k1', digest: 'd1', recipientId: 'owner' },
-      { id: 'n2', idempotencyKey: 'k2', digest: 'd2', recipientId: 'owner' }],
+      { id: 'n1', idempotencyKey: 'k1', digest: 'd1', recipientId: 'owner', channelKind: 'private', attempted: true },
+      { id: 'n2', idempotencyKey: 'k2', digest: 'd2', recipientId: 'owner', channelKind: 'private', attempted: false, status: 'queued' }],
     claimedResendIds: ['n2'] },
   SYS24: { status: 'delivered', claimedState: 'delivered', prevStatus: 'sent',
     gatewayAcceptedAt: NOW, deviceReceivedAt: NOW + 2000 },
@@ -60,7 +59,7 @@ const VALID = {
     { stage: 'risk', sampleId: 'S1', code: '600000', at: NOW, id: 'risk-1', severity: 'high', visibility: 'private' },
     { stage: 'notify', sampleId: 'S1', code: '600000', at: NOW + 1000, riskId: 'risk-1', severity: 'high', channelKind: 'private' }] },
   FLOW08: { sampleId: 'S1', code: '600000', chain: [
-    { stage: 'notify', sampleId: 'S1', code: '600000', at: NOW, id: 'notify-1' },
+    { stage: 'notify', sampleId: 'S1', code: '600000', at: NOW, id: 'notify-1', channelKind: 'private' },
     { stage: 'tracking', sampleId: 'S1', code: '600000', at: NOW + 1000, notifyId: 'notify-1',
       status: 'active', nextCheckAt: NOW + 60000 }] },
   UI06: { step: 'rebind', purpose: 'rebind-phone', masked: '138****0001', newMasked: '139****0002',
@@ -210,4 +209,62 @@ test('关键复核值:MD19除权价/MD24量比混用/SYS24网关≠实收/ACT14�
   // UI06 原始验证码不回显
   const ui = run('UI06', BAD.UI06(structuredClone(VALID.UI06)));
   assert.ok(!JSON.stringify(ui).includes('123456'));
+});
+
+test('原双通道条件已取消，偏好、通道验证和测试回执拒绝公共目标、改道与网页密钥写入', () => {
+  const reject = (id, patch) => assert.equal(run(id, { ...structuredClone(VALID[id]), ...patch }).state, 'rejected', id);
+  const [owner] = VALID.C25.routes;
+  const old = { channelId: 'ch-pub', kind: 'public', audience: 'all' };
+  for (const routes of [[], [old, owner], [old], [owner, owner], [{ ...owner, audience: 'all' }],
+    [{ ...owner, ownerBound: false }], [{ ...owner, autoRetry: true }], [{ ...owner, fallback: old }]]) {
+    reject('C25', { routes });
+  }
+  for (const edit of [{ ...VALID.C25.edit, verified: false }, { ...VALID.C25.edit, currentVersion: 3 },
+    { ...VALID.C25.edit, channelId: old.channelId }]) reject('C25', { edit });
+  reject('C07', { channel: 'feishu-public' });
+  reject('C07', { rules: [{ id: 'r1', enabled: true, visibility: 'public' }] });
+  reject('C07', { willSend: true, confirmed: false });
+  reject('RT094', { method: 'POST' });
+  reject('RT103', { method: ['POST'] });
+  reject('RT103', { channelKind: 'public' });
+  reject('RT103', { sessionRole: 'view' });
+  reject('RT103', { authenticated: false });
+  for (const id of ['C07','C25','RT103']) {
+    for (const patch of [{ autoRetry: true }, { onTimeout: 'retry' }, { fallbackChannelId: 'ch-pub' }]) reject(id, patch);
+  }
+  for (const id of ['C07','C25','RT094','RT103']) {
+    const r=run(id,{...VALID[id], settings:{feishuSecSecret:'redaction-check'}});
+    assert.equal(r.state,'rejected');
+    assert.ok(!JSON.stringify(r).includes('redaction-check'));
+  }
+});
+
+test('风险与跟踪均要求私密通知，即使行情来自公开市场', () => {
+  for (const id of ['FLOW07','FLOW08']) {
+    const p=structuredClone(VALID[id]);
+    if (id==='FLOW07') p.chain[0].visibility='public';
+    const notify=p.chain.find(x=>x.stage==='notify');
+    assert.equal(run(id,p).state,'partial');
+    for (const channelKind of [undefined, 'public', 'mail']) {
+      notify.channelKind=channelKind;
+      assert.equal(run(id,p).state,'rejected');
+    }
+  }
+});
+
+test('重启后只有明确未尝试的排队项可首次投递，失败、未知和重复键均不得补发', () => {
+  const replay = (patch, claimedResendIds=[]) => {
+    const p=structuredClone(VALID.SYS23);
+    Object.assign(p.pendingAfterRestart[1],patch);
+    return run('SYS23',{ ...p,claimedResendIds });
+  };
+  for (const patch of [{ attempted:true }, { attempted:undefined }, { status:'unknown' },
+    { status:'failed' }, { status:'rejected' }, { status:undefined }]) {
+    assert.equal(replay(patch,['n2']).state,'rejected');
+    assert.deepEqual(replay(patch).computed.compensateIds,[]);
+  }
+  for (const patch of [{ channelKind:'public' }, { recipientId:'former' },
+    { idempotencyKey:'k1', digest:'d1' }, { autoRetry:true }]) {
+    assert.equal(replay(patch).state,'rejected');
+  }
 });

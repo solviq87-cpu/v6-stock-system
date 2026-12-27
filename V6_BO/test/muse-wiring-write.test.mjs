@@ -44,7 +44,9 @@ test("开启且确认后实调，失败如实", async () => {
 test("写卡动作清单", () => {
   assert.deepEqual(writeCardActions("C15").map(a=>a.route),["/api/lock/revoke","/api/lock/devices"]);
   assert.ok(writeCardActions("C15").every(a=>a.requiresConfirm&&!a.autoCall));
-  assert.ok(writeCardActions("C25").every(a => a.requiresConfirm && !a.autoCall));
+  assert.deepEqual(writeCardActions("C25"), []);
+  assert.deepEqual(writeCardActions("C08").map(a=>a.route), ["/api/holdings"]);
+  assert.ok(writeCardActions("C08").every(a => a.requiresConfirm && !a.autoCall));
   assert.deepEqual(writeCardActions("C01"), []);
 });
 

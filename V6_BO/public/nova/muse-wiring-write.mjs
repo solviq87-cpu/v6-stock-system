@@ -1366,7 +1366,7 @@ const CARD_ACTIONS = Object.freeze({
     { route: "/api/lock/revoke", label: "撤销本人设备授权" },
     { route: "/api/lock/devices", label: "清理设备" }
   ],
-  C25: [
+  C08: [
     { route: "/api/holdings", label: "持仓操作" }
   ],
   C28: [

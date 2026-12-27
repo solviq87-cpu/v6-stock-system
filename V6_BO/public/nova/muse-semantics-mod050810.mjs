@@ -12,7 +12,7 @@ import * as T3 from './takeover-03.mjs';
 import * as T4 from './takeover-04.mjs';
 import * as T6 from './takeover-06.mjs';
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
-import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { isSensitiveKey, stripSensitive } from './muse-wiring-sensitive.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -128,6 +128,20 @@ function chainCheck(H, p, [a, b], refKey) {
     [{ name: 'chain-identity', ok: true }, { name: 'chain-order', ok: true }],
     '全链标识/时序/引用复核通过；真实样本后端真伪未验');
 }
+
+// Only inspect redacted evidence. This does not grant dispatch authority or
+// substitute for the server's check against the persisted owner binding.
+const channelRef = v => typeof v === 'string' && /^[a-zA-Z0-9._-]{1,96}$/.test(v);
+const unsafeChannelData = (value, depth = 0) => {
+  if (!value || typeof value !== 'object') return false;
+  if (depth > 8) return true;
+  return Object.entries(value).some(([key, item]) =>
+    (key !== 'sessionRole' && isSensitiveKey(key)) || unsafeChannelData(item, depth + 1));
+};
+const changesRoute = p => p.fallbackChannelId !== undefined || p.fallback !== undefined ||
+  (p.autoRetry !== undefined && p.autoRetry !== false) ||
+  (p.onFailure !== undefined && p.onFailure !== 'stop') ||
+  (p.onTimeout !== undefined && p.onTimeout !== 'stop');
 
 // ---- 逐条校验器 ----
 const CHECKS = {
@@ -317,8 +331,8 @@ const CHECKS = {
   C07: (H, p) => {
     const miss = missFields(p, ['channel', 'rules', 'configVersion', 'currentVersion', 'confirmed']);
     if (miss.length) return H.missing(miss);
-    if (!['feishu-private', 'feishu-public'].includes(p.channel))
-      return H.rejected(`通道串项：${p.channel}（feishu-private/feishu-public）`);
+    if (p.channel !== 'feishu-private' || changesRoute(p))
+      return H.rejected('仅允许本人私密飞书，禁止重发或换通道');
     if (!Array.isArray(p.rules) || !p.rules.length) return H.rejected('rules 须非空数组');
     if (typeof p.confirmed !== 'boolean') return H.rejected('confirmed 须布尔');
     const conflict = T6.configConflict(p.configVersion, p.currentVersion);
@@ -327,10 +341,8 @@ const CHECKS = {
     const ids = p.rules.map(r => r?.id);
     if (ids.some(id => !nonEmptyStr(id)) || new Set(ids).size !== ids.length)
       return H.rejected('规则 id 缺失/重复');
-    if (p.rules.some(r => typeof r.enabled !== 'boolean' || !['private', 'public'].includes(r.visibility)))
-      return H.rejected('规则须 enabled 布尔 + visibility private/public');
-    const leaked = p.rules.filter(r => r.enabled && r.visibility === 'private' && p.channel === 'feishu-public');
-    if (leaked.length) return H.rejected(`私密规则经公共通道外发：${leaked.map(r => r.id).join('、')}`);
+    if (p.rules.some(r => typeof r.enabled !== 'boolean' || r.visibility !== 'private' || changesRoute(r)))
+      return H.rejected('推送规则仅允许本人私密通道');
     const enabledIds = p.rules.filter(r => r.enabled).map(r => r.id).sort();
     if (Array.isArray(p.claimedEnabledRuleIds) &&
         JSON.stringify([...p.claimedEnabledRuleIds].sort()) !== JSON.stringify(enabledIds))
@@ -347,53 +359,47 @@ const CHECKS = {
   C25: (H, p) => {
     const miss = missFields(p, ['routes', 'edit', 'onFailure', 'onTimeout']);
     if (miss.length) return H.missing(miss);
-    if (!Array.isArray(p.routes) || p.routes.length < 2) return H.rejected('routes 须至少含公共与私密两条');
-    const kinds = p.routes.map(r => r?.kind);
-    if (!kinds.includes('public') || !kinds.includes('private'))
-      return H.rejected('公共与私密通道须独立存在（缺一类）');
-    const channelIds = p.routes.map(r => r?.channelId);
-    if (channelIds.some(id => !nonEmptyStr(id)) || new Set(channelIds).size !== channelIds.length)
-      return H.rejected('channelId 缺失/重复（通道未隔离）');
-    if (p.routes.some(r => !nonEmptyStr(r.audience))) return H.rejected('每条路由须标 audience');
-    const pub = p.routes.filter(r => r.kind === 'public'), priv = p.routes.filter(r => r.kind === 'private');
-    if (pub.some(r => priv.some(q => q.audience === r.audience)))
-      return H.rejected('公共与私密通道 audience 混同');
+    if (!Array.isArray(p.routes) || p.routes.length !== 1)
+      return H.rejected('仅保留本人一条私密通道');
+    const route = p.routes[0];
+    if (route?.kind !== 'private' || route.audience !== 'owner' || route.ownerBound !== true ||
+        !channelRef(route.channelId) || changesRoute(route))
+      return H.rejected('须核对本人绑定、私密目标和通道版本');
     if (!isObj(p.edit)) return H.rejected('edit 须对象');
     const editMiss = missFields(p.edit, ['channelId', 'expectedVersion', 'currentVersion', 'verified']);
     if (editMiss.length) return H.missing(editMiss.map(k => `edit.${k}`));
-    if (!channelIds.includes(p.edit.channelId)) return H.rejected('编辑目标通道不在路由表（串通道）');
+    if (route.channelId !== p.edit.channelId) return H.rejected('编辑目标通道不在路由表（串通道）');
     const conflict = T6.configConflict(p.edit.expectedVersion, p.edit.currentVersion);
     if (conflict.conflict) return H.rejected('编辑版本冲突，须重读', conflict);
     if (p.edit.verified !== true) return H.rejected('通道编辑未验证不得生效');
     if (p.onFailure !== 'stop') return H.rejected(`失败处置串项：${p.onFailure}（须 stop，禁止自动重发/换通道）`);
     if (p.onTimeout !== 'stop') return H.rejected(`超时处置串项：${p.onTimeout}（须 stop，禁止自动重发/换通道）`);
-    if (p.autoRetry === true || p.fallbackChannelId !== undefined)
+    if (changesRoute(p) || changesRoute(p.edit))
       return H.rejected('禁止自动重发或失败换通道');
     return H.pass({ routes: p.routes.map(r => ({ channelId: r.channelId, kind: r.kind })),
       editChannelId: p.edit.channelId },
-      [{ name: 'channel-isolation', ok: true }, { name: 'no-auto-retry', ok: true }],
-      '通知路由隔离/版本/验证/失败处置复核通过；真实通道未验');
+      [{ name: 'private-owner-binding', ok: true }, { name: 'no-auto-retry', ok: true }],
+      '已核对私密路由、版本与停止发送条件。真实绑定和实发未验');
   },
 
   RT094: (H, p) => {
-    // 飞书设置含 webhook/密钥：明文入参即拒绝（不回显）。
-    for (const k of ['webhookUrl', 'webhook', 'secret', 'token', 'appSecret'])
-      if (p[k] !== undefined) return H.rejected(`敏感字段 ${k} 不得明文入参/回显，只收脱敏绑定状态`);
-    return routeCheck(H, p, '/api/settings/feishu',
-      [{ method: 'GET', letter: 'T' }, { method: 'POST', letter: 'T' }]);
+    return routeCheck(H, p, '/api/settings/feishu', [{ method: 'GET', letter: 'T' }]);
   },
 
   RT103: (H, p) => {
     if (p.route !== undefined && p.route !== '/api/test-push')
       return H.rejected(`路由串项：本条 /api/test-push，入参 ${p.route}`);
-    if (p.method !== undefined && String(p.method).toUpperCase() !== 'POST')
+    if (p.method !== undefined && (typeof p.method !== 'string' || p.method.trim().toUpperCase() !== 'POST'))
       return H.rejected(`方法串项：本条仅 POST，入参 ${p.method}`);
     if (p.purpose !== undefined && p.purpose !== 'test-push')
       return H.rejected(`用途串项：本条 test-push，入参 ${p.purpose}（正式推送不得借测试通道）`);
     const miss = missFields(p, ['role', 'channelId', 'channelKind', 'confirm', 'idempotencyKey']);
     if (miss.length) return H.missing(miss);
     if (normalizeRole(p.role) !== 'edit') return H.rejected(`测试推送须 edit 角色，实际 ${p.role}（期望 E）`);
-    if (!['private', 'public'].includes(p.channelKind)) return H.rejected('channelKind 须 private/public');
+    if (p.authenticated === false || (p.sessionRole !== undefined && p.sessionRole !== 'edit'))
+      return H.rejected('身份与会话不一致');
+    if (p.channelKind !== 'private' || !channelRef(p.channelId) || changesRoute(p))
+      return H.rejected('仅能核对本人私密通道，拒绝换道和重发');
     if (p.confirm !== true) return H.rejected('测试推送可能实发，须 confirm=true');
     if (!nonEmptyStr(p.idempotencyKey)) return H.rejected('idempotencyKey 须非空（防重复实发）');
     if (p.claimSent === true) {
@@ -446,27 +452,33 @@ const CHECKS = {
     if (miss.length) return H.missing(miss);
     if (!Array.isArray(p.sentBeforeRestart) || !Array.isArray(p.pendingAfterRestart) ||
         !Array.isArray(p.claimedResendIds)) return H.rejected('三组清单须数组');
-    const seen = {}, recipientOf = {};
+    const seen = Object.create(null), recipientOf = Object.create(null);
     for (const s of p.sentBeforeRestart) {
       if (!nonEmptyStr(s?.idempotencyKey) || !nonEmptyStr(s?.digest) || !nonEmptyStr(s?.recipientId))
         return H.rejected('已发记录须 idempotencyKey+digest+recipientId');
+      if (recipientOf[s.idempotencyKey] !== undefined && recipientOf[s.idempotencyKey] !== s.recipientId)
+        return H.rejected('重启前同键收件人冲突');
       if (seen[s.idempotencyKey] !== undefined && seen[s.idempotencyKey] !== s.digest)
         return H.rejected('重启前同键异摘要：账本冲突');
       seen[s.idempotencyKey] = s.digest; recipientOf[s.idempotencyKey] = s.recipientId;
     }
-    const compensate = [];
+    const compensate = [], pendingKeys = new Set();
     for (const q of p.pendingAfterRestart) {
       if (!nonEmptyStr(q?.id) || !nonEmptyStr(q?.idempotencyKey) ||
           !nonEmptyStr(q?.digest) || !nonEmptyStr(q?.recipientId))
         return H.rejected('待发记录须 id+idempotencyKey+digest+recipientId');
+      if (q.recipientId !== 'owner' || q.channelKind !== 'private' || changesRoute(q) ||
+          pendingKeys.has(q.idempotencyKey)) return H.rejected('重启后仅保留本人私密任务且同键不得重复');
+      pendingKeys.add(q.idempotencyKey);
       if (recipientOf[q.idempotencyKey] !== undefined && recipientOf[q.idempotencyKey] !== q.recipientId)
         return H.rejected(`同键收件人变化（防错收件人）：${q.id}`);
       const d = T6.idempotency(seen, q.idempotencyKey, q.digest);
       if (d.decision === 'conflict') return H.rejected(`同键异摘要冲突，禁止补偿重发：${q.id}`);
-      if (d.decision === 'first') compensate.push(q.id); // 未发过才补偿；duplicate 防重不重发
+      // A missing success receipt does not prove that no request went out.
+      if (d.decision === 'first' && q.attempted === false && q.status === 'queued') compensate.push(q.id);
     }
     if (JSON.stringify([...p.claimedResendIds].sort()) !== JSON.stringify([...compensate].sort()))
-      return H.rejected('声称补偿重发清单与防重复核不一致（已发不得重发、未发须补偿）',
+      return H.rejected('仅明确未尝试且仍在队列中的任务可首次派发，失败和未知均不得补发',
         { compensateIds: compensate });
     return H.pass({ sentBefore: p.sentBeforeRestart.length, pending: p.pendingAfterRestart.length,
       compensateIds: compensate },
@@ -511,14 +523,16 @@ const CHECKS = {
     const risk = p.chain.find(x => x.stage === 'risk'), notify = p.chain.find(x => x.stage === 'notify');
     if (risk.severity !== undefined && notify.severity !== undefined && risk.severity !== notify.severity)
       return H.rejected('风险与通知 severity 不一致');
-    if (notify.channelKind === 'public' && risk.visibility === 'private')
-      return H.rejected('私密风险经公共通道通知');
+    if (notify.channelKind !== 'private' || changesRoute(notify))
+      return H.rejected('风险通知仅允许本人私密通道');
     return r;
   },
   FLOW08: (H, p) => {
     const r = chainCheck(H, p, ['notify', 'tracking'], 'notifyId');
     if (r.state !== 'partial') return r;
     const notify = p.chain.find(x => x.stage === 'notify'), tracking = p.chain.find(x => x.stage === 'tracking');
+    if (notify.channelKind !== 'private' || changesRoute(notify))
+      return H.rejected('持续跟踪仅能衔接本人私密通知');
     if (tracking.status !== undefined && tracking.status !== 'active' && p.claimedContinuous === true)
       return H.rejected('跟踪已非 active 却声称持续跟踪');
     if (tracking.nextCheckAt !== undefined && (!fin(tracking.nextCheckAt) || tracking.nextCheckAt <= notify.at))
@@ -702,8 +716,8 @@ const DEFS = [
   ['FLOW04', '05', '入池到详情 · 核同一真实样本全链标识', 'partial'],
   ['FLOW05', '05', '详情到证据 · 核同一真实样本全链标识', 'partial'],
   ['C07', '08', '自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发', 'partial'],
-  ['C25', '08', '通知路由与通道 · 公共与私密通道独立。编辑需版本和验证，失败与超时不得自动重发或换通道', 'partial'],
-  ['RT094', '08', '/api/settings/feishu 路由权限及异常边界 GET T、POST T', 'partial'],
+  ['C25', '08', '通知路由与通道 · 仅核验本人私密通道和绑定状态。失败或超时不转发、不重复发送', 'partial'],
+  ['RT094', '08', '/api/settings/feishu 路由权限及异常边界 GET T', 'partial'],
   ['RT103', '08', '/api/test-push 路由权限及异常边界 POST E', 'partial'],
   ['SYS14', '08', '通知失败、队列阻塞与资源报警，记录自愈', 'partial'],
   ['SYS23', '08', '重启后通知防重、防错收件人与补偿', 'partial'],
@@ -735,6 +749,8 @@ export const MOD050810_SPECS = Object.fromEntries(DEFS.map(([id, module, title, 
     if (p.itemId !== undefined && p.itemId !== id)
       return H.rejected(`编号串项：本条 ${id}，入参 ${p.itemId}`);
     try {
+      if (['C07','C25','RT094','RT103'].includes(id) && unsafeChannelData(p))
+        return H.rejected('仅核对脱敏的私密通道证据');
       return CHECKS[id](H, p);
     } catch (e) {
       return H.rejected(`语义校验异常：${String(e?.message || e)}`);
