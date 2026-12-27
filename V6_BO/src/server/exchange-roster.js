@@ -409,6 +409,9 @@ function createExchangeRoster(app){
    if(!snapshot)lastAttempt=0;
   }
   const roster=loadDay(day);
+  // The ordinary collector runs outside the JS market governor. A local
+  // archive may be re-read, but its absence cannot authorize a download.
+  if(process.env.V6_LOCAL_READONLY_MARKET==='1')return;
   if(roster){if(!listingOnly)refreshNotices(roster,now);return;}
   if(inFlight||now-lastAttempt<3600000)return;
   inFlight=true;lastAttempt=now;

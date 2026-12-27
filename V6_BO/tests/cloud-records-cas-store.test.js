@@ -289,3 +289,42 @@ test('a full 32-record snapshot remains readable after updates and refuses an ad
  f.store.upsert({...input,record:ledger(account(1,91000))});
  assert.equal(createCloudRecordsCasStore(f.root).read().records.length,32);
 });
+
+test('account updates must advance exactly once from the stored account, independent of global revision',t=>{
+ const f=fixture(t);
+ seed(f,[ledger(account(7))]);
+ f.store.upsert({expectedRevision:1,requestId:'news_before_account',record:news('{}')});
+ const before=f.store.read();
+ for(const revision of [9,Number.MAX_SAFE_INTEGER]){
+  for(const content of [account(revision),JSON.stringify(account(revision))]){
+   const requestId='jump_'+revision+'_request';
+   code(()=>f.store.upsert({expectedRevision:2,requestId,record:{name:'v6.app.state',content}}),'REVISION_CONFLICT');
+   assert.equal(f.store.receipt(requestId).found,false);
+   assert.deepEqual(f.store.read(),before);
+  }
+ }
+ const next={expectedRevision:2,requestId:'account_next_008',record:{name:'v6.app.state',content:account(8)}};
+ assert.equal(f.store.upsert(next).appliedRevision,3);
+ assert.equal(createCloudRecordsCasStore(f.root).upsert(next).reused,true);
+ assert.equal(f.store.read().events,3);
+});
+
+test('a previously committed revision jump remains readable and retryable without rewriting history',t=>{
+ const f=fixture(t),initial=seed(f);
+ const req={expectedRevision:1,requestId:'legacy_jump_010',record:ledger(account(10,81000))};
+ // Match the legacy writer's persisted format. New writes must never mint this jump.
+ const signed={schemaVersion:1,sequence:2,previousHash:initial.proof,action:'upsert',...req,
+  fingerprint:digest({action:'upsert',record:req.record})};
+ const proof=digest(signed);
+ fs.writeFileSync(path.join(f.root,'000002.json'),JSON.stringify({...signed,hash:proof})+'\n',{mode:0o600,flag:'wx'});
+ const store=createCloudRecordsCasStore(f.root,{trustedReadAnchor:{revision:2,proof}});
+ assert.equal(store.read().proof,proof);
+ assert.equal(store.upsert(req).reused,true);
+ assert.equal(store.upsert({expectedRevision:2,requestId:'after_jump_011',record:ledger(account(11,80000))}).appliedRevision,3);
+ const retry=store.upsert(req);
+ assert.equal(retry.reused,true);
+ assert.equal(retry.appliedRevision,2);
+ assert.equal(retry.currentRevision,3);
+ assert.equal(store.read().events,3);
+ assert.equal(JSON.parse(store.read().records[0].content).cash,80000);
+});

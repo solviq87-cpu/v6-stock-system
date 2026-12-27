@@ -239,9 +239,10 @@ function createCloudRecordsCasStore(root, {trustedReadAnchor} = {}) {
       if (!prior && state.records.length>=MAX_RECORDS) throw error('INVALID_RECORD');
       // News/cache writes also advance the global revision. A caller that
       // refreshed that counter may still be holding an obsolete balance.
-      // Match idempotent retries above before checking the account version.
+      // Require one account step per new write. An arbitrary jump could
+      // exhaust safe integers. Preserve historical events and retries above.
       if (row.name==='v6.app.state' &&
-          accountState(row.content).revision<=accountState(prior.content).revision)
+          accountState(row.content).revision!==accountState(prior.content).revision+1)
         throw error('REVISION_CONFLICT');
       const item=append(dir,{sequence:state.revision+1,previousHash:state.proof,
         action:'upsert',requestId,expectedRevision,record:row,fingerprint},options);

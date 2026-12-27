@@ -401,6 +401,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(orderExpired(item.order,null,commitAt))throw Error('委托已过期，不能继续成交');
    if(continuousOnly)requireContinuousQuote(quote,commitAt);
    if(commitAt-quote.timestamp>180000)throw Error('成交前行情已过期');
+   if(hash({orderId,quote})!==requestHash)throw Error('成交前原始报价已变化');
   }};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
  function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null,expectedFingerprint=null}={}){return mutate(s=>{
@@ -433,7 +434,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    requireCurrentAutomaticQuote(q,clock());
    requireExecutionClock(s,t.t,clock());
    if(!Number.isSafeInteger(q.volume))throw Error('自动成交量必须为有效整数股数');
-   newExecutionQuotes.push(q);latestExecutionAt=t.t;
+   newExecutionQuotes.push({quote:q,digest:hash(q),code:t.code});latestExecutionAt=t.t;
    const used=s.account.events.filter(e=>String(e.symbol)===String(t.code)&&e.tradeDate===date).reduce((n,e)=>n+e.quantity,0);
    if(used+t.shares>q.volume*maxParticipationPct/100)throw Error('自动成交超过量参与率');
    const order={orderId:id,symbol:t.code,side:t.side==='买入'?'buy':'sell',quantity:t.shares,limitPrice:t.price,tradeDate:date};
@@ -481,11 +482,12 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   s.legacy={...legacy,positions:{...legacy.positions},trades:projected.trades};
   return {snapshot:s,validateBeforeWrite:(beforeRename=false)=>{
    const now=clock();
-   for(const quote of newExecutionQuotes){
+   for(const {quote,digest,code} of newExecutionQuotes){
     requireCurrentAutomaticQuote(quote,now);
     // The provider clock and the actual commit must be in one session.
     // Neither the caller's initial check nor a <15s age spans an auction.
     if(beforeRename)requireContinuousQuote(quote,now);
+    if(quotes[code]!==quote||hash(quote)!==digest)throw Error('自动成交前原始报价已变化');
    }
    if(latestExecutionAt!==null)requireExecutionClock(s,latestExecutionAt,now);
   }};

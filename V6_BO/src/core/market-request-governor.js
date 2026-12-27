@@ -776,6 +776,15 @@ function createMarketRequestGovernor({
       ({provider, history, legacyOtherEligible} = requestIdentity(target));
       if (typeof task !== 'function') throw new TypeError('Market request task must be a function');
     } catch (error) { return Promise.reject(error); }
+    // A Windows review installation is permitted to read the attached archive
+    // only. Refuse even fallback and worker calls before touching the shared
+    // provider budget. This is local policy, never a supplier response.
+    if(process.env.V6_LOCAL_READONLY_MARKET==='1'){
+      const error=restrictionError(provider,null,null,'local-readonly');
+      error.message='本机仅供历史复盘，未向行情源发送请求';
+      error.rejectedBeforeStart=true;
+      return Promise.reject(error);
+    }
     const bucket = bucketFor(provider);
     bucket.measurement.submitted++;
     return new Promise((resolve, reject) => {

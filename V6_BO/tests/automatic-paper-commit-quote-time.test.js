@@ -110,7 +110,7 @@ test('processing a staged fill cannot publish after its quote expires',t=>{
  rejectWithoutFinancialChange(x,quote);
 });
 
-function delayFinalSnapshotSync(t,x,delay){
+function delayFinalSnapshotSync(t,x,delay,afterSync=()=>{}){
  const open=fs.openSync,sync=fs.fsyncSync;let snapshotFd,delayed=false;
  t.mock.method(fs,'openSync',(file,...args)=>{
   const fd=open(file,...args);
@@ -120,7 +120,7 @@ function delayFinalSnapshotSync(t,x,delay){
  });
  t.mock.method(fs,'fsyncSync',fd=>{
   const result=sync(fd);
-  if(fd===snapshotFd&&!delayed){delayed=true;x.advance(delay);}
+  if(fd===snapshotFd&&!delayed){delayed=true;x.advance(delay);afterSync();}
   return result;
  });
  return ()=>assert.equal(delayed,true,'the delay must occur in the final authoritative snapshot fsync');
@@ -288,3 +288,19 @@ for(const [time,age,delay,reason] of [['11:29:59.500',1000,500,/连续竞价/],[
   assert.equal(x.make().read().orders.manual.state.status,'pending');
  });
 }
+
+for(const patch of [{revoked:true},{sourceConflict:true},{tradable:false},{price:10.5},{volume:1},{symbol:'600001'},{priceBasis:'qfq'}]){
+ test('automatic snapshot refuses changed '+Object.keys(patch)[0]+' at final sync',t=>{
+  const x=setup(t),quote=x.quote();
+  const check=delayFinalSnapshotSync(t,x,0,()=>Object.assign(quote,patch));
+  rejectWithoutFinancialChange(x,quote,/报价.*变化/);check();assertNoStagedSnapshot(x);
+ });
+}
+test('manual snapshot checks the original quote again on publish',t=>{
+ const x=setup(t);
+ x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+ const quote={...x.quote(),source:'simulated',mode:'simulated'},before=fs.readFileSync(x.file);
+ const check=delayFinalSnapshotSync(t,x,0,()=>{quote.revoked=true;});
+ assert.throws(()=>x.app.fill('manual','manual-fill',quote),/报价.*变化/);
+ check();assert.deepEqual(fs.readFileSync(x.file),before);assertNoStagedSnapshot(x);
+});

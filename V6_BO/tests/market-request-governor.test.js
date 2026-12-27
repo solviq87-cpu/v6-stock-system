@@ -912,3 +912,19 @@ test('a healthy history receipt interrupts a network-loss streak, without cleari
   if(!status)await g.run(EM,success);
  }
 });
+
+test('local read-only desktop refuses every supplier before acquiring a budget or dispatching a transport',async t=>{
+ const previous=process.env.V6_LOCAL_READONLY_MARKET;
+ t.after(()=>{if(previous===undefined)delete process.env.V6_LOCAL_READONLY_MARKET;else process.env.V6_LOCAL_READONLY_MARKET=previous;});
+ const g=createMarketRequestGovernor({minIntervalMs:0});
+ let dispatched=0;
+ const task=async()=>++dispatched;
+ process.env.V6_LOCAL_READONLY_MARKET='1';
+ for(const target of [EM,EM_HISTORY,TX,TX_HISTORY,'https://hq.sinajs.cn/','https://www.10jqka.com.cn/','https://www.cls.cn/']){
+  await assert.rejects(g.run(target,task),e=>isMarketRestrictionError(e)&&
+    e.rejectedBeforeStart===true&&e.status===null&&e.restrictionOrigin==='local-readonly');
+ }
+ assert.equal(dispatched,0);
+ delete process.env.V6_LOCAL_READONLY_MARKET;
+ assert.equal(await g.run(TX,task),1);
+});
