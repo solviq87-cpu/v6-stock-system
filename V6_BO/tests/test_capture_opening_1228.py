@@ -77,6 +77,23 @@ class Opening(unittest.TestCase):
             session['wait_until'].assert_not_called()
             g['roster_check'].assert_called_once()
 
+    def test_single_auction_source_cannot_start_paired_server(self):
+        for provider in ('eastmoney','tencent'):
+            call=Mock(return_value=True)
+            run=Mock()
+            logs=[]
+            def log(**entry):
+                logs.append(entry)
+            with tempfile.TemporaryDirectory() as w, patch.dict(capture['main'].__globals__,
+                    ensure_version=Mock(),permitted_sources=lambda:(provider,)), \
+                    patch.object(capture['time'],'time',return_value=at(9,21).timestamp()):
+                capture['capture_auction'](Path(w),'branch','sha',call,log)
+                call.assert_called_once()
+                ok=capture['capture_continuous']({'run':run},Path(w),Path(w),'branch','sha',log)
+                self.assertFalse(ok)
+                run.assert_not_called()
+                self.assertEqual(set(logs[-1]['missing']),set(capture['QUOTES'])-{provider})
+
     def test_child_relaunch_uses_fresh_segment_and_stops_on_success(self):
         call=Mock(side_effect=[False,True])
         with tempfile.TemporaryDirectory() as w, patch.dict(capture['main'].__globals__,

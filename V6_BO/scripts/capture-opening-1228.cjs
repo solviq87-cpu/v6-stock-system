@@ -81,17 +81,102 @@ async function printAfterOpen(code, save) {
   const minute=await read('tencent-minute','https://web.ifzq.gtimg.cn/appstock/app/minute/query?code='+id);
   return openingPrint(code,day,detail.toString('ascii'),JSON.parse(minute),Date.now());
 }
+// Single-feed routes must not call em.fetchAuctionTicks or fetchBatchSnapshot:
+// either composite can implicitly contact a second family after an error.
+const {toStock}=require('../src/core/eastmoney-market-snapshot');
+const {quoteSourceIsLiveObservation}=require('../src/core/quote-observation-view');
+const emId=code=>(code.startsWith('6')?'1.':'0.')+code;
+function eastmoneyRow(row) {
+  return !!row && row.ok!==false && row.success!==false && (row.rc==null || row.rc===0 || row.rc==='0') &&
+    ![row.status,row.state].some(s=>typeof s==='string' && /^(error|failed|rejected|unavailable|invalid)$/i.test(s.trim())) &&
+    !['canTrade','canNotify'].some(k=>row[k]!==undefined && row[k]!==true) &&
+    quoteSourceIsLiveObservation({...row,quoteSource:row.quoteSource??row.source});
+}
+// Eastmoney minute parser is internal to em.js. Match its trends2 contract
+// on this one day: f51 time, f53 price, preClose on the response envelope.
+function emIndicator(packet,code,receivedAt) {
+  const d=packet?.data;
+  if (!eastmoneyRow(packet) || !eastmoneyRow(d) || d.code!==code ||
+      !Array.isArray(d.trends) || (d.market!=null && String(d.market)!==emId(code)[0])) return null;
+  const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0 ? x :
+    typeof x==='string'&&/^\d+(?:\.\d+)?$/.test(x)&&Number.isFinite(+x)&&+x>0 ? +x : null;
+  const preClose=positive(d.preClose);
+  if (!preClose) return null;
+  const bars=[],seen=new Set();
+  for(const line of d.trends) {
+    if(typeof line!=='string')continue;
+    const [stamp,,value]=line.split(',');
+    if (!stamp.startsWith(day+' ') || !/^09:(1[5-9]|2[0-4])$/.test(stamp.slice(11))) continue;
+    const quoteAt=Date.parse(stamp.replace(' ','T')+':00+08:00'),price=positive(value);
+    if (!price || !Number.isSafeInteger(quoteAt) || quoteAt>receivedAt) continue;
+    if (seen.has(quoteAt)) return null;
+    seen.add(quoteAt);
+    bars.push({quoteAt,price});
+  }
+  return bars.length?{code,tradeDate:day,quoteSource:'eastmoney-auction',receivedAt,
+    preClose,bars:bars.sort((a,b)=>a.quoteAt-b.quoteAt)}:null;
+}
+async function singleRead(provider,url,save,wire,clock) {
+  const {raw}=await wire(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
+  const receivedAt=clock();
+  save(provider,raw,receivedAt);
+  return {packet:JSON.parse(raw),receivedAt};
+}
+async function singleIndicator(provider,code,save,wire,clock) {
+  if (provider==='tencent') {
+    const id=(code.startsWith('6')?'sh':'sz')+code;
+    const {packet,receivedAt}=await singleRead(provider,
+      'https://web.ifzq.gtimg.cn/appstock/app/minute/query?code='+id,save,wire,clock);
+    return em.parseTxAuctionMinute(packet,code,day,receivedAt);
+  }
+  if (provider!=='eastmoney') throw Error('permission-pending');
+  const url='https://push2his.eastmoney.com/api/qt/stock/trends2/get?secid='+emId(code)+
+    '&fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&iscr=1&ndays=1';
+  const {packet,receivedAt}=await singleRead(provider,url,save,wire,clock);
+  return emIndicator(packet,code,receivedAt);
+}
+async function emOpen(save,wire,clock) {
+  const url='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+codes.map(emId).join(',')+
+    '&fltt=2&invt=2&np=1&fields=f12,f13,f14,f2,f3,f5,f6,f17,f18,f124';
+  const {packet,receivedAt}=await singleRead('eastmoney',url,save,wire,clock);
+  if (!eastmoneyRow(packet) || !eastmoneyRow(packet.data) || !Array.isArray(packet.data.diff)) return [];
+  return packet.data.diff.flatMap(item=>{
+    if (!eastmoneyRow(item) || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
+        !['f2','f5','f6','f17','f18'].every(k=>Number.isFinite(item[k]))) return [];
+    const q=toStock(item);
+    return q?[{code:q.code,name:q.name,quoteSource:'eastmoney',eastmoneyMarketId:Number(item.f13),
+      quoteAt:q.vendorQuoteAt,receivedAt,priceBasis:'unadjusted',price:q.latestPrice,open:q.open,
+      preClose:q.preClose,volume:q.volumeLots,volumeUnit:'lots',amount:q.amount,amountUnit:'CNY'}]:[];
+  });
+}
+async function route(event, save, allowed, {clock=Date.now,wire=requestResearchBytes,
+    adapter=em,matched=printAfterOpen}={}) {
+  const tx=allowed.includes('tencent'), east=allowed.includes('eastmoney');
+  if (!tx && !east) throw Error('permission-pending');
+  if(event.stage==='indicative') {
+    if(tx && east) return readIndicator(event,save,clock,adapter.fetchAuctionTicks,wire);
+    event.response=await singleIndicator(tx?'tencent':'eastmoney',event.code,save,wire,clock);
+    const knownAt=clock(),row=indicator(event.response,knownAt);
+    return row?age(row,knownAt):null;
+  }
+  if(event.stage==='opening-field') {
+    event.response=tx && east ? await adapter.fetchBatchSnapshot(codes) :
+      tx ? await adapter.fetchBatchSnapshotTx(codes) : await emOpen(save,wire,clock);
+    return openingFields(event,clock());
+  }
+  if(event.stage!=='matched-print' || !tx) {
+    event.reason='tencent-matched-print-permission-pending';
+    return null;
+  }
+  return matched(event.code,save);
+}
 async function observe(out,stage,code) {
   const event={stage, code, startedAt:Date.now(), raw:[], canTrade:false, canNotify:false};
   const save=(...args)=>event.raw.push(receipt(...args));
   try {
-    if(stage==='indicative') {
-      event.result=await readIndicator(event,save);
-    } else if(stage==='opening-field') {
-      event.response=await em.fetchBatchSnapshot(codes);
-      event.result=openingFields(event,Date.now());
-    } else event.result=await printAfterOpen(code,save);
-    if(!event.result || event.result.length===0) event.reason='missing-or-ineligible-'+stage;
+    event.allowed=approvedSources();
+    event.result=await route(event,save,event.allowed);
+    if(!event.result || event.result.length===0) event.reason??='missing-or-ineligible-'+stage;
   } catch(e) {
     event.reason=e.code==='MARKET_RESTRICTED'?'restricted':
       /^market HTTP \d{3}$/.test(e.message)?e.message:e.response?.status || em.classifyNetErr(e.message||'');
@@ -100,20 +185,22 @@ async function observe(out,stage,code) {
   fs.writeFileSync(out,JSON.stringify(event)+'\n');
   fs.fsyncSync(out);
 }
-function permitted(catalog) {
-  if (catalog?.schemaVersion!==1 || catalog.scope!=='private-research' || !Array.isArray(catalog.sources)) return false;
-  return ['tencent','eastmoney'].every(id=>{
+function eligibleSources(catalog) {
+  if (catalog?.schemaVersion!==1 || catalog.scope!=='private-research' || !Array.isArray(catalog.sources)) return [];
+  return ['eastmoney','tencent'].filter(id=>{
     const rows=catalog.sources.filter(r=>r?.id===id);
     return rows.length===1 && rows[0].upstream===id && rows[0].adapter==='public-quotes' &&
       rows[0].access==='enabled-private-research';
   });
 }
-function requirePermission() {
+function approvedSources() {
   const file=require('node:path').join(__dirname,'../config/data-source-catalog.json');
-  if (!fs.lstatSync(file).isFile() || !permitted(JSON.parse(fs.readFileSync(file)))) throw Error('permission-pending');
+  const allowed=fs.lstatSync(file).isFile()?eligibleSources(JSON.parse(fs.readFileSync(file))):[];
+  if (!allowed.length) throw Error('permission-pending');
+  return allowed;
 }
 async function main() {
-  requirePermission();
+  approvedSources();
   const now=Date.now();
   if(now<start || now>=end || !process.env.V6_MARKET_REQUEST_STATE_DIR) throw Error('outside opening window or missing governor');
   const segment=process.argv[2]||'opening.jsonl';
@@ -125,16 +212,14 @@ async function main() {
       await sleep(interval-(now-start)%interval);
     }
     while(Date.now()>=start && Date.now()<end) {
-      requirePermission();
       const t=Date.now(), before=t<cutoff;
       await observe(out,before?'indicative':'opening-field',before?codes[Math.floor((t-start)/30000)%codes.length]:null);
       await sleep(Math.max(0,Math.min(before?cutoff:end,t+(before?30000:5000))-Date.now()));
     }
     for(const code of codes) if(Date.now()>=end && Date.now()<end+60000) {
-      requirePermission();
       await observe(out,'matched-print',code);
     }
   } finally { fs.closeSync(out); }
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={indicator,receipt,readIndicator,openingFields,permitted};
+module.exports={indicator,receipt,readIndicator,openingFields,eligibleSources,route};

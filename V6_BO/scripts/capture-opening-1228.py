@@ -104,7 +104,7 @@ def capture_auction(dest, branch, sha, call, log):
         if delay:
             time.sleep(delay)
         ensure_version(branch,sha)
-        if not set(QUOTES[:2]).issubset(permitted_sources()):
+        if not set(QUOTES[:2]).intersection(permitted_sources()):
             log(step='opening', failure='permission-pending')
             return
         if time.time() >= at(9,30).timestamp():
@@ -128,7 +128,8 @@ def capture_continuous(session, work, dest, branch, sha, log):
         # The paired server is multi-source and cannot disable individual
         # quote families. Do not start it on a partially permitted route.
         if permitted_sources() != QUOTES:
-            log(step='continuous', failure='permission-pending')
+            log(step='continuous', failure='permission-pending',
+                missing=[p for p in QUOTES if p not in permitted_sources()])
             return False
         if time.time() >= at(9,44).timestamp():
             break
@@ -198,7 +199,7 @@ def main():
             node=subprocess.check_output(['node','-v'],text=True).strip())
         allowed=permitted_sources()
         log(step='source-access',allowed=allowed,blocked=[p for p in QUOTES if p not in allowed])
-        if args.live and set(QUOTES[:2]).issubset(allowed):
+        if args.live and set(QUOTES[:2]).intersection(allowed):
             identity = dest/'candidate.json'
             expected = dict(commit=sha, branch=branch, day=DAY)
             if not identity.exists():
@@ -218,9 +219,9 @@ def main():
             roster_check(work,args.live,log)
         if not args.live:
             return
-        # The native auction adapter can switch between these two
-        # families internally. Both must be approved before invoking it.
-        if not set(QUOTES[:2]).issubset(allowed):
+        # The isolated child restricts outbound calls to the approved
+        # subset. A single feed cannot start the paired continuous server.
+        if not set(QUOTES[:2]).intersection(allowed):
             log(step='opening',failure='permission-pending')
             log(step='continuous',failure='permission-pending')
             raise SystemExit(3)

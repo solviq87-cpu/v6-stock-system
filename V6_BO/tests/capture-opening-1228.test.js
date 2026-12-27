@@ -41,14 +41,67 @@ test('15 seconds inclusive, older opening evidence stays base-only and per-code 
   assert.deepEqual(e.baseOnly,[]);
 });
 
-test('direct opening child requires both market sources, no implicit permission for fallback',()=>{
-  const {permitted}=require('../scripts/capture-opening-1228.cjs');
+const {eligibleSources,route}=require('../scripts/capture-opening-1228.cjs');
+test('approval is per provider, duplicate or wrong upstream disqualifies only that family',()=>{
   const grant=id=>({id,upstream:id,adapter:'public-quotes',access:'enabled-private-research'});
   const a=grant('tencent'),b=grant('eastmoney');
   const catalog={schemaVersion:1,scope:'private-research',sources:[a,b]};
-  assert.equal(permitted(catalog),true);
-  for (const sources of [[],[a],[b],[a,b,a],[a,{...b,access:'permission-pending'}],[a,{...b,upstream:'other'}]]) {
-    assert.equal(permitted({...catalog,sources}),false);
+  assert.deepEqual(eligibleSources(catalog),['eastmoney','tencent']);
+  for(const [sources,result] of [[[],[]],[[a],['tencent']],[[b],['eastmoney']],[[a,b,a],['eastmoney']],
+      [[a,{...b,access:'permission-pending'}],['tencent']],[[a,{...b,upstream:'other'}],['tencent']]]) {
+    assert.deepEqual(eligibleSources({...catalog,sources}),result);
   }
-  assert.equal(permitted({...catalog,scope:'other'}),false);
+  assert.deepEqual(eligibleSources({...catalog,scope:'other'}),[]);
+});
+const rejectCall=()=>assert.fail('unapproved call');
+const restrict={adapter:{fetchAuctionTicks:rejectCall,fetchBatchSnapshot:rejectCall,fetchBatchSnapshotTx:rejectCall},matched:rejectCall};
+const emPacket={rc:0,data:{code,market:1,preClose:10,trends:['2026-12-28 09:24,9,10.2,11,10,50']}};
+test('single approved tape never falls through, even on missing, stale or failed data',async()=>{
+  for(const id of ['eastmoney','tencent']){
+    for(const mode of ['valid','missing','failure','expired']){
+      const urls=[],event={stage:'indicative',code,raw:[]};
+      const wire=async url=>{
+        urls.push(new URL(url).hostname);
+        if(mode==='failure')throw Error('market HTTP 503');
+        return {raw:mode==='missing'?Buffer.from('{}'):id==='eastmoney'?Buffer.from(JSON.stringify(emPacket)):raw};
+      };
+      const observation=route(event,()=>{},[id],{...restrict,wire,clock:()=>mode==='expired'?cutoff:now});
+      if(mode==='failure')await assert.rejects(observation,/503/);
+      else assert.equal((await observation)?.price,mode==='valid'?(id==='eastmoney'?10.2:10.1):undefined);
+      assert.deepEqual(urls,[id==='eastmoney'?'push2his.eastmoney.com':'web.ifzq.gtimg.cn']);
+    }
+  }
+  await assert.rejects(route({stage:'indicative',code},rejectCall,[],{...restrict,wire:rejectCall}),/permission-pending/);
+});
+test('opening fields and matched prints use only the single authorized provider',async()=>{
+  const row={f12:code,f13:1,f124:cutoff/1000,f2:10,f3:1,f17:10,f18:9.9,f5:100,f6:100000};
+  const event={stage:'opening-field',raw:[]};
+  const result=await route(event,()=>{},['eastmoney'],{...restrict,clock:()=>cutoff+1000,
+    wire:async url=>{
+      assert.equal(new URL(url).hostname,'push2.eastmoney.com');
+      return {raw:Buffer.from(JSON.stringify({rc:0,data:{diff:[row]}}))};
+    }});
+  assert.equal(result.length,1);
+  assert.equal(result[0].quoteSource,'eastmoney');
+  assert.equal(result[0].canTrade,false);
+  let calls=0;
+  const tx=await route(event,()=>{},['tencent'],{...restrict,clock:()=>cutoff+1000,wire:rejectCall,
+    adapter:{...restrict.adapter,fetchBatchSnapshotTx:async requested=>{calls++;assert.deepEqual(requested,['600000','000001']);return [];}}});
+  assert.equal(calls,1);
+  assert.deepEqual(tx,[]);
+  const match={stage:'matched-print',code};
+  assert.equal(await route(match,rejectCall,['eastmoney'],restrict),null);
+  assert.match(match.reason,/permission-pending/);
+  assert.equal(await route(match,rejectCall,['tencent'],{...restrict,matched:c=>c}),code);
+});
+test('both approved uses original priority adapter, only stale primary invokes one missing-symbol backup',async()=>{
+  for(const expired of [false,true]){
+    const calls=[];
+    const result=await route({stage:'indicative',code,raw:[]},()=>{},['tencent','eastmoney'],{
+      clock:()=>now,adapter:{fetchAuctionTicks:async symbol=>{calls.push(symbol);return expired?
+        {...primary,bars:[{quoteAt:now-180000,price:11}]}:primary;}},
+      wire:async url=>{calls.push(new URL(url).searchParams.get('code'));return {raw};}});
+    assert.deepEqual(calls,expired?[code,'sh600000']:[code]);
+    assert.equal(result.price,expired?10.1:11);
+  }
 });
