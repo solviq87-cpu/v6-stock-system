@@ -175,7 +175,7 @@ export function chartAlgorithmMarks(chart,marks,code){
   let label;
   if(kind==='t'){
    if(![bar.high,bar.low,bar.close].every(Number.isFinite)||item.high!==+bar.high.toFixed(3)||item.low!==+bar.low.toFixed(3)||!(bar.close>0)||
-      (bar.high-bar.low)/bar.close<0.04|| // server.js KL_T_AMP, compare before display rounding
+      bar.low<=0||bar.low>bar.close||bar.high<bar.close||(bar.high-bar.low)/bar.close<0.04|| // server.js KL_T_AMP, compare before display rounding
       item.amp!==+((bar.high-bar.low)/bar.close*100).toFixed(1))continue;
    label='做T区间 '+item.low+'–'+item.high+' 元 · 振幅 '+item.amp+'%';
   }else if(kind==='buy')label=item.label||item.type;

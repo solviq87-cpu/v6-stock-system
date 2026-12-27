@@ -589,7 +589,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   else if (typeof thsNetAmt === 'number' && Number.isFinite(thsNetAmt)) { fundIn = thsNetAmt > 0; source = 'ths'; }
   else {
     const amt = rows[rows.length - 1].amount, amtPrev = rows[rows.length - 2].amount;
-    if (amt > amtPrev * 0.98 && rows[rows.length - 1].pct >= 0) { fundIn = true; proxy = true; source = 'price'; }
+    if (Number.isFinite(amt) && Number.isFinite(amtPrev) && amtPrev >= 0 && amt > amtPrev * 0.98 && rows[rows.length - 1].pct >= 0) { fundIn = true; proxy = true; source = 'price'; }
   }
   // ── 中期趋势判据（2026-09-30 新增）──────────────────────────────────────
   // 用户原话：「趋势票池怎么都是那些走势难看的」。查实：原判据只有
@@ -710,12 +710,21 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const todayHigh = _px(today, ['high', 'h']);
   const todayLow = _px(today, ['low', 'l']);
   const todayPct = _px(today, ['pct']);
-  const todayAmt = _px(today, ['amount', 'amt']);
+  // The two-day funding proxy above is independent of the six-bar reversal.
+  // A deliberately masked amount must not fall back to an unverified alias.
+  const amounts = rows.slice(-6).map(row => {
+    const value = Object.hasOwn(row, 'amount') ? row.amount : row.amt;
+    return Number.isFinite(value) && value >= 0 &&
+      (row.amountMethod == null || row.amountMethod === 'reported') &&
+      (row.amountUnit == null || row.amountUnit === 'CNY') ? value : null;
+  });
+  const todayAmt = amounts.at(-1);
   const prevClose = _px(prev, ['close', 'c']);
-  const amt5 = rows.slice(-6, -1).reduce((s, r) => s + _px(r, ['amount', 'amt']), 0) / 5;
+  const amt5 = amounts.includes(null) ? null : amounts.slice(0, 5).reduce((sum, value) => sum + value, 0) / 5;
+  const amountReady = Number.isFinite(amt5) && amt5 > 0 && Number.isFinite(todayAmt / amt5);
   const lowPrev5 = Math.min(...rows.slice(-6, -1).map(r => _px(r, ['low', 'l'])));
   const atRecentLow = todayLow > 0 && lowPrev5 > 0 && todayLow <= lowPrev5 * 1.02; // 今日低点为近5日最低附近
-  const volBurst = amt5 > 0 && todayAmt >= amt5 * 1.5;
+  const volBurst = amountReady && todayAmt >= amt5 * 1.5;
   const limitPct = limitPctOf(code, name);
   const bigYang = todayPct >= 5 && todayPct < limitPct * 0.95; // 未涨停
   const realReversal = prevClose > 0 && todayOpen <= prevClose * 1.02; // 非大幅跳空
@@ -725,7 +734,8 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   if (!aboveMa20) vReversalWhy.push('未站上20日线');
   if (!atRecentLow) vReversalWhy.push('今日低点未触及前5日低点（不是从近期低位拉起）');
   if (!(dd60 <= 0.40)) vReversalWhy.push(`距60日高回撤${(dd60 * 100).toFixed(1)}%>40%（跌太透）`);
-  if (!volBurst) vReversalWhy.push(`今日成交额未达前5日平均成交额1.5倍`);
+  if (!amountReady) vReversalWhy.push('今日或前5日成交额口径、完整性或均额待核');
+  else if (!volBurst) vReversalWhy.push('今日成交额未达前5日平均成交额1.5倍');
   if (!realReversal) vReversalWhy.push('今日大幅跳空高开');
   if (lb >= 4) vReversalWhy.push('连板≥4板');
   const vReversal = bigYang && aboveMa20 && atRecentLow && dd60 <= 0.40 &&
@@ -822,7 +832,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
     // distinguish the original <=20% boundary from a value just above it.
     aboveMa10, partBull, lb, zt60, hi60Win, zt60Win, dd60Ratio: dd60,
     // V型反转/放量起涨通道（2026-10-22 新增，用户点名图上走势）
-    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatioBasis: 'amount', volRatio: amt5 > 0 ? +(todayAmt / amt5).toFixed(2) : null,
+    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatioBasis: 'amount', volRatio: amountReady ? +(todayAmt / amt5).toFixed(2) : null,
     // 经典技术指标（2026-10-01 补齐并参与打分）
     kdj, fenxing: fx, volPrice: vp, trendScoreHint,
     thsNetAmt: thsNetAmt == null ? null : thsNetAmt, // 同花顺主动净买（元）
