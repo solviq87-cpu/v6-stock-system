@@ -275,3 +275,41 @@ test('offline package verification compares full path membership across nested a
  write(path.join(bundle,'source.json'),{sourceSha:NEW,controlsSourceSha:NEW,other:true});
  assert.throws(verify,{code:'candidate-package-hash-mismatch'});
 });
+
+test('unhealthy final service after good smoke must not receive an installed receipt',async t=>{
+ const f=fixture(t),start=f.deps.runtime.start;
+ f.deps.runtime.start=async (options,control)=>{
+  const result=await start(options,control);
+  if (!options.smoke&&json(path.join(options.root,'installation.json')).sourceSha===NEW)
+   return {...result,code:'already-running',health:false};
+  return result;
+ };
+ const result=await updater.update({root:f.root,action:'apply'},f.deps);
+ assert.equal(result.code,'candidate-restart-failed');
+ assert.equal(result.rollback,'restored-previous-executable');
+ assert.equal(json(path.join(f.root,'installation.json')).sourceSha,OLD);
+ assert.equal(f.running,true);
+});
+test('a failed rollback health check cannot strand a live Linux service behind the recovery lock',async t=>{
+ const f=await realHttpFixture(t),start=f.deps.runtime.start;
+ f.deps.verifyInstalled=async()=>{throw error('candidate-served-resource-mismatch');};
+ let registered;
+ f.deps.runtime.start=async(options,control)=>{
+  const result=await start(options,control);
+  if(result.sourceSha===OLD){
+   registered=json(path.join(f.root,'run/process.json'));
+   assert.equal(runtime.ownedProcess(f.root,registered),true);
+   throw error('health-not-ready');
+  }
+  return result;
+ };
+ const result=await updater.update({root:f.root,action:'apply'},f.deps);
+ assert.equal(result.code,'update-recovery-required');
+ assert.equal(result.rollback,'health-not-ready');
+ assert.equal(json(path.join(f.root+'.updater','transaction.json')).phase,'recovery-required');
+ assert.equal(json(path.join(f.root,'installation.json')).ready,false);
+ assert.equal(json(path.join(f.root,'installation.json')).sourceSha,OLD);
+ assert.equal(json(path.join(f.root,'app/private-ledger-fixture.json')).events[0].balance,10000);
+ assert.equal(runtime.ownedProcess(f.root,registered),false);
+ assert.equal(fs.existsSync(path.join(f.root,'run/process.json')),false);
+});

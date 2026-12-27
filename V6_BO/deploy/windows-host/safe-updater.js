@@ -412,7 +412,10 @@ async function update(options, deps = {}) {
     await host.stop({ root }, control);
     requireThat(JSON.stringify(beforeState) === JSON.stringify(privateStateManifest(root)), 'new-private-transactions-detected');
     if (deps.step) await deps.step('new-version-verified');
-    if (tx.wasRunning) await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+    if (tx.wasRunning) {
+      const restarted = await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+      requireThat(restarted.health === true, 'candidate-restart-failed');
+    }
     const receipt = { schemaVersion: 1, discoveredAt: tx.discoveredAt, installedAt: new Date().toISOString(), installedSha: candidate.sha, previousSha: installation.sourceSha, candidateSha: candidate.sha, ciUrls: candidate.ciUrls, packageHash: prepared.packageHash, sourceManifestHash: hash(bytes(path.join(root, 'source-manifest.json'))), backupVerified: true, restoreRehearsed: true, tests: prepared.tests, skipped: prepared.skipped ?? null, verifiedAssets, rollback: 'not-required', singleInstallationWriterVerified: true,systemSchedulersAudited:false, windowsVerified: false, phoneHttpsVerified: false, productionDeployed: false, code: 'local-update-installed' };
     atomicJson(path.join(state, 'receipt.json'), receipt);
     atomicJson(path.join(root,'installation.json'),{...readJson(path.join(root,'installation.json')),ready:true});
@@ -433,8 +436,16 @@ async function update(options, deps = {}) {
           fs.renameSync(tx.previous, root);
         }
         if (tx.wasRunning) {
-          const result = await host.start({ root, smoke: tx.oldMode === 'smoke' }, { updateToken: tx.token });
-          requireThat(result.health === true, 'rollback-start-failed');
+          const control = { updateToken: tx.token };
+          try {
+            const result = await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+            requireThat(result.health === true, 'rollback-start-failed');
+          } catch (restartError) {
+            // A health timeout can follow PID registration. Once recovery locks
+            // the installation, ordinary launchers cannot stop that process.
+            await host.stop({ root }, control);
+            throw restartError;
+          }
         }
         atomicJson(path.join(root,'installation.json'),{...readJson(path.join(root,'installation.json')),ready:true});
         save('rolled-back');
