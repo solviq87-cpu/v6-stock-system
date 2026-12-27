@@ -105,3 +105,38 @@ test('both approved uses original priority adapter, only stale primary invokes o
     assert.equal(result.price,expired?10.1:11);
   }
 });
+
+test('indicative evidence rejects mismatched security and adverse declarations before projection',async()=>{
+  for(const update of [{code:'000001'},{synthetic:true},{revokedAt:now-50},{priceBasis:'adjusted'},{bars:[{...primary.bars[0],withdrawn:true}]}]){
+    const e={code,raw:[]};
+    const actual=await readIndicator(e,()=>{},()=>now,async()=>({...primary,...update}),async()=>({raw:Buffer.from('{}')}));
+    assert.equal(actual,null,JSON.stringify(update));
+  }
+});
+test('single and paired Tencent minutes reject adverse envelopes without losing original receipts',async()=>{
+  for(const paired of [false,true])for(const layer of [p=>p,p=>p.data,p=>p.data.sh600000,p=>p.data.sh600000.data]){
+    const packet=JSON.parse(raw);
+    layer(packet).withdrawn=true;
+    const bytes=Buffer.from(JSON.stringify(packet));
+    const event={stage:'indicative',code,raw:[]};
+    const save=(...v)=>event.raw.push(receipt(...v));
+    const row=await route(event,save,paired?['eastmoney','tencent']:['tencent'],{
+      clock:()=>now,wire:async()=>({raw:bytes}),
+      adapter:{fetchAuctionTicks:async(_,__,record)=>{
+        record('tencent',bytes,now);
+        return require('../em').parseTxAuctionMinute(packet,code,day,now);
+      }}});
+    assert.deepEqual(event.raw,[receipt('tencent',bytes,now)]);
+    assert.equal(row,null);
+  }
+});
+
+test('an isolated field with no raw receipt cannot be certified by a previously parsed in-flight row',async()=>{
+ const event={stage:'opening-field',raw:[]};
+ const row={code,price:10,open:10,preClose:9,volume:100,amount:1000,quoteAt:cutoff,receivedAt:cutoff+1000,
+   quoteSource:'tencent',canTrade:true,canNotify:true};
+ const result=await route(event,rejectCall,['tencent'],{clock:()=>cutoff+1500,
+   adapter:{fetchBatchSnapshotTx:async()=>[row]}});
+ assert.deepEqual(result,[]);
+ assert.equal(event.missing[code],'missing-wire-receipt');
+});

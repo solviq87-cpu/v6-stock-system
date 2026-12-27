@@ -30,11 +30,11 @@ function marketFailureClass(error){
   if(typeof error?.message==='string'&&/^market HTTP [1-5][0-9]{2}$/.test(error.message))return error.message;
   return classifyNetErr(typeof error?.message==='string'?error.message:'');
 }
-async function rawGet(url, timeout, deadline = null) {
+async function rawGet(url, timeout, deadline = null, recordBytes) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const remaining=deadline===null?timeout:Math.min(timeout,deadline-Date.now());
     if(remaining<=0)throw Error('重点行情主源时间已用完');
-    try { return await doGet(url, remaining, deadline!==null); }
+    try { return await doGet(url, remaining, deadline!==null, recordBytes); }
     catch (e) {
       // The governor describes the last attempt. Keep any earlier wire
       // failure in this logical read visible if a retry was refused locally.
@@ -130,7 +130,7 @@ async function doGet(url, timeout = 10000, focus = false, recordBytes) {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
     'Referer': 'https://quote.eastmoney.com/', 'Connection': 'close'
   },focus?focusAdmission(timeout):undefined);
-  recordBytes?.('eastmoney', bytes, Date.now());
+  recordBytes?.('eastmoney', Buffer.from(bytes), Date.now());
   const text = bytes.toString('utf8');
   const m = text.match(/^\w*\((.*)\);?\s*$/s);
   try { return markWire(JSON.parse(m ? m[1] : text),wireMarks.get(bytes)); }
@@ -1941,7 +1941,7 @@ async function fetchAuctionTicksTx(code, targetTradeDate, recordBytes) {
   const url = `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`;
   if (recordBytes) {
     const bytes = await txGet(url), receivedAt = Date.now();
-    recordBytes('tencent', bytes, receivedAt);
+    recordBytes('tencent', Buffer.from(bytes), receivedAt);
     return parseTxAuctionMinute(JSON.parse(bytes.toString('utf8')), code, targetTradeDate, receivedAt);
   }
   const j = await txJSON(url);
@@ -2109,6 +2109,9 @@ async function fetchBatchSnapshot(codes) {
       }
     }
   };
+  // The isolated opening collector retains wire receipts, never reconstructed
+  // quotes. Keep the callback local to this batch and out of monitor results.
+  const evidenceOptions = typeof arguments[1]?.recordBytes==='function' ? {recordBytes:arguments[1].recordBytes} : undefined;
   const fetchMissing = async (provider, fetchRows, wanted) => {
     if (!wanted.length) return;
     const spare=provider==='tencent',report=quality?.[provider];
@@ -2129,7 +2132,7 @@ async function fetchBatchSnapshot(codes) {
       }
     };
     try {
-      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
+      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,trace}:evidenceOptions), now = Date.now();
       reconcile(false);
       refresh(now);
       collect(rows, wanted, now, provider);
@@ -2417,6 +2420,7 @@ async function fetchBatchSnapshotEM(codes) {
   // Leave time for the other provider within the five-second focus cycle.
   // Keep the same in-flight key and governor, including shared restrictions.
   const monitor=arguments[1]?.monitor===true;
+  const recordBytes=arguments[1]?.recordBytes;
   // Member order is a consumer presentation choice, not a different supplier
   // quote contract. Keep the outer caller's order while sharing one wire read.
   const requested = new Set(codes);
@@ -2427,7 +2431,10 @@ async function fetchBatchSnapshotEM(codes) {
   const {data, receivedAt, wire} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
     const deadline=monitor?Date.now()+2500:null;
-    try { j = monitor ? await get(u,2500,deadline) : await get(u); } catch (e) {
+    try {
+      j = recordBytes ? await rawGet(u,10000,null,recordBytes)
+        : monitor ? await get(u,2500,deadline) : await get(u);
+    } catch (e) {
       if (e?.code === 'MARKET_RESTRICTED'||e?.rejectedBeforeStart===true) throw e;
     }
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) throw new Error('Eastmoney quote rejected');
@@ -2435,7 +2442,7 @@ async function fetchBatchSnapshotEM(codes) {
       const remaining=monitor?Math.min(2500,deadline-Date.now()):8000;
       if(remaining<=0)throw Error('重点行情主源时间已用完');
       try { j = monitor?await curlGet(u,remaining,undefined,false,
-        focusAdmission(remaining)):await curlGet(u,8000); }
+        focusAdmission(remaining)):await curlGet(u,8000,undefined,false,undefined,recordBytes); }
       catch(e){
         if(e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
         throw e;
@@ -2492,7 +2499,7 @@ async function fetchFundFlowDays(code, days = 6) {
 
 // curl 子进程 GET：每次真实请求使用同一供应商预算，不轮换域名
 // referer 可覆盖；保留现有代理环境，限制响应不会切换域名或传输方式。
-function curlGet(u, timeoutMs = 8000, referer, asBytes = false, admission) {
+function curlGet(u, timeoutMs = 8000, referer, asBytes = false, admission, recordBytes) {
   // Prepare files before reserving a start. The run callback reaches execFile
   // synchronously, so slow local preparation cannot consume the wire interval.
   const os = require('os');
@@ -2542,7 +2549,9 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false, admission) {
       if (status < 200 || status >= 300) throw new Error('market HTTP ' + status);
       if (fs.statSync(bodyFile).size > 8e6) throw new Error('market response too large');
       if (asBytes) return markWire(fs.readFileSync(bodyFile),wire);
-      return markWire(JSON.parse(fs.readFileSync(bodyFile, 'utf8')),wire);
+      const body=fs.readFileSync(bodyFile,recordBytes?undefined:'utf8');
+      recordBytes?.('eastmoney',Buffer.from(body),Date.now());
+      return markWire(JSON.parse(body.toString('utf8')),wire);
   },admission).finally(() => {
       try { fs.rmSync(dir, { recursive: true, force: true }); }
       catch { console.warn('[em] market temporary cleanup failed'); }
@@ -2908,6 +2917,7 @@ async function fetchBatchSnapshotTx(codes) {
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
       const {bytes,receivedAt,wire}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true,focusWire:options?.focusWire===true});
+      options?.recordBytes?.('tencent',Buffer.from(bytes),receivedAt);
       const text = new TextDecoder('gbk').decode(bytes);
       const re = /v_(?:sh|sz|bj)(\d{6})="([^"]*)"/g;
       const wanted = new Set(batchCodes);

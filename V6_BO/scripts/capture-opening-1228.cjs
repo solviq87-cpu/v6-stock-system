@@ -14,9 +14,9 @@ const cutoff = Date.parse(day+'T09:25:00+08:00'), start = cutoff-600000, end = c
 function receipt(source, bytes, receivedAt) {
   return {source, receivedAt, sha256:createHash('sha256').update(bytes).digest('hex'), body:bytes.toString('base64')};
 }
-function indicator(q, knownAt) {
+function indicator(q, knownAt, expected=q?.code) {
   const bar=q?.bars?.at(-1);
-  if (!bar || knownAt>=cutoff || knownAt<start) return null;
+  if (!bar || q.code!==expected || !validWireRow(q) || !validWireRow(bar) || knownAt>=cutoff || knownAt<start) return null;
   const row={day:q.tradeDate, code:q.code, price:bar.price, quoteAt:bar.quoteAt,
     receivedAt:q.receivedAt, knownAt, preClose:q.preClose, preCloseQuoteAt:q.preCloseQuoteAt,
     openPct:Math.round((bar.price/q.preClose-1)*10000)/100,
@@ -32,9 +32,17 @@ function age(row, now) {
 }
 async function readIndicator(event,save,clock=Date.now,read=em.fetchAuctionTicks,wire=requestResearchBytes) {
   const {code}=event;
-  event.response=await read(code,day,save);
+  // The shared adapter strips envelope metadata as it normalizes the tape.
+  // Retain even refused bytes, but never infer permission from a parsed price.
+  const refused=new Set();
+  event.response=await read(code,day,(source,bytes,receivedAt)=>{
+    save(source,bytes,receivedAt);
+    const text=bytes.toString('utf8');
+    const packet=JSON.parse(text.match(/^\w*\((.*)\);?\s*$/s)?.[1]??text);
+    if (!eligibleTape(source,packet,code)) refused.add(source+'-auction');
+  });
   const observed=clock();
-  const row=indicator(event.response,observed);
+  const row=refused.has(event.response?.quoteSource)?null:indicator(event.response,observed,code);
   if (row) return age(row,observed);
   // The adapter already attempts Tencent for a null/failed primary. Only
   // recover a *parsed*, unusable Eastmoney series, never repeat a backup.
@@ -46,11 +54,13 @@ async function readIndicator(event,save,clock=Date.now,read=em.fetchAuctionTicks
     {timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
   const receivedAt=clock();
   save('tencent',raw,receivedAt);
-  event.backup=em.parseTxAuctionMinute(JSON.parse(raw),code,day,receivedAt);
+  const packet=JSON.parse(raw);
+  if(!eligibleTape('tencent',packet,code))return null;
+  event.backup=em.parseTxAuctionMinute(packet,code,day,receivedAt);
   const knownAt=clock(), recovered=indicator(event.backup,knownAt);
   return recovered ? age(recovered,knownAt) : null;
 }
-function openingFields(event,now) {
+function openingFields(event,now,receipts) {
   const eligible=auctionSourceRows(event.response,3,now);
   event.missing={};
   event.baseOnly=[];
@@ -59,6 +69,10 @@ function openingFields(event,now) {
     const row=eligible.find(r=>r.code===code);
     if (!row) {
       event.missing[code]=event.response.some(r=>r.code===code)?'ineligible-opening-field':'missing-quote';
+      continue;
+    }
+    if(receipts && !receipts.has(row.quoteSource)){
+      event.missing[code]='missing-wire-receipt';
       continue;
     }
     const timed=age(row,now);
@@ -86,7 +100,7 @@ async function printAfterOpen(code, save) {
 const {toStock}=require('../src/core/eastmoney-market-snapshot');
 const {quoteSourceIsLiveObservation}=require('../src/core/quote-observation-view');
 const emId=code=>(code.startsWith('6')?'1.':'0.')+code;
-function eastmoneyRow(row) {
+function validWireRow(row) {
   return !!row && row.ok!==false && row.success!==false && (row.rc==null || row.rc===0 || row.rc==='0') &&
     ![row.status,row.state].some(s=>typeof s==='string' && /^(error|failed|rejected|unavailable|invalid)$/i.test(s.trim())) &&
     !['canTrade','canNotify'].some(k=>row[k]!==undefined && row[k]!==true) &&
@@ -94,10 +108,16 @@ function eastmoneyRow(row) {
 }
 // Eastmoney minute parser is internal to em.js. Match its trends2 contract
 // on this one day: f51 time, f53 price, preClose on the response envelope.
+function eligibleTape(provider,packet,code) {
+  if(!validWireRow(packet)||!validWireRow(packet.data))return false;
+  if(provider==='eastmoney')return packet.data.code===code &&
+    (packet.data.market==null || String(packet.data.market)===emId(code)[0]);
+  const series=packet.data[(code.startsWith('6')?'sh':'sz')+code];
+  return provider==='tencent' && validWireRow(series) && validWireRow(series.data);
+}
 function emIndicator(packet,code,receivedAt) {
   const d=packet?.data;
-  if (!eastmoneyRow(packet) || !eastmoneyRow(d) || d.code!==code ||
-      !Array.isArray(d.trends) || (d.market!=null && String(d.market)!==emId(code)[0])) return null;
+  if (!eligibleTape('eastmoney',packet,code) || !Array.isArray(d.trends)) return null;
   const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0 ? x :
     typeof x==='string'&&/^\d+(?:\.\d+)?$/.test(x)&&Number.isFinite(+x)&&+x>0 ? +x : null;
   const preClose=positive(d.preClose);
@@ -127,7 +147,7 @@ async function singleIndicator(provider,code,save,wire,clock) {
     const id=(code.startsWith('6')?'sh':'sz')+code;
     const {packet,receivedAt}=await singleRead(provider,
       'https://web.ifzq.gtimg.cn/appstock/app/minute/query?code='+id,save,wire,clock);
-    return em.parseTxAuctionMinute(packet,code,day,receivedAt);
+    return eligibleTape(provider,packet,code)?em.parseTxAuctionMinute(packet,code,day,receivedAt):null;
   }
   if (provider!=='eastmoney') throw Error('permission-pending');
   const url='https://push2his.eastmoney.com/api/qt/stock/trends2/get?secid='+emId(code)+
@@ -139,9 +159,9 @@ async function emOpen(save,wire,clock) {
   const url='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+codes.map(emId).join(',')+
     '&fltt=2&invt=2&np=1&fields=f12,f13,f14,f2,f3,f5,f6,f17,f18,f124';
   const {packet,receivedAt}=await singleRead('eastmoney',url,save,wire,clock);
-  if (!eastmoneyRow(packet) || !eastmoneyRow(packet.data) || !Array.isArray(packet.data.diff)) return [];
+  if (!validWireRow(packet) || !validWireRow(packet.data) || !Array.isArray(packet.data.diff)) return [];
   return packet.data.diff.flatMap(item=>{
-    if (!eastmoneyRow(item) || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
+    if (!validWireRow(item) || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
         !['f2','f5','f6','f17','f18'].every(k=>Number.isFinite(item[k]))) return [];
     const q=toStock(item);
     return q?[{code:q.code,name:q.name,quoteSource:'eastmoney',eastmoneyMarketId:Number(item.f13),
@@ -160,9 +180,11 @@ async function route(event, save, allowed, {clock=Date.now,wire=requestResearchB
     return row?age(row,knownAt):null;
   }
   if(event.stage==='opening-field') {
-    event.response=tx && east ? await adapter.fetchBatchSnapshot(codes) :
-      tx ? await adapter.fetchBatchSnapshotTx(codes) : await emOpen(save,wire,clock);
-    return openingFields(event,clock());
+    const receipts=new Set();
+    const recordBytes=(id,bytes,at)=>{ save(id,bytes,at); receipts.add(id); };
+    event.response=tx && east ? await adapter.fetchBatchSnapshot(codes,{recordBytes}) :
+      tx ? await adapter.fetchBatchSnapshotTx(codes,{recordBytes}) : await emOpen(recordBytes,wire,clock);
+    return openingFields(event,clock(),receipts);
   }
   if(event.stage!=='matched-print' || !tx) {
     event.reason='tencent-matched-print-permission-pending';

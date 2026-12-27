@@ -15,7 +15,7 @@ test.before(()=>{
  certificates={dir,key:fs.readFileSync(key),cert:fs.readFileSync(cert),certFile:cert};
 });
 test.after(()=>{if(certificates)fs.rmSync(certificates.dir,{recursive:true,force:true});});
-async function fixture(t,{proxy=false,respond,minIntervalMs=30,persistent=false,failedConnect=false}={}){
+async function fixture(t,{clock=Date,proxy=false,respond,minIntervalMs=30,persistent=false,failedConnect=false}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'b34-state-'));fs.chmodSync(dir,0o700);
  const stateFile=persistent?path.join(dir,'cooldown.json'):null,wire=[],processes=[],native=[],g=createMarketRequestGovernor({minIntervalMs,stateFile});
  const server=https.createServer({key:certificates.key,cert:certificates.cert},(req,res)=>{
@@ -38,7 +38,7 @@ async function fixture(t,{proxy=false,respond,minIntervalMs=30,persistent=false,
   env.HTTPS_PROXY='http://127.0.0.1:'+forward.address().port;env.NO_PROXY='';env.no_proxy='';
   t.after(()=>new Promise(resolve=>{for(const socket of sockets)socket.destroy();forward.close(resolve);}));
  }
- const context=vm.createContext({module:{exports:{}},Buffer,TextDecoder,URL,Date,Math,console,setTimeout,clearTimeout,__dirname:path.resolve(__dirname,'..'),
+ const context=vm.createContext({module:{exports:{}},Buffer,TextDecoder,URL,Date:clock,Math,console,setTimeout,clearTimeout,__dirname:path.resolve(__dirname,'..'),
   process:{env:proxy?{HTTPS_PROXY:'http://loopback-routing.invalid',NO_PROXY:'*'}:{}},
   require(name){
    if(name==='https')return {Agent:function(){return realAgent;},get(url,options,callback){native.push(performance.now());return https.get(route(url),{...options,agent:realAgent},callback);}};
@@ -151,4 +151,29 @@ test('B34 a real curl proxy CONNECT without an origin HTTP response never inflat
  assert.equal(f.connects.length,1);assert.equal(f.wire.length,0);assert.equal(f.processes.length,1);
  assert.deepEqual(f.g.measure(em).transports.curl,{attempts:1,responses:0,completedTasks:0,rejectedTasks:1});
  receipt(t,f,em);
+});
+
+test('opening field keeps original EM and Tencent bytes without a second request or publication of raw records',async t=>{
+ const {route,receipt}=require('../scripts/capture-opening-1228.cjs');
+ const received=Date.parse('2026-12-28T09:25:03+08:00');
+ const tx=Array(50).fill('0');
+ Object.assign(tx,{1:'Example',2:'000001',3:'10',4:'9.9',5:'10',6:'100',30:'20261228092501',32:'1.01',37:'10'});
+ const bytes={eastmoney:Buffer.from(JSON.stringify({rc:0,data:{diff:[
+  {f12:'600000',f13:1,f14:'Example',f2:10,f3:1.01,f17:10,f18:9.9,f5:100,f6:100000,f124:received/1000-1}
+ ]}})),tencent:Buffer.from('v_sz000001="'+tx.join('~')+'";\n')};
+ for (const proxy of [false,true]){
+  const f=await fixture(t,{proxy,clock:class extends Date{static now(){return received;}},respond(req,res){
+    res.end(bytes[req.url.startsWith('/q=')?'tencent':'eastmoney']);
+  }});
+  for (const allowed of [['eastmoney','tencent'],['tencent']]){
+   const event={stage:'opening-field',raw:[]},before=f.wire.length;
+   const result=await route(event,(...args)=>event.raw.push(receipt(...args)),allowed,{adapter:f.api,clock:()=>received});
+   assert.equal(f.wire.length-before,allowed.length);
+   assert.equal(f.wire.at(-1).url,allowed.length===2?'/q=sz000001':'/q=sz000001,sh600000');
+   assert.equal(result.length,allowed.length);
+   assert.deepEqual(event.raw,allowed.map(id=>receipt(id,bytes[id],received)));
+   assert.ok(!JSON.stringify(result).includes('body'));
+   assert.ok(result.every(row=>!row.canTrade&&!row.canNotify));
+  }
+ }
 });
