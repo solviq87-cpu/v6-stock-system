@@ -72,15 +72,22 @@ function validRadar(data){
  return data.schemaVersion===1&&data.scope==='original-journal-observed-candidates'&&data.canTrade===false&&
    ['observed','valid-empty','not-yet-observed','data-unavailable','scanning','partial'].includes(data.status);
 }
+// A merged row can carry a later observation from a second source.
+// Compare each revision to the original response, even after the UI clock advances.
+export function radarRowClock(row,frame){
+ const at=frame?.asOf,selectedDay=frame?.day;
+ if(!record(row)||!stamp(at)||!day(selectedDay)||chinaDay(at)<selectedDay)return false;
+ const known=t=>t==null||stamp(t)&&t<=at&&chinaDay(t)===selectedDay;
+ const within=part=>record(part)&&[part.firstDiscoveredAt,part.firstQuoteAt,part.observedAt].every(known)&&
+  (part.firstDiscoveredAt==null||part.observedAt==null||part.firstDiscoveredAt<=part.observedAt);
+ return within(row)&&[row.currentQuoteAt,row.lastConfirmedAt,row.confirmedQuote?.quoteAt].every(known)&&
+  (row.sourceConclusions==null||Array.isArray(row.sourceConclusions)&&row.sourceConclusions.every(within));
+}
 // A blocked same-price review describes the rule result, not the archive
 // request. Keep every other status and all simulation checks intact.
-function acceptedRadarRow(row,selectedDay){
- // The envelope day is insufficient if the row belongs to another session.
- const sameDay=t=>t==null||stamp(t)&&chinaDay(t)===selectedDay;
- if(![row.firstDiscoveredAt,row.firstQuoteAt,row.observedAt,row.currentQuoteAt,row.lastConfirmedAt,
-       row.confirmedQuote?.quoteAt].every(sameDay)||
-    row.sourceConclusions!=null&&(!Array.isArray(row.sourceConclusions)||row.sourceConclusions.some(x=>
-     !record(x)||![x.firstDiscoveredAt,x.firstQuoteAt,x.observedAt].every(sameDay))))return false;
+function acceptedRadarRow(row,frame){
+ const selectedDay=frame.day;
+ if(!radarRowClock(row,frame))return false;
  const review=row.publicStrategyReview,c=review?.confluence;
  if(c?.status!=='blocked')return !rejected(row);
  if(review.schemaVersion!==1||review.scope!=='original-public-journal-strategy-review'||
@@ -113,7 +120,7 @@ export function checkedRadarResult(response,expectedDay){
     !Array.isArray(r.categories)||r.categories.some(c=>typeof c!=='string')||
     (r.status==='observed'&&!r.total)||(r.status==='valid-empty'&&r.total))return null;
  if(!r.items.every(x=>record(x)&&symbol(x.code)&&typeof x.unread==='boolean'&&
-      x.focused===r.receiver.focus.includes(x.code)&&acceptedRadarRow(x,r.day))||
+      x.focused===r.receiver.focus.includes(x.code)&&acceptedRadarRow(x,r))||
     new Set(r.items.map(x=>x.code)).size!==r.total||
     r.items.filter(x=>x.unread).length!==r.system?.unreadCount)return null;
  return r;

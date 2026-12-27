@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createOpportunityRadar} from '../src/server/opportunity-radar.js';
+import {radarRowClock} from '../public/nova/radar-card-check.mjs';
 import {radarEmptyMessage} from '../public/nova/discovery-map.mjs';
 import {fastObservationWindow} from '../public/nova/market.js';
 
@@ -35,7 +36,7 @@ function screen(data){
  const box={},registered=[];
  let clock=now;
  const ui=vm.createContext({Date:class extends Date {static now(){return clock;}},isLive:()=>true,
-  nativeMarket:{fastObservationWindow},radarEmptyMessage,esc:String,$:()=>box,chKey:{fails:0},paused:false,
+  nativeMarket:{fastObservationWindow},radarEmptyMessage,radarRowClock,esc:String,$:()=>box,chKey:{fails:0},paused:false,
   receiptAhead:()=>false,regStock:(stock,pool)=>registered.push({stock,pool})});
  project.runInContext(ui);
  ui.RADAR=ui.mapRadar(data);
@@ -91,4 +92,28 @@ test('C38 a validated original empty batch, missing state and an incomplete arch
  for(const patch of [{items:null},{scanReceipt:null},{asOf:now+1},{statusEvidenceMissing:['missing']}])
   assert.doesNotMatch(read(patch),/合法空结果/);
  assert.match(screen({}).paint(),/待核验/);
+});
+
+test('C38 a recent quote cannot authorize a later revision or one future part of a merged radar row',async t=>{
+ const {checkedRadarResult}=await import('../public/nova/radar-card-check.mjs');
+ const data=original(t),frame=data.opportunityRadar;
+ const read=d=>checkedRadarResult({ok:true,result:d.opportunityRadar},day);
+ t.mock.method(Date,'now',()=>now+1000);
+ assert.equal(read(data),frame);
+ for(const change of [
+  (row,f)=>{f.asOf=now-1},
+  row=>{row.lastConfirmedAt=now+1},
+  row=>{row.sourceConclusions.push({...row.sourceConclusions[0],scope:'private',observedAt:now+1})},
+  row=>{row.sourceConclusions[0].firstDiscoveredAt=now+1},
+  row=>{row.firstDiscoveredAt=now+1}
+ ]){
+  const d=structuredClone(data);
+  change(d.opportunityRadar.items[0],d.opportunityRadar);
+  assert.equal(read(d),null);
+  assert.doesNotMatch(screen(d).paint(),/dot ok/);
+ }
+ const merged=structuredClone(data);
+ merged.opportunityRadar.items[0].sourceConclusions.push({...frame.items[0].sourceConclusions[0],scope:'private'});
+ assert.equal(read(merged),merged.opportunityRadar);
+ assert.match(screen(merged).paint(),/dot ok/);
 });

@@ -1,4 +1,4 @@
-import {recordedInvalidation,confirmsRadarRead,checkedRadarResult,validReceiver} from './radar-card-check.mjs';
+import {radarRowClock,recordedInvalidation,confirmsRadarRead,checkedRadarResult,validReceiver} from './radar-card-check.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines,radarDisplayClock,radarConfirmationTime,radarSourceRules} from './radar-receipt-view.mjs';
@@ -330,10 +330,13 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const all=Array.isArray(radar?.items)?radar.items:[];
   const liveDay=!archiveView()&&radar?.day===marketDay(now);
   const validTime=at=>validClock&&liveDay&&currentRadarTime(at,radar,now);
-  const active=all.filter(row=>row.currentValid&&validTime(row.currentQuoteAt)).length;
+  const uncertain=new Set(all.filter(row=>!radarRowClock(row,radar)||
+   row.currentValid===true&&!Number.isSafeInteger(row.observedAt)));
+  const isCurrent=row=>!uncertain.has(row)&&row.currentValid===true&&row.kind==='observed'&&validTime(row.currentQuoteAt);
+  const active=all.filter(isCurrent).length;
   const counted=Array.isArray(radar?.items)&&!radar.error&&
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');
-  counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
+  counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted&&!uncertain.size?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
   const unavailable=receiverUnavailable||radar?.receiver?.status==='unavailable';
   const writable=!unavailable&&validReceiver(radar?.receiver);
   const identity=ctx.role==='edit'?'编辑':ctx.role==='view'?'观看':'身份待核';
@@ -358,7 +361,6 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const searchMatches=row=>!search||[row.code,row.name,row.sector,row.strategyVersion,...(row.strategies||[]),
    ...ruleFacts(row).flatMap(rule=>[rule.id,rule.version,rule.label])].join(' ').toLowerCase().includes(search);
   const filtered=all.filter(row=>(!pinned||linkedRow(row)&&(!linkedDay||radar?.day===linkedDay))&&(!selected||(selected==='@unread'?row.unread===true:selected==='@focus'?row.focused===true:row.categories.includes(selected)))&&searchMatches(row));
-  const isCurrent=row=>row.currentValid===true&&validTime(row.currentQuoteAt);
   filtered.sort((a,b)=>order.value==='latest'?b.firstDiscoveredAt-a.firstDiscoveredAt:Number(b.kind==='invalid')-Number(a.kind==='invalid')||Number(isCurrent(b))-Number(isCurrent(a))||b.observedAt-a.observedAt);
   const monitor=radar?.system?.monitor;
   const monitorAt=Number.isSafeInteger(monitor?.checkedAt)&&marketDay(monitor.checkedAt)===radar?.day&&
@@ -381,6 +383,8 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   expiry.watch([...all.flatMap(row=>[row.currentQuoteAt,radarConfirmationTime(row,radar),row.executionRestriction?.at]),...publicReadoutClocks(radar,now)].filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
   if(!pinned||ctx.role!=='edit'||linkedReceipt?.day!==radar?.day||!all.some(linkedRow))linkedReceipt=null;
   const rows=filtered.slice(0,shown).map(row=>{
+   if(uncertain.has(row))return h('article',{class:'fy-stack','data-radar-code':row.code},
+    h('strong',{},row.code+' · 记录时点待核验'),h('p',{},'当前快照无法核对这条观察及其来源，请重新读取。'));
    const reversal=recordedInvalidation(row,radar.day,radar.asOf);
    const fresh=validTime(row.currentQuoteAt);
    const price=fresh?row.currentPrice:null;
@@ -393,7 +397,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     priorQuote<=radar.asOf&&marketDay(priorQuote)===radar.day&&now-priorQuote>15000;
    const label=row.kind==='invalid'?'已失效':row.kind==='conflict'?'来源冲突':
     expired?(confirmedAt?'原确认已过时':'原报价已过时'):!fresh?'当前资料待核验':row.kind==='waiting'?'等待原条件':
-    row.currentValid?'原始触发记录':'当前条件待复核';
+    isCurrent(row)?'原始触发记录':'当前条件待复核';
    const detail=h('details',{class:'fy-details',open:pinned&&linkedRow(row)},h('summary',{},'依据、条件与跟踪历史'),
     h('p',{},'支持依据 '+(row.support.join('；')||'原规则细节待核验')),
     h('p',{},'反向证据 '+(row.opposition.join('；')||'尚无已核对反证')),

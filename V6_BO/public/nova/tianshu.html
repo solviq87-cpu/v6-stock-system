@@ -2442,6 +2442,7 @@ window.TIANSHU_CLUES = [
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
     ({radarEmptyMessage}=await import("/nova/discovery-map.mjs"));
+    ({radarRowClock}=await import("/nova/radar-card-check.mjs"));
     ({capSummary}=await import("/nova/close-review.js"));
     focusReadout=await import("/nova/focus-receipt.mjs");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
@@ -3291,7 +3292,7 @@ window.TIANSHU_CLUES = [
     arr(data&&data.emptyNotes).forEach(function(note){rows.push(["暂无记录（非过期）",String(note)])});
     return rows;
   }
-  var radarEmptyMessage;
+  var radarEmptyMessage,radarRowClock;
   function mapRadar(d){
     var out=[];
     const now=Date.now(),frame=d?.opportunityRadar;
@@ -3308,7 +3309,7 @@ window.TIANSHU_CLUES = [
       const name=firstStr(x,["name","title","stockName"])||firstStr(x,["code","symbol"])||"雷达记录";
       const reason=x.kind==="invalid"?"已失效":x.kind==="conflict"?"证据冲突":x.kind==="waiting"?"待确认":
         x.executionRestriction?"成交受限":x.blocked||x.risk||x.bad?"风险待核":null;
-      const fresh=liveFrame&&!reason&&x.kind==="observed"&&x.currentValid===true&&
+      const fresh=liveFrame&&!reason&&radarRowClock?.(x,frame)===true&&x.kind==="observed"&&x.currentValid===true&&
         typeof x.code==="string"&&/^\d{6}$/.test(x.code)&&str(x.currentQuoteSource)&&Number.isFinite(x.currentPrice)&&x.currentPrice>0&&
         observed(x.observedAt)&&x.observedAt<=frame.asOf&&observed(x.currentQuoteAt)&&x.currentQuoteAt<=frame.asOf&&
         now-x.currentQuoteAt<=15000&&!x.sourceConflict&&!x.quoteSourceConflict&&x.quoteStatus!=="conflict";
