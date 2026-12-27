@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+const { createPrivateMailboxFixture } = require('../tests/helpers/v6-private-mailbox-fixture');
 
 async function check() {
   const { productRows } = await import('../public/nova/product-workspaces.mjs');
   assert.equal(productRows.length, 17);
-  const server = await createFixture({ count: 0 });
+  const server = await createPrivateMailboxFixture({ count: 0 });
   let browser;
   try {
     const origin = 'http://127.0.0.1:' + server.port;
@@ -35,6 +35,7 @@ async function check() {
       await page.goto(origin + '/nova/index.html');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      await require('../tests/helpers/owner-login-ui.cjs')(page,server);
       const heading = page.locator('.fy-product-title h1');
       await heading.waitFor();
       for (const [id,label,view,sub] of productRows) {

@@ -149,7 +149,7 @@ async function run(){
     assert.equal(requests.length,callCount,'viewer never reads private report endpoints');
     const privatePayload=await buildDecisionCenter({}, {now:at});privatePayload.executionChecklist=second.checklist;
     await page.evaluate(({payload,now})=>window.renderEvidence({view:'home',role:'view',payload,now}),{payload:privatePayload,now:at});
-    await page.getByText('编辑身份可查看执行状态',{exact:true}).waitFor();
+    await page.getByText('请登录后查看执行状态',{exact:true}).waitFor();
     await page.locator('#fy-execution-evidence summary').click();assert.equal(await page.locator('[data-execution-code]').count(),0);
     assert.doesNotMatch(await page.locator('#mount').innerText(),/执行证据隔离验证/);
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

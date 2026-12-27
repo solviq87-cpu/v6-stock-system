@@ -981,7 +981,5 @@ export function renderReferenceReview(ctx) {
  more.addEventListener('toggle',()=>{
   if(more.open&&more.childElementCount===1&&ctx.role==='edit'&&!ctx.signal?.aborted)more.append(renderReviewWorkspace(ctx));
  });
- const review=renderCloseReview(ctx,more);
- ctx.onState?.(()=>{if(ctx.role!=='edit')review.replaceChildren(ownerLocked());});
- return review;
+ return renderCloseReview(ctx,more);
 }

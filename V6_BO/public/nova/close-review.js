@@ -310,6 +310,16 @@ function sourceLinks(report,keys){
 
 export function renderCloseReview(ctx,additional){
  const view=h('div',{class:'fy-reference-review fy-close-review','data-close-review':true});
+ // Revoke the whole view, including late responses and queued retries.
+ let retired=false;
+ function inactive(){
+  if(retired)return true;
+  if(ctx.role==='edit'&&!ctx.signal?.aborted)return false;
+  retired=true;
+  view.replaceChildren(h('p',{class:'fy-muted',role:'status'},'请先验证本人身份。'));
+  return true;
+ }
+ if(inactive())return view;
  const status=h('p',{class:'fy-close-status',role:'status'});
  const dateSelect=h('select',{'aria-label':'复盘交易日'});
  const refresh=button('刷新复盘',async()=>{
@@ -367,7 +377,7 @@ export function renderCloseReview(ctx,additional){
  }
 
  function paint(force=false){
-  if(ctx.signal?.aborted)return;
+  if(inactive())return;
   const {key,report,viewState}=project();
   const scope=key+':'+report.day;
   const current=JSON.stringify([scope,report,selectedStock,seatFilter]);
@@ -533,14 +543,14 @@ export function renderCloseReview(ctx,additional){
   backupRequest=target;
   try{
    const data=receipts.get(day)||((await ctx.api('/api/close-review-evidence?date='+day+'&retained=1',{signal:ctx.signal,timeoutMs:12000})).result);
-   if(data?.day!==day||ctx.signal?.aborted||selected||currentDay()!==target||receipts.has(target))return;
+   if(data?.day!==day||inactive()||selected||currentDay()!==target||receipts.has(target))return;
    receipts.set(day,data);backupFor=target;backupDay=day;paint();
   }catch{/* Keep the requested date and retry on the next connection. */}
   finally{backupRequest=null;}
  }
 
  async function loadDates(force=false){
-  if(ctx.signal?.aborted||!ctx.api)return;
+  if(inactive()||!ctx.api)return;
   const key=stateDay()||'live';
   if(listRequest)return listRequest;
   if(!force&&key===listKey&&Date.now()<listAt)return;
@@ -548,7 +558,7 @@ export function renderCloseReview(ctx,additional){
   listRequest=(async()=>{
    try{
     const data=await ctx.api('/api/close-review-evidence?list=1',{signal:ctx.signal,timeoutMs:10000});
-    if(ctx.signal?.aborted)return;
+    if(inactive())return;
     if(!dayOK(data?.latestDay)||!Array.isArray(data.recentDays)||!Array.isArray(data.archivedDays))throw Error('交易日列表不完整');
     calendarFailed=false;clearTimeout(calendarTimer);
     latest=data.latestDay;archived=arr(data.archivedDays).filter(d=>dayOK(d)&&d<=latest).sort().reverse();
@@ -558,7 +568,7 @@ export function renderCloseReview(ctx,additional){
     paint();void loadSupplement();
     if(!archived.includes(latest))void readBackup(latest);
    }catch{
-    if(!ctx.signal?.aborted){
+    if(!inactive()){
      calendarFailed=true;listAt=Date.now()+30000;clearTimeout(calendarTimer);
      calendarTimer=setTimeout(wake,30000);paint();
     }
@@ -569,12 +579,12 @@ export function renderCloseReview(ctx,additional){
 
  function retryVisible(day,delay){
   clearTimeout(timer);
-  if(day!==currentDay()||ctx.signal?.aborted||!Number.isFinite(delay))return;
+  if(day!==currentDay()||inactive()||!Number.isFinite(delay))return;
   timer=setTimeout(wake,Math.min(Math.max(0,delay),2147483647));
  }
  async function loadSupplement(force=false){
   const day=currentDay();
-  if(!dayOK(day)||ctx.signal?.aborted||!ctx.api)return;
+  if(!dayOK(day)||inactive()||!ctx.api)return;
   if(pending.has(day))return pending.get(day);
   const now=Date.now(),today=new Date(now+28800000).toISOString().slice(0,10);
   if(Date.parse(day+'T15:00:00+08:00')>now)return;
@@ -585,37 +595,38 @@ export function renderCloseReview(ctx,additional){
   const retrying=failures.has(day);
   failures.delete(day);
   const job=Promise.resolve().then(async()=>{
+   if(inactive())return;
    let delay=120000;
    try{
     const data=await ctx.api('/api/close-review-evidence?date='+encodeURIComponent(day),{signal:ctx.signal,timeoutMs:42000});
-    if(ctx.signal?.aborted)return;
+    if(inactive())return;
     if(data?.result?.day!==day)throw Error('交易日不匹配');
     const receipt=data.result;
     receipts.set(day,receipt);if(backupFor===day){backupFor='';backupDay='';}
     delay=receipt.refreshPending?5000:receipt.retryAfterMs>0?Math.max(120000,receipt.retryAfterMs):receipt.sealed?.complete?Infinity:300000;
     if(day===today)delay=Math.min(delay,afterSeats?3600000:300000);
    }catch{
-    if(!ctx.signal?.aborted){
+    if(!inactive()){
      if(!retrying)delay=5000;
      failures.set(day,receipts.has(day)?'沿用该日收盘回执，联网后自动补采':'正在重连该日公开来源');
      if(day===currentDay()&&!selected&&!receipts.has(day))void readBackup(day);
     }
    }finally{
     pending.delete(day);refreshAt.set(day,{stamp,next:Date.now()+delay});
-    if(!ctx.signal?.aborted&&currentDay()===day){paint();retryVisible(day,delay);}
+    if(!inactive()&&currentDay()===day){paint();retryVisible(day,delay);}
    }
   });
   pending.set(day,job);paint();return job;
  }
  function wake(){
-  if(ctx.signal?.aborted||globalThis.document?.hidden||globalThis.navigator?.onLine===false)return;
+  if(inactive()||globalThis.document?.hidden||globalThis.navigator?.onLine===false)return;
   void loadDates();void loadSupplement();
  }
  const reconnect=()=>{
   listAt=0;refreshAt.delete(currentDay());
   wake();
  };
- ctx.signal?.addEventListener('abort',()=>{clearTimeout(timer);clearTimeout(calendarTimer);},{once:true});
+ ctx.signal?.addEventListener('abort',()=>{clearTimeout(timer);clearTimeout(calendarTimer);inactive();},{once:true});
  if(ctx.signal){globalThis.addEventListener?.('online',reconnect,{signal:ctx.signal});document.addEventListener('visibilitychange',wake,{signal:ctx.signal});}
  ctx.onState?.(()=>{paint();wake();});
  paint();wake();

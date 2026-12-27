@@ -20,13 +20,13 @@ const {fixture,at}=require('./research-workspace-fixtures');
   const event=S.appendEvent(root,'analysis',d,{now,requestId:'ai-native-browser-analysis'}),asOf=now+100;
   J.appendBatch(newsRoot,[{...raw,kind:'retracted',sourceRevisionId:'v2',supersedes:original,receivedAt:asOf,revisedAt:asOf}],{now:asOf});
   const originalArchive=JSON.stringify(S.readEvents(root));
-  fs.writeFileSync(path.join(app.tmp,'public','stage4-ai-check.html'),'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/nova/fayo.css"></head><body><main id="mount" style="padding:16px;max-width:1400px;margin:auto"></main></body></html>');
+  fs.writeFileSync(path.join(app.tmp,'public','nova','stage4-ai-check.html'),'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/nova/fayo.css"></head><body><main id="mount" style="padding:16px;max-width:1400px;margin:auto"></main></body></html>');
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
   const views=[];
   for(const viewport of [{width:1366,height:950},{width:390,height:844}]){
    const context=await browser.newContext({viewport,serviceWorkers:'block',extraHTTPHeaders:{Authorization:'Bearer '+app.token}}),page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://127.0.0.1:'+app.port+'/stage4-ai-check.html',{waitUntil:'networkidle'});
+   await page.goto('http://127.0.0.1:'+app.port+'/nova/stage4-ai-check.html',{waitUntil:'networkidle'});
    await page.evaluate(async ({runId,symbol,asOf})=>{
     const {createModelTools}=await import('/nova/evidence-workbench.mjs');
     const ctx={role:'edit',api:async(p,options={})=>{const response=await fetch(p,{...options,headers:{'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});return response.json();}};

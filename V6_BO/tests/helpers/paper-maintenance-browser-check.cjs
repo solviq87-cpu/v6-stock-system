@@ -45,16 +45,17 @@ async function checkPaperMaintenance({browser,output}){
   try{
    await start();
    const original={pool:book('pool'),pre:book('pre')},initial=bytes();
-   assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,'view');
+   assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,null);
    for(const token of ['',fixture.viewerToken]){
     for(const action of ['repairPositions','archivePhantomTrades']){
      const denied=await fixture.request('/api/paper','POST',{account:'pool',action},token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.changed,undefined);same(initial);
     }
     const hidden=await fixture.request('/api/paper','GET',null,token);assert.notEqual(hidden.body?.ok,true);assert.equal(hidden.body?.paper,undefined);
    }
-   let page=await openPage(fixture.viewerToken,'view');await page.getByText('这是你的私人工作区',{exact:true}).waitFor();
-   assert.equal(await page.getByRole('button',{name:'核对并修复仓位',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'归档多余流水',exact:true}).count(),0);assert.doesNotMatch(await page.locator('.fy-main').innerText(),/隔离持仓60000[01]|497,795|98,995/);same(initial);await closePage();
-   results.push({id:'paper.maintenance.permissions',width,anonymousDenied:true,approvedViewerDenied:true,privateRecordsHidden:true,authorityAndCompatibilityBytesUnchanged:true});
+   let page=await openPage(fixture.viewerToken,'view');await page.locator('.fy-gate input[name=password]').waitFor();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null);
+   assert.equal(await page.getByRole('button',{name:'核对并修复仓位',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'归档多余流水',exact:true}).count(),0);assert.doesNotMatch(await page.locator('body').innerText(),/隔离持仓60000[01]|497,795|98,995/);same(initial);await closePage();
+   results.push({id:'paper.maintenance.permissions',width,anonymousDenied:true,retiredViewerDenied:true,privateRecordsHidden:true,authorityAndCompatibilityBytesUnchanged:true});
    page=await openPage();
    const pane=key=>page.locator('.fy-main section').filter({has:page.getByRole('heading',{name:key==='pool'?'A·跟单盘':'B·预选盘',exact:true})}).first();
    const maintenance=async key=>{const details=pane(key).locator('[data-paper-maintenance="'+key+'"]');await details.waitFor();if(!await details.evaluate(node=>node.open))await details.locator(':scope > summary').click();return details;};

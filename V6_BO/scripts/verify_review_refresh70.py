@@ -19,7 +19,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=str(Path(__file
       const {renderCloseReview}=await import('/nova/close-review.js');
       const abort=new AbortController(),listeners=[];
       const base={closeSession:{day:snap.reviewMeta.tradeDate}};
-      const ctx={state:base,signal:abort.signal,onState:fn=>listeners.push(fn)};
+      const ctx={role:"edit",state:base,signal:abort.signal,onState:fn=>listeners.push(fn)};
       const element=renderCloseReview(ctx,document.createElement('div'));
       document.body.replaceChildren(element);
       const pool=element.querySelector('[data-source-review]');

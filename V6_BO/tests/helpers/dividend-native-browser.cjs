@@ -69,13 +69,16 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    results.push({width,originalArchivedHTTP:true,zeroPreserved:true,precision0001Preserved:true,futurePlanDateDisplayed:true,closedFoldNoRead:true,providerLateReplyCancelled:true,stockLateReplyCancelled:true,revocationClearedPrivateDOM:true,collectionRequests:0,errors});
   }finally{await context.close();}
  }
- const identity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(identity.body.role,'view');
+ const identity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(identity.body.role,null);
  for(const token of ['',fixture.viewerToken]){const denied=await fixture.request('/api/research/stock-observations?symbol=600000&provider=eastmoney','GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);}
  const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),reads=[];
  try{
   await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);const page=await context.newPage();page.on('request',r=>{if(new URL(r.url()).pathname==='/api/research/stock-observations')reads.push(r);});
-  await page.goto(origin+'/nova/index.html#/opportunities/quant');const drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.locator(':scope > summary').click();await fold.getByText('需要当前原编辑身份才能读取私人研究档案。',{exact:true}).waitFor();assert.equal(reads.length,0);assert.doesNotMatch(await fold.innerText(),/合成分红计划/);
+  await page.goto(origin+'/nova/index.html#/opportunities/quant');await page.locator('.fy-gate input[name=password]').waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null);
+  assert.equal(await page.locator('[data-dividend-evidence]').count(),0);
+  assert.equal(reads.length,0);assert.doesNotMatch(await page.locator('body').innerText(),/合成分红计划/);
  }finally{await context.close();}
- return {scope:'original native company tab + original archived HTTP and original frozen evidence; synthetic supplier bytes, not real-market or physical-device proof',realApprovedViewerDenied:true,anonymousDenied:true,actualDevice:false,realExternalMessages:0,realTrades:0,results};
+ return {scope:'original native company tab + original archived HTTP and original frozen evidence; synthetic supplier bytes, not real-market or physical-device proof',retiredViewerDenied:true,anonymousDenied:true,actualDevice:false,realExternalMessages:0,realTrades:0,results};
 }
 module.exports={verifyNativeDividends};
