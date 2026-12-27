@@ -4,13 +4,14 @@
 // codeComplete=true 只表示给定结构化输入时标题语义可由本代码完全判定；
 // acceptance 恒 not-formally-accepted，真实回包/后端执行/真机/签收归外部。
 import {payloadRejection} from './muse-wiring-state.mjs';
+import {MOD050810_SPECS,changesRoute} from './muse-semantics-mod050810.mjs';
 import {MOD060302_SPECS} from './muse-semantics-mod060302.mjs';
 import {quotaGate} from './takeover-01.mjs';
 import {validateBars,receiptTransition} from './takeover-02.mjs';
 import {screenSources,cacheGet,sectorMove,scheduleDue} from './takeover-03.mjs';
 import {concentration,sellableQty,tradeCost,regressionVerdict} from './takeover-04.mjs';
 import {noLookahead} from './takeover-05.mjs';
-import {maskSensitive,auditRecord,backupManifest,configConflict,idempotency} from './takeover-06.mjs';
+import {maskSensitive,auditRecord,backupManifest,idempotency} from './takeover-06.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const str=v=>typeof v==='string'&&v.trim()!=='';
@@ -38,6 +39,16 @@ function intradayReview(id,p){
   return {...out(id,'partial',check.computed),codeComplete:false,level:'partial',canTrade:false,canNotify:false};
 }
 
+// Match the primary offline evidence checks. A matching fixture can neither
+// authorize a notification nor establish that an owner received one.
+function privateNoticeReview(id,p){
+  const check=MOD050810_SPECS[id].check({id},p);
+  const state=check.state==='missing'?'unknown':check.state==='partial'?'partial':'rejected';
+  const missing=state==='partial'?[]:check.computed?.missingFields??['private-owner-evidence'];
+  return {...out(id,state,state==='partial'?check.computed:{},missing),
+    codeComplete:false,level:'partial',canNotify:false};
+}
+
 // FLOW 全链标识：逐编号阶段对写死，样本/代码/冻结哈希三键同源、时序不倒退
 const FLOW_STAGES={
   FLOW01:['market-analysis','full-scan'],FLOW02:['scan','strategy-judgement'],
@@ -50,6 +61,11 @@ function flowChain(id,p){
   if(!a||!b)return unk(id,['from','to']);
   const miss=[];
   if(a.stage!==from||b.stage!==to)miss.push('stage-pair');
+  if(from==='notify'||to==='notify'){
+    const notice=from==='notify'?a:b;
+    if(notice.channelKind!=='private'||changesRoute(p)||changesRoute(notice)||
+       (notice.recipientId!==undefined&&notice.recipientId!=='owner'))miss.push('private-owner');
+  }
   for(const k of ['sampleId','code','freezeHash'])
     if(!str(a[k])||a[k]!==b[k])miss.push(k);
   if(!code6(a.code))miss.push('code6');
@@ -198,15 +214,9 @@ const HANDLERS={
     return unisolated.length?bad('SYS13',{classified},['anomaly-not-isolated'])
       :ok('SYS13',{classified});
   },
-  C25(p){ const miss=[];
-    if(!str(p?.publicChannel)||!str(p?.privateChannel)||p.publicChannel===p.privateChannel)
-      miss.push('channel-separation');
-    if(p?.edit){if(!fin(p.edit.version)||p.edit.verified!==true)miss.push('edit-version-verify');}
-    if(['failed','timeout'].includes(p?.lastResult)
-      &&(p.autoResend===true||p.autoSwitchChannel===true))miss.push('auto-resend-or-switch');
-    return miss.length?bad('C25',{},miss):ok('C25',{channels:2});
-  },
+  C25(p){return privateNoticeReview('C25',p);},
   SYS14(p){ const miss=[];
+    if(changesRoute(p))miss.push('auto-resend-or-switch');
     if(!fin(p?.failedCount)||!fin(p?.queueDepth))miss.push('counts');
     if(fin(p?.queueDepth)&&fin(p?.queueLimit)&&p.queueDepth>p.queueLimit&&p.alarm!==true)
       miss.push('queue-alarm');
@@ -214,16 +224,7 @@ const HANDLERS={
     if(p?.resourceAlarm===true&&!str(p?.alarmRecord))miss.push('resource-alarm-record');
     return miss.length?bad('SYS14',{},miss):ok('SYS14',{failed:p.failedCount,queue:p.queueDepth});
   },
-  SYS23(p){ const rows=arr(p?.pending);if(!rows)return unk('SYS23',['pending']);
-    const miss=[];const seen=new Set();
-    for(const r of rows){
-      if(!str(r?.idempotencyKey)||seen.has(r.idempotencyKey))miss.push('duplicate-after-restart');
-      seen.add(r?.idempotencyKey);
-      if(!str(r?.recipient)||r.recipient!==r?.intendedRecipient)miss.push('recipient');
-      if(r?.compensate===true&&r?.sent===true)miss.push('compensate-sent');
-    }
-    return miss.length?bad('SYS23',{},[...new Set(miss)]):ok('SYS23',{pending:rows.length});
-  },
+  SYS23(p){return privateNoticeReview('SYS23',p);},
   UI12(p){ const rows=arr(p?.receipts);if(!rows?.length)return unk('UI12',['receipts']);
     const need=['C07','C08','C09','C10','C11','C25','risk-patrol'];
     const have=new Set(rows.map(r=>r?.scope));const miss=need.filter(s=>!have.has(s));
@@ -421,14 +422,7 @@ const HANDLERS={
     return miss.length?bad('STR06',{sellable,cost},miss)
       :ok('STR06',{sellable,cost,tradable:p?.suspended!==true&&p?.limitLocked!==true});
   },
-  C07(p){ const conflict=configConflict(p?.expectedVersion,p?.currentVersion);
-    const miss=[];
-    if(conflict?.conflict||conflict?.state==='conflict'){
-      if(p?.reread!==true)miss.push('reread-on-conflict');}
-    if(p?.sent===true&&p?.confirmed!==true)miss.push('send-without-confirm');
-    if(!arr(p?.channels)||!p.channels.length)miss.push('channel-scope');
-    return miss.length?bad('C07',{conflict},miss):ok('C07',{conflict,channels:p.channels});
-  },
+  C07(p){return privateNoticeReview('C07',p);},
   STR13(p){ const miss=[];
     if(!fin(p?.baselineExpectancy)||!fin(p?.recentExpectancy))miss.push('expectancy');
     if(!fin(p?.recentSamples)||p.recentSamples<30)miss.push('min-samples-30');

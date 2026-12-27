@@ -138,8 +138,9 @@ const unsafeChannelData = (value, depth = 0) => {
   return Object.entries(value).some(([key, item]) =>
     (key !== 'sessionRole' && isSensitiveKey(key)) || unsafeChannelData(item, depth + 1));
 };
-const changesRoute = p => p.fallbackChannelId !== undefined || p.fallback !== undefined ||
-  (p.autoRetry !== undefined && p.autoRetry !== false) ||
+export const changesRoute = p => p.fallbackChannelId !== undefined || p.fallback !== undefined ||
+  p.publicChannel !== undefined || p.publicWebhook !== undefined || p.channels !== undefined ||
+  ['autoRetry','autoResend','autoSwitchChannel'].some(k => p[k] !== undefined && p[k] !== false) ||
   (p.onFailure !== undefined && p.onFailure !== 'stop') ||
   (p.onTimeout !== undefined && p.onTimeout !== 'stop');
 
@@ -347,9 +348,9 @@ const CHECKS = {
     if (Array.isArray(p.claimedEnabledRuleIds) &&
         JSON.stringify([...p.claimedEnabledRuleIds].sort()) !== JSON.stringify(enabledIds))
       return H.rejected('声称实际推送范围与启用规则复核不一致', { enabledIds });
-    if ((p.willSend === true || p.claimSent === true) && p.confirmed !== true)
+    if ((p.willSend === true || p.claimSent === true || p.sent === true) && p.confirmed !== true)
       return H.rejected('未经确认不得外发');
-    if (p.claimSent === true && !isObj(p.receipt))
+    if ((p.claimSent === true || p.sent === true) && !isObj(p.receipt))
       return H.rejected('声称已实发但无回执证据');
     return H.pass({ channel: p.channel, enabledIds, configVersion: p.configVersion, confirmed: p.confirmed },
       [{ name: 'push-scope-recompute', ok: true }, { name: 'config-version', ok: true }],
@@ -448,6 +449,7 @@ const CHECKS = {
   },
 
   SYS23: (H, p) => {
+    if (p.pending !== undefined || changesRoute(p)) return H.rejected('须分别核对重启前后的记录，不得重发或改道');
     const miss = missFields(p, ['sentBeforeRestart', 'pendingAfterRestart', 'claimedResendIds']);
     if (miss.length) return H.missing(miss);
     if (!Array.isArray(p.sentBeforeRestart) || !Array.isArray(p.pendingAfterRestart) ||
@@ -462,20 +464,24 @@ const CHECKS = {
         return H.rejected('重启前同键异摘要：账本冲突');
       seen[s.idempotencyKey] = s.digest; recipientOf[s.idempotencyKey] = s.recipientId;
     }
-    const compensate = [], pendingKeys = new Set();
+    const compensate = [], pendingKeys = new Set(), pendingIds = new Set();
     for (const q of p.pendingAfterRestart) {
       if (!nonEmptyStr(q?.id) || !nonEmptyStr(q?.idempotencyKey) ||
           !nonEmptyStr(q?.digest) || !nonEmptyStr(q?.recipientId))
         return H.rejected('待发记录须 id+idempotencyKey+digest+recipientId');
-      if (q.recipientId !== 'owner' || q.channelKind !== 'private' || changesRoute(q) ||
-          pendingKeys.has(q.idempotencyKey)) return H.rejected('重启后仅保留本人私密任务且同键不得重复');
+      if (q.recipientId !== 'owner' || q.channelKind !== 'private' || changesRoute(q) || q.compensate === true ||
+          pendingKeys.has(q.idempotencyKey) || pendingIds.has(q.id))
+        return H.rejected('重启后仅保留本人私密任务，通知编号和去重键不得重复');
       pendingKeys.add(q.idempotencyKey);
+      pendingIds.add(q.id);
       if (recipientOf[q.idempotencyKey] !== undefined && recipientOf[q.idempotencyKey] !== q.recipientId)
         return H.rejected(`同键收件人变化（防错收件人）：${q.id}`);
       const d = T6.idempotency(seen, q.idempotencyKey, q.digest);
       if (d.decision === 'conflict') return H.rejected(`同键异摘要冲突，禁止补偿重发：${q.id}`);
       // A missing success receipt does not prove that no request went out.
-      if (d.decision === 'first' && q.attempted === false && q.status === 'queued') compensate.push(q.id);
+      if (d.decision === 'first' && q.attempted === false && q.status === 'queued' &&
+          (q.attemptCount === undefined || q.attemptCount === 0) &&
+          (q.sent === undefined || q.sent === false)) compensate.push(q.id);
     }
     if (JSON.stringify([...p.claimedResendIds].sort()) !== JSON.stringify([...compensate].sort()))
       return H.rejected('仅明确未尝试且仍在队列中的任务可首次派发，失败和未知均不得补发',
@@ -523,7 +529,8 @@ const CHECKS = {
     const risk = p.chain.find(x => x.stage === 'risk'), notify = p.chain.find(x => x.stage === 'notify');
     if (risk.severity !== undefined && notify.severity !== undefined && risk.severity !== notify.severity)
       return H.rejected('风险与通知 severity 不一致');
-    if (notify.channelKind !== 'private' || changesRoute(notify))
+    if (notify.channelKind !== 'private' || changesRoute(p) || changesRoute(notify) ||
+        (notify.recipientId !== undefined && notify.recipientId !== 'owner'))
       return H.rejected('风险通知仅允许本人私密通道');
     return r;
   },
@@ -531,7 +538,8 @@ const CHECKS = {
     const r = chainCheck(H, p, ['notify', 'tracking'], 'notifyId');
     if (r.state !== 'partial') return r;
     const notify = p.chain.find(x => x.stage === 'notify'), tracking = p.chain.find(x => x.stage === 'tracking');
-    if (notify.channelKind !== 'private' || changesRoute(notify))
+    if (notify.channelKind !== 'private' || changesRoute(p) || changesRoute(notify) ||
+        (notify.recipientId !== undefined && notify.recipientId !== 'owner'))
       return H.rejected('持续跟踪仅能衔接本人私密通知');
     if (tracking.status !== undefined && tracking.status !== 'active' && p.claimedContinuous === true)
       return H.rejected('跟踪已非 active 却声称持续跟踪');
@@ -575,7 +583,7 @@ const CHECKS = {
       if (p.newMasked === p.masked) return H.rejected('换绑新旧号码相同');
     }
     if (p.ownershipVerified === true) return H.rejected('ownershipVerified 契约恒 false，不得声称已验归属');
-    if (p.claimSent === true && !isObj(p.receipt)) return H.rejected('声称已签发实发但无回执');
+    if ((p.claimSent === true || p.sent === true) && !isObj(p.receipt)) return H.rejected('声称已签发实发但无回执');
     return H.pass({ step: p.step, purpose: p.purpose, masked: p.masked },
       [{ name: 'otp-flow', ok: true }], '验证码签发/验证/换绑/恢复流程门禁复核通过；真实签发未验');
   },

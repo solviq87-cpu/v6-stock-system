@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOD050810_SPECS, MOD050810_IDS } from '../public/nova/muse-semantics-mod050810.mjs';
+import {dispatchIntegrated} from '../public/nova/muse-integration-hub.mjs';
 
 const NOW = 1797600000000;
 const run = (id, p, helpers) => MOD050810_SPECS[id].check(MOD050810_SPECS[id], p, helpers);
@@ -258,13 +259,52 @@ test('重启后只有明确未尝试的排队项可首次投递，失败、未�
     Object.assign(p.pendingAfterRestart[1],patch);
     return run('SYS23',{ ...p,claimedResendIds });
   };
-  for (const patch of [{ attempted:true }, { attempted:undefined }, { status:'unknown' },
+  for (const patch of [{ attempted:true }, { attempted:undefined }, { status:'unknown' }, { sent:true }, { attemptCount:1 },
     { status:'failed' }, { status:'rejected' }, { status:undefined }]) {
     assert.equal(replay(patch,['n2']).state,'rejected');
     assert.deepEqual(replay(patch).computed.compensateIds,[]);
   }
   for (const patch of [{ channelKind:'public' }, { recipientId:'former' },
-    { idempotencyKey:'k1', digest:'d1' }, { autoRetry:true }]) {
+    { idempotencyKey:'k1', digest:'d1' }, { id:'n1' }, { autoRetry:true }, { autoResend:true }, { compensate:true }]) {
     assert.equal(replay(patch).state,'rejected');
+  }
+});
+
+test('C07、C25、SYS23 在实际候选派发入口复用私密核验，离线证据不构成发送或签收',()=>{
+  for(const id of ['C07','C25','SYS23']){
+    const result=dispatchIntegrated(id,VALID[id]);
+    assert.equal(result.route,'p1b-handler169',id);
+    assert.equal(result.state,'partial',id);
+    assert.equal(result.codeComplete,false,id);
+    assert.equal(result.canNotify,false,id);
+    assert.equal(result.acceptance,'not-formally-accepted',id);
+    for(const extra of [{autoResend:true},{autoSwitchChannel:true},{autoRetry:true},
+      {fallbackChannelId:'another'},{publicChannel:'old'},{channels:['public','private']}]){
+      assert.equal(dispatchIntegrated(id,{...VALID[id],...extra}).state,'rejected',id);
+    }
+  }
+  for(const [id,payload] of [
+    ['C07',{...VALID.C07,sent:true,confirmed:false}],
+    ['C25',{...VALID.C25,edit:{...VALID.C25.edit,autoResend:true}}],
+    ['C25',{...VALID.C25,routes:[{...VALID.C25.routes[0],ownerBound:false}]}],
+    ['SYS23',{...VALID.SYS23,pending:[{recipient:'other',intendedRecipient:'other'}]}],
+  ])assert.equal(dispatchIntegrated(id,payload).state,'rejected',id);
+  const old=dispatchIntegrated('C25',{publicChannel:'group',privateChannel:'private'});
+  assert.ok(['rejected','unknown'].includes(old.state));
+  assert.equal(old.codeComplete,false);
+});
+
+test('通知的两段关联均核对私密目标，原样本、代码、冻结摘要和时序检查继续生效',()=>{
+  for(const id of ['FLOW07','FLOW08']){
+    const [from,to]=VALID[id].chain.map(item=>({...item,freezeHash:'fixture-event'}));
+    const payload={from,to};
+    const notify=id==='FLOW07'?'to':'from';
+    assert.equal(dispatchIntegrated(id,payload).state,'code-complete');
+    for(const patch of [{channelKind:'public'},{recipientId:'someone-else'},{autoResend:true},{autoSwitchChannel:true},
+      {freezeHash:'another'},{sampleId:'different'},{code:'600001'}]){
+      const bad={...payload,[notify]:{...payload[notify],...patch}};
+      assert.equal(dispatchIntegrated(id,bad).state,'rejected');
+    }
+    assert.equal(dispatchIntegrated(id,{from,to:{...to,at:from.at-1}}).state,'rejected');
   }
 });
