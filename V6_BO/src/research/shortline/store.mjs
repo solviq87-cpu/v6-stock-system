@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import evidence from '../../core/bounded-evidence-json.js';
 import workspaceStore from '../../core/research-workspace-store.js';
 import accountLock from '../../core/account-process-lock.js';
 import marketData from '../../core/market-data-center.js';
@@ -248,7 +249,36 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     return {ok:true,state:present(state),result:{degraded:true,confidence:0,code:input.payload.code,day:input.payload.day||null,
       missing:['原始行情本次未能核实'],emotion:{stage:'未判定',confidence:0},position:0}};
   }
-  if(input.action.startsWith('notice:'))throw Error('已停用外部设备订阅，仅保留本人私密飞书');
+  if(input.action.startsWith('notice:')){
+    // Retired clients can still send registration requests. Audit only the
+    // denial, never accept a key, endpoint, token or arbitrary client text.
+    const reason='已停用外部设备订阅，仅保留本人私密飞书';
+    if(typeof beforeCommit==='function'){
+      try{
+        accountLock.withAccountLock(path.join(dir,'shortline'),()=>{
+          authorize();
+          const at=Date.now(),day=new Date(at).toISOString().slice(0,10);
+          const file=path.join(dir,'denied-notices-'+day+'.json');
+          const maxBytes=2*1024*1024,operations=['key','subscribe','unsubscribe','other'];
+          let rows=[];
+          try{rows=evidence.readBoundedJson(file,{maxBytes,localOnly:true,rejectPublic:true,requireMode600:true});}
+          catch(e){if(e.code!=='ENOENT')throw e;}
+          if(!Array.isArray(rows)||rows.some(r=>!r||Object.keys(r).length!==3||r.status!==403||
+            !operations.includes(r.operation)||!Number.isSafeInteger(r.at)||r.at>at||
+            new Date(r.at).toISOString().slice(0,10)!==day))throw Error('审计原件异常');
+          const key=input.action.slice(7);
+          rows.push({at,operation:operations.includes(key)?key:'other',status:403});
+          const raw=JSON.stringify(rows)+'\n';
+          if(Buffer.byteLength(raw)>maxBytes)throw Error('审计容量不足');
+          marketData.atomicWrite(file,raw,{beforeRename:authorize});
+        });
+      }catch(e){
+        if(e.code==='WORKSPACE_AUTHORIZATION')throw e;
+        throw error(reason+'。拒绝记录未写入，请核对本机私有审计目录',403);
+      }
+    }
+    throw error(reason,403);
+  }
   const notice=input.action.startsWith('settings:')||input.action==='book:reset'?await import('./web-notices.mjs'):null;
   const apply=input.action==='v6:sync'?await syncAdapters():null;
   // Existing archive reads do not depend on the optional centre configuration.
