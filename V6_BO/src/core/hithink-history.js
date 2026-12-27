@@ -11,7 +11,7 @@ const SOURCE='hithink-finance', MAX_BYTES=512*1024, DAY=86400000;
 const keyPresent=k=>typeof k==='string'&&k.length>0&&k.length<=1024&&!/[\r\n\s]/.test(k);
 const sourceError=code=>Object.assign(new Error(code),{code});
 const clockOK=t=>Number.isSafeInteger(t)&&t>0&&Number.isFinite(new Date(t+28800000).getTime());
-const validSymbol=s=>typeof s==='string'&&/^(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}$/.test(s);
+const validSymbol=s=>typeof s==='string'&&/^(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}$|^302132$/.test(s);
 const number=v=>typeof v==='number'&&Number.isFinite(v);
 function identity(symbol){if(!validSymbol(symbol))throw sourceError('HITHINK_INVALID_SYMBOL');return symbol+(symbol.startsWith('6')?'.SH':'.SZ');}
 function requestFor(symbol,historyDays,at){

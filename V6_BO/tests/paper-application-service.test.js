@@ -40,3 +40,23 @@ test('a one-cent cash contradiction with valid snapshot fingerprints cannot pass
  assert.throws(()=>x.app.submit(x.order),/资金与初始现金及成交流水不符/);
  assert.deepEqual(fs.readFileSync(x.file),before);
 });
+
+test('ordinary DAY orders respect quote ticks, time of day and exact expiry with no mutation on rejection',t=>{
+ const x=setup(t), order={...x.order,timeInForce:'DAY'};
+ function unchanged(action,re){
+   const before=fs.readFileSync(x.file);
+   assert.throws(action,re);
+   assert.deepEqual(fs.readFileSync(x.file),before);
+ }
+ unchanged(()=>x.app.submit({...order,priceBasis:"unadjusted",limitPrice:10.001}),/最小报价单位/);
+ unchanged(()=>x.app.submit({...order,expiresAt:x.quote().timestamp}),/到期/);
+ x.app.submit(order);
+ unchanged(()=>x.make().fill('buy1','invalid-price',{...x.quote(),priceBasis:'unadjusted',price:10.001}),/整数分/);
+ for(const time of ['11:30:00','12:00:00','14:57:00','15:00:00']){
+   const now=Date.parse(order.tradeDate+'T'+time+'+08:00');
+   const market=createPaperApplicationService({file:x.file,clock:()=>now,calendar:{isOpen:d=>d===order.tradeDate}});
+   unchanged(()=>market.fill('buy1','closed',{...x.quote(),timestamp:now}),/连续竞价/);
+ }
+ x.advance();
+ unchanged(()=>x.make().fill('buy1','tomorrow',x.quote()),/已过期/);
+});

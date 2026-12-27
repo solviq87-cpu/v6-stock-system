@@ -42,7 +42,7 @@ function segmentOf(code) {
   const p3 = code.slice(0, 3), p2 = code.slice(0, 2);
   if (['600', '601', '603', '605', '688', '689'].includes(p3))
     return { market: 'sh', legacy: false };
-  if (['000', '001', '002', '003', '300', '301'].includes(p3))
+  if (code === '302132' || ['000', '001', '002', '003', '300', '301'].includes(p3))
     return { market: 'sz', legacy: false };
   if (p3 === '920') return { market: 'bj', legacy: false };
   if (p2 === '43' || p2 === '83' || p2 === '87' ||

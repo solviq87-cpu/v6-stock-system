@@ -190,7 +190,7 @@ function createRepairObservationReader({root, clock = Date.now, closeReview = fa
     try {
       const now = clock();
       if (!timeOk(now) || !timeOk(asOf) || asOf > now || now < highWater ||
-          typeof code !== 'string' || !/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code) ||
+          typeof code !== 'string' || !/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(code) ||
           minimumDate !== undefined && !isAShareCalendarDate(minimumDate)) return null;
       highWater = now;
       const originalRoot = privateRoot(root), entry = cache.get(code);

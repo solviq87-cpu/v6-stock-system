@@ -32,7 +32,7 @@ function stockCode(identity) {
   const input = identity.trim().toUpperCase();
   try { symbolExchange(input); } catch { return null; }
   const code = input.match(/\d{6}/)?.[0];
-  return code && /^(?:60\d{4}|688\d{3}|00[0-3]\d{3}|30[01]\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code) ? code : null;
+  return code && /^(?:60\d{4}|688\d{3}|00[0-3]\d{3}|30[01]\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(code) ? code : null;
 }
 
 const sourceKind='candidatePool-explicit-strategy-attribution';

@@ -11,7 +11,7 @@ const {CLS_LIMIT_POOL_URL,normalizeClsLimitPool}=require('../core/cls-limit-up-p
 const INDEXES={sh000001:['1.000001','上证指数'],sz399001:['0.399001','深证成指']};
 const SCOPE='沪深京 A 股报价列表';
 const EM='东方财富沪深京 A 股逐股行情', TX='腾讯原始收盘行情', SINA='新浪原始收盘行情';
-const codeOk=c=>typeof c==='string'&&/^(?:60[0135]|68[89]|00[0123]|30[01])\d{3}$|^(?:43|83|87|88|92)\d{4}$/.test(c);
+const codeOk=c=>typeof c==='string'&&/^(?:60[0135]|68[89]|00[0123]|30[01])\d{3}$|^302132$|^(?:43|83|87|88|92)\d{4}$/.test(c);
 const marketCode=c=>c[0]==='6'?'sh':/^(?:43|83|87|88|92)/.test(c)?'bj':'sz';
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(v)?Number(v):NaN;
 const dated=(t,day,now)=>Number.isSafeInteger(t)&&t>=Date.parse(day+'T15:00:00+08:00')&&t<=now&&aShareCalendarDate(t)===day;

@@ -29,7 +29,7 @@ function minimumChangeApplies({code,asOf}){
 function boardOf(code){
  if(!/^\d{6}$/.test(code||''))return null;
  if(code.startsWith('688'))return 'star';
- if(/^(300|301)/.test(code))return 'chinext';
+ if(code==='302132'||/^(300|301)/.test(code))return 'chinext';
  if(/^(8|4|920)/.test(code))return 'bse';
  if(code.startsWith('60'))return 'sh-main';
  if(/^(000|001|002|003)/.test(code))return 'sz-main';

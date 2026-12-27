@@ -5,7 +5,7 @@ const {readJournal,ROOT}=require('./news-evidence-journal');
 const DAY=86400000,validTime=t=>Number.isSafeInteger(t)&&t>=946684800000&&t<4102444800000;
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
-const codeOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
+const codeOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const CATEGORIES=['unlock','pledge','delisting'];
 const testSource=s=>/(?:^|[-_.:/])(?:fixture|mock|demo|simulated|synthetic|test)(?:$|[-_.:/])/i.test(s);
 function documentKey(url,receivedAt){

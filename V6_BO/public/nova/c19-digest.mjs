@@ -133,7 +133,7 @@ export function heldNewsCodes(snapshot,now=Date.now()){
   return items.some(blocked)?null:items.map(item=>item.code);
  }catch{return null}
 }
-const stockCode=code=>typeof code==='string'&&/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$/.test(code);
+const stockCode=code=>typeof code==='string'&&/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$|^302132$/.test(code);
 export function stockArchive(data,stock,displayCode,now=Date.now(),analysis=[]){
  const code=stock?.code;
  if(!stockCode(code)||code!==displayCode||stock.binding||stock.historicalOnly)return null;

@@ -23,9 +23,9 @@ function allocate(amount, part, whole) {
 // Only the supported A-share code families have the existing T+1 rule. A fund,
 // bond or unknown instrument is NOT silently assigned stock settlement rules.
 function securityOf(symbol, declared) {
-  const knownStock = /^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol);
+  const knownStock = /^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol);
   const exchange = /^(?:600|601|603|605|688|689)/.test(symbol) ? 'SSE' :
-    /^(?:000|001|002|003|300|301)/.test(symbol) ? 'SZSE' : knownStock ? 'BSE' : null;
+    symbol === "302132" || /^(?:000|001|002|003|300|301)/.test(symbol) ? 'SZSE' : knownStock ? 'BSE' : null;
   // The exchange roster separates STAR depositary receipts from ordinary A shares.
   if (typeof symbol === 'string' && /^689\d{3}$/.test(symbol)) return {type:'depositary-receipt',
     exchange:'SSE',settlement:'unknown',ruleBasis:'unsupported-or-conflicting-security-rule',verifiedExternal:false};

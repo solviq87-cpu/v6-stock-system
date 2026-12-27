@@ -27,7 +27,7 @@ function instrument(secid, name) {
   requireThat(typeof secid==='string' && /^(?:0|1|90)\.(?:\d{6}|BK\d{4})$/.test(secid),'不支持的证券代码与市场组合');
   const code = secid.split('.')[1];
   const role = Object.hasOwn(indices,secid) ? 'index' : /^90\.BK\d{4}$/.test(secid) ? 'sector' : 'stock';
-  if (role === 'stock') requireThat(/^(?:1\.(?:600|601|603|605|688)\d{3}|0\.(?:000|001|002|003|300|301)\d{3}|0\.(?:43|83|87|88|92)\d{4})$/.test(secid), '不支持的证券代码与市场组合');
+  if (role === 'stock') requireThat(/^(?:1\.(?:600|601|603|605|688)\d{3}|0\.(?:000|001|002|003|300|301)\d{3}|0\.302132|0\.(?:43|83|87|88|92)\d{4})$/.test(secid), '不支持的证券代码与市场组合');
   if (role === 'sector') requireThat(typeof name === 'string' && name.trim() && name.length<=60, '板块缺少已知名称');
   const prefix = secid.startsWith('1.') ? 'sh' : /^(43|83|87|88|92)/.test(code) ? 'bj' : 'sz';
   return {secid,code,role,market:Number(secid.split('.')[0]),name,key:prefix+code};

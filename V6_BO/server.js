@@ -140,7 +140,7 @@ function queuePushedStockObservations(text,codes,opts){
   const monitor=getStockObservationMonitor();if(!monitor)return;
   const decisionAt=Date.now(),messageHash=require('node:crypto').createHash('sha256').update(text).digest('hex');
   for(const symbol of codes){
-    if(!/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol))continue;
+    if(!/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol))continue;
     try{
       const signalRefs=(Array.isArray(opts.signalRefs)?opts.signalRefs:[]).filter(r=>r&&r.code===symbol&&typeof r.type==='string'&&r.type.length<=64&&
         (r.ts===undefined||Number.isSafeInteger(r.ts)&&r.ts>0&&r.ts<=decisionAt)).slice(0,20).map(r=>({code:r.code,type:r.type,...(r.ts===undefined?{}:{ts:r.ts}),
@@ -173,7 +173,7 @@ async function queuePublishedStockObservations(pool,rows,sourceDate,publicationA
   if(!authorized())return;
   const monitor=getStockObservationMonitor();if(!monitor)return;
   const tradeDate=String(sourceDate||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),decisionAt=Date.now();
-  const symbols=[...new Set(rows.map(row=>row?.code))].filter(symbol=>/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol||''));
+  const symbols=[...new Set(rows.map(row=>row?.code))].filter(symbol=>/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol||''));
   _stockPoolObservationIntake??=require('./src/core/stock-observation-queue').createStockPoolObservationIntake(
     process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),
     {onError:reason=>console.error('[research-observation] 股票池观察未入队：'+reason)});

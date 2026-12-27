@@ -319,6 +319,12 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   s.policyChanges=[...(s.policyChanges||[]),{at:clock(),revision:s.revision,before,after}];return {snapshot:s};
  });}
  function submit(order,{riskContext=null}={}){return mutate(s=>{if(!s)throw Error('账户未创建');if(!order||!/^[A-Za-z0-9_-]{1,80}$/.test(order.orderId)||!Number.isFinite(order.limitPrice)||order.limitPrice<=0||!validDate(order.tradeDate))throw Error('委托输入无效');if(order.strategyId!==undefined&&!(typeof order.strategyId==='string'&&/^[A-Za-z0-9_.:-]{1,80}$/.test(order.strategyId)))throw Error('策略归因ID无效');const state=reducePaperOrderEvents(order,[]);const old=s.orders[order.orderId];if(old){if(hash(old.order)!==hash(order))throw Error('订单ID内容冲突');return {snapshot:s,noChange:true};}
+  // Only new intentions: replay of an already persisted order remains byte-stable.
+  const {boardOf,priceToTickCents}=require('./a-share-price-limit');
+  // C06 retains legacy research precision when no price basis was supplied.
+  if(boardOf(String(order.symbol))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>order[k]==='unadjusted')&&
+     !(priceToTickCents(order.limitPrice)>0))throw Error('未复权限价不符合股票最小报价单位');
+  if(order.expiresAt!==undefined&&(!Number.isSafeInteger(order.expiresAt)||order.expiresAt<=clock()))throw Error('委托已过期或到期时间无效');
   // New manual orders inherit the existing board minimum. This is not a new
   // lot increment: valid 300-share STAR orders and old idempotent reads stay.
   const minimum=paperBuyLotSize(state.symbol);
@@ -344,6 +350,16 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(!calendar||typeof calendar.isOpen!=='function'||!calendar.isOpen(quote?.tradeDate))throw Error('缺少有效交易日历或当日休市');
   const now=clock();if(!quote||quote.symbol!==item.order.symbol||!['imported','simulated'].includes(quote.source)||!validDate(quote.tradeDate)||quote.tradeDate!==require('./a-share-calendar').aShareCalendarDate(quote.timestamp)||quote.tradeDate<item.order.tradeDate||quote.tradeDate< (s.lastTradeDate||'')||!Number.isFinite(quote.timestamp)||quote.timestamp>now||now-quote.timestamp>180000||quote.suspended!==false||quote.tradable!==true||quote.volumeUnit!=='shares'||!Number.isFinite(quote.volume)||quote.volume<=0||![quote.price,quote.upperLimit,quote.lowerLimit].every(v=>Number.isFinite(v)&&v>0)||quote.lowerLimit>=quote.upperLimit||quote.price<=quote.lowerLimit||quote.price>=quote.upperLimit)throw Error('行情过期、不完整或触及交易限制');
   requireExecutionClock(s,now,now);
+  // These are ordinary manual fills. An indicative quote cannot establish an auction match.
+  // paper-fill-evidence checks all five prices together against the declared basis.
+  const {boardOf}=require('./a-share-price-limit');
+  if(boardOf(String(item.order.symbol))){
+   if(!require('./paper-plan-observer').sessions(quote.tradeDate).some(([a,b])=>a<=quote.timestamp&&now<b))
+    throw Error('报价及成交须在同一连续竞价时段，集合竞价只作观察');
+  }
+  if(item.order.timeInForce==='DAY'&&quote.tradeDate!==item.order.tradeDate||
+     item.order.expiresAt!==undefined&&(!Number.isSafeInteger(item.order.expiresAt)||now>=item.order.expiresAt))
+   throw Error('委托已过期，不能继续成交');
   if(!Number.isSafeInteger(quote.volume))throw Error('成交量必须为有效整数股数');
   if(item.state.terminal)throw Error('终态订单不可成交');
   const side=item.order.side;if(side==='buy'&&quote.price>item.order.limitPrice||side==='sell'&&quote.price<item.order.limitPrice)throw Error('价格超出委托保护');

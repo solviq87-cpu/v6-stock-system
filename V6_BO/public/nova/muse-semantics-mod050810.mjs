@@ -235,7 +235,7 @@ const CHECKS = {
     const miss = missFields(p, ['code', 'volumeShares', 'claimedVolumeLots', 'claimedUnit']);
     if (miss.length) return H.missing(miss);
     if (!code6(p.code)) return H.rejected('code 须六位数字');
-    const board = /^(688|689)/.test(p.code) ? 'star' : /^(300|301)/.test(p.code) ? 'chinext'
+    const board = /^(688|689)/.test(p.code) ? 'star' : p.code === '302132' || /^(300|301)/.test(p.code) ? 'chinext'
       : /^(4|8|920)/.test(p.code) ? 'bse' : 'main';
     if (p.board !== undefined && p.board !== board)
       return H.rejected(`板块串项：${p.code} 为 ${board}，入参 ${p.board}`);
