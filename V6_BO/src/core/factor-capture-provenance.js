@@ -55,10 +55,16 @@ function sourceMismatch(root,kind){
 }
 function adverse(root,kind){
  if(sourceMismatch(root,kind))return true;
- const pending=[root];
+ // Direct callers can pass an object graph, unlike file-backed JSON.
+ // Reject cycles without treating two references to one feed as a conflict.
+ const pending=[root],active=new WeakSet(),seen=new WeakSet(),end=Symbol();
  while(pending.length){
   const row=pending.pop();
+  if(row===end){active.delete(pending.pop());continue;}
   if(!row||typeof row!=='object')continue;
+  if(active.has(row))return true;
+  if(seen.has(row))continue;
+  seen.add(row);active.add(row);pending.push(row,end);
   if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
     Object.hasOwn(row,'isMock')&&row.isMock!==false||
     Object.hasOwn(row,'stale')&&row.stale!==false||

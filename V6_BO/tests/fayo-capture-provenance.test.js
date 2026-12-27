@@ -16,7 +16,9 @@ function standalone(t,change){
  for(const [file,x] of [[picksFile,picks],[factorFile,factors],[marketFile,market]])
   fs.writeFileSync(file,JSON.stringify(x));
  const outputDir=path.join(s.dir,'standalone');
- return {outputDir,apply:()=>runOnce({picksFile,marketFile,factorFile,outputDir,now})};
+ return {outputDir,direct:()=>require('../src/core/factor-evidence-capture').captureFactorEpisode({
+   candidates:picks,market,factorSnapshot:factors,now
+ }),apply:()=>runOnce({picksFile,marketFile,factorFile,outputDir,now})};
 }
 const close=at(T,'15:00:00');
 for(const [title,change] of [
@@ -32,19 +34,25 @@ for(const [title,change] of [
  ['stale proof',({factors})=>factors.rows[0].factorEvidence.leaderStrengthScore.stale=true]
 ]){
  test('SYS46 standalone capture declines '+title+' before writing',t=>{
-  const {outputDir,apply}=standalone(t,change);
+  const {outputDir,apply,direct}=standalone(t,change);
+  assert.throws(direct,/冻结研究的来源/);
   assert.throws(apply,/冻结研究的来源/);
   assert.deepEqual(fs.readdirSync(outputDir),[]);
  });
 }
 test('SYS46 standalone capture preserves cutoff equality, earlier source clocks and idempotence',t=>{
- const {outputDir,apply}=standalone(t,({market,bar,factors,picks})=>{
+ const {outputDir,apply,direct}=standalone(t,({market,bar,factors,picks})=>{
   Object.assign(bar,{closed:true,receivedAt:market.observedAt,recordedAt:market.observedAt,
    sourceTimestamp:null,quoteAt:close-1000,firstObservedAt:close,priceBasis:'unadjusted'});
   factors.rows[0].industryEvidence.revisedAt=factors.asOf;
   picks.items[0].hit[0].priceKnownAt=picks.asOf;
  });
+ const frozen=direct();
+ assert.equal(frozen.cohort.canTrade,false);
+ assert.equal(frozen.features.canTrade,false);
  const result=apply();
+ assert.equal(result.cohortFingerprint,frozen.cohort.fingerprint);
+ assert.equal(result.featureFingerprint,frozen.features.fingerprint);
  assert.equal(result.canTrade,false);
  assert.equal(result.productionWeightsChanged,false);
  assert.equal(result.status,'new-frozen-evidence');
@@ -60,4 +68,12 @@ test('SYS46 bridge checks an explicit per-bar clock before conversion',t=>{
  assert.throws(()=>adaptAuthorizedHistory(history,{now}),/历史市场数据的来源/);
  bar.amountKnownAt=history.observedAt;
  assert.equal(adaptAuthorizedHistory(history,{now}).asOf,T);
+});
+test('direct evidence rejects cycles but permits reused, consistent feed metadata',()=>{
+ const {adverse}=require('../src/core/factor-capture-provenance');
+ const shared={provider:'sample'}, metadata={first:shared,second:shared};
+ const root={asOf:close,items:[],metadata};
+ assert.equal(adverse(root,'picksFile'),false);
+ shared.parent=metadata;
+ assert.equal(adverse(root,'picksFile'),true);
 });
