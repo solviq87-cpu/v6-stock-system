@@ -666,7 +666,7 @@ export function extractEV06(payload, opts = {}) {
       out.conflicts.push('逐值数组含非数值');
     out.chartValues = cv.map(fin); out.rawValues = rv.map(fin);
     out.compared = Math.min(cv.length, rv.length);
-    out.mismatches = out.chartValues.filter((v, i) => v !== out.rawValues[i]).length
+    out.mismatches = out.chartValues.filter((v, i) => i < out.compared && v !== out.rawValues[i]).length
       + Math.abs(cv.length - rv.length);
     if (out.mismatches > 0)
       out.conflicts.push(`图表与原始逐值不一致${out.mismatches}处`);

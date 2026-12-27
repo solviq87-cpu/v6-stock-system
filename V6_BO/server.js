@@ -6548,7 +6548,7 @@ async function rebuildPool({follow = false} = {}) {
       if (t.steadyRun)
         shape = `📶 连续小阳稳步抬升（最长连涨${t.runMax}天，近8日${t.yang8}根小阳、累计${signTxt(t.sum8)}${t.sum8}%）`;
       else if (t.channel === 'V反')
-        shape = `🚀 V型放量起涨：今日+${t.todayPct}%放量${t.volRatio != null ? t.volRatio + '倍' : '突破'}从低位拉起，站上20日线${t.ma20}，距60日高仍回撤${t.dd60}%（趋势刚转强）`;
+        shape = `🚀 V 型起涨，今日涨幅 ${t.todayPct}%，${t.volRatio != null ? '成交额为前 5 日平均成交额的 ' + t.volRatio + ' 倍' : '成交额倍数待核'}，从低位拉起，站上20日线${t.ma20}，距60日高仍回撤${t.dd60}%（趋势刚转强）`;
       else if (atNewHigh)
         shape = `🚀 突破走主升：创${winLabel('hi60', t.hi60Win)}新高（回撤仅${t.dd60}%${winShort('hi60', t.hi60Win)}），${r20Txt}，均线${t.partBull ? '多头' : '待确认'}排列`;
       else if (t.aboveMa60 === true && t.dd60 <= 8 && (t.r20 || 0) > 0)
@@ -6612,7 +6612,7 @@ async function rebuildPool({follow = false} = {}) {
         trendScoreHint: t.trendScoreHint,
         flags: [t.ma5up ? '5日线上行' : null, t.gentle ? '温和震荡' : null,
           t.channel ? `通道·${t.channel}` : null,
-          t.channel === 'V反' ? `放量${t.volRatio != null ? t.volRatio + '倍' : '突破'}` : null,
+          t.channel === 'V反' ? `成交额${t.volRatio != null ? '为前 5 日平均的 ' + t.volRatio + ' 倍' : '倍数待核'}` : null,
           t.kdj ? t.kdj.txt : null,
           t.volPrice && t.volPrice.kind ? `量价·${t.volPrice.kind}` : null,
           t.fenxing && t.fenxing.last ? `缠论${t.fenxing.last}` : null,
@@ -16498,7 +16498,7 @@ async function scanAbnormalMove(opts = {}) {
   // A small read cannot cap the full result or suppress background gap recovery.
   if(!force&&cacheMatches&&_abMoveCache.data&&_abMoveCache.barsVersion===S.klineRevision&&
      (!_abMoveCache.validThrough||now<=_abMoveCache.validThrough&&(!_abMoveCache.hasTicks||isContinuousTrading(new Date(now))))&&
-     (passive||!_abMoveCache.passive)&&now>=_abMoveCache.ts&&now-_abMoveCache.ts<ABMOVE_CACHE_MS)
+     (passive||!_abMoveCache.passive)&&now>=_abMoveCache.data.asOf&&now>=_abMoveCache.ts&&now-_abMoveCache.ts<ABMOVE_CACHE_MS)
     return page(_abMoveCache.data);
   if(_abMoveCache.busy)return awaitingBatch();
   _abMoveCache.busy = true;
@@ -16579,6 +16579,7 @@ async function scanAbnormalMove(opts = {}) {
     if(!batchCurrent()||passive&&initialBars!==S.klineRevision)return awaitingBatch();
     // A slow retry for a different stock must not renew the endpoint.
     const checkedAt=Date.now();
+    if(checkedAt<now)return awaitingBatch();
     for(const [code,tick] of intraday){
       if(checkedAt>tick.expiresAt||checkedAt<now||tick.tick&&!isContinuousTrading(new Date(checkedAt))){
         evaluated--;byLayer[tick.layer]--;
@@ -16602,7 +16603,7 @@ async function scanAbnormalMove(opts = {}) {
     const complete=evaluated>0&&!missingHistory&&!unprocessed;
     const unknown=!complete&&!items.length;
     const data={
-      asOf:now,barsVersion:S.klineRevision??0,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
+      startedAt:now,asOf:checkedAt,barsVersion:S.klineRevision??0,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
       validThrough,hasIntradayEndpoints:!!(aligned.wrongSession+aligned.expired),
       scanCoverage:{receivedRows:universe.length,excludedRows:universe.length-stocks.length,
         eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,failedWithinMissing:failed,
@@ -16629,7 +16630,7 @@ async function scanAbnormalMove(opts = {}) {
 
 function mobileAbnormalMove(data){
   const items=data?.items||[];
-  return {asOf:data?.asOf??null,status:data?.status??'unavailable',
+  return {startedAt:data?.startedAt??null,asOf:data?.asOf??null,status:data?.status??'unavailable',
     barsVersion:data?.barsVersion??null,stockSnapshotVersion:data?.stockSnapshotVersion??null,validThrough:data?.validThrough??null,
     hasIntradayEndpoints:data?.hasIntradayEndpoints===true,
     count:data?.count==null&&!items.length?null:items.length,
@@ -26048,7 +26049,9 @@ function json(res, obj, req) {
           if (err || !buf) throw new Error('gzip failed');
           res.writeHead(200, {
             'Content-Type': 'application/json; charset=utf-8',
-            'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding', 'Cache-Control': 'no-store'
+            'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding',
+            'Cache-Control': /(?:^|,)\s*private\s*(?:,|$)/i.test(res.getHeader?.('Cache-Control') || '')
+              ? 'private, no-store' : 'no-store'
           });
           res.end(buf);
         } catch {

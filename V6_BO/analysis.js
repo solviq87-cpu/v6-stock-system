@@ -701,7 +701,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   //   ② 收盘站上 20 日线
   //   ③ 今日低点 ≤ 前 5 日低点（真从近期低点拉起来，不是追高）
   //   ④ 距 60 日高回撤 ≤40%（不要跌太透，上方还有空间）
-  //   ⑤ 今日成交量 ≥ 前 5 日均量 1.5 倍（放量）
+  //   ⑤ 今日成交额 ≥ 前 5 日平均成交额 1.5 倍（沿用原金额阈值）
   //   ⑥ 今日开盘价 ≤ 昨日收盘价 1.02（不是大幅跳空，是真从低位拉起来）
   //   ⑦ 高连板（≥4 板）一票否决，上蹿下跳走 trendVerdict。
   const today = rows[rows.length - 1];
@@ -725,7 +725,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   if (!aboveMa20) vReversalWhy.push('未站上20日线');
   if (!atRecentLow) vReversalWhy.push('今日低点未触及前5日低点（不是从近期低位拉起）');
   if (!(dd60 <= 0.40)) vReversalWhy.push(`距60日高回撤${(dd60 * 100).toFixed(1)}%>40%（跌太透）`);
-  if (!volBurst) vReversalWhy.push(`今日量未达前5日均量1.5倍`);
+  if (!volBurst) vReversalWhy.push(`今日成交额未达前5日平均成交额1.5倍`);
   if (!realReversal) vReversalWhy.push('今日大幅跳空高开');
   if (lb >= 4) vReversalWhy.push('连板≥4板');
   const vReversal = bigYang && aboveMa20 && atRecentLow && dd60 <= 0.40 &&
@@ -822,7 +822,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
     // distinguish the original <=20% boundary from a value just above it.
     aboveMa10, partBull, lb, zt60, hi60Win, zt60Win, dd60Ratio: dd60,
     // V型反转/放量起涨通道（2026-10-22 新增，用户点名图上走势）
-    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatio: amt5 > 0 ? +(todayAmt / amt5).toFixed(2) : null,
+    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatioBasis: 'amount', volRatio: amt5 > 0 ? +(todayAmt / amt5).toFixed(2) : null,
     // 经典技术指标（2026-10-01 补齐并参与打分）
     kdj, fenxing: fx, volPrice: vp, trendScoreHint,
     thsNetAmt: thsNetAmt == null ? null : thsNetAmt, // 同花顺主动净买（元）
