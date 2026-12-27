@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {permissionFor,createRequestLayer,createStore,writeReadback,dispatchBinding,bindingCoverage,C329_BINDINGS} from '../public/nova/muse-wiring-runtime.mjs';
 test('permission fail-closed unified',()=>{assert.equal(permissionFor('unknown','GET','/api/state').allow,false);assert.equal(permissionFor('view','POST','/api/holdings').allow,false);assert.equal(permissionFor('view','GET','/api/push-log').allow,false);assert.equal(permissionFor('edit','POST','/api/holdings').allow,true);assert.equal(permissionFor('view','GET','/api/state').allow,false);assert.equal(permissionFor('edit','GET','/api/state').allow,true);});
@@ -9,6 +10,6 @@ test('request layer dedupe timeout stale 401',async()=>{let n=0;const client={ap
  await assert.rejects(l.api('/api/push-log',{role:'view'}),/permission/);});
 test('persistence strips sensitive and survives reload',()=>{let mem=null;const st={getItem:()=>mem,setItem:(k,v)=>mem=v,removeItem:()=>mem=null};const s=createStore(st);s.save({theme:'dark',token:'abc',nested:{phone:'123'}});const back=createStore(st).load();assert.equal(back.theme,'dark');assert.equal(back.token,undefined);assert.equal(back.nested.phone,undefined);});
 test('write readback loop and mismatch',async()=>{let data=null;const local={api:async(r,o={})=>{if(o.method==='POST'){data=o.body;return{ok:true};}return data;}};const l=createRequestLayer(local);
- const ok=await writeReadback(l,{route:'/local/pref',body:{theme:'dark'},role:'edit',confirm:true,verify:b=>b.theme==='dark'});assert.equal(ok.ok,true);assert.ok(ok.idempotencyKey);
- const no=await writeReadback(l,{route:'/local/pref',body:{theme:'light'},role:'edit',confirm:false});assert.equal(no.state,'unconfirmed');
- const bad=await writeReadback(l,{route:'/local/pref',body:{theme:'light'},role:'edit',confirm:true,verify:b=>b.theme==='dark'});assert.equal(bad.ok,false);assert.equal(bad.state,'readback-mismatch');});
+ const ok=await writeReadback(l,{...ownerWriteSession(), route: '/local/pref',body:{theme:'dark'},role:'edit',confirm:true,verify:b=>b.theme==='dark'});assert.equal(ok.ok,true);assert.ok(ok.idempotencyKey);
+ const no=await writeReadback(l,{...ownerWriteSession(), route: '/local/pref',body:{theme:'light'},role:'edit',confirm:false});assert.equal(no.state,'unconfirmed');
+ const bad=await writeReadback(l,{...ownerWriteSession(), route: '/local/pref',body:{theme:'light'},role:'edit',confirm:true,verify:b=>b.theme==='dark'});assert.equal(bad.ok,false);assert.equal(bad.state,'readback-mismatch');});

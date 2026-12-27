@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // 架构根因轮永久回归：单一真源覆盖全模块，禁止各模块自写判定/权限。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -175,7 +176,7 @@ test('semantics gate 与写 ack', async () => {
   assert.equal(dispatch423('FN011', { ok: false, locked: true }).state, 'rejected');
   const r = await executeWrite({ client: { api: async (route, o) => o.method === 'POST' ? undefined : { action: 'add', code: '600000', qty: 100 } },
     route: '/api/holdings', role: 'edit', body: { action: 'add', code: '600000', qty: 100 },
-    confirmed: true, writeEnabled: true, allowUntrusted: true });
+    confirmed: true, writeEnabled: true, ...ownerWriteSession() });
   assert.equal(r.ok, false);
 });
 

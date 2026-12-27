@@ -275,7 +275,7 @@ function strictReadbackMatchInner(body,back){
  }));
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
-export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
+export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,timeoutMs=30000}={}){
  // batch70 L10-06：route/readRoute 只认原始字符串，数组/String 对象/
  // toString 对象不强转放行（旧口径数组路由可达服务端并执行）。
  if(typeof route!=='string'||!route)
@@ -297,7 +297,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);})]);}
   finally{if(timer)clearTimeout(timer);}};
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
- const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||localRoute});
+ const gate=executorSessionGate({role,session,authority:sessionAuthority});
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
  role=gate.role;
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
@@ -312,11 +312,10 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
     !isValidIdempotencyKey(body.idempotencyKey))
   return{ok:false,state:'invalid',reason:'显式幂等键格式非法（须 8–128 字符字母/数字/点/下划线/连字符），POST 前拒绝'};
  // batch24b：POST 后/settle 前复核会话，写期间吊销/降级不报 verified
- const regate=()=>session==null?true:
+ const regate=()=>
   executorSessionGate({role,session,authority:sessionAuthority}).ok;
- const revokedMidWrite=(idem,res,back)=>({ok:false,state:'error-unknown',
+ const revokedMidWrite=idem=>({ok:false,state:'error-unknown',
   reason:'session-revoked-mid-write',idempotencyKey:idem,
-  result:stripSensitive(res),readback:back===undefined?undefined:stripSensitive(back),
   note:'apply 已执行但会话中途吊销/降级，结果未知；保留幂等键同键重试，禁止换键重写'});
  // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
  // paper 无 accountId 一律拒绝，不靠 layer 契约）；精确 /local/pref 除外。
@@ -361,13 +360,21 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  let res;
  // batch70：POST 头/体同键 + confirm:true（与 executeWrite 对齐，
  // runtime 请求层写守卫可核对；handler 头体不一致拒绝不误触发）。
- try{res=await timed((signal)=>layer.api(route,{method:'POST',role,confirm:true,
+ let posted=false;
+ try{res=await timed((signal)=>{
+   if(!regate())throw new Error('本人会话失效');
+   posted=true;
+   return layer.api(route,{method:'POST',role,confirm:true,
    headers:{'x-idempotency-key':idem},
-   body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal}),'write');}
- catch(e){// batch70 L10-01：POST 已发出后一切传输异常（超时/断链/
+   body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal});},'write');}
+ catch(e){
+  if(!posted)return{ok:false,state:'unauthorized',reason:'写入前会话未核验'};
+  if(!regate())return revokedMidWrite(idem);
+  // batch70 L10-01：POST 已发出后一切传输异常（超时/断链/
   // stale-generation/abort）默认 error-unknown+禁止换键，不报普通 error。
   return{ok:false,state:'error-unknown',reason:redactText(e?.message||e),idempotencyKey:idem,
    note:UNKNOWN_WRITE_NOTE};}
+ if(!regate())return revokedMidWrite(idem);
  // batch70：ack 展开量预扫描先于信封/脱敏（与 executeWrite 同口径），
  // DAG 回包不展开爆炸。
  if(res&&typeof res==='object'&&expandedTooLarge(res,
@@ -392,11 +399,17 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res),
   ...(ackEnv.state==='rejected'?{}:{note:UNKNOWN_WRITE_NOTE})};
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
- if(!regate())return revokedMidWrite(idem,res);
+ if(!regate())return revokedMidWrite(idem);
  let back;
  // batch70：回读显式 GET，不靠下层默认方法。
- try{back=await timed((signal)=>layer.api(effReadRoute,{method:'GET',role,signal}),'readback');}
- catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res),note:'apply 已执行但回读失败/超时，结果未知；保留幂等键同键重试，禁止换键重写'};}
+ try{back=await timed((signal)=>{
+  if(!regate())throw new Error('本人会话失效');
+  return layer.api(effReadRoute,{method:'GET',role,signal});
+ },'readback');}
+ catch(e){
+  if(!regate())return revokedMidWrite(idem);
+  return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res),note:'apply 已执行但回读失败/超时，结果未知；保留幂等键同键重试，禁止换键重写'};}
+ if(!regate())return revokedMidWrite(idem);
  // batch70：回读展开量预扫描先于业务判定/脱敏。
  if(back&&typeof back==='object'&&expandedTooLarge(back,
      {maxNodes:5000,maxChars:1024*1024,maxDepth:64}))
@@ -415,10 +428,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  const strictOk=strictReadbackMatch(verifyBody,back);try{ok=typeof verify==='function'?verify(JSON.parse(JSON.stringify(back??null)),JSON.parse(JSON.stringify(res??null)))===true:(strictOk||post.sufficient===true);}
  catch{ok=false;}
  const localOnly=localRoute;
- if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,
-   idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back),
-   note:'身份未经服务端会话验证，回读一致也不作成功签收'};
- if(ok&&!regate())return revokedMidWrite(idem,res,back);
+ if(!regate())return revokedMidWrite(idem);
  if(ok)settleIdempotencyKey(idemScope,true);
  return{ok,state:ok?'verified':'readback-mismatch',trusted:false,localOnly,
    authorityRegistered:gate.registered===true,idempotencyKey:idem,

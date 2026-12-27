@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // batch94 原反例回归:核心链/隔离执行/审计层红队探针实证缺陷。
 // 对象为 batch88-93 未覆盖的 core-order/freshness/radar/
 // closure3/5/64 裁决/板块指数取数/role-gate/backoff/p3bc
@@ -141,7 +142,9 @@ test('batch94-12 会话门 null/权威抛错/弱 ok 均 fail-closed', () => {
   assert.equal(executorSessionGate({ role: 'edit', session: {},
     authority: { gate: () => ({ ok: 'yes' }) } }).ok, false);
   assert.equal(executorSessionGate({ role: 'edit', session: {},
-    authority: { gate: () => ({ ok: true, role: 'edit' }) } }).ok, true);
+    authority: { gate: () => ({ ok: true, role: 'edit' }) } }).ok, false);
+  const { session, sessionAuthority } = ownerWriteSession();
+  assert.equal(executorSessionGate({ role: 'edit', session, authority: sessionAuthority }).ok, true);
 });
 
 test('batch94-13 前端写 null 入参 disabled 不抛', async () => {

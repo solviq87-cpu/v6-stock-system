@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WRITE_ROUTES, planWrite, executeWrite, writeCardActions } from "../public/nova/muse-wiring-write.mjs";
@@ -37,7 +38,7 @@ test("开启且确认后实调，失败如实", async () => {
   const session = authority.register({ sub: "u1", role: "edit", sid: "s1", expiresAt: Date.now() + 1e6 });
   const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { accountId: "paper-a", state: "running" } } }, route: "/api/paper", role: "edit", body: { action: "start", accountId: "paper-a" }, confirmed: true, writeEnabled: true, session, sessionAuthority: authority });
   assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.equal(ok.result.body.action, "start"); assert.ok(ok.result.body.idempotencyKey);
-  const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true, allowUntrusted: true });
+  const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true, ...ownerWriteSession() });
   assert.equal(err.state, "error-unknown"); // batch70 POST 传输异常未知终态 assert.match(err.reason, /403/);
 });
 
@@ -51,11 +52,6 @@ test("写卡动作清单", () => {
 });
 
 // 红队 P3-A H2/M2/M3 永久回归（内存 mock，零真实 POST）。
-const mkSess = (sub) => {
-  const authority = createSessionTrustAuthority();
-  const session = authority.register({ sub, role: "edit", sid: "s-" + sub, expiresAt: Date.now() + 1e6 });
-  return { session, sessionAuthority: authority };
-};
 const WBASE = { role: "edit", confirmed: true, writeEnabled: true };
 
 test("P3A-H2 未知后换键/改载荷强制拦截 apply仍1，同键原载荷恢复", async () => {
@@ -63,7 +59,7 @@ test("P3A-H2 未知后换键/改载荷强制拦截 apply仍1，同键原载荷�
   let calls=0;
   for(const route of ["/api/lock/pending-approve","/api/lock/pending-list"]){
     const denied=await executeWrite({client:{api:async()=>{calls++;}},route,
-      body:{req:"r1",allow:true},...WBASE,...mkSess("retired")});
+      body:{req:"r1",allow:true},...WBASE,...ownerWriteSession("retired")});
     assert.equal(denied.ok,false);
     assert.equal(denied.state,"invalid");
   }
@@ -78,7 +74,7 @@ test("P3A-H2 未知后换键/改载荷强制拦截 apply仍1，同键原载荷�
       if (first) { first = false; throw new Error("ECONNRESET"); } // 落库后断链
       return { ok: true, items: enabled ? [{code:o.body.code}] : [], idempotencyKey:o.body.idempotencyKey };
     } };
-    const s = mkSess("h2-" + mode);
+    const s = ownerWriteSession("h2-" + mode);
     const route = "/api/fast-stock-moves/watch";
     const a = await executeWrite({ client, route, body: { code: "600000", enabled: true }, ...WBASE, ...s });
     assert.equal(a.state, "error-unknown", mode);
@@ -113,7 +109,7 @@ test("P3A-H2 服务端error-unknown/pending后换键同样拦截", async () => {
       return posts === 1 ? { ok: true, state: st }
         : { ok: true, code: "600000", enabled: true, idempotencyKey: o.body.idempotencyKey };
     } };
-    const s = mkSess("h2srv-" + st);
+    const s = ownerWriteSession("h2srv-" + st);
     const route = "/api/fast-stock-moves/watch";
     const body = { code: "600000", enabled: true };
     const a = await executeWrite({ client, route, body, ...WBASE, ...s });
@@ -140,7 +136,7 @@ test("P3A-M2 ack绑key/目标且ok布尔，裸ok不done", async () => {
   for (const [i, [ack, want]] of cases.entries()) {
     const client = { api: async (r, o) => o.method === "POST" ? ack
       : { ok: true, items: [{ code: "600000", enabled: true }] } };
-    const r = await executeWrite({ client, route, body: { code: "600000", enabled: true }, ...WBASE, ...mkSess("m2-" + i) });
+    const r = await executeWrite({ client, route, body: { code: "600000", enabled: true }, ...WBASE, ...ownerWriteSession("m2-" + i) });
     assert.equal(r.state, want, JSON.stringify(ack));
     assert.equal(r.ok, want === "done", JSON.stringify(ack));
   }
@@ -148,12 +144,12 @@ test("P3A-M2 ack绑key/目标且ok布尔，裸ok不done", async () => {
   const keyEcho = { api: async (r, o) => o.method === "POST"
     ? { ok: true, idempotencyKey: o.body.idempotencyKey }
     : { ok: true, items: [{ code: "600000", enabled: true }] } };
-  const kr = await executeWrite({ client: keyEcho, route, body: { code: "600000", enabled: true }, ...WBASE, ...mkSess("m2-key") });
+  const kr = await executeWrite({ client: keyEcho, route, body: { code: "600000", enabled: true }, ...WBASE, ...ownerWriteSession("m2-key") });
   assert.equal(kr.state, "done");
   // 回读数组包装 + 裸ack 仍不done
   const arrBack = { api: async (r, o) => o.method === "POST" ? { ok: true }
     : [{ code: "600000", enabled: true }] };
-  const ar = await executeWrite({ client: arrBack, route, body: { code: "600000", enabled: true }, ...WBASE, ...mkSess("m2-arr") });
+  const ar = await executeWrite({ client: arrBack, route, body: { code: "600000", enabled: true }, ...WBASE, ...ownerWriteSession("m2-arr") });
   assert.notEqual(ar.state, "done");
   assert.equal(ar.ok, false);
 });
@@ -164,7 +160,7 @@ test("P3A-M3 pending归error-unknown带同键提示，自造readback词不透传
   for (const st of ["pending", "queued", "processing"]) {
     const client = { api: async (r, o) => o.method === "POST" ? { ok: true, state: st }
       : { ok: true, items: [{ code: "600000", enabled: true }] } };
-    const r = await executeWrite({ client, route, body, ...WBASE, ...mkSess("m3-" + st) });
+    const r = await executeWrite({ client, route, body, ...WBASE, ...ownerWriteSession("m3-" + st) });
     assert.equal(r.state, "error-unknown", st);
     assert.equal(r.ok, false, st);
     assert.match(r.note, /同键/, st);
@@ -172,12 +168,12 @@ test("P3A-M3 pending归error-unknown带同键提示，自造readback词不透传
     assert.ok(r.idempotencyKey, st);
   }
   const xyz = await executeWrite({ client: { api: async () => ({ ok: false, state: "readback-xyz" }) },
-    route, body, ...WBASE, ...mkSess("m3-xyz") });
+    route, body, ...WBASE, ...ownerWriteSession("m3-xyz") });
   assert.equal(xyz.state, "error-unknown");
   assert.match(xyz.note, /禁止换键/);
   // 已知 readback 枚举仍透传
   const known = await executeWrite({ client: { api: async () => ({ ok: false, state: "readback-failed" }) },
-    route, body, ...WBASE, ...mkSess("m3-known") });
+    route, body, ...WBASE, ...ownerWriteSession("m3-known") });
   assert.equal(known.state, "readback-failed");
 });
 
@@ -199,7 +195,7 @@ test("P3A-H2b 回读失败/不一致后同载荷换键拦截，同键恢复", as
       if (gets === 1) throw new Error("ECONNRESET");
       return { ok: true, items: [{ code: "600000", enabled: true }] };
     } };
-    const s = mkSess("h2b-readback");
+    const s = ownerWriteSession("h2b-readback");
     const a = await executeWrite({ client, route, body, ...WBASE, ...s });
     assert.equal(a.state, "readback-failed");
     const blocked = await executeWrite({ client, route,
@@ -220,7 +216,7 @@ test("P3A-H2b 回读失败/不一致后同载荷换键拦截，同键恢复", as
           idempotencyKey: o.body.idempotencyKey }; }
       return { ok: true, items: [{ code: "600000", enabled: backOk }] };
     } };
-    const s = mkSess("h2b-mismatch");
+    const s = ownerWriteSession("h2b-mismatch");
     const a = await executeWrite({ client, route, body, ...WBASE, ...s });
     assert.notEqual(a.state, "done");
     assert.equal(a.ok, false);
@@ -247,7 +243,7 @@ test("P3A-H2b holdings 别名目标未知后换键/改账户拦截", async () =>
     return { ok: true, id: "h1", code: o.body.code,
       accountId: o.body.accountId, idempotencyKey: o.body.idempotencyKey };
   } };
-  const s = mkSess("h2b-holdings");
+  const s = ownerWriteSession("h2b-holdings");
   const route = "/api/holdings";
   const body = { action: "add", code: "600000", qty: 100, accountId: "a1" };
   const a = await executeWrite({ client, route, body, ...WBASE, ...s });

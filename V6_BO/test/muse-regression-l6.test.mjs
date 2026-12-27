@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // 永久回归（任务C）：汇总全部已整改项原反例，防复发。来源：
 //  五级整改 P0-1..10 (docs/validation/fayo-five-level-remediation-20261218.md)
 //  红队整改 (docs/validation/fayo-redteam-20261218.md)
@@ -42,10 +43,10 @@ test('R03 P0-5/L6-016 写假成功: 业务拒绝/回读不一致/空body不verif
   assert.equal(planWrite({route:'/api/paper',role:'edit',body:{action:'toggle',amount:-5}}).ok,false);
   assert.equal(planWrite({route:'/api/holdings',role:'edit',body:{action:'add',token:'x'}}).ok,false);
   const rej=await executeWrite({client:{api:async()=>({ok:false,error:'denied'})},
-    route:'/api/paper',role:'edit',body:{action:'toggle',accountId:'a'},confirmed:true,writeEnabled:true,allowUntrusted:true});
+    route:'/api/paper',role:'edit',body:{action:'toggle',accountId:'a'},confirmed:true,writeEnabled:true,...ownerWriteSession()});
   assert.equal(rej.ok,false);
   const empty=await writeReadback(createRequestLayer({api:async(r,o={})=>o.method==='POST'?{ok:true}:{}}),
-    {route:'/local/pref',body:{theme:'dark'},role:'edit',confirm:true});
+    {...ownerWriteSession(), route: '/local/pref',body:{theme:'dark'},role:'edit',confirm:true});
   assert.equal(empty.ok,false,'空body回读不得verified');
 });
 test('R04 P0-6/L6-007 脱敏: apiKey/sharecode/pwd/dsn/deviceId全脱敏',()=>{

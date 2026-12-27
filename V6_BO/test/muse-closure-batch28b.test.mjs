@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // 第十六轮红 B 永久回归：共享引用 DAG 展开爆炸（预扫描 WeakSet
 // 去重计数后 strip/JSON 展开）、prune 每 execute 全表验 MAC 二次方、
 // method/url/route 数组与 toString 强转放行、claim tombstone 无界
@@ -90,7 +91,7 @@ test('28b-H1b GET/executor/executeWrite/outcome DAG 快速拒绝不挂死不透�
     client: { api: async () => ({ ok: true, data: dag(16) }) },
     route: '/api/paper', role: 'edit',
     body: { action: 'start', accountId: 'A' },
-    confirmed: true, writeEnabled: true, allowUntrusted: true,
+    confirmed: true, writeEnabled: true, ...ownerWriteSession(),
     requireReadback: false });
   assert.equal(e.ok, false);
   assert.equal(e.state, 'invalid-ack');
@@ -203,7 +204,7 @@ test('28b-M1 method/url/route 数组与 toString 对象不强转放行', async (
     client: { api: async () => { called++; return { ok: true }; } },
     route: '/api/paper', role: 'edit', readRoute: ['/api/paper'],
     body: { action: 'start', accountId: 'A' },
-    confirmed: true, writeEnabled: true, allowUntrusted: true });
+    confirmed: true, writeEnabled: true, ...ownerWriteSession() });
   assert.equal(e.ok, false);
   assert.equal(called, 0);
 });

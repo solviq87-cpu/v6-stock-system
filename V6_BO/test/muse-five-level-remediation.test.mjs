@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // 五级验证四级否决退回整改回归锁定（开发员工级）：逐项对应必修 P0 1-10。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -180,28 +181,28 @@ test('P0-5 write: business rejection + readback strict + planWrite enum/amount',
   assert.equal(planWrite({ route: '/api/holdings', role: 'edit', body: { action: 'add', token: 'x' } }).ok, false);
   const rejected = await executeWrite({
     client: { api: async () => ({ ok: false, error: 'denied' }) },
-    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
+    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, ...ownerWriteSession(),
   });
   assert.equal(rejected.ok, false); assert.equal(rejected.state, 'rejected');
   const mismatch = await executeWrite({
     client: { api: async (r, o) => o.method === 'POST' ? { ok: true } : { paper: { accountId: 'paper-a', state: 'stopped' } } },
-    route: '/api/paper', role: 'edit', body: { action: 'start', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
+    route: '/api/paper', role: 'edit', body: { action: 'start', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, ...ownerWriteSession(),
   });
   assert.equal(mismatch.ok, false); assert.equal(mismatch.state, 'postcondition-failed');
   const noReadback = await executeWrite({
     client: { api: async (r, o) => { if (o.method === 'POST') return { ok: true }; throw new Error('down'); } },
-    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
+    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, ...ownerWriteSession(),
   });
   assert.equal(noReadback.ok, false); assert.equal(noReadback.state, 'readback-failed');
   // writeReadback 默认严格：无 verify 时回读不一致判失败，业务拒绝判失败
   let data = null;
   const local = { api: async (r, o = {}) => { if (o.method === 'POST') { data = { theme: 'light' }; return { ok: true }; } return data; } };
   const layer = createRequestLayer(local);
-  const wr = await writeReadback(layer, { route: '/local/pref', body: { theme: 'dark' }, role: 'edit', confirm: true });
+  const wr = await writeReadback(layer, { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'dark' }, role: 'edit', confirm: true });
   assert.equal(wr.ok, false); assert.equal(wr.state, 'readback-mismatch');
   const local2 = { api: async (r, o = {}) => o.method === 'POST' ? { ok: false, error: 'no' } : {} };
   const wr2 = await writeReadback(createRequestLayer(local2),
-    { route: '/local/pref', body: { theme: 'dark' }, role: 'edit', confirm: true });
+    { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'dark' }, role: 'edit', confirm: true });
   assert.equal(wr2.ok, false); assert.equal(wr2.state, 'rejected');
 });
 

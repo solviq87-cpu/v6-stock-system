@@ -98,8 +98,9 @@ test('红A高：脱敏缺口（ssn/passport/同形字/空格形态/连字符卡�
 test('红A高：会话自登记废弃，登记后改 role 拒绝', () => {
   assert.throws(() => registerTrustedSession({ sub: 'u', role: 'edit' }));
   const authority = createSessionTrustAuthority();
-  const sess = authority.register({ sub: 'u1', role: 'view', expiresAt: Date.now() + 60000 });
-  sess.role = 'edit';
+  assert.throws(() => authority.register({ sub: 'u1', role: 'view', expiresAt: Date.now() + 60000 }));
+  const sess = authority.register({ sub: 'u1', role: 'edit', expiresAt: Date.now() + 60000 });
+  sess.role = 'view';
   assert.equal(executorSessionGate({ session: sess, authority }).ok, false);
   const sess2 = authority.register({ sub: 'u1', role: 'edit', expiresAt: Date.now() + 60000 });
   assert.equal(executorSessionGate({ session: sess2, authority }).role, 'edit');

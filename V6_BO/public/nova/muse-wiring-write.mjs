@@ -1034,7 +1034,7 @@ export async function executeWrite(input = {}) {
   // timeoutMs 天文值钳 120 秒,不永久 pending。
   let { client, route, role, body, confirmed, writeEnabled,
     readRoute, verify, session, sessionAuthority,
-    allowUntrusted = false, requireReadback = true,
+    requireReadback = true,
     timeoutMs = 30000 } =
     input && typeof input === 'object' && !Array.isArray(input)
       ? input : {};
@@ -1072,16 +1072,15 @@ export async function executeWrite(input = {}) {
       reason: '显式幂等键格式非法（须 8–128 字符字母/数字/点/下划线/连字符），POST 前拒绝' };
   const callerIdem = isValidIdempotencyKey(callerIdemRaw) ? callerIdemRaw : null;
   if (frozenBody && typeof frozenBody === 'object') delete frozenBody.idempotencyKey;
-  const gate = executorSessionGate({ role, session, authority: sessionAuthority, allowUntrusted });
-  if (!gate.ok) return { ok: false, state: 'unauthorized', reason: gate.reason };
+  const gate = executorSessionGate({ role, session, authority: sessionAuthority });
+  if (!gate.ok) return { ok: false, state: 'unauthorized', trusted: false, reason: gate.reason };
   role = gate.role;
   // batch24b：POST 后/settle 前复核会话，写期间吊销/降级不报 done
-  const regate = () => session == null ? true :
+  const regate = () =>
     executorSessionGate({ role, session, authority: sessionAuthority }).ok;
-  const revokedMidWrite = (idempotencyKey, result, back) => ({
+  const revokedMidWrite = idempotencyKey => ({
     ok: false, state: 'error-unknown', reason: 'session-revoked-mid-write',
-    idempotencyKey, result: stripSensitive(result),
-    readback: back === undefined ? undefined : stripSensitive(back),
+    idempotencyKey,
     note: 'apply 已执行但会话中途吊销/降级，结果未知；保留幂等键同键重试，禁止换键重写' });
   const plan = planWrite({ route, role, body: frozenBody });
 
@@ -1159,7 +1158,11 @@ export async function executeWrite(input = {}) {
       let timer = null;
       try {
         return await Promise.race([
-          Promise.resolve().then(() => client.api(route2, { ...opts, signal: ctrl.signal })),
+          Promise.resolve().then(() => {
+            if (!regate()) throw new Error('本人会话失效');
+            if (opts.method === 'POST') posted = true;
+            return client.api(route2, { ...opts, signal: ctrl.signal });
+          }),
           new Promise((_, rej) => {
             timer = setTimeout(() => { ctrl.abort(); rej(new Error(label + '-timeout')); }, timeoutMs);
           }),
@@ -1167,7 +1170,6 @@ export async function executeWrite(input = {}) {
       } finally { if (timer) clearTimeout(timer); }
     };
     let result;
-    posted = true;
     try {
       // batch70：confirm:true 随 POST 下传，client 若是 runtime 请求层，
       // 其 POST 写守卫（confirm+合法幂等键）可核对，不被自家守卫误拦。
@@ -1175,6 +1177,8 @@ export async function executeWrite(input = {}) {
         body: { ...JSON.parse(JSON.stringify(verifyBody)), idempotencyKey },
         headers: { 'x-idempotency-key': idempotencyKey } }, 'write');
     } catch (err) {
+      if (!posted) return { ok: false, state: 'unauthorized', trusted: false, reason: '写入前会话未核验' };
+      if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey); }
       // batch70 L10-01：POST 已发出后一切传输异常（超时/断链
       // ECONNRESET/stale-generation/abort 等）默认 error-unknown——
       // 无法证明未落库时不报普通 error 诱导换键重写；同键重试查终态。
@@ -1193,6 +1197,7 @@ export async function executeWrite(input = {}) {
       return { ok: false, state: "invalid-ack", idempotencyKey,
         reason: '写无正向确认，不报成功', note: UNKNOWN_WRITE_NOTE };
     }
+    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey); }
     // batch28b：ack 展开量预扫描先于信封/脱敏，DAG ack 不挂死前端
     if (expandedTooLarge(result,
         { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
@@ -1263,7 +1268,7 @@ export async function executeWrite(input = {}) {
       return { ok: false, state: "rejected", idempotencyKey, result: stripSensitive(result),
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
-    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey, result); }
+    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey); }
     // 红队 P3-A M2：ack 绑定是 done 门（见回读核对后）；无回读
     // 路径同样须绑定，裸 ok 不报 done-unverified 冒充已确认。
     const binding = ackBinding(plan.route, verifyBody, result, idempotencyKey);
@@ -1281,8 +1286,10 @@ export async function executeWrite(input = {}) {
     let back;
     try {
       back = await callApi(backRoute, { method: "GET", role }, 'readback');
+      if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey); }
     } catch (err) {
       markPendingUnknown();
+      if (!regate()) return revokedMidWrite(idempotencyKey);
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: redactText((err && err.message) || err), idempotencyKey,
         note: 'apply 已执行但回读失败/超时，结果未知；保留幂等键，同键重试查终态，禁止换键重写' };
@@ -1329,17 +1336,8 @@ export async function executeWrite(input = {}) {
         result: stripSensitive(result), readback: stripSensitive(back),
         reason: binding.reason, note: UNKNOWN_WRITE_NOTE };
     }
-    // 前端信任口径（第五轮）：浏览器内自建 authority 与集成方权威代码层
-    // 不可区分，gate 通过只证明本地登记一致，永不标 trusted；无会话
-    // allowUntrusted 路径即便回读一致也不报 done（身份未验证，服务端
-    // 才是授权真源），降级 done-unverified 且不释放幂等键。
-    if (!gate.registered) {
-      markPendingUnknown('unverified');
-      return { ok: false, state: "done-unverified", trusted: false, idempotencyKey,
-        result: stripSensitive(result), readback: stripSensitive(back),
-        note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };
-    }
-    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey, result, back); }
+    // 前端登记核对不替代服务端鉴权。
+    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey); }
     settlePendingUnknown();
     settleIdempotencyKey(idemScope, true);
     return { ok: true, state: "done", trusted: false, authorityRegistered: true,

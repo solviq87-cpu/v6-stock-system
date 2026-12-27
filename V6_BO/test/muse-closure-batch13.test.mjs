@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // 架构收敛第二轮永久回归：信封schema/写后置条件/executor会话信任/
 // 跨进程原子占键/semantics入口gate。
 import { test } from 'node:test';
@@ -43,7 +44,8 @@ test('executor会话信任：自报角色与会话不一致拒绝且零调用', 
   const authority = createSessionTrustAuthority();
   const mk = (o) => authority.register({ sub: 'u1', expiresAt: Date.now() + 60000, ...o });
   const gate = (o) => executorSessionGate({ authority, ...o });
-  assert.equal(gate({ role: 'edit', session: mk({ role: 'view' }) }).ok, false);
+  assert.throws(() => mk({ role: 'view' }), /本人会话/);
+  assert.equal(gate({ role: 'view', session: mk({ role: 'edit' }) }).ok, false);
   assert.equal(gate({ session: mk({ role: 'edit', revoked: true }) }).ok, false);
   assert.equal(gate({ session: mk({ role: 'edit', revoked: 1 }) }).ok, false);
   assert.equal(gate({ session: mk({ role: 'edit', expiresAt: 1 }) }).ok, false);
@@ -56,7 +58,7 @@ test('executor会话信任：自报角色与会话不一致拒绝且零调用', 
   const r = await executeWrite({ client, route: '/api/paper', role: 'edit',
     body: { action: 'start' }, confirmed: true, writeEnabled: true,
     sessionAuthority: authority,
-    session: mk({ role: 'view' }) });
+    session: { role: 'view', sub: 'u1', expiresAt: Date.now() + 60000 } });
   assert.equal(r.state, 'unauthorized');
   assert.equal(calls, 0);
 });
@@ -66,7 +68,7 @@ test('executeWrite：后置条件失败不报成功，verify 不能覆盖', asyn
     ? { ok: true } : { items: [{ code: '600000', qty: 50 }] } };
   const r = await executeWrite({ client, route: '/api/holdings', role: 'edit',
     body: { action: 'add', code: '600000', qty: 100 }, confirmed: true,
-    writeEnabled: true, allowUntrusted: true, verify: () => true });
+    writeEnabled: true, ...ownerWriteSession(), verify: () => true });
   assert.equal(r.ok, false);
   assert.equal(r.state, 'postcondition-failed');
 });
