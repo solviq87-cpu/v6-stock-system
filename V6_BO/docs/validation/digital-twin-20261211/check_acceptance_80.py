@@ -143,7 +143,37 @@ def validate_whole36_composition(audit, actual_conditions, approved, approved_wh
 # These four files changed after the pinned audit chain. Verify the
 # candidate first, then feed the exact previous generation through every
 # existing check, including older historical bindings. Never read Git at run time.
+def owner_predecessor(path, raw, audit_sha, context):
+    # The owner-only changes affect two queue sources from batch 34 and
+    # two test fixtures already bound to the #1151 checkpoint. Only the
+    # exact reviewed pairs can enter this additional link. The older
+    # manifest, archive and per-audit checks below remain mandatory.
+    if path in {
+        'V6_BO/feishuq.js',
+        'V6_BO/tests/similar-entity-and-risk-queue.test.js',
+        'V6_BO/tests/full-server-isolated-smoke.js',
+        'V6_BO/tests/helpers/worker-admission-fixture.js',
+    }:
+        directory = HERE / 'source-continuity-1151-owner'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != 'e26a6f3d4200dccb95814aee6d2c9b9a35eac6416176ec3b1df0691e07a82728':
+            raise ValueError('DTL owner continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        identities = binding['audits'] if context == 'audit' else [binding['history']]
+        if audit_sha not in identities or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL owner candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL owner source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL owner predecessor changed: ' + path)
+
+    return raw
+
+
 def previous_generation(path, raw, audit_sha):
+    raw = owner_predecessor(path, raw, audit_sha, 'audit')
     # The cross-year calendar and delayed-label checks changed one #1151
     # source. Restore only its reviewed predecessor before verifying all
     # existing intermediate archives and the original signed audit below.
@@ -565,6 +595,7 @@ def validate(data, projection_only=False):
                 assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
                 entry = json.loads(manifest_raw)
                 assert entry['path'] == artifact['path']
+                raw = owner_predecessor(artifact['path'], raw, spec['sha256'], 'history')
                 assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
                 archived = (REPO / entry['archive']).read_bytes()
                 assert entry['archiveEncoding'] == 'identity'
