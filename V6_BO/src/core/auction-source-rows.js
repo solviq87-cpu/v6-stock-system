@@ -19,6 +19,7 @@ function capitalFields(row){
 }
 function usableQuote(row,day,now){
  return row&&['eastmoney','tencent'].includes(row.quoteSource)&&!row.listingSupplement&&
+  (row.day==null||row.day===day)&&
   (row.sourceAt==null||Number.isSafeInteger(row.sourceAt)&&row.quoteAt<=row.sourceAt&&row.sourceAt<=row.receivedAt)&&
   (row.knownAt==null||Number.isSafeInteger(row.knownAt)&&row.receivedAt<=row.knownAt&&row.knownAt<=now)&&
   sameEquity(row)&&publicationQuote(row,day,now);

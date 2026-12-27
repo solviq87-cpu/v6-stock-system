@@ -143,6 +143,9 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
   return reject('竞价阶段不得使用连续交易数据');
  const source=phase==='auction-0925'?auctionEvidence:postOpenEvidence;
  if(!source||source.code!==code||source.preClose!==prevClose||
+    source.day!=null&&source.day!==tradeDate||
+    source.eastmoneyMarketId!=null&&source.eastmoneyMarketId!==(code.startsWith('6')?1:0)||
+    source.sourceAt!=null&&(!Number.isSafeInteger(source.sourceAt)||source.sourceAt<source.quoteAt||source.sourceAt>source.receivedAt)||
     !['eastmoney','tencent'].includes(source.quoteSource)||source.suspended||source.halt||
     !quoteSourceIsLiveObservation(source)||source.tradeDate!=null&&source.tradeDate!==tradeDate||
     source.knownAt!=null&&(!Number.isSafeInteger(source.knownAt)||source.knownAt<source.receivedAt||source.knownAt>knownAt)||
@@ -204,7 +207,16 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  // Announcements are time-known risk facts only, never an opportunity bonus.
  const notices=Array.isArray(announcements)?announcements.filter(a=>a&&
   Number.isSafeInteger(a.publishedAt)&&a.publishedAt>0&&Number.isSafeInteger(a.knownAt)&&
-  a.publishedAt<=a.knownAt&&a.knownAt<=knownAt&&typeof a.id==='string'&&
+  a.publishedAt<=a.knownAt&&a.knownAt<=knownAt&&typeof a.id==='string'&&a.id.trim()&&
+  // Keep market-wide notices. An explicitly different issuer, withdrawn
+  // notice or a later receipt cannot be evidence for this evaluation.
+  [a.code,a.symbol,a.secCode].every(v=>v==null||v===code)&&
+  (a.securities==null||Array.isArray(a.securities)&&(a.securities.length===0||a.securities.includes(code)))&&
+  [a.receivedAt,a.recordedAt,a.firstKnownAt,a.availableAt].every(t=>t==null||
+   Number.isSafeInteger(t)&&t>=a.publishedAt&&t<=knownAt)&&
+  ['withdrawn','revoked','superseded','retracted','invalidated','conflict'].every(k=>
+   (a[k]==null||a[k]===false)&&(a[k+'At']==null||Number.isSafeInteger(a[k+'At'])&&a[k+'At']>knownAt))&&
+  !/^(withdrawn|revoked|superseded|retracted|invalidated|conflict)$/i.test(String(a.status??'').trim())&&
   typeof a.source==='string'&&a.source.trim()).slice(0,10):[];
  if(announcements!=null&&(!Array.isArray(announcements)||notices.length!==announcements.length))
   return unknown('公告时点或来源不可信',{code,tradeDate,phase});

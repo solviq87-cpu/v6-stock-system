@@ -165,3 +165,19 @@ test('源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调�
  assert.equal((src.match(/A\.nextDayLimitProb\(\{/g)||[]).length,4);
  assert.equal(src.includes('function nextDayLimitProb('),false,'机会模型不得在 server.js 复制第二套');
 });
+
+test('overnight assessment rejects foreign or late announcements and inconsistent auction clocks',()=>{
+ const input=auction(9.4,-6),q=input.auctionEvidence;
+ const announcement={id:'fixture',source:'fixture',code:input.code,publishedAt:q.quoteAt,knownAt:q.receivedAt};
+ const read=fields=>R.evaluateOvernightGapRisk({...input,announcements:[{...announcement,...fields}]});
+ assert.equal(read({receivedAt:q.receivedAt,recordedAt:input.knownAt}).status,'evaluated');
+ for(const patch of [{code:'600002'},{symbol:'600002'},{securities:['600002']},{withdrawn:true},
+  {revokedAt:input.knownAt},{status:'superseded'},{availableAt:input.knownAt+1},{id:' '}])
+  assert.equal(read(patch).status,'insufficient-data',JSON.stringify(patch));
+ const {auctionSourceRows}=require('../src/core/auction-source-rows');
+ for(const patch of [{day:DAY},{sourceAt:q.quoteAt-1},{sourceAt:q.receivedAt+1},{eastmoneyMarketId:0}]){
+  const auctionEvidence={...q,...patch};
+  assert.equal(R.evaluateOvernightGapRisk({...input,auctionEvidence}).status,'insufficient-data',JSON.stringify(patch));
+  assert.deepEqual(auctionSourceRows([auctionEvidence],3,input.knownAt),[]);
+ }
+});

@@ -58,6 +58,14 @@ function selectAuctionReview(archive,{code,date}){
  return {ok:true,code,date,signal,...(archive.unavailableArchives?{archiveCoverage:'partial'}:{})};
 }
 
+// Extra aliases cannot move an observation to an earlier time, another day or another exchange.
+function matchingAuctionClock(x,day,code,receivedAt,knownBy){
+ return [x.date,x.day].every(d=>d==null||auctionDay(d)?.iso===day)&&
+  (x.eastmoneyMarketId==null||x.eastmoneyMarketId===(code.startsWith('6')?1:0))&&
+  (x.sourceAt==null||Number.isSafeInteger(x.sourceAt)&&x.sourceAt>0&&x.sourceAt<=receivedAt&&aShareCalendarDate(x.sourceAt)===day)&&
+  [x.knownAt,x.availableAt].every(t=>t==null||Number.isSafeInteger(t)&&t>=receivedAt&&t<=knownBy);
+}
+
 // Distinguish the first archived indication from a post-match observation.
 // A later opening cannot retroactively change the first signal's evidence.
 function auctionReviewScope(row,now=Date.now()){
@@ -69,7 +77,7 @@ function auctionReviewScope(row,now=Date.now()){
  const {retainableQuote}=require('./quote-observation-view');
  const cutoff=Date.parse(day.iso+'T09:25:00+08:00'),start=cutoff+(e.phase-3)*300000;
  if(e.quoteAt<start||e.observedAt>=start+300000||e.recordedAt>=Date.parse(day.iso+'T00:00:00+08:00')+86400000||
-    ![row,e].every(x=>retainableQuote(x)&&(x.tradeDate==null||x.tradeDate===day.iso)))return 'unknown';
+    ![row,e].every(x=>matchingAuctionClock(x,day.iso,row.code,e.receivedAt,e.recordedAt)&&retainableQuote(x)&&(x.tradeDate==null||x.tradeDate===day.iso)))return 'unknown';
  if(e.phase===3)return e.kind==='provider-opening-field-before-continuous'&&['tencent','eastmoney'].includes(e.source)?'opening':'unknown';
  return e.kind==='indicative-reference'&&['eastmoney-auction','tencent-auction'].includes(e.source)&&
    e.observedAt-e.quoteAt<=120000?'indicative':'unknown';
@@ -152,6 +160,7 @@ function auctionFollowups(signals,{stocks,stocksAt:at,stocksVersion:version},now
   const q=index.get(row.code);
   if(q===null)return missing('duplicate');
   if(!q||q.tradeDate!==day||q.quoteSource!==(indicative?'tencent':e.source)||q.priceBasis!=='unadjusted'||
+     !matchingAuctionClock(q,day,row.code,q.receivedAt,at)||
      q.listingSupplement||q.imported||q.fixture||!baseQuoteEligibility(q,at).screeningEligible)
     return missing('quote-ineligible');
   if(q.quoteAt<=e.recordedAt)return missing('before-record');

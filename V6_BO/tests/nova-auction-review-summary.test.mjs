@@ -68,6 +68,12 @@ test('16.a original opening observations reject early, duplicated and conflictin
   quoteAt:at-5000,receivedAt:at-3000,price:9.8,open:10,preClose:9.9};
  const run=(stocks,signal=row,now=at)=>projection.auctionFollowups([signal],{stocks,stocksAt:at,stocksVersion:'a'.repeat(64)},now)[0];
  assert.equal(run([q]).fromOpenPct,-2);
+ for(const patch of [{day:'2026-12-18'},{date:'20261218'},{sourceAt:t+1001},{knownAt:t+3001},{eastmoneyMarketId:0}]){
+  const signal={...row,auctionSignalEvidence:{...row.auctionSignalEvidence,...patch}};
+  assert.equal(projection.auctionReviewScope(signal,at),'unknown',JSON.stringify(patch));
+ }
+ for(const patch of [{day:'2026-12-18'},{sourceAt:q.receivedAt+1},{availableAt:at+1},{eastmoneyMarketId:0}])
+  assert.equal(run([{...q,...patch}]).status,'unknown',JSON.stringify(patch));
  assert.equal(run([q,q]).reason,'duplicate');
  assert.equal(run([q],row,at-1).status,'unknown');
  assert.equal(run([q],{...row,auctionSignalEvidence:{...row.auctionSignalEvidence,recordedAt:q.quoteAt}}).reason,'before-record');

@@ -86,6 +86,10 @@ function reportedAmount(input, stock, bar) {
 
 function archivedBars(input) {
   const calendar = new Set(input.tradeDates);
+  const symbols = input.stocks.map(stock => stock.symbol);
+  if (new Set(symbols).size !== symbols.length) throw Error('研究样本池证券重复');
+  if (input.tradeDates.some((v,i) => !validDay(v) || i > 0 && v <= input.tradeDates[i-1]))
+    throw Error('研究样本池交易日期无效、重复或倒序');
   return new Map(input.stocks.map(stock => {
     const bars = new Map();
     for (const b of stock.bars) {
@@ -156,10 +160,12 @@ function buildFrozenPanels(archives, defs) {
         openCents, noChase: limit?.status === 'ok' && openCents !== null ? !LIMIT.isLimitUp(openCents, limit.limitUpCents) : null,
         labels, targetDates };
     });
-    const proxy = mean(syms.map(s => {
+    const proxyReturns = syms.map(s => {
       const a = i > 0 ? bySym.get(s).get(dates[i - 1])?.close : null, b = bySym.get(s).get(day)?.close;
       return finite(a) && finite(b) && a > 0 ? b / a - 1 : null;
-    }).filter(finite));
+    });
+    // Do not silently shrink a fixed equal-weight universe after a late quote.
+    const proxy = proxyReturns.every(finite) ? mean(proxyReturns) : null;
     panels.push({ day, rows, targetDates: Object.fromEntries(horizons.map(h => [h, dates[i + h] ?? null])),
       marketProxyReturn: finite(proxy) ? proxy : null, regime: null, regimeScore: null });
   }
@@ -179,9 +185,9 @@ function buildFrozenPanels(archives, defs) {
     p.regime = scores[i] === null ? 'unknown' : (low === null || high === null ? 'unknown' : scores[i] < low ? 'down' : scores[i] > high ? 'up' : 'flat');
   });
   return { panels, dates, syms, bySym, split, minBars, horizons,
-    regimeBasis: { proxy: 'equal-weight-24-symbol-close-return', windowSessions: foldWindow,
+    regimeBasis: { proxy: `equal-weight-${syms.length}-symbol-close-return`, windowSessions: foldWindow,
       thresholdsFittedOn: 'training-fold-only', low, high,
-      declaration: '阶段阈值由训练折真实数据分位拟合；24 只样本池代理不是真实指数、不是全市场阶段' } };
+      declaration: `阶段阈值由训练折真实数据分位拟合；${syms.length} 只样本池代理不是真实指数、不是全市场阶段` } };
 }
 
 // 逐日截面 RankIC 与成熟标签：缺 IC 保留 null，样本不足不当中性。

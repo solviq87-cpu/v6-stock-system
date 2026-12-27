@@ -50,3 +50,24 @@ test('WB129 labels admit the receipt boundary in UTC and date a cross section by
   assert.equal(day.status,'evaluated');
   assert.equal(Date.parse(day.labelKnownAt),Date.parse(exact));
 });
+
+test('STR08 keeps a fixed proxy denominator across a delayed close and its successor',()=>{
+  const normal=frameWith();
+  const late=frameWith({observedAt:days[21]+'T15:10:01.001+08:00'});
+  assert.equal(normal.regimeBasis.proxy,'equal-weight-24-symbol-close-return');
+  for(const i of [21,22]){
+    assert.ok(Number.isFinite(normal.panels[i].marketProxyReturn));
+    assert.equal(late.panels[i].marketProxyReturn,null);
+  }
+  for(let i=21;i<27;i++){
+    assert.equal(late.panels[i].regimeScore,null);
+    assert.equal(late.panels[i].regime,'unknown');
+  }
+  assert.equal(late.panels[27].regimeScore,normal.panels[27].regimeScore);
+  for(const duplicate of ['stocks','tradeDates']){
+    const altered=structuredClone(sample);
+    altered.wb122[duplicate][1]=altered.wb122[duplicate][0];
+    assert.throws(()=>E.buildFrozenPanels(altered,defs),/重复/);
+    assert.throws(()=>E.factorFormulaRegistry({...archives,...altered}),/重复/);
+  }
+});
