@@ -7,6 +7,7 @@
 const crypto=require('node:crypto');
 const {validateImport}=require('./market-data-center');
 const {aShareCalendarDate}=require('./a-share-calendar');
+const {adverse}=require('./factor-capture-provenance');
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
@@ -63,6 +64,8 @@ function adaptAuthorizedHistory(history,{now=Date.now()}={}){
   });
   stocks.push({symbol,bars,corporateActions:row.corporateActions.slice()});
  }
+ if(adverse(history,'historyFile'))
+  throw Error('历史市场数据的来源、证券、权限或采集时点冲突');
  const payload={
   schemaVersion:1,
   feed:{source:'imported',provider:history.provider,datasetId:history.datasetId,

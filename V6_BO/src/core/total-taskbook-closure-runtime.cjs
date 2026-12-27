@@ -1887,9 +1887,16 @@ function completePaperLeg(t) {
       t.fillsDetail.length !== t.totalFills || t.closedTradeDetails.length !== t.closedTrades ||
       t.openAtEnd.length !== t.openPositionsAtEnd || t.sellFills !== t.closedTrades ||
       t.buyFills !== t.closedTrades + t.openPositionsAtEnd || t.totalFills !== t.buyFills + t.sellFills) return false;
+  if (t.holdDays !== 3 || !Array.isArray(t.equityCurve) || !t.equityCurve.length ||
+      t.equityCurve.length !== t.sampleDays || t.equityCurve[0]?.day !== t.firstDay ||
+      t.equityCurve.at(-1)?.day !== t.lastDay) return false;
+  const days = t.equityCurve.map(r => r?.day);
+  if (days.some((day, i) => !/^\d{4}-\d{2}-\d{2}$/.test(day) || (i && day <= days[i-1]))) return false;
+  const index = new Map(days.map((day,i) => [day,i]));
   const unpaired = new Map(), ids = new Set();
   for (const f of t.fillsDetail) {
     if (!f?.id || !f.tradeId || ids.has(f.id) || unpaired.has(f.tradeId) || !f.code ||
+        !index.has(f.tradingDay) || !Number.isFinite(f.price) || f.price <= 0 ||
         f.simulated !== true || f.executionMode !== t.executionMode) return false;
     ids.add(f.id);
     unpaired.set(f.tradeId, f);
@@ -1898,6 +1905,9 @@ function completePaperLeg(t) {
     const buy = unpaired.get(pair?.buyTradeId), sell = unpaired.get(pair?.sellTradeId);
     if (buy?.side !== 'BUY' || sell?.side !== 'SELL' || pair.code !== buy.code || pair.code !== sell.code ||
         pair.shares !== buy.quantity || pair.shares !== sell.quantity || pair.buyDay !== buy.tradingDay ||
+        pair.simulated !== true || pair.buyPrice !== buy.price || pair.sellPrice !== sell.price ||
+        pair.buyFee !== buy.fee || pair.sellFee !== sell.fee ||
+        pair.holdDays !== index.get(sell.tradingDay) - index.get(buy.tradingDay) ||
         pair.sellDay !== sell.tradingDay || !Number.isInteger(pair.holdDays) || pair.holdDays < t.holdDays) return false;
     unpaired.delete(buy.tradeId);
     unpaired.delete(sell.tradeId);
@@ -1910,7 +1920,8 @@ function completePaperLeg(t) {
   }
   for (const p of t.openAtEnd) {
     const fill = open.get(p?.code);
-    if (!fill || fill.tradingDay !== p.buyDay || fill.quantity !== p.shares || p.realizedPnl !== null) return false;
+    if (!fill || fill.tradingDay !== p.buyDay || fill.quantity !== p.shares ||
+        p.sessionsHeld !== days.length - 1 - index.get(p.buyDay) || p.realizedPnl !== null) return false;
     open.delete(p.code);
   }
   return open.size === 0;
@@ -1922,22 +1933,48 @@ function completePaperWindows(t, review) {
       !Array.isArray(review.horizonStats) || review.horizonStats.length !== horizons.length ||
       review.simulatedFillsReviewed !== t.buyFills || review.detail.length !== t.buyFills ||
       review.horizonDetail.length !== t.buyFills || review.arithmeticMismatches !== 0) return false;
+  const declaration = 'archive-explicit-fields-only';
+  if (review.sourceIdentity?.corporateActionDeclaration !== declaration) return false;
+  const days = t.equityCurve.map(r => r.day);
   const buys = t.fillsDetail.filter(f => f.side === 'BUY');
   const counts = new Map(horizons.map(d => [d, 0]));
   for (const [i, fill] of buys.entries()) {
     const day = review.detail[i], row = review.horizonDetail[i];
     if (row?.fillId !== fill.id || day?.fillId !== fill.id || row.code !== fill.code ||
         row.buyDay !== fill.tradingDay || row.simulatedFill !== true ||
-        day.status !== row.windows?.[1]?.status) return false;
+        !row.windows?.[1] || day.status !== row.windows[1].status) return false;
     // The last day of an archive has a deliberately short next-day receipt.
-    if (day.status !== 'no-next-session' && (day.code !== fill.code || day.buyDay !== fill.tradingDay)) return false;
+    const start = days.indexOf(fill.tradingDay);
+    const available = Math.min(20, days.length - start - 1);
+    if (row.sessionsAvailable !== available) return false;
+    if (available && (day.code !== fill.code || day.buyDay !== fill.tradingDay ||
+        day.simulatedFill !== true || day.buyPrice !== fill.price ||
+        day.corporateActionDeclaration !== declaration || day.rawChangePct !== (row.windows[1].rawChangePct ?? null) ||
+        ['targetDay','changePct','targetClose','recomputedChangePct',
+          'corporateActionEvidence','windowEvidenceVersion','arithmeticConsistent']
+          .some(k => day[k] !== row.windows[1][k]))) return false;
     for (const d of horizons) {
       const w = row.windows?.[d];
-      if (typeof w?.status !== 'string' || !w.status.trim() || w.arithmeticConsistent === false) return false;
-      if (w.status === 'observed') {
-        if (w.arithmeticConsistent !== true || !Number.isFinite(w.changePct)) return false;
-        counts.set(d, counts.get(d) + 1);
+      if (!w || w.targetDay !== (days[start+d] ?? null)) return false;
+      if (d > available || w.status === 'unavailable-archive-window') {
+        if (d > available ? w.status !== (available ? 'insufficient-real-sessions' : 'no-next-session')
+          : !days.slice(start+1,start+d+1).includes(w.firstMissingOrInvalidDay)) return false;
+        if (w.targetClose !== null || w.changePct !== null || w.recomputedChangePct !== null ||
+            w.rawChangePct != null || w.arithmeticConsistent === false) return false;
+        continue;
       }
+      if (w.code !== fill.code || w.fillId !== fill.id || w.buyPrice !== fill.price || w.days !== d ||
+          w.corporateActionDeclaration !== declaration || w.arithmeticConsistent !== true ||
+          !Number.isFinite(w.targetClose) || w.targetClose <= 0 ||
+          w.rawChangePct !== round((w.targetClose / fill.price - 1) * 100) ||
+          w.recomputedChangePct !== w.rawChangePct) return false;
+      if (w.status === 'observed') {
+        if (w.corporateActionEvidence !== 'declared-no-action' ||
+            w.windowEvidenceVersion !== 'complete-original-window-v1' || w.changePct !== w.rawChangePct) return false;
+        counts.set(d, counts.get(d) + 1);
+      } else if (w.changePct !== null || w.windowEvidenceVersion !== null ||
+          !(w.status === 'corporate-action-unknown' && w.corporateActionEvidence === 'unknown' ||
+            w.status === 'corporate-action-present' && w.corporateActionEvidence === 'declared-action')) return false;
     }
   }
   return review.observed === counts.get(1) && review.unavailable === t.buyFills - counts.get(1) &&
@@ -1954,7 +1991,7 @@ function paperReviewSummary(business) {
   const fixed = business?.fixedHorizon;
   const missing = { preferredReview: null, fixedHorizon: null,
     legacyWarning: '固定持有期复算不可用。旧档仅供对账，不能计算可归因收益。' };
-  if (business?.preferredReview !== 'fixedHorizon' || fixed?.canTrade !== false ||
+  if (business?.preferredReview !== 'fixedHorizon' || fixed?.mode !== 'historical-paper-full-sessions' || fixed.canTrade !== false ||
       fixed.performanceCertified !== false || fixed.productionWeightsChanged !== false) return missing;
   const review = fixed.nextSessionReview;
   if (!completePaperLeg(fixed.candidate) || !completePaperLeg(fixed.baseline) ||

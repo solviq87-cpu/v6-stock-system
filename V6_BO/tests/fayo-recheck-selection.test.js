@@ -263,6 +263,23 @@ test('fixed horizon uses the ledger bar identity for every later window, includi
 
 test('paper summary refuses incomplete, duplicated or mismatched details on the existing read routes',()=>{
   const mutations=[
+    f=>{delete f.mode;},
+    ({candidate:t})=>{t.holdDays=null;},
+    ({baseline:t})=>{t.closedTradeDetails[0].holdDays++;},
+    ({baseline:t})=>{t.openAtEnd[0].sessionsHeld++;},
+    ({nextSessionReview:r})=>{r.detail[0].buyPrice=r.detail[1].buyPrice;},
+    ({nextSessionReview:r})=>{r.detail[0].targetDay=r.horizonDetail[0].windows[3].targetDay;},
+    ({nextSessionReview:r})=>{r.detail[0].rawChangePct=null;},
+    ({nextSessionReview:r})=>{r.horizonDetail[0].windows[3]=r.horizonDetail[1].windows[3];},
+    ({nextSessionReview:r})=>{r.horizonDetail[0].windows[3].rawChangePct=0;},
+    ({nextSessionReview:r})=>{r.horizonDetail[0].windows[5].targetDay=r.horizonDetail[0].windows[10].targetDay;},
+    ({nextSessionReview:r})=>{
+      const row=r.horizonDetail[0];
+      const legacy=business.nextSessionReview.horizonDetail.find(x=>x.fillId===row.fillId);
+      assert.equal(legacy.windows[3].changePct,0.062069);
+      row.windows[3]=legacy.windows[3];
+      r.horizonStats[1].observed++; r.horizonStats[1].unavailable--;
+    },
     ({candidate:t})=>t.fillsDetail.pop(),
     ({baseline:t})=>t.closedTradeDetails.pop(),
     ({baseline:t})=>t.openAtEnd.pop(),
@@ -289,4 +306,46 @@ test('paper summary refuses incomplete, duplicated or mismatched details on the 
     }
   }
   assert.equal(C.paperReviewSummary(business).preferredReview,'fixedHorizon');
+});
+
+test('FN093 requires reported CNY for every return, without erasing other factors',()=>{
+  const archives=E.loadEvidenceArchives(root),input=archives.wb122;
+  // Controlled amounts on the archived OHLCV series. Never published as source turnover.
+  input.tradeDates=input.tradeDates.slice(0,21);
+  input.stocks=input.stocks.slice(0,2);
+  for(const stock of input.stocks)stock.bars=stock.bars.slice(0,21);
+  input.stocks[0].bars[0].amount=null;
+  const bars=input.stocks[1].bars,id='amihud_illiq20_rmb';
+  const read=()=>{
+    const defs=E.factorFormulaRegistry(archives),frame=E.buildFrozenPanels(archives,defs);
+    const gate=E.admissionGate(archives,defs,frame,[id],{stressed:[]},business);
+    return {available:defs.realAmountUnitAvailable,row:frame.panels.at(-1).rows[1],
+      rejection:gate.rejectedFactors.find(r=>r.id===id)?.reason};
+  };
+  assert.equal(read().available,false);
+  assert.equal(read().rejection,'ACTUAL_CNY_AMOUNT_REQUIRED');
+  const sample=(b,i)=>({amount:1000000+i,amountUnit:'CNY',amountBasis:'actual-unadjusted-turnover',
+    amountKnownAt:b.observedAt,amountMethod:'reported'});
+  Object.assign(bars[1],sample(bars[1],1));
+  assert.equal(read().rejection,'NO_FINITE_FORMULA_OUTPUT');
+  const positive=bars.slice(1).map((b,i)=>Object.assign(b,sample(b,i+1)));
+  const expected=positive.reduce((sum,b,i)=>sum+Math.abs(b.close/bars[i].close-1)/b.amount,0)/20;
+  const normal=read();
+  assert.equal(normal.available,true);
+  assert.equal(normal.rejection,undefined);
+  assert.ok(Math.abs(normal.row.values[id]-expected)<1e-20);
+  const bar=bars[5];
+  for(const fields of [{amount:null},{amount:0},{amountUnit:'万元'},{amountMethod:'estimated'},
+    {amountKnownAt:null},{amountKnownAt:bar.date+'T15:00:00.001+08:00'}]){
+    bars[5]={...bar,...fields};
+    const bad=read();
+    assert.equal(bad.row.values[id],null);
+    assert.equal(bad.row.values.qlib_sumd20,normal.row.values.qlib_sumd20);
+    assert.equal(bad.rejection,'NO_FINITE_FORMULA_OUTPUT');
+  }
+  bars[5]={...bar,symbol:input.stocks[0].symbol};
+  assert.equal(read().row.values,null);
+  bars[5]=bar;
+  bars.push({...bar});
+  assert.equal(read().row.values,null);
 });

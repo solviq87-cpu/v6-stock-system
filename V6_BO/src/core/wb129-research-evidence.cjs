@@ -71,11 +71,39 @@ function loadEvidenceArchives(root) {
     extendedPack: readJson(base, FILES.extendedPack), research36: readJson(base, FILES.research36) };
 }
 
+// A field name or a later, out-of-window amount cannot establish usable CNY evidence.
+function reportedAmount(input, stock, bar) {
+  if (!finite(bar?.amount) || bar.amount <= 0) return false;
+  const chain = [input, stock, bar];
+  const declared = (key, value) => chain.some(x => x[key] === value) &&
+    chain.every(x => x[key] === undefined || x[key] === value);
+  if (!declared('amountUnit', 'CNY') || !declared('amountBasis', 'actual-unadjusted-turnover')) return false;
+  return chain.every(x => (x.amountMethod === undefined || x.amountMethod === 'reported') &&
+    (x.amountKnownAt === undefined || require('./corporate-actions').validPublication(x.amountKnownAt) &&
+     Date.parse(x.amountKnownAt) >= Date.parse(bar.date+'T15:00:00+08:00') &&
+     Date.parse(x.amountKnownAt) <= Date.parse(bar.observedAt)));
+}
+
+function archivedBars(input) {
+  const calendar = new Set(input.tradeDates);
+  return new Map(input.stocks.map(stock => {
+    const bars = new Map();
+    for (const b of stock.bars) {
+      if (!b || !validDay(b.date) || !calendar.has(b.date)) continue;
+      const eligible = !bars.has(b.date) && barOwnersMatch(stock, [b]) && VERIFY.replayBarUsable(b, b.date);
+      // Preserve the OHLCV history if only the turnover evidence is unusable.
+      bars.set(b.date, !eligible ? null : b.amount == null || reportedAmount(input, stock, b) ? b : {...b, amount:null});
+    }
+    return [stock.symbol, bars];
+  }));
+}
+
 function factorFormulaRegistry(archives) {
   const defs = VERIFY.factorDefinitions(archives.root);
   const bars = archives.wb122.stocks[0].bars;
   const barFields = new Set(Object.keys(bars[0]));
-  const realAmountUnitAvailable = barFields.has('amount') || barFields.has('turnoverRmb');
+  const realAmountUnitAvailable = [...archivedBars(archives.wb122).values()].some(rows =>
+    [...rows.values()].some(b => finite(b?.amount)));
   return {
     mode: 'original-independent-formula-registry', version: defs.version, count: defs.count,
     definitionSha256: defs.definitionSha256, formulaImplementation: 'V6_BO/src/strategy/public-factor-features.js',
@@ -96,21 +124,13 @@ function buildFrozenPanels(archives, defs) {
   const dates = input.tradeDates, stocks = input.stocks, syms = stocks.map(s => s.symbol);
   // Each day must be usable at its own archived receipt. A later correction
   // cannot make a previously unusable target a mature observation.
-  const bySym = new Map(stocks.map(stock => {
-    const bars = new Map();
-    for (const b of stock.bars) {
-      if (!b || !validDay(b.date)) continue;
-      const eligible = !bars.has(b.date) && barOwnersMatch(stock, [b]) && VERIFY.replayBarUsable(b, b.date);
-      bars.set(b.date, eligible ? b : null);
-    }
-    return [stock.symbol, bars];
-  }));
+  const bySym = archivedBars(input);
   const minBars = Math.max(...defs.definitions.map(d => d.minBars));
   const horizons = REVIEW_HORIZONS;
   const panels = [];
   for (let i = 0; i < dates.length; i++) {
     const day = dates[i];
-    const panel = VERIFY.factorPanel(bySym, dates, syms, i, minBars);
+    const panel = VERIFY.factorPanel(bySym, dates, syms, i, minBars, { verifiedAmounts: true });
     const rows = panel.rows.map(r => {
       const bar = bySym.get(r.symbol).get(day);
       const prev = i > 0 ? bySym.get(r.symbol).get(dates[i - 1]) : null;
@@ -782,6 +802,13 @@ function admissionGate(archives, defs, frame, factorIds, cost, business) {
     status: 'rejected', reason: 'ACTUAL_CNY_AMOUNT_REQUIRED',
     unitRequired: defs.definitions.find(d => d.id === id)?.unit ?? null,
     declaration: '档案无真实成交额/元单位/复权金额证据，不补价×量伪造、不把缺 IC 补 0' }));
+  // Registry coverage and a usable factor observation are different claims.
+  for (const d of defs.definitions) {
+    if (!d.requiredFields.includes('amount') || defs.missingRealAmountFactors.includes(d.id)) continue;
+    if (!frame.panels.slice(0, frame.split).some(p => p.rows.some(r => finite(r.values?.[d.id]))))
+      rejectedFactors.push({ id: d.id, status: 'rejected', reason: 'NO_FINITE_FORMULA_OUTPUT',
+        unitRequired: d.unit, declaration: '可核到金额样本，训练段没有该因子的有效数值' });
+  }
   const noChase = frame.panels.flatMap(p => p.rows).filter(r => r.noChase === false).length;
   return { mode: 'missing-data-admission-gate', status: 'rejected',
     userMainScreen: { rule: '沪深主板、总市值 50–300 亿元为偏好（区间外保留）',
@@ -795,7 +822,7 @@ function admissionGate(archives, defs, frame, factorIds, cost, business) {
       baselineMaxDrawdownPct: business.baseline.maxDrawdownPct,
       stressedMaxDrawdownPct: cost.stressed.map(s => s.maxDrawdownPct),
       declaration: '整体风险优先；成本压力与回撤真实重算，只读研究不改正式权重/阈值' },
-    rejectedFactors, admittedFactorIds: factorIds.filter(id => !defs.missingRealAmountFactors.includes(id)),
+    rejectedFactors, admittedFactorIds: factorIds.filter(id => !rejectedFactors.some(f => f.id === id)),
     factorCount: defs.count, canTrade: false, canApprove: false, formallyPromoted: 0,
     declaration: '缺数据拒绝准入；六形态/十四条件/36规则/22池完整保留，不新增验收分母、不谎称胜率/收益/正式评分' };
 }

@@ -166,7 +166,7 @@ function factorRegistration(root) {
 
 // 与 public-factor-features.js 的 entries 同构的独立实现；只消费 <= asOf 的 21 根真实日线。
 // 无成交额（档案无 amount 字段）时 amihud 因子如实 unavailable，不用 close*volume 伪造。
-function independentFactorValues(window) {
+function independentFactorValues(window, { verifiedAmounts = false } = {}) {
   const returns = [], changes = [], logChanges = [], weighted = [];
   for (let i = 1; i < window.length; i++) {
     const b = window[i], prior = window[i - 1], r = b.close / prior.close - 1;
@@ -188,18 +188,21 @@ function independentFactorValues(window) {
   const vsumd = totalChange > 0 ? changes.reduce((s, v) => s + v, 0) / totalChange : null;
   const wvma = wMean > 0 ? wSD / wMean : null;
   const sumd = finite(distance) && distance > 0 ? (window.at(-1).close - window[0].close) / distance : null;
+  const amounts = window.slice(1).map(b => b.amount);
+  const illiquidity = verifiedAmounts && amounts.length === 20 && amounts.every(v => finite(v) && v > 0)
+    ? mean(returns.map((r, i) => Math.abs(r) / amounts[i])) : null;
   const values = {
     qlib_cord20: finite(cord) ? cord : null,
     qlib_vsumd20: finite(vsumd) ? vsumd : null,
     qlib_wvma20: finite(wvma) ? wvma : null,
-    amihud_illiq20_rmb: null,
+    amihud_illiq20_rmb: finite(illiquidity) ? illiquidity : null,
     qlib_sumd20: finite(sumd) ? sumd : null,
   };
   const reasons = {
     qlib_cord20: values.qlib_cord20 === null ? 'CONSTANT_CORRELATION_INPUT' : null,
     qlib_vsumd20: values.qlib_vsumd20 === null ? 'NO_VOLUME_CHANGE' : null,
     qlib_wvma20: values.qlib_wvma20 === null ? 'NO_WEIGHTED_PRICE_CHANGE' : null,
-    amihud_illiq20_rmb: 'ACTUAL_CNY_AMOUNT_REQUIRED',
+    amihud_illiq20_rmb: finite(illiquidity) ? null : 'ACTUAL_CNY_AMOUNT_REQUIRED',
     qlib_sumd20: values.qlib_sumd20 === null ? 'UNDEFINED_PRICE_PATH' : null,
   };
   if ([...returns, ...changes, ...logChanges, ...weighted, rSS, vSS, cov, totalChange, wMean, wSD].some(x => !finite(x))) {
@@ -209,7 +212,7 @@ function independentFactorValues(window) {
 }
 
 // panel：按真实交易日历逐日的横截面因子值；每个值只用 day 及之前的 bars（无未来数据）。
-function factorPanel(bySym, dates, syms, endIndex, minBars = 21) {
+function factorPanel(bySym, dates, syms, endIndex, minBars = 21, options) {
   const day = dates[endIndex];
   const rows = [];
   for (const sym of syms) {
@@ -221,7 +224,7 @@ function factorPanel(bySym, dates, syms, endIndex, minBars = 21) {
       prefix.push(b);
     }
     if (prefix.length !== minBars) { rows.push({ symbol: sym, values: null, unavailable: 'INSUFFICIENT_REAL_BAR_PREFIX' }); continue; }
-    const r = independentFactorValues(prefix);
+    const r = independentFactorValues(prefix, options);
     rows.push({ symbol: sym, values: r.values, reasons: r.reasons, nonfinite: r.nonfinite,
       inputFirstDay: prefix[0].date, inputLastDay: day, inputSessions: prefix.length, priceBasis: 'unadjusted' });
   }
@@ -570,7 +573,9 @@ function nextSessionReview(root, business, dates, bySym, syms, { requireActionEv
       if (consistent === false || (w.status === 'observed' && !consistent)) { horizonStats.find(h => h.days === days).mismatches++; arithmeticMismatches++; }
       if (w.status === 'observed') horizonStats.find(h => h.days === days).observed++;
       else horizonStats.find(h => h.days === days).unavailable++;
-      windows[days] = { status: w.status, targetDay: w.target ?? target,
+      windows[days] = {
+        ...(requireActionEvidence ? { fillId: f.id, code: f.code, buyPrice: f.price, days } : {}),
+        status: w.status, targetDay: w.target ?? target,
         changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
         rawChangePct: finite(w.rawChangePct) ? round(w.rawChangePct, 6) : null,
         targetClose: w.ohlc?.close ?? null, recomputedChangePct: round(recomputed, 6),

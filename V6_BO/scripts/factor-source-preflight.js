@@ -9,6 +9,7 @@ const path=require('node:path');
 const {readJson}=require('../src/core/forward-tracking-store');
 const {adaptAuthorizedHistory}=require('../src/core/factor-authorized-market-bridge');
 const {captureFactorEpisode}=require('../src/core/factor-evidence-capture');
+const {adverse}=require('../src/core/factor-capture-provenance');
 const {safeNew}=require('./factor-shadow-evolution');
 function parse(args){
  if(args.length!==3||args.some(x=>typeof x!=='string'||!path.isAbsolute(x)))
@@ -35,10 +36,10 @@ function inspect({historyFile,picksFile,factorsFile,now=Date.now()}={}){
   return result;
  }
  try{
-  const outcome=captureFactorEpisode({
-   candidates:readJson(picksFile),market,
-   factorSnapshot:readJson(factorsFile),now
-  });
+  const candidates=readJson(picksFile),factorSnapshot=readJson(factorsFile);
+  const outcome=captureFactorEpisode({candidates,market,factorSnapshot,now});
+  if(adverse(candidates,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
+   throw Error('冻结研究的来源、证券、权限或采集时点冲突');
   result.checks.push({stage:'signal-time-factor-freeze-contract',ok:true,
    signalDay:outcome.features.signalDay,
    signals:outcome.cohort.signals.length,
