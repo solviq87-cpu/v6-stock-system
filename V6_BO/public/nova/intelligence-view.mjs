@@ -641,7 +641,7 @@ export function createIntelligenceCenter(ctx){
     updateReadout(research,paragraph('研究队列正忙。'),button('重试研究档案',()=>{
      if(turn===generation)void load(true,validVisual?visual:null);
     },'quiet'));
-   }else updateReadout(research,paragraph(ctx.canEdit?'研究档案未能读取，缺少结果不会填成零分。':'请登录后查看研究档案。'));
+   }else updateReadout(research,paragraph(ctx.canEdit?'研究档案未能读取，缺少结果不会填成零分。':'研究档案沿用原编辑身份权限。'));
    status.textContent=visual?.day?'市场数据日 '+visual.day:'数据证据尚未齐备';
   }
  }
