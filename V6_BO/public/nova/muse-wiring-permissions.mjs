@@ -25,10 +25,13 @@ export const RETIRED_OWNER_ITEMS = Object.freeze([
 export function retiredOwnerItem(id) {
   return typeof id==='string' && RETIRED_OWNER_ITEMS.includes(id.trim().toUpperCase());
 }
+export function retiredOwnerRoute(route) {
+  return route==='/api/lock/pending-list' || route==='/api/lock/pending-approve';
+}
 export function retiredOwnerField(route, field) {
   return route==='/api/lock/status' && field==='hasViewPassword' ||
     route==='/api/lock/devices' && (field==='items[].idleLeftHours' || field==='viewIdleHours') ||
-    route==='/api/lock/pending-list' || route==='/api/lock/pending-approve';
+    retiredOwnerRoute(route);
 }
 
 const READ_ONLY_SET = new Set([

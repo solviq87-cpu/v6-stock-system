@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readCardEvidence} from '../public/nova/card-audit.mjs';
+import {readCardEvidence,cardDataSummary,fieldStateLabel} from '../public/nova/card-audit.mjs';
 import {projectStateRead} from '../public/nova/market-read-scope.mjs';
 const state=(patch={})=>({sessionRole:'edit',authenticated:true,snapshotSchemaVersion:1,
  marketClock:{day:'2026-12-20',openDay:false,trading:false},
@@ -22,13 +22,22 @@ test('40 cards share approved GETs and an observed close, no credentials returne
   urls.push(url);
   if(url==='/api/state')return state();
   if(url.startsWith('/api/kline?'))return {code:'000001',asOf:'2026-12-18',rows:[{date:'2026-12-18'}]};
-  if(url==='/api/lock/pending-list')return {ok:true,list:[],recent:[],
-   stats:{allowed:0,pending:0,denied:1,superseded:0}};
   if(url.startsWith('/api/diag'))throw Object.assign(Error('PRIVATE'),{status:403});
   return {ok:true,token:'PRIVATE'};
  }));
  assert.equal(result.cards.length,40);
- assert.equal(result.cards.find(c=>c.cardId==='C15').routes.find(r=>r.path==='/api/lock/pending-list').reason,'已读取');
+ // The retired approval list must never be requested or earn a success.
+ assert.equal(urls.some(url=>url.startsWith('/api/lock/pending-')),false);
+ const c15=result.cards.find(c=>c.cardId==='C15');
+ assert.match(c15.routes.find(r=>r.path==='/api/lock/pending-list').reason,/已撤销.*不计通过/);
+ assert.equal(c15.fields.some(f=>f.route==='/api/lock/pending-list'&&f.state!=='retired'),false);
+ assert.deepEqual(c15.fields.filter(f=>f.state==='retired').map(f=>f.field).sort(),['items[].idleLeftHours','viewIdleHours']);
+ assert.equal(c15.fields.filter(f=>f.route==='/api/lock/devices'&&f.state!=='retired').length,3);
+ assert.match(fieldStateLabel('retired'),/已撤销，不计通过/);
+ const sample=states=>cardDataSummary([{issues:0,fields:states.map(state=>({state}))}]);
+ assert.equal(sample(['retired']).normal,0);
+ assert.equal(sample(['retired','ok']).normal,1);
+ assert.equal(sample(['retired','missing']).normal,0);
  assert.equal(result.date,'2026-12-18');
  const clock=result.cards[0].fields.find(f=>f.field==="marketClock.day");
  assert.equal(clock.state,"ok");
@@ -198,6 +207,10 @@ test('field lookup separates reads and writes and identifies the affected cards 
  const {fieldDependencies}=await import('../public/nova/field-dependencies.mjs');
  const rows=fieldDependencies();
  assert.equal(rows.length,268);
+ assert.deepEqual(rows.filter(r=>r.retired).map(r=>r.id),
+  ['FD050','FD059','FD060','FD061','FD062','FD063','FD064','FD065','FD083','FD084']);
+ assert.equal(rows.filter(r=>r.retired===false).length,258);
+ for(const r of rows.filter(r=>r.retired))assert.match(r.calc,/不执行，不计通过/);
  assert.deepEqual(rows.find(x=>x.id==='FD034').deps,['ext:GET /api/search','FD033']);
  assert.deepEqual(rows.find(x=>x.id==='FD132').cards,['C01','C02','C17','C38']);
  assert.equal(rows.find(x=>x.id==='FD268').method,'POST');

@@ -376,14 +376,16 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
 
 // 数据状态业务口径：内部状态码只在详情中对照，正文先说人话。
 export function fieldStateLabel(state){
- return {ok:'数据正常',consumed:'已采用',conflict:'数据冲突，待核对',missing:'数据缺失',
+ return {retired:'已撤销，不计通过',ok:'数据正常',consumed:'已采用',conflict:'数据冲突，待核对',missing:'数据缺失',
   invalid:'数据异常',rejected:'数据被拒绝',stale:'数据已过期',simulated:'模拟数据',
   undetermined:'待确认',unknown:'待确认'}[state]||state||'待确认';
 }
 // 卡片汇总：异常卡逐张计数，缺项不补零、不把待确认算正常。
 export function cardDataSummary(cards){
- const abnormal=cards.filter(card=>card.issues>0||
-  card.fields?.some(f=>f.state!=='ok'&&!f.empty)).length;
+ const abnormal=cards.filter(card=>{
+  const active=card.fields?.filter(f=>f.state!=='retired')||[];
+  return card.issues>0||(card.fields?.length&&!active.length)||active.some(f=>f.state!=='ok'&&!f.empty);
+ }).length;
  return {total:cards.length,abnormal,normal:cards.length-abnormal};
 }
 function dependencyPanel(ctx,code){
@@ -391,11 +393,12 @@ function dependencyPanel(ctx,code){
   select=h('select',{'aria-label':'数据项说明',style:'max-width:100%'}),
   description=h('div',{}),status=h('p',{role:'status'}),receipt=h('div',{'aria-live':'polite'});
  let all=[],selected,run;
- const reset=()=>{run?.abort();run=null;receipt.replaceChildren();read.disabled=selected?.method!=='GET';};
+ const readable=row=>row?.method==='GET'&&row.retired===false&&ctx.role==='edit'&&!ctx.signal.aborted;
+ const reset=()=>{run?.abort();run=null;receipt.replaceChildren();read.disabled=!readable(selected);};
  const read=button('查看所选数据项状态',async()=>{
   reset();
   const row=selected;
-  if(!row||row.method!=='GET'||ctx.role!=='edit'||ctx.signal.aborted)return;
+  if(!readable(row))return;
   if(!/^\d{6}$/.test(code.value.trim())){receipt.textContent='请先输入六位证券代码。';return;}
   const current=run=new AbortController();
   read.disabled=true;receipt.textContent='正在读取数据来源与更新时间…';
@@ -425,11 +428,15 @@ function dependencyPanel(ctx,code){
   const row=selected=all.find(r=>r.id===select.value);
   reset();description.replaceChildren();
   if(!row)return;
+  if(row.retired){
+   description.append(h('p',{},row.id+' · '+row.meaning+'，'+row.calc+'。'));
+   return;
+  }
   const links=(label,ids)=>ids.length?[h('p',{},label,...ids.map(id=>{
    const target=all.find(p=>p.id===id);
    return button(id+' '+target.field+' · '+target.impact,()=>{query.value=id;filter();});
   }))]:[];
-  description.append(h('p',{},row.interface+' · '+row.field+' · '+row.type+' · 权限 '+row.permission),
+  description.append(h('p',{},row.interface+' · '+row.field+' · '+row.type+' · 仅限所有者'),
    h('p',{},row.meaning+' · '+row.unit+' · '+row.calc),
    h('p',{},row.timing),
    ...links('上级字段 ',row.parents),...links('同口径核对依据（仅供复核） ',row.checks),
@@ -444,9 +451,9 @@ function dependencyPanel(ctx,code){
  function filter(){
   const key=query.value.trim().toLowerCase();
   const exact=all.find(r=>r.id.toLowerCase()===key);
-  const rows=exact?[exact]:all.filter(r=>[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
-  select.replaceChildren(...rows.map(r=>h('option',{value:r.id},r.id+' · '+r.meaning+' · '+r.interface+' '+r.field)));
-  status.textContent='匹配 '+rows.length+' / '+all.length+' 个数据项。说明文字不代表当前数据正常，状态以读取结果为准。';
+  const rows=exact?[exact]:all.filter(r=>!r.retired&&[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
+  select.replaceChildren(...rows.map(r=>h('option',{value:r.id},r.id+' · '+r.meaning+(r.retired?'':' · '+r.interface+' '+r.field))));
+  status.textContent='匹配 '+rows.length+' 项，原登记 '+all.length+' 项，已撤销的条目仅按编号查阅。状态以读取结果为准。';
   show();
  }
  try{all=fieldDependencies();filter();}
@@ -478,7 +485,8 @@ export function cardAuditPanel(ctx){
    for(const card of report.cards){
     const destination=cardWorkspace(card.cardId,ctx.role);
     const ok=card.fields.filter(f=>f.state==='ok').length;
-    const summary=card.fields.length?'数据正常 '+ok+'/'+card.fields.length+' 项':card.cardId==='C36'?'本机偏好':card.facts.length?'查看详情':'无逐项数据';
+    const retired=card.fields.filter(f=>f.state==='retired').length;
+    const summary=retired&&retired===card.fields.length?'仅有撤销项，不计通过':card.fields.length?'数据正常 '+ok+'/'+(card.fields.length-retired)+' 项'+(retired?' · 已撤销 '+retired+' 项，不计通过':''):card.cardId==='C36'?'本机偏好':card.facts.length?'查看详情':'无逐项数据';
     list.append(h('details',{class:'fy-details',dataset:{cardAudit:card.cardId}},
      h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 异常 '+card.issues+' 项':'')),
      destination?h('a',{href:destination},'打开工作区'):null,

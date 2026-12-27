@@ -220,6 +220,25 @@ async function crossDevice(browser){
    assert.doesNotMatch(await p.locator('#view-push').innerText(),/观看空闲|只读密码|公共通道/);
   }
   checkpoint('C07 desktop and mobile read the saved private preference and version');
+  step='historical field definitions';
+  await pc.go('/nova/index.html#/settings/diagnostics');
+  await pc.page.getByText('指标依赖与异常影响',{exact:true}).click();
+  const search=pc.page.getByLabel('查找指标依赖',{exact:true}),lookup=button(pc.page,'查看所选数据项状态');
+  const options=pc.page.getByLabel('数据项说明',{exact:true}).locator('option');
+  assert.equal(await options.count(),258);
+  const offset=pc.calls.length;
+  for(const id of ['FD050','FD059','FD060','FD061','FD062','FD063','FD064','FD065','FD083','FD084']){
+   await search.fill(id);
+   assert.equal(await options.count(),1);
+   assert.ok(await lookup.isDisabled());
+   assert.match(await search.locator('..').innerText(),/不执行，不计通过/);
+   await lookup.dispatchEvent('click');
+  }
+  assert.ok(!pc.calls.slice(offset).some(x=>x.includes('/api/lock/pending-')||x.startsWith('POST ')));
+  await search.fill('FD268');assert.ok(await lookup.isDisabled());
+  await search.fill('FD043');assert.ok(await lookup.isEnabled());
+  assert.match(await search.locator('..').innerText(),/FD021/);
+  checkpoint('MD27 field dependencies, 258 active, 10 retired, historical rows inert');
   step='revoke phone';await pc.go('/nova/index.html#/settings/devices');
   const row=pc.page.locator('tr').filter({hasText:'fixture-phone'}).filter({has:button(pc.page,'撤销')});
   await button(row,'撤销').click();await button(dialog,'取消').click();
