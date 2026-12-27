@@ -154,3 +154,32 @@ test('Midnight and clock rollback cannot carry forward a prior cash receipt',t=>
   assert.equal(r.availableCash,null);assert.equal(r.accounting.availableCash,null);
  }
 });
+
+test('C10/C27 cash projections agree when expiration crosses a GET with unchanged ledger revision',t=>{
+ for(const [expiry,extra] of [[start+1,{expiresAt:start+1}],[Date.parse('2026-11-05T15:00:00+08:00'),{timeInForce:'DAY'}]]){
+  const f=fixture(t);
+  f.app.submit({orderId:'expiring',side:'buy',quantity:9000,limitPrice:10,symbol,tradeDate:aShareCalendarDate(start),...extra});
+  const {snap,book,account,cashContext}=f.snapshot();
+  const read=(ledger,now,context=cashContext)=>paperReadEvidence({key:'pool',snapshot:snap,book,account,
+   cashContext:context,revision:book.revision,now,ledger});
+  assert.equal(snap.reservedCash,90022.5);
+  for(const ledger of [true,false]){
+   assert.equal(read(ledger,expiry-1).accounting.reservedCash,90022.5);
+  }
+  for(const ledger of [false,true]){
+   const r=read(ledger,expiry);
+   assert.equal(r.accounting.reservedCash,0);
+   assert.equal(r.accounting.availableCash,100000);
+   assert.equal(r.accounting.cashEvidence.checkedAt,expiry);
+   if(ledger)assert.equal(r.accounting.checkedAt,expiry);
+   else{
+    assert.equal(r.availableCash,r.accounting.availableCash);
+    assert.equal(r.reservedCash,r.accounting.reservedCash);
+    assert.deepEqual(r.cashEvidence,r.accounting.cashEvidence);
+   }
+   assert.equal(read(ledger,expiry,{...cashContext,accountId:'pre'}).accounting.availableCash,null);
+  }
+  assert.equal(snap.reservedCash,90022.5);
+  assert.deepEqual(f.app.read(),book);
+ }
+});
