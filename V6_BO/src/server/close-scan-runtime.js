@@ -223,16 +223,35 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(snapshotId!=null&&(!scan||scan.snapshotId!==snapshotId||scan.day!==day||!scan.reportedBars.has(code)))
    throw Error('收盘批次已变更，或该证券没有经核验的实报日线');
   if(!scan||scan.day!==day)return null;
-  const {reportedHistory,selectHistory}=require('../core/close-market-scan');
-  const reported=reportedHistory(scan,histories,code);
-  if(reported||snapshotId!=null||process.env.V6_LOCAL_READONLY_MARKET!=='1')return reported;
-  // Only an unbound, closed-session chart can use the desktop's pinned
-  // price archive. Never publish it to reportedBars or the live K-line cache.
-  const ctx=require('../core/local-close-breadth').localReviewContext({
-   marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}
+  return require('../core/close-market-scan').reportedHistory(scan,histories,code);
+ }
+ // Only the installed, pinned desktop archive may supply name/code lookup
+ // and price-only history. Never publish it to reportedBars or live caches.
+ function localContext(scan){
+  if(!scan||process.env.V6_LOCAL_READONLY_MARKET!=='1'||scan!==read())return null;
+  return require('../core/local-close-breadth').localReviewContext({
+   marketClock:{trading:false},closeSession:{day:scan.day,archiveOnlyRead:true}
   },directory);
+ }
+ function localSymbols(scan){
+  const ctx=localContext(scan);
+  if(!ctx)return [];
+  const pinned=require('../../config/close-membership-receipts.json')[scan.day]?.history;
+  const symbols=[];
+  for(const code of Object.keys(pinned||{})){
+   const row=ctx.minuteReference(code);
+   if(row&&typeof row.name==='string'&&row.name.length<=64)symbols.push({code,name:row.name});
+  }
+  return symbols;
+ }
+ function localHistory(code,requestedDay){
+  if(process.env.V6_LOCAL_READONLY_MARKET!=='1')return null;
+  const scan=read();
+  if(!scan||requestedDay!=null&&requestedDay!==scan.day||scan.reportedBars.has(code))return null;
+  const day=scan.day,ctx=localContext(scan);
   const quote=ctx?.minuteReference(code);
   if(!quote)return null;
+  const {selectHistory}=require('../core/close-market-scan');
   const now=Date.now(),history=selectHistory(histories,quote,day,now)?.k;
   if(history?.src!=='tx'||history.amountMethod!=='close-times-volume-estimate')return null;
   const {comparableHistory,matchingVolume}=require('../core/local-close-review');
@@ -241,7 +260,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
      read()!==scan)throw Error('本地历史日线与收盘原件不一致');
   return {history,rows,estimatedOnly:true,meta:{cacheLayer:'disk',targetDate:day}};
  }
- return {read,refresh,chart,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;
+ return {read,refresh,chart,localSymbols,localHistory,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;
   for(const {watcher} of watches.values())watcher?.close();
   watches.clear();pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
 }

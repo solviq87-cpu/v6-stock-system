@@ -64,3 +64,23 @@ test('new owner: idle disabled paper accounts cannot veto market reads or mask a
   assert.ok(payloadRejection(output.state),JSON.stringify(change));
  }
 });
+
+test('local close lookup supplies identity only, preserves provider precedence and the shared 15-row limit',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const server=readFileSync(new URL('../server.js',import.meta.url),'utf8');
+ const start=server.indexOf("if (p === '/api/search' && req.method === 'GET') {");
+ const end=server.indexOf('function chartFocus(',start);
+ assert.ok(start>0&&end>start);
+ const search=new Function('u','closeScanRuntime','S','process','detailQuote',
+  "const res={setHeader(){}},req={method:'GET'},p=u.pathname,json=(_,body)=>body;"+server.slice(start,end));
+ const symbols=Array.from({length:20},(_,i)=>({code:String(i).padStart(6,'0'),name:'历史样本'+i}));
+ const runtime={read:()=>({reportedBars:new Map()}),localSymbols:()=>symbols};
+ const find=q=>search(new URL('http://localhost/api/search?q='+encodeURIComponent(q)),runtime,
+  {stocks:[{code:'000001',name:'最新样本'}]},{env:{}},()=>null);
+ const rows=find('样本').items;
+ assert.equal(rows.length,15);
+ assert.equal(new Set(rows.map(row=>row.code)).size,15);
+ assert.equal(rows[0].name,'最新样本');
+ assert.deepEqual(find('000003').items,[{...symbols[3],price:null,pct:null,currentQuote:null}]);
+ assert.equal(find('历史样本3').items[0].code,'000003');
+});

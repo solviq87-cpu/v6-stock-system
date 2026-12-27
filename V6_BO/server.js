@@ -27356,8 +27356,10 @@ function handle(req, res, u, body) {
         const snapshot=u.searchParams.get('snapshot');
         if(snapshot!=null&&(!prefer||!closeScanRuntime||u.searchParams.getAll('snapshot').length!==1))
           throw Error('请重新选择收盘批次');
-        if(prefer&&u.searchParams.getAll('day').length>1)throw Error('请选择唯一的收盘日期');
-        const archived=prefer&&closeScanRuntime?.chart(code,u.searchParams.get('day'),snapshot);
+        const requestedDay=u.searchParams.get('day');
+        const reportedChart=prefer&&closeScanRuntime?.chart(code,requestedDay,snapshot);
+        const archived=reportedChart||(snapshot==null&&period==='day'&&
+          closeScanRuntime?.localHistory(code,requestedDay));
         const {rows,history,meta}=archived||await detailBars(code,cursor);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
         // Existing n cap (240) and public route stay unchanged. Historical
@@ -27419,8 +27421,8 @@ function handle(req, res, u, body) {
         const localMarks=!params.has('snapshot')&&params.get('prefer')==='reported';
         if(localMarks&&(!focusDate||params.getAll('prefer').length!==1||params.getAll('day').length!==1||
            params.get('day').replace(/-/g,'')<focusDate))throw Error('请选择包含该日的历史档案');
-        const archived=params.has('snapshot')||localMarks?
-          closeScanRuntime?.chart(code,params.get('day'),params.get('snapshot')):null;
+        const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):
+          closeScanRuntime?.localHistory(code,params.get('day'));
         if(localMarks&&!archived?.estimatedOnly)throw Error('本地日线档案已变更，请重新查询');
         if(params.has('snapshot')&&(!archived||archived.snapshotId!==params.get('snapshot')||
            archived.quote?.code!==code||archived.quote.tradeDate!==params.get('day')))
@@ -27463,7 +27465,7 @@ function handle(req, res, u, body) {
           ok: true, code, name: displayName, asOf: tail[tail.length - 1].date,
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
           ...chartFocus(history,tail.at(-1).date,code,archived),
-          ...(!focusDate?{currentQuote:detailQuote(code,history,Date.now())}:{}),
+          ...(!focusDate&&!archived?{currentQuote:detailQuote(code,history,Date.now())}:{}),
           replica: isReplica(), canSeePaper: !!canPaper,
           syncedAt: canPaper && isReplica() ? (_pullPaper.lastOkAt || null) : null,
           algo: mk.algo,
@@ -27527,6 +27529,17 @@ function handle(req, res, u, body) {
         items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote,...review});
       }
       if (items.length >= 15) break;
+    }
+    // Search can return a historical identity even when no reported
+    // turnover exists. Preserve the current provider's precedence and
+    // never construct a live quote or a reported snapshot binding here.
+    if(scan&&items.length<15){
+      for(const {code,name} of closeScanRuntime.localSymbols(scan)){
+        if(seen.has(code)||!code.includes(ql)&&!name.toLowerCase().includes(ql))continue;
+        seen.add(code);
+        items.push({code,name,price:null,pct:null,currentQuote:null});
+        if(items.length>=15)break;
+      }
     }
     return json(res, { ok: true, items }, req);
   }
