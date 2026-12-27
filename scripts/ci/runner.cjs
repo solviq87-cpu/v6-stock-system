@@ -99,17 +99,47 @@ function targeted(p){changedDocs(p);const executions=[];if(p.tests.length&&p.tes
  }
  write(path.join(out,'executions-backend.json'),executions);if(executions.some(x=>x.exitCode!==0))throw Error('targeted-suite-failed');}
 function browserWorkerCount(requested=process.env.FAYO_CI_BROWSER_WORKERS,cores=os.availableParallelism(),memory=os.totalmem()){return requested==='2'&&cores>=4&&memory>=8*1024**3?2:1;}
+function runBrowserChild(args,env,log){
+ const fd=fs.openSync(log,'w');
+ let child;
+ try{
+  child=cp.spawn(process.execPath,args,{cwd:path.join(root,'V6_BO'),env,stdio:['ignore',fd,fd]});
+ }finally{
+  // spawn duplicates the descriptor for the child.
+  fs.closeSync(fd);
+ }
+ return new Promise(resolve=>{
+  let killTimer,timedOut=false;
+  const timer=setTimeout(()=>{
+   timedOut=true;
+   child.kill('SIGTERM');
+   killTimer=setTimeout(()=>child.kill('SIGKILL'),5000);
+  },600000);
+  function finish(exitCode,signal){
+   clearTimeout(timer);
+   clearTimeout(killTimer);
+   // Cleanup handlers can exit zero after a timeout. Preserve the actual
+   // exit code and classify the missed deadline independently.
+   const failure=timedOut?'timeout':exitCode===0?null:classifyFailure(exitCode,signal,'');
+   resolve({exitCode,signal,failure});
+  }
+  child.once('error',()=>finish(null,null));
+  child.once('close',finish);
+ });
+}
 async function browserBatch(p){
  const all=JSON.parse(fs.readFileSync(path.join(__dirname,'browser-suites.json'))),selected=p.browsers.includes('*')?all:all.filter(args=>args.some(s=>p.browsers.includes('V6_BO/'+s)));
- if(p.browsers.length&&!selected.length)throw Error('browser-consumer-not-mapped');
+ const covered=new Set(selected.flat().map(s=>'V6_BO/'+s));
+ if(p.browsers.some(f=>f==='*'?!selected.length:!covered.has(f)))throw Error('browser-consumer-not-mapped');
  const background=[],count=browserWorkerCount(),records=[],exclusive=count>1?selected.filter(args=>args.includes('scripts/fayo-session-paths-browser-check.js')):[],pending=selected.filter(args=>!exclusive.includes(args));let failed=false;
  const worker=async(initial=null)=>{const solo=Boolean(initial);while(initial||!solo&&pending.length){const args=initial||pending.shift();initial=null;
   if(count===1&&!solo&&args.includes('scripts/ui-unified-workspace-browser-check.js')){background.push(worker(args));continue;}
-  const id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env=childEnvironment();
+  const id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),at=Date.now(),env=childEnvironment();
   for(const [k,v]of Object.entries(env))if(/(?:QA_DIR|_OUTPUT)$/.test(k)&&v){env[k]=k.endsWith('_OUTPUT')?path.join(path.dirname(v),id,path.basename(v)):path.join(v,id);fs.mkdirSync(k.endsWith('_OUTPUT')?path.dirname(env[k]):env[k],{recursive:true});}
-  const code=await new Promise(resolve=>{let done=false;const child=cp.spawn(process.execPath,args,{cwd:path.join(root,'V6_BO'),env,stdio:['ignore',fd,fd]});
-   let killTimer;const timer=setTimeout(()=>{child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),5000);},600000);child.once('error',()=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(null);}});child.once('close',c=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(c);}});});fs.closeSync(fd);
-  const r={args,exitCode:code,durationMs:Date.now()-at,log:path.basename(log)};records.push(r);if(code!==0){failed=true;process.stderr.write(fs.readFileSync(log,'utf8').slice(-12000));}
+  const outcome=await runBrowserChild(args,env,log);
+  const r={args,...outcome,durationMs:Date.now()-at,log:path.basename(log)};
+  records.push(r);
+  if(r.failure){failed=true;process.stderr.write(fs.readFileSync(log,'utf8').slice(-12000));}
  }};
  await Promise.all(Array.from({length:count},()=>worker()));await Promise.all(background);pending.push(...exclusive);await worker();write(path.join(out,'executions-browser.json'),records);if(failed)throw Error('browser-batch-failed');
 }

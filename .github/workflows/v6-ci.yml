@@ -190,6 +190,9 @@ jobs:
         id: scope
         working-directory: .
         run: node scripts/ci/runner.cjs plan
+      - name: Review incremental technical debt and refuse new direct credential logging
+        working-directory: .
+        run: node scripts/ci/debt.cjs
       - name: Preserve immutable plan for backend validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
