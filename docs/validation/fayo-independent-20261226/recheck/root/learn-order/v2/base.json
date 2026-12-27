@@ -1,0 +1,1779 @@
+{
+ "scope": "Late historical replay. Deliberate controls. Score differences on fixed feature inputs are diagnostic only.",
+ "source": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+ "input": "f41d81c7e06b7606e76f481747af9486b1e48fdcef38d52e9dadb4b344ed504f",
+ "asOf": "2026-12-26T14:00:00.000Z",
+ "node": "v22.23.4",
+ "calendar": [
+  "2026-01-05",
+  "2027-12-31"
+ ],
+ "keys": [
+  "000002",
+  "000011",
+  "000504",
+  "000518",
+  "000560",
+  "000636",
+  "000657",
+  "000691",
+  "000722",
+  "000733",
+  "000766",
+  "000786"
+ ],
+ "clean": {
+  "n": 984,
+  "daysSum": 984,
+  "dayKeys": 82,
+  "securities": 12,
+  "hits": 129,
+  "hitsZt": 59,
+  "statCells": 2381,
+  "dimensions": 17,
+  "pairs": 136,
+  "sides": 1152,
+  "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+  "issues": [],
+  "compare": null
+ },
+ "tests": {
+  "gap": {
+   "initial": {
+    "added": 983,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 983,
+    "daysSum": 983,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 128,
+    "hitsZt": 58,
+    "statCells": 2383,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "223adb9bedea4f48ab3f04d82ed7d7d4889238b21f7bf19f822f08b7f5689f9e",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 562,
+     "days": 1,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.015480149304903476
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.013204234799718398
+    }
+   }
+  },
+  "duplicate": {
+   "initial": {
+    "added": 985,
+    "changed": true
+   },
+   "initialErrors": [
+    "dayBounds",
+    "dayCursorConflict"
+   ],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 985,
+    "daysSum": 985,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 130,
+    "hitsZt": 60,
+    "statCells": 2382,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "579007d55132d95ae25da81a65d35247b0ef0d04d953a061ffe446cd3afc12fa",
+    "issues": [
+     "dayBounds",
+     "dayCursorConflict",
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 555,
+     "days": 1,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.01586129065301088
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.0136139949390017
+    }
+   }
+  },
+  "reordered": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2383,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "21b3531464c2305e6d60897c1111a8643d3e8d77e665113e09c688ce9223973d",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 397,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.011516241761148654
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.015276664774946713
+    }
+   }
+  },
+  "missing-day": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [
+    "dayTotal"
+   ],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 983,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "19e0be7ceb710deaa89e0cf766a581a05d4e313fda3a49171cedca294696cdcb",
+    "issues": [
+     "dayTotal",
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 0,
+     "days": 1,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "wrong-market-day": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [
+    "offCalendarDay"
+   ],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 83,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "2660bc7a295af27b08f44cb5d82db91629b3df9f651483830dd44398b3ceedff",
+    "issues": [
+     "offCalendarDay",
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 0,
+     "days": 2,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "no-price": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2384,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "1fe0096d145f32629c0a080c9536a5506e135ee4eaf4897b48e2d9b345aca3a8",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 521,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.026018149560982945
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.032853835763183264
+    }
+   }
+  },
+  "bad-volume": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "5c3ea792b56d49875771bdcc83b38b39abf1ac7f3b2f65bd1216bba1ea4085bc",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 175,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 58,
+     "meaningfulToSixDecimals": 58,
+     "nullCrossings": 0,
+     "maxAbs": 0.015491231913937933
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 59,
+     "meaningfulToSixDecimals": 59,
+     "nullCrossings": 0,
+     "maxAbs": 0.01562603588735767
+    }
+   }
+  },
+  "bad-date": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [
+    "offCalendarDay"
+   ],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 83,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "a3b87741c74cb0967475dc90d49263dc0fcde743e9d4b79fd1f53ef11a049424",
+    "issues": [
+     "offCalendarDay",
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 0,
+     "days": 2,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "missing-tail-day": {
+   "initial": {
+    "added": 902,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 82,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "zero-change": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "growing": {
+   "initial": {
+    "added": 966,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 18,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "whole": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "forward-receipt": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "forward-bar": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "forward-observation": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "premature-daily": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "wrong-issuer": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "conflict-issuer": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "mixed-basis": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "bad-frequency": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "withdrawn": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "no-volume": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "5c3ea792b56d49875771bdcc83b38b39abf1ac7f3b2f65bd1216bba1ea4085bc",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 175,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 58,
+     "meaningfulToSixDecimals": 58,
+     "nullCrossings": 0,
+     "maxAbs": 0.015491231913937933
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 59,
+     "meaningfulToSixDecimals": 59,
+     "nullCrossings": 0,
+     "maxAbs": 0.01562603588735767
+    }
+   }
+  },
+  "impossible-high": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "59773269c51f0c3ef035c98f4f58c722ddcee03554780c1ddb300e863247d311",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 34,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 31,
+     "meaningfulToSixDecimals": 31,
+     "nullCrossings": 0,
+     "maxAbs": 0.0001323561432408915
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 31,
+     "meaningfulToSixDecimals": 31,
+     "nullCrossings": 0,
+     "maxAbs": 0.00009387404813718248
+    }
+   }
+  },
+  "bad-known": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "observed-tail": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "same-day-full": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "later-known": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "trailing-row-in-future": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "hole-in-cursor": {
+   "initial": {
+    "added": 967,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 15,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 982,
+    "daysSum": 982,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "6ffc3ff2dff4fd41b6edf51e6dc6b0c91d362ea83bef6d685b89b7bc7fe3677b",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 934,
+     "days": 2,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.01845990508088402
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.0127204500912651
+    }
+   }
+  },
+  "short-prefix": {
+   "initial": {
+    "added": 966,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 18,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2382,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "c809d8c223cfaad15a15199083138a72616f5ac03a827acdadcd4c57dbbd815c",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 823,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.02598508623149856
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.032401571229250054
+    }
+   }
+  },
+  "full-prefix": {
+   "initial": {
+    "added": 966,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 18,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "revised-prefix": {
+   "initial": {
+    "added": 966,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 18,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "476f73e2009e0cb85b0542a5f3533686fbfce6dacab47f592f090f29444d386d",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 175,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 55,
+     "meaningfulToSixDecimals": 55,
+     "nullCrossings": 0,
+     "maxAbs": 0.015557203005000589
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 55,
+     "meaningfulToSixDecimals": 55,
+     "nullCrossings": 0,
+     "maxAbs": 0.0033961645853794534
+    }
+   }
+  },
+  "blind-symbol": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 0,
+     "meaningfulToSixDecimals": 0,
+     "nullCrossings": 0,
+     "maxAbs": 0
+    }
+   }
+  },
+  "aliased-row": {
+   "initial": {
+    "added": 984,
+    "changed": true
+   },
+   "initialErrors": [],
+   "repair": {
+    "added": 0,
+    "changed": false
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 984,
+    "dayKeys": 82,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2381,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "5d1c1433856bd17a3823bc3ae44cf1fa48943027243444075b9a1526e462b0e8",
+    "issues": [
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 386,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.01226892858169143
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.012913755560919754
+    }
+   }
+  },
+  "combined": {
+   "initial": {
+    "added": 884,
+    "changed": true
+   },
+   "initialErrors": [
+    "dayTotal",
+    "offCalendarDay"
+   ],
+   "repair": {
+    "added": 100,
+    "changed": true
+   },
+   "stable": true,
+   "last": {
+    "n": 984,
+    "daysSum": 983,
+    "dayKeys": 84,
+    "securities": 12,
+    "hits": 129,
+    "hitsZt": 59,
+    "statCells": 2387,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "b8f7c7b160f30201c22d75bbd1cb42b7166dc7647bea9c2929e376998fb2783b",
+    "issues": [
+     "dayTotal",
+     "offCalendarDay",
+     "replayMismatch"
+    ],
+    "compare": {
+     "stat": 1262,
+     "days": 3,
+     "prog": 0
+    }
+   },
+   "scores": {
+    "up3": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.0308799615576979
+    },
+    "zt": {
+     "eligible": 60,
+     "changed": 60,
+     "meaningfulToSixDecimals": 60,
+     "nullCrossings": 0,
+     "maxAbs": 0.03352870073473846
+    }
+   }
+  }
+ },
+ "integrity": {
+  "reverse-hit": [
+   "pairTotal",
+   "singleTotal",
+   "versionOrCounters"
+  ],
+  "date-missing": [
+   "dayTotal"
+  ],
+  "impossible-day": [
+   "offCalendarDay"
+  ],
+  "stale-cursor": [
+   "dayCursorConflict"
+  ],
+  "wrong-key": [
+   "cellKey"
+  ],
+  "bad-cell": [
+   "cellBounds",
+   "pairMarginal",
+   "singleTotal"
+  ],
+  "lost-pair": [
+   "pairMarginal",
+   "pairTotal"
+  ],
+  "symmetric-shift": [
+   "pairMarginal"
+  ],
+  "wrong-rate": [
+   "base"
+  ],
+  "surplus-bucket": [
+   "buckets"
+  ],
+  "broken-rules": [
+   "rules-up3"
+  ],
+  "stale-zt": [
+   "rules-zt"
+  ]
+ }
+}

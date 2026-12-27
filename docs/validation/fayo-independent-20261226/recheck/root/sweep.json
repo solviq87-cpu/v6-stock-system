@@ -1,0 +1,3264 @@
+{
+  "disposable": true,
+  "market": "empty",
+  "events": "",
+  "views": [
+    {
+      "role": "edit",
+      "width": 390,
+      "home": {
+        "width": 390,
+        "scroll": 390,
+        "clips": [
+          [
+            "refreshCapsule",
+            163,
+            234,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "/api/preseal",
+          200
+        ],
+        [
+          "/api/shortline",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/wash-trend",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 390,
+        "scroll": 390,
+        "clips": [
+          [
+            "refreshCapsule",
+            163,
+            234,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {
+        "ranked": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          ""
+        ],
+        "quant": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "matches": [
+          "未发布",
+          "尚无已完成的量化六条件扫描快照",
+          ""
+        ],
+        "scan": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "conditions": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "intraday": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "auction": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "preseal": [
+          "未判定",
+          "当日涨停池待确认 · 保留记录，待复核\n\n读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "shortline": [
+          "未判定",
+          "未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "movement": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "focused": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "trend": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "wash": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "steady": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "smallyang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "ztpre": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "pre": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-first": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-second": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-next": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "buzhang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "limits": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ]
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "home": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "/api/preseal",
+          200
+        ],
+        [
+          "/api/shortline",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/wash-trend",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "push": "自动推送飞书\n\n普通提醒由偏好、通道和风控设置决定。风险和安全通知按各自规则执行。\n\n私密通道可用时，确认测试会实发一条飞书消息。取消不会发送。平台受理不代表收件人已收到。\n正式信号推送规则\n\n无需逐只订阅。触发条件、通道、去重和配额以实际配置为准。\n\n自选订阅 可选\n\n可在下方设置个股价格提醒。正式信号无需逐只订阅。\n\nC07\n自动推送偏好\n自动推送已关闭\n\n手工申报 · 总资金 0 元（未设） · 总仓位上限 90% · 止损 -8% · 减仓预警 -4% · 止盈 15% · 未经券商核验 · 不可交易\n\n空仓 0 只 · 市值 0 元 · 浮盈亏 0 元 · 仓位 0%\n普通提醒开关\n普通通知偏好已关闭，独立风险和安全通知按原规则执行。\n普通提醒等级\nP3 及以上\n每日上限\n15 条\n静默时段\n00:30–08:30\n冷却时间\n30 分钟\n设置明细 · 版本 0 · 可写\n推送等级\n只推重要\n全部信号\n静默时段\n夜间静默（22:00–08:00）\n不静默\n仅交易时段发送\n夜间静默（00:30–08:30）\n普通提醒每日上限（0 关闭，紧急风险不计）\n普通提醒冷却\n冷却 5 分钟\n冷却 0 分钟\n冷却 60 分钟\n冷却 30 分钟\n发送通道\n私密通道（默认）\n公共通道（明确选择才进）\n按通道路由设置\n保存推送偏好\n\n保存普通提醒设置后请核对回读结果。实际发送还取决于通道和风控规则。\n\n自动发送链路（流程说明）\n1\n核对设置与通道\n\n自动推送依照实际偏好及通道配置运行，以下为流程说明。\n\n2\n自动触发\n\n按实际规则核对触发条件，命中不代表已发送。\n\n3\n去重 · 限流 · 冷却\n\n普通提醒按规则核对质量、冷却和每",
+      "pushGeom": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "opp": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {
+        "ranked": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          ""
+        ],
+        "quant": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "matches": [
+          "未发布",
+          "尚无已完成的量化六条件扫描快照",
+          ""
+        ],
+        "scan": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "conditions": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "intraday": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "auction": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "preseal": [
+          "未判定",
+          "当日涨停池待确认 · 保留记录，待复核\n\n读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "shortline": [
+          "未判定",
+          "未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "movement": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "focused": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "trend": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "wash": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "steady": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "smallyang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "ztpre": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "pre": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-first": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-second": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-next": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "buzhang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "limits": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ]
+      }
+    },
+    {
+      "role": "edit",
+      "width": 320,
+      "home": {
+        "width": 320,
+        "scroll": 320,
+        "clips": [
+          [
+            "refreshCapsule",
+            93,
+            199,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 320,
+        "scroll": 320,
+        "clips": [
+          [
+            "refreshCapsule",
+            93,
+            199,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 360,
+      "home": {
+        "width": 360,
+        "scroll": 360,
+        "clips": [
+          [
+            "refreshCapsule",
+            133,
+            219,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 360,
+        "scroll": 360,
+        "clips": [
+          [
+            "refreshCapsule",
+            133,
+            219,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 375,
+      "home": {
+        "width": 375,
+        "scroll": 375,
+        "clips": [
+          [
+            "refreshCapsule",
+            148,
+            226,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 375,
+        "scroll": 375,
+        "clips": [
+          [
+            "refreshCapsule",
+            148,
+            226,
+            "市场状态未判定\n重点重试\n4\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 414,
+      "home": {
+        "width": 414,
+        "scroll": 414,
+        "clips": [
+          [
+            "refreshCapsule",
+            187,
+            246,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 414,
+        "scroll": 414,
+        "clips": [
+          [
+            "refreshCapsule",
+            187,
+            246,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 768,
+      "home": {
+        "width": 768,
+        "scroll": 768,
+        "clips": [
+          [
+            "refreshCapsule",
+            126,
+            215,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 768,
+        "scroll": 768,
+        "clips": [
+          [
+            "refreshCapsule",
+            126,
+            215,
+            "市场状态未判定\n重点重试\n4\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 1024,
+      "home": {
+        "width": 1024,
+        "scroll": 1024,
+        "clips": [
+          [
+            "capMarketState",
+            55,
+            84,
+            "市场状态未判定"
+          ],
+          [
+            "capUpdated",
+            42,
+            64,
+            "更新 未判定"
+          ],
+          [
+            "capState",
+            61,
+            93,
+            "拉取失败 · 重试"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 1024,
+        "scroll": 1024,
+        "clips": [
+          [
+            "capMarketState",
+            55,
+            84,
+            "市场状态未判定"
+          ],
+          [
+            "capUpdated",
+            42,
+            64,
+            "更新 未判定"
+          ],
+          [
+            "capState",
+            61,
+            93,
+            "拉取失败 · 重试"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "edit",
+      "width": 1280,
+      "home": {
+        "width": 1280,
+        "scroll": 1280,
+        "clips": []
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/holdings",
+          200
+        ],
+        [
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "/api/paper",
+          200
+        ],
+        [
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "/api/learn-status",
+          200
+        ],
+        [
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "/api/decision-center",
+          200
+        ],
+        [
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "/api/push-log",
+          200
+        ],
+        [
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "/api/config",
+          200
+        ],
+        [
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 1280,
+        "scroll": 1280,
+        "clips": []
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {}
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "home": {
+        "width": 390,
+        "scroll": 390,
+        "clips": [
+          [
+            "refreshCapsule",
+            163,
+            234,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "opp": {
+        "width": 390,
+        "scroll": 390,
+        "clips": [
+          [
+            "refreshCapsule",
+            163,
+            234,
+            "市场状态未判定\n重点重试\n5\ns\n拉取失败 · 重试\n▾"
+          ]
+        ]
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {
+        "ranked": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          ""
+        ],
+        "quant": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "matches": [
+          "未发布",
+          "尚无已完成的量化六条件扫描快照",
+          ""
+        ],
+        "scan": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "conditions": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "intraday": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "auction": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "preseal": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "shortline": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "movement": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "focused": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "trend": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "wash": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "steady": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "smallyang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "ztpre": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "pre": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-first": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "relay-second": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "relay-next": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "buzhang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "limits": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ]
+      }
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "home": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "errors": [],
+      "blocked": [],
+      "calls": [
+        [
+          "/api/lock/status",
+          200
+        ],
+        [
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/auction-log",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/diag",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ],
+        [
+          "/api/state",
+          200
+        ]
+      ],
+      "cards": [
+        "card-C37",
+        "card-C04",
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C33",
+        "card-C34",
+        "card-C35"
+      ],
+      "menu": [
+        "card-C17",
+        "card-C18",
+        "card-C19",
+        "card-C20",
+        "card-C21",
+        "card-C22",
+        "card-C23",
+        "card-C24",
+        "card-C26",
+        "card-C39",
+        "card-C40",
+        "card-C33",
+        "card-C27",
+        "card-C28",
+        "card-C29",
+        "card-C30",
+        "card-C31",
+        "card-C32",
+        "card-C34",
+        "card-C35",
+        "card-C37",
+        "card-C04"
+      ],
+      "push": "自动推送飞书\n\n普通提醒由偏好、通道和风控设置决定。风险和安全通知按各自规则执行。\n\n只读身份不能发送测试消息。平台受理不代表收件人已收到。\n正式信号推送规则\n\n无需逐只订阅。触发条件、通道、去重和配额以实际配置为准。\n\n自选订阅 可选\n\n自选提醒由编辑身份管理。\n\nC07\n自动推送偏好\n仅编辑可见\n普通提醒开关\n当前身份不读取推送设置。\n自动发送链路（流程说明）\n1\n核对设置与通道\n\n自动推送依照实际偏好及通道配置运行，以下为流程说明。\n\n2\n自动触发\n\n按实际规则核对触发条件，命中不代表已发送。\n\n3\n去重 · 限流 · 冷却\n\n普通提醒按规则核对质量、冷却和每日上限。冷却结束不会自动补发摘要。申报持仓静音与其他账户的风险通知独立。正式信号不设发送前预览确认。\n\n4\n入队发送\n\n进入发送队列后仍可能被限流或拦截，实际结果请查推送记录。\n\n5\n回执确认\n\n平台受理 ≠ 送达 ≠ 已读：能证明到哪一步就标到哪一步。超时 / 断网属结果未知，先查幂等与日志，不盲目重发防重复。\n\n6\n失败重试\n\n只有明确未发送的失败才退避补发（沿原规则）；结果未知不提供不受保护的立即重发。\n\n技术详情（数据入口 / 编号）\nC25\n通知路由与通道\n未核验\n折叠\n私密通道\n仅编辑可见\n公共通道\n仅编辑可见\n变更通道\n仅编辑可见\n新机器人确认\n仅编辑可见\n今日外发与普通提醒上限\n未知\n测试推送（实发 · 二次确认）\n变更通道\n\n仅编辑身份可核对通道及测试推送。\n\n技术详情（数据入口 / 编号）\nC11\n推送记录与回执\n自动触发 · 投递追踪\n折叠\n流水计数未核实\n全部\n网关受理\n失败或未发\n结果未知\n排队中\n时间\t股票 / 自动触发内容\t通",
+      "pushGeom": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "opp": {
+        "width": 1440,
+        "scroll": 1440,
+        "clips": []
+      },
+      "tabs": [
+        "ranked",
+        "quant",
+        "matches",
+        "scan",
+        "conditions",
+        "intraday",
+        "auction",
+        "preseal",
+        "shortline",
+        "movement",
+        "focused",
+        "trend",
+        "wash",
+        "steady",
+        "smallyang",
+        "ztpre",
+        "pre",
+        "relay-first",
+        "relay-second",
+        "relay-next",
+        "buzhang",
+        "limits"
+      ],
+      "read": {
+        "ranked": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          ""
+        ],
+        "quant": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "matches": [
+          "未发布",
+          "尚无已完成的量化六条件扫描快照",
+          ""
+        ],
+        "scan": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "conditions": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "intraday": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "auction": [
+          "未判定",
+          "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+          ""
+        ],
+        "preseal": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "shortline": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "movement": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "focused": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "trend": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "wash": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "steady": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "smallyang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "ztpre": [
+          "未运行",
+          "本批次未运行（本次服务启动后）",
+          ""
+        ],
+        "pre": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ],
+        "relay-first": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "relay-second": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "relay-next": [
+          "仅编辑可见",
+          "该池需要编辑权限",
+          ""
+        ],
+        "buzhang": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          ""
+        ],
+        "limits": [
+          "未判定",
+          "未判定 · 未取得完整扫描回执",
+          ""
+        ]
+      }
+    }
+  ]
+}

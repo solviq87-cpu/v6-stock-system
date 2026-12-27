@@ -1,0 +1,256 @@
+{
+  "pin": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "source": "0ceb1c92ee506b30641926c566df77252a68ce09aa709276c27e0e1b1e2b1d69",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "patch": "021994da5f197fc03f21ae9f5737bb9b12b6a4b7e5d9855f1afa410364856c11",
+  "before": "3e9bda906404a1ca8f99a3745d2084a8e737a27d1864ff2a500f4c836c023b33",
+  "after": "f55737faef7b7014f73534ebb28fc7402a3b8bc5b4adff6a083ce8fdf3cebecf",
+  "membership": [
+    "qlib_cord20",
+    "qlib_vsumd20",
+    "qlib_wvma20",
+    "qlib_sumd20"
+  ],
+  "panels": 389,
+  "training": 280,
+  "originalBars": 9336,
+  "originalFinite": 0,
+  "checks": [
+    {
+      "name": "original",
+      "before": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "firstNull",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "firstZero",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "blankRmb",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "invalidTag",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "actualDelayedAmountKnownAt",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "actualDelayedFullReceipt",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "sourceTenThousandNoUnit",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "sourceTenThousandWrongUnit",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "vendorEstimated",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "stockUnitConflict",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "batchBasisConflict",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "unknownClock",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "invalidDate",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "wrongOwner",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      }
+    },
+    {
+      "name": "sameClockControl",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": true,
+        "missing": false,
+        "rejection": "NO_FINITE_FORMULA_OUTPUT"
+      }
+    },
+    {
+      "name": "declaredByBatchControl",
+      "before": {
+        "amount": true,
+        "missing": false,
+        "rejection": null
+      },
+      "after": {
+        "amount": true,
+        "missing": false,
+        "rejection": "NO_FINITE_FORMULA_OUTPUT"
+      }
+    },
+    {
+      "name": "sameClockNotFirstStockControl",
+      "before": {
+        "amount": false,
+        "missing": true,
+        "rejection": "ACTUAL_CNY_AMOUNT_REQUIRED"
+      },
+      "after": {
+        "amount": true,
+        "missing": false,
+        "rejection": "NO_FINITE_FORMULA_OUTPUT"
+      }
+    }
+  ],
+  "firstNullIdenticalPanels": true,
+  "scope": "Unchanged real archive and one-field first-row controls. SZSE figure from the original workbook was received after the bar. Same-clock, unit, issuer and malformed changes are controlled experiments. One-row registry probes use the original full training frame for comparison because this independent formula always returns null for this factor. A field claim does not admit a factor and no formal status changed."
+}

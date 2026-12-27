@@ -1,0 +1,43 @@
+diff --git a/V6_BO/src/core/factor-authorized-market-bridge.js b/V6_BO/src/core/factor-authorized-market-bridge.js
+index 21324d60..7c5d6c76 100644
+--- a/V6_BO/src/core/factor-authorized-market-bridge.js
++++ b/V6_BO/src/core/factor-authorized-market-bridge.js
+@@ -7,6 +7,7 @@
+ const crypto=require('node:crypto');
+ const {validateImport}=require('./market-data-center');
+ const {aShareCalendarDate}=require('./a-share-calendar');
++const {adverse}=require('./factor-capture-provenance');
+ const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const finite=x=>typeof x==='number'&&Number.isFinite(x);
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
+@@ -63,6 +64,8 @@ function adaptAuthorizedHistory(history,{now=Date.now()}={}){
+   });
+   stocks.push({symbol,bars,corporateActions:row.corporateActions.slice()});
+  }
++ if(adverse(history,'historyFile'))
++  throw Error('历史市场数据的来源、证券、权限或采集时点冲突');
+  const payload={
+   schemaVersion:1,
+   feed:{source:'imported',provider:history.provider,datasetId:history.datasetId,
+diff --git a/V6_BO/src/core/factor-evidence-capture.js b/V6_BO/src/core/factor-evidence-capture.js
+index ea71da1d..c17a6348 100644
+--- a/V6_BO/src/core/factor-evidence-capture.js
++++ b/V6_BO/src/core/factor-evidence-capture.js
+@@ -8,6 +8,7 @@ const pack=require('../../strategies/extended-factor-pack.json');
+ const {freezeCurrentPicks}=require('./quant-picks-eod-freeze');
+ const {freezeFeatureEpisode,normalizeFactorObservation}=require('./factor-shadow-evolution');
+ const {normalizeSizeEvidence}=require('./factor-size-style-evidence');
++const {adverse}=require('./factor-capture-provenance');
+ 
+ const DAY=86400000;
+ const chinaDay=time=>new Date(time+8*3600000).toISOString().slice(0,10);
+@@ -112,6 +113,9 @@ function captureFactorEpisode({candidates,market,factorSnapshot,now=Date.now()}=
+   return {signalId:signal.signalId,symbol:signal.symbol,
+    signalDate:signal.signalDate,values,evidence,...(industry?{industry}:{}),...(size?{sizeEvidence:size}:{})};
+  });
++ // Keep existing shape errors and check the original fields before publishing.
++ if(adverse(candidates,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
++  throw Error('冻结研究的来源、证券、权限或采集时点冲突');
+  const features=freezeFeatureEpisode({cohort,feed:factorSnapshot.feed,
+   factorIds:selected.ids,rows,marketContext:factorSnapshot.marketContext},{now});
+  if(features.cohortFingerprint!==cohort.fingerprint)

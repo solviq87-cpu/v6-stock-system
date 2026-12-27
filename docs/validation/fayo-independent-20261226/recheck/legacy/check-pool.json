@@ -1,0 +1,183 @@
+{
+  "head": "897c017768298a331107ed202c4399db5ee67882",
+  "runtime": "v22.23.4",
+  "tests": [
+    "tests/public-market-context.test.js",
+    "tests/linked-market-intelligence.test.js",
+    "tests/fayo-pool-price.test.js"
+  ],
+  "sha": {
+    "pool-price.test.diff": "4446bfe7209e2a26557a7f09e960fa99dde401ec754666c9c33e4f91b581ae63",
+    "pool-price.diff": "bb8be91280a742d84543d806224ca43f26344043607c340f7b317c536d0cab13"
+  },
+  "original": {
+    "pass": 21,
+    "failed": [
+      "broken member above its own published upper limit cannot support pool ratios",
+      "independent archived pool projection refuses an over-limit stock and keeps the two source lists distinct",
+      "a quote exactly at the upper price only validates a source-list ratio"
+    ],
+    "readback": {
+      "sha": {
+        "public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+        "linked-market-intelligence.js": "d491ec0ec3381f8062a49864dd8cb44a02164785bb8a038fe32652d40a871a96"
+      },
+      "stock": {
+        "thirteenColumnLinesRejected": 20,
+        "isolatedFifteenColumnMatches": 20,
+        "matchedFields": 13,
+        "selectedReportAt": 1793951571419,
+        "oneMsBeforeReceiptRejected": true,
+        "negativeControlsRejected": [
+          "lateReceipt",
+          "wrongUnit",
+          "rowConflict",
+          "aliasConflict",
+          "wrongCode",
+          "wrongUpstream",
+          "futureKnown",
+          "wrongDay",
+          "duplicate"
+        ],
+        "duplicateDropsLatest": true,
+        "simulatedClosingBoundary": [
+          {
+            "at": 1793948999999,
+            "allowed": false
+          },
+          {
+            "at": 1793949000000,
+            "allowed": true
+          }
+        ],
+        "sourceVerified": false,
+        "missingSector": true
+      },
+      "pool": {
+        "hash": "5b159800e3969646864ad419e5c03dfb2f807bb0aa124e340fdba2698a1c5ae1",
+        "cases": {
+          "original": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率"
+          },
+          "atUpper": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率"
+          },
+          "aboveUpper": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率"
+          },
+          "belowUpper": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率"
+          }
+        }
+      },
+      "scope": "No external fetch. Stock field reassembly uses SDK data only. First 13 retained fields plus two empty cells as a shape control. 15:10 tests change clocks only. Original Eastmoney bytes are replayed only in the December pools. Prices are changed in named controls."
+    }
+  },
+  "proposed": {
+    "pass": 24,
+    "failed": [],
+    "readback": {
+      "sha": {
+        "public-market-context.js": "bb6cd40020d9fa6374d75ff58fe911a4d54257e4e03b66c376bff9ad0524165f",
+        "linked-market-intelligence.js": "4caa5460fb46ce61dc8b5919a3f96613a1a1bf71d099d16521ca4664cdbdde42"
+      },
+      "stock": {
+        "thirteenColumnLinesRejected": 20,
+        "isolatedFifteenColumnMatches": 20,
+        "matchedFields": 13,
+        "selectedReportAt": 1793951571419,
+        "oneMsBeforeReceiptRejected": true,
+        "negativeControlsRejected": [
+          "lateReceipt",
+          "wrongUnit",
+          "rowConflict",
+          "aliasConflict",
+          "wrongCode",
+          "wrongUpstream",
+          "futureKnown",
+          "wrongDay",
+          "duplicate"
+        ],
+        "duplicateDropsLatest": true,
+        "simulatedClosingBoundary": [
+          {
+            "at": 1793948999999,
+            "allowed": false
+          },
+          {
+            "at": 1793949000000,
+            "allowed": true
+          }
+        ],
+        "sourceVerified": false,
+        "missingSector": true
+      },
+      "pool": {
+        "hash": "5b159800e3969646864ad419e5c03dfb2f807bb0aa124e340fdba2698a1c5ae1",
+        "cases": {
+          "original": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "来源所列封板池与炸板池的截面占比。未核盘口封单、盘中开板次数或盈利概率"
+          },
+          "atUpper": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "来源所列封板池与炸板池的截面占比。未核盘口封单、盘中开板次数或盈利概率"
+          },
+          "aboveUpper": {
+            "sourceComplete": false,
+            "brokenInvalid": 1,
+            "brokenRows": 15,
+            "sealRate": null,
+            "renderedRate": null,
+            "independentRead": null,
+            "interpretation": "池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例"
+          },
+          "belowUpper": {
+            "sourceComplete": true,
+            "brokenInvalid": 0,
+            "brokenRows": 15,
+            "sealRate": 0.6153846153846154,
+            "renderedRate": 0.6153846153846154,
+            "independentRead": 0.6153846153846154,
+            "interpretation": "来源所列封板池与炸板池的截面占比。未核盘口封单、盘中开板次数或盈利概率"
+          }
+        }
+      },
+      "scope": "No external fetch. Stock field reassembly uses SDK data only. First 13 retained fields plus two empty cells as a shape control. 15:10 tests change clocks only. Original Eastmoney bytes are replayed only in the December pools. Prices are changed in named controls."
+    }
+  }
+}

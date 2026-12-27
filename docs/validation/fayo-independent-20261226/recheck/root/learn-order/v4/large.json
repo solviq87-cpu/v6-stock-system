@@ -1,0 +1,173 @@
+{
+ "node": "v22.23.4",
+ "firstReceipt": "2026-12-26T13:00:10.891000+00:00",
+ "lastReceipt": "2026-12-26T13:12:06.049000+00:00",
+ "asOf": "2026-12-26T14:00:00.000Z",
+ "scope": "Strict equivalence of late historical model and scratch replays. No writes to original archive. Not forward validation.",
+ "script": "dd856ab9b5385f02cdf4c57fae7bb341ab85e6172ddb540e47f44389de661a40",
+ "input": "f41d81c7e06b7606e76f481747af9486b1e48fdcef38d52e9dadb4b344ed504f",
+ "legacy": "f3d6b4a37888287ec723ffc753597b40c9ab64731b3b2fd2d262991820e220d0",
+ "prior": {
+  "n": 91266,
+  "daysSum": 91266,
+  "dayKeys": 82,
+  "securities": 1113,
+  "hits": 10141,
+  "hitsZt": 3262,
+  "statCells": 2439,
+  "dimensions": 17,
+  "pairs": 136,
+  "sides": 1152,
+  "sha256": "6d3ce193f48359388a0dcec52143b479a1e6e74e69e1edfd17c21e20a75e5740",
+  "issues": [],
+  "compare": null
+ },
+ "experiments": {
+  "batch": {
+   "steps": [
+    {
+     "start": 0,
+     "end": 84,
+     "added": 91266,
+     "total": 91266,
+     "excluded": {}
+    }
+   ],
+   "proofs": 1113,
+   "fullDigest": "83ebc9ae2eb71c057070491ebd8b685348504e9d463f96e6c59ab13ce22b6530",
+   "proofDigest": "b7d73c7b34aff38568a46f3e8fa5163b0ee29d3723f498a78d5d5fa8501a7039",
+   "result": {
+    "n": 91266,
+    "daysSum": 91266,
+    "dayKeys": 82,
+    "securities": 1113,
+    "hits": 10141,
+    "hitsZt": 3262,
+    "statCells": 2439,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "6d3ce193f48359388a0dcec52143b479a1e6e74e69e1edfd17c21e20a75e5740",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "noOp": {
+    "sameBytes": true,
+    "excluded": {}
+   }
+  },
+  "growing": {
+   "steps": [
+    {
+     "start": 0,
+     "end": 40,
+     "added": 42294,
+     "total": 42294,
+     "excluded": {}
+    },
+    {
+     "start": 0,
+     "end": 66,
+     "added": 28938,
+     "total": 71232,
+     "excluded": {}
+    },
+    {
+     "start": 0,
+     "end": 84,
+     "added": 20034,
+     "total": 91266,
+     "excluded": {}
+    }
+   ],
+   "proofs": 1113,
+   "fullDigest": "83ebc9ae2eb71c057070491ebd8b685348504e9d463f96e6c59ab13ce22b6530",
+   "proofDigest": "b7d73c7b34aff38568a46f3e8fa5163b0ee29d3723f498a78d5d5fa8501a7039",
+   "result": {
+    "n": 91266,
+    "daysSum": 91266,
+    "dayKeys": 82,
+    "securities": 1113,
+    "hits": 10141,
+    "hitsZt": 3262,
+    "statCells": 2439,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "6d3ce193f48359388a0dcec52143b479a1e6e74e69e1edfd17c21e20a75e5740",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "noOp": {
+    "sameBytes": true,
+    "excluded": {}
+   }
+  },
+  "rolling": {
+   "steps": [
+    {
+     "start": 0,
+     "end": 66,
+     "added": 71232,
+     "total": 71232,
+     "excluded": {}
+    },
+    {
+     "start": 5,
+     "end": 80,
+     "added": 15582,
+     "total": 86814,
+     "excluded": {}
+    },
+    {
+     "start": 19,
+     "end": 84,
+     "added": 4452,
+     "total": 91266,
+     "excluded": {}
+    }
+   ],
+   "proofs": 1113,
+   "fullDigest": "83ebc9ae2eb71c057070491ebd8b685348504e9d463f96e6c59ab13ce22b6530",
+   "proofDigest": "b7d73c7b34aff38568a46f3e8fa5163b0ee29d3723f498a78d5d5fa8501a7039",
+   "result": {
+    "n": 91266,
+    "daysSum": 91266,
+    "dayKeys": 82,
+    "securities": 1113,
+    "hits": 10141,
+    "hitsZt": 3262,
+    "statCells": 2439,
+    "dimensions": 17,
+    "pairs": 136,
+    "sides": 1152,
+    "sha256": "6d3ce193f48359388a0dcec52143b479a1e6e74e69e1edfd17c21e20a75e5740",
+    "issues": [],
+    "compare": {
+     "stat": 0,
+     "days": 0,
+     "prog": 0
+    }
+   },
+   "noOp": {
+    "sameBytes": true,
+    "excluded": {}
+   }
+  }
+ },
+ "sameContent": true,
+ "sameProofs": true,
+ "covered": [
+  1113,
+  1113,
+  1113
+ ]
+}

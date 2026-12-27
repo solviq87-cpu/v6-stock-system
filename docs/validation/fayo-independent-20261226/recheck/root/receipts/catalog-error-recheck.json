@@ -1,0 +1,173 @@
+{
+  "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "chromium": "156.0.8078.79",
+  "mode": "Disposable editor with empty working records. Real local server. GET plus login heartbeat only.",
+  "runs": [
+    {
+      "width": 390,
+      "cards": {
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 212,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "reason": "market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 987,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": []
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1074,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 1196,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      },
+      "prevented": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "cards": {
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 308,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "reason": "market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 1201,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": []
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 181,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 1033,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "reason": "请先从机会池或搜索打开个股",
+          "selected": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      },
+      "prevented": [],
+      "errors": []
+    }
+  ]
+}

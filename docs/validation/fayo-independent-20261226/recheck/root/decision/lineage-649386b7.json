@@ -1,0 +1,307 @@
+{
+  "head": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "issue": 168,
+  "issueBodyWithLF": "a0c12541bbdab1205103121e2d1633e7ae00f0a3dd090348e7751199cdd6af45",
+  "evidenceOnly": true,
+  "formalDelta": 0,
+  "sourceParts": {
+    "原452": 452,
+    "今日": 777
+  },
+  "historical": 949,
+  "registered": [
+    "C16",
+    "REPORT12",
+    "RT013",
+    "RT015"
+  ],
+  "signed": 953,
+  "remaining": 276,
+  "technical": 170,
+  "originalConditions": {
+    "外部阻断42": 42,
+    "C剩余23": 23,
+    "D依赖条件33": 33,
+    "盘中待验8": 8
+  },
+  "handoffOnly": {
+    "both": [
+      "FD007",
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R13",
+      "R14",
+      "R15",
+      "REPORT03",
+      "REPORT13",
+      "REPORT14",
+      "UI12",
+      "UI13"
+    ],
+    "devOnly": [
+      "C26",
+      "FD187",
+      "FD188",
+      "FD189",
+      "FD190",
+      "FD192",
+      "FD193",
+      "FD194",
+      "FD195",
+      "FD205",
+      "FD206",
+      "FD207",
+      "FD208",
+      "FD212",
+      "MD30",
+      "R23",
+      "STATE02",
+      "STATE03",
+      "STATE04",
+      "STATE05",
+      "STATE06",
+      "STATE07",
+      "STATE08"
+    ],
+    "independentOnly": [
+      "09.a",
+      "MD03",
+      "RT065",
+      "RT071",
+      "RT082",
+      "STR02",
+      "STR03",
+      "STR07",
+      "STR11",
+      "SYS14",
+      "SYS16",
+      "SYS49"
+    ],
+    "withinTechnical": [
+      "09.a",
+      "FD007",
+      "MD03",
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R13",
+      "R14",
+      "R15",
+      "REPORT03",
+      "REPORT13",
+      "REPORT14",
+      "RT065",
+      "RT071",
+      "RT082",
+      "STR02",
+      "STR03",
+      "STR07",
+      "STR11",
+      "SYS16",
+      "SYS49",
+      "UI12",
+      "UI13"
+    ],
+    "within106": [
+      "SYS14"
+    ]
+  },
+  "traces": [
+    {
+      "sha": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+      "tree": "624cd6938b96dda70f1a208ea324a75d10aa355b",
+      "status": {
+        "正式签收": 953,
+        "尚未完成": 247,
+        "技术通过待签收": 29
+      },
+      "packageLinks": 332,
+      "distinctOpen": 276,
+      "changedOpenColumnsZeroBased": {}
+    },
+    {
+      "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+      "status": {
+        "正式签收": 953,
+        "尚未完成": 247,
+        "技术通过待签收": 29
+      },
+      "packageLinks": 332,
+      "distinctOpen": 276,
+      "changedOpenColumnsZeroBased": {
+        "C19": [
+          10
+        ],
+        "FD176": [
+          10
+        ],
+        "FD179": [
+          10
+        ],
+        "FD182": [
+          10
+        ],
+        "FN063": [
+          10
+        ],
+        "FN082": [
+          10,
+          12
+        ],
+        "SYS46": [
+          10
+        ]
+      }
+    },
+    {
+      "sha": "522f98cebfd7adff52c422fb73255dfe01823e55",
+      "tree": "498b23bdb1ce1c464a7df65c58816452194b3fb9",
+      "status": {
+        "正式签收": 953,
+        "尚未完成": 247,
+        "技术通过待签收": 29
+      },
+      "packageLinks": 332,
+      "distinctOpen": 276,
+      "changedOpenColumnsZeroBased": {
+        "C23": [
+          10
+        ],
+        "R16": [
+          10
+        ],
+        "R18": [
+          10
+        ],
+        "R19": [
+          10
+        ],
+        "R20": [
+          10
+        ],
+        "REPORT01": [
+          10
+        ],
+        "SYS41": [
+          10
+        ]
+      }
+    },
+    {
+      "sha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "tree": "757a70268b44d6ca3297286d407011ad499a73b1",
+      "status": {
+        "正式签收": 953,
+        "尚未完成": 247,
+        "技术通过待签收": 29
+      },
+      "packageLinks": 332,
+      "distinctOpen": 276,
+      "changedOpenColumnsZeroBased": {}
+    }
+  ],
+  "verifiedInputBlobs": {
+    "649386b78cd12f41f0698da6368d01a2973d6f23:docs/validation/fayo-168-20261217/items.csv": {
+      "blob": "b32a3807c46541c09aedc05b2ea35230f75caea3",
+      "sha256": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+      "bytes": 924324
+    },
+    "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d:docs/validation/fayo-1149-development.json": {
+      "blob": "56b43f0a8f90b42a36eb5c037ced053c50b766d5",
+      "sha256": "1fee6187e893285465fda03a7fc95e6747d76a340845172b5e1e6a32387ffb2e",
+      "bytes": 448671
+    },
+    "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65:docs/validation/fayo-wb129-signoff-evidence-index-20261226.json": {
+      "blob": "6ca75146d18720cf737f327b7bc815a50531cf63",
+      "sha256": "4f83f6adc2da24ed11752e799eb9976b3a330acc62c701b927bd90b76c931f9d",
+      "bytes": 2689698
+    },
+    "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65:docs/validation/fayo-wb129-remaining-106-corrected-20261226.json": {
+      "blob": "26bac95496b2f008da5ea46b2e3271c5e43dafa6",
+      "sha256": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+      "bytes": 342365
+    },
+    "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65:docs/validation/fayo-wb129-technical-174-batch-submission-20261226.md": {
+      "blob": "3519d41e81d2b039edeb4139bd0c46a7f227622e",
+      "sha256": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+      "bytes": 187640
+    },
+    "40186199c07e7bcc1f327a894e38e01da410d8e5:docs/validation/fayo-unified-20261226/README.md": {
+      "blob": "76ec1206386222bdc95bb7f450ab0749c8099fdd",
+      "sha256": "6a2e6764ed6ea8e583c8b7dd7417deb362644e181cb13093c98a0306a8b7f267",
+      "bytes": 16192
+    },
+    "40186199c07e7bcc1f327a894e38e01da410d8e5:docs/validation/fayo-unified-20261226/ids.csv": {
+      "blob": "e9f289b893d6dbfc585c9b6412feebc8f60e87eb",
+      "sha256": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862",
+      "bytes": 44644
+    },
+    "40186199c07e7bcc1f327a894e38e01da410d8e5:docs/validation/fayo-unified-20261226/packages.csv": {
+      "blob": "f6baad4ed95fdac36d5746c055a4a7195d81c7ee",
+      "sha256": "fd0c677909ae8fd345e3b03f3021a6e4b5bce667cdfb97b77309a3d17e49efcf",
+      "bytes": 12326
+    },
+    "40186199c07e7bcc1f327a894e38e01da410d8e5:docs/validation/fayo-unified-20261226/open.csv": {
+      "blob": "92d465f3509edc42478cbad0b75d3f5bee9140ae",
+      "sha256": "d74d5495c8175d96f2f663a9f455a2c8298e155d85f918a968d2ceabb1a9924e",
+      "bytes": 216452
+    },
+    "3e29ad446a3b3f053d8090ed46a85015617723fe:docs/validation/fayo-unified-20261226/ids.csv": {
+      "blob": "e9f289b893d6dbfc585c9b6412feebc8f60e87eb",
+      "sha256": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862",
+      "bytes": 44644
+    },
+    "3e29ad446a3b3f053d8090ed46a85015617723fe:docs/validation/fayo-unified-20261226/packages.csv": {
+      "blob": "7a508d20b9eb286bb9c8d5c86100698605a24c8f",
+      "sha256": "f2c164d86c340a45964588f89ce6709f8e5d8f1ff0f5733c9e4f30ec2be9e4d1",
+      "bytes": 16090
+    },
+    "3e29ad446a3b3f053d8090ed46a85015617723fe:docs/validation/fayo-unified-20261226/open.csv": {
+      "blob": "f91f6309b6f6d5e5551ec83218055f3d5b481d04",
+      "sha256": "6463b4424d9b4ef9462b50243e92c9d931d5b92851881f10359d497d07f16b6a",
+      "bytes": 217544
+    },
+    "522f98cebfd7adff52c422fb73255dfe01823e55:docs/validation/fayo-unified-20261226/ids.csv": {
+      "blob": "e9f289b893d6dbfc585c9b6412feebc8f60e87eb",
+      "sha256": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862",
+      "bytes": 44644
+    },
+    "522f98cebfd7adff52c422fb73255dfe01823e55:docs/validation/fayo-unified-20261226/packages.csv": {
+      "blob": "db06942d21c0ae599316243395f932d5bea4be28",
+      "sha256": "48ece69c821fd4d1589fa3763cb7e3c6d6b01ff10dc3b23f01f4f1e4c2a7db49",
+      "bytes": 16887
+    },
+    "522f98cebfd7adff52c422fb73255dfe01823e55:docs/validation/fayo-unified-20261226/open.csv": {
+      "blob": "e56bf5f4dbfcfed11447f7d75db3eb1fa20b79b1",
+      "sha256": "c5472d019494110cb166135384b72d6f4995f977da225b3fcead9cca1980c2e8",
+      "bytes": 218200
+    },
+    "649386b78cd12f41f0698da6368d01a2973d6f23:docs/validation/fayo-unified-20261226/ids.csv": {
+      "blob": "e9f289b893d6dbfc585c9b6412feebc8f60e87eb",
+      "sha256": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862",
+      "bytes": 44644
+    },
+    "649386b78cd12f41f0698da6368d01a2973d6f23:docs/validation/fayo-unified-20261226/packages.csv": {
+      "blob": "db06942d21c0ae599316243395f932d5bea4be28",
+      "sha256": "48ece69c821fd4d1589fa3763cb7e3c6d6b01ff10dc3b23f01f4f1e4c2a7db49",
+      "bytes": 16887
+    },
+    "649386b78cd12f41f0698da6368d01a2973d6f23:docs/validation/fayo-unified-20261226/open.csv": {
+      "blob": "e56bf5f4dbfcfed11447f7d75db3eb1fa20b79b1",
+      "sha256": "c5472d019494110cb166135384b72d6f4995f977da225b3fcead9cca1980c2e8",
+      "bytes": 218200
+    }
+  }
+}

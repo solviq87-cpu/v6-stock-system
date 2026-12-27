@@ -1,0 +1,518 @@
+{
+  "node": "v22.23.4",
+  "head": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "files": {
+    "src/strategy/issuer-event-linkage.js": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e",
+    "src/core/optional-research-view.js": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+    "src/core/six-photo-backups.js": "c5c236ea4503e0faa8518c5028cb56128f85753e915bcb5a30a086c97cc742d0",
+    "config/six-photo-sources.json": "28c52bffe4f8deff400b8fa4b3daa050aafafb0eab2f487d7c690f817a175165",
+    "config/data-source-catalog.json": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+    "src/core/bounded-evidence-json.js": "81ef8dd874f8c26e2586f87733a98cbd325140109ac59df397fef5d373db39ad",
+    "scripts/six-photo-sources.py": "a953e0511647a4dab51d95825930aed872a0143d625c0c524694b59e27b29244",
+    "integration/optional-live-result.json": "6a19f047a250b522822369ebe3c3f2365733b0c64c3825314ef126f2031aa972",
+    "integration/optional-final-live-result.json": "969e01144adea9e346218e4cd8146973a436a180c5176ca6b144dcd22c91f2a5",
+    "integration/six-photo-live-20261106bi.json": "41d2908ed30f8a820cc27e2678d0b473d7730b3af36948a4da469046802ba17c",
+    "integration/six-photo-final-live-20261106bi.json": "f0bb95a21687af255bb50c07d1ae71c3b3b883f007dcb769fcddef3e4653ab2d",
+    "integration/six-photo-active-probe-20261106bi.json": "2c8c60093e9e54ab760f3a5b2dac1c8c79f280ff00aa96870293380c123400e3"
+  },
+  "entries": [
+    {
+      "name": "optional-live-result",
+      "reportAt": "2026-11-06T15:49:40.943+08:00",
+      "cninfoFirstObserved": "2026-11-06T15:49:20.767+08:00",
+      "reportLagMs": 20176,
+      "fileReadAtFirstSeenAtMinus1msAtPlus24hAndOneMsLater": [
+        "invalid-or-stale",
+        "invalid-or-stale",
+        "research-only",
+        "research-only",
+        "invalid-or-stale"
+      ],
+      "firm": "600519",
+      "announcementId": "1225652625",
+      "directoryTime": "2026-11-03T00:00:00.000+08:00",
+      "precision": "date-only-or-midnight",
+      "publishedAt": null,
+      "bodyVerified": false,
+      "titleHash": "abc931d811240ef82f68454fdc78269cc4d830792c8bf5a1e8d552914187324b",
+      "direction": "中性",
+      "firstJointDisplayInThisReport": "2026-11-06T15:49:40.943+08:00",
+      "flow": {
+        "date": "2026-11-06",
+        "netNative": -318894480,
+        "unit": "供应商原始单位，未独立核验",
+        "upstream": "eastmoney",
+        "flowClockFields": [],
+        "receivedAt": null
+      }
+    },
+    {
+      "name": "optional-final-live-result",
+      "reportAt": "2026-11-06T15:52:51.419+08:00",
+      "cninfoFirstObserved": "2026-11-06T15:52:48.318+08:00",
+      "reportLagMs": 3101,
+      "fileReadAtFirstSeenAtMinus1msAtPlus24hAndOneMsLater": [
+        "invalid-or-stale",
+        "invalid-or-stale",
+        "research-only",
+        "research-only",
+        "invalid-or-stale"
+      ],
+      "firm": "600519",
+      "announcementId": "1225652625",
+      "directoryTime": "2026-11-03T00:00:00.000+08:00",
+      "precision": "date-only-or-midnight",
+      "publishedAt": null,
+      "bodyVerified": false,
+      "titleHash": "abc931d811240ef82f68454fdc78269cc4d830792c8bf5a1e8d552914187324b",
+      "direction": "中性",
+      "firstJointDisplayInThisReport": "2026-11-06T15:52:51.419+08:00",
+      "flow": {
+        "date": "2026-11-06",
+        "netNative": -318894480,
+        "unit": "供应商原始单位，未独立核验",
+        "upstream": "eastmoney",
+        "flowClockFields": [],
+        "receivedAt": null
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "at": "2026-11-03T00:00:00.000+08:00",
+      "count": 0,
+      "duplicates": 0,
+      "unusable": 2,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": null,
+      "category": null,
+      "bodyVerified": null,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:49:20.767+08:00",
+      "count": 0,
+      "duplicates": 0,
+      "unusable": 2,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": null,
+      "category": null,
+      "bodyVerified": null,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:49:40.942+08:00",
+      "count": 0,
+      "duplicates": 0,
+      "unusable": 2,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": null,
+      "category": null,
+      "bodyVerified": null,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:49:40.943+08:00",
+      "count": 1,
+      "duplicates": 0,
+      "unusable": 1,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+      "category": "neutral-review",
+      "bodyVerified": false,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:52:48.318+08:00",
+      "count": 1,
+      "duplicates": 0,
+      "unusable": 1,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+      "category": "neutral-review",
+      "bodyVerified": false,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:52:51.418+08:00",
+      "count": 1,
+      "duplicates": 0,
+      "unusable": 1,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+      "category": "neutral-review",
+      "bodyVerified": false,
+      "impactScore": null
+    },
+    {
+      "at": "2026-11-06T15:52:51.419+08:00",
+      "count": 1,
+      "duplicates": 1,
+      "unusable": 0,
+      "conflicts": 0,
+      "withdrawn": 0,
+      "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+      "category": "neutral-review",
+      "bodyVerified": false,
+      "impactScore": null
+    }
+  ],
+  "isolatedModifiedCopiesOnly": {
+    "newTitle": {
+      "justBeforeLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      },
+      "atLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 0,
+        "conflicts": 1,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "conflicting",
+        "bodyVerified": false,
+        "impactScore": null
+      }
+    },
+    "withdrawn": {
+      "justBeforeLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      },
+      "atLater": {
+        "count": 0,
+        "duplicates": 0,
+        "unusable": 2,
+        "conflicts": 0,
+        "withdrawn": 1,
+        "firstAccepted": null,
+        "category": null,
+        "bodyVerified": null,
+        "impactScore": null
+      }
+    },
+    "wrongCode": {
+      "justBeforeLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 0,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      },
+      "atLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 0,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      }
+    },
+    "future": {
+      "justBeforeLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      },
+      "atLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      }
+    },
+    "conflictingCode": {
+      "justBeforeLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      },
+      "atLater": {
+        "count": 1,
+        "duplicates": 0,
+        "unusable": 1,
+        "conflicts": 0,
+        "withdrawn": 0,
+        "firstAccepted": "2026-11-06T15:49:40.943+08:00",
+        "category": "neutral-review",
+        "bodyVerified": false,
+        "impactScore": null
+      }
+    }
+  },
+  "banks": [
+    {
+      "name": "live",
+      "generatedAt": "2026-11-06T21:10:15.760+08:00",
+      "availableCount": 7,
+      "kept": {
+        "akshare.daily": {
+          "observedAt": "2026-11-06T21:09:09.900+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "673a626a136fd4b45753ac0c8b26ee44b2ea724fb5761de3ca96e2103c5b7b6c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "efinance.daily": {
+          "observedAt": "2026-11-06T21:09:25.026+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "8235aa1e2b2032f561411f4c5d25c161d0a6c746233bfd179e7e3634a146b1df",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.em": {
+          "observedAt": "2026-11-06T21:09:33.204+08:00",
+          "upstream": "eastmoney",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "c1d347eb04c8be9f70cdf6efdb9b0e648393182bad993151f64a5ab6cefa0f0c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.sina": {
+          "observedAt": "2026-11-06T21:09:43.058+08:00",
+          "upstream": "sina",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "43c2f2ba1a7b5f19887b93548e636def1b73feea97b23f7bda17f7815bd29c0e",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "cninfo.announcements": {
+          "observedAt": "2026-11-06T21:10:00.976+08:00",
+          "upstream": "cninfo",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "9dbb5b676276980519efa235de2d3a9b038a4d6907bb0c38cee26e67546d36d6",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "easyquotation.realtime": {
+          "observedAt": "2026-11-06T21:10:07.948+08:00",
+          "upstream": "sina",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "1d881dbebe425615fd4959b190d867cbd849a885f067303bb565bf4d9b2e6c55",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        }
+      },
+      "quote": {
+        "sourceAt": "2026-11-06T15:34:59.000+08:00",
+        "receiptLagMs": 20108948,
+        "status": "stale",
+        "price": 1453,
+        "previousClose": 1452,
+        "projectedVolume": null,
+        "eligibleFallback": 0
+      },
+      "dayWithoutEastmoney": null,
+      "minuteWithoutEastmoney": "akshare.minute.sina",
+      "minuteWithoutEastmoneyAndSina": null
+    },
+    {
+      "name": "final-live",
+      "generatedAt": "2026-11-06T21:13:24.454+08:00",
+      "availableCount": 7,
+      "kept": {
+        "akshare.daily": {
+          "observedAt": "2026-11-06T21:12:09.182+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "673a626a136fd4b45753ac0c8b26ee44b2ea724fb5761de3ca96e2103c5b7b6c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "efinance.daily": {
+          "observedAt": "2026-11-06T21:12:17.354+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "8235aa1e2b2032f561411f4c5d25c161d0a6c746233bfd179e7e3634a146b1df",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.em": {
+          "observedAt": "2026-11-06T21:12:25.941+08:00",
+          "upstream": "eastmoney",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "c1d347eb04c8be9f70cdf6efdb9b0e648393182bad993151f64a5ab6cefa0f0c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.sina": {
+          "observedAt": "2026-11-06T21:12:34.877+08:00",
+          "upstream": "sina",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "43c2f2ba1a7b5f19887b93548e636def1b73feea97b23f7bda17f7815bd29c0e",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "cninfo.announcements": {
+          "observedAt": "2026-11-06T21:12:52.450+08:00",
+          "upstream": "cninfo",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "9dbb5b676276980519efa235de2d3a9b038a4d6907bb0c38cee26e67546d36d6",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "easyquotation.realtime": {
+          "observedAt": "2026-11-06T21:12:59.416+08:00",
+          "upstream": "sina",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "1d881dbebe425615fd4959b190d867cbd849a885f067303bb565bf4d9b2e6c55",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        }
+      },
+      "quote": {
+        "sourceAt": "2026-11-06T15:34:59.000+08:00",
+        "receiptLagMs": 20280416,
+        "status": "stale",
+        "price": 1453,
+        "previousClose": 1452,
+        "projectedVolume": null,
+        "eligibleFallback": 0
+      },
+      "dayWithoutEastmoney": null,
+      "minuteWithoutEastmoney": "akshare.minute.sina",
+      "minuteWithoutEastmoneyAndSina": null
+    },
+    {
+      "name": "active-probe",
+      "generatedAt": "2026-11-06T21:30:13.504+08:00",
+      "availableCount": 7,
+      "kept": {
+        "akshare.daily": {
+          "observedAt": "2026-11-06T21:12:09.182+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "673a626a136fd4b45753ac0c8b26ee44b2ea724fb5761de3ca96e2103c5b7b6c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "efinance.daily": {
+          "observedAt": "2026-11-06T21:12:17.354+08:00",
+          "upstream": "eastmoney",
+          "n": 5,
+          "truncated": false,
+          "sourceSubsetHash": "8235aa1e2b2032f561411f4c5d25c161d0a6c746233bfd179e7e3634a146b1df",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.em": {
+          "observedAt": "2026-11-06T21:12:25.941+08:00",
+          "upstream": "eastmoney",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "c1d347eb04c8be9f70cdf6efdb9b0e648393182bad993151f64a5ab6cefa0f0c",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "akshare.minute.sina": {
+          "observedAt": "2026-11-06T21:12:34.877+08:00",
+          "upstream": "sina",
+          "n": 200,
+          "truncated": true,
+          "sourceSubsetHash": "43c2f2ba1a7b5f19887b93548e636def1b73feea97b23f7bda17f7815bd29c0e",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "cninfo.announcements": {
+          "observedAt": "2026-11-06T21:12:52.450+08:00",
+          "upstream": "cninfo",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "9dbb5b676276980519efa235de2d3a9b038a4d6907bb0c38cee26e67546d36d6",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        },
+        "easyquotation.realtime": {
+          "observedAt": "2026-11-06T21:30:13.501+08:00",
+          "upstream": "sina",
+          "n": 1,
+          "truncated": false,
+          "sourceSubsetHash": "1d881dbebe425615fd4959b190d867cbd849a885f067303bb565bf4d9b2e6c55",
+          "normalizedVolumeUnit": "provider-native-unverified"
+        }
+      },
+      "quote": {
+        "sourceAt": "2026-11-06T15:34:59.000+08:00",
+        "receiptLagMs": 21314501,
+        "status": "stale",
+        "price": 1453,
+        "previousClose": 1452,
+        "projectedVolume": null,
+        "eligibleFallback": 0
+      },
+      "dayWithoutEastmoney": null,
+      "minuteWithoutEastmoney": "akshare.minute.sina",
+      "minuteWithoutEastmoneyAndSina": null
+    }
+  ],
+  "counts": {
+    "akshare.daily": {
+      "distinctReceiptClocks": 2,
+      "distinctRecordArrays": 1
+    },
+    "efinance.daily": {
+      "distinctReceiptClocks": 2,
+      "distinctRecordArrays": 1
+    },
+    "akshare.minute.em": {
+      "distinctReceiptClocks": 2,
+      "distinctRecordArrays": 1
+    },
+    "akshare.minute.sina": {
+      "distinctReceiptClocks": 2,
+      "distinctRecordArrays": 1
+    },
+    "cninfo.announcements": {
+      "distinctReceiptClocks": 2,
+      "distinctRecordArrays": 1
+    },
+    "easyquotation.realtime": {
+      "distinctReceiptClocks": 3,
+      "distinctRecordArrays": 1
+    }
+  },
+  "noClaimOfProviderNewsOrFlowFirstPublication": true
+}

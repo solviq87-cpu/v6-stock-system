@@ -1,0 +1,269 @@
+﻿编号,原工作簿行,方法,路径,字段,原类型,原权限,原关联卡
+FD001,4,GET,/api/diag,ok,boolean,V,C01 C12
+FD002,5,GET,/api/diag,at,epoch ms,V,C01 C12
+FD003,6,GET,/api/diag,ts,ISO 8601,V,C01 C12
+FD004,7,GET,/api/diag,backoff,object | null,V,C01 C12
+FD005,8,GET,/api/diag,dayGuard,object | null,V,C01 C12
+FD006,9,GET,/api/diag,financial,object | null,V,C01 C12
+FD007,10,GET,/api/diag,notificationArchive.receiverDeliveryCertified,false,V,C01 C12
+FD008,11,POST,/api/test-push,ok,boolean,E,C11 C25
+FD009,12,POST,/api/test-push,gatewayStatus,accepted | rejected | unknown,E,C11 C25
+FD010,13,POST,/api/test-push,channel,string,E,C11 C25
+FD011,14,POST,/api/test-push,mask,masked string,E,C11 C25
+FD012,15,POST,/api/test-push,tip,string,E,C11 C25
+FD013,16,GET,/api/push-log,log[],delivery,E,C11
+FD014,17,GET,/api/push-log,count,integer,E,C11
+FD015,18,GET,/api/push-log,shown,integer,E,C11
+FD016,19,GET,/api/push-log,sentToday,integer,E,C11
+FD017,20,GET,/api/push-log,result,plan notice detail only,E,C11
+FD018,21,GET,/api/kline,code,symbol,V,C06
+FD019,22,GET,/api/kline,rows[].date,date string,V,C06
+FD020,23,GET,/api/kline,rows[].open,price,V,C06
+FD021,24,GET,/api/kline,rows[].close,price,V,C06
+FD022,25,GET,/api/kline,rows[].high,price,V,C06
+FD023,26,GET,/api/kline,rows[].low,price,V,C06
+FD024,27,GET,/api/kline,rows[].volume,number | null,V,C06
+FD025,28,GET,/api/kline,rows[].amount,number | null,V,C06
+FD026,29,GET,/api/kline,n,integer,V,C06
+FD027,30,GET,/api/kline,hasMore,boolean,V,C06
+FD028,31,GET,/api/kline,nextEnd,YYYYMMDD | null,V,C06
+FD029,32,GET,/api/kline,dataQuality.priceBasis,string,V,C06
+FD030,33,GET,/api/kline,dataQuality.learningEligible,boolean,V,C06
+FD031,34,GET,/api/kline,dataQuality.quoteAt,null,V,C06
+FD032,35,GET,/api/kline,dataQuality.amountMethod,reported | close-times-volume-estimate,V,C06
+FD033,36,GET,/api/search,items[],"symbol and name, price and pct may be missing",V,C05
+FD034,37,GET,/api/search,items[].code,symbol,V,C05
+FD035,38,GET,/api/search,items[].name,string,V,C05
+FD036,39,GET,/api/search,items[].price,price | null,V,C05
+FD037,40,GET,/api/search,items[].pct,percentage points | null,V,C05
+FD038,41,GET,/api/analyze,code,symbol,M,C06
+FD039,42,GET,/api/analyze,name,string,M,C06
+FD040,43,GET,/api/analyze,price,price | null,M,C06
+FD041,44,GET,/api/analyze,pct,percentage points | null,M,C06
+FD042,45,GET,/api/analyze,asOf,last bar date,M,C06
+FD043,46,GET,/api/analyze,ma.ma5,number | null,M,C06
+FD044,47,GET,/api/analyze,ma.ma10,number | null,M,C06
+FD045,48,GET,/api/analyze,ma.ma20,number | null,M,C06
+FD046,49,GET,/api/analyze,flowWhy,string | null,M,C06
+FD047,50,GET,/api/analyze,paperHidden,string,M,C06
+FD048,51,GET,/api/lock/status,role,edit | view | null,A,C13 C33
+FD049,52,GET,/api/lock/status,hasPassword,boolean,A,C13 C33
+FD050,53,GET,/api/lock/status,hasViewPassword,boolean,A,C13 C33
+FD051,54,GET,/api/lock/status,hasBoundPhone,boolean,A,C13 C33
+FD052,55,GET,/api/lock/status,boundPhone,masked string | null,A,C13 C33
+FD053,56,GET,/api/lock/status,appVer,string,A,C13 C33
+FD054,57,POST,/api/lock/change,ok,boolean,T,C14
+FD055,58,POST,/api/lock/change,role,edit | view,T,C14
+FD056,59,POST,/api/lock/change,unchanged,boolean,T,C14
+FD057,60,POST,/api/lock/change,token,private session string,T,C14
+FD058,61,POST,/api/lock/change,purpose,change-password,T,C14
+FD059,62,POST,/api/lock/pending-list,list[].req,request id,E,C15
+FD060,63,POST,/api/lock/pending-list,list[].name,string,E,C15
+FD061,64,POST,/api/lock/pending-list,list[].ts,epoch ms,E,C15
+FD062,65,POST,/api/lock/pending-list,stats.pending,integer,E,C15
+FD063,66,POST,/api/lock/pending-list,recent[],prior decision,E,C15
+FD064,67,POST,/api/lock/pending-approve,state,allowed | denied,E,C15
+FD065,68,POST,/api/lock/pending-approve,name,string,E,C15
+FD066,69,POST,/api/lock/forgot,ticket,private string,A,C14 C16
+FD067,70,POST,/api/lock/forgot,expiresIn,seconds,A,C14 C16
+FD068,71,POST,/api/lock/forgot,resendAfter,seconds,A,C14 C16
+FD069,72,POST,/api/lock/forgot,deliveryStatus,string,A,C14 C16
+FD070,73,POST,/api/lock/forgot,deliveryChannel,private-feishu,A,C14 C16
+FD071,74,POST,/api/lock/verify-code,otpToken,private string,A,C14 C16
+FD072,75,POST,/api/lock/verify-code,resetToken,private string only for reset-password,A,C14 C16
+FD073,76,POST,/api/lock/verify-code,expiresIn,seconds,A,C14 C16
+FD074,77,POST,/api/lock/bind-phone,bound,boolean,T,C16
+FD075,78,POST,/api/lock/bind-phone,masked,masked string | null,T,C16
+FD076,79,POST,/api/lock/bind-phone,ownershipVerified,false,T,C16
+FD077,80,GET,/api/lock/phone,bound,boolean,A,C16
+FD078,81,GET,/api/lock/phone,masked,masked string | null,A,C16
+FD079,82,GET,/api/lock/phone,ownershipVerified,false,A,C16
+FD080,83,GET,/api/lock/devices,items[].id,opaque device id,E,C15
+FD081,84,GET,/api/lock/devices,items[].role,edit | view,E,C15
+FD082,85,GET,/api/lock/devices,items[].ts,epoch ms,E,C15
+FD083,86,GET,/api/lock/devices,items[].idleLeftHours,number | null,E,C15
+FD084,87,GET,/api/lock/devices,viewIdleHours,number,E,C15
+FD085,88,POST,/api/lock/devices,removed,integer,E,C15
+FD086,89,POST,/api/lock/revoke,revoked,"integer, verify affected count and reread authorized devices",E,C15
+FD087,90,POST,/api/auth/code,code,private 6-digit string,E,C15
+FD088,91,POST,/api/auth/code,role,edit | view,E,C15
+FD089,92,POST,/api/auth/code,expMin,5 minutes,E,C15
+FD090,93,GET,/api/research/evidence-workbench,ok,boolean,E,C24 C40
+FD091,94,GET,/api/research/evidence-workbench,result,mode-specific object,E,C24 C40
+FD092,95,GET,/api/research/evidence-workbench,result.templates[],template in templates mode,E,C24 C40
+FD093,96,POST,/api/research/evidence-workbench,ok,boolean,E,C24 C40
+FD094,97,POST,/api/research/evidence-workbench,result,mode-specific object,E,C24 C40
+FD095,98,POST,/api/research/evidence-workbench,result.templates[],template in templates mode,E,C24 C40
+FD096,99,GET,/api/research/deep/capital-policy,result,object,E,C18
+FD097,100,GET,/api/research/deep/capital-policy,result.mode,string,E,C18
+FD098,101,GET,/api/research/deep/capital-policy,result.researchOnly,true,E,C18
+FD099,102,GET,/api/research/deep/capital-policy,result.canNotify,false,E,C18
+FD100,103,GET,/api/research/deep/capital-policy,result.canTrade,false,E,C18
+FD101,104,GET,/api/holdings,items[],holding,E,C07 C08 C09
+FD102,105,GET,/api/holdings,valuationStatus,"pending | incomplete, may be omitted",E,C07 C08 C09
+FD103,106,GET,/api/holdings,summary.capital,CNY,E,C07 C08 C09
+FD104,107,GET,/api/holdings,summary.positionPct,percentage points | null,E,C07 C08 C09
+FD105,108,GET,/api/holdings,summary.market,CNY | null,E,C07 C08 C09
+FD106,109,GET,/api/holdings,summary.profit,CNY | null,E,C07 C08 C09
+FD107,110,GET,/api/holdings,cfg.maxPosPct,percentage points,E,C07 C08 C09
+FD108,111,GET,/api/holdings,cfg.stopPct,percentage points,E,C07 C08 C09
+FD109,112,GET,/api/holdings,cfg.reducePct,percentage points,E,C07 C08 C09
+FD110,113,GET,/api/holdings,cfg.takePct,percentage points,E,C07 C08 C09
+FD111,114,GET,/api/holdings,brokerVerified,false,E,C07 C08 C09
+FD112,115,GET,/api/holdings,canTrade,false,E,C07 C08 C09
+FD113,116,POST,/api/holdings,muted,boolean for mute response,E,C07 C08 C09
+FD114,117,POST,/api/holdings,fired,integer for check response,E,C07 C08 C09
+FD115,118,POST,/api/holdings,time,string,E,C07 C08 C09
+FD116,119,GET,/api/shortline,candidates[],candidate,V,C03
+FD117,120,GET,/api/shortline,generatedAt,epoch ms,V,C03
+FD118,121,GET,/api/shortline,timing,object,V,C03
+FD119,122,GET,/api/shortline,cycle,object,V,C03
+FD120,123,GET,/api/shortline,marketFrozen,boolean,V,C03
+FD121,124,GET,/api/shortline,freezeUnavailable,boolean,V,C03
+FD122,125,GET,/api/shortline,snapshotRetained,boolean,V,C03
+FD123,126,GET,/api/shortline,snapshotDay,YYYYMMDD | null,V,C03
+FD124,127,GET,/api/opportunity-radar/receiver,result.receiver.status,available | unavailable,V,C38
+FD125,128,GET,/api/opportunity-radar/receiver,result.receiver.revision,integer | null,V,C38
+FD126,129,GET,/api/opportunity-radar/receiver,result.receiver.focus,array<symbol> | null,V,C38
+FD127,130,GET,/api/opportunity-radar/receiver,result.receiver.preferences.minimumPriority,1 | 2 | 3,V,C38
+FD128,131,POST,/api/opportunity-radar/receiver,result.receiver.status,available | unavailable,V,C38
+FD129,132,POST,/api/opportunity-radar/receiver,result.receiver.revision,integer | null,V,C38
+FD130,133,POST,/api/opportunity-radar/receiver,result.receiver.focus,array<symbol> | null,V,C38
+FD131,134,POST,/api/opportunity-radar/receiver,result.receiver.preferences.minimumPriority,1 | 2 | 3,V,C38
+FD132,135,GET,/api/state,snapshotSchemaVersion,1,M,C01 C02 C17 C38
+FD133,136,GET,/api/state,sessionRole,edit | view,M,C01 C02 C17 C38
+FD134,137,GET,/api/state,marketClock.day,YYYY-MM-DD,M,C01 C02 C17 C38
+FD135,138,GET,/api/state,marketClock.trading,boolean,M,C01 C02 C17 C38
+FD136,139,GET,/api/state,snapshotDay,YYYYMMDD | empty | null,M,C01 C02 C17 C38
+FD137,140,GET,/api/state,dashboard.observedAt,epoch ms | null,M,C01 C02 C17 C38
+FD138,141,GET,/api/state,dashboard.indices[],observation,M,C01 C02 C17 C38
+FD139,142,GET,/api/state,dashboard.mood.upRatio,percentage points | null,M,C01 C02 C17 C38
+FD140,143,GET,/api/state,dashboard.rows[],candidate,M,C01 C02 C17 C38
+FD141,144,GET,/api/state,opportunityRadar.items[],signal,M,C01 C02 C17 C38
+FD142,145,GET,/api/state,external.items.margin.note,string,M,C01 C02 C17 C38
+FD143,146,GET,/api/state,external.items.margin.rzBalance,CNY | null,M,C01 C02 C17 C38
+FD144,147,GET,/api/state,external.items.margin.rqBalance,CNY | null,M,C01 C02 C17 C38
+FD145,148,GET,/api/state,external.items.margin.totalBalance,CNY | null,M,C01 C02 C17 C38
+FD146,149,GET,/api/state,external.items.margin.date,string | null,M,C01 C02 C17 C38
+FD147,150,GET,/api/state,external.items.margin.partial,boolean,M,C01 C02 C17 C38
+FD148,151,GET,/api/state,external.items.margin.sourceQuoteAt,null,M,C01 C02 C17 C38
+FD149,152,GET,/api/state,closeSession,object | null,M,C01 C02 C17 C38
+FD150,153,GET,/api/state,closeSession.cards,object,M,C01 C02 C17 C38
+FD151,154,GET,/api/state,configRevisionHint,integer | null,M,C01 C02 C17 C38
+FD152,155,GET,/api/decision-center/pick-review,result.day,YYYY-MM-DD | null,E,C23 C37
+FD153,156,GET,/api/decision-center/pick-review,result.status,string,E,C23 C37
+FD154,157,GET,/api/decision-center/pick-review,result.asOf,epoch ms,E,C23 C37
+FD155,158,GET,/api/decision-center/pick-review,result.rows[].code,symbol,E,C23 C37
+FD156,159,GET,/api/decision-center/pick-review,result.rows[].freezeHash,digest,E,C23 C37
+FD157,160,GET,/api/decision-center/pick-review,result.rows[].price,price | null,E,C23 C37
+FD158,161,GET,/api/decision-center/pick-review,result.rows[].windows[],window,E,C23 C37
+FD159,162,GET,/api/fast-stock-moves/watch,items[].code,symbol,E,C07 C38
+FD160,163,GET,/api/fast-stock-moves/watch,items[].name,string,E,C07 C38
+FD161,164,GET,/api/fast-stock-moves/watch,items[].condition,"price condition, may be omitted",E,C07 C38
+FD162,165,GET,/api/fast-stock-moves/watch,limit,20,E,C07 C38
+FD163,166,POST,/api/fast-stock-moves/watch,items[].code,symbol,E,C07 C38
+FD164,167,POST,/api/fast-stock-moves/watch,items[].name,string,E,C07 C38
+FD165,168,POST,/api/fast-stock-moves/watch,items[].condition,"price condition, may be omitted",E,C07 C38
+FD166,169,POST,/api/fast-stock-moves/watch,limit,20,E,C07 C38
+FD167,170,GET,/api/v6/matches,snapshotId,opaque string,V,C03
+FD168,171,GET,/api/v6/matches,totalScanned,integer,V,C03
+FD169,172,GET,/api/v6/matches,totalStocks,integer,V,C03
+FD170,173,GET,/api/v6/matches,totalSignals,integer,V,C03
+FD171,174,GET,/api/v6/matches,hasMore,boolean,V,C03
+FD172,175,GET,/api/v6/matches,nextCursor,opaque string | null,V,C03
+FD173,176,GET,/api/v6/matches,items[],candidate,V,C03
+FD174,177,GET,/api/v6/matches,items[].hit[].id,string,V,C03
+FD175,178,GET,/api/v6/matches,items[].hit[].text,string,V,C03
+FD176,179,GET,/api/v6/matches,completeForScope,true,V,C03
+FD177,180,GET,/api/v6/matches,liveCertified,false,V,C03
+FD178,181,GET,/api/quant-picks,items[],candidate,M,C03
+FD179,182,GET,/api/quant-picks,count,integer,M,C03
+FD180,183,GET,/api/quant-picks,boardFallback,boolean,M,C03
+FD181,184,GET,/api/quant-picks,note,string,M,C03
+FD182,185,GET,/api/quant-picks,items[].currentCardObservation.quote,observation | null,M,C03
+FD183,186,GET,/api/quant-picks,marketFrozen,boolean,M,C03
+FD184,187,GET,/api/quant-picks,freezeUnavailable,boolean,M,C03
+FD185,188,GET,/api/quant-picks,snapshotRetained,boolean,M,C03
+FD186,189,GET,/api/quant-picks,snapshotDay,YYYYMMDD | null,M,C03
+FD187,190,POST,/api/quant-picks,items[],candidate,E,C03
+FD188,191,POST,/api/quant-picks,count,integer,E,C03
+FD189,192,POST,/api/quant-picks,boardFallback,boolean,E,C03
+FD190,193,POST,/api/quant-picks,note,string,E,C03
+FD191,194,POST,/api/quant-picks,items[].currentCardObservation.quote,observation | null,E,C03
+FD192,195,POST,/api/quant-picks,marketFrozen,boolean,E,C03
+FD193,196,POST,/api/quant-picks,freezeUnavailable,boolean,E,C03
+FD194,197,POST,/api/quant-picks,snapshotRetained,boolean,E,C03
+FD195,198,POST,/api/quant-picks,snapshotDay,YYYYMMDD | null,E,C03
+FD196,199,GET,/api/auction-resonance,items[],candidate,M,C03
+FD197,200,GET,/api/auction-resonance,count,integer,M,C03
+FD198,201,GET,/api/auction-resonance,boardFallback,boolean,M,C03
+FD199,202,GET,/api/auction-resonance,note,string,M,C03
+FD200,203,GET,/api/auction-resonance,items[].currentCardObservation.quote,observation | null,M,C03
+FD201,204,GET,/api/auction-resonance,marketFrozen,boolean,M,C03
+FD202,205,GET,/api/auction-resonance,freezeUnavailable,boolean,M,C03
+FD203,206,GET,/api/auction-resonance,snapshotRetained,boolean,M,C03
+FD204,207,GET,/api/auction-resonance,snapshotDay,YYYYMMDD | null,M,C03
+FD205,208,POST,/api/auction-resonance,items[],candidate,E,C03
+FD206,209,POST,/api/auction-resonance,count,integer,E,C03
+FD207,210,POST,/api/auction-resonance,boardFallback,boolean,E,C03
+FD208,211,POST,/api/auction-resonance,note,string,E,C03
+FD209,212,POST,/api/auction-resonance,items[].currentCardObservation.quote,observation | null,E,C03
+FD210,213,POST,/api/auction-resonance,marketFrozen,boolean,E,C03
+FD211,214,POST,/api/auction-resonance,freezeUnavailable,boolean,E,C03
+FD212,215,POST,/api/auction-resonance,snapshotRetained,boolean,E,C03
+FD213,216,POST,/api/auction-resonance,snapshotDay,YYYYMMDD | null,E,C03
+FD214,217,GET,/api/preseal,day,YYYYMMDD,E,C03
+FD215,218,GET,/api/preseal,sealedN,integer | null,E,C03
+FD216,219,GET,/api/preseal,preN,integer | null,E,C03
+FD217,220,GET,/api/preseal,preRate,percentage points | null,E,C03
+FD218,221,GET,/api/preseal,items[].code,symbol,E,C03
+FD219,222,GET,/api/preseal,items[].via,string,E,C03
+FD220,223,GET,/api/preseal,items[].result,string,E,C03
+FD221,224,GET,/api/preseal,marketFrozen,boolean,E,C03
+FD222,225,GET,/api/preseal,freezeUnavailable,boolean,E,C03
+FD223,226,GET,/api/preseal,snapshotRetained,boolean,E,C03
+FD224,227,GET,/api/preseal,snapshotDay,YYYYMMDD | null,E,C03
+FD225,228,GET,/api/intraday-strong,items[],candidate,M,C03
+FD226,229,GET,/api/intraday-strong,count,integer,M,C03
+FD227,230,GET,/api/intraday-strong,boardFallback,boolean,M,C03
+FD228,231,GET,/api/intraday-strong,note,string,M,C03
+FD229,232,GET,/api/intraday-strong,items[].currentCardObservation.quote,observation | null,M,C03
+FD230,233,GET,/api/intraday-strong,marketFrozen,boolean,M,C03
+FD231,234,GET,/api/intraday-strong,freezeUnavailable,boolean,M,C03
+FD232,235,GET,/api/intraday-strong,snapshotRetained,boolean,M,C03
+FD233,236,GET,/api/intraday-strong,snapshotDay,YYYYMMDD | null,M,C03
+FD234,237,POST,/api/intraday-strong,items[],candidate,E,C03
+FD235,238,POST,/api/intraday-strong,count,integer,E,C03
+FD236,239,POST,/api/intraday-strong,boardFallback,boolean,E,C03
+FD237,240,POST,/api/intraday-strong,note,string,E,C03
+FD238,241,POST,/api/intraday-strong,items[].currentCardObservation.quote,observation | null,E,C03
+FD239,242,POST,/api/intraday-strong,marketFrozen,boolean,E,C03
+FD240,243,POST,/api/intraday-strong,freezeUnavailable,boolean,E,C03
+FD241,244,POST,/api/intraday-strong,snapshotRetained,boolean,E,C03
+FD242,245,POST,/api/intraday-strong,snapshotDay,YYYYMMDD | null,E,C03
+FD243,246,GET,/api/wash-trend,items[],candidate,E,C03
+FD244,247,GET,/api/wash-trend,count,integer,E,C03
+FD245,248,GET,/api/wash-trend,boardFallback,boolean,E,C03
+FD246,249,GET,/api/wash-trend,note,string,E,C03
+FD247,250,GET,/api/wash-trend,marketFrozen,boolean,E,C03
+FD248,251,GET,/api/wash-trend,freezeUnavailable,boolean,E,C03
+FD249,252,GET,/api/wash-trend,snapshotRetained,boolean,E,C03
+FD250,253,GET,/api/wash-trend,snapshotDay,YYYYMMDD | null,E,C03
+FD251,254,POST,/api/wash-trend,items[],candidate,E,C03
+FD252,255,POST,/api/wash-trend,count,integer,E,C03
+FD253,256,POST,/api/wash-trend,boardFallback,boolean,E,C03
+FD254,257,POST,/api/wash-trend,note,string,E,C03
+FD255,258,POST,/api/wash-trend,marketFrozen,boolean,E,C03
+FD256,259,POST,/api/wash-trend,freezeUnavailable,boolean,E,C03
+FD257,260,POST,/api/wash-trend,snapshotRetained,boolean,E,C03
+FD258,261,POST,/api/wash-trend,snapshotDay,YYYYMMDD | null,E,C03
+FD259,262,GET,/api/config,revision,non-negative integer,E,C07 C25
+FD260,263,GET,/api/config,writable,boolean,E,C07 C25
+FD261,264,GET,/api/config,investmentAssistant,preferences,E,C07 C25
+FD262,265,GET,/api/config,cfgSet,server settings,E,C07 C25
+FD263,266,GET,/api/config,cfgRange,server ranges,E,C07 C25
+FD264,267,POST,/api/config,revision,non-negative integer,E,C07 C25
+FD265,268,POST,/api/config,writable,boolean,E,C07 C25
+FD266,269,POST,/api/config,investmentAssistant,preferences,E,C07 C25
+FD267,270,POST,/api/config,cfgSet,server settings,E,C07 C25
+FD268,271,POST,/api/config,cfgRange,server ranges,E,C07 C25

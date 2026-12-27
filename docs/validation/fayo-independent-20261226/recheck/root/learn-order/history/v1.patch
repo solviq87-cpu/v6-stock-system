@@ -1,0 +1,122 @@
+diff --git a/V6_BO/learnall.js b/V6_BO/learnall.js
+index 0d729d99..602d9d7b 100644
+--- a/V6_BO/learnall.js
++++ b/V6_BO/learnall.js
+@@ -654,21 +654,70 @@ function prune() { /* v2 是固定大小的统计立方，无需剪枝；保留
+ // prog[code] 记录「这只票最后一根已计数K线的日期」，下次只处理它之后的新K线。
+ // 这样反复调用不会把同一根K线重复计数（v1 靠"按日期整批发"，全量回填时会翻车）。
+ // 倒数第一根（今天）没有"次日"→ 不计数，等明天有新K线时回来补标签。
++// Validate the daily service stream at the caller's clock. The table reducer
++// itself also serves batch research, which may use its own ordered observations.
++function marketSessions(asOf) {
++  const {readResearchCalendar, symbolExchange} = require('./src/core/research-calendar-source');
++  const {isAShareCalendarDate, aShareCalendarDate, assessDailyBarFinality} = require('./src/core/a-share-calendar');
++  const today = aShareCalendarDate(asOf);
++  const calendars = new Map();
++  const excluded = {};
++  function mark(reason) { excluded[reason] = (excluded[reason] || 0) + 1; return null; }
++  function filter(code, ent, rows, last) {
++    const exchange = symbolExchange(code);
++    if (!exchange || (ent.code != null && ent.code !== code)) return mark('security');
++    if (!calendars.has(exchange)) {
++      const c = readResearchCalendar({asOf, symbol:code});
++      calendars.set(exchange, c.status === 'available' && c.calendar.exchange === exchange ?
++        {start:c.calendar.from, end:c.calendar.to, index:new Map(c.tradeDates.map((d,i)=>[d,i]))} : null);
++    }
++    const cal = calendars.get(exchange);
++    if (!cal) return mark('calendar');
++    const valid = [];
++    let previous = '', cursor = null;
++    for (const bar of rows) {
++      const d = bar?.date;
++      if (!isAShareCalendarDate(d) || d <= previous || d > today) return mark('date');
++      previous = d;
++      if (d < cal.start || d > cal.end) { mark('uncoveredRow'); continue; }
++      const i = cal.index.get(d);
++      if (i == null) { mark('closedRow'); continue; }
++      if (cursor != null && i !== cursor + 1) return mark('sessionGap');
++      if (d === today && !assessDailyBarFinality(d, {observedAt:ent.receivedAt, now:asOf}).usable) {
++        mark('incompleteToday'); continue;
++      }
++      const o = _pick(bar,F_OPEN), c = _pick(bar,F_CLOSE), hi = _pick(bar,F_HIGH), lo = _pick(bar,F_LOW);
++      if (!(lo > 0 && lo <= Math.min(o,c) && hi >= Math.max(o,c) && _pick(bar,F_VOL) > 0)) return mark('invalidBar');
++      valid.push(bar);
++      cursor = i;
++    }
++    if (valid.length < 6) return mark('insufficientSessions');
++    if (last && valid[0].date > last) return mark('cursorGap');
++    return valid;
++  }
++  return {filter,excluded};
++}
++
+ function ingestAll(rowsByCode, opt) {
+   const db = load();
+   const o = opt || {};
+   const thr = o.thr;
+   const stat = db.stat = db.stat || {};
++  const sessions = o.marketTime !== undefined ? marketSessions(o.marketTime) : null;
+   const prog = db.prog = db.prog || {};
+   const days = db.days = db.days || {};
+   let added = 0, skippedNoDate = 0, progressChanged = false;
+   for (const code of Object.keys(rowsByCode || {})) {
+     const ent = rowsByCode[code] || {};
+-    const rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
++    let rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
+     if (!rows || rows.length < 6) continue;
+     if (!rows[rows.length - 1] || !rows[rows.length - 1].date) { skippedNoDate++; continue; }
+     let from = 0;
+     const last = prog[code];
++    if (sessions) {
++      rows = sessions.filter(code, ent, rows, last);
++      if (!rows) continue;
++    }
+     if (last) {
+       const at = rows.findIndex(r => (r.date || '') > last);
+       if (at < 0) continue;
+@@ -697,6 +746,7 @@ function ingestAll(rowsByCode, opt) {
+   const modelChanged = added > 0 || db[REPAIRED_RULES] === true || missingDerived;
+   if (modelChanged || progressChanged) save(db, {rebuild: added > 0 || missingDerived});
+   return {
++    ...(sessions ? {excluded:sessions.excluded} : {}),
+     modelChanged, modelFingerprint:modelFingerprint(db), added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
+     rules: (db.rules && db.rules.up3 && db.rules.up3.single) ? db.rules.up3.single.length : 0,
+     rulesZt: (db.rules && db.rules.zt && db.rules.zt.single) ? db.rules.zt.single.length : 0
+diff --git a/V6_BO/server.js b/V6_BO/server.js
+index 74ff5b8d..d1cd3469 100644
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -3674,7 +3674,7 @@ async function runLearnallIngest() {
+   // ① 内存
+   for (const [code, k] of S.klines.entries()) {
+     if (k && Array.isArray(k.rows) && k.rows.length >= 6) {
+-      rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
++      rowsByCode[code] = { rows: k.rows, code:k.code, receivedAt:k.receivedAt, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+     }
+   }
+   // ② 磁盘缓存（线上沙箱没内存 K 线时靠这里）
+@@ -3690,13 +3690,13 @@ async function runLearnallIngest() {
+       try {
+         const k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8'));
+         if (k && Array.isArray(k.rows) && k.rows.length >= 6)
+-          rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
++          rowsByCode[code] = { rows: k.rows, code:k.code, receivedAt:k.receivedAt, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+       } catch {}
+     }
+   } catch (e) { console.error('[learnall] 读磁盘缓存失败:', e && e.message); }
+   const cnt = Object.keys(rowsByCode).length;
+   if (!cnt) { const db = laDb(); return { added: 0, total: db ? db.n : 0, buckets: {} }; }
+-  const r = LEARNALL.ingestAll(rowsByCode);
++  const r = LEARNALL.ingestAll(rowsByCode, {marketTime:Date.now()});
+   // Keep inference only when the original persisted model bytes are unchanged.
+   // Older adapters still take the original refresh path.
+   const sameCachedModel = r.modelFingerprint && typeof LEARNALL.modelFingerprint === 'function' &&
+@@ -28360,7 +28360,7 @@ function handle(req, res, u, body) {
+     if (!requireEditor(res, laTok, req)) return;
+     json(res, { ok: true, pending: true, note: '全市场入库中（需遍历K线缓存，约1-3分钟）' });
+     (async () => {
+-      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本` }); }
++      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本`, excluded:r.excluded || {} }); }
+       catch (e) { console.error('[learnall] ingest 失败', e && e.message); pushLog('❌ 学习入库失败', '全A股走势学习', { error: e && e.message }); }
+     })();
+     return;

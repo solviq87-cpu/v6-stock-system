@@ -1,0 +1,628 @@
+{
+ "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+ "merge": "33f68458febf051171a4e19225f14d2950803cea",
+ "mergeTree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+ "source": "ci-3e29ad44.json",
+ "history": {
+  "id": 17901045218,
+  "name": "wb129-full-regression-evidence-2b95326ef37203ebb36bd76e149c5eee000f1372",
+  "sha256": "156c206d6c3f1313ebb101554ad0948652f696a034ab3826dd536a65b1369aa9",
+  "crc": true,
+  "bytes": 34610,
+  "entries": 29,
+  "head": "2b95326ef37203ebb36bd76e149c5eee000f1372",
+  "tree": "8e82c93f1c41850a45bd2bcfd6aa7821eb3af935",
+  "run": 51918206116,
+  "observed": {
+   "tests": 201,
+   "pass": 188,
+   "fail": 13,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "files": {
+   "V6_BO/tests/wb126-lineage-acceptance-1229.test.mjs": {
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "2a6966c63da3d125ed490b109e9a1b684a1580d06aad9d180c24a0378c70446a",
+    "failed": []
+   },
+   "V6_BO/tests/wb127-total-taskbook-closure.test.mjs": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "fe9989b77f312bc786da795c4fc5fe3f06381f56d7c6bc4e1038e97db5b48f36",
+    "failed": []
+   },
+   "V6_BO/tests/wb128-real-verification.test.mjs": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "a8c7471713fa1d997fb9fe11d7defd8335a49d0b909c084505c7faf02c0c653e",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-architecture-audit.test.mjs": {
+    "tests": 11,
+    "pass": 5,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 1,
+    "sha256": "75d2dc25085d56260abfff81bfadb500bfab6cd5a958157acfc8588e2303eff1",
+    "failed": [
+     "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+     "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+     "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+     "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+     "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+     "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+    ]
+   },
+   "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": {
+    "tests": 15,
+    "pass": 14,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 1,
+    "sha256": "41194c51c6b091b2665ad136ad5d84159e92f890770ffca9d27b9f68aa5bf17f",
+    "failed": [
+     "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+    ]
+   },
+   "V6_BO/tests/wb129-c03-c37-closure.test.mjs": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "ad4618d1f35a9902be68bcce7d49aeafc31c4e0ad75b6800eee7618e60fdf2a4",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-closure-substance.test.mjs": {
+    "tests": 12,
+    "pass": 8,
+    "fail": 4,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 1,
+    "sha256": "90abc985e2504bab990f7e1c5f82b7a7dcbc77388a3d3930cc51e9ff7bc2a86f",
+    "failed": [
+     "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+     "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+     "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+     "S3-K3 requires both independent restores, the exact server and private-read denial"
+    ]
+   },
+   "V6_BO/tests/wb129-dual-branch-integration.test.mjs": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "1de263247cdcafeab47d3e1f1831a544c8becee46c1e27baeef44395be3239dd",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-eight-api-groups.test.mjs": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "7493ac2581776a10961990a80424c0be1d00bccfbadb5f671615188dbcd2dc86",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-execution-constraints.test.mjs": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "ad132fb1bd0ce9e6e7bbb268a9370acab87598b449181d1f259415a0dd8274cb",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-factor-learning-verification.test.mjs": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "84caadac217b4dd8308e9c9cd0d41c673b56cf1f3d22e54e11ae131e183654e4",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-intraday-consumers.test.mjs": {
+    "tests": 8,
+    "pass": 7,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 1,
+    "sha256": "c71d525685b8f18c6653abf720f46ced36c81b67337520d21856b39e93d61d19",
+    "failed": [
+     "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+    ]
+   },
+   "V6_BO/tests/wb129-learning-ledger.test.mjs": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "d7bd0df4c54599f1aeb24abdfa07a750729532d92d0c38cdecf2663d5686e25a",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-phoenix-dom-integration.test.mjs": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "4fb9c59e66f9dd3ecb1d6ea1f5874b03be982ea3946bd3ebd35221c57eb6cc10",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-pit-security-identity.test.mjs": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "7d5f7d3f7d670bd498ad0db1b52e1212059777052747803e226a698460d84bcd",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-realtime-gates.test.mjs": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "6786901b99591238f1f2bb9964547902c92cbf5e633fd120a33674c8134d8e41",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-research-evidence.test.mjs": {
+    "tests": 15,
+    "pass": 15,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "94e97d97e22d805e83fa373a6811e1c8a6a92ddd098a6aac61f3a36be0f6dfc4",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-scheduler-fault-recovery.test.mjs": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "125a46b13fa3bf0a134ca6731e214abd3115ccfb29f9ae672adb2337e484f5ba",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-shadow-receipt-scope.test.js": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "3b10492d987e35072460bc30dab287fa2029230ac7467c37c4bdde2f2efe201f",
+    "failed": []
+   },
+   "V6_BO/tests/wb129-strategy-pools.test.mjs": {
+    "tests": 15,
+    "pass": 14,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 1,
+    "sha256": "a43d8b4cea345af9d0a50bc25b82ff590166f658e170e4a286f1d4e501d485ef",
+    "failed": [
+     "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+    ]
+   },
+   "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "192387f65c75ae10e35b675d6db875b4e80b35a98bf5ea300572171fb2272d0c",
+    "failed": []
+   },
+   "V6_BO/tests/fayo-integration-http-1229.test.js": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "sha256": "95ad293fc743ffd8c2f8a44d8bb90fbc54ff9aa33ddb6baae36c1955235f2da7",
+    "failed": []
+   }
+  },
+  "flock": "real-exclusive-lock-confirmed"
+ },
+ "artifacts": [
+  {
+   "id": 17915747418,
+   "name": "ci-result-browser-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "c86aa2923a2838efc07471d640041f49e4ab0a67fc348aba20dce7d366a945ec",
+   "crc": true,
+   "bytes": 162888,
+   "entries": 1
+  },
+  {
+   "id": 17915508053,
+   "name": "ci-browser-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "7ee806658d65f2b1c2f2385338933783aaf9d5607d88dbf56311d50701a83b5d",
+   "crc": true,
+   "bytes": 382194,
+   "entries": 87,
+   "planLevel": "L4",
+   "changedPaths": 4566
+  },
+  {
+   "id": 17915393515,
+   "name": "v6-isolated-ui-geometry-5961",
+   "sha256": "17d53bce1e32f9913dab8f6b734e505f843bb27480d5445cd30d03ccffbde44b",
+   "crc": true,
+   "bytes": 154343610,
+   "entries": 950
+  },
+  {
+   "id": 17916003405,
+   "name": "ci-backend-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "473bdd9a57c29f0262e93d4c69135b958306ba32fca23c361b6009527123e725",
+   "crc": true,
+   "bytes": 323396,
+   "entries": 6,
+   "planLevel": "L4",
+   "changedPaths": 4566
+  },
+  {
+   "id": 17915274725,
+   "name": "ci-result-backend-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "06afff303bce86cb6dd0f5ff67f4e0b6b344342fd467b46549e65612473c27aa",
+   "crc": true,
+   "bytes": 160874,
+   "entries": 1
+  },
+  {
+   "id": 17914518585,
+   "name": "fayo-source-audit-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "83c224812ddb3caa2f68731c5a1e6c5d026ac2407c8419d5340996faaf0b77e5",
+   "crc": true,
+   "bytes": 1191811,
+   "entries": 7
+  },
+  {
+   "id": 17914129886,
+   "name": "ci-impact-33f68458febf051171a4e19225f14d2950803cea",
+   "sha256": "d943694008fd11382d03362e8d2b3681d13c3a3791f34742ec2db1c3beac0c16",
+   "crc": true,
+   "bytes": 160545,
+   "entries": 2,
+   "planLevel": "L4",
+   "changedPaths": 4566
+  },
+  {
+   "id": 17915516181,
+   "name": "ci-push-impact-3e29ad446a3b3f053d8090ed46a85015617723fe",
+   "sha256": "3f6f06669ba86393dabea8b842272b70d6fb4d2eacfbe3eac1779132dc990541",
+   "crc": true,
+   "bytes": 2782,
+   "entries": 3,
+   "planLevel": "L4",
+   "changedPaths": 18
+  },
+  {
+   "id": 17915695553,
+   "name": "wb129-full-regression-evidence-3e29ad446a3b3f053d8090ed46a85015617723fe",
+   "sha256": "bbccf5fee9dd30af803f178eb25338090cc94615a533bf47a20723f69033725f",
+   "crc": true,
+   "bytes": 31672,
+   "entries": 29,
+   "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+   "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+   "run": 51956350702,
+   "observed": {
+    "tests": 203,
+    "pass": 203,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "files": {
+    "V6_BO/tests/wb126-lineage-acceptance-1229.test.mjs": {
+     "tests": 4,
+     "pass": 4,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "21aea99b9f46fc3ae8d4422609cfca98ec0b5e4717eda69dc6ed3d50d817d1b8",
+     "failed": []
+    },
+    "V6_BO/tests/wb127-total-taskbook-closure.test.mjs": {
+     "tests": 8,
+     "pass": 8,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "9a97863926cca2d880ae9ad3c713bd04cebcd89ecf905f7e1ac5e721fd31f3c9",
+     "failed": []
+    },
+    "V6_BO/tests/wb128-real-verification.test.mjs": {
+     "tests": 7,
+     "pass": 7,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "4f8cbda356fd7a9492cd53307c689689bf0633ee0a3b337f09ae9f42bdd96d58",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-architecture-audit.test.mjs": {
+     "tests": 13,
+     "pass": 13,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "e142d5a0d6ca38cc902c936d0d26995ee76460747afea752ae0baff74e7bd250",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": {
+     "tests": 15,
+     "pass": 15,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "b7ae4d0c3ddd85ef4dbabb57113a63709f5c47d16df1bd1fefcc4eeac156e4e9",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-c03-c37-closure.test.mjs": {
+     "tests": 11,
+     "pass": 11,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "a42eb938413bec5cca2d33ed952ca6d02397e90f80303e42de928ce12d669373",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-closure-substance.test.mjs": {
+     "tests": 12,
+     "pass": 12,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "8c5985dde6a48b93466e40dc678a58793c48654072c4b71bdbea725d67791477",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-dual-branch-integration.test.mjs": {
+     "tests": 12,
+     "pass": 12,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "fb93736d4fc5c96cb82ccfc81f5dce6ad0079936208347617ab3706f2083a01b",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-eight-api-groups.test.mjs": {
+     "tests": 12,
+     "pass": 12,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "865cb7ef901ad0344064ed6dd11349fb4a6659db4a9eec1a99fb23f68fdc6ae0",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-execution-constraints.test.mjs": {
+     "tests": 10,
+     "pass": 10,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "e0efbc326d680d8d6b9fcaf0bcb916a1aa7c547963b0610543b51d2d83c782af",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-factor-learning-verification.test.mjs": {
+     "tests": 6,
+     "pass": 6,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "03ed073f8a1c7a8faecd64d9b592a6a20e1c3deea15aef0db67e8de364000107",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-intraday-consumers.test.mjs": {
+     "tests": 8,
+     "pass": 8,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "049d4d261724d2a042c83cd5bb640f1810e140733031f894d61c1fc8baf2c2ed",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-learning-ledger.test.mjs": {
+     "tests": 7,
+     "pass": 7,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "02084b6f0cf476d3a30ab26cec9f734864558ef8907f7c82233ed825392bdfc5",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-phoenix-dom-integration.test.mjs": {
+     "tests": 7,
+     "pass": 7,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "c63d32c876a7032f60423c712cdb4969b936eaaa45eeb720b5d0d0ef46d736f8",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-pit-security-identity.test.mjs": {
+     "tests": 8,
+     "pass": 8,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "c2047f4214ed2da305cabc2a994601e641545b9b67f0383f1c7951c659069a9d",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-realtime-gates.test.mjs": {
+     "tests": 9,
+     "pass": 9,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "3775b946990bbc06a84585566ac8be1b7fc3bf75a81135c86be2f7fa6f864002",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-research-evidence.test.mjs": {
+     "tests": 15,
+     "pass": 15,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "9a406a79504dc34d0ea767d3309de60c745e9828f0979fa5ee575d066be92ad2",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-scheduler-fault-recovery.test.mjs": {
+     "tests": 14,
+     "pass": 14,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "87fdad33673f0b1d6daf72fbfa016061b01658b1dd7f6094900a3a7c8684ab56",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-shadow-receipt-scope.test.js": {
+     "tests": 2,
+     "pass": 2,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "fa82bd9d212bd2ae2e00c0810f747f39d31c1ed1def9e8b640321213f5f365f0",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-strategy-pools.test.mjs": {
+     "tests": 15,
+     "pass": 15,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "feb6e16a9d955c8bd1e92fec6f3485a0ba48bece3b613be1e74c69a9dbad6745",
+     "failed": []
+    },
+    "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs": {
+     "tests": 7,
+     "pass": 7,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "fadf35fba84bb132afff6c494be4c578146ca4b3ab782cfe4590ca631077477e",
+     "failed": []
+    },
+    "V6_BO/tests/fayo-integration-http-1229.test.js": {
+     "tests": 1,
+     "pass": 1,
+     "fail": 0,
+     "cancelled": 0,
+     "skipped": 0,
+     "todo": 0,
+     "exit": 0,
+     "sha256": "7c7012dd4cb6d10f1366a89b4e17ecc101b092748d4aa5b0056358a9d00d4e60",
+     "failed": []
+    }
+   },
+   "flock": "real-exclusive-lock-confirmed"
+  }
+ ],
+ "matchingTrees": true
+}

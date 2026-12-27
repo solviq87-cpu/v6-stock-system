@@ -1,0 +1,168 @@
+{
+  "source": {
+    "path": "docs/validation/fayo-ui-handoff-20261217/index.html",
+    "ref": "fd1d89804c6746978c1002d67ba6f060532c1205",
+    "blob": "cd986b92de3e215b3d60d10bbf45faa72aa9fe85",
+    "repository": "solviq87-cpu/v6-stock-system",
+    "at": "2026-12-27 06:24:11 UTC"
+  },
+  "pr": {
+    "number": 1146,
+    "state": "open",
+    "merged": false,
+    "draft": false,
+    "head": "fd1d89804c6746978c1002d67ba6f060532c1205",
+    "updated": "2026-12-17T09:04:02Z",
+    "files": 9
+  },
+  "runs": {
+    "pull_request": {
+      "ok": true,
+      "n": 3,
+      "items": [
+        {
+          "id": 50016017006,
+          "workflow": 418480263,
+          "status": "completed",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "id": 154177204083,
+              "name": "commit-status-coverage",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 50016016999,
+          "workflow": 410113067,
+          "status": "completed",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "id": 154177204959,
+              "name": "verify-web",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894557,
+              "name": "cloud-records-real-login",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894570,
+              "name": "cloud-records-http-auth",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894644,
+              "name": "cloud-records-ledger-anchor-audit",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894646,
+              "name": "cloud-records-cas-client",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894694,
+              "name": "cloud-records-cas",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894704,
+              "name": "cloud-records-backup-preflight",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894760,
+              "name": "verify",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894809,
+              "name": "a-share-session-data-quality",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894820,
+              "name": "multi-source-data-lineage",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894859,
+              "name": "workbuddy-readonly-audit",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177894860,
+              "name": "cloud-ledger-failclosed",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 50016016858,
+          "workflow": 412010695,
+          "status": "completed",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "id": 154177204940,
+              "name": "visual-geometry",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    "push": {
+      "ok": true,
+      "n": 1,
+      "items": [
+        {
+          "id": 50016007190,
+          "workflow": 418454019,
+          "status": "completed",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "id": 154177170694,
+              "name": "select",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177287667,
+              "name": "per-sha-fd1d89804c6746978c1002d67ba6f060532c1205",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 154177563069,
+              "name": "per-commit-evidence",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "at": "2026-12-27 06:24:37 UTC",
+  "scope": "Commit-filtered workflow query, first page of latest jobs. Run projection omits head_sha. Compare to #1146 head and the original archived checks. No rerun."
+}

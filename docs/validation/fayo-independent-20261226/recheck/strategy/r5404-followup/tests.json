@@ -1,0 +1,37 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "patch": "a698e5155560649708bb01cb4946331db70b285407c391986e0ed2455f35ddc9",
+  "definition": "78a674845c920b4729c7605571d6d0cd0cbcc07ce733f88574506fc74734c5ee",
+  "command": "node --test --test-concurrency=1 --test-reporter=tap tests/nova-auction-review-summary.test.mjs",
+  "runs": [
+    {
+      "tap": "247d64effe1335e614f571ca05c8a89b3e0cc6b9e09e3236444698e77097bc9f",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "report": "452f1c5342fd3f9a943fa1bfb1c1a7b845ce5230dffa63b5aebd5deb24878d04",
+      "test": "ed2b4dc0181513060fb2e865e94679819ec7545df1715902cef6b8ddc6293fd0",
+      "module": "1cd65af1fc4a0d376c321ef76f71119aca610c082afc29882ab6824082ffe765"
+    },
+    {
+      "tap": "c34b0504a0c98b399a90cce95a60956ed9047337d985d5ef9c8eaf569b98e377",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "report": "162baa3170115542c0475e9d44c8eb42d198b3d2d1eab1f2aa891e703133f0d5",
+      "test": "ed2b4dc0181513060fb2e865e94679819ec7545df1715902cef6b8ddc6293fd0",
+      "module": "2bbd1449a443e4fdcfd8b050616f8871a1cc75cfd9fa88026e92317571c100a6"
+    }
+  ],
+  "scope": "Local, no identities or service. The first copy omitted V6_BO/strategies. It failed module resolution. The isolated copy was completed from the same root before the successful run."
+}

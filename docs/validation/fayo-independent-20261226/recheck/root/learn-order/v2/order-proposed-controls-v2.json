@@ -1,0 +1,140 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "scope": "Mutations of real late-history series selected for a discriminating Dec 1 label. Not live trading, not production, not performance sampling.",
+  "sources": {
+    "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "server.js": "0091890e6e1d7afec8ef358d034a8f59e6c815ae6e3b6dd860e8d6dca1830081",
+    "learnall.js": "ca9dedc8c8c8eddd63a6662975b2a93fe75a14f43caa53b05a2df90b297f830e"
+  },
+  "sourcePayload": "f41d81c7e06b7606e76f481747af9486b1e48fdcef38d52e9dadb4b344ed504f",
+  "mode": "controls",
+  "tickerByCase": {
+    "gap": "000002",
+    "duplicate": "000011",
+    "reordered": "000504",
+    "missing-day": "000518",
+    "wrong-market-day": "000560",
+    "no-price": "000636",
+    "bad-volume": "000657",
+    "bad-date": "000691",
+    "missing-tail-day": "000722",
+    "zero-change": "000733",
+    "growing": "000766",
+    "whole": "000786"
+  },
+  "initial": {
+    "post": 200,
+    "status": {
+      "n": 228,
+      "hits": 20,
+      "hitsZt": 7,
+      "ver": 3,
+      "codes": 3,
+      "days": 82,
+      "lastDay": "2026-12-24"
+    },
+    "daySum": 228,
+    "rawFingerprint": "9e2e448c81656ec04b3e2bd8c28aff4bac349f153b12237d38e073e05b47a31d",
+    "samplesOnDec1": 2,
+    "wrongCalendarKeys": [],
+    "progress": {
+      "gap": null,
+      "duplicate": null,
+      "reordered": null,
+      "missing-day": null,
+      "wrong-market-day": null,
+      "no-price": null,
+      "bad-volume": null,
+      "bad-date": null,
+      "missing-tail-day": null,
+      "zero-change": "2026-12-24",
+      "growing": "2026-11-30",
+      "whole": "2026-12-24"
+    },
+    "excluded": {
+      "sessionGap": 1,
+      "sequenceOrEvidence": 5,
+      "invalidBar": 2,
+      "missingTailDate": 1
+    },
+    "fingerprints": {
+      "stat": "a9891a74f64339e2350f476a6606c12d012d6dab164042f2be9be4d0ac707208",
+      "days": "f28022d74581e2b5b9273e8345bad0b8152b168ce543311ad30bf1723ad7b99c",
+      "prog": "6a04f99a1ae23b1c71e0835de9ab49b9677d08f1b601d7e41856107b3cb8eb74",
+      "buckets": "ab610d66e647a1cdcbff9b015fd4fa1d12879865ad2f0f2043a3229d06cc84dc",
+      "rules": "9b7be5ba58429a318f14fa6bee89ffe2c5de7284a5868257b4a2c3df1c5b1949"
+    },
+    "canonical": "338f5720d247034f03aaade30c267725127c2bdd8d1fb0ca82d6e6ee4aa2892d",
+    "cells": 1843,
+    "rules": {
+      "up3": {
+        "single": 0,
+        "pair": 4
+      },
+      "zt": {
+        "single": 0,
+        "pair": 0
+      }
+    }
+  },
+  "completeInput": {
+    "post": 200,
+    "status": {
+      "n": 984,
+      "hits": 129,
+      "hitsZt": 59,
+      "ver": 3,
+      "codes": 12,
+      "days": 82,
+      "lastDay": "2026-12-24"
+    },
+    "daySum": 984,
+    "rawFingerprint": "3f828cd479777b3f590ed32b8b368d0266e249bccb1c2ace2b6147d08116a283",
+    "samplesOnDec1": 12,
+    "wrongCalendarKeys": [],
+    "progress": {
+      "gap": "2026-12-24",
+      "duplicate": "2026-12-24",
+      "reordered": "2026-12-24",
+      "missing-day": "2026-12-24",
+      "wrong-market-day": "2026-12-24",
+      "no-price": "2026-12-24",
+      "bad-volume": "2026-12-24",
+      "bad-date": "2026-12-24",
+      "missing-tail-day": "2026-12-24",
+      "zero-change": "2026-12-24",
+      "growing": "2026-12-24",
+      "whole": "2026-12-24"
+    },
+    "excluded": {},
+    "fingerprints": {
+      "stat": "c02d9ed9c053d7dba1bfc99e91861a34d8ffff44deea433dc05c2ab387b7ff54",
+      "days": "af4b263a3ad6b4b22fbc71a9204a6c9118ae418ab100113b309c426f3835cc37",
+      "prog": "8e4cfe8bba1122425a6aa721b23a8b2a04aaf773f848b1b06331a5afe172e902",
+      "buckets": "3f5d33bec69f1d8bdbce9aafaf4e58e3cf079b83c087806ec0ba2ffd49394232",
+      "rules": "636c45427cf96be52d9434b7db4e76ad287ec5a923c7c43828a4a60d597f7377"
+    },
+    "canonical": "41478aed45632bdd0ec01f7807fd07f76304f0dbfb8a3494215870af4c4c4755",
+    "cells": 2381,
+    "rules": {
+      "up3": {
+        "single": 8,
+        "pair": 40
+      },
+      "zt": {
+        "single": 8,
+        "pair": 40
+      }
+    }
+  },
+  "replayIdentical": true,
+  "completeReference": {
+    "n": 984,
+    "hits": 129,
+    "codes": 12,
+    "days": 82
+  },
+  "outboundCalls": 0,
+  "realMessages": 0,
+  "allRequestsOnLoopback": true
+}

@@ -1,0 +1,1652 @@
+{
+ "observedAt": "2026-12-27T05:19:49+00:00",
+ "head": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+ "base": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+ "branch": "integration/fayo-wb129-phoenix-20261226",
+ "provisionalMerge": "b4d00c02d9fd5499687c0e0c5652f78f3b1687b4",
+ "state": "open",
+ "draft": false,
+ "mergeable": true,
+ "merged": false,
+ "commits": {
+  "19739e0ab5c7fef6c40ec41002877c2fe1c30e89": {
+   "tree": "959202feff5ad8ee2c71019341966d14f7a95584",
+   "parents": [
+    "649386b78cd12f41f0698da6368d01a2973d6f23"
+   ]
+  },
+  "b4d00c02d9fd5499687c0e0c5652f78f3b1687b4": {
+   "tree": "959202feff5ad8ee2c71019341966d14f7a95584",
+   "parents": [
+    "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+    "19739e0ab5c7fef6c40ec41002877c2fe1c30e89"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "id": 52061673893,
+   "name": "V6 UI Browser Geometry",
+   "event": "pull_request",
+   "run_attempt": 1,
+   "status": "in_progress",
+   "conclusion": null,
+   "created_at": "2026-12-27T05:16:39Z",
+   "updated_at": "2026-12-27T05:16:43Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061673893",
+   "jobs": [
+    {
+     "id": 160975917983,
+     "name": "visual-geometry",
+     "status": "in_progress",
+     "conclusion": null,
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": null,
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Install existing locked AST parser",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Determine impacted real browser consumers and layout scope",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Compute exact browser evidence identity",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Restore browser evidence index",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Verify prior exact browser run and job",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Install existing locked static build dependencies",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Find pre-installed Chromium/Google Chrome",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Install free Chinese fonts for accurate visual review",
+       "conclusion": "success"
+      },
+      {
+       "number": 12,
+       "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Reject a browser test clock that moves backward",
+       "conclusion": "success"
+      },
+      {
+       "number": 14,
+       "name": "Check original offline PDF parser runtime for native financial evidence",
+       "conclusion": "success"
+      },
+      {
+       "number": 15,
+       "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+       "conclusion": null
+      },
+      {
+       "number": 16,
+       "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+       "conclusion": null
+      },
+      {
+       "number": 17,
+       "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+       "conclusion": null
+      },
+      {
+       "number": 18,
+       "name": "Save temporary fixture screenshots and geometry for reviewers",
+       "conclusion": null
+      },
+      {
+       "number": 19,
+       "name": "State QA boundaries",
+       "conclusion": null
+      },
+      {
+       "number": 20,
+       "name": "Record browser selection, real results and field limitations",
+       "conclusion": null
+      },
+      {
+       "number": 21,
+       "name": "Preserve browser scoped evidence and per-suite failure logs",
+       "conclusion": null
+      },
+      {
+       "number": 22,
+       "name": "Preserve small immutable completion input",
+       "conclusion": null
+      },
+      {
+       "number": 42,
+       "name": "Post Restore browser evidence index",
+       "conclusion": null
+      },
+      {
+       "number": 43,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": null
+      },
+      {
+       "number": 44,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": null
+      }
+     ]
+    }
+   ],
+   "artifacts": []
+  },
+  {
+   "id": 52061673880,
+   "name": "V6 Release Gate Quiescence Guard",
+   "event": "pull_request",
+   "run_attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T05:16:39Z",
+   "updated_at": "2026-12-27T05:16:55Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061673880",
+   "jobs": [
+    {
+     "id": 160975917690,
+     "name": "live quiescence regression (only when runtime deps are supplied)",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": "2026-12-27T05:16:54Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Detect runtime dependencies (honest skip if absent)",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Run live builtin-probe regression",
+       "conclusion": "skipped"
+      },
+      {
+       "number": 9,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160975917898,
+     "name": "release-gate static invariants",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": "2026-12-27T05:16:54Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Guard patch invariants (builtin probe is authoritative, external never overrides)",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Syntax-check stored regression script",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Assert recorded result is 15/15 with no production touch",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 12,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": []
+  },
+  {
+   "id": 52061673912,
+   "name": "V6 CI",
+   "event": "pull_request",
+   "run_attempt": 1,
+   "status": "in_progress",
+   "conclusion": null,
+   "created_at": "2026-12-27T05:16:39Z",
+   "updated_at": "2026-12-27T05:18:34Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061673912",
+   "jobs": [
+    {
+     "id": 160975917963,
+     "name": "verify-web",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": "2026-12-27T05:18:30Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Install existing locked AST parser for change analysis",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Determine actual diff, causal dependencies and risk",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Preserve immutable plan for backend validation",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Install pinned web build and test dependencies",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Build and verify causal browser research",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Audit exact tracked tree and static source references (metadata only)",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Save exact-commit non-sensitive audit inventory",
+       "conclusion": "success"
+      },
+      {
+       "number": 12,
+       "name": "Record web CI evidence in workflow summary",
+       "conclusion": "success"
+      },
+      {
+       "number": 22,
+       "name": "Post Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+       "conclusion": "success"
+      },
+      {
+       "number": 23,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 24,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 25,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515409,
+     "name": "cloud-records-backup-preflight",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:50Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Test no-write backup validation and source integrity rejection",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515417,
+     "name": "cloud-records-cas",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:34Z",
+     "completed_at": "2026-12-27T05:18:51Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Check append-only ledger, CAS conflicts, idempotency and child process races",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515421,
+     "name": "cloud-records-real-login",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:47Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify full V6 login and private CAS HTTP without real accounts or network",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515435,
+     "name": "cloud-records-ledger-anchor-audit",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:45Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Detect valid-chain rollback and reject nonauthoritative recovery claims",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515436,
+     "name": "workbuddy-readonly-audit",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:46Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify private credentials never escape and only GET requests are allowed",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515446,
+     "name": "cloud-records-http-auth",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:49Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify real localhost HTTP boundaries with synthetic tokens only",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515483,
+     "name": "a-share-session-data-quality",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:50Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Compile research-only calendar and halt evidence gate",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Audit open sessions, provider-declared halts, shared missing dates and point-in-time boundaries",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515503,
+     "name": "cloud-records-cas-client",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:48Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify browser-compatible CAS client against isolated real HTTP store",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515504,
+     "name": "cloud-ledger-failclosed",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:44Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Missing or unreadable cloud ledger must never be overwritten",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976515522,
+     "name": "verify",
+     "status": "in_progress",
+     "conclusion": null,
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": null,
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Read the exact checkout-bound impact plan",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Install existing locked AST parser",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Compute exact source, environment and configuration evidence key",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Restore evidence index only, never authoritative test state",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Independently verify indexed run and job evidence",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Draft batch preflight without repeating complete acceptance",
+       "conclusion": "skipped"
+      },
+      {
+       "number": 11,
+       "name": "Run precise impacted module and business tests",
+       "conclusion": "skipped"
+      },
+      {
+       "number": 12,
+       "name": "Validate workflow syntax and Actions context availability",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Audit cloud model dependencies and shipped page resources",
+       "conclusion": null
+      },
+      {
+       "number": 14,
+       "name": "Verify archived source intake guards (offline fixtures only)",
+       "conclusion": null
+      },
+      {
+       "number": 15,
+       "name": "Cache pinned ML downloads only when this job actually installs them",
+       "conclusion": null
+      },
+      {
+       "number": 16,
+       "name": "Install Python ML test dependencies",
+       "conclusion": null
+      },
+      {
+       "number": 17,
+       "name": "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+       "conclusion": null
+      },
+      {
+       "number": 18,
+       "name": "Verify complete engineering archive integrity, reproducibility and privacy guards",
+       "conclusion": null
+      },
+      {
+       "number": 19,
+       "name": "Build and verify the full real source tree without deploying",
+       "conclusion": null
+      },
+      {
+       "number": 20,
+       "name": "Verify source and run tests",
+       "conclusion": null
+      },
+      {
+       "number": 21,
+       "name": "Verify independent A-share strategy lab",
+       "conclusion": null
+      },
+      {
+       "number": 22,
+       "name": "Eight-point integration regression (offline evidence only)",
+       "conclusion": null
+      },
+      {
+       "number": 23,
+       "name": "Four-yellow remediation regression (network is mocked, never deliver externally)",
+       "conclusion": null
+      },
+      {
+       "number": 24,
+       "name": "Audit fourteen market-source registrations (offline only)",
+       "conclusion": null
+      },
+      {
+       "number": 25,
+       "name": "Eleven-workstream release structure preflight (not production approval)",
+       "conclusion": null
+      },
+      {
+       "number": 26,
+       "name": "Isolated full-server HTTP startup smoke",
+       "conclusion": null
+      },
+      {
+       "number": 27,
+       "name": "Normal initialization and offline research with kernel-enforced egress denial",
+       "conclusion": null
+      },
+      {
+       "number": 28,
+       "name": "Record backend CI evidence in workflow summary",
+       "conclusion": null
+      },
+      {
+       "number": 29,
+       "name": "Record scoped acceptance, actual outcomes and remaining field verification",
+       "conclusion": null
+      },
+      {
+       "number": 30,
+       "name": "Preserve scoped CI evidence and failures",
+       "conclusion": null
+      },
+      {
+       "number": 31,
+       "name": "Preserve small immutable completion input",
+       "conclusion": null
+      },
+      {
+       "number": 59,
+       "name": "Post Restore evidence index only, never authoritative test state",
+       "conclusion": null
+      },
+      {
+       "number": 60,
+       "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+       "conclusion": null
+      },
+      {
+       "number": 61,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": null
+      },
+      {
+       "number": 62,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": null
+      }
+     ]
+    },
+    {
+     "id": 160976515534,
+     "name": "multi-source-data-lineage",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:18:33Z",
+     "completed_at": "2026-12-27T05:18:46Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Audit original upstream mapping and authorization status",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Compile official SEC and ECB read-only adapters",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Compile offline source readiness audit",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Independent publisher, historical unit and candidate evidence regression",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 14,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 15,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": [
+    {
+     "id": 17956448890,
+     "name": "ci-impact-b4d00c02d9fd5499687c0e0c5652f78f3b1687b4",
+     "digest": "sha256:f831905bb2fd3eda914f9665b1bb7feb1f2472493c380defc44ea2f4dd41879c",
+     "expired": false,
+     "size_in_bytes": 161518,
+     "readError": "download unavailable"
+    },
+    {
+     "id": 17956268680,
+     "name": "fayo-source-audit-b4d00c02d9fd5499687c0e0c5652f78f3b1687b4",
+     "digest": "sha256:863c68dac7b69bc4851a00532101f032d55497d4679a5bdc51e24f083aa1ab01",
+     "expired": false,
+     "size_in_bytes": 1194156,
+     "readError": "download unavailable"
+    }
+   ]
+  },
+  {
+   "id": 52061673892,
+   "name": "V6 PR Commit Coverage",
+   "event": "pull_request",
+   "run_attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T05:16:39Z",
+   "updated_at": "2026-12-27T05:19:19Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061673892",
+   "jobs": [
+    {
+     "id": 160975917869,
+     "name": "commit-status-coverage",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": "2026-12-27T05:19:18Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Check exact PR head against each real per-SHA test result",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": []
+  },
+  {
+   "id": 52061673919,
+   "name": "V6 Windows One-Click Desktop",
+   "event": "pull_request",
+   "run_attempt": 1,
+   "status": "in_progress",
+   "conclusion": null,
+   "created_at": "2026-12-27T05:16:39Z",
+   "updated_at": "2026-12-27T05:18:30Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061673919",
+   "jobs": [
+    {
+     "id": 160975917886,
+     "name": "build-offline-bundle",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:42Z",
+     "completed_at": "2026-12-27T05:17:14Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Check one-click safety contracts",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Produce exact-commit offline Windows host bundle",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 12,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976107796,
+     "name": "windows-verify",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:17:17Z",
+     "completed_at": "2026-12-27T05:18:27Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "PowerShell 5.1 parser, complete manifest and read-only probe",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160976495730,
+     "name": "Compile and safely install real Windows EXE",
+     "status": "in_progress",
+     "conclusion": null,
+     "started_at": "2026-12-27T05:18:29Z",
+     "completed_at": null,
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify original source archive and PowerShell first-run wizard",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Compile native Setup EXE with Inno Setup 6",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Test real EXE install and uninstall without touching account data",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+       "conclusion": null
+      },
+      {
+       "number": 14,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": null
+      }
+     ]
+    }
+   ],
+   "artifacts": [
+    {
+     "id": 17957225168,
+     "name": "TianShuV6-Windows-OneClick",
+     "digest": "sha256:11e73240bddecdd3911edf7ba9dc382678b563e15dd8e0700347535437a95bec",
+     "expired": false,
+     "size_in_bytes": 13697888
+    }
+   ]
+  },
+  {
+   "id": 52061667979,
+   "name": "V6 Release Gate Quiescence Guard",
+   "event": "push",
+   "run_attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T05:16:35Z",
+   "updated_at": "2026-12-27T05:17:00Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061667979",
+   "jobs": [
+    {
+     "id": 160975898593,
+     "name": "release-gate static invariants",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:39Z",
+     "completed_at": "2026-12-27T05:16:59Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Guard patch invariants (builtin probe is authoritative, external never overrides)",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Syntax-check stored regression script",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Assert recorded result is 15/15 with no production touch",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 12,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 13,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160975898929,
+     "name": "live quiescence regression (only when runtime deps are supplied)",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:39Z",
+     "completed_at": "2026-12-27T05:16:52Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Detect runtime dependencies (honest skip if absent)",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Run live builtin-probe regression",
+       "conclusion": "skipped"
+      },
+      {
+       "number": 9,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 11,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": []
+  },
+  {
+   "id": 52061667974,
+   "name": "V6 Per-Commit Smoke",
+   "event": "push",
+   "run_attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T05:16:35Z",
+   "updated_at": "2026-12-27T05:17:22Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061667974",
+   "jobs": [
+    {
+     "id": 160975898636,
+     "name": "select",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:39Z",
+     "completed_at": "2026-12-27T05:16:47Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Obtain the full forward commit range, not a truncated webhook list",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160975958636,
+     "name": "per-sha-19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:50Z",
+     "completed_at": "2026-12-27T05:17:15Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Install locked AST parser for the pushed head only",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Record pushed-head risk and consumers without repeating full PR validation",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Verify exact revision, syntax and isolated safety fixtures",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Record actually executed push smoke and deferred acceptance",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Preserve pushed-head impact report",
+       "conclusion": "success"
+      },
+      {
+       "number": 15,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 16,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 17,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "id": 160975961053,
+     "name": "merge-history",
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-27T05:16:47Z",
+     "completed_at": "2026-12-27T05:16:47Z",
+     "steps": []
+    },
+    {
+     "id": 160976111753,
+     "name": "per-commit-evidence",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:17:18Z",
+     "completed_at": "2026-12-27T05:17:21Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Attach one truthful status per tested SHA",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": [
+    {
+     "id": 17955978566,
+     "name": "ci-push-impact-19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+     "digest": "sha256:575cbcdbdcd43bce5b57edf2225152fe3ae5e8f164bfaf878b161df076d0feb1",
+     "expired": false,
+     "size_in_bytes": 5311
+    }
+   ]
+  },
+  {
+   "id": 52061668029,
+   "name": "WB129 Full Regression Reverify",
+   "event": "push",
+   "run_attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T05:16:35Z",
+   "updated_at": "2026-12-27T05:19:36Z",
+   "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52061668029",
+   "jobs": [
+    {
+     "id": 160975899157,
+     "name": "wb129-real-regression",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-27T05:16:39Z",
+     "completed_at": "2026-12-27T05:19:36Z",
+     "steps": [
+      {
+       "number": 1,
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "number": 2,
+       "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 3,
+       "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 4,
+       "name": "Verify exact per-commit identity and real util-linux flock",
+       "conclusion": "success"
+      },
+      {
+       "number": 5,
+       "name": "Dynamically select real WB129 and WB126/127/128 test files",
+       "conclusion": "success"
+      },
+      {
+       "number": 6,
+       "name": "Run every selected test with real per-test TAP credentials",
+       "conclusion": "success"
+      },
+      {
+       "number": 7,
+       "name": "Existing 1229 real-flock HTTP integration recheck (same inputs as Linux gate)",
+       "conclusion": "success"
+      },
+      {
+       "number": 8,
+       "name": "Build per-commit / per-test real evidence JSON",
+       "conclusion": "success"
+      },
+      {
+       "number": 9,
+       "name": "Assert every real test executed and passed (no skip, no draft shortcut)",
+       "conclusion": "success"
+      },
+      {
+       "number": 10,
+       "name": "Upload per-commit / per-test real evidence artifact",
+       "conclusion": "success"
+      },
+      {
+       "number": 19,
+       "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+       "conclusion": "success"
+      },
+      {
+       "number": 20,
+       "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+       "conclusion": "success"
+      },
+      {
+       "number": 21,
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ],
+   "artifacts": [
+    {
+     "id": 17956248983,
+     "name": "wb129-full-regression-evidence-19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+     "digest": "sha256:300a1fbb37358ce6279d2254f8601443e9fb68e94cf383a927fca87bfa30a22e",
+     "expired": false,
+     "size_in_bytes": 31781,
+     "readError": "download unavailable"
+    }
+   ]
+  }
+ ],
+ "finishedAt": "2026-12-27T05:20:03+00:00"
+}

@@ -1,0 +1,128 @@
+{
+  "parent": "897c017768298a331107ed202c4399db5ee67882",
+  "target": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "changed": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/src/core/factor-capture-provenance.js",
+    "V6_BO/src/core/factor-forward-progress.js",
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs",
+    "V6_BO/tests/fayo-forward-provenance.test.js",
+    "V6_BO/tests/fayo-recheck-selection.test.js",
+    "docs/validation/fayo-unified-20261226/proof/recheck-897c/README.md"
+  ],
+  "auditManifests": {
+    "legacy": {
+      "sha256": "168c27235f50c1b06c184088b2bf1fbda75a6f85044e71961b378bd9492c28a3",
+      "verified": 14
+    },
+    "increment": {
+      "sha256": "dfd3b4e5228cf22f259879d24e22f6d01898f2c247a27add26c08b0f996a44dc",
+      "verified": 53
+    }
+  },
+  "selectors": [
+    {
+      "file": "legacy/check-risk.json",
+      "selector": "original/readback/files",
+      "n": 4,
+      "differentFromOriginalAtThatStage": [
+        {
+          "rel": "V6_BO/tests/terminal-dashboard.test.js",
+          "prior": "330cee19c8b3bc75430a4065d4acfdfe637f6bac7de635d64cfe941a56e89db0",
+          "stagedTestOnlyMatchesWith": "legacy/optional-flow.test.diff"
+        }
+      ]
+    },
+    {
+      "file": "legacy/check-pool.json",
+      "selector": "original/readback/sha",
+      "n": 2,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "legacy/archive.json",
+      "selector": "repoInputs",
+      "n": 10,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/sse-native.json",
+      "selector": "sha256",
+      "n": 5,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/day-native.json",
+      "selector": "sha",
+      "n": 3,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/recheck.json",
+      "selector": "liveBuild/sha",
+      "n": 5,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/combined.json",
+      "selector": "before/boards/hashes",
+      "n": 7,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/combined.json",
+      "selector": "before/link-controls/hashes",
+      "n": 5,
+      "differentFromOriginalAtThatStage": []
+    },
+    {
+      "file": "increment/combined.json",
+      "selector": "before/observation/hashes",
+      "n": 4,
+      "differentFromOriginalAtThatStage": []
+    }
+  ],
+  "matchingGitObjectsAcrossBothHeads": 39,
+  "sha256": {
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "V6_BO/em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "V6_BO/integration/optional-final-live-result.json": "969e01144adea9e346218e4cd8146973a436a180c5176ca6b144dcd22c91f2a5",
+    "V6_BO/integration/optional-live-result.json": "6a19f047a250b522822369ebe3c3f2365733b0c64c3825314ef126f2031aa972",
+    "V6_BO/integration/public-endpoint-audit-20261106.json": "371acf67695ce38020a1d438515bd4b3fdeb035dfa11c6403221a8641d104af6",
+    "V6_BO/public/assets/terminal-dashboard.js": "e715800b39afb3242a643372b19bae3149f9041ffbf20f10b5610d1a2be4caef",
+    "V6_BO/public/nova/muse-backend-producers.mjs": "bd472b87b6341888eec709c54cf97730dbcb7891d4c0bea8ee10beebb908976d",
+    "V6_BO/public/nova/muse-integration-hub.mjs": "69b55d6e6614e8bed3882d7636bed00b3dad3ea7aae7eb2a94a06c2c46f71af1",
+    "V6_BO/public/nova/muse-p1a-closeout.mjs": "b74a9ed367a6565773daefc09a2d31f034de27a0f13f0542431bcc22f84b93b6",
+    "V6_BO/public/nova/muse-p1a43-extract.mjs": "d70ca595d19198b3ffed0d0e7dc06e28a9b187374cfc105c9f0b7e0bef939719",
+    "V6_BO/src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189",
+    "V6_BO/src/core/eastmoney-current-board-members.js": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+    "V6_BO/src/core/linked-market-intelligence.js": "d491ec0ec3381f8062a49864dd8cb44a02164785bb8a038fe32652d40a871a96",
+    "V6_BO/src/core/market-sector-stock-linkage.js": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+    "V6_BO/src/core/optional-research-view.js": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+    "V6_BO/src/core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "V6_BO/src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+    "V6_BO/src/core/public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4",
+    "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+    "V6_BO/src/core/public-stock-status-evidence.js": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/research-interaction-workbench.js": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+    "V6_BO/src/core/risk-evidence-view.js": "080bde94fc168658a035cdfb51835a574c8acc1bb92068f323a7de02e482c478",
+    "V6_BO/src/core/sector-breadth-market-bridge.js": "8f1f6a9557dd9a20655b8cd16ad3395754277566a1f642b3a0849423be27a0a5",
+    "V6_BO/src/core/sector-member-identity-proof.js": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39",
+    "V6_BO/src/core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6",
+    "V6_BO/src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097",
+    "V6_BO/src/core/stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "V6_BO/src/server/exchange-roster.js": "faf779ab7487e9b7c4593d694e69809f429ac51714d2d43ddf109c641ba3a553",
+    "V6_BO/src/strategy/sector-relations.js": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+    "V6_BO/tests/helpers/sector-replay-fixture.js": "1e8b9690b77e70e7e45ff76949b6a54e5ca2be1d9778617d2967738383181e5f",
+    "V6_BO/tests/terminal-dashboard.test.js": "281873f58f65e00f83c4c9e44b9cc8213a0125e7bfb0f2101b48db4f16787977",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000002.json.gz": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/replay.cjs": "b258cf2ed681688026cd95fc1f2ff2fd00f58f2930a81e5b4b27d3d820f3120f"
+  }
+}

@@ -1,0 +1,42 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -3980,4 +3980,9 @@
+           var st=binding?i:LIVE_STOCKS[i];
+           if(binding)i=-1;
++          // Keep an explicit analysis result local to the detail. Searches have no pool rule evidence.
++          if(!binding&&st.pool==="搜索"){
++            const direct=evidenceText(d);
++            st={...st,rules:direct,why:direct.join("；")||null};
++          }
+           // Missing analysis quotes must not borrow a prior tick or the adjusted daily close.
+           // Project only this detail. Keep the pool cache and any same-tick quarantine intact.
+@@ -7433,5 +7438,5 @@
+     env.data.hits.forEach(function(h){
+       rows.push("<div class='list-item rowlink' data-stock='"+h.index+"' style='cursor:pointer'><span class='dot ok'></span><div><b>"+
+-      esc(h.stock.name)+"</b> <span class='muted num'>"+h.stock.code+"</span><div class='small muted'>"+esc(h.stock.why)+"</div></div></div>");
++      esc(h.stock.name)+"</b> <span class='muted num'>"+h.stock.code+"</span><div class='small muted'>"+esc(h.stock.why||"未提供命中理由")+"</div></div></div>");
+     });
+   }
+@@ -7666,9 +7671,9 @@
+     "行情时点随重点行情更新 · 证据时点 "+currentStock.evTime+
+     " · 来源时点 "+env.sourceAt+(TIANSHU_CONFIG.mode==="live"?"":"（演示，报价与证据时点分开）");
+-  $("#stockReason").innerHTML="<b>命中理由：</b>"+esc((currentStock.rules||[]).join("；"))+"（证据分 "+fmtScore(currentStock.score)+"）"+
++  $("#stockReason").innerHTML="<b>命中理由：</b>"+esc((currentStock.rules||[]).join("；")||"未提供命中理由")+"（证据分 "+fmtScore(currentStock.score)+"）"+
+     (currentStock.ma&&Object.keys(currentStock.ma).length?"<br>均线："+esc(Object.keys(currentStock.ma).map(function(k){return k+"="+currentStock.ma[k]}).join(" · ")):"");
+   $("#stockRiskLine").innerHTML="<b>风险：</b>"+esc(currentStock.risk||"风险字段后端未提供")+" 失效："+esc(currentStock.invalid||"以后端证据为准");
+   $("#diagHit").textContent="命中："+currentStock.pool;
+-  $("#diagHitSub").textContent=currentStock.why+" · 证据时点 "+currentStock.evTime+(TIANSHU_CONFIG.mode==="live"?"":"（演示）");
++  $("#diagHitSub").textContent=(currentStock.why||"未提供命中依据")+" · 证据时点 "+currentStock.evTime+(TIANSHU_CONFIG.mode==="live"?"":"（演示）");
+   $("#diagCounter").textContent=(currentStock.risk||"风险字段后端未提供")+" 失效条件："+(currentStock.invalid||"以后端证据为准");
+   $("#stockPrice").textContent=fmtPrice(currentStock.price);
+@@ -9662,8 +9667,8 @@
+   $("#stockMeta").textContent="行情时点随重点行情更新 · 证据时点 "+(st.evTime||"未知")+
+     (isLive()?"（真实接口，报价与证据时点分开）":"（演示，报价与证据时点分开）");
+-  $("#stockReason").innerHTML="<b>命中理由：</b>"+esc((st.rules||[]).join("；"))+"（证据分 "+fmtScore(st.score)+"）";
++  $("#stockReason").innerHTML="<b>命中理由：</b>"+esc((st.rules||[]).join("；")||"未提供命中理由")+"（证据分 "+fmtScore(st.score)+"）";
+   $("#stockRiskLine").innerHTML="<b>风险：</b>"+esc(st.risk||"风险字段后端未提供")+" 失效："+esc(st.invalid||"以后端证据为准");
+   $("#diagHit").textContent="命中："+st.pool;
+-  $("#diagHitSub").textContent=st.why+" · 证据时点 "+(st.evTime||"未知")+(isLive()?"":"（演示）");
++  $("#diagHitSub").textContent=(st.why||"未提供命中依据")+" · 证据时点 "+(st.evTime||"未知")+(isLive()?"":"（演示）");
+   $("#diagCounter").textContent=(st.risk||"风险字段后端未提供")+" 失效条件："+(st.invalid||"以后端证据为准");
+   setDiagStamp(st,["初始填充未核对部分证据"]);/* 初始填充不传 partial 不得假绿（M3） */

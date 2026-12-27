@@ -1,0 +1,16 @@
+{
+  "policy": {
+    "baseCount": 16,
+    "candidateCount": 16,
+    "base": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+    "candidate": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+    "changed": []
+  },
+  "diagnostic": {
+    "baseCount": 456,
+    "candidateCount": 456,
+    "base": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+    "candidate": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+    "changed": []
+  }
+}

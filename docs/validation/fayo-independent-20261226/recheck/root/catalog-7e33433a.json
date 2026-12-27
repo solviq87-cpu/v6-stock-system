@@ -1,0 +1,2796 @@
+{
+  "head": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "chromium": "156.0.8078.79",
+  "mode": "Disposable account, original editor UI. Empty market installation. No physical device or external ownership claim.",
+  "runs": [
+    {
+      "width": 390,
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 327,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "elapsedMs": 1290,
+          "status": "比较结果 · 见各项范围",
+          "digest": "8d88b2d4ac4529acc4d7d255c5f617c1590b280474f5484fbada76b39539315f",
+          "length": 693,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "elapsedMs": 1099,
+          "status": "已读取 · 21:18:22",
+          "digest": "f50f5873e48ca6bfd9687949dcc5b9b9c88ea018f7a9014e5df4aea7831875ed",
+          "length": 1254,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 1525,
+          "status": "以任务回执为准",
+          "digest": "f16829a126e89e609c662723274efcce64fb2f0a2018793ccbf63ea00ad9ef2c",
+          "length": 111,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 3,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ]
+          ]
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "elapsedMs": 2516,
+          "status": "已读取 · 2026-12-26 21:18:29 北京时间",
+          "digest": "87e37042adc02265652d82d0aeb684f1b45729bad0244aa225f0ff6ddf3fa098",
+          "length": 1550,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 2072,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": []
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "elapsedMs": 2311,
+          "status": "数据不完整 · 21:18:38",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 7,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 998,
+          "status": "已读取 · 21:18:40",
+          "digest": "e12da8cbd1941f44f38f214fa60743f24e9a84c95113723241165887487b8284",
+          "length": 335,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 954,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 949,
+          "status": "暂无适用结果",
+          "digest": "72d771e2ba28efdf01f4957c3b19e4d3ea7da30d0bbcfea6e8ce650a96cfc7f2",
+          "length": 46,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 947,
+          "status": "部分未接通 · 21:18:46",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/adaptive-market",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/complete-run",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 974,
+          "status": "已读取 · 21:18:48",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 420,
+          "status": "已读取 · 21:18:49",
+          "digest": "a40a45fb1797c5b85fc5bde9583ec5dda833e1a7751fcaaf5030d31a8650d40b",
+          "length": 456,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "elapsedMs": 1064,
+          "status": "已读取 · 21:18:52",
+          "digest": "62566acbca14280a0c3ae23528c8d6cc02bb588a5ea75a378a51c57942fb8399",
+          "length": 3204,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 2020,
+          "status": "已读取 · 21:18:56",
+          "digest": "a58fe1f9718ef0246e2f12e00de383c63432f59e41384ca1e2efaacc68f6e019",
+          "length": 112,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 2027,
+          "status": "已读取 · 21:18:59",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "elapsedMs": 1200,
+          "status": "已读取 · 2026-12-26 21:19:04 北京时间",
+          "digest": "f9ce63f8a93bd9e9d4d3d52665216002d9eb2137636c15de125c32d33e55e8db",
+          "length": 1472,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 1547,
+          "status": "部分未接通 · 21:19:07",
+          "digest": "882cf470ed53bf2dbca19973b731da922333359f158267539b6f355444d95329",
+          "length": 657,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 976,
+          "status": "已读取 · 21:19:09",
+          "digest": "258ec3001816d590ed4d09ac8245dd10c45c8b9dbf67b88fd9f3011a6454a11d",
+          "length": 372,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 1181,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      },
+      "groups": [
+        [
+          "ranked",
+          "quant",
+          "matches",
+          "scan",
+          "conditions"
+        ],
+        [
+          "intraday",
+          "auction",
+          "preseal",
+          "shortline",
+          "movement",
+          "focused"
+        ],
+        [
+          "trend",
+          "wash",
+          "steady",
+          "smallyang",
+          "ztpre",
+          "pre"
+        ],
+        [
+          "relay-first",
+          "relay-second",
+          "relay-next",
+          "buzhang",
+          "limits"
+        ]
+      ],
+      "pools": {
+        "ranked": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "quant": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/quant-picks",
+              200
+            ]
+          ]
+        },
+        "matches": {
+          "state": "clicked",
+          "details": [
+            "读取失败",
+            "服务未接受本次读取，请核对查询条件",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/v6/matches",
+              200
+            ]
+          ]
+        },
+        "scan": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "conditions": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "intraday": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/intraday-strong",
+              200
+            ]
+          ]
+        },
+        "auction": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/auction-resonance",
+              200
+            ]
+          ]
+        },
+        "preseal": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "当日涨停池待确认 · 保留记录，待复核\n\n读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/preseal",
+              200
+            ]
+          ]
+        },
+        "shortline": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/shortline",
+              200
+            ]
+          ]
+        },
+        "movement": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "focused": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "trend": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "wash": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/wash-trend",
+              200
+            ]
+          ]
+        },
+        "steady": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "smallyang": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "ztpre": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "pre": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-first": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-second": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-next": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "buzhang": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "limits": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      },
+      "errors": [],
+      "prevented": [],
+      "requests": 130,
+      "uniqueRequests": [
+        [
+          "GET",
+          "/api/abnormal-move",
+          200
+        ],
+        [
+          "GET",
+          "/api/auction-log",
+          200
+        ],
+        [
+          "GET",
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "GET",
+          "/api/backtest/result",
+          200
+        ],
+        [
+          "GET",
+          "/api/config",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "GET",
+          "/api/diag",
+          200
+        ],
+        [
+          "GET",
+          "/api/fast-stock-moves",
+          200
+        ],
+        [
+          "GET",
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "GET",
+          "/api/holdings",
+          200
+        ],
+        [
+          "GET",
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "GET",
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "GET",
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "GET",
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "GET",
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "GET",
+          "/api/learn-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/devices",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/status",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "GET",
+          "/api/preseal",
+          200
+        ],
+        [
+          "GET",
+          "/api/push-log",
+          200
+        ],
+        [
+          "GET",
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "GET",
+          "/api/reference-strategy-stats",
+          200
+        ],
+        [
+          "GET",
+          "/api/release/requests",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/adaptive-latest",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/adaptive-market",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/complete-run",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/deep",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/order-account",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/paper-account",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/public-sectors",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/stock-observation-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "GET",
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "GET",
+          "/api/shortline",
+          200
+        ],
+        [
+          "GET",
+          "/api/state",
+          200
+        ],
+        [
+          "GET",
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "GET",
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "GET",
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "GET",
+          "/api/wash-trend",
+          200
+        ],
+        [
+          "POST",
+          "/api/lock/pending-list",
+          200
+        ]
+      ]
+    },
+    {
+      "width": 1440,
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 108,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "elapsedMs": 1493,
+          "status": "比较结果 · 见各项范围",
+          "digest": "398677d41fc6e4f56c0d66e7c83e864275f42fae9f27fcbb577ae94ed8da05d6",
+          "length": 693,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "elapsedMs": 1157,
+          "status": "已读取 · 21:19:38",
+          "digest": "f2d0a529ba12c6284b8806e6a52da9d795260a83fcbb44011df22707883c9880",
+          "length": 1254,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 73,
+          "status": "以任务回执为准",
+          "digest": "f16829a126e89e609c662723274efcce64fb2f0a2018793ccbf63ea00ad9ef2c",
+          "length": 111,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 3,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ]
+          ]
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "elapsedMs": 929,
+          "status": "已读取 · 2026-12-26 21:19:40 北京时间",
+          "digest": "f8b3415d2669db892f0c81993eb8d951e31749c95477900aace030a2ded8d723",
+          "length": 1550,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 81,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "elapsedMs": 1322,
+          "status": "数据不完整 · 21:19:45",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 7,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 973,
+          "status": "已读取 · 21:19:47",
+          "digest": "e12da8cbd1941f44f38f214fa60743f24e9a84c95113723241165887487b8284",
+          "length": 335,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 922,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 71,
+          "status": "暂无适用结果",
+          "digest": "72d771e2ba28efdf01f4957c3b19e4d3ea7da30d0bbcfea6e8ce650a96cfc7f2",
+          "length": 46,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 1059,
+          "status": "部分未接通 · 21:19:50",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/adaptive-market",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/complete-run",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 977,
+          "status": "已读取 · 21:19:52",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 1423,
+          "status": "已读取 · 21:19:54",
+          "digest": "42f113de1719799f186779d1f051112d110337b06c55f8c0c6ceda2f17811938",
+          "length": 456,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "elapsedMs": 450,
+          "status": "已读取 · 21:19:56",
+          "digest": "28440c51ba0f0874c10e6b5945ba3fd6f92f4037552d5464ab474eeef781f3e7",
+          "length": 3204,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 946,
+          "status": "已读取 · 21:19:58",
+          "digest": "a58fe1f9718ef0246e2f12e00de383c63432f59e41384ca1e2efaacc68f6e019",
+          "length": 112,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 980,
+          "status": "已读取 · 21:20:01",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "elapsedMs": 861,
+          "status": "已读取 · 2026-12-26 21:20:03 北京时间",
+          "digest": "1642d6334c421df4a815ef401e31dd894692f9dc1ee6e09f87f1a20e1d6db540",
+          "length": 1472,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 1101,
+          "status": "部分未接通 · 21:20:05",
+          "digest": "8f112be74f7b35d2f282fe1ac8a61f57afaa529373057cbb7b0a9b731dadff4e",
+          "length": 657,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 457,
+          "status": "已读取 · 21:20:06",
+          "digest": "258ec3001816d590ed4d09ac8245dd10c45c8b9dbf67b88fd9f3011a6454a11d",
+          "length": 372,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 255,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "unknownTokens": [],
+          "viewportOK": true,
+          "visibleControls": 0,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      },
+      "groups": [
+        [
+          "ranked",
+          "quant",
+          "matches",
+          "scan",
+          "conditions"
+        ],
+        [
+          "intraday",
+          "auction",
+          "preseal",
+          "shortline",
+          "movement",
+          "focused"
+        ],
+        [
+          "trend",
+          "wash",
+          "steady",
+          "smallyang",
+          "ztpre",
+          "pre"
+        ],
+        [
+          "relay-first",
+          "relay-second",
+          "relay-next",
+          "buzhang",
+          "limits"
+        ]
+      ],
+      "pools": {
+        "ranked": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "quant": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/quant-picks",
+              200
+            ]
+          ]
+        },
+        "matches": {
+          "state": "clicked",
+          "details": [
+            "读取失败",
+            "服务未接受本次读取，请核对查询条件",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/v6/matches",
+              200
+            ]
+          ]
+        },
+        "scan": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "conditions": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "intraday": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/intraday-strong",
+              200
+            ]
+          ]
+        },
+        "auction": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/auction-resonance",
+              200
+            ]
+          ]
+        },
+        "preseal": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "当日涨停池待确认 · 保留记录，待复核\n\n读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/preseal",
+              200
+            ]
+          ]
+        },
+        "shortline": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/shortline",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "movement": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "focused": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "trend": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "wash": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/wash-trend",
+              200
+            ]
+          ]
+        },
+        "steady": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "smallyang": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "ztpre": {
+          "state": "clicked",
+          "details": [
+            "未运行",
+            "本批次未运行（本次服务启动后）",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "pre": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-first": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-second": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "relay-next": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "buzhang": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "limits": {
+          "state": "clicked",
+          "details": [
+            "未判定",
+            "未判定 · 未取得完整扫描回执",
+            ""
+          ],
+          "requests": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      },
+      "errors": [],
+      "prevented": [],
+      "requests": 127,
+      "uniqueRequests": [
+        [
+          "GET",
+          "/api/abnormal-move",
+          200
+        ],
+        [
+          "GET",
+          "/api/auction-log",
+          200
+        ],
+        [
+          "GET",
+          "/api/auction-resonance",
+          200
+        ],
+        [
+          "GET",
+          "/api/backtest/result",
+          200
+        ],
+        [
+          "GET",
+          "/api/config",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center/account-summary",
+          200
+        ],
+        [
+          "GET",
+          "/api/decision-center/pick-review",
+          200
+        ],
+        [
+          "GET",
+          "/api/diag",
+          200
+        ],
+        [
+          "GET",
+          "/api/fast-stock-moves",
+          200
+        ],
+        [
+          "GET",
+          "/api/fast-stock-moves/watch",
+          200
+        ],
+        [
+          "GET",
+          "/api/holdings",
+          200
+        ],
+        [
+          "GET",
+          "/api/holdings/ops",
+          200
+        ],
+        [
+          "GET",
+          "/api/intraday-strong",
+          200
+        ],
+        [
+          "GET",
+          "/api/investment-assistant",
+          200
+        ],
+        [
+          "GET",
+          "/api/investment-assistant/history",
+          200
+        ],
+        [
+          "GET",
+          "/api/learn-fused",
+          200
+        ],
+        [
+          "GET",
+          "/api/learn-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/learnall-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/devices",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/phone",
+          200
+        ],
+        [
+          "GET",
+          "/api/lock/status",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/execution-report",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/execution-score",
+          200
+        ],
+        [
+          "GET",
+          "/api/paper/ledger",
+          200
+        ],
+        [
+          "GET",
+          "/api/preseal",
+          200
+        ],
+        [
+          "GET",
+          "/api/push-log",
+          200
+        ],
+        [
+          "GET",
+          "/api/quant-picks",
+          200
+        ],
+        [
+          "GET",
+          "/api/reference-strategy-stats",
+          200
+        ],
+        [
+          "GET",
+          "/api/release/requests",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/adaptive-latest",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/adaptive-market",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/agent-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/capabilities",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/complete-run",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/deep",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/deep/capital-policy",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/learning-runtime",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/news-evidence",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/order-account",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/paper-account",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/public-sectors",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/risk-center",
+          200
+        ],
+        [
+          "GET",
+          "/api/research/stock-observation-status",
+          200
+        ],
+        [
+          "GET",
+          "/api/risk-workbench",
+          200
+        ],
+        [
+          "GET",
+          "/api/settings/feishu",
+          200
+        ],
+        [
+          "GET",
+          "/api/shortline",
+          200
+        ],
+        [
+          "GET",
+          "/api/state",
+          200
+        ],
+        [
+          "GET",
+          "/api/strategy/dashboard",
+          200
+        ],
+        [
+          "GET",
+          "/api/system/readiness",
+          200
+        ],
+        [
+          "GET",
+          "/api/v6/matches",
+          200
+        ],
+        [
+          "GET",
+          "/api/wash-trend",
+          200
+        ],
+        [
+          "POST",
+          "/api/lock/pending-list",
+          200
+        ]
+      ]
+    }
+  ],
+  "sendCalls": 0
+}

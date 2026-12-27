@@ -1,0 +1,255 @@
+{
+  "sha": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "node": "v22.23.4",
+  "scope": "Native owner route handlers and four original arms. No running listener, model approval, simulated import, account, production or external transport. All malformed variants exist only after copying the computed in-memory result.",
+  "sources": {
+    "src/core/total-taskbook-closure-runtime.cjs": "8f64c08d00154fbf847058e727c12d42fb25dad10b6de69f5fb9c602417ec1db",
+    "src/core/fayo-integration-runtime.cjs": "b2bbe44ab20849ae0909c7db8ccb307eed7325bd499c647f8900cbf6f7b50fe8",
+    "src/core/taskbook-real-verification-runtime.cjs": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673",
+    "src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d"
+  },
+  "arms": {
+    "legacy.candidate": {
+      "days": 109,
+      "verifiedFills": 267,
+      "closed": 132,
+      "unsettled": 3,
+      "fees": 27388.74,
+      "realized": -60866.76,
+      "endCashBeforeDistributions": 640166.26,
+      "finalEquity": 927391.26,
+      "drawdown": 10.4884,
+      "hashDaily": "15789030744feac8568bf1bb0fe948e5f156bf94a2e00ef32205d5dd123e9ade"
+    },
+    "legacy.baseline": {
+      "days": 109,
+      "verifiedFills": 213,
+      "closed": 105,
+      "unsettled": 3,
+      "fees": 21856.74,
+      "realized": -74981.03,
+      "endCashBeforeDistributions": 631402.26,
+      "finalEquity": 925676.26,
+      "drawdown": 7.8742,
+      "hashDaily": "a5b240d0d465b7575e8235b6cdd0db30f1472140bdd1ae98e122ea1bf8f2d724"
+    },
+    "fixed.candidate": {
+      "days": 109,
+      "verifiedFills": 261,
+      "closed": 128,
+      "unsettled": 5,
+      "fees": 26717.12,
+      "realized": -56939.45,
+      "endCashBeforeDistributions": 445565.88,
+      "finalEquity": 927863.88,
+      "drawdown": 10.4427,
+      "hashDaily": "02ca9ef260b8f4686ad9ab859b6e2f63423ac3bf919df5bb8f4deeef7ffad0f5"
+    },
+    "fixed.baseline": {
+      "days": 109,
+      "verifiedFills": 209,
+      "closed": 103,
+      "unsettled": 3,
+      "fees": 21441.6,
+      "realized": -76364.84,
+      "endCashBeforeDistributions": 627446.4,
+      "finalEquity": 926129.4,
+      "drawdown": 7.8742,
+      "hashDaily": "d98b5c35b7dfd7e4426c9a0cdc86de5fca599e47ea48bdd547211ccf09508273"
+    }
+  },
+  "views": [
+    {
+      "route": "/api/fayo/total-taskbook-closure",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": 267,
+      "strictFills": 261
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?view=detail",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": 267,
+      "strictFills": 261
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=business",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": null,
+      "strictFills": 261
+    },
+    {
+      "route": "/api/fayo/taskbook-verification",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": null,
+      "strictFills": 261
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=FN043",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": 267,
+      "strictFills": 261
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=STR06",
+      "summaryHash": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "legacyFills": 267,
+      "strictFills": 261
+    }
+  ],
+  "controls": [
+    {
+      "label": "absent",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "wrongPreference",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "trading",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "weights",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "certified",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "early",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "badCashAudit",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "lostTrade",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "lostRow",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "lostSaleBalancedCount",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "lostPhysicalFill",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    },
+    {
+      "label": "missingWindow",
+      "preferred": null,
+      "withheld": true,
+      "legacySubstituted": false
+    }
+  ],
+  "windows": {
+    "counts": {
+      "corporate-action-unknown": 614,
+      "insufficient-real-sessions": 46,
+      "no-next-session": 5
+    },
+    "windowStats": {
+      "1": {
+        "raw": 132,
+        "observed": 0,
+        "unknown": 132,
+        "notDue": 1
+      },
+      "3": {
+        "raw": 128,
+        "observed": 0,
+        "unknown": 128,
+        "notDue": 5
+      },
+      "5": {
+        "raw": 126,
+        "observed": 0,
+        "unknown": 126,
+        "notDue": 7
+      },
+      "10": {
+        "raw": 120,
+        "observed": 0,
+        "unknown": 120,
+        "notDue": 13
+      },
+      "20": {
+        "raw": 108,
+        "observed": 0,
+        "unknown": 108,
+        "notDue": 25
+      }
+    },
+    "next": {
+      "simulatedFillsReviewed": 133,
+      "observed": 0,
+      "unavailable": 133,
+      "unavailableByReason": {
+        "corporate-action-unknown": 132,
+        "no-next-session": 1
+      },
+      "horizonStats": [
+        {
+          "days": 1,
+          "observed": 0,
+          "unavailable": 133,
+          "mismatches": 0
+        },
+        {
+          "days": 3,
+          "observed": 0,
+          "unavailable": 133,
+          "mismatches": 0
+        },
+        {
+          "days": 5,
+          "observed": 0,
+          "unavailable": 133,
+          "mismatches": 0
+        },
+        {
+          "days": 10,
+          "observed": 0,
+          "unavailable": 133,
+          "mismatches": 0
+        },
+        {
+          "days": 20,
+          "observed": 0,
+          "unavailable": 133,
+          "mismatches": 0
+        }
+      ],
+      "arithmeticMismatches": 0
+    }
+  }
+}

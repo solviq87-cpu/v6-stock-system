@@ -1,0 +1,49 @@
+{
+  "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+  "html": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+  "setup": "708a7f91bee8728b363faa813816ba03ba2b0a1242c672e2554ecb9285275734",
+  "phase": "damaged",
+  "at": "2026-12-26T13:38:15.465007+00:00",
+  "browser": "156.0.8078.79",
+  "onlyLocalGets": true,
+  "tests": [
+    {
+      "width": 390,
+      "screen": {
+        "stamp": "原档异常",
+        "visibleStocks": 0,
+        "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "firstKept": false,
+        "more": 0,
+        "hint": "命中原档未通过校验，已停止展示。请核对原档后重读"
+      },
+      "errors": [],
+      "receipt": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      }
+    },
+    {
+      "width": 1440,
+      "screen": {
+        "stamp": "原档异常",
+        "visibleStocks": 0,
+        "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "firstKept": false,
+        "more": 0,
+        "hint": "命中原档未通过校验，已停止展示。请核对原档后重读"
+      },
+      "errors": [],
+      "receipt": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      }
+    }
+  ]
+}

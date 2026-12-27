@@ -1,0 +1,52 @@
+diff --git a/V6_BO/test/card-audit.test.mjs b/V6_BO/test/card-audit.test.mjs
+index cce5ee08..ab9dfa64 100644
+--- a/V6_BO/test/card-audit.test.mjs
++++ b/V6_BO/test/card-audit.test.mjs
+@@ -250,7 +250,7 @@ test('distinguish rejected receiver evidence from a failed request without expos
+    return {ok:true,result:{error:'PRIVATE'}};
+   }),onlyPaths:[path]});
+   const entry=result.cards.flatMap(c=>c.routes).find(r=>r.path===path);
+-  assert.equal(entry.reason,received?'回包未通过 · 已收到响应，未通过本地证据核验':'请求失败或超时');
++  assert.equal(entry.reason,received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时');
+   assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
+  }
+ });
+diff --git a/V6_BO/test/muse-architecture-convergence.test.mjs b/V6_BO/test/muse-architecture-convergence.test.mjs
+index e12aaa8f..7a0ebabd 100644
+--- a/V6_BO/test/muse-architecture-convergence.test.mjs
++++ b/V6_BO/test/muse-architecture-convergence.test.mjs
+@@ -67,7 +67,13 @@ test('判定真源覆盖：业务模块必须 import state 或经 runtime busine
+   const app = read('app.js'), client = read('client.js');
+   assert.match(app, /const client=createClient\(/);
+   assert.match(app, /const api=\(path,options=\{\}\)=>\{[\s\S]*?return client\.api\(path,options\)/);
+-  assert.match(app, /signal,api,workspaceNavigation:true/);
++  // The session client is wrapped only for same-signal research GETs.
++  assert.match(app, /const readWorkspace=createWorkspaceReader\(api\);/);
++  assert.match(app, /const viewApi=\(path,options=\{\}\)=>signal&&options\.signal===signal&&\s*typeof path==='string'&&path\.startsWith\('\/api\/research\/'\)&&\(options\.method\|\|'GET'\)\.toUpperCase\(\)==='GET'\s*\?readWorkspace\(path,options,signal\):api\(path,options\);/);
++  assert.match(app, /signal,api:viewApi,workspaceNavigation:true/);
++  assert.match(client, /export function createWorkspaceReader\(api\)\{[\s\S]*?try\{return await api\(path,\{\.\.\.opts,signal\}\)\}/);
++  assert.match(client, /opts\.body==null&&!url\.searchParams\.has\('export'\)/);
++  assert.match(client, /if\(!eligible\|\|e\.body\?\.code!=='WORKSPACE_BUSY'\|\|/);
+   assert.match(client, /if\(!response\.ok\|\|data\?\.ok===false\)[^\n]*throw new ApiError/);
+   assert.match(client, /if\(response\.status===401[^\n]*\{[\s\S]*?invalidate\(\);onUnauthorized\(\);throw new ApiError/);
+   for (const f of modules) {
+@@ -77,6 +83,19 @@ test('判定真源覆盖：业务模块必须 import state 或经 runtime busine
+     // A module cannot combine the approved wrapper with another transport.
+     assert.doesNotMatch(s, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|apiGet|apiPost)\b/, f);
+     let remaining = s.replace(/\bctx\.api\s*\(/g, 'checked(');
++    if (f === 'tianshu-session.mjs') {
++      const page=read('tianshu.html');
++      assert.match(page,/sessionPromise=import\("\/nova\/tianshu-session\.mjs"\)\.then\(function\(m\)\{return m\.createTianshuSession\(\)\}\)/);
++      assert.match(page,/return nativeSession\(\)\.then\(function\(session\)\{return session\.api\(\(CFG\.apiBase\|\|""\)\+path,options\)\}\)/);
++      assert.match(s,/import \{createClient,saveSession\} from '\.\/client\.js'/);
++      assert.match(s,/client=createClient\(\{onReplacement:retire,\.\.\.options,onUnauthorized:expire\}\)/);
++      assert.match(s,/const retire=\(\)=>\{\s*if\(retired\)return;\s*retired=true;\s*client\.invalidate\(\)/);
++      assert.match(s,/if\(role&&role!==next\)\{\s*retire\(\);\s*throw new DOMException/);
++      assert.match(s,/async function api\(path,options\)\{\s*if\(retired\)throw [^\n]+\s*const result=await client\.api\(path,options\);\s*if\(retired\)throw /);
++      assert.match(s,/return \{api,end:expire\}/);
++      remaining=remaining.replace('async function api(path,options)','async function checked(path,options)')
++        .replace('await client.api(path,options)','await checked(path,options)');
++    }
+     if (f === 'workbench-sync.mjs') {
+       assert.match(read('research-workbench.mjs'), /createWorkbenchSync\(\{api:ctx\.api,/);
+       remaining = remaining.replace(/\bapi\s*\(/g, 'checked(');

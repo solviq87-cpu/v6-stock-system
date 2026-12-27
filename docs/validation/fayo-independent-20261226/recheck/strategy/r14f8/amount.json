@@ -1,0 +1,20 @@
+{
+  "source": {
+    "name": "quotes2026-12-212026-12-25.xlsx",
+    "status": 200,
+    "startAt": "2026-12-26T13:00:07.511+00:00",
+    "knownAt": "2026-12-26T13:00:10.891+00:00",
+    "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+    "bytes": 1139673
+  },
+  "symbol": "002594",
+  "day": "2026-12-25",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "currency": "CNY",
+  "sourceUnit": "成交金额(万元)",
+  "scale": 10000,
+  "ohlc": 4,
+  "actualLate": true,
+  "private": "e6c71d9c0bc4bdff669ed19288f7dd12ff5ee777806afd1986bc19b56205c37e",
+  "scope": "SZSE all trades, published to 0.01 ten-thousand CNY. Not auction-only. Never backdated, never mixed into the signal as known."
+}

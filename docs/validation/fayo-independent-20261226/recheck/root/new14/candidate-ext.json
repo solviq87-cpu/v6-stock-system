@@ -1,0 +1,590 @@
+{
+ "date": "2026-11-16",
+ "node": "v22.23.4",
+ "scope": "synthetic isolated forward inputs, no observations or promotions",
+ "files": {
+  "src/core/factor-forward-progress.js": "68b59c9d2d5ac26db30d13678b8a7eb5f537a5b6e621f1e4165822f059e4465c",
+  "src/core/factor-evidence-capture.js": "34de258e841f23e9349ef7352ce0d4e2807b76743e92572a00799138368fd228",
+  "src/core/factor-authorized-market-bridge.js": "3c789262bbcc99e8a02b617440ced0f5510c2b729a5ac159b44cc920582d2f57",
+  "src/core/factor-capture-provenance.js": "3be28ef826091f541f42bd4f8cfe93c1313fa87f6c34304f06d584d8d71fffd3",
+  "scripts/factor-eod-capture.js": "10c23d5bfa48f93af04f139468391278af01e55b1ab7f577e3b371e22f1f52eb",
+  "tests/helpers/fayo-forward-fixture.cjs": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e"
+ },
+ "counts": {
+  "positive": 7,
+  "negative": 32,
+  "directInvalidAccepted": 31,
+  "directValidAccepted": 7,
+  "agentInvalidAccepted": 0,
+  "agentValidAccepted": 7
+ },
+ "results": [
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "priceKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "amountKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "revisedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "sourceTimestamp"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "quoteAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "knownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "firstKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "availableAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "receivedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "recordedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "retrievedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "observedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "firstObservedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "final"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "complete"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "closed"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "isClosed"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "readOnlyBackup"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "priceBasis"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "knownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "receivedAt",
+    "recordedAt"
+   ],
+   "positive": false,
+   "group": "ordering",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "knownAt",
+    "observedAt",
+    "receivedAt",
+    "recordedAt",
+    "sourceTimestamp",
+    "quoteAt",
+    "firstObservedAt",
+    "closed",
+    "final"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "quoteAt",
+    "sourceTimestamp"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "history",
+   "field": "stocks.0.bars.44",
+   "keys": [
+    "knownAt",
+    "publishedAt"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "picks",
+   "field": "items.0.hit.0",
+   "keys": [
+    "priceKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "picks",
+   "field": "items.0.hit.0",
+   "keys": [
+    "amountKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "picks",
+   "field": "items.0.hit.0",
+   "keys": [
+    "revisedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "picks",
+   "field": "items.0.hit.0",
+   "keys": [
+    "quoteAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "picks",
+   "field": "items.0.hit.0",
+   "keys": [
+    "firstKnownAt",
+    "priceKnownAt",
+    "quoteAt",
+    "amountKnownAt"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "picks",
+   "field": "items.0",
+   "keys": [
+    "receivedAt",
+    "recordedAt"
+   ],
+   "positive": false,
+   "group": "ordering",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.industryEvidence",
+   "keys": [
+    "revisedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.feed",
+   "keys": [
+    "sourceTimestamp"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.feed",
+   "keys": [
+    "priceKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.feed",
+   "keys": [
+    "factorsPublishedAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.feed",
+   "keys": [
+    "priceKnownAt",
+    "receivedAt",
+    "recordedAt"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.industryEvidence",
+   "keys": [
+    "publishedAt",
+    "revisedAt"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.feed",
+   "keys": [
+    "revisedAt",
+    "receivedAt",
+    "recordedAt"
+   ],
+   "positive": true,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "research-cycle-completed-not-certified",
+   "agent": true,
+   "agentArtifacts": 3
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.factorEvidence.sectorHeatScore",
+   "keys": [
+    "priceKnownAt"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": false,
+   "directReason": "不足两项全覆盖的有效扩展因子，拒绝补零或填入默认中性分",
+   "directArtifacts": 0,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  },
+  {
+   "kind": "factors",
+   "field": "rows.0.industryEvidence",
+   "keys": [
+    "researchOnly"
+   ],
+   "positive": false,
+   "group": "declaration",
+   "direct": true,
+   "directArtifacts": 3,
+   "status": "blocked-research-provenance",
+   "agent": false,
+   "agentArtifacts": 0
+  }
+ ]
+}

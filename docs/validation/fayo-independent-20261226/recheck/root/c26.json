@@ -1,0 +1,123 @@
+{
+  "symbol": "000008",
+  "initial": [],
+  "files": [
+    "73363ee8dbfae608b3c8a6b06da73ccc230f3c78a0017987d2d78592155d5156",
+    "fcc2a1045ab25f59e25f3d5b1bb271a5110e298d40ed9d1ea571525e1666c76e"
+  ],
+  "calls": [
+    [
+      "edit",
+      1440,
+      "POST",
+      "/api/research/observe-stock"
+    ],
+    [
+      "edit",
+      1440,
+      "GET",
+      "/api/research/stock-observations"
+    ],
+    [
+      "edit",
+      1440,
+      "GET",
+      "/api/research/stock-observations"
+    ],
+    [
+      "edit",
+      390,
+      "GET",
+      "/api/research/stock-observations"
+    ]
+  ],
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "cancelNoRequest": true,
+      "post": {
+        "status": 200,
+        "ok": true,
+        "error": "",
+        "provider": "tencent",
+        "raw": "73363ee8dbfae608b3c8a6b06da73ccc230f3c78a0017987d2d78592155d5156",
+        "day": "2026-12-25",
+        "retrievedAt": 1798290284000
+      },
+      "read": {
+        "status": 200,
+        "bars": 120,
+        "provider": "tencent",
+        "observation": "8d76ef2a5f6d195ded18563e17224bd048d943fe3a054367b282f32dd1374641",
+        "raw": null,
+        "keys": [
+          "schemaVersion",
+          "status",
+          "asOf",
+          "stock",
+          "history",
+          "observation",
+          "calendar",
+          "analysis",
+          "patternStudy",
+          "currentFormation",
+          "marketContext",
+          "evidenceBundle"
+        ]
+      },
+      "text": [
+        "核对原始历史只读所选来源。采集会保存未复权日线、原始响应和研究记录，可能加入复访。此处不采集市场上下文。",
+        "神州高铁 000008",
+        "战法研究 · 000008"
+      ],
+      "afterSwitch": false,
+      "sinaDisabled": false,
+      "afterSymbol": false
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "cancelNoRequest": true,
+      "read": {
+        "status": 200,
+        "bars": 120,
+        "provider": "tencent",
+        "observation": "8d76ef2a5f6d195ded18563e17224bd048d943fe3a054367b282f32dd1374641",
+        "raw": null,
+        "keys": [
+          "schemaVersion",
+          "status",
+          "asOf",
+          "stock",
+          "history",
+          "observation",
+          "calendar",
+          "analysis",
+          "patternStudy",
+          "currentFormation",
+          "marketContext",
+          "evidenceBundle"
+        ]
+      },
+      "text": [
+        "核对原始历史只读所选来源。采集会保存未复权日线、原始响应和研究记录，可能加入复访。此处不采集市场上下文。",
+        "神州高铁 000008",
+        "战法研究 · 000008"
+      ],
+      "afterSwitch": false,
+      "sinaDisabled": false,
+      "afterSymbol": false
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "controls": 0
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "controls": 0
+    }
+  ]
+}

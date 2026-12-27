@@ -1,0 +1,1040 @@
+{
+ "measuredAt": "2026-12-27T06:28:58+00:00",
+ "head": "897c017768298a331107ed202c4399db5ee67882",
+ "base": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+ "merge": "be6d242b6404b4f24490571ea70043653affbc7a",
+ "tree": "6a2929d85115371da03dab163b057fbce7c769e5",
+ "merged": false,
+ "jobsByConclusion": {
+  "success": 25,
+  "skipped": 1
+ },
+ "suite": {
+  "backend": {
+   "id": 17959019832,
+   "sameReport": 17959606404,
+   "body": "2f95497281e674e7949e38ee1f7479787d7ccdc2fcedee7a8bec3ef2ea1d11b3",
+   "runId": 52066603328,
+   "job": 160992101105,
+   "level": "L4",
+   "reused": false,
+   "steps": {
+    "evidence_key": "success",
+    "reuse": "success",
+    "noopenai": "success",
+    "archivecheck": "success",
+    "sourcecheck": "success",
+    "eightpointcheck": "success",
+    "yellowfourcheck": "success",
+    "feedcheck": "success",
+    "releasecheck": "success",
+    "smokecheck": "success",
+    "offlineboot": "success"
+   },
+   "mergeAllowed": false,
+   "deployAllowed": false,
+   "node": "v22.23.4",
+   "initialKey": "2c336e99fbe48178a5d20f8a2cac64714f6eb0f5e03859300c8df2ffb8c129a7",
+   "receiptKey": "2c336e99fbe48178a5d20f8a2cac64714f6eb0f5e03859300c8df2ffb8c129a7",
+   "environmentChanges": {},
+   "note": "L4 step results. No test count inferred from empty targeted executions. Individual backend job console unavailable. Independent local test counts separate."
+  },
+  "browser": {
+   "id": 17960080891,
+   "sameReport": 17959696948,
+   "body": "3929b867b42238572a417a26a0590789ece8c1b3812e983948a283482a3200b1",
+   "runId": 52066603304,
+   "job": 160991673860,
+   "level": "L4",
+   "reused": false,
+   "steps": {
+    "scope": "success",
+    "evidence_key": "success",
+    "reuse": "success",
+    "browser": "success",
+    "browser_batch": "success",
+    "research36": "success",
+    "static_browser": "success"
+   },
+   "mergeAllowed": false,
+   "deployAllowed": false,
+   "node": "v22.23.5",
+   "initialKey": "a1e990b6d10e7c3b68dba990588149eed1bbc451f46d7cdc485d36f7e306dcd5",
+   "receiptKey": "d01710b7d976875fb1f74ccc05376f347a399c730e23db063dcd9c06a76161b6",
+   "environmentChanges": {
+    "bwrap": [
+     "unavailable",
+     "bubblewrap 0.9.0"
+    ],
+    "poppler": [
+     "unavailable",
+     "pdftotext version 24.02.0\nCopyright 2005-2024 The Poppler Developers - http://poppler.freedesktop.org\nCopyright 1996-2011, 2022 Glyph & Cog, LLC"
+    ]
+   },
+   "setupLog": "browser-log-160991673860.txt",
+   "setupHash": "b1dc22e595769227ebe54150d6830bd331abb61617f48461412a8d4543c6e808",
+   "reuseEligible": false,
+   "commands": 80,
+   "scripts": 83,
+   "records": {
+    "26813cb420aa": {
+     "entry": [
+      "scripts/fayo-c16-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 352,
+     "logHash": "2ae7ff09732ae7e72feb884f6d9f9d2ab7b2dcc522ca14a98607365d5032b91a"
+    },
+    "999f0365262d": {
+     "entry": [
+      "scripts/tianshu-live-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 103,
+     "logHash": "810c024afb50e19bb02535d367d571f39a94cd42b8f77f749ef902d6cb5033cf"
+    },
+    "1aa9a2395b9b": {
+     "entry": [
+      "scripts/fayo-account-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 944,
+     "logHash": "76958da6e6b0b961263efc9d0e6333fe4b3d763290327dd604e72829e87c7408"
+    },
+    "425a808720c2": {
+     "entry": [
+      "scripts/fayo-frontend-resources-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 699,
+     "logHash": "12fc87eca7637caed837df44b18f2cf8d171db13f6ed1c93198519b552079355"
+    },
+    "6cacfbec6d9d": {
+     "entry": [
+      "scripts/fayo-static-artifact-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 415,
+     "logHash": "a5c35422bf5bfae52f1f38b3a2ed0a5f35b8d54f22473b172f672b189dfd36ea"
+    },
+    "033a23439361": {
+     "entry": [
+      "scripts/fayo-safe-area-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5212,
+     "logHash": "690f5432ffddfe090e2ad5c4fc6fd2677bb3efef113a6ecad56143381199db8a"
+    },
+    "e1b39c84cb70": {
+     "entry": [
+      "scripts/fayo-chart-ink-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 6647,
+     "logHash": "1ec55164a4c5741a958f1b9e07726a595de26a7f9668b58be6c163d0012350a5"
+    },
+    "217fc320f23a": {
+     "entry": [
+      "scripts/fayo-authority-linkage-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5038,
+     "logHash": "0c10b25222e199a64f02b169451609d1529edea42b7b5ea208f4bdd071daed51"
+    },
+    "4019fc874d89": {
+     "entry": [
+      "scripts/fayo-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 154,
+     "logHash": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08"
+    },
+    "cc387f406c7f": {
+     "entry": [
+      "scripts/fayo-capability-closure-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 6907,
+     "logHash": "00b37b5018ea0a4dfeb4e135795c06e403fbc2e7d694879b7614c2991f963cae"
+    },
+    "b9680b2e3b58": {
+     "entry": [
+      "scripts/fayo-intraday-discovery-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 2607,
+     "logHash": "42094d12634361ce807c6f82223c7cd210a468736e192da092b8cc5b09ad1c53"
+    },
+    "04f39e791340": {
+     "entry": [
+      "scripts/fayo-radar-card-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 772,
+     "logHash": "b4a44b7bf8418f626277eb811510f8cd6923ebd99351aac88f1dde75093ac855"
+    },
+    "63a4350de4f0": {
+     "entry": [
+      "scripts/fayo-opportunity-radar-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5559,
+     "logHash": "be7846e1d78f6e51c6d2ff019c8142f8f4c20bd9d2c887b085d11da4c019f846"
+    },
+    "9a4f3b9a8925": {
+     "entry": [
+      "scripts/fayo-capability-account-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5957,
+     "logHash": "8107f9ceaa3770f5f8541d58c22548e32782246ba603ec157736472f119612f7"
+    },
+    "c89b54271e1e": {
+     "entry": [
+      "scripts/fayo-capability-research-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 6246,
+     "logHash": "9603457940cecb39abcfdd6ad6a8195886490c2a66213847dd29a79ce056c657"
+    },
+    "1a0a92553b70": {
+     "entry": [
+      "scripts/fayo-capability-market-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 18647,
+     "logHash": "1656ba89d22d902f8c387d9791719556fd77d7e549841d8a1aa79e1142ee7abe"
+    },
+    "36c4c9e7618f": {
+     "entry": [
+      "scripts/fayo-capability-final-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 7214,
+     "logHash": "1912ca583b810b404bed186a7924bcb1878372b2fc371abf7af8e850612cb2a4"
+    },
+    "0e8b1f4aaa54": {
+     "entry": [
+      "scripts/fayo-command-evidence-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5670,
+     "logHash": "121e8a120b37e9f9a517c7005727fc60a73a09d0a31e95344a34dbe7cbb14ec6"
+    },
+    "b653767ce797": {
+     "entry": [
+      "scripts/fayo-replay-boundaries-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1473,
+     "logHash": "e53f88ef827569b1ce8b87bb4929bd65478b4328eb55eb0c9358c4ffdd7dbc12"
+    },
+    "0b7919430619": {
+     "entry": [
+      "scripts/fayo-research-discipline-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5489,
+     "logHash": "2f047075afa458e42ee278cbbe01a13c5160133f642fe43fe75beb56aba03c30"
+    },
+    "8b0f6c7716a6": {
+     "entry": [
+      "scripts/ui-unified-workspace-browser-check.js",
+      "scripts/ui-original-workspace-browser-check.js",
+      "scripts/ui-reference-browser-check.js",
+      "scripts/ui-learning-workbench-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 60419,
+     "logHash": "8bb53433b00490aa13f80814e505b9239d40a999d470ac1329773abfb4848420"
+    },
+    "fe039863ad79": {
+     "entry": [
+      "scripts/fayo-execution-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1120,
+     "logHash": "3407aaaf879eca3b65e9a280b6980b36cc49d8b747d03e90368eb8963af14bf1"
+    },
+    "0a43b3784675": {
+     "entry": [
+      "scripts/fayo-risk-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 5276,
+     "logHash": "3242f24c2f826d0a921062eca0609850369add1a244692dd0946777a0ead5339"
+    },
+    "07dccec97931": {
+     "entry": [
+      "scripts/fayo-decision-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 4695,
+     "logHash": "cdbad12e725c7a69806c85ae4f17ace1e59b76e1dcca2d451cf7ff4eeaaecd02"
+    },
+    "bfa217975018": {
+     "entry": [
+      "scripts/fayo-advanced-safety-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 946,
+     "logHash": "129e622e304bd4a8dab7d03fd107ea54c971ad330530027981127b3484f764e3"
+    },
+    "f082f0f83b42": {
+     "entry": [
+      "scripts/fayo-intelligence-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 2843,
+     "logHash": "6272da4455b6ea2766c94deed1d3637d6a82f3bbcd3512d2e46321b75b7f7d87"
+    },
+    "0fd9e6f5686b": {
+     "entry": [
+      "scripts/fayo-deep-research-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1871,
+     "logHash": "673d573153641ad5892af8bcdadcf7c0376c70e760e72e60f63a8c20f8ffc023"
+    },
+    "54f3dd788015": {
+     "entry": [
+      "scripts/fayo-research-knowledge-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 954,
+     "logHash": "8e0fc0a83b7a573de6945f9ac7b9b42c50f01c661e4c61f33155cb27009add9c"
+    },
+    "ddebcf284cea": {
+     "entry": [
+      "scripts/fayo-financial-disclosure-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1947,
+     "logHash": "2efb02c97d407918482a266868e91e966a18a318eae79ffe8c215729a5f8930c"
+    },
+    "160fa9181db7": {
+     "entry": [
+      "scripts/fayo-ai-explanation-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 569,
+     "logHash": "0cc03512b24328b9c7d325c85ae58040f94b7e0b6d36302686192f16255b4111"
+    },
+    "e67f8c76cdd1": {
+     "entry": [
+      "scripts/fayo-review-linkage-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 4595,
+     "logHash": "75e8521c8e22654f2d9cc2fef11f6e4cb72e9b8bd6a79aff09cae2b06cc09e1a"
+    },
+    "a5c2eef5c596": {
+     "entry": [
+      "scripts/fayo-theme-risk-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1600,
+     "logHash": "6a36dec896393cd39c2c3f79a7c5aa2d878d292ead54880eaf6db7a8169ea051"
+    },
+    "731486ef744e": {
+     "entry": [
+      "scripts/fayo-l17-financial-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 9980,
+     "logHash": "38f70bcd10f954a1ae658d537cbe35f8ae437a178da73ec4e2f46f8c68ad0dfe"
+    },
+    "3f645b1b4137": {
+     "entry": [
+      "tests/helpers/stage4-research-layers-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1419,
+     "logHash": "839a1dbb06f87312ba9dde13671be70e2e489e514178b84b906aa2339e0c120f"
+    },
+    "25d9778f17ab": {
+     "entry": [
+      "scripts/fayo-operations-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 302,
+     "logHash": "9c740310ae29b2b2be5160018e5357fee4b9ee96a00b4471b2865d287877d29b"
+    },
+    "5458260c6438": {
+     "entry": [
+      "scripts/fayo-product-close-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 594,
+     "logHash": "80f4012ea59debf3936247fac48633f85f1d91c2d1015b28dfcd8695787144ad"
+    },
+    "ad7c225c7347": {
+     "entry": [
+      "scripts/fayo-authority-cost-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1973,
+     "logHash": "de1ae22a6565225458b3316114d952ce5b4a19fe9157d6765129423db122dcdb"
+    },
+    "4c7bb25546f1": {
+     "entry": [
+      "scripts/fayo-product-export-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 808,
+     "logHash": "ce4398161dbc729b2aa555e6935e6e2eadb9048919da8ce6ccdfbe021cc5179f"
+    },
+    "0740f1959a5a": {
+     "entry": [
+      "scripts/fayo-records-storage-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 907,
+     "logHash": "03a14156333d21c4802f77b634707b6daa54be48950944209a29cc0fb8ebe0b0"
+    },
+    "3f83e679ccbc": {
+     "entry": [
+      "scripts/fayo-risk-execution-evidence-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1795,
+     "logHash": "11f2e86036fc12cf929e9dfed0e595d8f4767ece454da86214033dc47438740d"
+    },
+    "c7e64fa2cbd5": {
+     "entry": [
+      "scripts/fayo-opportunity-visual-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 8647,
+     "logHash": "6386aec2f7862c59c1fade9b780637c2328d0351236a97d611bdb1c54803fca3"
+    },
+    "78e142dcfacb": {
+     "entry": [
+      "scripts/fayo-evolution-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 7583,
+     "logHash": "051b068a7540341f9ac43ecc643eef4c7a4fa938c9b12ad3fbad51ffcd1ef8c9"
+    },
+    "802b78e24308": {
+     "entry": [
+      "scripts/fayo-pick-review-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 849,
+     "logHash": "0b65a327dda1309aeaeb1c893597463e6f235689bf4ea5ac98e000b9368e1e54"
+    },
+    "c2247e41ddf6": {
+     "entry": [
+      "scripts/fayo-selection-template-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 437,
+     "logHash": "783745d5fd6d648426469b1bc4660d39f53e78de8ba87cad1f417c17733802ae"
+    },
+    "566dcf4fa628": {
+     "entry": [
+      "scripts/shortline-notice-history-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 848,
+     "logHash": "f8ca5b3c4f46b2f464a02632a158c2056932ca5bce354bae9b40841abc09e1ee"
+    },
+    "7afcf3f704a3": {
+     "entry": [
+      "scripts/fayo-settings-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 252,
+     "logHash": "ac20d91fa73f0d3bfda5cc28fe61bbcbfbddfb50858a5d5d86b8481c1d6c30a0"
+    },
+    "33e865a583b2": {
+     "entry": [
+      "scripts/fayo-assistant-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 6363,
+     "logHash": "c02c3fcde1c4739e04471ee4f5612b4988cb4dae6e53b3dc49393b5df252b892"
+    },
+    "f87dc5172def": {
+     "entry": [
+      "scripts/fayo-product-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 89,
+     "logHash": "536dd95c2882d9342e92f2d09549a632980249ded576e3d231ab53c2af9d2e42"
+    },
+    "af7838266f37": {
+     "entry": [
+      "scripts/fayo-source-review-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1017,
+     "logHash": "2fdd10ec4c1c6c72cc238c0a1d9bdc0591c85bef1ddb3ec449a8c7c16602a98a"
+    },
+    "b06616bfcbbb": {
+     "entry": [
+      "scripts/fayo-manual-loop-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 234,
+     "logHash": "a615cc995c4ec460525ed540b04925394371340528519fc5a0ba61f71f0c12f2"
+    },
+    "1f68dba81aab": {
+     "entry": [
+      "scripts/fayo-close-freeze-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 292,
+     "logHash": "66d607b23d79a948ef2053b2edb1a2eb4d63d65e344965d83af7ba9d9ecdcbdd"
+    },
+    "a8ce8bb73983": {
+     "entry": [
+      "scripts/fayo-kline-learning-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 862,
+     "logHash": "c382461ced49e92ade267262a1e514c2a1ea14e448f8bd2ec14fb97655c23291"
+    },
+    "49834b5e8af8": {
+     "entry": [
+      "scripts/ui-mobile-roles-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1274,
+     "logHash": "970a5227893b927ab2a47a6e4aaaf6bc1088aeaffa8bd57f3d739588230ccd91"
+    },
+    "1a2a9071f56d": {
+     "entry": [
+      "scripts/ui-cache-upgrade-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 171,
+     "logHash": "09dbd32e4c4a010fa1def8bca99b9c09a6d7858b06771daa1a086c6690d7151c"
+    },
+    "6307509e348e": {
+     "entry": [
+      "scripts/fayo-offline-entry-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 390,
+     "logHash": "a41de6a25f2538adc194420db8b0b50c12d39d39a104a28e1215b74518138470"
+    },
+    "17bf5393aeab": {
+     "entry": [
+      "scripts/fayo-pending-evidence-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 1339,
+     "logHash": "a03f6cc3383ba0bd42f06c9e8c0c0651d619d6024aee3028aa23ee593b0ca578"
+    },
+    "8c7c21c84c23": {
+     "entry": [
+      "scripts/ui-stream-recovery-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 124,
+     "logHash": "dc2a9d20d9eb7bc2bf46bdf268d95b89e1673b8ef3b97b1f946030c5b256c1a9"
+    },
+    "6ca5e994b272": {
+     "entry": [
+      "scripts/ui-picks-three-k-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 32,
+     "logHash": "1805bd63cc5a40d27fb30f9634d843852cc0cae2b052b6cc457d89e810d9e548"
+    },
+    "04a47b01a666": {
+     "entry": [
+      "scripts/ui-research-decision-review-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 145,
+     "logHash": "e5cd6cf56694f4f81040d0f627f57ce9ff23c826ffad47ff9bf9496efeb2b31d"
+    },
+    "187b7d131e62": {
+     "entry": [
+      "scripts/ui-stock-list-import-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 428,
+     "logHash": "51a2f530e5ed7aac9ab843098ef57a4c44173b7c358c3af33be98d65e906c51f"
+    },
+    "37ab22dbfc13": {
+     "entry": [
+      "scripts/ui-model-forecast-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 113,
+     "logHash": "abca9ddf53bb04e6379a85dbcc6d1c3c37a4ff4bda5a483ff6ac22b21d3ad9a8"
+    },
+    "fac9faf4427a": {
+     "entry": [
+      "scripts/ui-research-workspace-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 137,
+     "logHash": "d30f23e9b902300ba62d52c19f276c14b727ee8a6d4020b05319bf11debb64be"
+    },
+    "babb49dfeea5": {
+     "entry": [
+      "scripts/ui-model-library-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 322,
+     "logHash": "3bc3fbcbb2aaa4462a55db5a6af2c1b1a897eae2c8ff4d146611abc31bdbb20b"
+    },
+    "fdacd8ba2d93": {
+     "entry": [
+      "scripts/ui-research-summary-cards-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 149,
+     "logHash": "0858633a3e5e4df7f0a807b1e97229d4f2a933a4fded0a80739f619cb17c70c5"
+    },
+    "0b8427bf0b3a": {
+     "entry": [
+      "scripts/ui-research-navigation-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 137,
+     "logHash": "2117ae9b1874804a11ef0681f6b26b0ae2c857687a86a7f0546fa6f1d47d2bf4"
+    },
+    "7abe90f68bf8": {
+     "entry": [
+      "scripts/ui-research-selection-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 177,
+     "logHash": "c72158309f7b00d5c4e9d58c3a1eaa0ba14a1865ecdb7716250eb4eeacaf4b86"
+    },
+    "edffc2c82678": {
+     "entry": [
+      "scripts/ui-research-tab-race-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 129,
+     "logHash": "e66bb051aa539627de916b04392640b804cd4b12a30ed0ee8a13ec090a569b26"
+    },
+    "7dfe327963c6": {
+     "entry": [
+      "scripts/ui-research-context-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 149,
+     "logHash": "c98efc2d927be01a8b209c362e7e34e2197e51ae9350ee3261892f9c4aaa9252"
+    },
+    "0374559e7e5c": {
+     "entry": [
+      "scripts/ui-research-recovery-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 129,
+     "logHash": "02f2eb776300cede86b0745e90f7d63a651b63432434ac440ce39b0f9ac1ef83"
+    },
+    "97d69bc3a793": {
+     "entry": [
+      "scripts/ui-market-linkage-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 157,
+     "logHash": "0caf6fde2f2f767e824594ca30bb122b4e530439d989f507f87bb2299d0dd281"
+    },
+    "a8bb07ebb57b": {
+     "entry": [
+      "scripts/ui-model-library-context-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 310,
+     "logHash": "226305fabeb69eff32acfaab7ebed178064cfe37af7fc83466164c08930b580f"
+    },
+    "1a00c0275686": {
+     "entry": [
+      "scripts/fayo-financial-selection-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 5198,
+     "logHash": "8887c74088e34f21806325731ca63ce93e6ee27597b9b8c1a755d9553a6c8d15"
+    },
+    "d61c397da2bd": {
+     "entry": [
+      "scripts/fayo-card-system-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 85,
+     "logHash": "a4b2008f586fad98724eea5d885fba60fff2a21ea2af4df802b665cdc71c8c63"
+    },
+    "114d748a7163": {
+     "entry": [
+      "scripts/fayo-research-terminal-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1339,
+     "logHash": "d3c72ff0ba71b65430052a8040315a9bf57718304499a58b2b31bc277c614df3"
+    },
+    "e4f71d39774d": {
+     "entry": [
+      "scripts/fayo-workbench-browser-check.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 118,
+     "logHash": "f985f7d09a5b472affeaa31e47d3f18ae301d5c1f8f3c8192f058fb2373267d0"
+    },
+    "049033c19b7e": {
+     "entry": [
+      "scripts/fayo-station-cards-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 1328,
+     "logHash": "ad34cf635a34e780c65c7b5b52d48738ff5035b2e0d62ba9c0f961699753a356"
+    },
+    "2b7258399ea5": {
+     "entry": [
+      "scripts/fayo-card-lifecycle-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 369,
+     "logHash": "9f9dfb78787b2ada31f8a0e12fbe10926ee420ff6849a73088cca748fbf85cac"
+    },
+    "fa2336bdd986": {
+     "entry": [
+      "scripts/fayo-producer-evidence-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 3481,
+     "logHash": "343e6bc3e04b7b5e3d165306d2c7b7bf0c2bc05de9a82de3621492e165fff23b"
+    },
+    "3729f2b449b6": {
+     "entry": [
+      "scripts/fayo-published-research-browser.cjs"
+     ],
+     "exit": 0,
+     "logBytes": 139,
+     "logHash": "af5ab98fd658a84bcca00a0cd18de2343911af0a89f5f69fd57707886e40a922"
+    },
+    "2969b27e4cc5": {
+     "entry": [
+      "scripts/fayo-session-paths-browser-check.js"
+     ],
+     "exit": 0,
+     "logBytes": 639,
+     "logHash": "f5a6960b4b2e0b33c74312693dc2b963c2ceb8d206c260b0ef08790339f12c87"
+    }
+   }
+  }
+ },
+ "skipped": [
+  [
+   52066603297,
+   160991542525,
+   "Run live builtin-probe regression",
+   "skipped"
+  ],
+  [
+   52066603328,
+   160992101105,
+   "Draft batch preflight without repeating complete acceptance",
+   "skipped"
+  ],
+  [
+   52066603328,
+   160992101105,
+   "Run precise impacted module and business tests",
+   "skipped"
+  ],
+  [
+   52066594071,
+   160991511838,
+   "Run live builtin-probe regression",
+   "skipped"
+  ],
+  [
+   52066594059,
+   160991558624,
+   "merge-history",
+   "skipped"
+  ]
+ ],
+ "completeSuitesPassed": true,
+ "geometry": {
+  "id": 17959383153,
+  "sha256": "054cec2cdccaf7f74370fb6c2fdbca6e5bc10bedc015489855adee1d7fe945b4",
+  "verifiedTypes": {
+   ".png": 624,
+   ".json": 325,
+   ".html": 1
+  },
+  "distinctPng": 617,
+  "pixelWidths": {
+   "1396": 22,
+   "296": 24,
+   "366": 40,
+   "406": 22,
+   "1358": 4,
+   "266": 4,
+   "336": 4,
+   "376": 4,
+   "1440": 64,
+   "390": 135,
+   "1366": 53,
+   "1074": 8,
+   "358": 5,
+   "1334": 1,
+   "1286": 1,
+   "320": 39,
+   "1536": 23,
+   "1124": 1,
+   "519": 2,
+   "316": 2,
+   "276": 1,
+   "1920": 21,
+   "1206": 7,
+   "768": 8,
+   "2622": 1,
+   "430": 18,
+   "1024": 2,
+   "826": 7,
+   "340": 15,
+   "714": 4,
+   "402": 14,
+   "375": 13,
+   "393": 13,
+   "554": 2,
+   "567": 3,
+   "354": 3,
+   "852": 4,
+   "667": 2,
+   "1084": 4,
+   "348": 4,
+   "1220": 2,
+   "328": 4,
+   "1052": 4,
+   "1122": 3,
+   "1096": 2,
+   "796": 1,
+   "318": 1,
+   "1072": 1,
+   "909": 1,
+   "1356": 1
+  },
+  "withArtifacts": [
+   "0374559e7e5c",
+   "049033c19b7e",
+   "04a47b01a666",
+   "04f39e791340",
+   "0740f1959a5a",
+   "07dccec97931",
+   "0a43b3784675",
+   "0b7919430619",
+   "0b8427bf0b3a",
+   "0e8b1f4aaa54",
+   "0fd9e6f5686b",
+   "114d748a7163",
+   "160fa9181db7",
+   "17bf5393aeab",
+   "187b7d131e62",
+   "1a00c0275686",
+   "1a0a92553b70",
+   "1f68dba81aab",
+   "217fc320f23a",
+   "2b7258399ea5",
+   "33e865a583b2",
+   "36c4c9e7618f",
+   "3729f2b449b6",
+   "37ab22dbfc13",
+   "3f645b1b4137",
+   "3f83e679ccbc",
+   "4019fc874d89",
+   "425a808720c2",
+   "49834b5e8af8",
+   "4c7bb25546f1",
+   "5458260c6438",
+   "54f3dd788015",
+   "566dcf4fa628",
+   "63a4350de4f0",
+   "6ca5e994b272",
+   "6cacfbec6d9d",
+   "731486ef744e",
+   "78e142dcfacb",
+   "7abe90f68bf8",
+   "7afcf3f704a3",
+   "7dfe327963c6",
+   "802b78e24308",
+   "8b0f6c7716a6",
+   "97d69bc3a793",
+   "9a4f3b9a8925",
+   "a5c2eef5c596",
+   "a8bb07ebb57b",
+   "a8ce8bb73983",
+   "ad7c225c7347",
+   "af7838266f37",
+   "b06616bfcbbb",
+   "b653767ce797",
+   "babb49dfeea5",
+   "bfa217975018",
+   "c7e64fa2cbd5",
+   "c89b54271e1e",
+   "cc387f406c7f",
+   "d61c397da2bd",
+   "ddebcf284cea",
+   "e4f71d39774d",
+   "e67f8c76cdd1",
+   "edffc2c82678",
+   "f082f0f83b42",
+   "f87dc5172def",
+   "fa2336bdd986",
+   "fac9faf4427a",
+   "fdacd8ba2d93",
+   "fe039863ad79",
+   "research36"
+  ],
+  "logsWithoutFiles": [
+   "033a23439361",
+   "1a2a9071f56d",
+   "1aa9a2395b9b",
+   "25d9778f17ab",
+   "26813cb420aa",
+   "2969b27e4cc5",
+   "6307509e348e",
+   "8c7c21c84c23",
+   "999f0365262d",
+   "b9680b2e3b58",
+   "c2247e41ddf6",
+   "e1b39c84cb70"
+  ],
+  "unified": {
+   "pages": [
+    "/",
+    "/auction-picks.html",
+    "/m",
+    "/model-library.html",
+    "/picks.html",
+    "/research.html",
+    "/v6-market-radar.html",
+    "/v6-matches.html",
+    "/v6-paper.html",
+    "/v6-research.html",
+    "/v6-studio.html",
+    "/v6-validation.html"
+   ],
+   "widths": [
+    320,
+    375,
+    390,
+    393,
+    402,
+    430,
+    1366,
+    1536,
+    1920
+   ],
+   "observations": 108,
+   "errors": 0,
+   "duplicateIds": 0,
+   "brokenLocalAnchors": 0,
+   "external": 0
+  },
+  "fayoWidths": [
+   320,
+   390,
+   402,
+   768,
+   1366,
+   1920,
+   390,
+   390
+  ],
+  "fayoGeometryFailures": 0,
+  "reference": [
+   {
+    "label": "desktop-1366",
+    "body": 1366,
+    "viewport": 1366,
+    "outlyingBoxes": 0,
+    "farthestRight": null
+   },
+   {
+    "label": "desktop-1536",
+    "body": 1536,
+    "viewport": 1536,
+    "outlyingBoxes": 0,
+    "farthestRight": null
+   },
+   {
+    "label": "desktop-1920",
+    "body": 1920,
+    "viewport": 1920,
+    "outlyingBoxes": 0,
+    "farthestRight": null
+   },
+   {
+    "label": "mobile-reference-1024",
+    "body": 1024,
+    "viewport": 1024,
+    "outlyingBoxes": 0,
+    "farthestRight": null
+   },
+   {
+    "label": "phone-320",
+    "body": 320,
+    "viewport": 320,
+    "outlyingBoxes": 4,
+    "farthestRight": 445.390625
+   },
+   {
+    "label": "phone-375",
+    "body": 375,
+    "viewport": 375,
+    "outlyingBoxes": 3,
+    "farthestRight": 451.390625
+   },
+   {
+    "label": "phone-390",
+    "body": 390,
+    "viewport": 390,
+    "outlyingBoxes": 2,
+    "farthestRight": 451.390625
+   },
+   {
+    "label": "phone-393",
+    "body": 393,
+    "viewport": 393,
+    "outlyingBoxes": 2,
+    "farthestRight": 451.390625
+   },
+   {
+    "label": "phone-402",
+    "body": 402,
+    "viewport": 402,
+    "outlyingBoxes": 1,
+    "farthestRight": 451.390625
+   },
+   {
+    "label": "phone-430",
+    "body": 430,
+    "viewport": 430,
+    "outlyingBoxes": 1,
+    "farthestRight": 451.390625
+   }
+  ],
+  "scope": "Isolated Chromium and CI fixtures. Reference layout boxes need separate clipping checks. PNG verification covers file structure and size, not visual acceptability."
+ },
+ "selection": {
+  "tests": {
+   "count": 2025,
+   "nameDigest": "88cc1a884be6f47d7563c583bce285c961a7192b21cf23550bb457baf25e82af"
+  },
+  "test": {
+   "count": 417,
+   "nameDigest": "860e1ad8e80f381537ae23ec22379d1c0323a4ff98c37d1b3b18a12ad7de29f3"
+  }
+ },
+ "nativeRunner": {
+  "sha256": "557bfff7f51da1962469819fa2dc2ac8997014dfc4701f95f663e6d798e6401a",
+  "glob": [
+   "tests/*.test.js",
+   "tests/*.test.mjs"
+  ],
+  "additionalDirectory": "test"
+ }
+}

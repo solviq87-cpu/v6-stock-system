@@ -1,0 +1,126 @@
+{
+  "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "file": "docs/validation/fayo-1149-pool183.json",
+  "sha": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+  "browser": "156.0.8078.79",
+  "scope": "Retained projection only, local disposable editor, local clock for UI. Browser intercepts original reads and recompute clicks, no new market decision.",
+  "rows": 16,
+  "items": "86b2ff9014c9548a3058f04bb9e511c2b3d626ff1e2971c141b60d18aea5ab2f",
+  "at": 1797817364849,
+  "runs": [
+    {
+      "width": 390,
+      "route": "/api/auction-resonance",
+      "entry": "/m",
+      "errors": [],
+      "blocked": [],
+      "actions": [
+        {
+          "method": "GET",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 5,
+          "exactLines": true,
+          "screen": "1c61d4ed92ee1e4d4560611f2c9587cb99491b80b9349bf57bb9e4f036f8adf0",
+          "reference": "1c61d4ed92ee1e4d4560611f2c9587cb99491b80b9349bf57bb9e4f036f8adf0",
+          "visible": 16,
+          "opening": 16,
+          "identities": "25ad171f5e5b1bdf4daab183466a2585bbeb963f616258311c6b57e7630c7784",
+          "within": true
+        },
+        {
+          "method": "POST",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 5,
+          "exactLines": true,
+          "screen": "6a8c91f8f699f26cc28b1d74f1e4cbf5103403e48c1fba7db64b9ab4df25777d",
+          "reference": "6a8c91f8f699f26cc28b1d74f1e4cbf5103403e48c1fba7db64b9ab4df25777d",
+          "visible": 16,
+          "opening": 16,
+          "identities": "25ad171f5e5b1bdf4daab183466a2585bbeb963f616258311c6b57e7630c7784",
+          "within": true
+        }
+      ],
+      "requestMethods": [
+        "GET",
+        "GET",
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "width": 1440,
+      "route": "/api/auction-resonance",
+      "entry": "/",
+      "errors": [],
+      "blocked": [],
+      "actions": [
+        {
+          "method": "GET",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 5,
+          "exactLines": true,
+          "screen": "1c61d4ed92ee1e4d4560611f2c9587cb99491b80b9349bf57bb9e4f036f8adf0",
+          "reference": "1c61d4ed92ee1e4d4560611f2c9587cb99491b80b9349bf57bb9e4f036f8adf0",
+          "visible": 16,
+          "opening": 16,
+          "identities": "25ad171f5e5b1bdf4daab183466a2585bbeb963f616258311c6b57e7630c7784",
+          "within": true
+        },
+        {
+          "method": "POST",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 5,
+          "exactLines": true,
+          "screen": "6a8c91f8f699f26cc28b1d74f1e4cbf5103403e48c1fba7db64b9ab4df25777d",
+          "reference": "6a8c91f8f699f26cc28b1d74f1e4cbf5103403e48c1fba7db64b9ab4df25777d",
+          "visible": 16,
+          "opening": 16,
+          "identities": "25ad171f5e5b1bdf4daab183466a2585bbeb963f616258311c6b57e7630c7784",
+          "within": true
+        }
+      ],
+      "requestMethods": [
+        "GET",
+        "GET",
+        "GET",
+        "POST"
+      ]
+    }
+  ]
+}

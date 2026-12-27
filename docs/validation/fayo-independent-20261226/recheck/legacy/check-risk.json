@@ -1,0 +1,598 @@
+{
+  "head": "897c017768298a331107ed202c4399db5ee67882",
+  "runtime": "v22.23.4",
+  "tests": [
+    "tests/data-source-catalog.test.js",
+    "tests/optional-research-sources.test.js",
+    "tests/risk-evidence-view.test.js",
+    "tests/terminal-dashboard.test.js",
+    "tests/fayo-optional-flow.test.js"
+  ],
+  "sha": {
+    "optional-flow.test.diff": "2e6e2e335fa44354e85a166a5630a8c47c4c9ce31f7a5f68968fdf9624339cd3",
+    "optional-flow.diff": "082a75ac1801583790379d6280d2db2c2f942a2e55d76a3b8d7ab10e4e8f1c8c"
+  },
+  "original": {
+    "pass": 35,
+    "fail": [
+      "optional flow keeps zero and stock identity independently from the risk refresh",
+      "stale, failed or contradictory optional records cannot keep a displayed amount",
+      "optional net estimate displays the security, report clock, sign and unit on the original dashboard"
+    ],
+    "displayed": [
+      "retained",
+      "zero",
+      "positive",
+      "previousDated",
+      "impossible",
+      "unavailable",
+      "timeout",
+      "fundsMissing",
+      "otherUpstream",
+      "conflicting",
+      "retracted",
+      "duplicateDay",
+      "previousTail"
+    ],
+    "readback": {
+      "headOriginal": "969e01144adea9e346218e4cd8146973a436a180c5176ca6b144dcd22c91f2a5",
+      "readonlyProjection": true,
+      "files": {
+        "src/core/optional-research-view.js": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+        "src/core/risk-evidence-view.js": "080bde94fc168658a035cdfb51835a574c8acc1bb92068f323a7de02e482c478",
+        "public/assets/terminal-dashboard.js": "e715800b39afb3242a643372b19bae3149f9041ffbf20f10b5610d1a2be4caef",
+        "tests/terminal-dashboard.test.js": "330cee19c8b3bc75430a4065d4acfdfe637f6bac7de635d64cfe941a56e89db0"
+      },
+      "cases": {
+        "retained": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "zero": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": 0,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "positive": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": 1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "noAmount": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "wrongCode": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "previousDated": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-05",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "nextDay": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "impossible": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-10-32",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "unavailable": {
+          "report": "research-only",
+          "provider": "unavailable",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "timeout": {
+          "report": "research-only",
+          "provider": "timeout",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "fundsMissing": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "otherUpstream": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "conflicting": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "retracted": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "duplicateDay": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "previousTail": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": "2026-11-05",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        }
+      },
+      "receiptClock": {
+        "before": "invalid-or-stale",
+        "on": "research-only",
+        "dayLast": "research-only",
+        "after": "invalid-or-stale"
+      },
+      "scope": "The retained case uses the original public research file and confirms parsed object equality after local parse. All altered reports are controls. Clock fixed for this in-memory display exercise only. The source report time is not a provider quote clock."
+    }
+  },
+  "proposed": {
+    "pass": 38,
+    "fail": [],
+    "displayed": [
+      "retained",
+      "zero",
+      "positive",
+      "previousDated"
+    ],
+    "readback": {
+      "headOriginal": "969e01144adea9e346218e4cd8146973a436a180c5176ca6b144dcd22c91f2a5",
+      "readonlyProjection": true,
+      "files": {
+        "src/core/optional-research-view.js": "7a0e6971bba3b1d859cf84a8dc87f770f8de261e60fa31b541dc3e0aedd3dac5",
+        "src/core/risk-evidence-view.js": "080bde94fc168658a035cdfb51835a574c8acc1bb92068f323a7de02e482c478",
+        "public/assets/terminal-dashboard.js": "b0aa62c0f51712947acc990e00cadb3eaf99406755843d0d24254bc6e5b6bbaa",
+        "tests/terminal-dashboard.test.js": "330cee19c8b3bc75430a4065d4acfdfe637f6bac7de635d64cfe941a56e89db0"
+      },
+      "cases": {
+        "retained": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": true,
+          "reportTimeCarried": true,
+          "date": "2026-11-06",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": true,
+            "showsReportTime": true,
+            "labelsEstimated": true,
+            "clearOnRemoval": true
+          }
+        },
+        "zero": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": true,
+          "reportTimeCarried": true,
+          "date": "2026-11-06",
+          "sign": 0,
+          "display": {
+            "showsAmount": true,
+            "showsCode": true,
+            "showsReportTime": true,
+            "labelsEstimated": true,
+            "clearOnRemoval": true
+          }
+        },
+        "positive": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": true,
+          "reportTimeCarried": true,
+          "date": "2026-11-06",
+          "sign": 1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": true,
+            "showsReportTime": true,
+            "labelsEstimated": true,
+            "clearOnRemoval": true
+          }
+        },
+        "noAmount": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "wrongCode": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "previousDated": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": true,
+          "codeCarried": true,
+          "reportTimeCarried": true,
+          "date": "2026-11-05",
+          "sign": -1,
+          "display": {
+            "showsAmount": true,
+            "showsCode": true,
+            "showsReportTime": true,
+            "labelsEstimated": true,
+            "clearOnRemoval": true
+          }
+        },
+        "nextDay": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "impossible": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "unavailable": {
+          "report": "research-only",
+          "provider": "unavailable",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "timeout": {
+          "report": "research-only",
+          "provider": "timeout",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "fundsMissing": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "otherUpstream": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "conflicting": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "retracted": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "duplicateDay": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        },
+        "previousTail": {
+          "report": "research-only",
+          "provider": "observed",
+          "flow": false,
+          "codeCarried": false,
+          "reportTimeCarried": false,
+          "date": null,
+          "sign": null,
+          "display": {
+            "showsAmount": false,
+            "showsCode": false,
+            "showsReportTime": false,
+            "labelsEstimated": false,
+            "clearOnRemoval": true
+          }
+        }
+      },
+      "receiptClock": {
+        "before": "invalid-or-stale",
+        "on": "research-only",
+        "dayLast": "research-only",
+        "after": "invalid-or-stale"
+      },
+      "scope": "The retained case uses the original public research file and confirms parsed object equality after local parse. All altered reports are controls. Clock fixed for this in-memory display exercise only. The source report time is not a provider quote clock."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "policy": {
+    "baseCount": 16,
+    "candidateCount": 16,
+    "base": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+    "candidate": "f6501adb2f8c368bc565eb29e5f6e9f2f25aad5267ea98ad9d9ebaacf5ce0b5d",
+    "changed": [
+      "factor-shadow-evolution.js"
+    ]
+  },
+  "diagnostic": {
+    "baseCount": 456,
+    "candidateCount": 456,
+    "base": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+    "candidate": "773b19b5889ca2ed504c4ee7d5e123106b1262aeb951467e570b78924a9a5ed4",
+    "changed": [
+      "learnall.js",
+      "src/core/data-kind-paired-evidence.js",
+      "src/core/eastmoney-current-board-members.js",
+      "src/core/factor-shadow-evolution.js",
+      "src/core/market-sector-stock-linkage.js",
+      "src/core/public-stock-history.js",
+      "src/core/public-stock-status-evidence.js",
+      "src/core/research-interaction-workbench.js",
+      "src/core/stock-observation-research.js"
+    ]
+  }
+}

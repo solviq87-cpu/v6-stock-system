@@ -1,0 +1,506 @@
+{
+  "sha": "897c017768298a331107ed202c4399db5ee67882",
+  "startedAt": "2026-12-27T06:35:54.894Z",
+  "node": "v22.23.4",
+  "scope": "Synthetic first setup, native session and one administrator on two local isolated Chromium profiles. SITE01 REPORT08 SYS47 network recovery on local HTTP and visible geometry only. No old viewer actions, real account, OTP request, hook, public delivery, external transport, installation or release. Synthetic paper digests and measurements only.",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+    "public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "public/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+    "public/nova/tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "setup": 1,
+  "unlocks": 0,
+  "deniedWrites": 0,
+  "legacyListCallsBlocked": 1,
+  "externalBlocked": 0,
+  "privateProbeRequests": 0,
+  "forgotRequests": 0,
+  "accountsWritten": 0,
+  "sessions": [
+    {
+      "width": 1440,
+      "firstSetup": true,
+      "pageErrors": 0,
+      "nativeLanding": true,
+      "initial": {
+        "online": true,
+        "viewport": [
+          1440,
+          900
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 570.28125,
+          "client": 568,
+          "scroll": 568,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": false,
+          "buttons": 0,
+          "padding": "0px",
+          "allWithinViewport": null,
+          "uncovered": null
+        }
+      },
+      "before": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "hiddenBefore": 0,
+      "renderMode": "live",
+      "pageKeys": [
+        "home",
+        "opp",
+        "stock",
+        "review",
+        "push",
+        "assets",
+        "detect",
+        "account",
+        "research",
+        "advanced",
+        "more",
+        "api"
+      ],
+      "catalog": [
+        [
+          "C01",
+          "home"
+        ],
+        [
+          "C02",
+          "home"
+        ],
+        [
+          "C03",
+          "opp"
+        ],
+        [
+          "C04",
+          "opp"
+        ],
+        [
+          "C05",
+          "stock"
+        ],
+        [
+          "C06",
+          "stock"
+        ],
+        [
+          "C07",
+          "push"
+        ],
+        [
+          "C08",
+          "assets"
+        ],
+        [
+          "C09",
+          "assets"
+        ],
+        [
+          "C10",
+          "assets"
+        ],
+        [
+          "C11",
+          "push"
+        ],
+        [
+          "C12",
+          "detect"
+        ],
+        [
+          "C13",
+          "account"
+        ],
+        [
+          "C14",
+          "account"
+        ],
+        [
+          "C15",
+          "account"
+        ],
+        [
+          "C16",
+          "account"
+        ],
+        [
+          "C17",
+          "opp"
+        ],
+        [
+          "C18",
+          "opp"
+        ],
+        [
+          "C19",
+          "opp"
+        ],
+        [
+          "C20",
+          "research"
+        ],
+        [
+          "C21",
+          "research"
+        ],
+        [
+          "C22",
+          "research"
+        ],
+        [
+          "C23",
+          "research"
+        ],
+        [
+          "C24",
+          "research"
+        ],
+        [
+          "C25",
+          "push"
+        ],
+        [
+          "C26",
+          "research"
+        ],
+        [
+          "C27",
+          "advanced"
+        ],
+        [
+          "C28",
+          "advanced"
+        ],
+        [
+          "C29",
+          "advanced"
+        ],
+        [
+          "C30",
+          "advanced"
+        ],
+        [
+          "C31",
+          "advanced"
+        ],
+        [
+          "C32",
+          "advanced"
+        ],
+        [
+          "C33",
+          "advanced"
+        ],
+        [
+          "C34",
+          "advanced"
+        ],
+        [
+          "C35",
+          "advanced"
+        ],
+        [
+          "C36",
+          "account"
+        ],
+        [
+          "C37",
+          "home"
+        ],
+        [
+          "C38",
+          "home"
+        ],
+        [
+          "C39",
+          "research"
+        ],
+        [
+          "C40",
+          "research"
+        ]
+      ],
+      "direct": [
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C39",
+        "C40"
+      ],
+      "radar": {
+        "reads": 1,
+        "widths": [
+          {
+            "w": 1440,
+            "sameNode": true,
+            "sameContent": true,
+            "sameStamp": true,
+            "visible": true,
+            "overflow": 0
+          },
+          {
+            "w": 390,
+            "sameNode": true,
+            "sameContent": true,
+            "sameStamp": true,
+            "visible": true,
+            "overflow": 0
+          },
+          {
+            "w": 1440,
+            "sameNode": true,
+            "sameContent": true,
+            "sameStamp": true,
+            "visible": true,
+            "overflow": 0
+          }
+        ],
+        "status": 200
+      },
+      "pages": [
+        {
+          "key": "home",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "opp",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "stock",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "review",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "push",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "assets",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "detect",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "account",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "research",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "advanced",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        },
+        {
+          "key": "more",
+          "overflow": 0,
+          "outside": [],
+          "nonempty": true,
+          "back": false,
+          "demo": false
+        }
+      ],
+      "groups": [
+        {
+          "closed": false,
+          "tabs": [
+            {
+              "key": "ranked",
+              "visible": true
+            },
+            {
+              "key": "quant",
+              "visible": true
+            },
+            {
+              "key": "matches",
+              "visible": true
+            },
+            {
+              "key": "scan",
+              "visible": true
+            },
+            {
+              "key": "conditions",
+              "visible": true
+            }
+          ]
+        },
+        {
+          "closed": false,
+          "tabs": [
+            {
+              "key": "intraday",
+              "visible": true
+            },
+            {
+              "key": "auction",
+              "visible": true
+            },
+            {
+              "key": "preseal",
+              "visible": true
+            },
+            {
+              "key": "shortline",
+              "visible": true
+            },
+            {
+              "key": "movement",
+              "visible": true
+            },
+            {
+              "key": "focused",
+              "visible": true
+            }
+          ]
+        },
+        {
+          "closed": false,
+          "tabs": [
+            {
+              "key": "trend",
+              "visible": true
+            },
+            {
+              "key": "wash",
+              "visible": true
+            },
+            {
+              "key": "steady",
+              "visible": true
+            },
+            {
+              "key": "smallyang",
+              "visible": true
+            },
+            {
+              "key": "ztpre",
+              "visible": true
+            },
+            {
+              "key": "pre",
+              "visible": true
+            }
+          ]
+        },
+        {
+          "closed": false,
+          "tabs": [
+            {
+              "key": "relay-first",
+              "visible": true
+            },
+            {
+              "key": "relay-second",
+              "visible": true
+            },
+            {
+              "key": "relay-next",
+              "visible": true
+            },
+            {
+              "key": "buzhang",
+              "visible": true
+            },
+            {
+              "key": "limits",
+              "visible": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "phase": "1440-view-api",
+  "browser": "156.0.8078.79",
+  "done": false,
+  "reason": "TimeoutError",
+  "finishedAt": "2026-12-27T06:36:31.834Z"
+}

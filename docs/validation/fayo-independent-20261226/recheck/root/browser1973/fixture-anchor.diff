@@ -1,0 +1,21 @@
+--- a/V6_BO/scripts/fayo-opportunity-radar-browser-check.js
++++ b/V6_BO/scripts/fayo-opportunity-radar-browser-check.js
+@@ -90,11 +90,16 @@
+  assert.deepEqual(priceOnlyReceipt.rows[0].priceObservation.ohlc,{open:10,high:12,low:9,close:11});
+  function nextSession(missing=false,priceOnly=false){
+   if(priceOnly)return priceOnlyReceipt;
+-  const id=hash(2),result={schemaVersion:1,scope:'editor-original-radar-next-session',day:historyDay,code,asOf:now,
++  // Reuse this fixture's archived first quote. A matching price alone is not
++  // enough to bind the controlled OHLC result to the selected original root.
++  const id=hash(2),anchor=priceOnlyReceipt.rows[0].anchor;
++  assert.equal(anchor.rootSignalId,id);
++  assert.equal(anchor.price,10);
++  const result={schemaVersion:1,scope:'editor-original-radar-next-session',day:historyDay,code,asOf:now,
+    status:'available',rootCount:1,observedCount:missing?0:1,basis:'first-discovery-to-next-session-close-gross-price-change',
+    returnPct:null,netReturn:null,realizedProfit:null,rankingModified:false,canTrade:false,
+    rows:[{rootSignalId:id,targetDay:'2026-11-23',calendarHash:hash(500),status:missing?'missing-bar':'observed-price-change',
+-    anchor:{rootSignalId:id,code,day:historyDay,priceBasis:'unadjusted',price:10},changePct:missing?null:0,close:missing?null:10,receivedAt:now-1,
++    anchor,changePct:missing?null:0,close:missing?null:10,receivedAt:now-1,
+     binding:missing?null:{rootSignalId:id,anchorArchiveId:hash(12),targetBarArchiveHash:hash(13),observationHash:hash(14),calendarHash:hash(500)}}]};
+   if(!missing)Object.assign(result.rows[0],{ohlc:{open:10,high:12,low:9,close:10},sessionRange:{openChangePct:0,highChangePct:20,lowChangePct:-10,favorableExcursionPct:20,adverseExcursionPct:10}});
+   return result;

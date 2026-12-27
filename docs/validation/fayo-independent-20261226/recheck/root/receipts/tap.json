@@ -1,0 +1,1348 @@
+[
+ {
+  "run": "consumers-1227/baseline/native.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 204620,
+  "sha256": "c7140ce9f468956f11dc1c4d552fc3c9e94c17b1da97121eddf220c58ce0af89",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1227/combined/native.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 1657061,
+  "sha256": "5746ac6f3e59d7faf679494a9aae7d5ffbe21c3b1cbb277627ebafb40194b391",
+  "tops": 830,
+  "last": 830,
+  "failures": [
+   227,
+   228,
+   230,
+   690
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 832,
+   "fail": 4,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "227",
+    "not ok",
+    "C01/02/08/18/24/27 读取失败不借用服务错误码二次读取，无私密文本回显"
+   ],
+   [
+    "228",
+    "not ok",
+    "取消、超时、投影异常不产生摘要请求，保留离线与临时网关故障的降级路径"
+   ],
+   [
+    "230",
+    "not ok",
+    "全部命中凭原快照库区分未发布和损坏，拒绝使用错误正文或矛盾计数"
+   ],
+   [
+    "690",
+    "not ok",
+    "WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数"
+   ]
+  ],
+  "recordedCheckout": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "status": "FAIL"
+ },
+ {
+  "run": "consumers-1227/completed/native.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 204674,
+  "sha256": "a1db5fbce8e942991658657ba3e14d2c4b13c72919cdcfecfa032df0e49717ce",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "989d6110ad19b93e069855836b25090d79046c15",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1227/completed/target.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 3753,
+  "sha256": "ee1b1c463063861ed944ee53b0d2158d30ec238797fd9ae401746c256c93d592",
+  "tops": 15,
+  "last": 15,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 15,
+   "suites": 0,
+   "pass": 15,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "989d6110ad19b93e069855836b25090d79046c15",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1227/rechecked/native.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 203257,
+  "sha256": "84c42801826316b20a5a219b10a4c724bbb6c35846522ebe316dd55c00136d16",
+  "tops": 819,
+  "last": 819,
+  "failures": [
+   76
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 825,
+   "suites": 0,
+   "pass": 824,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "76",
+    "not ok",
+    "tests/wb129-dual-branch-integration.test.mjs"
+   ]
+  ],
+  "recordedCheckout": "e4e92fa5864d011ec4554ce2e1fed4957c58d613",
+  "status": "FAIL"
+ },
+ {
+  "run": "consumers-1227/rechecked/target.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 3751,
+  "sha256": "5803b62ad943efde2713b162ff141b72d34eeba4550ff3862b65f87f134c9a27",
+  "tops": 15,
+  "last": 15,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 15,
+   "suites": 0,
+   "pass": 15,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "e4e92fa5864d011ec4554ce2e1fed4957c58d613",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1973/baseline/native.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 204797,
+  "sha256": "4e2aacd5f91a3749197a5f1f4fd18b53acdfe1206d1a881587aab46b4d43d597",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1973/combined/native.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 207690,
+  "sha256": "1f8ea7a6cbcfcf6e5d3734ad94915bc82a814cd9ddca95725c25d46338db2dc4",
+  "tops": 830,
+  "last": 830,
+  "failures": [
+   780
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 832,
+   "fail": 4,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "780",
+    "not ok",
+    "WB-129 凤凰定版候选真实 HTTP 联调与 DOM/字段证据核对"
+   ]
+  ],
+  "recordedCheckout": "707000e2a7d9e11305c55dd77eadf889a153870a",
+  "status": "FAIL"
+ },
+ {
+  "run": "consumers-1973/combined/target.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 3751,
+  "sha256": "777b51b13015abe18ad4a80d875278a29fb055dcbe70704b86815475646ca045",
+  "tops": 15,
+  "last": 15,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 15,
+   "suites": 0,
+   "pass": 15,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "707000e2a7d9e11305c55dd77eadf889a153870a",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1973/corrected/native.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 204817,
+  "sha256": "19db4f24ece0295a36ef56e40bc498f3ffac6cada0ae11e3508bc4e427420953",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "406c1c411ebd0b13ecd3d8f92582cfcced0a44d2",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1973/corrected/target.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 4254,
+  "sha256": "837cafaf85b1f7b3ebab325657a8a3c2b249a12f13419e00fa52085da49f305e",
+  "tops": 17,
+  "last": 17,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 17,
+   "suites": 0,
+   "pass": 17,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "406c1c411ebd0b13ecd3d8f92582cfcced0a44d2",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-1973/corrected-archive/result.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 629144,
+  "sha256": "17be52af6b9f718c56fea4c25a55d8316b802b19681c6c744be1a30fac402ac5",
+  "tops": 3144,
+  "last": 3144,
+  "failures": [],
+  "skips": [
+   "2811"
+  ],
+  "summary": {
+   "tests": 3144,
+   "suites": 0,
+   "pass": 3143,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "2811",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "status": "PASS_WITH_SKIP"
+ },
+ {
+  "run": "consumers-6493/baseline/native.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 204695,
+  "sha256": "5aad9d0fa96ad5b1426a9f8640577dbf7d87260b42c4516350cbb61c17e099bb",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-6493/combined/native.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 204631,
+  "sha256": "ebde2d6b0b10ddf5b39e5a559c1e6f4bf2b5a47432030511b7751b568088eb2a",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "ece0e5d62d1024ea2fd102a9fcda317727790a90",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-6493/combined/target.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 3749,
+  "sha256": "a0be1ee2ee913b7346baac49f9c49d36b737019dc55f603cc9c30e6b955d7435",
+  "tops": 15,
+  "last": 15,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 15,
+   "suites": 0,
+   "pass": 15,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "ece0e5d62d1024ea2fd102a9fcda317727790a90",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-aa52/combined/native.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 201913,
+  "sha256": "d3252d2fcd1a7849638e638bd2c689afde90c99b24376ccd871477161a359b6e",
+  "tops": 788,
+  "last": 788,
+  "failures": [
+   3,
+   4,
+   48,
+   49,
+   53,
+   57
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 794,
+   "suites": 0,
+   "pass": 788,
+   "fail": 6,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "3",
+    "not ok",
+    "tests/c19-declared-news.test.mjs"
+   ],
+   [
+    "4",
+    "not ok",
+    "tests/c19-stock-news.test.mjs"
+   ],
+   [
+    "48",
+    "not ok",
+    "tests/phoenix-card-readouts.test.mjs"
+   ],
+   [
+    "49",
+    "not ok",
+    "tests/phoenix-daily-scan-counts.test.mjs"
+   ],
+   [
+    "53",
+    "not ok",
+    "tests/phoenix-round2-fix.test.mjs"
+   ],
+   [
+    "57",
+    "not ok",
+    "tests/phoenix-tianshu-e2.test.mjs"
+   ]
+  ],
+  "recordedCheckout": "a611b274774989f13de6bf223b73b326c8c02128",
+  "status": "FAIL"
+ },
+ {
+  "run": "consumers-aa52/combined/target.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 4248,
+  "sha256": "2f175c3b43dd544f79389dbac50719ec922d67c96142c8a0e37296cc1a61c134",
+  "tops": 17,
+  "last": 17,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 17,
+   "suites": 0,
+   "pass": 17,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "a611b274774989f13de6bf223b73b326c8c02128",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-aa52/corrected/native.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 204753,
+  "sha256": "b81dca5f59cfaeee347ed684f17e80725009b9e70ef57b79c833d17eaf2e173c",
+  "tops": 830,
+  "last": 830,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 836,
+   "suites": 0,
+   "pass": 836,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "e95d20e66a2ab6c5999e155f3997344b6888c401",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-aa52/corrected/target.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 4249,
+  "sha256": "4f6e74b3a3d566f03c314dd301873636faaf62961df583019ec03d5003494955",
+  "tops": 17,
+  "last": 17,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 17,
+   "suites": 0,
+   "pass": 17,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "recordedCheckout": "e95d20e66a2ab6c5999e155f3997344b6888c401",
+  "status": "PASS"
+ },
+ {
+  "run": "consumers-aa52/corrected-archive/result.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 629160,
+  "sha256": "db19347826a99ec2e8ec5b481cd2468f979448a646a85e48c0b67f2cc66a20ff",
+  "tops": 3145,
+  "last": 3145,
+  "failures": [],
+  "skips": [
+   "2812"
+  ],
+  "summary": {
+   "tests": 3145,
+   "suites": 0,
+   "pass": 3144,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "2812",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "status": "PASS_WITH_SKIP"
+ },
+ {
+  "run": "legacy-aa52/base/result.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 1040783,
+  "sha256": "abd733287c4ad4a3de6bb47465a5eab23e4e090d65ad9636529917633e889130",
+  "tops": 3145,
+  "last": 3145,
+  "failures": [
+   25,
+   122,
+   202,
+   203,
+   835,
+   836,
+   843
+  ],
+  "skips": [
+   "2812"
+  ],
+  "summary": {
+   "tests": 3145,
+   "suites": 0,
+   "pass": 3137,
+   "fail": 7,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "25",
+    "not ok",
+    "distinguish rejected receiver evidence from a failed request without exposing either body"
+   ],
+   [
+    "122",
+    "not ok",
+    "页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残留"
+   ],
+   [
+    "202",
+    "not ok",
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ],
+   [
+    "203",
+    "not ok",
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ],
+   [
+    "835",
+    "not ok",
+    "F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活"
+   ],
+   [
+    "836",
+    "not ok",
+    "F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发"
+   ],
+   [
+    "843",
+    "not ok",
+    "H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt"
+   ],
+   [
+    "2812",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "status": "FAIL"
+ },
+ {
+  "run": "legacy1973/base/result.tap",
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "bytes": 1046141,
+  "sha256": "ea27a7e073a5e921582dbb1912b806941885015fbac8223e58736bc9f95aaea0",
+  "tops": 3144,
+  "last": 3144,
+  "failures": [
+   25,
+   122,
+   202,
+   203,
+   831,
+   834,
+   835,
+   836,
+   843,
+   844,
+   1241,
+   1247,
+   1251
+  ],
+  "skips": [
+   "2811"
+  ],
+  "summary": {
+   "tests": 3144,
+   "suites": 0,
+   "pass": 3130,
+   "fail": 13,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "25",
+    "not ok",
+    "distinguish rejected receiver evidence from a failed request without exposing either body"
+   ],
+   [
+    "122",
+    "not ok",
+    "页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残留"
+   ],
+   [
+    "202",
+    "not ok",
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ],
+   [
+    "203",
+    "not ok",
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ],
+   [
+    "831",
+    "not ok",
+    "D2 状态失败：tradeDay为空fail-closed、roster未提供绑定未核降级"
+   ],
+   [
+    "834",
+    "not ok",
+    "C06 selected stock reuses fetched day bars without making a second request or crossing identities"
+   ],
+   [
+    "835",
+    "not ok",
+    "F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活"
+   ],
+   [
+    "836",
+    "not ok",
+    "F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发"
+   ],
+   [
+    "843",
+    "not ok",
+    "H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt"
+   ],
+   [
+    "844",
+    "not ok",
+    "40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账"
+   ],
+   [
+    "1241",
+    "not ok",
+    "双端模拟：候选页静态断言通过且明示非真机；残缺页失败"
+   ],
+   [
+    "1247",
+    "not ok",
+    "双端模拟：注释里的样式不能伪造通过；候选页挂载绑定卡校验"
+   ],
+   [
+    "1251",
+    "not ok",
+    "双端模拟 script 字符串不能伪造通过，候选页真样式仍通过"
+   ],
+   [
+    "2811",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "status": "FAIL"
+ },
+ {
+  "run": "legacy6493/baseline/result.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 1044901,
+  "sha256": "789e54d5b2671fcaadc9454ac1684446cfa2172ca850c4ba5a54099ba0c1db38",
+  "tops": 3140,
+  "last": 3140,
+  "failures": [
+   25,
+   122,
+   202,
+   203,
+   831,
+   834,
+   835,
+   836,
+   843,
+   844,
+   1241,
+   1247,
+   1251
+  ],
+  "skips": [
+   "2807"
+  ],
+  "summary": {
+   "tests": 3140,
+   "suites": 0,
+   "pass": 3126,
+   "fail": 13,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "25",
+    "not ok",
+    "distinguish rejected receiver evidence from a failed request without exposing either body"
+   ],
+   [
+    "122",
+    "not ok",
+    "页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残留"
+   ],
+   [
+    "202",
+    "not ok",
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ],
+   [
+    "203",
+    "not ok",
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ],
+   [
+    "831",
+    "not ok",
+    "D2 状态失败：tradeDay为空fail-closed、roster未提供绑定未核降级"
+   ],
+   [
+    "834",
+    "not ok",
+    "C06 selected stock reuses fetched day bars without making a second request or crossing identities"
+   ],
+   [
+    "835",
+    "not ok",
+    "F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活"
+   ],
+   [
+    "836",
+    "not ok",
+    "F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发"
+   ],
+   [
+    "843",
+    "not ok",
+    "H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt"
+   ],
+   [
+    "844",
+    "not ok",
+    "40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账"
+   ],
+   [
+    "1241",
+    "not ok",
+    "双端模拟：候选页静态断言通过且明示非真机；残缺页失败"
+   ],
+   [
+    "1247",
+    "not ok",
+    "双端模拟：注释里的样式不能伪造通过；候选页挂载绑定卡校验"
+   ],
+   [
+    "1251",
+    "not ok",
+    "双端模拟 script 字符串不能伪造通过，候选页真样式仍通过"
+   ],
+   [
+    "2807",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "recordedCheckout": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "status": "FAIL"
+ },
+ {
+  "run": "legacy6493/combined/result.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 627789,
+  "sha256": "2de7197eb29b11139b5d3622d72fc59009053b274e46efca772d40ebefd8ffff",
+  "tops": 3140,
+  "last": 3140,
+  "failures": [],
+  "skips": [
+   "2807"
+  ],
+  "summary": {
+   "tests": 3140,
+   "suites": 0,
+   "pass": 3139,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "2807",
+    "SKIP",
+    "LIVE 小量公开请求 "
+   ]
+  ],
+  "recordedCheckout": "ece0e5d62d1024ea2fd102a9fcda317727790a90",
+  "status": "PASS_WITH_SKIP"
+ },
+ {
+  "run": "full1227/full.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 4658835,
+  "sha256": "3aa076e1594624fcdf99ff99dbd99b69073450408c5f879c77acfe5ca812e3c4",
+  "tops": 19071,
+  "last": 19071,
+  "failures": [],
+  "skips": [
+   "7774"
+  ],
+  "summary": {
+   "tests": 19097,
+   "suites": 0,
+   "pass": 19096,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "7774",
+    "SKIP",
+    "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls "
+   ]
+  ],
+  "recordedCheckout": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "start": "2026-12-27T04:12:17Z",
+  "finish": "2026-12-27T04:54:49Z",
+  "status": "PASS_WITH_SKIP"
+ },
+ {
+  "run": "full3e/full.tap",
+  "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "bytes": 2575565,
+  "sha256": "9cdf5d407f09ec110c3780645cf2ab50eb9d094f4ae53cb75fbce74a1cfad143",
+  "tops": 10590,
+  "last": 10590,
+  "failures": [],
+  "skips": [
+   "7774"
+  ],
+  "summary": {},
+  "examples": [
+   [
+    "7774",
+    "SKIP",
+    "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls "
+   ]
+  ],
+  "recordedCheckout": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "start": "2026-12-26T14:14:14Z",
+  "finish": null,
+  "status": "INTERRUPTED"
+ },
+ {
+  "run": "full5404/full.tap",
+  "base": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "bytes": 1610182,
+  "sha256": "984738781775b205fae141267109b618ce564d325e93743750578674b501cdd0",
+  "tops": 6568,
+  "last": 6568,
+  "failures": [],
+  "skips": [],
+  "summary": {},
+  "examples": [],
+  "recordedCheckout": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "start": "2026-12-27T06:01:37Z",
+  "finish": "2026-12-27T06:37:22.846Z",
+  "exit": 130,
+  "reason": "用户要求停止，末项 tests/fayo-integration-http-1229.test.js。TAP 缺结束计划，无全量结论。",
+  "status": "INTERRUPTED"
+ },
+ {
+  "run": "full6493/full.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 4670582,
+  "sha256": "92174d5214c83546121a5a23e18dfe58aaed6860812f47d4bd25789fc7017e13",
+  "tops": 19094,
+  "last": 19094,
+  "failures": [
+   1853,
+   17644
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 19120,
+   "suites": 0,
+   "pass": 19118,
+   "fail": 1,
+   "cancelled": 1,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "1853",
+    "not ok",
+    "tests/stock-observation-queue.test.js"
+   ],
+   [
+    "17644",
+    "not ok",
+    "a full validated 180 revision by 500 bar archive can be read with a 96MiB heap"
+   ]
+  ],
+  "recordedCheckout": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "start": "2026-12-27T04:56:51Z",
+  "finish": "2026-12-27T05:54:43Z",
+  "status": "FAIL"
+ },
+ {
+  "run": "order-review/controls-v2/result.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 3195,
+  "sha256": "b81ff6bbbefe306a5fb7d52f9d3f8fc88c58df83afbc3e9437afc6013999715c",
+  "tops": 13,
+  "last": 13,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 13,
+   "suites": 0,
+   "pass": 13,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "order-review/controls-v3/result.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 3198,
+  "sha256": "28dc1c9b2a0bb7d570efdc4fe2ec6131054817b7c467b075bb8687d1a301f5d8",
+  "tops": 13,
+  "last": 13,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 13,
+   "suites": 0,
+   "pass": 13,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "order-review/controls-v4/result.tap",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "bytes": 3201,
+  "sha256": "06ae2c0758478a1e72d57844db42a6b198706a364e3a09e703104acf2a716f1b",
+  "tops": 13,
+  "last": 13,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 13,
+   "suites": 0,
+   "pass": 13,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "new14/candidate-extra.tap",
+  "base": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "bytes": 10731,
+  "sha256": "0e1e5c0c02432a319607daeb37c53ef21e5ef9d30da0961db85384fdf3c49da1",
+  "tops": 12,
+  "last": 12,
+  "failures": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 12,
+   "suites": 0,
+   "pass": 1,
+   "fail": 11,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "1",
+    "not ok",
+    "SYS46 standalone capture declines late hit price before writing"
+   ],
+   [
+    "2",
+    "not ok",
+    "SYS46 standalone capture declines future industry revision before writing"
+   ],
+   [
+    "3",
+    "not ok",
+    "SYS46 standalone capture declines future quote source before writing"
+   ],
+   [
+    "4",
+    "not ok",
+    "SYS46 standalone capture declines late total before writing"
+   ],
+   [
+    "5",
+    "not ok",
+    "SYS46 standalone capture declines evidence recorded before receipt before writing"
+   ],
+   [
+    "6",
+    "not ok",
+    "SYS46 standalone capture declines unfinished daily bar before writing"
+   ],
+   [
+    "7",
+    "not ok",
+    "SYS46 standalone capture declines daily bar before close before writing"
+   ],
+   [
+    "8",
+    "not ok",
+    "SYS46 standalone capture declines adjusted daily price before writing"
+   ],
+   [
+    "9",
+    "not ok",
+    "SYS46 standalone capture declines conflicting hit symbol before writing"
+   ],
+   [
+    "10",
+    "not ok",
+    "SYS46 standalone capture declines stale proof before writing"
+   ],
+   [
+    "12",
+    "not ok",
+    "SYS46 bridge checks an explicit per-bar clock before conversion"
+   ]
+  ],
+  "status": "FAIL"
+ },
+ {
+  "run": "new14/candidate-original.tap",
+  "base": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "bytes": 3749,
+  "sha256": "2051f2af3c2b25ef8f04af47419d9638af7b5b84709f6913c9deae0b5321897c",
+  "tops": 14,
+  "last": 14,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 14,
+   "suites": 0,
+   "pass": 14,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "new14/isolated-extra.tap",
+  "base": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "bytes": 2662,
+  "sha256": "e3c08dc94b7f8f80cfa3ee8d7b99213ce434b1ea209469c2088e36566ba900d3",
+  "tops": 12,
+  "last": 12,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 12,
+   "suites": 0,
+   "pass": 12,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "new14/isolated-original.tap",
+  "base": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "bytes": 3750,
+  "sha256": "0ef5ed395c739f85b4024dcf0723ae526b61655935fd3618cad0c35e4b5c3477",
+  "tops": 14,
+  "last": 14,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 14,
+   "suites": 0,
+   "pass": 14,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "union897c/selected/result.tap",
+  "base": "897c017768298a331107ed202c4399db5ee67882",
+  "bytes": 320316,
+  "sha256": "b4760f652fbeb39ff1f69802bf3e6b6bcd60bf57acb48980ee964e89553045e1",
+  "tops": 1321,
+  "last": 1321,
+  "failures": [
+   1152,
+   1163,
+   1282
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 1327,
+   "suites": 0,
+   "pass": 1324,
+   "fail": 3,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "1152",
+    "not ok",
+    "C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）"
+   ],
+   [
+    "1163",
+    "not ok",
+    "WB106-10 诊断实现指纹与 456 文件名单不变"
+   ],
+   [
+    "1282",
+    "not ok",
+    "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+   ]
+  ],
+  "status": "FAIL"
+ },
+ {
+  "run": "joint-a/joint.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 61423,
+  "sha256": "95967459faaf1ce8b6b7a2e8c59b72107efe912ddc79505441c7d8a410d94a6c",
+  "tops": 269,
+  "last": 269,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 269,
+   "suites": 0,
+   "pass": 269,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "joint-a/original.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 61417,
+  "sha256": "62d72a15290e5be159dab16082e7d1b9e836f8f0441d62e62b2a9f62415e4ab6",
+  "tops": 269,
+  "last": 269,
+  "failures": [],
+  "skips": [],
+  "summary": {
+   "tests": 269,
+   "suites": 0,
+   "pass": 269,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [],
+  "status": "PASS"
+ },
+ {
+  "run": "joint-a/raw-rules/results.tap",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "bytes": 31805,
+  "sha256": "917be7e0e657bb6aee36795ecd3f5dbf5d0f1a3838d1e69d6e576d4a6885d8c1",
+  "tops": 101,
+  "last": 101,
+  "failures": [
+   36,
+   42,
+   69,
+   75,
+   84,
+   91,
+   93,
+   94,
+   95,
+   101
+  ],
+  "skips": [],
+  "summary": {
+   "tests": 101,
+   "suites": 0,
+   "pass": 91,
+   "fail": 10,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "examples": [
+   [
+    "36",
+    "not ok",
+    "fundFlow: 无注入missing不假执行,核心链接入wired"
+   ],
+   [
+    "42",
+    "not ok",
+    "fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL"
+   ],
+   [
+    "69",
+    "not ok",
+    "新浪型: 仅超大+主力,大单派生标注,中/小 missing 不填零,partial"
+   ],
+   [
+    "75",
+    "not ok",
+    "桥接既有解析器: 新浪日级与东财分钟输出可直接归一且粒度不混"
+   ],
+   [
+    "84",
+    "not ok",
+    "三源同日: 日级东财/新浪只比方向,腾讯实时不与日级互证"
+   ],
+   [
+    "91",
+    "not ok",
+    "moneyflow快照: 无时点、changeratio小数->百分点、净额勾稽、滞后检出"
+   ],
+   [
+    "93",
+    "not ok",
+    "the strict review gate mirrors the original factorPromotionReview receipt verbatim"
+   ],
+   [
+    "94",
+    "not ok",
+    "shadow environment applies the original atomic rollback and writes an append-only receipt"
+   ],
+   [
+    "95",
+    "not ok",
+    "an existing receipt is never overwritten or removed"
+   ],
+   [
+    "101",
+    "not ok",
+    "a registry that never promoted cannot yield a vacuous rollback receipt"
+   ]
+  ],
+  "status": "FAIL"
+ }
+]

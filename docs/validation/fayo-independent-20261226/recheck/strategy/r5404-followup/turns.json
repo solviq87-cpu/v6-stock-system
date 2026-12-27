@@ -1,0 +1,289 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "original": "89ae87b0877f6f4a0b89a6254bc85e7fa0074e3856d2d1de0d4d2ff4f6d11012",
+  "oldMinutes": "ff2574ffdf04d3eea92616cc86fb86fd9b38e56f21846959d935b580ca12b936",
+  "subset": {
+    "target": "2026-12-21",
+    "names": [
+      "000573",
+      "000888",
+      "002045",
+      "002583",
+      "600611",
+      "601515",
+      "603360"
+    ],
+    "base": "6cda112d8f7563ed25df742833c197677128edc62b43b2da2faacd11d798e834",
+    "priorMetadata": "5914d7784093abf4c092a2ac2ab1711a4aa4caa34cd74ad87156356988205cfa",
+    "trigger": "41fc2f43da68ff22212dd65e063a1382fe3cb4c430c8e9ba224fb9ab4b348db2",
+    "archive": "42d37597f52f11a91ed55f7801bf12ca72dc0839aa4faa610c4ea83f6790565d",
+    "boundSource": "7cd00b5c479135ffb000e49b54ad901d89f7c582f180f4d77d2b517a40a82cb5",
+    "governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49"
+  },
+  "receipts": [
+    {
+      "code": "000573",
+      "sha256": "4cc1ca88ad00f80b953779486fdcdf36bc81dd098e9635d0102fe5865e43b567",
+      "bytes": 31612,
+      "requestAt": "2026-12-27T06:30:20.733+00:00",
+      "receiptAt": "2026-12-27T06:30:24.471+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "000888",
+      "sha256": "563ea9b10596b14c3b832b38fc68e32a98a4b44fb635b2373ee414f062fd6f8e",
+      "bytes": 32924,
+      "requestAt": "2026-12-27T06:30:44.483+00:00",
+      "receiptAt": "2026-12-27T06:30:48.800+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "002045",
+      "sha256": "cdcc3c4e6db62109da16b7b6159731efec5afc09d78fbc1d4a2206b81e9c4c90",
+      "bytes": 33060,
+      "requestAt": "2026-12-27T06:31:08.815+00:00",
+      "receiptAt": "2026-12-27T06:31:10.817+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "002583",
+      "sha256": "2f12eca0aa21dad32e6690de04ec50ef8fd931b52d12f2ff20a594c51a1f5ee5",
+      "bytes": 33042,
+      "requestAt": "2026-12-27T06:31:30.838+00:00",
+      "receiptAt": "2026-12-27T06:31:32.907+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "600611",
+      "sha256": "c4e1fdfce30043656e6c1cf5afd60fd7d463488af2516244dd1f7d55eb2c0250",
+      "bytes": 31810,
+      "requestAt": "2026-12-27T06:31:52.913+00:00",
+      "receiptAt": "2026-12-27T06:31:54.897+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "601515",
+      "sha256": "c9b4f2cde6f7e87261782c85fa8cc2f6bd049a83a6d2170dd96e7ab56a011729",
+      "bytes": 31429,
+      "requestAt": "2026-12-27T06:32:14.899+00:00",
+      "receiptAt": "2026-12-27T06:32:15.972+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "603360",
+      "sha256": "4ea721793fa45f09c3e9644e8a4d70572949232b3290a5d43903a014f092b0e1",
+      "bytes": 32525,
+      "requestAt": "2026-12-27T06:32:35.977+00:00",
+      "receiptAt": "2026-12-27T06:32:39.924+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": true
+    },
+    {
+      "code": "002617",
+      "sha256": "3a4bdb63df1d043df3701f090dc3125264ef5d8d586f03e1c0bde46b1e7f5b15",
+      "bytes": 32073,
+      "requestAt": "2026-12-27T06:08:33.296+00:00",
+      "receiptAt": "2026-12-27T06:08:36.111+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "002660",
+      "sha256": "ae3523472f7c49356fd1e1548b1f9b8cb1f124e7cbbb8451628631b7e8813589",
+      "bytes": 31776,
+      "requestAt": "2026-12-27T06:11:55.020+00:00",
+      "receiptAt": "2026-12-27T06:11:57.170+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600123",
+      "sha256": "e7216b54e242ebec651d58248b19bc7d23e39707ea3463f59eb951a86de346e6",
+      "bytes": 31733,
+      "requestAt": "2026-12-27T06:09:17.947+00:00",
+      "receiptAt": "2026-12-27T06:09:21.702+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600160",
+      "sha256": "a51806e4dc124fac4654c2d125a14c3e20a3fda559931e7f9be2949d1a4db978",
+      "bytes": 32766,
+      "requestAt": "2026-12-27T06:10:48.514+00:00",
+      "receiptAt": "2026-12-27T06:10:50.331+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600259",
+      "sha256": "d5ffa3ba80ff824db7b60da497b0b39432e716a2fc0e7810734aa3e165776b27",
+      "bytes": 32795,
+      "requestAt": "2026-12-27T06:08:56.115+00:00",
+      "receiptAt": "2026-12-27T06:08:57.945+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600271",
+      "sha256": "e8a87e5f65c992e5dab5ab5c0daed3fb81699ef8eb31726ecb0fef3f401e38ad",
+      "bytes": 31773,
+      "requestAt": "2026-12-27T06:09:41.706+00:00",
+      "receiptAt": "2026-12-27T06:09:44.742+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600784",
+      "sha256": "5a51a6f4ff2e70d8edde682afc012d7d7a4d237a7b1104ca3c21fac31653e297",
+      "bytes": 31205,
+      "requestAt": "2026-12-27T06:10:04.751+00:00",
+      "receiptAt": "2026-12-27T06:10:07.032+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600868",
+      "sha256": "9b22f2d8bf6d4509d66098c6788bb93ee759f4af64500389166236100bb1e9a9",
+      "bytes": 31864,
+      "requestAt": "2026-12-27T06:10:27.045+00:00",
+      "receiptAt": "2026-12-27T06:10:28.506+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "600895",
+      "sha256": "c1b7084ad6f78482764abb9759d9a7ea8a39ec9aaec59dc85801a291907e8138",
+      "bytes": 32979,
+      "requestAt": "2026-12-27T06:11:10.336+00:00",
+      "receiptAt": "2026-12-27T06:11:12.902+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "603069",
+      "sha256": "05284a75d5c19210b49dc8d672a3b57a46e92498ccd1079185e0a0f196cec369",
+      "bytes": 32689,
+      "requestAt": "2026-12-27T06:08:08.990+00:00",
+      "receiptAt": "2026-12-27T06:08:13.288+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    },
+    {
+      "code": "603383",
+      "sha256": "9ce9d7f3221d998ea82c9523a3cc8f380fd2bcd2ec0cb3228dff4b82c352816b",
+      "bytes": 32583,
+      "requestAt": "2026-12-27T06:11:32.903+00:00",
+      "receiptAt": "2026-12-27T06:11:35.012+00:00",
+      "rows": 240,
+      "target": 48,
+      "new": false
+    }
+  ],
+  "total": 18,
+  "traceEligible": 48,
+  "inside": 48,
+  "outside": [],
+  "missing": [],
+  "high": 8,
+  "usable": 8,
+  "highByFiveMinuteClose": {
+    "09:35": {
+      "below": 3,
+      "above": 2,
+      "flat": 3,
+      "meanBp": -28.291874
+    },
+    "09:40": {
+      "below": 4,
+      "above": 1,
+      "flat": 3,
+      "meanBp": -74.199379
+    },
+    "10:00": {
+      "below": 2,
+      "above": 3,
+      "flat": 3,
+      "meanBp": -26.926884
+    },
+    "11:20": {
+      "below": 2,
+      "above": 3,
+      "flat": 3,
+      "meanBp": 20.288775
+    },
+    "11:30": {
+      "below": 2,
+      "above": 3,
+      "flat": 3,
+      "meanBp": 20.288775
+    },
+    "14:00": {
+      "below": 2,
+      "above": 3,
+      "flat": 3,
+      "meanBp": 9.837559
+    },
+    "15:00": {
+      "below": 2,
+      "above": 3,
+      "flat": 3,
+      "meanBp": 13.537232
+    }
+  },
+  "openingAtLimit": [
+    "000573",
+    "002583",
+    "600611",
+    "603069"
+  ],
+  "firstLower": {
+    "firstLowBelowOpen": {
+      "not-seen": 2,
+      "09:35": 5,
+      "09:40": 1
+    },
+    "firstCloseBelowOpen": {
+      "not-seen": 4,
+      "09:35": 3,
+      "09:40": 1
+    },
+    "firstCloseBackToOpen": {
+      "not-seen": 6,
+      "09:45": 2
+    },
+    "firstLowBelowReference": {
+      "not-seen": 8
+    },
+    "firstCloseBelowReference": {
+      "not-seen": 8
+    }
+  },
+  "files": {
+    "turns.csv": "ccd3ec747b578e76de1fdd67b93ac483301b522957de627b9793013d99c0365c",
+    "overlap.csv": "78acf1b2249a52207232508a8f505ff7a78dcbcbd83ca13b8d5ee54c66ff0c9a"
+  },
+  "bias": "Eight names chosen from the 43 on actual high opening (at least 3%). Prior outcomes and sparse intraday flags already seen. No unbiased estimate. The first low and first lower five-minute close are different. The bar end is not the first tick timestamp or first availability. Opening at the limit does not establish a fill. Quotes compared only to the corresponding intraday range."
+}

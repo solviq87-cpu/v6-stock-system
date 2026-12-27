@@ -1,0 +1,221 @@
+{
+  "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+  "html": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+  "setup": "708a7f91bee8728b363faa813816ba03ba2b0a1242c672e2554ecb9285275734",
+  "phase": "published",
+  "at": "2026-12-26T13:38:24.279255+00:00",
+  "browser": "156.0.8078.79",
+  "onlyLocalGets": true,
+  "tests": [
+    {
+      "width": 390,
+      "screen": {
+        "stamp": "历史快照",
+        "visibleStocks": 50,
+        "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+        "firstKept": true,
+        "more": 1,
+        "hint": null
+      },
+      "errors": [],
+      "receipt": {
+        "totalStocks": 51,
+        "totalSignals": 102,
+        "snapshotDay": "2026-11-16",
+        "snapshotId": "59b400246d7eef99105de9b1",
+        "offset": 0,
+        "hasMore": true,
+        "archiveStatus": "restored",
+        "liveCertified": false,
+        "completeForScope": true
+      },
+      "page2": [
+        {
+          "stamp": "历史快照",
+          "visibleStocks": 51,
+          "codesSHA256": "568901b530cedb0001489448aa1e6f19fb775eee84749c466cfa94204d956a98",
+          "firstKept": true,
+          "more": 0,
+          "hint": null,
+          "mode": "native",
+          "requests": 1,
+          "realSecondPage": true,
+          "dataInjected": false
+        },
+        {
+          "stamp": "未发布",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "量化六条件扫描快照尚未发布，命中数未知",
+          "mode": "missing",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "原档异常",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "命中原档未通过校验，已停止展示。请核对原档后重读",
+          "mode": "damaged",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "读取失败",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "扫描回执不一致，暂不显示命中数",
+          "mode": "contradiction",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "读取失败",
+          "visibleStocks": 50,
+          "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+          "firstKept": true,
+          "more": 1,
+          "hint": null,
+          "mode": "offline",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": false,
+          "afterManualRetry": {
+            "stamp": "历史快照",
+            "visibleStocks": 51,
+            "codesSHA256": "568901b530cedb0001489448aa1e6f19fb775eee84749c466cfa94204d956a98",
+            "firstKept": true,
+            "more": 0,
+            "hint": null
+          }
+        },
+        {
+          "stamp": "历史快照",
+          "visibleStocks": 50,
+          "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+          "firstKept": true,
+          "more": 1,
+          "hint": null,
+          "mode": "changed",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "screen": {
+        "stamp": "历史快照",
+        "visibleStocks": 50,
+        "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+        "firstKept": true,
+        "more": 1,
+        "hint": null
+      },
+      "errors": [],
+      "receipt": {
+        "totalStocks": 51,
+        "totalSignals": 102,
+        "snapshotDay": "2026-11-16",
+        "snapshotId": "59b400246d7eef99105de9b1",
+        "offset": 0,
+        "hasMore": true,
+        "archiveStatus": "restored",
+        "liveCertified": false,
+        "completeForScope": true
+      },
+      "page2": [
+        {
+          "stamp": "历史快照",
+          "visibleStocks": 51,
+          "codesSHA256": "568901b530cedb0001489448aa1e6f19fb775eee84749c466cfa94204d956a98",
+          "firstKept": true,
+          "more": 0,
+          "hint": null,
+          "mode": "native",
+          "requests": 1,
+          "realSecondPage": true,
+          "dataInjected": false
+        },
+        {
+          "stamp": "未发布",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "量化六条件扫描快照尚未发布，命中数未知",
+          "mode": "missing",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "原档异常",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "命中原档未通过校验，已停止展示。请核对原档后重读",
+          "mode": "damaged",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "读取失败",
+          "visibleStocks": 0,
+          "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "firstKept": false,
+          "more": 0,
+          "hint": "扫描回执不一致，暂不显示命中数",
+          "mode": "contradiction",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        },
+        {
+          "stamp": "读取失败",
+          "visibleStocks": 50,
+          "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+          "firstKept": true,
+          "more": 1,
+          "hint": null,
+          "mode": "offline",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": false,
+          "afterManualRetry": {
+            "stamp": "历史快照",
+            "visibleStocks": 51,
+            "codesSHA256": "568901b530cedb0001489448aa1e6f19fb775eee84749c466cfa94204d956a98",
+            "firstKept": true,
+            "more": 0,
+            "hint": null
+          }
+        },
+        {
+          "stamp": "历史快照",
+          "visibleStocks": 50,
+          "codesSHA256": "ea130142413ecbffde9036d8d93ac808ac457d575f683de74d63c626323d2897",
+          "firstKept": true,
+          "more": 1,
+          "hint": null,
+          "mode": "changed",
+          "requests": 1,
+          "realSecondPage": false,
+          "dataInjected": true
+        }
+      ]
+    }
+  ]
+}

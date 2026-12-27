@@ -1,0 +1,47 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "html": "72b31395e89c9d753915d7184f04b305c32d5ace0454e8da21a4cfad3a32a7ca",
+  "setup": "708a7f91bee8728b363faa813816ba03ba2b0a1242c672e2554ecb9285275734",
+  "phase": "missing",
+  "at": "2026-12-26T13:49:49.926202+00:00",
+  "browser": "156.0.8078.79",
+  "onlyLocalGets": true,
+  "tests": [
+    {
+      "width": 390,
+      "screen": {
+        "stamp": "未发布",
+        "visibleStocks": 0,
+        "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "firstKept": false,
+        "more": 0,
+        "hint": "量化六条件扫描快照尚未发布，命中数未知"
+      },
+      "errors": [],
+      "receipt": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      }
+    },
+    {
+      "width": 1440,
+      "screen": {
+        "stamp": "未发布",
+        "visibleStocks": 0,
+        "codesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "firstKept": false,
+        "more": 0,
+        "hint": "量化六条件扫描快照尚未发布，命中数未知"
+      },
+      "errors": [],
+      "receipt": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      }
+    }
+  ]
+}

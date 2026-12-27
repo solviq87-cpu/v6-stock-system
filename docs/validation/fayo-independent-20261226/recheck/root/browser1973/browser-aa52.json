@@ -1,0 +1,297 @@
+{
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "logSha256": "bd1965a373075da24a9f64ae2ded4e386975cc1e2df951c36b30e44e5295367e",
+  "start": "2026-12-27T05:43:20Z",
+  "runtime": "v22.23.4 1.62.1",
+  "exit": 0,
+  "scope": "synthetic isolated session; real watch HTTP, journal, monitor and two native home pages; no actual gateway send",
+  "receipts": [
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+          "type": "自选条件接近"
+        }
+      ],
+      "stage": "near",
+      "rootSignalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+      "firstPrice": 10.7,
+      "kind": "waiting",
+      "currentPrice": 10.7,
+      "signalIds": [
+        "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac"
+      ],
+      "history": [
+        {
+          "at": 1796265030365,
+          "kind": "waiting",
+          "signalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+          "quoteAt": 1796265030133,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ],
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "ee4520880b21c24d411a349e98161e1ba0753751337a316c4390339a4da95c2b",
+          "type": "自选条件成立"
+        }
+      ],
+      "stage": "confirmed",
+      "rootSignalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+      "firstPrice": 10.7,
+      "kind": "observed",
+      "currentPrice": 10.9,
+      "signalIds": [
+        "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+        "ee4520880b21c24d411a349e98161e1ba0753751337a316c4390339a4da95c2b"
+      ],
+      "history": [
+        {
+          "at": 1796265030365,
+          "kind": "waiting",
+          "signalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+          "quoteAt": 1796265030133,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ],
+          "revision": 1
+        },
+        {
+          "at": 1796265035279,
+          "kind": "observed",
+          "signalId": "ee4520880b21c24d411a349e98161e1ba0753751337a316c4390339a4da95c2b",
+          "quoteAt": 1796265035078,
+          "price": 10.9,
+          "eventTypes": [
+            "confirmed"
+          ],
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "c3844a8dbe4be2d5ae2230deb304dd5c37ac88d5c2b495abbefa3267bee04ac1",
+          "type": "自选条件撤回"
+        }
+      ],
+      "stage": "withdrawn",
+      "rootSignalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+      "firstPrice": 10.7,
+      "kind": "invalid",
+      "currentPrice": 10.4,
+      "signalIds": [
+        "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+        "ee4520880b21c24d411a349e98161e1ba0753751337a316c4390339a4da95c2b",
+        "c3844a8dbe4be2d5ae2230deb304dd5c37ac88d5c2b495abbefa3267bee04ac1"
+      ],
+      "history": [
+        {
+          "at": 1796265030365,
+          "kind": "waiting",
+          "signalId": "7ac0df363a131d4dee7782f0493636a0849d27ce30d86665b33b38654fb8f2ac",
+          "quoteAt": 1796265030133,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ],
+          "revision": 1
+        },
+        {
+          "at": 1796265035279,
+          "kind": "observed",
+          "signalId": "ee4520880b21c24d411a349e98161e1ba0753751337a316c4390339a4da95c2b",
+          "quoteAt": 1796265035078,
+          "price": 10.9,
+          "eventTypes": [
+            "confirmed"
+          ],
+          "revision": 2
+        },
+        {
+          "at": 1796265041636,
+          "kind": "invalid",
+          "signalId": "c3844a8dbe4be2d5ae2230deb304dd5c37ac88d5c2b495abbefa3267bee04ac1",
+          "quoteAt": 1796265041434,
+          "price": 10.4,
+          "eventTypes": [
+            "invalidated"
+          ],
+          "revision": 3
+        }
+      ]
+    }
+  ],
+  "workspace": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "scope": "synthetic core receipts and intercepted local GET; native full-workspace DOM",
+      "reads": [
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        }
+      ],
+      "publicationProgress": true,
+      "runtimeLog": true,
+      "sixOriginalPatterns": true,
+      "patternMissingHistory": true,
+      "patternExecutedAndReusedSeparate": true,
+      "historicalDateClears": true,
+      "editorResearch": true,
+      "viewerResearchHidden": false,
+      "priceOnlyUnknownPerformance": true,
+      "priceOnlyLateReceiptDiscarded": true,
+      "externalRequests": 0,
+      "writes": 0
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "scope": "synthetic core receipts and intercepted local GET; native full-workspace DOM",
+      "reads": [],
+      "publicationProgress": true,
+      "runtimeLog": true,
+      "sixOriginalPatterns": true,
+      "patternMissingHistory": true,
+      "patternExecutedAndReusedSeparate": true,
+      "historicalDateClears": true,
+      "editorResearch": false,
+      "viewerResearchHidden": true,
+      "priceOnlyUnknownPerformance": false,
+      "priceOnlyLateReceiptDiscarded": false,
+      "externalRequests": 0,
+      "writes": 0
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "scope": "synthetic core receipts and intercepted local GET; native full-workspace DOM",
+      "reads": [
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        },
+        {
+          "view": "strategy-cohort",
+          "day": "2026-11-20",
+          "code": null,
+          "method": "GET"
+        },
+        {
+          "view": "next-session-review",
+          "day": "2026-11-20",
+          "code": "600321",
+          "method": "GET"
+        }
+      ],
+      "publicationProgress": true,
+      "runtimeLog": true,
+      "sixOriginalPatterns": true,
+      "patternMissingHistory": true,
+      "patternExecutedAndReusedSeparate": true,
+      "historicalDateClears": true,
+      "editorResearch": true,
+      "viewerResearchHidden": false,
+      "priceOnlyUnknownPerformance": true,
+      "priceOnlyLateReceiptDiscarded": true,
+      "externalRequests": 0,
+      "writes": 0
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "scope": "synthetic core receipts and intercepted local GET; native full-workspace DOM",
+      "reads": [],
+      "publicationProgress": true,
+      "runtimeLog": true,
+      "sixOriginalPatterns": true,
+      "patternMissingHistory": true,
+      "patternExecutedAndReusedSeparate": true,
+      "historicalDateClears": true,
+      "editorResearch": false,
+      "viewerResearchHidden": true,
+      "priceOnlyUnknownPerformance": false,
+      "priceOnlyLateReceiptDiscarded": false,
+      "externalRequests": 0,
+      "writes": 0
+    }
+  ],
+  "pageErrors": []
+}

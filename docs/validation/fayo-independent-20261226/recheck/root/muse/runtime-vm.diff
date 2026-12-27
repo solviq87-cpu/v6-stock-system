@@ -1,0 +1,44 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -2497,7 +2497,7 @@
+         return failure("CONFLICT","数据批次已变化，请重新读取",false,
+           body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
+       // Preserve only the documented research refusal fields after access checks.
+-      if(path===CFG.endpoints.learningRuntime&&body?.ok===false&&
++      if(path===CFG.endpoints.learningRuntime&&receiptOk?.(body)===false&&
+         (body.httpStatus==null||body.httpStatus===status)&&
+         (status===422&&body.reason==="invalid-evidence"||
+          status===503&&["busy","paused","capacity-unavailable","worker-error","worker-exit","timeout","start-failed"].includes(body.reason))){
+--- a/V6_BO/tests/fayo-recheck-clock.test.mjs
++++ b/V6_BO/tests/fayo-recheck-clock.test.mjs
+@@ -4,6 +4,7 @@
+ import {declarationValuation} from '../public/nova/account-readout.mjs';
+ import createHoldings from '../holdings.js';
+ import path from 'node:path';
++import {receiptOk} from '../public/nova/muse-wiring-state.mjs';
+ 
+ const page=readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
+ function section(a,b) {
+@@ -15,8 +16,8 @@
+ 
+ test('C21/C32 report only the authorised refusal, and never infer success from a future clock',()=>{
+   const cfg={mode:'live',endpoints:{learningRuntime:'/api/research/learning-runtime'}};
+-  const fail=new Function('CFG','nowISO','Date',section('function envelope(','function delay(')+
+-    section('function requestFailure(','var pendingReads=')+';return requestFailure;')(cfg,()=>new Date(now).toISOString(),{now:()=>now});
++  const fail=new Function('CFG','nowISO','Date','receiptOk',section('function envelope(','function delay(')+
++    section('function requestFailure(','var pendingReads=')+';return requestFailure;')(cfg,()=>new Date(now).toISOString(),{now:()=>now},receiptOk);
+   const exec=(status,body,path=cfg.endpoints.learningRuntime)=>fail({status,body},'probe',false,path,true);
+   const base={ok:false,reason:'paused',error:'internal-marker',httpStatus:503,
+     lastSuccessfulCheck:{kind:'model-digest',checkedAt:now,extra:'internal-marker'},
+@@ -33,6 +34,11 @@
+   assert.equal(exec(503,{...base,reason:'unknown'}).data,null);
+   assert.equal(exec(503,{...base,httpStatus:422}).data,null);
+   assert.equal(exec(503,base,'/another').data,null);
++  const {ok,...unflagged}=base;
++  for(const body of [unflagged,{...base,ok:0},{...base,ok:'false'},
++    Object.assign(Object.create({ok:false}),unflagged),
++    Object.defineProperty({...unflagged},'ok',{get(){return false;}})])
++    assert.equal(exec(503,body).data,null);
+   for(const status of [401,403,409,429])assert.equal(exec(status,base).data,null);
+ });
+ 

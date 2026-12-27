@@ -1,0 +1,106 @@
+﻿编号,原路径,原方法与身份,原关联卡,归档GET状态,归档GET原因
+RT001,/api/analyze,GET M,C06,已读取,已读取
+RT002,/api/auction-log,GET V,C04,已读取,已读取
+RT003,/api/auction-resonance,GET M、POST E,C03,已读取,已读取
+RT004,/api/auction-review,GET V,C04,业务条件未满足,业务条件未满足 · 600884 在 2026-12-25 缺少竞价信号留档，不能判定是否入选
+RT005,/api/auth/code,POST E,C15,该场景无对应读取,
+RT006,/api/backtest,POST E,C22,该场景无对应读取,
+RT007,/api/backtest/result,GET V,C22,已读取,已读取
+RT008,/api/close-review-evidence,GET E,C40,已读取,已读取 · 收盘两池逐股核对
+RT009,/api/config,GET E、POST E,C07 C25,已读取,已读取
+RT010,/api/decision-center,GET M,C37,已读取,已读取
+RT011,/api/decision-center/account-summary,GET E,C37,已读取,已读取
+RT012,/api/decision-center/pick-review,GET E,C23 C37,已读取,已读取
+RT013,/api/decision-sector-context,GET V,C17,已读取,已读取
+RT014,/api/diag,GET V,C01 C12,已读取,已读取 · 有 3 个行情源记录过请求失败，详见检测中心
+RT015,/api/fast-stock-moves,GET M,C38,业务条件未满足,业务条件未满足 · 非交易时段，暂无异动快照
+RT016,/api/fast-stock-moves/watch,GET E、POST E,C07 C38,已读取,已读取
+RT017,/api/holdings,GET E、POST E,C07 C08 C09,已读取,已读取
+RT018,/api/holdings/ops,GET E,C08,已读取,已读取
+RT019,/api/intraday-strong,GET M、POST E,C03,已读取,已读取
+RT020,/api/investment-assistant,GET E,C07 C39,已读取,已读取
+RT021,/api/investment-assistant/history,GET E,C11 C39,已读取,已读取
+RT022,/api/kline,GET V,C06,已读取,已读取
+RT023,/api/kline-marks,GET M,C06,已读取,已读取
+RT024,/api/learn-fused,GET E,C23,业务条件未满足,业务条件未满足 · 尚无历史学习样本，未计算命中率
+RT025,/api/learn-status,GET E、POST E,C23,已读取,已读取
+RT026,/api/learnall-status,GET E,C23,已读取,已读取 · 历史收盘复算
+RT027,/api/lock/bind-phone,POST T,C16,该场景无对应读取,
+RT028,/api/lock/change,POST T,C14,该场景无对应读取,
+RT029,/api/lock/devices,GET E、POST E,C15,已读取,已读取
+RT030,/api/lock/forgot,POST A,C14 C16,该场景无对应读取,
+RT031,/api/lock/otp-delivery,POST A,C14,该场景无对应读取,
+RT032,/api/lock/pending-approve,POST E,C15,该场景无对应读取,
+RT033,/api/lock/pending-list,POST E,C15,已读取,已读取
+RT034,/api/lock/phone,GET A,C16,已读取,已读取
+RT035,/api/lock/revoke,POST E,C15,该场景无对应读取,
+RT036,/api/lock/status,GET A,C13 C33,已读取,已读取
+RT037,/api/lock/trust,POST A,C13,该场景无对应读取,
+RT038,/api/lock/unlock,POST A,C13,该场景无对应读取,
+RT039,/api/lock/verify-code,POST A,C14 C16,该场景无对应读取,
+RT040,/api/mobile-digest,GET M,C02,已读取,已读取 · 历史收盘复算
+RT041,/api/opportunity-radar,GET M、POST E,C38,已读取,已读取
+RT042,/api/opportunity-radar/receiver,GET V、POST V,C38,已读取,已读取
+RT043,/api/paper,GET E、POST E,C10,已读取,已读取
+RT044,/api/paper/execution-report,GET E,C10,已读取,已读取 · 模拟账户无冻结计划，不计算评分
+RT045,/api/paper/execution-score,GET E,C10,已读取,已读取 · 模拟账户无冻结计划，不计算评分
+RT046,/api/paper/ledger,GET E,C10 C27,已读取,已读取
+RT047,/api/preseal,GET E,C03,已读取,已读取
+RT048,/api/push-log,GET E,C11,已读取,已读取
+RT049,/api/quant-picks,GET M、POST E,C03,已读取,已读取 · 历史收盘复算
+RT050,/api/reference-indexes,GET V,C17,业务条件未满足,业务条件未满足
+RT051,/api/reference-strategy-research,POST E,C20,该场景无对应读取,
+RT052,/api/reference-strategy-stats,GET V,C20,业务条件未满足,业务条件未满足 · 暂无可确认的策略统计
+RT053,/api/release/command,GET E,C35,该场景无对应读取,
+RT054,/api/release/publish,POST E,C35,该场景无对应读取,
+RT055,/api/release/requests,GET E,C35,已读取,已读取
+RT056,/api/release/update,POST E,C35,该场景无对应读取,
+RT057,/api/research/adaptive-latest,GET E,C30,已读取,已读取
+RT058,/api/research/adaptive-market,POST E,C30,该场景无对应读取,
+RT059,/api/research/agent-status,GET E,C21 C32,已读取,已读取
+RT060,/api/research/automatic-evidence,GET E,C40,已读取,已读取 · 收盘量价与规则覆盖，不含知识库
+RT061,/api/research/cache-ledger,POST E,C31,该场景无对应读取,
+RT062,/api/research/cache-scan,POST E,C31,该场景无对应读取,
+RT063,/api/research/capabilities,GET E,C32,已读取,已读取
+RT064,/api/research/complete-run,POST E,C30,该场景无对应读取,
+RT065,/api/research/decision-pipeline,POST E,C26,该场景无对应读取,
+RT066,/api/research/deep,GET E,C40,已读取,已读取
+RT067,/api/research/deep/capital-policy,GET E,C18,数据异常,数据异常 · rejected
+RT068,/api/research/disk-ledger,POST E,C31,该场景无对应读取,
+RT069,/api/research/disk-save,POST E,C31,该场景无对应读取,
+RT070,/api/research/disk-scan,POST E,C31,该场景无对应读取,
+RT071,/api/research/eastmoney-breadth,POST E,C26,该场景无对应读取,
+RT072,/api/research/evidence-workbench,GET E、POST E,C24 C40,已读取,已读取
+RT073,/api/research/history-refresh,POST E,C31,该场景无对应读取,
+RT074,/api/research/import-workbook,POST E,C26,该场景无对应读取,
+RT075,/api/research/learning-runtime,GET E、POST E,C21 C32,业务条件未满足,业务条件未满足 · 私有研究任务未配置
+RT076,/api/research/news-evidence,GET E,C19,已读取,已读取
+RT077,/api/research/observe-stock,POST E,C26,该场景无对应读取,
+RT078,/api/research/order-account,POST E,C27 C28,该场景无对应读取,
+RT079,/api/research/paper-account,GET E、POST E,C22,该场景无对应读取,
+RT080,/api/research/public-factors,POST E,C21,该场景无对应读取,
+RT081,/api/research/public-sectors,GET E、POST E,C26,已读取,已读取 · 历史收盘复算
+RT082,/api/research/sector-capture-relations,POST E,C26,该场景无对应读取,
+RT083,/api/research/shortline,GET E、POST E,C24,已读取,已读取
+RT084,/api/research/stock-memory,GET E,C26,已读取,已读取
+RT085,/api/research/stock-observation-status,GET E,C26,已读取,已读取
+RT086,/api/research/stock-observations,GET E,C26,已读取,已读取
+RT087,/api/research/strategy36,GET E、POST E,C29,已读取,已读取
+RT088,/api/research/strategy36/observe,POST E,C29,该场景无对应读取,
+RT089,/api/research/workspace,GET E、POST E,C24,已读取,已读取 · 暂无该证券的历史研究记录
+RT090,/api/review-detail,GET V,C04,已读取,已读取
+RT091,/api/risk-workbench,GET E,C09,业务条件未满足,业务条件未满足 · 账户风险证据不完整，含共享约束的标的范围有 16 项无法评估 · 数据缺失 15 项
+RT092,/api/risk-workbench/alerts,POST E,C09,该场景无对应读取,
+RT093,/api/search,GET V,C05,已读取,已读取
+RT094,/api/settings/feishu,GET T、POST T,C25,该场景无对应读取,
+RT095,/api/shortline,GET V,C03,已读取,已读取
+RT096,/api/signals/evidence,GET E,C40,已读取,已读取
+RT097,/api/source,GET E、POST E,C34,该场景无对应读取,
+RT098,/api/source-all,GET E,C34,该场景无对应读取,
+RT099,/api/state,GET M,C01 C02 C17 C38,已读取,已读取 · 未采用 dashboard.mood(rejected)、dashboard(stale)、needRule(unverified)、learn(unverified)、mood(rejected)、taskState(rejected)、remedy(rejected)、doneRule(rejected)、staleState(stale)、staleRule(stale)、ztPreProg(rejected)、trendScanProg(rejected)、badNews(rejected)、goodNews(rejected)、systemReadiness(rejected)、closeSession(rejected)、closeTrendBoards(rejected)
+RT100,/api/stock-news-risk,GET V,C06 C19,业务条件未满足,业务条件未满足 · 未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐
+RT101,/api/strategy/dashboard,GET V,C20,已读取,已读取 · 历史收盘复算
+RT102,/api/system/readiness,GET E,C33,已读取,已读取
+RT103,/api/test-push,POST E,C11 C25,该场景无对应读取,
+RT104,/api/v6/matches,GET V,C03,已读取,已读取 · 历史收盘复算
+RT105,/api/wash-trend,GET E、POST E,C03,已读取,已读取

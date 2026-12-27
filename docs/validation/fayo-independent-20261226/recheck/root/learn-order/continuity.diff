@@ -1,0 +1,185 @@
+diff --git a/V6_BO/learnall.js b/V6_BO/learnall.js
+index 0d729d99..d8d109e7 100644
+--- a/V6_BO/learnall.js
++++ b/V6_BO/learnall.js
+@@ -654,24 +654,116 @@ function prune() { /* v2 是固定大小的统计立方，无需剪枝；保留
+ // prog[code] 记录「这只票最后一根已计数K线的日期」，下次只处理它之后的新K线。
+ // 这样反复调用不会把同一根K线重复计数（v1 靠"按日期整批发"，全量回填时会翻车）。
+ // 倒数第一根（今天）没有"次日"→ 不计数，等明天有新K线时回来补标签。
++// Validate the service's daily learning stream without inventing observation
++// dates. Batch researchers can still pass their own ordered series separately.
++function marketSessions(asOf) {
++  const {readResearchCalendar, symbolExchange} = require('./src/core/research-calendar-source');
++  const {aShareCalendarDate} = require('./src/core/a-share-calendar');
++  const {dailySecurityIdentity, dailyProviderRowsValid, firstDailyObservation,
++    createSettledDailyResearchFilter} = require('./src/core/kline-source-continuity');
++  const today = aShareCalendarDate(asOf);
++  const settled = createSettledDailyResearchFilter(asOf);
++  const calendars = new Map();
++  const excluded = {};
++  function mark(reason, n = 1) { excluded[reason] = (excluded[reason] || 0) + n; return null; }
++  function filter(code, ent, rows, last) {
++    const exchange = symbolExchange(code);
++    if (!exchange || dailySecurityIdentity(ent, code, rows) === 'conflict' ||
++        rows.some(b => !b || (b.code != null && b.code !== code) || (b.symbol != null && b.symbol !== code)))
++      return mark('security');
++    if (!calendars.has(exchange)) {
++      const c = readResearchCalendar({asOf, symbol:code});
++      calendars.set(exchange, c.status === 'available' && c.calendar.exchange === exchange ?
++        {start:c.calendar.from, end:c.calendar.to, index:new Map(c.tradeDates.map((d,i)=>[d,i]))} : null);
++    }
++    const cal = calendars.get(exchange);
++    if (!cal) return mark('calendar');
++    if (rows.at(-1).date > today) return mark('future');
++    const completed = settled(ent);
++    if (!completed.length) return mark('sequenceOrEvidence');
++    if (completed.length < rows.length) mark('unsettledRows', rows.length - completed.length);
++    const original = Math.min(ent.receivedAt ?? asOf, ent.observedAt ?? asOf);
++    const valid = [];
++    let cursor = null;
++    for (const bar of completed) {
++      const d = bar.date;
++      if (d < cal.start || d > cal.end) { mark('uncoveredRow'); continue; }
++      const i = cal.index.get(d);
++      if (i == null) { mark('closedRow'); continue; }
++      if (cursor != null && i !== cursor + 1) return mark('sessionGap');
++      if (firstDailyObservation(bar, original) === 'invalid') return mark('firstObservation');
++      if (!(bar.volume > 0) || _pick(bar,F_OPEN) !== bar.open || _pick(bar,F_LOW) !== bar.low ||
++          _pick(bar,F_HIGH) !== bar.high || _pick(bar,F_CLOSE) !== bar.close || _pick(bar,F_VOL) !== bar.volume ||
++          (bar.pct != null && !Number.isFinite(bar.pct)) ||
++          (bar.amount != null && (!Number.isFinite(bar.amount) || bar.amount < 0)) ||
++          (bar.amt != null && (!Number.isFinite(bar.amt) || bar.amt < 0 ||
++           bar.amount != null && bar.amt !== bar.amount))) return mark('invalidBar');
++      valid.push(bar);
++      cursor = i;
++    }
++    if (valid.length < 6) return mark('insufficientSessions');
++    if (!dailyProviderRowsValid(valid,asOf)) return mark('invalidBar');
++    if (last && valid[0].date > last) return mark('cursorGap');
++    return valid;
++  }
++  return {filter,excluded,mark};
++}
++
++// Preserve the suffix used by the v3 features, including the previous target.
++// The 60-session count may need one preceding close. Both streak bins
++// saturate at three sessions. Hash economic inputs, not cache timestamps.
++// Accept a placeholder zero later replaced by an equivalent reported change
++// only when the original two labels, feature rounding and threshold tests agree.
++function learningBoundary(code, ent, rows, at, thr, count = Math.min(61, at + 1)) {
++  if (!Number.isInteger(count) || count < 6 || count > 61 || at + 1 < count) return null;
++  const opt = {code, name: ent.name || '', limitPct: ent.limitPct};
++  const suffix = rows.slice(at + 1 - count, at + 1);
++  const values = suffix.map((b,i) => {
++    const p = _pctOf(suffix,i);
++    const change = i === 0 ? b.pct ?? null : [
++      +p.toFixed(2), +gapToLimit(suffix,i,opt.limitPct).toFixed(2),
++      _isZt(p,opt.limitPct,opt), labelNext(suffix,i-1,thr), labelZt(suffix,i-1,opt.limitPct,opt)
++    ];
++    return [b.date, b.open, b.high, b.low, b.close, b.volume, change, _pick(b,F_AMT)];
++  });
++  const input = [VER, code, opt.name, opt.limitPct ?? null, thr ?? LABEL_THR, values];
++  return {count, digest:crypto.createHash('sha256').update(JSON.stringify(input)).digest('hex')};
++}
++
+ function ingestAll(rowsByCode, opt) {
+   const db = load();
+   const o = opt || {};
+   const thr = o.thr;
+   const stat = db.stat = db.stat || {};
++  const sessions = o.marketTime !== undefined ? marketSessions(o.marketTime) : null;
+   const prog = db.prog = db.prog || {};
+   const days = db.days = db.days || {};
+   let added = 0, skippedNoDate = 0, progressChanged = false;
+   for (const code of Object.keys(rowsByCode || {})) {
+     const ent = rowsByCode[code] || {};
+-    const rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
++    let rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
+     if (!rows || rows.length < 6) continue;
+-    if (!rows[rows.length - 1] || !rows[rows.length - 1].date) { skippedNoDate++; continue; }
++    if (!rows[rows.length - 1] || !rows[rows.length - 1].date) { skippedNoDate++; if (sessions) sessions.mark('missingTailDate'); continue; }
+     let from = 0;
+     const last = prog[code];
++    if (sessions) {
++      rows = sessions.filter(code, ent, rows, last);
++      if (!rows) continue;
++    }
+     if (last) {
+       const at = rows.findIndex(r => (r.date || '') > last);
+       if (at < 0) continue;
++      if (sessions) {
++        const proof = db.learningBoundary?.[code];
++        if (proof && proof.first && rows[0].date < proof.first) {
++          sessions.mark('earlierHistory');
++          continue;
++        }
++        if (!proof) { sessions.mark('unverifiedCursor'); continue; }
++        const candidate = learningBoundary(code, ent, rows, at, thr, proof.count);
++        if (!candidate) { sessions.mark('shortHistory'); continue; }
++        if (candidate.digest !== proof.digest) { sessions.mark('revisedHistory'); continue; }
++      }
+       from = at;
+     }
+     const end = rows.length - 2;              // 最后一根没有次日标签，留给下次
+@@ -690,6 +782,15 @@ function ingestAll(rowsByCode, opt) {
+     added += counted;
+     if (end >= 0 && rows[end] && rows[end].date && prog[code] !== rows[end].date) {
+       prog[code] = rows[end].date;
++      if (sessions) {
++        db.learningBoundary ||= {};
++        db.learningBoundary[code] = {
++          first:db.learningBoundary[code]?.first ?? rows[0].date,
++          ...learningBoundary(code, ent, rows, end + 1, thr)
++        };
++      } else if (db.learningBoundary) {
++        delete db.learningBoundary[code];
++      }
+       progressChanged = true;
+     }
+   }
+@@ -697,6 +798,7 @@ function ingestAll(rowsByCode, opt) {
+   const modelChanged = added > 0 || db[REPAIRED_RULES] === true || missingDerived;
+   if (modelChanged || progressChanged) save(db, {rebuild: added > 0 || missingDerived});
+   return {
++    ...(sessions ? {excluded:sessions.excluded} : {}),
+     modelChanged, modelFingerprint:modelFingerprint(db), added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
+     rules: (db.rules && db.rules.up3 && db.rules.up3.single) ? db.rules.up3.single.length : 0,
+     rulesZt: (db.rules && db.rules.zt && db.rules.zt.single) ? db.rules.zt.single.length : 0
+diff --git a/V6_BO/server.js b/V6_BO/server.js
+index 74ff5b8d..498a5635 100644
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -3674,7 +3674,7 @@ async function runLearnallIngest() {
+   // ① 内存
+   for (const [code, k] of S.klines.entries()) {
+     if (k && Array.isArray(k.rows) && k.rows.length >= 6) {
+-      rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
++      rowsByCode[code] = { ...k, rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+     }
+   }
+   // ② 磁盘缓存（线上沙箱没内存 K 线时靠这里）
+@@ -3690,13 +3690,13 @@ async function runLearnallIngest() {
+       try {
+         const k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8'));
+         if (k && Array.isArray(k.rows) && k.rows.length >= 6)
+-          rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
++          rowsByCode[code] = { ...k, rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+       } catch {}
+     }
+   } catch (e) { console.error('[learnall] 读磁盘缓存失败:', e && e.message); }
+   const cnt = Object.keys(rowsByCode).length;
+   if (!cnt) { const db = laDb(); return { added: 0, total: db ? db.n : 0, buckets: {} }; }
+-  const r = LEARNALL.ingestAll(rowsByCode);
++  const r = LEARNALL.ingestAll(rowsByCode, {marketTime:Date.now()});
+   // Keep inference only when the original persisted model bytes are unchanged.
+   // Older adapters still take the original refresh path.
+   const sameCachedModel = r.modelFingerprint && typeof LEARNALL.modelFingerprint === 'function' &&
+@@ -28360,7 +28360,7 @@ function handle(req, res, u, body) {
+     if (!requireEditor(res, laTok, req)) return;
+     json(res, { ok: true, pending: true, note: '全市场入库中（需遍历K线缓存，约1-3分钟）' });
+     (async () => {
+-      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本` }); }
++      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本`, excluded:r.excluded || {} }); }
+       catch (e) { console.error('[learnall] ingest 失败', e && e.message); pushLog('❌ 学习入库失败', '全A股走势学习', { error: e && e.message }); }
+     })();
+     return;

@@ -1,0 +1,92 @@
+--- a/V6_BO/test/muse-116-fn072-fn048-wiring.test.mjs
++++ b/V6_BO/test/muse-116-fn072-fn048-wiring.test.mjs
+@@ -24,10 +24,16 @@
+ });
+ 
+-test('页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残留', () => {
++test('页面接线：edit 新鲜取数喂 fetched，失效不发，身份清残留', () => {
+   assert.match(live, /async function loadAuthRoutes\(\)/);
+   assert.match(live, /if \(sessionRole !== 'edit'\) return;/);
+   assert.match(live,
+     /\['\/api\/lock\/pending-status', '\/api\/devices'\]/);
+-  assert.match(live, /await loadPools\(\); await loadAuthRoutes\(\);/);
++  const refresh = live.slice(live.indexOf('async function refreshAll()'), live.indexOf("$('btnRefresh').onclick = refreshAll"));
++  const auth = live.slice(live.indexOf('async function loadAuthRoutes()'), live.indexOf('async function loadPools()'));
++  assert.match(refresh, /const ok = await loadMarket\(\);\s+if \(ok\) \{[^]*?await Promise\.all\(\[/);
++  assert.match(refresh, /loadPools\(\)\.then\(\(\)=>sessionRole \? loadAuthRoutes\(\) : null\)/);
++  assert.match(auth, /if \(sessionRole !== 'edit'\) return;/);
++  assert.match(auth, /if \(path === '\/api\/lock\/pending-status'\) continue;/);
++  assert.match(auth, /await apiGet\(path\);\s+if \(identity !== gen\.identity \|\| market !== gen\.market \|\| sessionRole !== 'edit'\) return;\s+authPayloadAll\[path\] = stripSensitive\(data\)/);
+   assert.match(live, /Object\.entries\(authPayloadAll/);
+   assert.match(live, /authPayloadAll = \{\}; \/\/ 身份变化/);
+--- a/V6_BO/test/muse-candidate-gen-h345.test.mjs
++++ b/V6_BO/test/muse-candidate-gen-h345.test.mjs
+@@ -138,5 +138,6 @@
+   assert.match(html, /analyzeView\(aRes\.d, \{ code, date: day10\(tradeDay\)/);
+   assert.match(html, /klineFieldView\(kRes\.d, \{ code, date: day10\(tradeDay\)/);
+-  assert.match(html, /klineFresh = freshness\(klineLastDay\)/);
++  assert.match(html, /klineFresh = snapshot \? '收盘复盘' : freshness\(klineLastDay\)/);
++  assert.match(html, /klineFresh !== 'fresh' \? '（降级，不计当日依据）'/);
+   assert.match(html, /末根=' \+ fmt\(klineLastDay\)|末根=\$\{fmt\(klineLastDay\)\}/);
+   // 跨日回前台:清派生区 + 明示过期
+--- a/V6_BO/test/muse-candidate-f1-401-deeplink.test.mjs
++++ b/V6_BO/test/muse-candidate-f1-401-deeplink.test.mjs
+@@ -23,4 +23,13 @@
+   }
+   addEventListener(t, fn) { (this.listeners[t] ??= []).push(fn); }
++  append(...nodes) {
++    for (const node of nodes) if (typeof node === 'object') node.isConnected = true;
++    (this.children ??= []).push(...nodes);
++  }
++  replaceChildren(...nodes) {
++    this.children = nodes;
++    this.innerHTML = ''; this.textContent = '';
++    if (nodes.length === 0) this.value = '';
++  }
+   querySelectorAll() { return []; }
+   getContext() {
+@@ -39,4 +48,5 @@
+   };
+   globalThis.document = {
++    createElement: () => new FakeEl(), removeEventListener() {},
+     getElementById: el, querySelectorAll: () => [],
+     documentElement: { outerHTML: html },
+@@ -47,5 +57,6 @@
+   globalThis.history = { replaceState() {} };
+   const fetchCalls = [];
+-  globalThis.fetch = async (route) => {
++  globalThis.fetch = async (route, options = {}) => {
++    assert.equal(options.method ?? 'GET', 'GET');
+     const url = new URL(route, location.origin);
+     route = url.pathname + url.search;
+@@ -81,4 +92,6 @@
+   assert.match(el('metaMarket').textContent, /401/);
+   assert.match(el('globalMeta').textContent, /身份失效/);
++  assert.equal(el('chartFocus').hidden, true);
++  assert.equal(el('chartFocusDate').children.length, 0);
+ });
+ 
+@@ -86,5 +99,5 @@
+   const pool = { items: [], count: 0 };
+   const { el, fetchCalls } = await loadPage({
+-    '/api/state': { sessionRole: 'view',
++    '/api/state': { sessionRole: 'edit', authenticated: true,
+       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
+       dashboard: { indices: [], mood: {}, rows: [] },
+@@ -94,8 +107,15 @@
+     '/api/v6/matches': { items: [], totalSignals: 0 },
+     '/api/analyze': { code: '600000', asOf: TODAY },
++    '/api/analyze?view=issuer&code=600000': { ok: true, code: '600000',
++      issuer: { phase: 'disabled', code: '600000' } },
+     '/api/kline': { code: '600000', rows: [] },
+   }, '#code=600000');
+   assert.equal(el('inCode').value, '600000');
+-  assert.equal(fetchCalls.filter((r) => r.startsWith('/api/analyze')).length, 1);
++  assert.equal(fetchCalls.filter(x => x === '/api/devices').length, 1);
++  assert.ok(!fetchCalls.some(x => x.startsWith('/api/lock/pending-status')));
++  assert.ok(fetchCalls.indexOf('/api/devices') > fetchCalls.indexOf('/api/v6/matches'));
++  // Exactly one primary analysis. The issuer directory is an independent read.
++  assert.deepEqual(fetchCalls.filter(r => r.startsWith('/api/analyze')),
++    ['/api/analyze?code=600000', '/api/analyze?view=issuer&code=600000']);
+   assert.equal(fetchCalls.filter((r) => r.startsWith('/api/kline')).length, 1);
+   assert.ok(fetchCalls.indexOf('/api/state') <

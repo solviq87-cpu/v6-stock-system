@@ -1,0 +1,167 @@
+{
+ "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+ "node": "v22.23.4",
+ "scope": "temporary offline controls on receipt-views, contract-guards and muse-contract combined",
+ "tests": 32,
+ "testHashes": {
+  "test/card-audit.test.mjs": "0e18a553a0beeec22c7b521f92751277a4b3590b9f0ed2b8ecfd20a82c5bd41a",
+  "test/muse-architecture-convergence.test.mjs": "30a54647fe1e4d913b2ebbe86ca001701b26d1a0f3c2c91a5f15961df76fec3b"
+ },
+ "fileHashes": {
+  "card-audit.mjs": "68e4a313eecb2384cb96863b8c21d62198fe78905fbd811eb304b9626f51657f",
+  "daily-pick-review.mjs": "b0ace5f9c96820d6b573670e5d56913d765b43f7c4b0f5efe159922063687e5c",
+  "app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+  "client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+  "tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3",
+  "tianshu.html": "2f70a3395d8f7e51fb8a5b232aea144317ab7445d6d01f1c831ded8f97781933"
+ },
+ "detected": 18,
+ "cases": [
+  {
+   "test": 25,
+   "case": "body/timeout confusion",
+   "file": "card-audit.mjs",
+   "rejectedBy": [
+    "distinguish rejected receiver evidence from a failed request without exposing either body"
+   ]
+  },
+  {
+   "test": 25,
+   "case": "body disclosed",
+   "file": "card-audit.mjs",
+   "rejectedBy": [
+    "40 cards share approved GETs and an observed close, no credentials returned",
+    "distinguish rejected receiver evidence from a failed request without exposing either body"
+   ]
+  },
+  {
+   "test": 202,
+   "case": "unguarded audit receipt",
+   "file": "card-audit.mjs",
+   "rejectedBy": [
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ]
+  },
+  {
+   "test": 202,
+   "case": "self-judged state",
+   "file": "daily-pick-review.mjs",
+   "rejectedBy": [
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "missing workspace read binding",
+   "file": "app.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "workspace cross-request signal",
+   "file": "app.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "workspace other endpoint",
+   "file": "app.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "workspace method changed",
+   "file": "app.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "workspace direct link",
+   "file": "app.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "retry nonempty body",
+   "file": "client.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "retry unrelated status",
+   "file": "client.js",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "retirement signal missing",
+   "file": "tianshu-session.mjs",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "wrong role lifecycle",
+   "file": "tianshu-session.mjs",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "discard callback",
+   "file": "tianshu-session.mjs",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "wrong session load",
+   "file": "tianshu.html",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "session response discarded",
+   "file": "tianshu.html",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 203,
+   "case": "accidental second call",
+   "file": "tianshu-session.mjs",
+   "rejectedBy": [
+    "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+   ]
+  },
+  {
+   "test": 202,
+   "case": "runtime own negative lost",
+   "file": "tianshu.html",
+   "rejectedBy": [
+    "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+   ]
+  }
+ ],
+ "restored": true
+}

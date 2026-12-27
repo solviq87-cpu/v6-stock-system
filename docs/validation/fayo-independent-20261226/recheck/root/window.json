@@ -1,0 +1,344 @@
+{
+ "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+ "runtime": "v24.22.3",
+ "engine": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+ "signals": "2bc131bb9a93cd1af1d510283d392bd136d4e7cc5732efdd3f407f4bf99c5925",
+ "first": "2026-09-28",
+ "last": "2026-12-25",
+ "inputs": 80,
+ "summary": {
+  "received": 174316,
+  "nameExcluded": 6916,
+  "gap": 136,
+  "invalid": 628,
+  "priceBreak": 8304,
+  "eligible": 158332,
+  "turnRejected": 1330,
+  "turnValid": 27
+ },
+ "checks": 316718,
+ "states": {
+  "2-0": {
+   "signals": 138899,
+   "observed": 125495,
+   "unmatured": 12067,
+   "excluded": 1337,
+   "up5": 21209,
+   "down5": 36593
+  },
+  "6-0": {
+   "signals": 156508,
+   "observed": 141793,
+   "unmatured": 13212,
+   "excluded": 1503,
+   "up5": 22814,
+   "down5": 40636
+  },
+  "6-1": {
+   "signals": 1824,
+   "observed": 1489,
+   "unmatured": 310,
+   "excluded": 25,
+   "up5": 224,
+   "down5": 604
+  },
+  "2-1": {
+   "signals": 19433,
+   "observed": 17787,
+   "unmatured": 1455,
+   "excluded": 191,
+   "up5": 1829,
+   "down5": 4647
+  },
+  "3-0": {
+   "signals": 27,
+   "observed": 27,
+   "unmatured": 0,
+   "excluded": 0,
+   "up5": 7,
+   "down5": 0
+  },
+  "4-0": {
+   "signals": 27,
+   "observed": 27,
+   "unmatured": 0,
+   "excluded": 0,
+   "up5": 7,
+   "down5": 0
+  }
+ },
+ "effects": {
+  "2": {
+   "all": {
+    "pairedDays": 55,
+    "hitPct": -1.2310491807990471,
+    "missPct": -1.2173055660685084,
+    "diffPP": -0.013743614730538013
+   },
+   "last20": {
+    "pairedDays": 15,
+    "hitPct": -0.16374667590084868,
+    "missPct": -0.4559240912883448,
+    "diffPP": 0.29217741538749614
+   }
+  },
+  "3": {
+   "all": {
+    "pairedDays": 0,
+    "hitPct": null,
+    "missPct": null,
+    "diffPP": null
+   },
+   "last20": {
+    "pairedDays": 0,
+    "hitPct": null,
+    "missPct": null,
+    "diffPP": null
+   }
+  },
+  "4": {
+   "all": {
+    "pairedDays": 0,
+    "hitPct": null,
+    "missPct": null,
+    "diffPP": null
+   },
+   "last20": {
+    "pairedDays": 0,
+    "hitPct": null,
+    "missPct": null,
+    "diffPP": null
+   }
+  },
+  "6": {
+   "all": {
+    "pairedDays": 55,
+    "hitPct": -2.5385353866020024,
+    "missPct": -1.1995836072632422,
+    "diffPP": -1.3389517793387602
+   },
+   "last20": {
+    "pairedDays": 15,
+    "hitPct": -2.6282217593759727,
+    "missPct": -0.39080413591113344,
+    "diffPP": -2.23741762346484
+   }
+  }
+ },
+ "examples": {
+  "2miss": {
+   "day": "2026-09-28",
+   "code": "300001",
+   "id": "2",
+   "hit": false,
+   "c": 3473,
+   "pct": -173,
+   "prev": 15323400,
+   "volume": 11209800,
+   "v5": 83879600,
+   "top": 3597,
+   "close5": 17247,
+   "close10": 33426,
+   "close20": 67212
+  },
+  "6miss": {
+   "day": "2026-09-28",
+   "code": "300001",
+   "id": "6",
+   "hit": false,
+   "c": 3473,
+   "pct": -173,
+   "prev": 15323400,
+   "volume": 11209800,
+   "v5": 83879600,
+   "top": 3597,
+   "close5": 17247,
+   "close10": 33426,
+   "close20": 67212
+  },
+  "6hit": {
+   "day": "2026-09-28",
+   "code": "300162",
+   "id": "6",
+   "hit": true,
+   "c": 867,
+   "pct": 1289,
+   "prev": 34840600,
+   "volume": 94299300,
+   "v5": 172996700,
+   "top": 840,
+   "close5": 4025,
+   "close10": 7828,
+   "close20": 15510
+  },
+  "2hit": {
+   "day": "2026-09-28",
+   "code": "300172",
+   "id": "2",
+   "hit": true,
+   "c": 452,
+   "pct": 22,
+   "prev": 12249700,
+   "volume": 8595400,
+   "v5": 42348400,
+   "top": 477,
+   "close5": 2259,
+   "close10": 4499,
+   "close20": 9177
+  },
+  "3miss": {
+   "day": "2026-09-30",
+   "code": "002159",
+   "id": "3",
+   "hit": false,
+   "c": 1331,
+   "pct": 15,
+   "prev": 1453300,
+   "volume": 1538400,
+   "v5": 11159500,
+   "top": 1443,
+   "close5": 6677,
+   "close10": 13355,
+   "close20": 27242
+  },
+  "4miss": {
+   "day": "2026-09-30",
+   "code": "002159",
+   "id": "4",
+   "hit": false,
+   "c": 1331,
+   "pct": 15,
+   "prev": 1453300,
+   "volume": 1538400,
+   "v5": 11159500,
+   "top": 1443,
+   "close5": 6677,
+   "close10": 13355,
+   "close20": 27242
+  }
+ },
+ "sample": {
+  "2down5": {
+   "code": "300001",
+   "day": "2026-09-28",
+   "base": 3473,
+   "end": "2026-10-12",
+   "close": 3283,
+   "returnPct": -5.470774546501589,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  },
+  "6down5": {
+   "code": "300001",
+   "day": "2026-09-28",
+   "base": 3473,
+   "end": "2026-10-12",
+   "close": 3283,
+   "returnPct": -5.470774546501589,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  },
+  "2up5": {
+   "code": "300006",
+   "day": "2026-09-28",
+   "base": 534,
+   "end": "2026-10-12",
+   "close": 656,
+   "returnPct": 22.84644194756553,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  },
+  "6up5": {
+   "code": "300006",
+   "day": "2026-09-28",
+   "base": 534,
+   "end": "2026-10-12",
+   "close": 656,
+   "returnPct": 22.84644194756553,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  },
+  "3up5": {
+   "code": "002159",
+   "day": "2026-10-29",
+   "base": 1260,
+   "end": "2026-11-05",
+   "close": 1351,
+   "returnPct": 7.222222222222219,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  },
+  "4up5": {
+   "code": "002159",
+   "day": "2026-10-29",
+   "base": 1260,
+   "end": "2026-11-05",
+   "close": 1351,
+   "returnPct": 7.222222222222219,
+   "prod": 0,
+   "firstAvailableAfterTrading": true
+  }
+ },
+ "conflicts": [],
+ "roundingCount": {
+  "2": 7
+ },
+ "rounding": [
+  {
+   "id": 2,
+   "day": "2026-10-26",
+   "code": "000952",
+   "volume": 9256000,
+   "prev": 9255900,
+   "v5": 37166800
+  },
+  {
+   "id": 2,
+   "day": "2026-12-08",
+   "code": "301563",
+   "volume": 1774900,
+   "prev": 1774900,
+   "v5": 10248600
+  },
+  {
+   "id": 2,
+   "day": "2026-12-10",
+   "code": "300467",
+   "volume": 1379500,
+   "prev": 1379400,
+   "v5": 8624200
+  },
+  {
+   "id": 2,
+   "day": "2026-12-14",
+   "code": "001229",
+   "volume": 1683100,
+   "prev": 1683200,
+   "v5": 12472100
+  },
+  {
+   "id": 2,
+   "day": "2026-12-15",
+   "code": "301162",
+   "volume": 2444800,
+   "prev": 2444800,
+   "v5": 8885500
+  },
+  {
+   "id": 2,
+   "day": "2026-12-17",
+   "code": "301323",
+   "volume": 767300,
+   "prev": 767300,
+   "v5": 4606500
+  },
+  {
+   "id": 2,
+   "day": "2026-12-24",
+   "code": "301585",
+   "volume": 1454900,
+   "prev": 1454900,
+   "v5": 6104100
+  }
+ ]
+}

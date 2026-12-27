@@ -1,0 +1,310 @@
+diff --git a/V6_BO/public/nova/c19-digest.mjs b/V6_BO/public/nova/c19-digest.mjs
+index 986352aa..d75e11f1 100644
+--- a/V6_BO/public/nova/c19-digest.mjs
++++ b/V6_BO/public/nova/c19-digest.mjs
+@@ -1,3 +1,4 @@
++import {readableSection,receiptOk} from './muse-wiring-state.mjs';
+ // Derived view over the same editor-only journal. No storage, ingestion, signal or polling.
+ import {newsCardReadout,beijingTime} from './phoenix-card-readouts.mjs';
+ import {scrubSensitiveString as scrub} from './phoenix-sensitive.mjs';
+@@ -37,8 +38,11 @@ function lastRetrieval(c,cut){
+   (Object.hasOwn(result,last.status)?result[last.status]:'状态待核')+'，不代表公告覆盖完整';
+ }
+ function readPage(reply,asOf,offset,prior){
+- const r=reply?.result??reply;
+- if(reply?.ok===false||r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
++ if(!readableSection(reply))return null;
++ const wrapped='result' in reply;
++ if(wrapped&&receiptOk(reply)!==true)return null;
++ const r=wrapped?Object.getOwnPropertyDescriptor(reply,'result')?.value:reply;
++ if(!readableSection(r)||r.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
+     r.total<r.rows.length||!Number.isSafeInteger(asOf)||asOf>Date.now())return null;
+  // The existing route returns a frozen prefix when offset is explicit.
+  const cut=r.asOf;
+diff --git a/V6_BO/public/nova/card-audit.mjs b/V6_BO/public/nova/card-audit.mjs
+index 9427b7d3..fe6833e2 100644
+--- a/V6_BO/public/nova/card-audit.mjs
++++ b/V6_BO/public/nova/card-audit.mjs
+@@ -58,7 +58,7 @@ function failedRead(path,error,code,date,received){
+  const {status,body}=error;
+  const prefix=status===200?'业务条件未满足':status?'HTTP '+Number(status):
+   received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时';
+- if(body?.ok!==false)return prefix;
++ if(receiptOk(body)!==false)return prefix;
+  if(status===200&&path==='/api/auction-review'&&date&&body.status==='archive-unavailable'&&
+     body.code===code&&body.date===date.replaceAll('-',''))
+   return prefix+' · '+code+' 在 '+date+' 缺少竞价信号留档，不能判定是否入选';
+diff --git a/V6_BO/public/nova/daily-pick-review.mjs b/V6_BO/public/nova/daily-pick-review.mjs
+index 6c349c8c..014421cb 100644
+--- a/V6_BO/public/nova/daily-pick-review.mjs
++++ b/V6_BO/public/nova/daily-pick-review.mjs
+@@ -1,3 +1,4 @@
++import {receiptOk,readableSection} from './muse-wiring-state.mjs';
+ import {corporateActionDatesText} from './producer-review-contract.mjs';
+ import {daySeriesChart} from './review-day-series.mjs';
+ import {createFrozenOpportunities} from './frozen-opportunities.mjs';
+@@ -421,8 +422,15 @@ export const REVIEW_READONLY_TEXT='只读呈现：本卡只读取决策与复盘
+ const reviewTime=value=>Number.isSafeInteger(value)&&value>0&&value<=Date.now()?dateTime(value):null;
+ const reviewCount=value=>Number.isSafeInteger(value)&&value>=0?value:null;
+ const reviewText=value=>typeof value==='string'&&value.trim()?value.trim():null;
++function visibleSummary(input){
++ if(!readableSection(input))return null;
++ if(!('summary' in input))return input;
++ if(receiptOk(input)!==true)return null;
++ const summary=Object.getOwnPropertyDescriptor(input,'summary')?.value;
++ return readableSection(summary)?summary:null;
++}
+ function decisionCenterRows(input){
+- const board=input&&typeof input==='object'&&input.ok!==false?input:null;
++ const board=readableSection(input)?input:null;
+  if(!board)return [['决策中心','本次未取得（未知，不等于零入选）']];
+  const rows=[['决策中心',(reviewText(board.day)||'日期未知')+' · 计算 '+(reviewTime(board.calculatedAt)||'时点待核验')+
+   ' · '+(board.sessionOpen===true?'交易时段':board.sessionOpen===false?'非交易时段':'时段待核验')]];
+@@ -451,8 +459,7 @@ function decisionCenterRows(input){
+  return rows;
+ }
+ function accountSummaryRows(input){
+- const summary=input&&typeof input==='object'?(input.summary&&typeof input.summary==='object'?input.summary:
+-  input.ok===false?null:input):null;
++ const summary=visibleSummary(input);
+  if(!summary)return [['账户摘要','本次未取得（未知，不等于空仓或零流水）']];
+  if(summary.schemaVersion!==1||!reviewTime(summary.asOf))
+   return [['账户摘要','口径或读时待核验，数量未知（不标 0）']];
+@@ -508,11 +515,9 @@ export function decisionAccountReviewRows({decisionCenter=null,accountSummary=nu
+ // sibling read failed), never an empty card hiding that data.
+ export function reviewEnvelopeState({selectedCount=null,decisionCenter=null,accountSummary=null,
+  cases=null,partialErrors=null,acquired=false}={}){
+- const summary=accountSummary&&typeof accountSummary==='object'?
+-  (accountSummary.summary&&typeof accountSummary.summary==='object'?accountSummary.summary:
+-   accountSummary.ok===false?null:accountSummary):null;
++ const summary=visibleSummary(accountSummary);
+  const has=acquired===true||reviewCount(selectedCount)>0||
+-  !!(decisionCenter&&typeof decisionCenter==='object'&&decisionCenter.ok!==false&&
++  !!(readableSection(decisionCenter)&&
+    (reviewText(decisionCenter.day)||reviewTime(decisionCenter.calculatedAt)||
+     (Array.isArray(decisionCenter.cards)&&decisionCenter.cards.some(card=>/^\d{6}$/.test(card?.code||'')))||
+     (decisionCenter.weather&&typeof decisionCenter.weather==='object'&&
+@@ -522,7 +527,8 @@ export function reviewEnvelopeState({selectedCount=null,decisionCenter=null,acco
+     part&&typeof part==='object'&&reviewText(part.state)))||
+   !!(cases&&typeof cases==='object'&&(cases.empty===true||cases.identity?.length||cases.lines?.length||cases.independent));
+  if(!has)return 'empty';
+- return Array.isArray(partialErrors)&&partialErrors.length?'stale':'ok';
++ const rejected=(accountSummary!=null&&!summary)||(decisionCenter!=null&&!readableSection(decisionCenter));
++ return rejected||Array.isArray(partialErrors)&&partialErrors.length?'stale':'ok';
+ }
+ 
+ function appendOriginalEvaluation(ctx,data,body){
+diff --git a/V6_BO/public/nova/market-batch-timing.mjs b/V6_BO/public/nova/market-batch-timing.mjs
+index 1d3ab9c9..7fdb6222 100644
+--- a/V6_BO/public/nova/market-batch-timing.mjs
++++ b/V6_BO/public/nova/market-batch-timing.mjs
+@@ -1,3 +1,4 @@
++import {readableSection} from './muse-wiring-state.mjs';
+ // One market generation only. Snapshot capture precedes publication and
+ // neither timestamp is a security's source clock.
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+@@ -35,7 +36,7 @@ export function batchCoverage(a,day){
+ export function batchPanel(state,now=Date.now()){
+  const a=state?.marketAcquisition,d=state?.dashboard??state?.acquisitionBinding;
+  if(!a||!d||a.canTrade!==false||a.canNotify!==false||a.fullMarketCertified!==false||
+-    a.stale||a.locked||a.error||a.conflict||a.ok===false||!Array.isArray(a.batchTimings)||!a.batchTimings.length||
++    a.stale||a.error||a.conflict||!readableSection(a)||!Array.isArray(a.batchTimings)||!a.batchTimings.length||
+     !/^[a-f0-9]{64}$/.test(a.snapshotVersion)||a.snapshotVersion!==d.snapshotVersion||
+     ![a.startedAt,a.stockSnapshotAt,a.publishedAt].every(count)||a.startedAt<=0||
+     a.startedAt>a.stockSnapshotAt||a.stockSnapshotAt!==d.observedAt||
+diff --git a/V6_BO/public/nova/market-read-scope.mjs b/V6_BO/public/nova/market-read-scope.mjs
+index 0d602f43..a0395c2f 100644
+--- a/V6_BO/public/nova/market-read-scope.mjs
++++ b/V6_BO/public/nova/market-read-scope.mjs
+@@ -1,7 +1,7 @@
+ import {batchCoverage,coverageKey} from './market-batch-timing.mjs';
+ import {radarItemReceipt} from './radar-card-check.mjs';
+ import {assertAuthoritySnapshot} from './client.js';
+-import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
++import {payloadRejection,simulatedMarker,readableSection} from './muse-wiring-state.mjs';
+ 
+ // Native state is a composite of independently refreshed feeds. A stale
+ // feed must not hide the session clock or become evidence for another feed.
+@@ -16,7 +16,7 @@ export function projectStateRead(raw){
+  delete state.acquisitionBinding;
+  const receipt=raw.marketAcquisition;
+  if(receipt?.canTrade===false&&receipt.canNotify===false&&receipt.fullMarketCertified===false&&
+-    !receipt.error&&!receipt.locked&&!receipt.stale&&!receipt.conflict&&receipt.ok!==false&&!simulatedMarker(receipt)){
++    readableSection(receipt)&&!receipt.error&&!receipt.stale&&!receipt.conflict&&!simulatedMarker(receipt)){
+   const {startedAt,stockSnapshotAt,publishedAt,snapshotVersion,batchTimings}=receipt;
+   // Retain only the matching process identity if a separate business
+   // section later vetoes the dashboard. Never restore its quote rows.
+diff --git a/V6_BO/public/nova/muse-wiring-state.mjs b/V6_BO/public/nova/muse-wiring-state.mjs
+index 4f1a4d7b..e9fa4e11 100644
+--- a/V6_BO/public/nova/muse-wiring-state.mjs
++++ b/V6_BO/public/nova/muse-wiring-state.mjs
+@@ -57,6 +57,19 @@ export function receiptOk(value) {
+     return typeof flag === 'boolean' ? flag : null;
+   } catch { return null; }
+ }
++// Read projections may also receive an unwrapped local section without an
++// ok flag. Never treat a malformed flag or a denied envelope as that section.
++// This is not authority for a write or an independent result certification.
++export function readableSection(value) {
++  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
++  try {
++    if ('ok' in value && receiptOk(value) !== true) return false;
++    for (const key of ['locked','hidden','denied','needPassword']) {
++      if (key in value && Object.getOwnPropertyDescriptor(value,key)?.value !== false) return false;
++    }
++    return true;
++  } catch { return false; }
++}
+ export const isRejectedOk = (p) => {
+   if (!p || typeof p !== 'object' || !('ok' in p)) return false;
+   let ok; try { ok = unboxPolicyPrimitive(p.ok); } catch { return true; }
+diff --git a/V6_BO/public/nova/phoenix-business-readouts.mjs b/V6_BO/public/nova/phoenix-business-readouts.mjs
+index 1ed10693..558531e2 100644
+--- a/V6_BO/public/nova/phoenix-business-readouts.mjs
++++ b/V6_BO/public/nova/phoenix-business-readouts.mjs
+@@ -1,3 +1,4 @@
++import {readableSection,receiptOk} from './muse-wiring-state.mjs';
+ // 凤凰业务展示投影：只读现有接口字段，缺失标未判定/待后台补齐，不编数值。
+ const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+ const txt = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
+@@ -173,8 +174,8 @@ export function selectionContextRows(reply) {
+   if (!d) return [];
+   const rows = [];
+   const push = (label, value) => { if (value != null && value !== '') rows.push([label, String(value)]); };
+-  if (d.ok === false) {
+-    push('选股上下文', txt(d.error) || txt(d.status) || '未取得');
++  if (!readableSection(d)) {
++    push('选股上下文', receiptOk(d)===false ? txt(d.error) || txt(d.status) || '未取得' : '未取得');
+     return rows;
+   }
+   push('选股上下文 · 交易日', txt(d.day));
+diff --git a/V6_BO/public/nova/phoenix-card-readouts.mjs b/V6_BO/public/nova/phoenix-card-readouts.mjs
+index 4a48f782..67b63ad6 100644
+--- a/V6_BO/public/nova/phoenix-card-readouts.mjs
++++ b/V6_BO/public/nova/phoenix-card-readouts.mjs
+@@ -1,3 +1,4 @@
++import {receiptOk} from './muse-wiring-state.mjs';
+ // phoenix-card-readouts.mjs — 凤凰 UI 线补验收 B：C19 政策/新闻与 C31 缓存磁盘
+ // 结构化呈现投影（纯函数，可单测）。只消费既有接口字段：
+ //   C19: GET /api/research/news-evidence（news-evidence-journal query 回包）
+@@ -368,7 +369,7 @@ export function scanStatusRows(state) {
+     const row = (result, status) => [label, result + " · 状态 " + status + " · 依据日/时点 " + basisText];
+     const unknown = "结果 " + UNJUDGED + (shown ? " · 保留列表 " + shown + " 只" : "");
+     if (run === "computing" || prog?.running === true) return row(unknown, "扫描中");
+-    if (task?.ok === false || task?.done === "fail" || prog?.ok === false && (prog.t || prog.error)) {
++    if (receiptOk(task) === false || task?.done === "fail" || receiptOk(prog) === false && (prog.t || prog.error)) {
+       return row(unknown, "上轮失败");
+     }
+     if (run === "not-run" && !basis && shown === 0 && !task?.t) return row(unknown, "未运行");
+@@ -376,10 +377,10 @@ export function scanStatusRows(state) {
+     if (basis?.stale || day && target && day !== target) return row(unknown, "依据日不符");
+     if (!day || day !== target || basis.stale !== false || poolArchiveDate(basis.expect) !== day ||
+         s.freezeUnavailable || !isTime(p?.scannedAt) || !isTime(task?.t) ||
+-        p.scannedAt > task.t || task.t > now || task.ok !== true || task.error || prog?.error || !isCount(task.n) ||
++        p.scannedAt > task.t || task.t > now || receiptOk(task) !== true || task.error || prog?.error || !isCount(task.n) ||
+         task.n !== out?.n || task.n !== p.screened || shown === null ||
+         !isCount(out.shown) || out.shown < shown || out.shown > task.n ||
+-        (key !== "steadyUp" && (prog?.ok !== true || prog.total !== task.n || prog.scanned !== p.scanned)))
++        (key !== "steadyUp" && (receiptOk(prog) !== true || prog.total !== task.n || prog.scanned !== p.scanned)))
+       return row(unknown, UNJUDGED);
+     if (task.n === 0)
+       return task.done === "empty" && dailyEmptyReceipt(s, key, now)?.count === 0
+diff --git a/V6_BO/public/nova/push-log-readout.mjs b/V6_BO/public/nova/push-log-readout.mjs
+index 4683b157..e7f3a6f3 100644
+--- a/V6_BO/public/nova/push-log-readout.mjs
++++ b/V6_BO/public/nova/push-log-readout.mjs
+@@ -3,7 +3,7 @@
+ // 失败投递/通道业务子对象是合法业务内容，故剥离业务键后只核
+ // 信封层（嵌套 meta 拒绝/键名变体/模拟标记不得绕过，getter
+ // 访问器 fail-closed 不触发）。
+-import { payloadRejection, simulatedMarker }
++import { payloadRejection, simulatedMarker, receiptOk }
+   from './muse-wiring-state.mjs';
+ function envelopeRejected(data,businessKeys){
+  try{
+@@ -60,7 +60,7 @@ export function privateProbeReadout(data,completed){
+  const result=(msg,tone='info',label='')=>({msg,tone,line:label+msg});
+  const unknown='送达结果未知，请先核对飞书和投递记录，勿重复发送。';
+  if(!data||typeof data!=='object'||Array.isArray(data))return result(unknown);
+- if(!completed&&data.ok===false&&!Object.hasOwn(data,'gatewayStatus')){
++ if(!completed&&receiptOk(data)===false&&!Object.hasOwn(data,'gatewayStatus')){
+   if(data.code==='PROBE_IN_PROGRESS')return result('已有私密自检进行中，请先核对原回执，勿重复发送。');
+   if(data.error==='私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。')
+     return result('私密通道尚未配置，本次未发送。','error');
+@@ -73,9 +73,9 @@ export function privateProbeReadout(data,completed){
+  const [,year,month,day,hour,minute,second]=parts.map(s=>s.padStart(2,'0'));
+  if(pushLogTimestamp(year+'-'+month+'-'+day+'T'+hour+':'+minute+':'+second+'Z')===null)return result(unknown);
+  const prefix=[data.time,data.channel,data.mask].join(' · ')+' · ';
+- if(completed===true&&data.ok===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
++ if(completed===true&&receiptOk(data)===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
+   return result('私密网关已受理，设备接收待确认。','success',prefix);
+- if(completed===false&&data.ok===false&&data.gatewayStatus==='rejected'){
++ if(completed===false&&receiptOk(data)===false&&data.gatewayStatus==='rejected'){
+   const tip=typeof data.tip==='string'?data.tip:'';
+   const hint=tip.startsWith('飞书拒绝了请求参数')?'请检查消息格式。':
+    tip.startsWith('飞书限流了')?'请等待限流解除。':tip.startsWith('签名校验没过')?'请核对签名和服务器时间。':
+diff --git a/V6_BO/public/nova/tianshu.html b/V6_BO/public/nova/tianshu.html
+index 3fe68a55..f28e1264 100644
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -2476,7 +2476,7 @@ window.TIANSHU_CLUES = [
+       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
+       // The matches store has no scan counters until its first publication.
+       // Its two negative receipts must not be confused with an empty page.
+-      if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&body?.ok===false&&
++      if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&receiptOk?.(body)===false&&
+         body.status==="not-ready"&&body.scope==="quant-picks-six-rules"){
+         if(body.archiveStatus==="read-failed")
+           return failure("ARCHIVE_INVALID","命中原档未通过校验，已停止展示。请核对原档后重读");
+@@ -2505,7 +2505,7 @@ window.TIANSHU_CLUES = [
+       if(err?.name==="AbortError")return failure("CANCELLED","本次读取已取消");
+       if(transport===true&&err?.name==="TypeError"&&status==null)
+         return failure("UNREACHABLE","无法连接服务，请检查网络",true);
+-      if(status>=400||body?.ok===false)return failure("REJECTED","服务未接受本次读取，请核对查询条件");
++      if(status>=400||receiptOk?.(body)===false)return failure("REJECTED","服务未接受本次读取，请核对查询条件");
+       return failure("INVALID_RESPONSE","未取得可识别的数据，本次不显示结果");
+     }
+     var readOnly=body&&body.readOnly===true&&err.status!==401;
+@@ -3577,6 +3577,7 @@ window.TIANSHU_CLUES = [
+       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
+     },
+     prepareMarket: prepareMarket,
++    receiptOk: function(value){return receiptOk?.(value)??null},
+     stockNewsFacts:function(news,code){
+       try{return stockNewsFacts(news,code)}catch{return []}
+     },
+@@ -5790,6 +5791,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
+ var bootView = document.getElementById("identityName");
+ var timeText=TianShuAPI.timeText;
+ await TianShuAPI.prepareMarket();
++const receiptOk=TianShuAPI.receiptOk;
+ var boot = await TianShuAPI.bootstrap();
+ // A locked/expired bootstrap can clear the view before navigation commits.
+ if(!bootView || !bootView.isConnected)return;
+@@ -8070,7 +8072,7 @@ function showDiagnosticReceipt(d){
+     return [s.provider+" 启动以来失败 "+(before+after)+" 次"];
+   }):[];
+   var fields=[
+-    ["ok","自检结果",d?.ok,d?.ok===true?"通过":d?.ok===false?"存在异常":"待核验"],
++    ["ok","自检结果",d?.ok,receiptOk(d)===true?"通过":receiptOk(d)===false?"存在异常":"待核验"],
+     ["at","检测时点（毫秒）",d?.at],
+     ["ts","检测时间（UTC）",d?.ts,aligned?"与检测时点一致":"时点待核验"],
+     ["backoff","行情源退避",d?.backoff,Array.isArray(sources)?sources.length+" 个来源，冷却中 "+sources.filter(x=>x?.cooldownLeftMs>0).length+" 个"+(failureHistory.length?" · "+failureHistory.join("，"):""):""],
+@@ -9934,7 +9936,7 @@ async function renderScanRows(){
+       // A pending POST is not evidence of a new result. Do not relabel
+       // the last read as its outcome, even after another identical GET.
+       if(Number.isSafeInteger(task?.t)&&task.t>entry.before&&task.t<=Date.now()&&
+-        (task.ok===true||task.ok===false)){scanAwaiting.delete(key);continue}
++        receiptOk(task)!==null){scanAwaiting.delete(key);continue}
+       if(state?.dailyPoolRuns?.[entry.pool]!=="computing")
+         rows[entry.index][1]=state?"请求已受理 · 新结果待核对":"状态读取失败 · 新结果待核对";
+     }
+@@ -9973,7 +9975,7 @@ document.addEventListener("click",async function(e){
+     if(!b.isConnected||!editorMenu())return;
+     if(env.status==="error"){toast(env.error.message);return}
+     var pending=env.data?.pending===true&&kind!=="ztpre";
+-    var finished=kind==="ztpre"&&env.data?.scan?.ok===true&&env.data?.ingest?.ok!==false;
++    var finished=kind==="ztpre"&&receiptOk(env.data?.scan)===true&&receiptOk(env.data?.ingest)===true;
+     if(!pending&&!finished){toast("扫描回执未确认，请先读取状态");return}
+     scanAwaiting.set(key,{index:index,pool:index===2?"ztPre":key,before:Number.isSafeInteger(before)?before:0});
+     var message=pending?"请求已受理，尚未确认扫描结果":"形态扫描已返回，列表待核对";

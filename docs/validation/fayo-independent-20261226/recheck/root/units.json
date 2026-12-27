@@ -1,0 +1,491 @@
+{
+ "symbol": "000008",
+ "source": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000008%2Cday%2C%2C%2C120%2C",
+ "sha256": "dee193f6dee85a89d03b61354f89674e4a6f335b370e14160c600eb97dd8811a",
+ "sina": {
+  "symbol": "000008",
+  "requestUrl": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000008&scale=240&ma=no&datalen=180",
+  "http": "200",
+  "retrievedAt": 1798290012259,
+  "rawHash": "a7f13dd7f7bb411b1c96150879a6bc4b0ae77e800080e40f7b94c2f0990cb181",
+  "bytes": 18227
+ },
+ "separateResponse": true,
+ "first": "2026-06-26",
+ "last": "2026-12-25",
+ "equalOHLC": 120,
+ "equalShares": 53,
+ "outside": 0,
+ "maxDelta": 50,
+ "differences": [
+  {
+   "day": "2026-06-26",
+   "tencent": 35076100,
+   "sina": 35076110,
+   "delta": 10,
+   "within": true
+  },
+  {
+   "day": "2026-06-29",
+   "tencent": 49141500,
+   "sina": 49141532,
+   "delta": 32,
+   "within": true
+  },
+  {
+   "day": "2026-06-30",
+   "tencent": 27571700,
+   "sina": 27571722,
+   "delta": 22,
+   "within": true
+  },
+  {
+   "day": "2026-07-01",
+   "tencent": 33933700,
+   "sina": 33933717,
+   "delta": 17,
+   "within": true
+  },
+  {
+   "day": "2026-07-02",
+   "tencent": 41084100,
+   "sina": 41084103,
+   "delta": 3,
+   "within": true
+  },
+  {
+   "day": "2026-07-14",
+   "tencent": 12294800,
+   "sina": 12294803,
+   "delta": 3,
+   "within": true
+  },
+  {
+   "day": "2026-07-15",
+   "tencent": 134406300,
+   "sina": 134406319,
+   "delta": 19,
+   "within": true
+  },
+  {
+   "day": "2026-07-16",
+   "tencent": 78353500,
+   "sina": 78353507,
+   "delta": 7,
+   "within": true
+  },
+  {
+   "day": "2026-07-17",
+   "tencent": 45546500,
+   "sina": 45546518,
+   "delta": 18,
+   "within": true
+  },
+  {
+   "day": "2026-07-20",
+   "tencent": 35763200,
+   "sina": 35763218,
+   "delta": 18,
+   "within": true
+  },
+  {
+   "day": "2026-07-21",
+   "tencent": 38287200,
+   "sina": 38287216,
+   "delta": 16,
+   "within": true
+  },
+  {
+   "day": "2026-07-22",
+   "tencent": 29863500,
+   "sina": 29863481,
+   "delta": 19,
+   "within": true
+  },
+  {
+   "day": "2026-07-23",
+   "tencent": 32439600,
+   "sina": 32439623,
+   "delta": 23,
+   "within": true
+  },
+  {
+   "day": "2026-07-27",
+   "tencent": 15840000,
+   "sina": 15839988,
+   "delta": 12,
+   "within": true
+  },
+  {
+   "day": "2026-07-28",
+   "tencent": 32545600,
+   "sina": 32545596,
+   "delta": 4,
+   "within": true
+  },
+  {
+   "day": "2026-07-29",
+   "tencent": 27522700,
+   "sina": 27522712,
+   "delta": 12,
+   "within": true
+  },
+  {
+   "day": "2026-07-30",
+   "tencent": 28288300,
+   "sina": 28288268,
+   "delta": 32,
+   "within": true
+  },
+  {
+   "day": "2026-07-31",
+   "tencent": 18943400,
+   "sina": 18943368,
+   "delta": 32,
+   "within": true
+  },
+  {
+   "day": "2026-08-03",
+   "tencent": 45181400,
+   "sina": 45181360,
+   "delta": 40,
+   "within": true
+  },
+  {
+   "day": "2026-08-04",
+   "tencent": 35395200,
+   "sina": 35395241,
+   "delta": 41,
+   "within": true
+  },
+  {
+   "day": "2026-08-06",
+   "tencent": 35944000,
+   "sina": 35944026,
+   "delta": 26,
+   "within": true
+  },
+  {
+   "day": "2026-08-07",
+   "tencent": 26996100,
+   "sina": 26996142,
+   "delta": 42,
+   "within": true
+  },
+  {
+   "day": "2026-08-10",
+   "tencent": 26927200,
+   "sina": 26927150,
+   "delta": 50,
+   "within": true
+  },
+  {
+   "day": "2026-08-11",
+   "tencent": 22380800,
+   "sina": 22380823,
+   "delta": 23,
+   "within": true
+  },
+  {
+   "day": "2026-08-12",
+   "tencent": 32489800,
+   "sina": 32489780,
+   "delta": 20,
+   "within": true
+  },
+  {
+   "day": "2026-08-14",
+   "tencent": 28422900,
+   "sina": 28422880,
+   "delta": 20,
+   "within": true
+  },
+  {
+   "day": "2026-08-17",
+   "tencent": 21376500,
+   "sina": 21376480,
+   "delta": 20,
+   "within": true
+  },
+  {
+   "day": "2026-08-18",
+   "tencent": 22319300,
+   "sina": 22319344,
+   "delta": 44,
+   "within": true
+  },
+  {
+   "day": "2026-08-19",
+   "tencent": 43969300,
+   "sina": 43969298,
+   "delta": 2,
+   "within": true
+  },
+  {
+   "day": "2026-08-20",
+   "tencent": 31352900,
+   "sina": 31352876,
+   "delta": 24,
+   "within": true
+  },
+  {
+   "day": "2026-08-26",
+   "tencent": 32019100,
+   "sina": 32019097,
+   "delta": 3,
+   "within": true
+  },
+  {
+   "day": "2026-08-27",
+   "tencent": 28881400,
+   "sina": 28881429,
+   "delta": 29,
+   "within": true
+  },
+  {
+   "day": "2026-08-28",
+   "tencent": 36503900,
+   "sina": 36503890,
+   "delta": 10,
+   "within": true
+  },
+  {
+   "day": "2026-08-31",
+   "tencent": 35230300,
+   "sina": 35230288,
+   "delta": 12,
+   "within": true
+  },
+  {
+   "day": "2026-09-01",
+   "tencent": 35592500,
+   "sina": 35592508,
+   "delta": 8,
+   "within": true
+  },
+  {
+   "day": "2026-09-03",
+   "tencent": 28698800,
+   "sina": 28698750,
+   "delta": 50,
+   "within": true
+  },
+  {
+   "day": "2026-09-04",
+   "tencent": 26627300,
+   "sina": 26627256,
+   "delta": 44,
+   "within": true
+  },
+  {
+   "day": "2026-09-07",
+   "tencent": 14648700,
+   "sina": 14648656,
+   "delta": 44,
+   "within": true
+  },
+  {
+   "day": "2026-09-09",
+   "tencent": 25788000,
+   "sina": 25787997,
+   "delta": 3,
+   "within": true
+  },
+  {
+   "day": "2026-09-11",
+   "tencent": 31085600,
+   "sina": 31085591,
+   "delta": 9,
+   "within": true
+  },
+  {
+   "day": "2026-09-24",
+   "tencent": 18940900,
+   "sina": 18940883,
+   "delta": 17,
+   "within": true
+  },
+  {
+   "day": "2026-09-28",
+   "tencent": 17925000,
+   "sina": 17924990,
+   "delta": 10,
+   "within": true
+  },
+  {
+   "day": "2026-09-29",
+   "tencent": 25454100,
+   "sina": 25454083,
+   "delta": 17,
+   "within": true
+  },
+  {
+   "day": "2026-09-30",
+   "tencent": 15657400,
+   "sina": 15657402,
+   "delta": 2,
+   "within": true
+  },
+  {
+   "day": "2026-10-13",
+   "tencent": 28240200,
+   "sina": 28240182,
+   "delta": 18,
+   "within": true
+  },
+  {
+   "day": "2026-10-15",
+   "tencent": 45515200,
+   "sina": 45515216,
+   "delta": 16,
+   "within": true
+  },
+  {
+   "day": "2026-10-23",
+   "tencent": 29185500,
+   "sina": 29185498,
+   "delta": 2,
+   "within": true
+  },
+  {
+   "day": "2026-11-05",
+   "tencent": 21078800,
+   "sina": 21078781,
+   "delta": 19,
+   "within": true
+  },
+  {
+   "day": "2026-11-16",
+   "tencent": 24611600,
+   "sina": 24611646,
+   "delta": 46,
+   "within": true
+  },
+  {
+   "day": "2026-11-17",
+   "tencent": 15931300,
+   "sina": 15931257,
+   "delta": 43,
+   "within": true
+  },
+  {
+   "day": "2026-11-18",
+   "tencent": 16439100,
+   "sina": 16439110,
+   "delta": 10,
+   "within": true
+  },
+  {
+   "day": "2026-11-19",
+   "tencent": 20941500,
+   "sina": 20941527,
+   "delta": 27,
+   "within": true
+  },
+  {
+   "day": "2026-11-20",
+   "tencent": 24705000,
+   "sina": 24705025,
+   "delta": 25,
+   "within": true
+  },
+  {
+   "day": "2026-11-23",
+   "tencent": 30478900,
+   "sina": 30478903,
+   "delta": 3,
+   "within": true
+  },
+  {
+   "day": "2026-11-24",
+   "tencent": 25527100,
+   "sina": 25527120,
+   "delta": 20,
+   "within": true
+  },
+  {
+   "day": "2026-11-26",
+   "tencent": 19419600,
+   "sina": 19419578,
+   "delta": 22,
+   "within": true
+  },
+  {
+   "day": "2026-11-27",
+   "tencent": 30175600,
+   "sina": 30175637,
+   "delta": 37,
+   "within": true
+  },
+  {
+   "day": "2026-11-30",
+   "tencent": 27220800,
+   "sina": 27220778,
+   "delta": 22,
+   "within": true
+  },
+  {
+   "day": "2026-12-01",
+   "tencent": 54900900,
+   "sina": 54900896,
+   "delta": 4,
+   "within": true
+  },
+  {
+   "day": "2026-12-02",
+   "tencent": 29830800,
+   "sina": 29830814,
+   "delta": 14,
+   "within": true
+  },
+  {
+   "day": "2026-12-03",
+   "tencent": 18591200,
+   "sina": 18591192,
+   "delta": 8,
+   "within": true
+  },
+  {
+   "day": "2026-12-04",
+   "tencent": 23822400,
+   "sina": 23822382,
+   "delta": 18,
+   "within": true
+  },
+  {
+   "day": "2026-12-07",
+   "tencent": 16686200,
+   "sina": 16686202,
+   "delta": 2,
+   "within": true
+  },
+  {
+   "day": "2026-12-10",
+   "tencent": 12583800,
+   "sina": 12583802,
+   "delta": 2,
+   "within": true
+  },
+  {
+   "day": "2026-12-11",
+   "tencent": 19011600,
+   "sina": 19011609,
+   "delta": 9,
+   "within": true
+  },
+  {
+   "day": "2026-12-14",
+   "tencent": 15902200,
+   "sina": 15902235,
+   "delta": 35,
+   "within": true
+  },
+  {
+   "day": "2026-12-21",
+   "tencent": 9498000,
+   "sina": 9497999,
+   "delta": 1,
+   "within": true
+  }
+ ]
+}

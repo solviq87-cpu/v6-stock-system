@@ -1,0 +1,653 @@
+{
+ "count": 53,
+ "mismatch": 0,
+ "result": [
+  {
+   "label": "raw-section",
+   "shown": [
+    true,
+    true,
+    "ok"
+   ],
+   "expected": [
+    true,
+    true,
+    "ok"
+   ],
+   "match": true
+  },
+  {
+   "label": "live-envelope",
+   "shown": [
+    true,
+    true,
+    "ok"
+   ],
+   "expected": [
+    true,
+    true,
+    "ok"
+   ],
+   "match": true
+  },
+  {
+   "label": "missing",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "sibling-still-visible",
+   "shown": [
+    false,
+    true,
+    "stale"
+   ],
+   "expected": [
+    false,
+    true,
+    "stale"
+   ],
+   "match": true
+  },
+  {
+   "label": "unflagged-envelope",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "account:false",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:false",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:false",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:false",
+   "match": true
+  },
+  {
+   "label": "account:0",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:0",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:0",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:0",
+   "match": true
+  },
+  {
+   "label": "account:1",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:1",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:1",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:1",
+   "match": true
+  },
+  {
+   "label": "account:\"false\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:\"false\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:\"false\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:\"false\"",
+   "match": true
+  },
+  {
+   "label": "account:\"true\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:\"true\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:\"true\"",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:\"true\"",
+   "match": true
+  },
+  {
+   "label": "account:null",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:null",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:null",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:null",
+   "match": true
+  },
+  {
+   "label": "account:{}",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:{}",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:{}",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:{}",
+   "match": true
+  },
+  {
+   "label": "account:[]",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "nested:[]",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board:[]",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "context:[]",
+   "match": true
+  },
+  {
+   "label": "inner-locked",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board-locked",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "inner-hidden",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board-hidden",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "inner-denied",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board-denied",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "inner-needPassword",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "board-needPassword",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "accessor",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "inherited",
+   "shown": [
+    false,
+    false,
+    "empty"
+   ],
+   "expected": [
+    false,
+    false,
+    "empty"
+   ],
+   "match": true
+  },
+  {
+   "label": "accessors-read",
+   "accesses": 0,
+   "match": true
+  },
+  {
+   "label": "ztpre:no-ingest",
+   "shown": false,
+   "expected": false,
+   "match": true
+  },
+  {
+   "label": "ztpre:no-flag",
+   "shown": false,
+   "expected": false,
+   "match": true
+  },
+  {
+   "label": "ztpre:nonboolean",
+   "shown": false,
+   "expected": false,
+   "match": true
+  },
+  {
+   "label": "ztpre:reject",
+   "shown": false,
+   "expected": false,
+   "match": true
+  },
+  {
+   "label": "ztpre:both",
+   "shown": true,
+   "expected": true,
+   "match": true
+  }
+ ],
+ "readerCases": [
+  {
+   "label": "allow-listed GET",
+   "count": 2
+  },
+  {
+   "label": "export",
+   "count": 1
+  },
+  {
+   "label": "other read",
+   "count": 1
+  },
+  {
+   "label": "POST",
+   "count": 1
+  },
+  {
+   "label": "body",
+   "count": 1
+  },
+  {
+   "label": "no retry",
+   "count": 1
+  },
+  {
+   "label": "unrelated status",
+   "count": 1
+  },
+  {
+   "label": "cancelled",
+   "count": 0
+  }
+ ]
+}

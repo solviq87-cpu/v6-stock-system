@@ -1,0 +1,392 @@
+{
+  "head": "897c017768298a331107ed202c4399db5ee67882",
+  "consumer": {
+    "scope": "archived-real-public-source-replay",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "asOf": 1796043998199,
+    "bars": 120,
+    "attempts": 16,
+    "modeledOutcomes": 0,
+    "matureIndependentEffectSamples": 0,
+    "sourceStatus": "observed-unverified",
+    "archiveIntegrity": true,
+    "networkCalls": 0,
+    "messagesSent": 0,
+    "canTrade": false,
+    "canNotify": false,
+    "effectVerified": false
+  },
+  "original": {
+    "day": "2026-11-30",
+    "started": "2026-11-30T21:05:08.341+08:00",
+    "asOf": "2026-11-30T21:05:50.783+08:00",
+    "finish": "2026-11-30T21:05:51.026+08:00",
+    "readback": "2026-11-30T21:06:38.199+08:00",
+    "latestMsBeforeCutoff": 1,
+    "sources": {
+      "eastmoney:stockFlow": {
+        "received": "2026-11-30T21:05:25.304+08:00",
+        "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+        "retainedProviderBytes": false
+      },
+      "eastmoney:marketFlow": {
+        "received": "2026-11-30T21:05:18.582+08:00",
+        "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+        "retainedProviderBytes": false
+      },
+      "eastmoney:dividendEvents": {
+        "received": "2026-11-30T21:05:31.745+08:00",
+        "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+        "retainedProviderBytes": false
+      },
+      "eastmoney:suspensionAnnouncements": {
+        "received": "2026-11-30T21:05:38.196+08:00",
+        "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+        "retainedProviderBytes": false
+      },
+      "tencent:priceLimits": {
+        "received": "2026-11-30T21:05:36.775+08:00",
+        "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+        "retainedProviderBytes": false
+      },
+      "eastmoney:sealed": {
+        "received": "2026-11-30T21:05:45.083+08:00",
+        "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+        "retainedProviderBytes": false
+      },
+      "tencent": {
+        "received": "2026-11-30T21:05:17.596+08:00",
+        "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+        "retainedProviderBytes": true
+      },
+      "eastmoney:broken": {
+        "received": "2026-11-30T21:05:50.782+08:00",
+        "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+        "retainedProviderBytes": false
+      }
+    },
+    "linkageStatus": "descriptive-unverified",
+    "sectorRows": 0,
+    "stockMainNetInflowNative": -77250027,
+    "sourceTimestamp": null
+  },
+  "scan": {
+    "gzipJson": {
+      "docs/validation": 34,
+      "V6_BO/docs/validation": 70
+    },
+    "matchingLiteralKeysOnly": {
+      "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz": {
+        "tags": {
+          "receivedAt": 139
+        },
+        "sha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+      },
+      "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz": {
+        "tags": {
+          "receivedAt": 8
+        },
+        "sha256": "2a7dffbb95872280241f6f536799fe4fa5c57509638c423bda1d5952971c7f9e"
+      },
+      "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/fixture.json.gz": {
+        "tags": {
+          "quoteAt": 64,
+          "receivedAt": 128
+        },
+        "sha256": "8c5e679865864cb0a97e17947dfa054a61ebd343182c1340b6e2297e02cc1b7b"
+      }
+    }
+  },
+  "indices": {
+    "retained": 120,
+    "matched": 65,
+    "start": "2026-08-24",
+    "end": "2026-11-30",
+    "equalClose": 65,
+    "equalPercent": 65,
+    "differentPctDates": []
+  },
+  "pool": {
+    "total": 260,
+    "shenzhen": 129,
+    "dailyRows": 2905,
+    "dayPriceComparisons": {
+      "absent-other": 2765,
+      "absent-highOnly": 9,
+      "sealed-closeAtUpper": 113,
+      "broken-highOnly": 14,
+      "absent-closeAtUpper": 2,
+      "broken-closeAtUpper": 2
+    },
+    "unlistedPriceTouches": {
+      "otherName-highOnly": 8,
+      "ST-closeAtUpper": 2,
+      "ST-highOnly": 1
+    },
+    "conflictsWithCloseOnlyDefinition": [
+      {
+        "code": "002144",
+        "venueLine": 12441,
+        "previous": "10.99",
+        "ordinaryUpper": "12.09",
+        "high": "12.09",
+        "close": "12.09",
+        "pool": "broken"
+      },
+      {
+        "code": "002472",
+        "venueLine": 12750,
+        "previous": "38.31",
+        "ordinaryUpper": "42.14",
+        "high": "42.14",
+        "close": "42.14",
+        "pool": "broken"
+      }
+    ],
+    "scope": "Venue daily reference, default 10% or 20% and cent rounding. No status or no-limit deduction. Neither an intraday opening nor a resting bid queue can be proved by the daily high or close. No member list was backfilled into the old decision."
+  },
+  "600000": {
+    "bars": 120,
+    "sameOHLC": {
+      "tencent": 120,
+      "sohu": 120,
+      "sina": 120
+    },
+    "tencentTimes100MinusReferenceShares": {
+      "count": 120,
+      "same": 120,
+      "min": 0,
+      "max": 0
+    },
+    "sohuTimes100MinusReferenceShares": {
+      "count": 120,
+      "same": 114,
+      "min": -100,
+      "max": 100
+    },
+    "sinaMinusReferenceShares": {
+      "count": 120,
+      "same": 1,
+      "min": -50,
+      "max": 49
+    }
+  },
+  "600519": {
+    "observedAt": [
+      "2026-11-06T15:49:40.943+08:00",
+      "2026-11-06T15:52:51.419+08:00"
+    ],
+    "sameSdkOutputs": true,
+    "savedReportsOfSameUpstream": 2,
+    "observedBars": {
+      "bars": 5,
+      "sameOHLC": {
+        "tencent": 5,
+        "sohu": 5,
+        "sina": 5
+      },
+      "tencentTimes100MinusReferenceShares": {
+        "count": 5,
+        "same": 5,
+        "min": 0,
+        "max": 0
+      },
+      "sohuTimes100MinusReferenceShares": {
+        "count": 5,
+        "same": 5,
+        "min": 0,
+        "max": 0
+      },
+      "sinaMinusReferenceShares": {
+        "count": 5,
+        "same": 0,
+        "min": -44,
+        "max": 29
+      }
+    },
+    "stockReports": 20,
+    "first": "2026-10-12",
+    "last": "2026-11-06",
+    "SDKRangeApplied": false,
+    "unadjustedDaily": true,
+    "mainMinusLargeAndSuper": {
+      "count": 20,
+      "same": 20,
+      "min": 0,
+      "max": 0
+    },
+    "sumSmallMidLargeSuper": {
+      "count": 20,
+      "same": 1,
+      "min": -72,
+      "max": 19
+    },
+    "sohuCloseMatched": 20,
+    "sohuPctMatched": 20,
+    "amountSDKMinusSohuCny": {
+      "count": 5,
+      "same": 0,
+      "min": -511,
+      "max": 515
+    },
+    "ownTwoDecimalRatiosMatched": 25,
+    "sohuTwoDecimalRatiosMatched": 100,
+    "partialEndpointReport": {
+      "day": "2026-11-05",
+      "numericFields": 10,
+      "identityMatched": true,
+      "retainedCompleteResponse": false
+    }
+  },
+  "lateSourceMetadata": {
+    "indices2026-08-242026-08-28.xlsx": {
+      "knownAt": "2026-12-26T13:16:40.332+00:00",
+      "sha256": "17c6d8e120489c99829aee1f0ebb6e82b928ac01b2fbff51e90a804bf2f42088",
+      "meta": "6a59d7ea056e0ff48a405d4ca1fca3a21129528f7c49e684ca0d6850d447ec2b",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-08-24&txtEndDate=2026-08-28"
+    },
+    "indices2026-08-312026-09-04.xlsx": {
+      "knownAt": "2026-12-26T13:17:00.656+00:00",
+      "sha256": "5b72c790271a3f05d5b2524b3bf46d8644e2c144acf095c3b2e708fe14fd3cc8",
+      "meta": "b9f8aeaa1327b7a1f0e77e8f5cc94afc750c569b046d99b35901b8a6dcf4d7f3",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-08-31&txtEndDate=2026-09-04"
+    },
+    "indices2026-09-072026-09-11.xlsx": {
+      "knownAt": "2026-12-26T13:17:21.003+00:00",
+      "sha256": "cfa83c8b2e503fcbab18618527f4b7e112a4153a8a552f2462ec656bbfa732fd",
+      "meta": "0a6e131fb0e5b7956ab592629799a7ba04ef6e18d6dcaa3d1bd4ab15ac3397f8",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-07&txtEndDate=2026-09-11"
+    },
+    "indices2026-09-142026-09-18.xlsx": {
+      "knownAt": "2026-12-26T13:17:43.706+00:00",
+      "sha256": "c12cbb665875b71d0ee3f4b150fcdf00941a4ee2389fce1a1ad4e4bca42463b7",
+      "meta": "3bb4efc41ef1031d4c09edec98193510c5d16421a56a5a7ca8e80e1506934496",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-14&txtEndDate=2026-09-18"
+    },
+    "indices2026-09-212026-09-24.xlsx": {
+      "knownAt": "2026-12-26T13:12:28.066+00:00",
+      "sha256": "c82474610a4a62ba1255234bb4215559069800b8339975984ed7f046b922c0a0",
+      "meta": "6c0a774e947191146b3accdd4ef00461ee3fc3feadb175722f2f2396095e4ac7",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-21&txtEndDate=2026-09-24"
+    },
+    "indices2026-09-282026-09-30.xlsx": {
+      "knownAt": "2026-12-26T13:11:42.086+00:00",
+      "sha256": "c4ae0605fba3f7dcb739fae14fe7c17246b75d37603d90e9e12850d5539ea25a",
+      "meta": "a1bdc9430ddaa9c07919c6760259ad2a4c5324926ee3ca241c8f3cc75460f05f",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-28&txtEndDate=2026-09-30"
+    },
+    "indices2026-10-082026-10-09.xlsx": {
+      "knownAt": "2026-12-26T13:10:57.210+00:00",
+      "sha256": "5a246abea5a8054b274aeb4ef67645e899d3cbc09811291003684b868c662d39",
+      "meta": "49608cd3fb5b898fc9732d52f3181dca15f8553770133840168acab2cbb92d63",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-08&txtEndDate=2026-10-09"
+    },
+    "indices2026-10-122026-10-16.xlsx": {
+      "knownAt": "2026-12-26T13:10:13.748+00:00",
+      "sha256": "e5f5e3cd080b48eb02ed0472dd9b26c3ce910eb2a10a1c76aa742f9086f195f0",
+      "meta": "5594457fd1104293f8a836e0cb7b9f1d5431731b5932f00db3b38bc7113eb37e",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-12&txtEndDate=2026-10-16"
+    },
+    "indices2026-10-192026-10-23.xlsx": {
+      "knownAt": "2026-12-26T13:09:20.972+00:00",
+      "sha256": "2be9d7d635f81a2eeedfb9002193315df60f1a3522f5bc09276ae0b4b65564e1",
+      "meta": "554be0ccd6dbe353cd169ba47b1ae58c031148fdf40a89bfda60520f7493a2ac",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-19&txtEndDate=2026-10-23"
+    },
+    "indices2026-10-262026-10-30.xlsx": {
+      "knownAt": "2026-12-26T13:08:33.826+00:00",
+      "sha256": "b9cfe92db03bd413b40d2f10ebbba59d171602a401e524e2d02c07e50527850b",
+      "meta": "62e3d71edf7adac160f7d38c829958c894df210367fb436e7dcca32de18991f9",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-26&txtEndDate=2026-10-30"
+    },
+    "indices2026-11-022026-11-06.xlsx": {
+      "knownAt": "2026-12-26T13:07:45.158+00:00",
+      "sha256": "0735e9fee66f97b9945e90cf2083b82dca4b24731bb2a74406e6a229a42bcf5c",
+      "meta": "208d4b7ac487169a882d7ad7a0af1d0462db88865a60e3303f4990bf64b8a849",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-02&txtEndDate=2026-11-06"
+    },
+    "indices2026-11-092026-11-13.xlsx": {
+      "knownAt": "2026-12-26T13:06:52.323+00:00",
+      "sha256": "de0274290e3c2d9ec4130bb44b018aaab89e91e29fba08cd20b23dd9015a67a7",
+      "meta": "12a84fde8f9ae19d091af9c1c6971da06bc0332df5cdbca541a9736136a054f8",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-09&txtEndDate=2026-11-13"
+    },
+    "indices2026-11-162026-11-20.xlsx": {
+      "knownAt": "2026-12-26T13:06:05.005+00:00",
+      "sha256": "af18b156d8469e156c741d0e6a189548f70875f2c816296728a2f80d74b01a67",
+      "meta": "18ce2b66210aed44fec6c76de27a35c90ff818919b0600f1a0b3f0f825b0d15c",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20"
+    },
+    "indices2026-11-232026-11-27.xlsx": {
+      "knownAt": "2026-12-26T13:05:08.027+00:00",
+      "sha256": "4e98eb4c4802b9bbea7d8edd97cfaf02f86b39aba0bedd8f5a343dad9fe59712",
+      "meta": "e2dbdbafe86ab66b06761130d14f87be8146939e1437cf6eb0fc3cf309fbc1f0",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27"
+    },
+    "indices2026-11-302026-12-04.xlsx": {
+      "knownAt": "2026-12-26T13:04:19.752+00:00",
+      "sha256": "05abe76312334c8112e697cf48b1a4fcd4b064545b566d613c4602113bac2076",
+      "meta": "0d2d93faf7efda37144e232da2cfaf363867915134f97cf2ec8deb7bccc90fd0",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04"
+    },
+    "quotes2026-11-302026-12-04.xlsx": {
+      "knownAt": "2026-12-26T13:03:57.013+00:00",
+      "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "meta": "69679b234d57f8a5bbfc1ceb9c2376bab8d1ecfc57b598ff4714e38c5c30e1d7",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04"
+    },
+    "tencent600000.json": {
+      "knownAt": "2026-12-26T13:29:35.666316+00:00",
+      "sha256": "a65e8c4ddc3a5644a2410bbe932655a69b05709dcf191ca8ea98e0d96ee7c6c0",
+      "meta": "5e100b71567cdf01a2d9dae891bea761d42aa7c65de2cd853554b4abdf852f5c",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600000,day,,,180,"
+    },
+    "sohu600000.json": {
+      "knownAt": "2026-12-26T13:30:25.388298+00:00",
+      "sha256": "8c004661ccb57cd9ed0912722b800ce26b434830a36bc4e55b07b5c97a2f593c",
+      "meta": "caa0b46a9c9f7f29cf8f36d84e5583b24666b9922655d080bc600ba9b2e99ec7",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600000&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json"
+    },
+    "review-600000.raw": {
+      "knownAt": "2026-12-26T13:34:04.155+00:00",
+      "sha256": "4b138d28d00e40c84976407c020c0e7bd29ab6b62c5512245c749daab1521d73",
+      "meta": "1891d27db4766fd98107f8696a42e3943e8ba6f088616f571b3167b94e211bb1",
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600000&scale=240&ma=no&datalen=180"
+    },
+    "tencent600519.json": {
+      "knownAt": "2026-12-26T13:15:32.574762+00:00",
+      "sha256": "fe09e52e8a06da849b4b475d92bcdd68293bac198a481f5b061739d4f9e456d6",
+      "meta": "59cbc329b201e13cbf9d3260ece36870c114dc7963109f5ebcdcf56d8872be44",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,180,"
+    },
+    "sohu600519.json": {
+      "knownAt": "2026-12-26T13:30:51.448324+00:00",
+      "sha256": "f5cd9b2273a6c5911858d496ec527f818d8f5ad396c275db371ac8fc53691200",
+      "meta": "92946e485f373e6aa3b2b1fb8dcb63d148b352e6c74634306e61f9060ad98f00",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600519&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json"
+    },
+    "review-600519.raw": {
+      "knownAt": "2026-12-26T13:34:52.146+00:00",
+      "sha256": "74de2d93729daa7f7db3e56b46e347b84565f6c3474d9500ff0cdd82d9143eb8",
+      "meta": "fe6dbdec718ce3d64b601084d2347e9cd2c91a5d335fd61fd6c3c4f7cbfbf4bd",
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600519&scale=240&ma=no&datalen=180"
+    }
+  },
+  "repoInputs": {
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000002.json.gz": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/replay.cjs": "b258cf2ed681688026cd95fc1f2ff2fd00f58f2930a81e5b4b27d3d820f3120f",
+    "V6_BO/integration/optional-live-result.json": "6a19f047a250b522822369ebe3c3f2365733b0c64c3825314ef126f2031aa972",
+    "V6_BO/integration/optional-final-live-result.json": "969e01144adea9e346218e4cd8146973a436a180c5176ca6b144dcd22c91f2a5",
+    "V6_BO/integration/public-endpoint-audit-20261106.json": "371acf67695ce38020a1d438515bd4b3fdeb035dfa11c6403221a8641d104af6"
+  },
+  "limits": [
+    "Official index and cross-feed day comparisons were received in December. No cross-provider data were attached to an earlier timestamp.",
+    "A reported net flow is an estimate of size categories. The amount was not a fill or cash flow in a real account. The two SDK reports share a data provider.",
+    "Original raw fields for Eastmoney 600000 are unavailable, apart from hashes, a projected net and index and limit lists. 600519 upstream snippet covers only ten fields on one day. The 20 raw-equivalent SDK rows must not be called the exact 15-column endpoint response."
+  ]
+}

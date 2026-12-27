@@ -1,0 +1,68 @@
+diff --git a/V6_BO/src/core/factor-authorized-market-bridge.js b/V6_BO/src/core/factor-authorized-market-bridge.js
+index 21324d60..7c5d6c76 100644
+--- a/V6_BO/src/core/factor-authorized-market-bridge.js
++++ b/V6_BO/src/core/factor-authorized-market-bridge.js
+@@ -7,6 +7,7 @@
+ const crypto=require('node:crypto');
+ const {validateImport}=require('./market-data-center');
+ const {aShareCalendarDate}=require('./a-share-calendar');
++const {adverse}=require('./factor-capture-provenance');
+ const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const finite=x=>typeof x==='number'&&Number.isFinite(x);
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
+@@ -63,6 +64,8 @@ function adaptAuthorizedHistory(history,{now=Date.now()}={}){
+   });
+   stocks.push({symbol,bars,corporateActions:row.corporateActions.slice()});
+  }
++ if(adverse(history,'historyFile'))
++  throw Error('历史市场数据的来源、证券、权限或采集时点冲突');
+  const payload={
+   schemaVersion:1,
+   feed:{source:'imported',provider:history.provider,datasetId:history.datasetId,
+diff --git a/V6_BO/scripts/factor-eod-capture.js b/V6_BO/scripts/factor-eod-capture.js
+--- a/V6_BO/scripts/factor-eod-capture.js
++++ b/V6_BO/scripts/factor-eod-capture.js
+@@ -6,6 +6,7 @@
+ const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const {readJson}=require('../src/core/forward-tracking-store');
+ const {captureFactorEpisode}=require('../src/core/factor-evidence-capture');
++const {adverse}=require('../src/core/factor-capture-provenance');
+ const {writeNew,safeNew}=require('./factor-shadow-evolution');
+ const chinaDay=t=>new Date(t+8*3600000).toISOString().slice(0,10);
+ function parse(args){
+@@ -55,6 +56,9 @@
+   if(!Number.isSafeInteger(picks?.asOf)||picks.asOf<=0)
+    throw Error('选股时点无效');
+   const day=chinaDay(picks.asOf),files=filesFor(outputDir,day);
++  // Check explicit input contradictions even on an exact replay of an older receipt.
++  if(adverse(picks,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
++   throw Error('冻结研究的来源、证券、权限或采集时点冲突');
+   const inputFingerprint=hash({picks,market,factorSnapshot});
+   if(fs.existsSync(files.receiptFile)){
+    // The receipt is published last. Same evidence may be retried after the
+diff --git a/V6_BO/scripts/factor-source-preflight.js b/V6_BO/scripts/factor-source-preflight.js
+--- a/V6_BO/scripts/factor-source-preflight.js
++++ b/V6_BO/scripts/factor-source-preflight.js
+@@ -9,6 +9,7 @@
+ const {readJson}=require('../src/core/forward-tracking-store');
+ const {adaptAuthorizedHistory}=require('../src/core/factor-authorized-market-bridge');
+ const {captureFactorEpisode}=require('../src/core/factor-evidence-capture');
++const {adverse}=require('../src/core/factor-capture-provenance');
+ const {safeNew}=require('./factor-shadow-evolution');
+ function parse(args){
+  if(args.length!==3||args.some(x=>typeof x!=='string'||!path.isAbsolute(x)))
+@@ -35,10 +36,10 @@
+   return result;
+  }
+  try{
+-  const outcome=captureFactorEpisode({
+-   candidates:readJson(picksFile),market,
+-   factorSnapshot:readJson(factorsFile),now
+-  });
++  const candidates=readJson(picksFile),factorSnapshot=readJson(factorsFile);
++  const outcome=captureFactorEpisode({candidates,market,factorSnapshot,now});
++  if(adverse(candidates,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
++   throw Error('冻结研究的来源、证券、权限或采集时点冲突');
+   result.checks.push({stage:'signal-time-factor-freeze-contract',ok:true,
+    signalDay:outcome.features.signalDay,
+    signals:outcome.cohort.signals.length,

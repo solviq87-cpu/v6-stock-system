@@ -1,0 +1,8 @@
+{
+  "base": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "logSha256": "d13cf41ae63e02103894f3176f17e4f98694c6f1aba001ed8316f92f987703b8",
+  "start": "2026-12-27T05:42:19Z",
+  "runtime": "v22.23.4 1.62.1",
+  "exit": 1,
+  "error": "locate original quote row timed out after 8000 ms; scripts/fayo-opportunity-radar-browser-check.js:183:73; edit@1440, 600321, day 2026-11-20"
+}

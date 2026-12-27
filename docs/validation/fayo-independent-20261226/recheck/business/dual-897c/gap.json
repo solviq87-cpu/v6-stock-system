@@ -1,0 +1,657 @@
+{
+  "sha": "897c017768298a331107ed202c4399db5ee67882",
+  "startedAt": "2026-12-27T06:26:56.163Z",
+  "node": "v22.23.4",
+  "scope": "Synthetic first setup, native session and one administrator on two local isolated Chromium profiles. SITE01 REPORT08 SYS47 network recovery on local HTTP and visible geometry only. No old viewer actions, real account, OTP request, hook, public delivery, external transport, installation or release. Synthetic paper digests and measurements only.",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+    "public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "public/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+    "public/nova/tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "setup": 1,
+  "unlocks": 1,
+  "deniedWrites": 0,
+  "legacyListCallsBlocked": 2,
+  "externalBlocked": 0,
+  "privateProbeRequests": 0,
+  "forgotRequests": 0,
+  "accountsWritten": 0,
+  "sessions": [
+    {
+      "width": 1440,
+      "firstSetup": true,
+      "pageErrors": 0,
+      "nativeLanding": true,
+      "initial": {
+        "online": true,
+        "viewport": [
+          1440,
+          900
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 570.28125,
+          "client": 568,
+          "scroll": 568,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": false,
+          "buttons": 0,
+          "padding": "0px",
+          "allWithinViewport": null,
+          "uncovered": null
+        }
+      },
+      "before": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "top": {
+        "sectorSub": {
+          "hasNoTime": true,
+          "ageUnknown": true,
+          "wrongAge": false,
+          "visible": true
+        },
+        "marketSub": {
+          "hasNoTime": true,
+          "ageUnknown": true,
+          "wrongAge": false,
+          "visible": true
+        }
+      },
+      "headerPages": [
+        {
+          "width": 1024,
+          "overflow": 0,
+          "bottom": {
+            "visible": false,
+            "buttons": 0,
+            "padding": "0px",
+            "allWithinViewport": null,
+            "uncovered": null
+          },
+          "box": [
+            305,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "overflow": 0,
+          "bottom": {
+            "visible": false,
+            "buttons": 0,
+            "padding": "0px",
+            "allWithinViewport": null,
+            "uncovered": null
+          },
+          "box": [
+            570,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        }
+      ],
+      "notice": {
+        "visible": true,
+        "fake": false,
+        "private": true,
+        "cancel": true,
+        "receipt": true,
+        "delivery": true
+      },
+      "rows": [
+        {
+          "pass": 1,
+          "code": "600000",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 1,
+          "code": "600004",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 1,
+          "code": "600006",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600000",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600004",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600006",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        }
+      ],
+      "refresh": 200,
+      "failedOffline": true,
+      "offline": {
+        "online": false,
+        "viewport": [
+          1440,
+          900
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 577.8125,
+          "client": 576,
+          "scroll": 576,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": false,
+          "buttons": 0,
+          "padding": "0px",
+          "allWithinViewport": null,
+          "uncovered": null
+        }
+      },
+      "reconnectedRefresh": 200,
+      "after": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "reloaded": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "postReload": {
+        "online": true,
+        "viewport": [
+          1440,
+          900
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 570.28125,
+          "client": 568,
+          "scroll": 568,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": false,
+          "buttons": 0,
+          "padding": "0px",
+          "allWithinViewport": null,
+          "uncovered": null
+        }
+      }
+    },
+    {
+      "width": 390,
+      "firstSetup": false,
+      "pageErrors": 0,
+      "nativeLanding": true,
+      "initial": {
+        "online": true,
+        "viewport": [
+          390,
+          844
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 221.078125,
+          "client": 219,
+          "scroll": 219,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": true,
+          "buttons": 6,
+          "padding": "4px",
+          "allWithinViewport": true,
+          "uncovered": true
+        }
+      },
+      "before": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "top": {
+        "sectorSub": {
+          "hasNoTime": true,
+          "ageUnknown": true,
+          "wrongAge": false,
+          "visible": true
+        },
+        "marketSub": {
+          "hasNoTime": true,
+          "ageUnknown": true,
+          "wrongAge": false,
+          "visible": true
+        }
+      },
+      "headerPages": [
+        {
+          "width": 320,
+          "overflow": 0,
+          "bottom": {
+            "visible": true,
+            "buttons": 6,
+            "padding": "4px",
+            "allWithinViewport": true,
+            "uncovered": true
+          },
+          "box": [
+            151,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        },
+        {
+          "width": 375,
+          "overflow": 0,
+          "bottom": {
+            "visible": true,
+            "buttons": 6,
+            "padding": "4px",
+            "allWithinViewport": true,
+            "uncovered": true
+          },
+          "box": [
+            206,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "bottom": {
+            "visible": true,
+            "buttons": 6,
+            "padding": "4px",
+            "allWithinViewport": true,
+            "uncovered": true
+          },
+          "box": [
+            221,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        },
+        {
+          "width": 430,
+          "overflow": 0,
+          "bottom": {
+            "visible": true,
+            "buttons": 6,
+            "padding": "4px",
+            "allWithinViewport": true,
+            "uncovered": true
+          },
+          "box": [
+            227,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "bottom": {
+            "visible": true,
+            "buttons": 6,
+            "padding": "4px",
+            "allWithinViewport": true,
+            "uncovered": true
+          },
+          "box": [
+            221,
+            44
+          ],
+          "cut": [],
+          "hit": true
+        }
+      ],
+      "insets": [
+        {
+          "bottom": 34,
+          "padding": 4,
+          "buttons": [
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "bottom": 0,
+          "padding": 4,
+          "buttons": [
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "height": 54,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "notice": {
+        "visible": true,
+        "fake": false,
+        "private": true,
+        "cancel": true,
+        "receipt": true,
+        "delivery": true
+      },
+      "rows": [
+        {
+          "pass": 1,
+          "code": "600000",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 1,
+          "code": "600004",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 1,
+          "code": "600006",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600000",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600004",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        },
+        {
+          "pass": 2,
+          "code": "600006",
+          "searchStatus": 200,
+          "emptySearch": true,
+          "literalSearch": false,
+          "analyzeStatus": 200,
+          "received": false
+        }
+      ],
+      "refresh": 200,
+      "failedOffline": true,
+      "offline": {
+        "online": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 221.078125,
+          "client": 219,
+          "scroll": 219,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": true,
+          "buttons": 6,
+          "padding": "4px",
+          "allWithinViewport": true,
+          "uncovered": true
+        }
+      },
+      "reconnectedRefresh": 200,
+      "after": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "reloaded": {
+        "owner": true,
+        "twoBooks": true,
+        "accountFieldsValid": true,
+        "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+      },
+      "postReload": {
+        "online": true,
+        "viewport": [
+          390,
+          844
+        ],
+        "pageOverflow": 0,
+        "capsule": {
+          "width": 221.078125,
+          "client": 219,
+          "scroll": 219,
+          "overflow": "hidden",
+          "parts": [
+            {
+              "id": "capMarketState",
+              "width": 84.015625,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            },
+            {
+              "id": "capState",
+              "width": 93.1875,
+              "hiddenLeft": 0,
+              "hiddenRight": 0
+            }
+          ]
+        },
+        "bottom": {
+          "visible": true,
+          "buttons": 6,
+          "padding": "4px",
+          "allWithinViewport": true,
+          "uncovered": true
+        }
+      }
+    }
+  ],
+  "phase": "complete",
+  "browser": "156.0.8078.79",
+  "otherStillValid": {
+    "owner": true,
+    "twoBooks": true,
+    "accountFieldsValid": true,
+    "digest": "510ae6ddc0e5c14d6e8845787abe48e58ca5e59a6efd48e332b4743b6d609168"
+  },
+  "allPaperFieldsValid": true,
+  "differentKeys": [
+    "books.0.cashEvidence.checkedAt",
+    "books.1.cashEvidence.checkedAt"
+  ],
+  "sameBothBooks": true,
+  "done": true,
+  "finishedAt": "2026-12-27T06:27:37.736Z"
+}

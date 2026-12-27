@@ -1,0 +1,128 @@
+{
+  "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "file": "docs/validation/fayo-1149-quant184.json",
+  "sha": "9f9f0c629880761e1e95628f6db6be1682922310e92ff83845e66a7fa49bb00b",
+  "browser": "156.0.8078.79",
+  "scope": "Retained projection only, local disposable editor, local clock for UI. Browser intercepts original reads and recompute clicks, no new market decision.",
+  "rows": 50,
+  "items": "821f78f428e09e9797071aa379e7ad331df6ce988099741d777b80db0af6925f",
+  "at": 1797818492109,
+  "runs": [
+    {
+      "width": 390,
+      "route": "/api/quant-picks",
+      "entry": "/m",
+      "errors": [],
+      "blocked": [],
+      "actions": [
+        {
+          "method": "GET",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 4,
+          "exactLines": true,
+          "screen": "25f935b60e983010d29b80b8e63d7c7bd71445b2685b6deee98afc21e5e9be2e",
+          "reference": "25f935b60e983010d29b80b8e63d7c7bd71445b2685b6deee98afc21e5e9be2e",
+          "visible": 50,
+          "opening": 0,
+          "identities": "d333fbe37bc3aff4c9e112e9fb8538bbafedfd2be375361e49c981e2c64a3052",
+          "within": true
+        },
+        {
+          "method": "POST",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 4,
+          "exactLines": true,
+          "screen": "ac52ffb203a4cfa458efe05284371d14aacd07919ad4fcf6953bbbc304082e81",
+          "reference": "ac52ffb203a4cfa458efe05284371d14aacd07919ad4fcf6953bbbc304082e81",
+          "visible": 50,
+          "opening": 0,
+          "identities": "d333fbe37bc3aff4c9e112e9fb8538bbafedfd2be375361e49c981e2c64a3052",
+          "within": true
+        }
+      ],
+      "requestMethods": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "width": 1440,
+      "route": "/api/quant-picks",
+      "entry": "/",
+      "errors": [],
+      "blocked": [],
+      "actions": [
+        {
+          "method": "GET",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 4,
+          "exactLines": true,
+          "screen": "25f935b60e983010d29b80b8e63d7c7bd71445b2685b6deee98afc21e5e9be2e",
+          "reference": "25f935b60e983010d29b80b8e63d7c7bd71445b2685b6deee98afc21e5e9be2e",
+          "visible": 50,
+          "opening": 0,
+          "identities": "d333fbe37bc3aff4c9e112e9fb8538bbafedfd2be375361e49c981e2c64a3052",
+          "within": true
+        },
+        {
+          "method": "POST",
+          "matched": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lines": 4,
+          "exactLines": true,
+          "screen": "ac52ffb203a4cfa458efe05284371d14aacd07919ad4fcf6953bbbc304082e81",
+          "reference": "ac52ffb203a4cfa458efe05284371d14aacd07919ad4fcf6953bbbc304082e81",
+          "visible": 50,
+          "opening": 0,
+          "identities": "d333fbe37bc3aff4c9e112e9fb8538bbafedfd2be375361e49c981e2c64a3052",
+          "within": true
+        }
+      ],
+      "requestMethods": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "POST"
+      ]
+    }
+  ]
+}

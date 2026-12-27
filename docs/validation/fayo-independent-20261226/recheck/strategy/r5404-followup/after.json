@@ -1,0 +1,583 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "plan": "88dbde5b294d3cbd4760859de503ed4c59d1e29945aeb8c3e20854adae18ef75",
+  "sources": {
+    "core/auction-review-read.js": "2bbd1449a443e4fdcfd8b050616f8871a1cc75cfd9fa88026e92317571c100a6",
+    "core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "core/refresh-cadence.js": "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8",
+    "research/auction-cutoff.js": "40d1084c4b1f5323296b6b3d12cc026a90d80a9b595f7d76fc5c46d95d314f1b"
+  },
+  "scope": "Reconstruct only the known signal, available quote fields and exported print fields. No imported production state or service. The quote row is projected from the historical summary. Unexported flags cannot be inferred. Negative controls intentionally mutate one field at a time.",
+  "detail": [
+    {
+      "code": "002660",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "000573",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "002045",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "002583",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "603069",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "archived",
+      "bars": 9,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "002617",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "archived",
+      "bars": 9,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "000888",
+      "scopeAtRecord": "indicative",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600375",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600776",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600611",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600259",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600506",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600123",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600271",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600366",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600756",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600784",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600481",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600590",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600635",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600694",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600868",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600026",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "missing",
+      "bars": 0,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600160",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "600895",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": true
+    },
+    {
+      "code": "603383",
+      "scopeAtRecord": "opening",
+      "minuteStatus": "archived",
+      "bars": 11,
+      "clockKnownAtOpen": false
+    }
+  ],
+  "replay": [
+    {
+      "idx": 0,
+      "retained": 24,
+      "fullSignals": 26,
+      "atPublication": {
+        "print-conflict": 4,
+        "flat": 5,
+        "below": 8,
+        "above": 7
+      },
+      "earlier": {
+        "same-day-required": 24
+      },
+      "later": {
+        "below": 10,
+        "flat": 5,
+        "above": 9
+      },
+      "same": 24,
+      "invalid": [],
+      "changed": [
+        {
+          "code": "002660",
+          "reason": "print-conflict",
+          "lateBy": 7221
+        },
+        {
+          "code": "002045",
+          "reason": "print-conflict",
+          "lateBy": 4873
+        },
+        {
+          "code": "002617",
+          "reason": "print-conflict",
+          "lateBy": 37267
+        },
+        {
+          "code": "000888",
+          "reason": "print-conflict",
+          "lateBy": 64753
+        }
+      ],
+      "missing603069": "opening-required"
+    },
+    {
+      "idx": 1,
+      "retained": 25,
+      "fullSignals": 26,
+      "atPublication": {
+        "below": 9,
+        "flat": 3,
+        "above": 13
+      },
+      "earlier": {
+        "same-day-required": 25
+      },
+      "later": {
+        "below": 9,
+        "flat": 3,
+        "above": 13
+      },
+      "same": 25,
+      "invalid": [],
+      "changed": [],
+      "missing603069": "opening-required"
+    },
+    {
+      "idx": 2,
+      "retained": 25,
+      "fullSignals": 26,
+      "atPublication": {
+        "below": 6,
+        "flat": 3,
+        "above": 16
+      },
+      "earlier": {
+        "same-day-required": 25
+      },
+      "later": {
+        "below": 6,
+        "flat": 3,
+        "above": 16
+      },
+      "same": 25,
+      "invalid": [],
+      "changed": [],
+      "missing603069": "opening-required"
+    }
+  ],
+  "panel": [
+    {
+      "idx": 0,
+      "key": "valid",
+      "retained": 24,
+      "exact": 24,
+      "unknown": 0
+    },
+    {
+      "idx": 0,
+      "key": "day",
+      "retained": 24,
+      "exact": 0,
+      "unknown": 24
+    },
+    {
+      "idx": 0,
+      "key": "earlierReceipt",
+      "retained": 24,
+      "exact": 0,
+      "unknown": 24
+    },
+    {
+      "idx": 0,
+      "key": "lateKnown",
+      "retained": 24,
+      "exact": 0,
+      "unknown": 24
+    },
+    {
+      "idx": 0,
+      "key": "lateAvailability",
+      "retained": 24,
+      "exact": 0,
+      "unknown": 24
+    },
+    {
+      "idx": 0,
+      "key": "wrongMarket",
+      "retained": 24,
+      "exact": 0,
+      "unknown": 24
+    },
+    {
+      "idx": 1,
+      "key": "valid",
+      "retained": 25,
+      "exact": 25,
+      "unknown": 0
+    },
+    {
+      "idx": 1,
+      "key": "day",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 1,
+      "key": "earlierReceipt",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 1,
+      "key": "lateKnown",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 1,
+      "key": "lateAvailability",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 1,
+      "key": "wrongMarket",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 2,
+      "key": "valid",
+      "retained": 25,
+      "exact": 25,
+      "unknown": 0
+    },
+    {
+      "idx": 2,
+      "key": "day",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 2,
+      "key": "earlierReceipt",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 2,
+      "key": "lateKnown",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 2,
+      "key": "lateAvailability",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    },
+    {
+      "idx": 2,
+      "key": "wrongMarket",
+      "retained": 25,
+      "exact": 0,
+      "unknown": 25
+    }
+  ],
+  "controls": {
+    "base": {
+      "state": "historical-observation",
+      "reason": null,
+      "exact": true,
+      "late": false
+    },
+    "beforePrint": {
+      "state": "unknown",
+      "reason": "print-conflict",
+      "exact": false,
+      "late": false
+    },
+    "beforePublication": {
+      "state": "unknown",
+      "reason": "same-day-required",
+      "exact": false,
+      "late": false
+    },
+    "noPrint": {
+      "state": "unknown",
+      "reason": "opening-required",
+      "exact": false,
+      "late": false
+    },
+    "duplicate": {
+      "state": "unknown",
+      "reason": "duplicate",
+      "exact": false,
+      "late": false
+    },
+    "postdatedReceipt": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "wrongBasis": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "priceConflict": {
+      "state": "unknown",
+      "reason": "basis-conflict",
+      "exact": false,
+      "late": false
+    },
+    "wrongTradeDate": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "wrongIssuer": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "beforeSignal": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "wrongPrintDay": {
+      "state": "unknown",
+      "reason": "print-conflict",
+      "exact": false,
+      "late": false
+    },
+    "futurePrint": {
+      "state": "unknown",
+      "reason": "print-conflict",
+      "exact": false,
+      "late": false
+    },
+    "withdrawn": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "wrongAliasDay": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "laterSource": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "marketConflict": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "laterKnown": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "unchangedAliases": {
+      "state": "historical-observation",
+      "reason": null,
+      "exact": true,
+      "late": false
+    },
+    "compactDay": {
+      "state": "historical-observation",
+      "reason": null,
+      "exact": true,
+      "late": false
+    },
+    "wrongAliasDate": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "futureAvailability": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "knownBeforeReceipt": {
+      "state": "unknown",
+      "reason": "quote-ineligible",
+      "exact": false,
+      "late": false
+    },
+    "futureSignalTime": {
+      "state": "unknown",
+      "reason": "opening-required",
+      "exact": false,
+      "late": false
+    },
+    "lateSignalSource": {
+      "state": "unknown",
+      "reason": "opening-required",
+      "exact": false,
+      "late": false
+    },
+    "signalDayConflict": {
+      "state": "unknown",
+      "reason": "opening-required",
+      "exact": false,
+      "late": false
+    },
+    "signalMarketConflict": {
+      "state": "unknown",
+      "reason": "opening-required",
+      "exact": false,
+      "late": false
+    },
+    "retainedSignalAliases": {
+      "state": "historical-observation",
+      "reason": null,
+      "exact": true,
+      "late": false
+    }
+  }
+}
