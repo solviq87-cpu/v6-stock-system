@@ -705,17 +705,24 @@ function eastmoneyQuoteMarketMatches(row) {
   const expected=eastmoneyQuoteMarketId(row.f12);
   return row.f13==null||row.f13===expected||row.f13===String(expected);
 }
-// Check the Eastmoney wire contract while provider metadata is still present.
+// Check Eastmoney spot and isolated auction data before provider metadata is stripped.
 // Missing provenance never grants permission. An explicit failure vetoes this
 // envelope only, or this instrument only when the flag belongs to a diff row.
-function invalidSpotPayload(value) {
+function invalidSpotPayload(value,provider='eastmoney') {
   if(!value)return false;
   if(value.ok===false||value.success===false||value.rc!=null&&value.rc!==0&&value.rc!=='0')return true;
   if(['canTrade','canNotify'].some(k=>value[k]!==undefined&&value[k]!==true)||
      ['status','state'].some(k=>typeof value[k]==='string'&&/^(?:error|failed|rejected|unavailable|invalid)$/i.test(value[k].trim())))return true;
-  const wire=value.source!=null&&value.source!==value.fundsSource&&value.quoteSource==null
-    ? {...value,quoteSource:value.source} : value;
-  return !require('./src/core/quote-observation-view').quoteSourceIsLiveObservation(wire);
+  const {quoteSourceIsLiveObservation}=require('./src/core/quote-observation-view');
+  // Compare each declaration with the contacted feed. Two consistent but
+  // foreign aliases must not authenticate each other. A separate funds
+  // stream is not a quote declaration.
+  const source=value.source!==value.fundsSource?value.source:null;
+  if ([value.quoteSource,value.quoteProvider,source,value.provider].some(label=>label!=null &&
+      !quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:label})))return true;
+  const wire=value.quoteSource==null&&(source!=null||value.quoteProvider!=null)
+    ? {...value,quoteSource:source??provider} : value;
+  return !quoteSourceIsLiveObservation(wire);
 }
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
@@ -3445,7 +3452,7 @@ function readDailyReview(code,now) {
   return r;
 }
 
-module.exports = { get, delay, pool, tencentBlockOrder, fetchThsCloseHead, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
+module.exports = { get, delay, pool, tencentBlockOrder, fetchThsCloseHead, stageDailyReview, readDailyReview, classifyNetErr, invalidSpotPayload, fetchAllStocks, fetchAllStocksEM, fetchKlineEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

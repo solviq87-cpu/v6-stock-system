@@ -16,7 +16,9 @@ function receipt(source, bytes, receivedAt) {
 }
 function indicator(q, knownAt, expected=q?.code) {
   const bar=q?.bars?.at(-1);
-  if (!bar || q.code!==expected || !validWireRow(q) || !validWireRow(bar) || knownAt>=cutoff || knownAt<start) return null;
+  const provider=q?.quoteSource==='eastmoney-auction'?'eastmoney':q?.quoteSource==='tencent-auction'?'tencent':null;
+  if (!bar || !provider || q.code!==expected || !validWireRow(q,provider) || !validWireRow(bar,provider) ||
+      knownAt>=cutoff || knownAt<start) return null;
   const row={day:q.tradeDate, code:q.code, price:bar.price, quoteAt:bar.quoteAt,
     receivedAt:q.receivedAt, knownAt, preClose:q.preClose, preCloseQuoteAt:q.preCloseQuoteAt,
     openPct:Math.round((bar.price/q.preClose-1)*10000)/100,
@@ -100,17 +102,9 @@ async function printAfterOpen(code, save, wire, clock) {
 // Single-feed routes must not call em.fetchAuctionTicks or fetchBatchSnapshot:
 // either composite can implicitly contact a second family after an error.
 const {toStock}=require('../src/core/eastmoney-market-snapshot');
-const {quoteSourceIsLiveObservation}=require('../src/core/quote-observation-view');
 const emId=code=>(code.startsWith('6')?'1.':'0.')+code;
 function validWireRow(row,provider) {
-  return !!row && row.ok!==false && row.success!==false && (row.rc==null || row.rc===0 || row.rc==='0') &&
-    ![row.status,row.state].some(s=>typeof s==='string' && /^(error|failed|rejected|unavailable|invalid)$/i.test(s.trim())) &&
-    !['canTrade','canNotify'].some(k=>row[k]!==undefined && row[k]!==true) &&
-    // Bind all declared identities to the contacted feed. Comparing aliases
-    // only with each other would accept two matching but foreign labels.
-    (!provider || ['quoteSource','quoteProvider','source','provider'].every(k=>row[k]==null ||
-      quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:row[k]}))) &&
-    quoteSourceIsLiveObservation({...row,quoteSource:row.quoteSource??row.source??provider});
+  return !!row && !em.invalidSpotPayload(row,provider);
 }
 // Eastmoney minute parser is internal to em.js. Match its trends2 contract
 // on this one day: f51 time, f53 price, preClose on the response envelope.
@@ -166,9 +160,9 @@ async function emOpen(save,wire,clock) {
   const url='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+codes.map(emId).join(',')+
     '&fltt=2&invt=2&np=1&fields=f12,f13,f14,f2,f3,f5,f6,f17,f18,f124';
   const {packet,receivedAt}=await singleRead('eastmoney',url,save,wire,clock);
-  if (!validWireRow(packet) || !validWireRow(packet.data) || !Array.isArray(packet.data.diff)) return [];
+  if (!validWireRow(packet,'eastmoney') || !validWireRow(packet.data,'eastmoney') || !Array.isArray(packet.data.diff)) return [];
   return packet.data.diff.flatMap(item=>{
-    if (!validWireRow(item) || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
+    if (!validWireRow(item,'eastmoney') || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
         !['f2','f5','f6','f17','f18'].every(k=>Number.isFinite(item[k]))) return [];
     const q=toStock(item);
     return q?[{code:q.code,name:q.name,quoteSource:'eastmoney',eastmoneyMarketId:Number(item.f13),

@@ -177,3 +177,36 @@ test('opening field keeps original EM and Tencent bytes without a second request
   }
  }
 });
+
+test('conflicting EM envelope falls back for the batch, row conflict only for the affected stock',async t=>{
+ const {route,receipt}=require('../scripts/capture-opening-1228.cjs');
+ const at=Date.parse('2026-12-28T09:25:03+08:00');
+ const tx=stock=>{
+  const row=Array(50).fill('0');
+  Object.assign(row,{1:'Example',2:stock.slice(2),3:'10.1',4:'9.9',5:'10.1',6:'100',30:'20261228092501',32:'2.02',37:'10.1'});
+  return 'v_'+stock+'="'+row.join('~')+'";';
+ };
+ let body;
+ const f=await fixture(t,{clock:class extends Date{static now(){return at;}},respond(req,res){
+   res.end(req.url.startsWith('/q=')?req.url.slice(3).split(',').map(tx).join('\n'):body);
+ }});
+ const observed=[];
+ for(const target of ['packet','data','item','native']){
+  const item={f12:'600000',f13:1,f14:'Example',f2:10,f3:1.01,f17:10,f18:9.9,f5:100,f6:100000,f124:at/1000-1};
+  const data={diff:[item,{...item,f12:'000001',f13:0}]},packet={rc:0,data};
+  if(target!=='native')({packet,data,item})[target].quoteSource='tencent';
+  body=Buffer.from(JSON.stringify(packet));
+  const before=f.wire.length,records=[];
+  const result=await route({stage:'opening-field'},(...a)=>records.push(receipt(...a)),['eastmoney','tencent'],
+    {adapter:f.api,clock:()=>at});
+  assert.deepEqual(records[0],receipt('eastmoney',body,at));
+  observed.push([target,f.wire.slice(before+1).map(r=>r.url),result.map(r=>[r.code,r.quoteSource,r.price])]);
+ }
+ const txBoth=[['600000','tencent',10.1],['000001','tencent',10.1]],emSecond=['000001','eastmoney',10];
+ assert.deepEqual(observed,[
+  ['packet',['/q=sz000001,sh600000'],txBoth],
+  ['data',['/q=sz000001,sh600000'],txBoth],
+  ['item',['/q=sh600000'],[txBoth[0],emSecond]],
+  ['native',[],[['600000','eastmoney',10],emSecond]]
+ ]);
+});

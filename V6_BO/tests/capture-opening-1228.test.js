@@ -185,3 +185,22 @@ test('Eastmoney tape cannot inherit a contradictory Tencent declaration',async()
   assert.equal(await route({stage:'indicative',code},()=>{},['eastmoney'],
     {clock:()=>now,wire:async()=>({raw:payload})}),null);
 });
+
+test('single Eastmoney opening field binds every envelope and quote to the requested family', async()=>{
+  const mismatches=[];
+  for(const level of ['packet','data','item']) for (const label of ['quoteSource','quoteProvider','source','provider']){
+    for(const value of ['tencent','eastmoney-spot']){
+      const item={f12:code,f13:1,f124:cutoff/1000,f2:10,f3:1,f17:10,f18:9.9,f5:100,f6:100000};
+      const data={diff:[item]},packet={rc:0,data};
+      ({packet,data,item})[level][label]=value;
+      const bytes=Buffer.from(JSON.stringify(packet)),records=[];
+      const rows=await route({stage:'opening-field'},(...args)=>records.push(receipt(...args)),['eastmoney'],
+        {...restrict,clock:()=>cutoff+1000,wire:async()=>({raw:bytes})});
+      assert.deepEqual(records,[receipt('eastmoney',bytes,cutoff+1000)]);
+      if((value==='tencent' && rows.length) || (value==='eastmoney-spot' && rows[0]?.price!==10)){
+        mismatches.push([level,label,value,rows[0]?.price]);
+      }
+    }
+  }
+  assert.deepEqual(mismatches,[]);
+});
