@@ -153,10 +153,31 @@ function requireFreshRoot(root){
  // a second account while an updater/recovery directory exists.
  try{fs.lstatSync(root+'.updater');fail('update-recovery-required');}catch(e){if(e.code!=='ENOENT')throw e;}
 }
+// Keep every fsync, but let the kernel coalesce concurrent requests on WSL.
+// No account or ready marker can be published before the final batch drains.
+async function installPayload(root,payload,files){
+ const batchSize=8;
+ async function copyOne(f){
+  const bytes=read(path.join(payload,f.path),64*1024*1024);
+  requireThat(digest(bytes)===f.sha256,'manifest-hash-mismatch');
+  const destination=path.join(root,'app',f.path);
+  fs.mkdirSync(path.dirname(destination),{recursive:true,mode:0o700});
+  const fd=fs.openSync(destination,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
+  try{
+   fs.writeFileSync(fd,bytes);
+   await new Promise((resolve,reject)=>fs.fsync(fd,error=>error?reject(error):resolve()));
+  }finally{fs.closeSync(fd);}
+ }
+ for(let i=0;i<files.length;i+=batchSize){
+  const settled=await Promise.allSettled(files.slice(i,i+batchSize).map(copyOne));
+  const failure=settled.find(result=>result.status==='rejected');
+  if(failure)throw failure.reason;
+ }
+}
 async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
  requireFreshRoot(root);
  fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(path.join(root,'app'),{mode:0o700});fs.mkdirSync(path.join(root,'run'),{mode:0o700});
- for(const f of manifest.files){const bytes=read(path.join(payload,f.path),64*1024*1024);requireThat(digest(bytes)===f.sha256,'manifest-hash-mismatch');const destination=path.join(root,'app',f.path);fs.mkdirSync(path.dirname(destination),{recursive:true,mode:0o700});writeNew(destination,bytes);}
+ await installPayload(root,payload,manifest.files);
  writeNew(path.join(root,'app/config.json'),safeConfig);writeNew(path.join(root,'app/paper.json'),{pool:{enabled:false},pre:{enabled:false}});
  writeNew(path.join(root,'run/smoke-guard.cjs'),smokeGuard(root));writeNew(path.join(root,'run/smoke-violations.log'),'');
  const serialized=JSON.stringify(manifest)+'\n';writeNew(path.join(root,'source-manifest.json'),serialized);writeNew(path.join(root,'source-sha'),manifest.sourceSha+'\n');

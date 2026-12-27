@@ -51,3 +51,47 @@ test('wizard refuses to install over a missing saved distro or start a mismatche
   }
   assert.ok(wizard.includes('$ready.sourceSha -cne $installed'));
 });
+
+test('all payload writes finish syncing before publication, including partial batch failure', async t => {
+  const crypto = require('node:crypto');
+  const host = require('../deploy/windows-host/host-runtime');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'wsl-copy-'));
+  t.after(() => fs.rmSync(home, {recursive:true, force:true}));
+  const bundle = path.join(home,'bundle');
+  const payload = path.join(bundle,'payload');
+  fs.mkdirSync(payload,{recursive:true});
+  const files = Array.from({length:19},(_,i)=>{
+    const name = i ? 'part-' + i + '.js' : 'server.js';
+    fs.writeFileSync(path.join(payload,name),name);
+    return {path:name,sha256:crypto.createHash('sha256').update(name).digest('hex')};
+  });
+  fs.writeFileSync(path.join(bundle,'manifest.json'),JSON.stringify({schemaVersion:1,sourceSha:'a'.repeat(40),files}));
+  let active=0, peak=0, completed=0, fail=true;
+  const sync = fs.fsync;
+  t.mock.method(fs,'fsync',(fd,callback)=>{
+    peak=Math.max(++active,peak);
+    sync(fd,error=>{
+      active--;
+      completed++;
+      callback(fail && completed===1 ? Object.assign(Error('not durable'),{code:'EIO'}) : error);
+    });
+  });
+  const root = path.join(home,'failed');
+  await assert.rejects(host.initialize({root,bundle}),{code:'EIO'});
+  assert.equal(active,0);
+  assert.ok(completed>0 && completed<files.length);
+  assert.ok(!fs.existsSync(path.join(root,'installation.json')));
+  assert.ok(!fs.existsSync(path.join(root,'app/config.json')));
+  await assert.rejects(host.initialize({root,bundle}),{code:'installation-already-exists'});
+  const clean=path.join(home,'clean');
+  fail=false; completed=0;
+  assert.equal((await host.initialize({root:clean,bundle})).code,'initialized');
+  assert.equal(active,0);
+  assert.equal(completed,files.length);
+  assert.ok(peak>1 && peak<=8);
+  for (const file of files) {
+    const target=path.join(clean,'app',file.path);
+    assert.equal(fs.statSync(target).mode&0o777,0o600);
+    assert.equal(fs.readFileSync(target,'utf8'),file.path);
+  }
+});
