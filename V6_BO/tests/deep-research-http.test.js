@@ -178,7 +178,7 @@ test('handler and worker freeze actual ledger holdings, exclude unrelated quotes
  const {createPaperApplicationService}=require('../src/core/paper-application-service');
  const {deepAccountProjection}=require('../src/core/deep-research-workspace');
  const day=at=>new Date(at+28800000).toISOString().slice(0,10);
- let now=Date.now()-2*86400000;
+ const now=Date.parse(day(Date.now()-2*86400000)+'T10:00:00+08:00');
  const service=createPaperApplicationService({file:ledger,clock:()=>now,calendar:{isOpen:()=>true}});
  service.initialize(100000);
  service.submit({orderId:'isolated-buy',side:'buy',symbol:'600000',quantity:100,limitPrice:10,tradeDate:day(now),strategyId:'fourteen'});
