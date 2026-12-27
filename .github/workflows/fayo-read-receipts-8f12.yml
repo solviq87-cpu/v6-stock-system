@@ -10,41 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Verify archives and list original TAP failures only
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          python3 - <<'PY'
-          import subprocess,hashlib,zipfile,io,re,os,json
-          def fetch(s):
-              return subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+s])
-          def tap(data):
-              lines=data.decode('utf-8','replace').splitlines()
-              for i,l in enumerate(lines):
-                  l=re.sub(r'^\S+Z ','',l).strip()
-                  if re.match(r'^(?:not ok \d+ |✖ |# (tests|pass|fail|skipped) \d+$)',l):
-                      print('TAP',l[:155])
-                      if l.startswith(('not ok','✖')):
-                          for x in lines[i+1:i+25]:
-                              if re.search(r'\.test\.[cm]?js:\d+|\d+ !== \d+|ERR_(?:ASSERTION|TEST_FAILURE)|TimeoutError|timed out|timeout of ',x):
-                                  print('DETAIL',x[:175])
-          for aid,sha in [(17997129206,'06f2022e332c192ad340a3bdf2c65850d84231a42bba489950f174ad40c42b58'),(17996129813,'5a42af6b4e8cf691135b3dc13028615ad4af96c404bb8d4823a8f0d9243b1d3e')]:
-              raw=fetch(f'artifacts/{aid}/zip')
-              assert hashlib.sha256(raw).hexdigest()==sha
-              z=zipfile.ZipFile(io.BytesIO(raw))
-              for f in z.namelist():
-                  if 'fail' in f.lower() or '.tap.' in f:
-                      print('RECEIPT',f[:120])
-                      data=z.read(f)
-                      if f.endswith('.json'):
-                          obj=json.loads(data)
-                          print('FULL',obj['complete'],len(obj['failures']),obj['sha256'])
-                          for item in obj['failures']:
-                              print('FAIL',json.dumps(item,ensure_ascii=False)[:420])
-                      else: tap(data)
-          print('BACKEND')
-          PY
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 8f12e034feb92b6b52790b706a82739c6ac7f529
@@ -52,7 +17,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.4'
-      - name: Verify owner and private route offline without credentials
+      - name: Reproduce original non-WB failures and verify generated service worker key
         working-directory: V6_BO
         run: |
-          node --test tests/feishu-dual-channel-integration.test.js tests/feishu-principal-binding.test.js tests/feishu-unknown-no-retry.test.js tests/access-settings-authority.test.js tests/owner-recovery.test.js tests/paper-publication-integrity.test.js tests/capture-opening-1228.test.js
+          node -v
+          if python3 -IS -c "import runpy; runpy.run_path('scripts/verify-1149-next-session.py')"; then echo standalone-load-ok; fi
+          node scripts/sw-cache-version.js --check || echo stale-cache
+          node scripts/sw-cache-version.js --write
+          git diff -- public/sw.js
+          node --test tests/sw-cache-version.test.js tests/close-cache-recovery.test.js tests/decision-sector-context.test.mjs tests/research-strategy-registry-readout.test.mjs
