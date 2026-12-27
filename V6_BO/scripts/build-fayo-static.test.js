@@ -185,21 +185,33 @@ test('actual standalone models page renders the embedded catalog when network as
  const {JSDOM,VirtualConsole}=require('../../V6_WEB/node_modules/jsdom');
  const built=await buildFayoStatic(),errors=[],networkAssets=[],calls=[];
  const events=new VirtualConsole();events.on('jsdomError',error=>errors.push(error.message));
+ for(const role of ['view','edit']){
+ calls.length=0;
  const dom=new JSDOM(built.html,{url:'https://fayo-backend.example/review.html#/lab/models',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:events,beforeParse(window){
   window.Response=Response;window.Request=Request;window.Headers=Headers;window.TextDecoder=TextDecoder;
+  window.localStorage.setItem('qd_device','offline-model-fixture');
+  window.localStorage.setItem('qd_role',role);
   window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
   window.fetch=async(input,options)=>{
    const url=new URL(typeof input==='string'?input:input.url||input.href,window.location.href);calls.push(url.pathname);
    if(!url.pathname.startsWith('/api/')){networkAssets.push(url.pathname);throw Error('all network assets denied');}
    let body;
-   if(url.pathname==='/api/lock/status')body={ok:true,role:'view',local:false,hasPassword:true,hasViewPassword:true};
-   else if(url.pathname==='/api/state')body={sessionRole:'view',trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[],counts:{},mood:{},strategies:[]}};
+   if(url.pathname==='/api/lock/status')body={ok:true,role,local:false,hasPassword:true};
+   else if(url.pathname==='/api/state')body={sessionRole:role,authenticated:true,trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[],counts:{},mood:{},strategies:[]}};
    else if(url.pathname==='/api/stream')return new Response('',{status:503});
    else throw Error('unconfigured test endpoint');
    return new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});
   };
  }});
  try{
+  if(role==='view'){
+   for(let i=0;i<100&&!dom.window.document.querySelector('.fy-gate');i++)await new Promise(resolve=>setTimeout(resolve,10));
+   assert.ok(dom.window.document.querySelector('.fy-gate'));
+   assert.equal(dom.window.localStorage.getItem('qd_device'),null);
+   assert.equal(dom.window.document.querySelectorAll('input[type=checkbox]').length,0);
+   assert.ok(!calls.includes('/api/state'));
+   continue;
+  }
   for(let attempt=0;attempt<100&&!dom.window.document.querySelector('input[type=checkbox]');attempt++)await new Promise(resolve=>setTimeout(resolve,10));
   const page=dom.window.document;
   assert.equal(page.querySelectorAll('input[type=checkbox]').length,built.embeddedCatalogCount,'all committed public catalog records render offline from the standalone bundle; fixture errors: '+errors.join(' | '));
@@ -208,6 +220,7 @@ test('actual standalone models page renders the embedded catalog when network as
   assert.ok(calls.includes('/api/lock/status')&&calls.includes('/api/state'),'identity and real market state remain backed by the service');
   assert.deepEqual(errors,[]);
  }finally{dom.window.close();}
+ }
 });
 
 test('approved product styles retain cascade order, source hashes and publisher asset guards',async()=>{

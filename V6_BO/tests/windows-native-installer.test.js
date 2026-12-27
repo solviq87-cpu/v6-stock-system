@@ -51,3 +51,15 @@ test('desktop UI can resume setup without altering existing auto-update/autorun 
  assert.match(manager,/检查更新（不安装）/);
  assert.doesNotMatch(manager,/\b(Set-ExecutionPolicy|Run-Host 'ApplyUpdate'|Invoke-Expression)\b/i);
 });
+
+test('first run verifies both shipped HTML files on their own loopback routes',()=>{
+ const checks=[...wizard.matchAll(/^    Check-Entry '([^']+)' 'payload\/([^']+)' '([^']+)'/gm)];
+ assert.deepEqual(checks.map(([,uri,asset])=>[uri,asset]),[
+  ['http://127.0.0.1:8787/','public/nova/tianshu.html'],
+  ['http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu','public/nova/index.html']
+ ]);
+ for(const [,,asset,marker] of checks)assert.ok(fs.readFileSync(path.resolve(root,'../..',asset),'utf8').includes(marker));
+ assert.match(wizard,/Get-FileHash -InputStream \$page.RawContentStream -Algorithm SHA256/);
+ assert.match(wizard,/\$ready.sourceSha -cne \$installed/);
+ assert.match(wizard,/\$actual -cne \$expected/);
+});

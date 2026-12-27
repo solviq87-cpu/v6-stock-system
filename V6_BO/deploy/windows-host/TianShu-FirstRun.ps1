@@ -165,10 +165,23 @@ try {
     if($ready.code -ne 'running' -or $ready.health -ne $true -or $ready.mode -ne 'normal') {
         throw '后台未通过本机健康检查。运行目录和备份保持原样。'
     }
-    $page=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/' -TimeoutSec 8
-    if($page.StatusCode -ne 200 -or ([string]$page.Content) -notmatch 'fayo-root') {
-        throw '新版绯曜页面未通过验证，不会把历史旧 UI 冒充新系统。'
+    # The Phoenix home and the owner login shell are distinct HTTP entries.
+    $installed=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    if($installed -cnotmatch '^[a-f0-9]{40}$' -or $ready.sourceSha -cne $installed) {
+        throw '运行版本与安装包不同。已保留原账户，请在桌面管理器核对原版本，勿重复初始化。'
     }
+    function Check-Entry([string]$uri,[string]$asset,[string]$marker) {
+        $page=Invoke-WebRequest -UseBasicParsing -Uri $uri -MaximumRedirection 0 -TimeoutSec 8
+        if($page.StatusCode -ne 200 -or ([string]$page.Content) -cnotmatch $marker) {
+            throw '页面身份未通过验证。'
+        }
+        $page.RawContentStream.Position=0
+        $actual=(Get-FileHash -InputStream $page.RawContentStream -Algorithm SHA256).Hash
+        $expected=(Get-FileHash -LiteralPath (Join-Path $staged $asset) -Algorithm SHA256).Hash
+        if($actual -cne $expected) { throw '本机页面与已校验安装包不一致。' }
+    }
+    Check-Entry 'http://127.0.0.1:8787/' 'payload/public/nova/tianshu.html' 'id="bootStatus"'
+    Check-Entry 'http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu' 'payload/public/nova/index.html' 'id="fayo-root"'
     Start-Process 'http://127.0.0.1:8787/'
     Notice '安装并启动成功！以后双击桌面「天枢智策 V6」即可打开。首次设置口令时，请在所选 Ubuntu 中运行 cat ~/.tian-shu-local/run/owner-setup-token，将结果仅填入本机页面的「私有初始化凭证」，请勿转发或截图；手机远程访问、云端联动与自动应用更新仍需单独验收。'
     exit 0
