@@ -155,6 +155,13 @@ test('a new event cannot bypass a provider cooldown',async t=>{
  at=resumeAt;
  assert.equal(queue.request(code,{revision:2}).status,'queued');
 });
+function matchedScan(){
+ const quoteAt=Date.parse('2026-12-18T15:00:00+08:00');
+ const quote={code,quoteAt,tradeDate:'2026-12-18',receivedAt:quoteAt+1,price:10,priceBasis:'unadjusted',quoteSource:'tencent'};
+ const quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId(quote);
+ return {snapshotId:'d'.repeat(24),knownAt:start-1,day:quote.tradeDate,reportedBars:new Map([[code,{quote}]]),
+  explanations:new Map([[code,{code,quoteRecordId,reasons:[{id:2,state:'hit'},{id:3,state:'unknown'}]}]])};
+}
 test('one public research version per issuer receipt and close batch, no future or expired evidence',async t=>{
  const {jointReadout}=require('../src/server/issuer-research-queue');
  const queue=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>result(code)});
@@ -163,11 +170,7 @@ test('one public research version per issuer receipt and close batch, no future 
  assert.equal(jointReadout(queued,null,start).phase,'queued');
  await turn();
  const r=queue.read(code);
- const quoteAt=Date.parse('2026-12-18T15:00:00+08:00');
- const quote={code,quoteAt,tradeDate:'2026-12-18',receivedAt:quoteAt+1,price:10,priceBasis:'unadjusted',quoteSource:'tencent'};
- const quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId(quote);
- const scan={snapshotId:'d'.repeat(24),knownAt:start-1,day:quote.tradeDate,reportedBars:new Map([[code,{quote}]]),
-  explanations:new Map([[code,{code,quoteRecordId,reasons:[{id:2,state:'hit'},{id:3,state:'unknown'}]}]])};
+ const scan=matchedScan();
  const first=jointReadout(r,scan,start);
  assert.deepEqual(first.comparison.matched,[2]);
  assert.equal(first.links[0].timeBasis,'披露日晚于收盘日');
@@ -225,4 +228,66 @@ test('one financial lookup per issuer revision, unavailable F10 never discards t
  }
  assert.equal(calls,3);
  assert.equal(versions.size,3);
+});
+
+test('a revision arriving during an in-flight provider restriction still respects resumeAt',async t=>{
+ let at=start;
+ const calls=[],resumeAt=start+900000;
+ const queue=createIssuerResearchQueue({clock:()=>at,fetchIssuerFacts:()=>new Promise(resolve=>calls.push(resolve))});
+ t.after(queue.close);
+ queue.request(code,{revision:1});
+ await turn();
+ queue.request(code,{revision:2});
+ calls[0]({code,status:'unavailable',items:[],attempts:[{status:'restricted',resumeAt}]});
+ await turn();await turn();
+ assert.equal(calls.length,1);
+ at=resumeAt-1;
+ assert.equal(queue.request(code,{revision:3}).retryAt,resumeAt);
+ at=resumeAt;
+ assert.equal(queue.request(code,{revision:3}).status,'queued');
+ await turn();
+ assert.equal(calls.length,2);
+ calls[1](result(code,at));
+ await turn();
+ assert.equal(queue.read(code,{revision:3}).status,'ready');
+});
+
+test('joint readout cannot reuse withdrawn matches or expose future supplemental evidence',async t=>{
+ const {jointReadout}=require('../src/server/issuer-research-queue');
+ const queue=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>result(code)});
+ t.after(queue.close);
+ queue.request(code);await turn();
+ const r=queue.read(code);
+ const scan=matchedScan();
+ const first=jointReadout(r,scan,start);
+ assert.deepEqual(first.comparison.matched,[2]);
+ scan.explanations.clear();
+ const next=jointReadout(r,scan,start+1);
+ assert.deepEqual(next.comparison.matched,[]);
+ assert.notEqual(first.version,next.version);
+ assert.throws(()=>next.comparison.matched.push(99),TypeError);
+ assert.throws(()=>next.links[0].label='wrong',TypeError);
+ for(const key of ['supplement','financial']){
+  const receipt={...r,[key]:{receivedAt:start+1}};
+  assert.equal(jointReadout(receipt,null,start).phase,'expired');
+ }
+ assert.equal(jointReadout(r,null,NaN).phase,'expired');
+});
+
+test('same snapshot rejects withdrawn comparisons, retaining only dated genuine observations',async t=>{
+ const {jointReadout}=require('../src/server/issuer-research-queue');
+ const queue=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>result(code)});
+ t.after(queue.close);
+ queue.request(code);await turn();
+ const receipt=queue.read(code);
+ for(const field of ['withdrawn','simulated']){
+  const scan=matchedScan();
+  const quote=scan.reportedBars.get(code).quote;
+  quote.quoteFreshness='stale';
+  assert.deepEqual(jointReadout(receipt,scan,start).comparison.matched,[2]);
+  scan.explanations.get(code)[field]=true;
+  assert.deepEqual(jointReadout(receipt,scan,start).comparison.matched,[]);
+  quote[field]=true;
+  assert.equal(jointReadout(receipt,scan,start).comparison,null);
+ }
 });

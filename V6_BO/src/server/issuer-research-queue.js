@@ -74,6 +74,7 @@ function createIssuerResearchQueue({fetchIssuerFacts,fetchIssuerPeriod,clock=Dat
  async function run(job){
   const {code,revision,generation}=job,controller=new AbortController();
   job.controller=controller;
+  let coolingDown=false;
   active++;
   const timer=setTimeout(()=>controller.abort(),30000);
   timer.unref();
@@ -100,9 +101,13 @@ function createIssuerResearchQueue({fetchIssuerFacts,fetchIssuerPeriod,clock=Dat
      }
     }catch{/* Never return transport errors containing headers or query strings. */}
    }
-   if(closed||generation!==job.generation)return;
+   if(closed)return;
    const end=readClock();
    if(!timestamp(end)||!timestamp(start)||end<start||(receipt&&end<(receipt.financial?.receivedAt??receipt.queriedAt)))return;
+   // Facts belong to one event revision. A provider restriction applies
+   // across revisions, including a change received while the request ran.
+   coolingDown=resumeAt>end;
+   if(generation!==job.generation&&!coolingDown)return;
    if(controller.signal.aborted)reason='公开资料查询超时';
    const failures=receipt?0:Math.min(5,job.failures+1);
    const result=receipt||view(code,'unavailable',{reason,retryAt:Math.max(resumeAt,end+Math.min(300000,30000*2**(failures-1)))});
@@ -113,7 +118,7 @@ function createIssuerResearchQueue({fetchIssuerFacts,fetchIssuerPeriod,clock=Dat
    active--;
    // A new issuer event supersedes an in-flight result. Coalesce all intermediate
    // revisions into a single subsequent fetch, never two concurrent reads per code.
-   if(job.generation===generation)jobs.delete(code);
+   if(coolingDown||job.generation===generation)jobs.delete(code);
    else job.controller=null;
    schedule();
   }
@@ -164,30 +169,36 @@ module.exports={createIssuerResearchQueue};
 const projections=new WeakMap();
 function jointReadout(receipt,scan,now){
  const {status,reason,...facts}=receipt;
- if(status!=='ready'||facts.queriedAt>now||facts.expiresAt<=now)
+ if(status!=='ready'||!timestamp(now)||!timestamp(facts.queriedAt)||facts.queriedAt>now||
+    !timestamp(facts.expiresAt)||facts.expiresAt<=now||
+    [facts.supplement,facts.financial].some(x=>x&&(!timestamp(x.receivedAt)||x.receivedAt>now)))
   return {code:facts.code,phase:status==='ready'?'expired':status,items:[]};
  const {code,items}=facts;
  const saved=scan?.reportedBars?.get(code)?.quote;
- const quoteId=saved?.code===code&&saved.tradeDate===scan.day&&timestamp(scan.knownAt)&&scan.knownAt<=now&&
-  saved.receivedAt<=scan.knownAt&&/^[a-f0-9]{24}$/.test(scan.snapshotId)&&require('../core/quote-observation-view').quoteRecordId(saved);
+ const {retainableQuote,quoteRecordId}=require('../core/quote-observation-view');
+ const quoteId=saved?.code===code&&!marketEvidenceAdverse(scan)&&retainableQuote(saved)&&saved.tradeDate===scan.day&&timestamp(scan.knownAt)&&scan.knownAt<=now&&
+  saved.receivedAt<=scan.knownAt&&/^[a-f0-9]{24}$/.test(scan.snapshotId)&&quoteRecordId(saved);
  const snapshotId=quoteId?scan.snapshotId:null;
- const old=projections.get(receipt);
- if(old&&old.snapshotId===snapshotId&&old.generatedAt<=now)return old;
  const row=quoteId&&scan.explanations?.get(code);
- const matched=row&&row.code===code&&row.quoteRecordId===quoteId?
-  row.reasons.filter(r=>r.state==='hit').map(r=>r.id):[];
- const comparison=quoteId?{snapshotId,day:scan.day,knownAt:scan.knownAt,quoteAt:saved.quoteAt,
-  quoteSource:saved.quoteSource,quoteRecordId:quoteId,price:saved.price,priceBasis:saved.priceBasis,matched}:null;
+ const matched=row&&!marketEvidenceAdverse(row)&&row.code===code&&row.quoteRecordId===quoteId&&Array.isArray(row.reasons)?
+  row.reasons.filter(r=>r?.state==='hit'&&!marketEvidenceAdverse(r)).map(r=>r.id):[];
+ // A batch can retain its identifier while its explanation is withdrawn.
+ const old=projections.get(receipt);
+ if(old&&old.snapshotId===snapshotId&&old.generatedAt<=now&&(!quoteId||
+    old.comparison.quoteRecordId===quoteId&&old.comparison.knownAt===scan.knownAt&&
+    old.comparison.matched.length===matched.length&&matched.every((id,i)=>old.comparison.matched[i]===id)))return old;
+ const comparison=quoteId?Object.freeze({snapshotId,day:scan.day,knownAt:scan.knownAt,quoteAt:saved.quoteAt,
+  quoteSource:saved.quoteSource,quoteRecordId:quoteId,price:saved.price,priceBasis:saved.priceBasis,matched:Object.freeze(matched)}):null;
  const {createHash}=require('node:crypto');
  const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items,...(facts.supplement?[facts.supplement]:[]),...(facts.financial?[facts.financial]:[])])).digest('hex');
  const labels={'strength-clue':'经营或事件线索','risk-clue':'风险线索',conflicting:'需结合原文核对','neutral-review':'待查原文'};
- const links=items.map((item,index)=>({index,label:labels[item.classification],
+ const links=items.map((item,index)=>Object.freeze({index,label:labels[item.classification],
   timeBasis:!comparison?'未配对收盘批次':item.publicationDate>comparison.day?'披露日晚于收盘日':
    item.publicationDate===comparison.day?'同日披露，先后未知':'披露日较早，未证明当时已取得'}));
  const conclusion=comparison?comparison.day+' 收盘 '+comparison.price+' 元（未复权，'+comparison.quoteSource+'）。'+
   (matched.length?'同批六条件命中第 '+matched.join('、')+' 条。':'没有同批六条件命中凭证。')+
   '公告目录仅作当前补充，不能据此解释当日涨跌或确认信号。':'未配对原收盘记录，公告对走势的影响未判定。';
- const result=Object.freeze({...facts,phase:status,version,snapshotId,comparison,links,conclusion,generatedAt:now});
+ const result=Object.freeze({...facts,phase:status,version,snapshotId,comparison,links:Object.freeze(links),conclusion,generatedAt:now});
  projections.set(receipt,result);
  return result;
 }
