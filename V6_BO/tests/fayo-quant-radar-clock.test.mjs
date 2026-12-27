@@ -20,7 +20,7 @@ const project=new vm.Script(body('function num(v){','function sourceAtOf(')+
  body('var radarDeadline,radarSince','\nrenderRadar();'));
 const day='2026-12-04',now=Date.parse(day+'T10:30:00+08:00'),code='600001';
 const quoteAt=now-500;
-function original(t){
+function original(t,actor){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-radar-home-'));t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
  const strategyVersion='live-signal-v3:complete:'+'a'.repeat(64);
  const radar=createOpportunityRadar({root,clock:()=>now,canWrite:()=>true,activeVersion:strategyVersion});
@@ -28,7 +28,7 @@ function original(t){
  const signal={...q,ts:now,type:'趋势票',publicMarketDiscovery:true,signalId:'b'.repeat(64),evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},
   logic:'原条件',strategyVersion,matchedStrategies:[{id:'radar/flow-trend',label:'A',family:'funds'}]};
  radar.observe({signals:[signal],quotes:[q]});
- const frame=radar.view({day,quotes:[q],now});
+ const frame=radar.view({day,quotes:[q],now,actor});
  assert.equal(frame.items[0].currentValid,true);
  return {trading:true,marketClock:{trading:true,day},opportunityRadar:frame};
 }
@@ -96,9 +96,15 @@ test('C38 a validated original empty batch, missing state and an incomplete arch
 
 test('C38 a recent quote cannot authorize a later revision or one future part of a merged radar row',async t=>{
  const {checkedRadarResult}=await import('../public/nova/radar-card-check.mjs');
- const data=original(t),frame=data.opportunityRadar;
+ const data=original(t,'edit'),frame=data.opportunityRadar;
  const read=d=>checkedRadarResult({ok:true,result:d.opportunityRadar},day);
  t.mock.method(Date,'now',()=>now+1000);
+ // A public market scope never grants access to the owner's receipt.
+ for(const role of [undefined,'view']){
+  const denied=original(t,role);
+  assert.equal(denied.opportunityRadar.receiver.status,'unavailable');
+  assert.equal(read(denied),null);
+ }
  assert.equal(read(data),frame);
  for(const change of [
   (row,f)=>{f.asOf=now-1},
