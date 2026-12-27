@@ -4,7 +4,9 @@ const source=fs.readFileSync(require.resolve('../em.js'),'utf8'),now=Date.parse(
 function fn(name){let a=source.indexOf('function '+name+'(');if(source.slice(a-6,a)==='async ')a-=6;const b=source.indexOf('\n}\n',a)+2;assert.ok(a>=0&&b>a,name);return source.slice(a,b);}
 function harness(get,curl=get){
  class Clock extends Date{static now(){return now;}}
- const context=vm.createContext({Date:Clock,EM:'https://eastmoney.invalid',get,curlGet:curl,delay:async()=>{},_srcWarn(){}});
+ const context=vm.createContext({
+  require(name){assert.equal(name,'./src/core/fund-batch-coverage');return require('../src/core/fund-batch-coverage');},
+  Date:Clock,EM:'https://eastmoney.invalid',get,curlGet:curl,delay:async()=>{},_srcWarn(){}});
  const a=source.indexOf('const _inflight = new Map();'),b=source.indexOf('const EM = ',a);
  vm.runInContext(source.slice(a,b),context);
  for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','orderSizeFields','fetchBatchFlowEM'])vm.runInContext(fn(name),context);
@@ -54,4 +56,39 @@ test('wrong identifiers and conflicting duplicates are failures, while explicit 
 test('empty or invalid input has no supplier work and cannot be a successful coverage claim',async()=>{
  let calls=0;const rows=await harness(async()=>{calls++;throw Error();}).run([null,'bad']);
  assert.equal(calls,0);assert.equal(rows.length,0);assert.equal(rows.fundsCoverage.status,'empty-request');
+});
+test('an explicit failure or withdrawal cannot become observed zero funds on a successful transport',async()=>{
+ const clean=reply(['000001']);
+ for(const invalid of [{...clean,rc:1},{...clean,success:false},{data:{...clean.data,withdrawn:true}},
+  {data:{...clean.data,synthetic:true}},{...clean,fundsMode:'delayed'}]){
+  await assert.rejects(harness(async()=>invalid).run(['000001']),e=>
+   e.code==='FUNDS_SOURCE_UNAVAILABLE'&&e.fundsCoverage.returned===0&&e.fundsCoverage.batches[0].attempts===1);
+ }
+});
+test('one adverse row fences that identity including clean duplicates and retains other genuine zeroes',async()=>{
+ for(const patch of [{source:'sina'},{symbol:'000002'},{f13:1},{unit:'USD'},{fundsWithdrawn:true},{fundsStatus:'delayed'},
+  {fundsFreshness:'stale'},{status:'withdrawn'},{state:'revoked'},{status:'delayed'},{status:'expired'},
+  {status:'stale'},{fundsSourceConflict:null},{mock:true},{mainInflow:1}]){
+  const input=reply(['000001','000002','000001']);
+  Object.assign(input.data.diff[2],patch);
+  const rows=await harness(async()=>input).run(['000001','000002']);
+  assert.deepEqual(Array.from(rows,r=>r.code),['000002'],JSON.stringify(patch));
+  assert.equal(rows[0].today,0);
+  assert.equal(rows.fundsCoverage.status,'partial');
+  assert.equal(rows.fundsCoverage.batches[0].missingCodes[0],'000001');
+ }
+});
+test('a stale funds timestamp or mismatched date cannot acquire a fresh local receipt',async()=>{
+ const valid=reply(['000001']);
+ Object.assign(valid.data.diff[0],{fundsTradeDate:'2026-12-10',sourceTimestamp:now-15000,f13:0});
+ const rows=await harness(async()=>valid).run(['000001']);
+ assert.equal(rows[0].today,0);
+ assert.equal(rows[0].sourceTimestamp,null);
+ for(const patch of [{fundsTradeDate:'2026-12-09'},{tradeDate:'2026-12-09'},{sourceTimestamp:now-86400000},{sourceTimestamp:now-15001},
+  {fundsSourceTimestamp:now-1000,retrievedAt:now-2000},{sourceTimestamp:now-1000,fundsRetrievedAt:now-2000},
+  {fundsRetrievedAt:now-60000},{retrievedAt:now-15001},{receivedAt:now-15001}]){
+  const input=reply(['000001']);
+  Object.assign(input.data.diff[0],patch);
+  await assert.rejects(harness(async()=>input).run(['000001']),e=>e.code==='FUNDS_SOURCE_UNAVAILABLE');
+ }
 });

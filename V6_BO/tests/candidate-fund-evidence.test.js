@@ -202,3 +202,15 @@ test('small-yang handler requires editor and filters the original quote and fund
  read({},true,600001);
  assert.deepEqual(seen,[100,null,null,null,null,null,null]);
 });
+test('the batch cannot lose an explicit provider veto while copying amounts or approving a five-session fallback',()=>{
+ const start=source.indexOf('function applyObservedFunds(');
+ const apply=vm.runInNewContext('('+source.slice(start,source.indexOf('\n}',start)+2)+')',{fundsNumber:x=>Number.isFinite(x)?x:null});
+ const q={code,price:10,quoteSource:'tencent',priceBasis:'unadjusted',quoteAt:asOf-1000,receivedAt:asOf,canTrade:true};
+ for(const patch of [{fundsWithdrawn:true},{fundsStatus:'invalidated'},{fundsMode:'delayed'},{fundsFreshness:'stale'},
+  {fundsSourceTimestamp:null},{fundsSynthetic:true},{fundsSourceConflict:null},{fundsRevokedAt:asOf}]){
+  const feed=batch(patch);
+  const review=createCandidateFundReview({day,asOf,eligible:[code],batch:feed});
+  assert.equal(review.scoringRow(q,false,apply).mainInflow,null,JSON.stringify(patch));
+  assert.equal(review.review(q,null,feed[0]).evidence.blocked,true,JSON.stringify(patch));
+ }
+});

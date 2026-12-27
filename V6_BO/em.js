@@ -816,10 +816,18 @@ function observedFlowCount(value) {
 }
 // A single contradictory duplicate invalidates that identifier's observation.
 // Equal duplicates are harmless transport repetitions, not additional funds.
-function uniqueFlowRows(rows){
+function uniqueFlowRows(response,retrievedAt,include,project){
+  const {currentFlowMetadataOK,currentFlowOwnerOK}=require('./src/core/fund-batch-coverage');
+  if(!currentFlowMetadataOK(response,retrievedAt)||!currentFlowMetadataOK(response.data,retrievedAt))return [];
   const accepted=new Map(),conflicts=new Set();
-  for(const row of rows){
-    if(conflicts.has(row.code))continue;
+  for(const raw of response.data.diff){
+    if(typeof raw?.f12!=='string'||!include(raw)||conflicts.has(raw.f12))continue;
+    if(!currentFlowMetadataOK(raw,retrievedAt)||!currentFlowOwnerOK(raw)||
+       ['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan','today'].some(k=>
+         raw[k]!=null&&raw[k]!==observedFlowNumber(raw.f62))){
+      accepted.delete(raw.f12);conflicts.add(raw.f12);continue;
+    }
+    const row=project(raw);
     const old=accepted.get(row.code);
     if(old&&JSON.stringify(old)!==JSON.stringify(row)){accepted.delete(row.code);conflicts.add(row.code);}
     else if(!old)accepted.set(row.code,row);
@@ -841,7 +849,7 @@ async function fetchSectorFlow(type) {
   const j = await get(u);
   if (!Array.isArray(j?.data?.diff)) return [];
   const retrievedAt = Date.now();
-  return uniqueFlowRows(j.data.diff.filter(d=>d&&typeof d.f12==='string'&&/^BK\d+$/.test(d.f12)&&typeof d.f14==='string'&&d.f14.trim()).map(d => {
+  return uniqueFlowRows(j,retrievedAt,d=>/^BK\d+$/.test(d.f12)&&typeof d.f14==='string'&&d.f14.trim(),d => {
     const upCount = observedFlowCount(d.f104), downCount = observedFlowCount(d.f105);
     return {
       code: d.f12, name: d.f14, pct: observedFlowNumber(d.f3),
@@ -853,7 +861,7 @@ async function fetchSectorFlow(type) {
       leader: d.f128, leaderCode: d.f140, leaderPct: observedFlowNumber(d.f136),
       ...flowProvenance(retrievedAt)
     };
-  }));
+  });
 }
 
 // 板块成分股（东财行业/概念板块 fs=b:BK代码）：补涨龙候选池来源
@@ -2628,12 +2636,12 @@ async function fetchBatchFlowEM(codes) {
       return [];
     }
     const wanted=new Set(batch);
-    return uniqueFlowRows(j.data.diff.filter(d=>d&&typeof d.f12==='string'&&wanted.has(d.f12)).map(d => ({
+    return uniqueFlowRows(j,retrievedAt,d=>wanted.has(d.f12),d => ({
       code: d.f12, today: observedFlowNumber(d.f62), d5: observedFlowNumber(d.f164),
       d10: observedFlowNumber(d.f174), pct: observedFlowNumber(d.f184),
       ...orderSizeFields(d),
       ...flowProvenance(retrievedAt)
-    })));
+    }));
   };
   // The generic pool discards all completed batches when one worker is
   // restricted and hides ordinary terminal failures as null. Own the outcome

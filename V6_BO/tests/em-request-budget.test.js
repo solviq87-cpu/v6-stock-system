@@ -73,6 +73,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
       if (name === './src/core/a-share-calendar') return require('../src/core/a-share-calendar');
       if (name === './src/core/quote-observation-view') return require('../src/core/quote-observation-view');
+      if (name === './src/core/fund-batch-coverage') return require('../src/core/fund-batch-coverage');
       if (name === './src/core/monitor-capacity') return require('../src/core/monitor-capacity');
       if (name === './src/core/stock-measurements') return require('../src/core/stock-measurements');
       if (name === './src/core/public-market') return require('../src/core/public-market');

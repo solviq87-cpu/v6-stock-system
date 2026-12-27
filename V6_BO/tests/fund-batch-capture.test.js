@@ -80,7 +80,9 @@ test('actual adapter to capture to authorized worker preserves a true zero and i
  const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm');
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fund-capture-worker-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8');
- const context=vm.createContext({Date,EM:'https://eastmoney.invalid',delay:async()=>{},_srcWarn(){},
+ const context=vm.createContext({
+  require(name){assert.equal(name,'./src/core/fund-batch-coverage');return require('../src/core/fund-batch-coverage');},
+  Date,EM:'https://eastmoney.invalid',delay:async()=>{},_srcWarn(){},
   get:async()=>({data:{diff:[{f12:'600000',f62:0,f184:0}]}}),curlGet:async()=>assert.fail('unexpected transport'),dedup:async(k,run)=>run()});
  for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','orderSizeFields','fetchBatchFlowEM']){
   let a=source.indexOf('function '+name+'('),b=source.indexOf('\n}\n',a)+2;

@@ -3,21 +3,63 @@
 // serialization: fundsCoverage is non-enumerable. This never requests data.
 const {aShareIdentity,barOwnersMatch}=require('../strategy/kline-bar-validation');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
-const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {marketEvidenceAdverse,flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK}=require('./market-evidence-quality');
+const {fundsSourceDeclarations,declaredDelayedQuote,negativeQuoteDeclaration,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {consistentNetBuckets}=require('./fund-history-cache');
 const finite=Number.isFinite;
-const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+const stamp=flowClock;
 const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c)&&aShareIdentity(c);
 const counts=()=>({N:0,E:0,P:0,A:0,R:0,V:0,T:0,zeroEstimates:0});
 const method='vendor-order-size-estimate';
 
+// Both the wire adapter and the batch auditor must check the supplier's
+// declarations before a narrower projection can discard a withdrawal.
+function batchFlowSourceOK(row){
+ if(!flowMetadataOK(row)||marketEvidenceAdverse(row)||
+    ['ok','success'].some(k=>row[k]!==undefined&&row[k]!==true)||
+    row.rc!=null&&row.rc!==0&&row.rc!=='0'||
+    ['status','state'].some(k=>typeof row[k]==='string'&&/^(?:error|failed|rejected|unavailable|invalid)$/i.test(row[k].trim()))||
+    ['fundsConflict','fundsSourceConflict'].some(k=>row[k]!==undefined&&row[k]!==false))return false;
+ if(row.status!=null||row.state!=null){
+  const aliases={quoteStatus:row.status,evidenceStatus:row.state};
+  if(negativeQuoteDeclaration(aliases)||declaredDelayedQuote(aliases))return false;
+ }
+ const flags=fundsSourceDeclarations(row,'eastmoney');
+ return !flags.invalidated&&!flags.declaredStale&&!flags.declaredUnknown&&!flags.unsupportedSource&&!declaredDelayedQuote(row);
+}
+// The current Eastmoney adapter publishes a local receipt without a funds
+// clock. An explicit prior date or a stale clock must never become that receipt.
+function currentFlowMetadataOK(row,receivedAt){
+ if(!flowClock(receivedAt)||!batchFlowSourceOK(row))return false;
+ const day=flowDay(receivedAt);
+ if(negativeQuoteDeclaration(row)||!flowClocksOK(row,receivedAt,day)||
+    ['tradeDate','fundsTradeDate'].some(k=>row[k]!=null&&row[k]!==day))return false;
+ // An adapter can carry a generic receipt beside a funds-specific clock
+ // (or vice versa). Never retime either one to this request's completion.
+ const source=flowTime(row.fundsSourceTimestamp??row.sourceTimestamp);
+ const oldest=receivedAt-QUOTE_NOTIFY_MAX_AGE_MS;
+ if(source!=null&&source<oldest)return false;
+ return ['retrievedAt','fundsRetrievedAt','receivedAt'].every(k=>
+   row[k]==null||flowTime(row[k])>=(source??oldest));
+}
+function currentFlowOwnerOK(row){
+ const code=row.f12;
+ if(/^BK\d+$/.test(code))return ['code','symbol','sectorCode'].every(k=>row[k]==null||row[k]===code);
+ const owner={code,feed:{source:'eastmoney'}};
+ const labels=[row];
+ for(const market of [row.f13,row.eastmoneyMarketId])if(market!=null)labels.push({market});
+ return barOwnersMatch(owner,labels);
+}
+
 function assess(row,batch,at) {
  const reject=reason=>({valid:false,timely:false,reason});
  if(row.tradeDate!=null&&!isAShareCalendarDate(row.tradeDate)||row.mode!=null&&row.mode!==method||
-    row.fundsConflict||row.fundsSourceConflict||marketEvidenceAdverse(row)||
+    !batchFlowSourceOK(row)||
+    Object.hasOwn(row,'fundsSourceTimestamp')&&row.fundsSourceTimestamp!==row.sourceTimestamp||
+    Object.hasOwn(row,'fundsRetrievedAt')&&row.fundsRetrievedAt!==row.retrievedAt||
     row.source!=='eastmoney'||row.upstream!==row.source||row.fundsMethod!==method||
     row.fundsUnit!=='CNY'||row.unit!=='CNY'||!barOwnersMatch({code:row.code},[row])||
-    [['fundsSource','source'],['fundsSourceTimestamp','sourceTimestamp'],['fundsRetrievedAt','retrievedAt'],
+    [['fundsSource','source'],
      ['fundsTradeDate','tradeDate'],['mainInflow','today'],['main','today'],['mainInflowYuan','today'],
      ['netInflowYuan','today'],['mainPct','pct'],['big','bigNet'],['super','superNet'],['mid','midNet'],['small','smallNet']].some(([a,b])=>row[a]!=null&&row[a]!==row[b]))
   return reject('conflict-or-invalid-provenance');
@@ -33,7 +75,7 @@ function assess(row,batch,at) {
   return reject('source-clock-conflict');
  const stale=row.stale||row.freshness==='stale'||row.tradeDate!=null&&row.tradeDate!==aShareCalendarDate(at);
  const reason=stale?'stale':source==null?'missing-funds-time':
-  at-source>15000||aShareCalendarDate(source)!==aShareCalendarDate(at)?'stale':null;
+  at-source>QUOTE_NOTIFY_MAX_AGE_MS||aShareCalendarDate(source)!==aShareCalendarDate(at)?'stale':null;
  return {valid:true,timely:reason===null,reason};
 }
 
@@ -104,4 +146,4 @@ function auditFundDependencies(input,consumers){
  });
  return {...batch,impact};
 }
-module.exports={auditFundBatch,auditFundDependencies};
+module.exports={currentFlowMetadataOK,currentFlowOwnerOK,auditFundBatch,auditFundDependencies};

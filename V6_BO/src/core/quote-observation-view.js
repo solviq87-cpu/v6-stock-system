@@ -23,8 +23,14 @@ function explicitQuoteConflict(row){
    row?.quoteMissingReason==='conflicting-quote-evidence';
 }
 // A delayed feed remains delayed even if its wrapper declares a recent clock.
-const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason'].some(key=>
- typeof row?.[key]==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed)(?:$|[-_:/\.\s])/i.test(row[key].trim()));
+const delayLabel=value=>typeof value==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed)(?:$|[-_:/\.\s])/i.test(value.trim());
+// A recognised provider alias may veto the price, but a separate funds stream cannot.
+// Recognise additional separators only for negative declarations. They
+// cannot establish agreement between two provider identities.
+const quoteSourceAlias=row=>typeof row?.source==='string'&&row.source!==row.fundsSource&&
+ providerFamily(row.source.trim().replace(/[/.\s]/,'-'))?row.source:null;
+const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||delayLabel(quoteSourceAlias(row))||
+ ['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason'].some(key=>delayLabel(row?.[key]));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('报价视图时钟无效');
@@ -74,7 +80,7 @@ const observationFlags=[...nonMarketFlags,'readOnlyBackup','imported','retracted
 // A fresh wrapper or a new receipt cannot turn a replay into a live observation.
 // Keep an original wire quote read from a cache distinct from a declared cache mode.
 const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false,expiredInstant=false}={})=>
- nonMarketQuote(row)||row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
+ nonMarketQuote(row)||invalidBooleanFlags(row,['delayed','isDelayed'])||row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
  [row?.quoteMode,row?.mode].some(mode=>typeof mode==='string'&&/(?:^|[-_:/.\s])(?:cached?|replay(?:ed)?)(?:$|[-_:/.\s])/i.test(mode))||
  ['evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteMissingReason'].some(k=>{
   if(typeof row?.[k]!=='string')return false;
@@ -95,10 +101,7 @@ function quoteSourceIsLiveObservation(row){
  return !explicitQuoteConflict(row)&&sourceObservationBasis(row);
 }
 function quoteSourceIsOffline(row){
- const sources=[row?.quoteSource,row?.quoteProvider];
- // The generic source may describe an independent funds stream. Only a
- // recognised quote-provider alias, not that funds source, can veto a price.
- if(providerFamily(row?.source)&&row.source!==row.fundsSource)sources.push(row.source);
+ const sources=[row?.quoteSource,row?.quoteProvider,quoteSourceAlias(row)];
  return sources.some(source=>typeof source==='string'&&(explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||
    /^(?:[a-z\d]+[-_:/.\s])?cache(?:$|[-_:/.\s])/i.test(source.trim())||
    /(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)));
@@ -303,6 +306,28 @@ function quoteSnapshotFields(row){
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
    ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
 }
+// Validate supplier declarations before an adapter discards the original flags.
+// Clock and amount checks remain specific to each authorised use.
+function fundsSourceDeclarations(row,source){
+ // An explicitly withdrawn/invalidated funds record is not a supplier
+ // estimate, including the receipt-only monitor path. Price-only conflict
+ // and status aliases remain separate from the independent funds stream.
+ const invalidationFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired',
+  'fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'];
+ const invalidated=invalidBooleanFlags(row,invalidationFlags)||invalidationFlags.some(k=>row?.[k]===true)||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt','fundsExpiredAt'].some(k=>row?.[k]!=null)||
+  ['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()));
+ // Provider-declared stale/unknown/future data cannot be revived by a fresh receipt.
+ const declaredStale=[source,row?.fundsMode,row?.fundsEvidenceStatus,row?.fundsStatus,row?.fundsFreshness].some(delayLabel)||
+  ['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:stale|historical|dated|not-realtime)$/i.test(row[k].trim()));
+ const declaredUnknown=['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:unknown|future|unavailable|missing|invalid)$/i.test(row[k].trim()));
+ const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
+  !!source&&(/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||explicitlyOfflineLabel(source))||
+  [row?.fundsMode,row?.fundsEvidenceStatus,row?.fundsStatus,row?.fundsFreshness].some(explicitlyOfflineLabel)||
+  (row?.fundsMode!=null&&(typeof row.fundsMode!=='string'||/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(row.fundsMode)))||
+  ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
+ return {invalidated,declaredStale,declaredUnknown,unsupportedSource};
+}
 function fundsObservationView(row,now=Date.now()){
  return inspectFunds(row,now,QUOTE_NOTIFY_MAX_AGE_MS);
 }
@@ -336,17 +361,7 @@ function inspectFunds(row,now,maxAge,percentageOnly=false){
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
    tradeDate!==null&&row?.fundsTradeDate!=null&&row.fundsTradeDate!==tradeDate;
- // An explicitly withdrawn/invalidated funds record is not a supplier
- // estimate, including the receipt-only monitor path. Price-only conflict
- // and status aliases remain separate from the independent funds stream.
- const invalidationFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired',
-  'fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'];
- const invalidated=invalidBooleanFlags(row,invalidationFlags)||invalidationFlags.some(k=>row?.[k]===true)||
-  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt','fundsExpiredAt'].some(k=>row?.[k]!=null)||
-  ['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()));
- // Provider-declared stale/unknown/future data cannot be revived by a fresh receipt.
- const declaredStale=['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:stale|historical|dated|not-realtime)$/i.test(row[k].trim()));
- const declaredUnknown=['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:unknown|future|unavailable|missing|invalid)$/i.test(row[k].trim()));
+ const {invalidated,declaredStale,declaredUnknown,unsupportedSource}=fundsSourceDeclarations(row,source);
  let freshness='unknown',missingReason=null;
  if(conflict)missingReason='conflicting-funds-evidence';
  else if(invalidated)missingReason='invalidated-funds-evidence';
@@ -364,11 +379,6 @@ function inspectFunds(row,now,maxAge,percentageOnly=false){
   if(declaredUnknown){freshness='unknown';missingReason='declared-funds-unavailable';}
   else if(freshness==='recent-unverified'){freshness='stale';missingReason='declared-funds-stale';}
  }
- const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
-  !!source&&(/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||explicitlyOfflineLabel(source))||
-  [row?.fundsMode,row?.fundsEvidenceStatus,row?.fundsStatus,row?.fundsFreshness].some(explicitlyOfflineLabel)||
-  (row?.fundsMode!=null&&(typeof row.fundsMode!=='string'||/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(row.fundsMode)))||
-  ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
  // A historical amount remains displayable; only the separately qualified
  // value can be consumed as current funds analysis. Never convert missing to 0.
  const analysisMissingReason=missingReason||(unit!=='CNY'?'unknown-or-invalid-funds-unit':
@@ -382,7 +392,7 @@ function inspectFunds(row,now,maxAge,percentageOnly=false){
  // into this lesser evidence; never label it as source-verified real time.
  const receiptEligible=!conflict&&!invalidated&&!declaredStale&&!declaredUnknown&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
    ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
-   receivedAt!==null&&receivedAt<=now&&now-receivedAt<=15000&&day(receivedAt)===day(now)&&
+   receivedAt!==null&&receivedAt<=now&&now-receivedAt<=QUOTE_NOTIFY_MAX_AGE_MS&&day(receivedAt)===day(now)&&
    (row?.fundsTradeDate==null||row.fundsTradeDate===day(receivedAt))&&
    (rawAt==null||analysisMissingReason===null);
  // A source-reported estimate may remain visible after its current-use window
@@ -607,4 +617,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
