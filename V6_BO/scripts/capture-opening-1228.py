@@ -50,7 +50,7 @@ def main():
             parser.error('本次已经启动过连续盘')
         sha = git('rev-parse', 'HEAD')
         branch = git('branch', '--show-current')
-        if args.live and (branch not in (*session['BRANCHES'], 'candidate/fayo-1227') or git('status','--porcelain')):
+        if args.live and (branch not in session['BRANCHES'] or git('status','--porcelain')):
             parser.error('仅允许干净的指定开发分支')
         def log(**fields):
             row = json.dumps(dict(at=dt.datetime.now(ZONE).isoformat(), **fields),ensure_ascii=False)
