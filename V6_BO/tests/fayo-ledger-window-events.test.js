@@ -32,6 +32,7 @@ test('C23 研究、复盘和历史查询不能跨过未解决的公司行动或�
     cashDate: middle, sharesAvailableDate: middle };
   row(1).corporateAction = true;
   row(2).suspended = true;
+  const originalObservation = row(3).observedAt;
   row(3).observedAt = middle + 'T18:00:00+08:00';
   raw.stocks[4].bars = raw.stocks[4].bars.filter(b => b.date !== middle);
   row(5, target).corporateAction = { type: 'unknown' };
@@ -61,7 +62,10 @@ test('C23 研究、复盘和历史查询不能跨过未解决的公司行动或�
   assert.equal(query.newValidSamples.today, 18);
   assert.equal(last.maturityLabels.trainingEligibleRecords, 42);
   assert.equal(query.newValidSamples.cumulativeThroughDay, 42);
-  assert.equal(last.dailyLearningContent.icWindow.pairsByFactor.qlib_vsumd20, 19);
+  // The 18:00 receipt missed its own day's frozen panel. It must not
+  // reappear in the following day's 21-bar volume change calculation.
+  assert.equal(raw.stocks.length, 24);
+  assert.equal(last.dailyLearningContent.icWindow.pairsByFactor.qlib_vsumd20, 18);
   assert.equal(query.actualLearningSamples, null);
   assert.equal(last.version.productionWeightsChanged, false);
 
@@ -71,4 +75,24 @@ test('C23 研究、复盘和历史查询不能跨过未解决的公司行动或�
   for (const w of h5.slice(0, 6)) assert.equal(w.priceReturnPct, null);
   assert.equal(h5[6].status, 'observed');
   assert.equal(rawView.groups[0].windows.find(w => w.tradingDays === 5).observedCount, 18);
+
+  // Hold all five other defects constant. The original 19-pair reference
+  // must be reached with the archived receipt or at the exact cut-off.
+  const featureDay = days[4];
+  function pairsAt(observedAt) {
+    row(3).observedAt = observedAt;
+    fs.writeFileSync(path.join(dir, inputFile), JSON.stringify(raw));
+    const ctx = ledger.loadContext(tmp);
+    const ic = ledger.icSeries(ctx).find(x => x.day === featureDay && x.next === target);
+    const pairs = ic.pairsByFactor.qlib_vsumd20;
+    const without = ledger.icSeries({...ctx, syms: ctx.syms.filter(s => s !== raw.stocks[3].symbol)});
+    assert.equal(without.find(x => x.next === target).pairsByFactor.qlib_vsumd20, 18);
+    return pairs;
+  }
+  assert.equal(pairsAt(middle + 'T15:10:01.001+08:00'), 18);
+  assert.equal(pairsAt(middle + 'T15:10:01.000+08:00'), 19);
+  assert.equal(pairsAt(originalObservation), 19);
+  const restored = ledger.buildLearningDailyLedger(tmp).dailyReports[5];
+  assert.equal(restored.dailyLearningContent.icWindow.pairsByFactor.qlib_vsumd20, 19);
+  assert.equal(restored.version.productionWeightsChanged, false);
 });

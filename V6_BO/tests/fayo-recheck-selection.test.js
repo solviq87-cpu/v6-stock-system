@@ -185,3 +185,46 @@ test('an untradeable daily bar cannot fill a paper order or erase an open positi
   }
   assert.ok(!read(trade.buyDay,{halt:true}).fillsDetail.some(f=>f.tradeId===trade.buyTradeId));
 });
+
+test('paper stress keeps unpriced positions unknown without erasing later valid marks',()=>{
+  const fixed=business.fixedHorizon;
+  const compare=curve=>E.costStressAndDrawdown({...fixed,candidate:{...fixed.candidate,equityCurve:curve}}).stressed;
+  const normal=compare(fixed.candidate.equityCurve);
+  const curve=structuredClone(fixed.candidate.equityCurve);
+  curve[3].equity=null;
+  for(const [i,v] of compare(curve).entries()){
+    assert.equal(v.curve[3].equity,null);
+    assert.equal(v.maxDrawdownPct,null);
+    assert.equal(v.finalEquity,normal[i].finalEquity);
+    assert.equal(v.netPnl,normal[i].netPnl);
+  }
+  curve.at(-1).equity=null;
+  assert.ok(compare(curve).every(v=>v.finalEquity===null && v.maxDrawdownPct===null));
+  assert.ok(compare([]).every(v=>v.finalEquity===null && v.maxDrawdownPct===null));
+});
+
+test('paper stress reprices both closed legs and keeps open buy fees out of realized P&L',()=>{
+  const fixed=business.fixedHorizon;
+  const book=fixed.candidate;
+  const cents=x=>Math.round(x*100);
+  assert.ok(book.openPositionsAtEnd>0);
+  for(const v of E.costStressAndDrawdown(fixed).stressed){
+    let expected=0;
+    for(const t of book.closedTradeDetails){
+      const buy=cents(t.buyPrice)*t.shares,sell=cents(t.sellPrice)*t.shares;
+      const tax=Math.round(sell*v.multiple*book.sellTaxBps/10000);
+      const fee=n=>Math.round(n*v.multiple*book.feeBps/10000);
+      expected+=sell-buy-fee(buy)-fee(sell)-tax;
+    }
+    assert.equal(cents(v.netPnl),expected);
+    assert.equal(cents(v.finalEquity),cents(book.finalEquity)-cents(v.feeDelta));
+  }
+  const onlyBuys={...book,closedTradeDetails:[],closedTrades:0,sellFills:0,realizedPnl:0,
+    fillsDetail:book.fillsDetail.filter(f=>f.side==='BUY')};
+  for(const fillsDetail of [onlyBuys.fillsDetail,[]]){
+    const z=E.costStressAndDrawdown({...fixed,candidate:{...onlyBuys,fillsDetail}});
+    assert.ok(z.stressed.every(v=>v.netPnl===null));
+  }
+  const missing={...book,closedTradeDetails:book.closedTradeDetails.slice(1)};
+  assert.ok(E.costStressAndDrawdown({...fixed,candidate:missing}).stressed.every(v=>v.netPnl===null));
+});

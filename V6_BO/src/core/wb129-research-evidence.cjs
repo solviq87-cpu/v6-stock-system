@@ -520,38 +520,60 @@ function costStressAndDrawdown(business, { multiples = [1, 2, 4] } = {}) {
   const c = business.candidate;
   const feeBps = c.feeBps, sellTaxBps = c.sellTaxBps;
   const fills = c.fillsDetail;
-  const byDay = new Map();
-  for (const f of fills) {
-    const grossCents = Math.round(f.amount * 100);
-    const fee = (m) => (Math.round(grossCents * feeBps * m / 10000) +
-      (f.side === 'SELL' ? Math.round(grossCents * sellTaxBps * m / 10000) : 0)) / 100;
-    byDay.set(f.tradingDay, [...(byDay.get(f.tradingDay) ?? []), { side: f.side, grossCents, fee }]);
-  }
-  const baseFee = fills.reduce((s, f) => s + f.fee, 0);
+  // This ledger closes one complete buy with one complete sell. Reconcile
+  // closed IDs before attributing fees. Still charge open buys to equity.
+  const cents = n => Math.round(n * 100);
+  const closed = new Set();
+  const byId = new Map(fills.map(f => [f.tradeId, f]));
+  const pairs = c.closedTradeDetails;
+  const reconciled = Array.isArray(pairs) && pairs.length > 0 && pairs.length === c.closedTrades &&
+    byId.size === fills.length && pairs.length === fills.filter(f => f.side === 'SELL').length &&
+    pairs.every(t => {
+      const buy = byId.get(t.buyTradeId), sell = byId.get(t.sellTradeId);
+      if (buy?.side !== 'BUY' || sell?.side !== 'SELL' || buy.code !== t.code || sell.code !== t.code ||
+          buy.quantity !== t.shares || sell.quantity !== t.shares || closed.has(t.buyTradeId) ||
+          closed.has(t.sellTradeId)) return false;
+      closed.add(t.buyTradeId);
+      closed.add(t.sellTradeId);
+      return true;
+    });
+  const baseCents = fills.reduce((s, f) => s + cents(f.fee), 0);
   const stressed = multiples.map(m => {
-    const feeSum = fills.reduce((s, f) => {
-      const grossCents = Math.round(f.amount * 100);
-      return s + (Math.round(grossCents * feeBps * m / 10000) + (f.side === 'SELL' ? Math.round(grossCents * sellTaxBps * m / 10000) : 0)) / 100;
-    }, 0);
-    const netPnl = c.realizedPnl - (feeSum - baseFee);
+    const dailyDelta = new Map();
+    let delta = 0, realizedDelta = 0;
+    for (const f of fills) {
+      const gross = cents(f.amount);
+      const change = Math.round(gross * feeBps * m / 10000) +
+        (f.side === 'SELL' ? Math.round(gross * sellTaxBps * m / 10000) : 0) - cents(f.fee);
+      delta += change;
+      if (closed.has(f.tradeId)) realizedDelta += change;
+      dailyDelta.set(f.tradingDay, (dailyDelta.get(f.tradingDay) ?? 0) + change);
+    }
     let cumulative = 0, peak = -Infinity, maxDrawdown = 0;
+    let complete = c.equityCurve.length > 0;
     const curve = c.equityCurve.map(e => {
-      cumulative += [...(byDay.get(e.day) ?? [])].reduce((s, f) => s + (f.fee(m) - f.fee(1)), 0);
-      const equity = e.equity - cumulative;
+      cumulative += dailyDelta.get(e.day) ?? 0;
+      if (!finite(e.equity)) {
+        complete = false;
+        return { day: e.day, equity: null };
+      }
+      const equity = (cents(e.equity) - cumulative) / 100;
       peak = Math.max(peak, equity);
       maxDrawdown = Math.max(maxDrawdown, peak > 0 ? (peak - equity) / peak : 0);
-      return { day: e.day, equity: round(equity, 2) };
+      return { day: e.day, equity };
     });
-    return { multiple: m, feeSum: round(feeSum, 2), feeDelta: round(feeSum - baseFee, 2),
-      netPnl: round(netPnl, 2), maxDrawdownPct: round(maxDrawdown * 100, 4),
+    return { multiple: m, feeSum: (baseCents + delta) / 100, feeDelta: delta / 100,
+      realizedFeeDelta: reconciled ? realizedDelta / 100 : null,
+      netPnl: reconciled && finite(c.realizedPnl) ? (cents(c.realizedPnl) - realizedDelta) / 100 : null,
+      maxDrawdownPct: complete ? round(maxDrawdown * 100, 4) : null,
       finalEquity: curve.length ? curve.at(-1).equity : null, curve };
   });
   return { mode: 'original-ledger-fee-formula-cost-stress', feeBps, sellTaxBps,
-    fills: fills.length, baseFee: round(baseFee, 2), realizedPnl: c.realizedPnl,
+    fills: fills.length, baseFee: baseCents / 100, realizedPnl: c.realizedPnl,
     baselineRealizedPnl: business.baseline.realizedPnl,
     simpleBaselineMaxDrawdownPct: business.baseline.maxDrawdownPct,
     originalMaxDrawdownPct: c.maxDrawdownPct, stressed,
-    declaration: '压力倍数由原账本真实费率推导，用 createPaperOrderLedger 的整数分费用公式重算；模拟成交非实盘、零成交不记为收益、净成本后不宣称盈利' };
+    declaration: '压力倍数由原账本真实费率推导，用 createPaperOrderLedger 的整数分费用公式重算；账户扣全部费用，已实现盈亏仅计配对平仓，估值缺失时回撤未知。模拟成交非实盘、零成交不记为收益、净成本后不宣称盈利' };
 }
 
 function ablationNetGain(frame, fit, ids, horizon, business) {
