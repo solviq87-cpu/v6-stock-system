@@ -1,0 +1,86 @@
+{
+  "sourceSHA256": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+  "clocks": [
+    {
+      "source": "tencent",
+      "observations": [
+        {
+          "age": 5440,
+          "base": true,
+          "baseReason": null,
+          "immediate": "recent-unverified",
+          "immediateReason": null
+        },
+        {
+          "age": 15000,
+          "base": true,
+          "baseReason": null,
+          "immediate": "recent-unverified",
+          "immediateReason": null
+        },
+        {
+          "age": 15001,
+          "base": true,
+          "baseReason": null,
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        },
+        {
+          "age": 600000,
+          "base": true,
+          "baseReason": null,
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        },
+        {
+          "age": 600001,
+          "base": false,
+          "baseReason": "base-window-expired",
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        }
+      ]
+    },
+    {
+      "source": "sina",
+      "observations": [
+        {
+          "age": 5440,
+          "base": true,
+          "baseReason": null,
+          "immediate": "recent-unverified",
+          "immediateReason": null
+        },
+        {
+          "age": 15000,
+          "base": true,
+          "baseReason": null,
+          "immediate": "recent-unverified",
+          "immediateReason": null
+        },
+        {
+          "age": 15001,
+          "base": true,
+          "baseReason": null,
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        },
+        {
+          "age": 600000,
+          "base": true,
+          "baseReason": null,
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        },
+        {
+          "age": 600001,
+          "base": false,
+          "baseReason": "base-window-expired",
+          "immediate": "stale",
+          "immediateReason": "stale-original-time"
+        }
+      ]
+    }
+  ],
+  "scope": "Same original receipts. The first evaluation reuses the published cutoff. The later four publication clocks are controlled, no new quote is supplied, and live status is not certified."
+}

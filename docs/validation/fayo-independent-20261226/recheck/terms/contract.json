@@ -1,0 +1,116 @@
+{
+  "node": "v22.23.4",
+  "hashes": {
+    "market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+    "data-source-lineage.js": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+    "refresh-cadence.js": "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8",
+    "ifind-free-budget.js": "5fc940686e33b3607662120d9233c088ec17b5cfa57f81ce9293a3f3dc78bf2a",
+    "ifind-stock-quote.js": "2cd3dbaf335d819f34810ac54526677d2cdf4739335ae1248e8527948baf7ac2",
+    "itick-stock-quote.js": "358c5516a5342fcb758af7192bf96a5167451a6ce982275b612242f70a5e245b",
+    "source-commercial-evidence.js": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+    "market-source-cadence.js": "a6f9ddcce1c11cc2b6bcc4967b2b97290327db3aaefbf0bdb704be15f1501571"
+  },
+  "routeCount": 126,
+  "upstreamGroupCount": 81,
+  "unresolved": [
+    "ashare",
+    "cnequity-official",
+    "finance-datareader",
+    "openbb",
+    "qlib",
+    "vnpy",
+    "tickflow",
+    "ashareapi"
+  ],
+  "underlyingProvidersVerified": 0,
+  "authorizedLiveFeedsVerified": 0,
+  "hosts": {
+    "push2.eastmoney.com": "eastmoney",
+    "push2his.eastmoney.com": "eastmoney",
+    "push2ex.eastmoney.com": "eastmoney",
+    "qt.gtimg.cn": "tencent",
+    "web.ifzq.gtimg.cn": "tencent",
+    "hq.sinajs.cn": "sina",
+    "finance.sina.com.cn": "sina",
+    "quantapi.51ifind.com": "ths",
+    "www.10jqka.com.cn": "ths",
+    "fuyao.aicubes.cn": "ths",
+    "api.zizizaizai.com": "zzshare",
+    "www.szse.cn": "other",
+    "www.sse.com.cn": "other",
+    "www.bse.cn": "other"
+  },
+  "layers": {
+    "focus": {
+      "producerMs": 5000,
+      "maxGapMs": 10000,
+      "producer": "market-tick"
+    },
+    "sectorFlow": {
+      "producerMs": 10000,
+      "producer": "sectorsZT",
+      "sourceCadenceMs": 60000
+    },
+    "limitPool": {
+      "producerMs": 10000,
+      "producer": "sectorsZT",
+      "sourceCadenceMs": 10000
+    },
+    "allMarket": {
+      "producerMs": 600000,
+      "producer": "allStocks"
+    },
+    "global": {
+      "producerMs": 60000,
+      "producer": "global"
+    }
+  },
+  "cadence": {
+    "industry-flow": 60000,
+    "concept-flow": 60000,
+    "cls-review-pool": 60000,
+    "limit-up-clock": 10000,
+    "limit-down-count": 10000
+  },
+  "rates": [
+    {
+      "simulatedStatus": 429,
+      "retryAfterSec": 4,
+      "sameFamilyHoldMs": 60000,
+      "unrelatedFamilyHoldMs": 0
+    },
+    {
+      "simulatedStatus": 429,
+      "retryAfterSec": 121,
+      "sameFamilyHoldMs": 121000,
+      "unrelatedFamilyHoldMs": 0
+    },
+    {
+      "simulatedStatus": 403,
+      "retryAfterSec": 5,
+      "sameFamilyHoldMs": 900000,
+      "unrelatedFamilyHoldMs": 0
+    },
+    {
+      "simulatedStatus": 403,
+      "retryAfterSec": 960,
+      "sameFamilyHoldMs": 960000,
+      "unrelatedFamilyHoldMs": 0
+    }
+  ],
+  "ifind": {
+    "absentReason": "credentials-required",
+    "absentCalls": 0,
+    "testCells": 8,
+    "missing": false,
+    "first": true,
+    "afterOne": 4,
+    "second": true,
+    "afterTwo": 0,
+    "third": false,
+    "aboveCap": false,
+    "prior": false,
+    "balance": 8
+  },
+  "scope": "Default local policy and controlled inputs only. Attributed to an actual request only if the caller uses this governor. No permission, numerical provider quota, bill, real account or paid adapter was tested."
+}

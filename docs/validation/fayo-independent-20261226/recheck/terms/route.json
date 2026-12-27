@@ -1,0 +1,250 @@
+{
+  "inputs": {
+    "focus.json": "f67b49b5fa31f88d04af642d16bc5f0b0add10176bfb0ed4809c6bc28d9d77eb",
+    "fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "focus-route.json": "14dc5a5d1e5466cbcd5ceabccff51b7237a67b240a30feb2d8116a70cf3f7cbc",
+    "fayo-1149-focus-page.json": "807665d5cd7054400923e182fa1514234eaf45729989d1694644e2c8ac2dca50",
+    "intraday-batches.csv": "faa22a3c52dd58e508950f542deba219351e578e659e0dac85a1b2a24828649a",
+    "prior-batches.csv": "84750af6676d84fa4c6b91a8fd2618227f16d26223e20e3ae2d92e69b7a002bd",
+    "gov.json": "e938590648bbfddf72e81e7c71310f6c31a58e1bdd2bca25cedbc8097ebce2f2",
+    "starts.json": "d3ec9f3fd9d40d243835c3fe1eca67d471a882e4c4ea69b06862bf88c17a5f5a"
+  },
+  "actualLastRoute": [
+    {
+      "first": "eastmoney",
+      "publishedAt": 1797903480310,
+      "reason": "insufficient-history",
+      "samePublicSample": true,
+      "selectedAt": 1797903478025
+    }
+  ],
+  "focus22": {
+    "completeBatches": 18,
+    "requested": 1512,
+    "perBatch": 84,
+    "pairedBatches": 18,
+    "primaryLocalHold": 1344,
+    "primaryUnavailable": 168,
+    "maxAllDispatchedBatches": 2,
+    "backupInWindow": 1511,
+    "backupLate": 1,
+    "lastBatchOutsideScreen": 78
+  },
+  "focus25": [
+    {
+      "session": "am",
+      "width": 1440,
+      "snapshot": 1798169377878,
+      "batches": 128,
+      "requested": 2456,
+      "held": 2434,
+      "unavailable": 22,
+      "backupHeld": 11,
+      "backupInWindow": 2441,
+      "backupStale": 4,
+      "advanced5to10": 1281,
+      "last15s": {
+        "requested": 11,
+        "auditable": 11,
+        "eligible15s": 11
+      }
+    },
+    {
+      "session": "am",
+      "width": 390,
+      "snapshot": 1798169383877,
+      "batches": 128,
+      "requested": 2458,
+      "held": 2436,
+      "unavailable": 22,
+      "backupHeld": 11,
+      "backupInWindow": 2444,
+      "backupStale": 3,
+      "advanced5to10": 1283,
+      "last15s": {
+        "requested": 11,
+        "auditable": 11,
+        "eligible15s": 11
+      }
+    },
+    {
+      "session": "pm",
+      "width": 1440,
+      "snapshot": 1798181794746,
+      "batches": 128,
+      "requested": 2019,
+      "held": 2019,
+      "unavailable": 0,
+      "backupHeld": 9,
+      "backupInWindow": 2009,
+      "backupStale": 1,
+      "advanced5to10": 1032,
+      "last15s": {
+        "requested": 9,
+        "auditable": 9,
+        "eligible15s": 9
+      }
+    },
+    {
+      "session": "pm",
+      "width": 390,
+      "snapshot": 1798181801354,
+      "batches": 128,
+      "requested": 2019,
+      "held": 2019,
+      "unavailable": 0,
+      "backupHeld": 9,
+      "backupInWindow": 2009,
+      "backupStale": 1,
+      "advanced5to10": 1041,
+      "last15s": {
+        "requested": 9,
+        "auditable": 9,
+        "eligible15s": 9
+      }
+    }
+  ],
+  "triggerControl": [
+    {
+      "scenario": "as-received",
+      "preferred": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scenario": "third-plus-1s",
+      "preferred": [
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "scenario": "unpaired",
+      "preferred": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scenario": "not-sent",
+      "preferred": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scenario": "repeated-clock",
+      "preferred": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "prior": [
+    {
+      "day": "2026-12-22",
+      "versions": 26,
+      "rosters": 1,
+      "tenMinuteComplete": 23,
+      "expected": 145132,
+      "observed10m": 136786,
+      "completeInputs": 0,
+      "maxGapWithinGroupMs": 604683,
+      "primary": {
+        "held": 10,
+        "unresolved": 3,
+        "reported-failed": 13
+      },
+      "backupBase10mIfReported": 70584,
+      "backup15sIfReported": 38073
+    },
+    {
+      "day": "2026-12-23",
+      "versions": 7,
+      "rosters": 1,
+      "tenMinuteComplete": 7,
+      "expected": 39081,
+      "observed10m": 39081,
+      "completeInputs": 0,
+      "maxGapWithinGroupMs": 641721,
+      "primary": {
+        "reported-failed": 3,
+        "held": 4
+      },
+      "backupBase10mIfReported": 16749,
+      "backup15sIfReported": 5215
+    }
+  ],
+  "day25": [
+    {
+      "session": "am",
+      "versions": 11,
+      "expectedPerVersion": 5584,
+      "cycleToPublish": {
+        "n": 11,
+        "minMs": 20901,
+        "maxMs": 48271,
+        "over600s": 0
+      },
+      "startToStart": {
+        "n": 10,
+        "minMs": 599996,
+        "maxMs": 600084,
+        "over600s": 8
+      },
+      "publicationToPublication": {
+        "n": 10,
+        "minMs": 578378,
+        "maxMs": 612232,
+        "over600s": 5
+      },
+      "timestampCheckedObservations": null,
+      "versionsWithQuoteAge": 0
+    },
+    {
+      "session": "pm",
+      "versions": 12,
+      "expectedPerVersion": 5584,
+      "cycleToPublish": {
+        "n": 12,
+        "minMs": 24204,
+        "maxMs": 51662,
+        "over600s": 0
+      },
+      "startToStart": {
+        "n": 11,
+        "minMs": 593516,
+        "maxMs": 600387,
+        "over600s": 9
+      },
+      "publicationToPublication": {
+        "n": 11,
+        "minMs": 586950,
+        "maxMs": 615388,
+        "over600s": 6
+      },
+      "timestampCheckedObservations": 67008,
+      "versionsWithQuoteAge": 12
+    }
+  ],
+  "localTiming": {
+    "recordedStartGapsMs": [
+      1002,
+      1038
+    ],
+    "afterCooldownMs": 406,
+    "simulatedStatus": 429
+  },
+  "scope": "Unavailability without a dispatch mark is not an upstream call. The last 78 requests in the historical focus run are outside its preceding 18-batch screen. The two UI widths are shown separately with their own read times and are never added. Natural publication intervals, actual collection duration and per-quote freshness are separate. Null is unknown. Historical transport and local rate controls do not establish entitlements or a spontaneous failback."
+}

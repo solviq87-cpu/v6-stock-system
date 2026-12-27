@@ -1,0 +1,300 @@
+{
+  "sha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "node": "v22.23.4",
+  "sources": {
+    "public/nova/muse-p1b-handler-complete.mjs": "a72caa10d685ad44123252a4fe04caa580b7309c5ea65cb46965936f6dcc252c",
+    "public/nova/muse-integration-hub.mjs": "69b55d6e6614e8bed3882d7636bed00b3dad3ea7aae7eb2a94a06c2c46f71af1",
+    "public/nova/takeover-04.mjs": "2e878eeaa50156b023c1357109faebba690f909a5c6fe37ec88e999abf63ef45",
+    "public/nova/risk-position-evidence.mjs": "7a187a11d5b8438ed46a0db1aac60c19c77d662aed7e7db165e9db4700ff43e8"
+  },
+  "scope": "Isolated title handler and dispatch hub only. Fixture stock, quantity, mark and denominator from the prior linked-news controls. Synthetic notice links, no real weight, approval, trade, configuration, external call or notification.",
+  "sourceInput": "7e6286dd65b71d8301d25af7acaa537a82271b78412fb43b79db341a63a6b979",
+  "cases": [
+    {
+      "name": "absent",
+      "held": [
+        "603228"
+      ],
+      "weight": null,
+      "linkCodes": null,
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": null,
+      "reportedCount": 0,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "null-weight",
+      "held": [
+        "603228"
+      ],
+      "weight": null,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": null,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "zero",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "upper",
+      "held": [
+        "603228"
+      ],
+      "weight": 100,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 100,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "weight-over",
+      "held": [
+        "603228"
+      ],
+      "weight": 101,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "rejected",
+      "dispatch": "rejected",
+      "acceptance": "not-formally-accepted",
+      "missing": [
+        "hedge-weight"
+      ],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "weight-under",
+      "held": [
+        "603228"
+      ],
+      "weight": -1,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "rejected",
+      "dispatch": "rejected",
+      "acceptance": "not-formally-accepted",
+      "missing": [
+        "hedge-weight"
+      ],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "unknown-label",
+      "held": [
+        "603228"
+      ],
+      "weight": "unknown",
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": "unknown",
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "numeric-string",
+      "held": [
+        "603228"
+      ],
+      "weight": "20",
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": "20",
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "boolean",
+      "held": [
+        "603228"
+      ],
+      "weight": false,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": false,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "other",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "600884"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "mixed",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "603228",
+        "600884"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 2,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "sold",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "600884"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 1,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "both-held",
+      "held": [
+        "603228",
+        "600884"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "603228",
+        "600884"
+      ],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 2,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "missing-price",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "603228"
+      ],
+      "state": "rejected",
+      "dispatch": "rejected",
+      "acceptance": "not-formally-accepted",
+      "missing": [
+        "concentration-input"
+      ],
+      "concentration": null
+    },
+    {
+      "name": "non-list",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": null,
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 0,
+      "missing": [],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "invalid-code",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [
+        "6032"
+      ],
+      "state": "rejected",
+      "dispatch": "rejected",
+      "acceptance": "not-formally-accepted",
+      "missing": [
+        "announcement-link"
+      ],
+      "concentration": 1.862700916328677
+    },
+    {
+      "name": "empty",
+      "held": [
+        "603228"
+      ],
+      "weight": 0,
+      "linkCodes": [],
+      "state": "code-complete",
+      "dispatch": "code-complete",
+      "acceptance": "not-formally-accepted",
+      "reportedWeight": 0,
+      "reportedCount": 0,
+      "missing": [],
+      "concentration": 1.862700916328677
+    }
+  ]
+}

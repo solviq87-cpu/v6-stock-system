@@ -39,7 +39,7 @@ def verify(repo):
    return
   assert sha(repo/path)==expected,path
   hashes[path]=expected
- for f,k in [('catalog','hashes'),('clock','inputs'),('intraday','inputs'),('price-check','files'),('focus-route','files'),('focus','paths')]:
+ for f,k in [('catalog','hashes'),('clock','inputs'),('intraday','inputs'),('prior-clocks','inputs'),('price-check','files'),('focus-route','files'),('focus','paths')]:
   for file,h in load(f)[k].items():bind(('docs/validation/' if f=='focus' else '')+file,h)
  for f,h in load('sector-contract')['originalFiles'].items():
   bind('V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/'+f,h)
@@ -71,6 +71,14 @@ def verify(repo):
  assert len(load('revised')['pages'])==6 and len(load('revised')['probes'])==12
  assert len(read('relations.csv'))==load('relations')['pairs']==91
  assert load('links')['pricesMatchedTX']==39
+ assert len(read('prior-batches.csv'))==load('prior-clocks')['originalVersions']==33
+ assert len(read('first-on-time.csv'))==131
+ a=load('head522f/check')
+ assert a['marketOriginalIDs']==50 and not a['marketOriginalChanges'] and a['cachedSourceRecheck']
+ assert load('head522f/news')['original']['compared']==97 and load('head522f/quote-clock')['archived21']['publishedWithin15s']==43
+ assert load('head522f/turnover')['original23']['boundaryStockVersions']==40
+ assert load('head522f/move')['proposed']['reportedHits']==len(load('head522f/move')['proposed']['all']['entries'])==6
+ assert sha(BASE/'head522f/C38-clock.diff')==a['C38Proposal']
  old=load('sector-legacy');new=load('sector-series');rank=load('sector-order')
  assert old['themeSlots']==108 and old['observedSlots']==17
  assert old['fullSameThemeSeries']==0 and max(abs(p['deltaPp']) for p in old['coreObserved'])<.005
@@ -93,7 +101,7 @@ def verify(repo):
  tests={p.name:tap(p) for p in sorted(BASE.glob('*-checks.tap'))}
  assert all(x['pass']==x['tests'] for x in tests.values())
  rejected={p.name:tap(p) for p in sorted((BASE/'rejected').glob('*.tap'))}
- return dict(candidate=HEAD,originalOpenSHA256=sha(opened),originalTotal=len(src),assigned=len(wanted),decisions=decisions,recommendations=[r['id'] for r in rows if r['decision']=='建议通过'],otherCandidateInputs=len(hashes),uniqueSourceReceipts=len(receipt),bodyHashesReadAtCollection=234,szseAShareDays=totals['a'],marketBatches=len(batches),proposedFiles=ob['files'],targetedOnly=tests,combined=recorded['targeted']['result'],earlierAttempts=rejected,scope='Offline joins of retained observations, receipts and pinned candidate files. Source bodies remain in the private archive. Test groups overlap. No formal acceptance, runtime collection, signing, delivery or trading.')
+ return dict(candidate=HEAD,supplement=a['candidate'],C38=tap(BASE/'head522f/c38.tap'),originalOpenSHA256=sha(opened),originalTotal=len(src),assigned=len(wanted),decisions=decisions,recommendations=[r['id'] for r in rows if r['decision']=='建议通过'],otherCandidateInputs=len(hashes),uniqueSourceReceipts=len(receipt),bodyHashesReadAtCollection=234,szseAShareDays=totals['a'],marketBatches=len(batches),proposedFiles=ob['files'],targetedOnly=tests,combined=recorded['targeted']['result'],earlierAttempts=rejected,scope='Offline joins of retained observations, receipts and pinned candidate files. Source bodies remain in the private archive. Test groups overlap. No formal acceptance, runtime collection, signing, delivery or trading.')
 def inventory():
  return {str(p.relative_to(BASE)):sha(p) for p in sorted(BASE.rglob('*')) if p.is_file() and p.name!='sha256.csv' and '__pycache__' not in p.parts}
 if __name__=='__main__':

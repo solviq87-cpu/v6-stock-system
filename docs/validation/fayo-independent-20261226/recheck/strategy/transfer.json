@@ -1,0 +1,367 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "plan": "d5c75fdaaaeecd19f1cf2fb0c45eff88b78fc4a596244a9eae44d9c3dcc90772",
+  "completionUTC": "2026-12-27T04:59:59.044091+00:00",
+  "sourceSummary": {
+    "plan": "ba36d5f86b293b38d4bd642195a7bfc1df30b7505917460471adefb13504896c",
+    "source": "SZSE1815 plus late ex-date memo and prior-reference screen. Local no-event identity scenario only.",
+    "adjustmentScope": "Identity multiplied by one over local 21-session no-event windows only, not certified or vendor-adjusted. Original receipts not modified.",
+    "method": "SZSE all-transaction CNY and shares, public report granularity. Original public-factor-features, includeTrend=true, retrospective",
+    "native": "812d1305a0da6b07bc05ba76c236cd7cf418f508284a14d61307872f47131bae",
+    "archive": "9ae28937478d0d2a5c6c1d82c1da04e83b1c2d35d9dd589e096654c3d31eb395",
+    "memo": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+    "windowCount": 2700,
+    "identities": 2466,
+    "state": {
+      "available": 2466,
+      "short_or_flagged": 234
+    },
+    "cells": {
+      "qlib_cord20": {
+        "finite": 2466
+      },
+      "qlib_vsumd20": {
+        "finite": 2466
+      },
+      "qlib_wvma20": {
+        "finite": 2466
+      },
+      "amihud_illiq20_rmb": {
+        "finite": 2466
+      },
+      "qlib_sumd20": {
+        "finite": 2466
+      }
+    },
+    "ids": [
+      "qlib_cord20",
+      "qlib_vsumd20",
+      "qlib_wvma20",
+      "amihud_illiq20_rmb",
+      "qlib_sumd20"
+    ],
+    "vintage": "2026-12-27T04:56:43.139Z",
+    "controls": {
+      "noAmountUnit": {
+        "status": "partial",
+        "reasons": [
+          "ACTUAL_CNY_AMOUNT_REQUIRED"
+        ],
+        "amountPresent": false
+      },
+      "amountEstimated": {
+        "status": "partial",
+        "reasons": [
+          "ACTUAL_CNY_AMOUNT_REQUIRED"
+        ],
+        "amountPresent": false
+      },
+      "amountWrongUnit": {
+        "status": "partial",
+        "reasons": [
+          "MIXED_AMOUNT_METADATA"
+        ],
+        "amountPresent": false
+      },
+      "amountMissing": {
+        "status": "partial",
+        "reasons": [
+          "MISSING_OR_INVALID_AMOUNT"
+        ],
+        "amountPresent": false
+      },
+      "noAdjustment": {
+        "status": "unavailable",
+        "reasons": [
+          "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+        ],
+        "amountPresent": false
+      },
+      "early": {
+        "status": "unavailable",
+        "reasons": [
+          "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+        ],
+        "amountPresent": false
+      },
+      "clockAfterCutoff": {
+        "status": "unavailable",
+        "reasons": [
+          "BAR_NOT_AVAILABLE_AT_CUTOFF"
+        ],
+        "amountPresent": false
+      },
+      "conflictingSymbol": {
+        "status": "unavailable",
+        "reasons": [
+          "SECURITY_IDENTITY_CONFLICT"
+        ],
+        "amountPresent": false
+      },
+      "missingDay": {
+        "status": "unavailable",
+        "reasons": [
+          "INSUFFICIENT_BAR_HISTORY"
+        ],
+        "amountPresent": false
+      },
+      "priceRevision": {
+        "changed": [
+          "qlib_cord20",
+          "qlib_wvma20",
+          "amihud_illiq20_rmb",
+          "qlib_sumd20"
+        ],
+        "hashChanged": true
+      },
+      "volumeRevision": {
+        "changed": [
+          "qlib_cord20",
+          "qlib_vsumd20",
+          "qlib_wvma20"
+        ],
+        "hashChanged": true
+      },
+      "futureSame": true,
+      "earlyReceiptVenue": {
+        "symbol": "001221",
+        "asOf": "2026-09-28",
+        "actual": "2026-12-27T04:56:43.139Z",
+        "historical": {
+          "status": "unavailable",
+          "reasons": [
+            "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+          ],
+          "amountPresent": false
+        }
+      }
+    },
+    "canTrade": false,
+    "promoted": false
+  },
+  "calendar": [
+    "2026-09-28",
+    "2026-12-25"
+  ],
+  "firstPostFit": "2026-11-16",
+  "firstTail": "2026-12-07",
+  "known": [
+    40,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    40,
+    40,
+    41,
+    41,
+    41,
+    43,
+    43,
+    43,
+    43,
+    43,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    41,
+    41,
+    41,
+    41,
+    41,
+    42,
+    42,
+    44,
+    44,
+    43,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    41,
+    41,
+    41,
+    41,
+    41,
+    42
+  ],
+  "observationCount": 2466,
+  "featureCount": 12330,
+  "maximumDifference": {
+    "qlib_cord20": 5.329070518200751e-15,
+    "qlib_vsumd20": 0.0,
+    "qlib_wvma20": 5.88418203051333e-15,
+    "amihud_illiq20_rmb": 3.7223127564886245e-24,
+    "qlib_sumd20": 2.3314683517128287e-15
+  },
+  "inputFailures": {
+    "ex_memo": 234
+  },
+  "outcomeCounts": {
+    "1": {
+      "price_only": 2415,
+      "ex_memo": 9,
+      "unmatured": 42
+    },
+    "3": {
+      "conditional": 2298,
+      "ex_memo": 25,
+      "closing_limit_down": 14,
+      "opening_limit_up": 5,
+      "unmatured": 124
+    },
+    "5": {
+      "conditional": 2198,
+      "ex_memo": 41,
+      "closing_limit_down": 16,
+      "opening_limit_up": 5,
+      "unmatured": 206
+    },
+    "10": {
+      "conditional": 1956,
+      "ex_memo": 76,
+      "closing_limit_down": 14,
+      "opening_limit_up": 5,
+      "unmatured": 415
+    },
+    "20": {
+      "conditional": 1492,
+      "ex_memo": 121,
+      "closing_limit_down": 11,
+      "opening_limit_up": 5,
+      "unmatured": 837
+    }
+  },
+  "selectionSha256": "99df7962e88af53a2cb30bf2028f040f734f108c523b0c0954a08e9549057eb4",
+  "selectionCount": 2700,
+  "failureCount": 2205,
+  "pairedRows": 2250,
+  "primary": {
+    "qlib_cord20": {
+      "paired": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-12-02",
+        "2026-12-10",
+        "2026-12-18"
+      ],
+      "missed": [],
+      "deltaBp": [
+        0.0,
+        -6.816360956,
+        0.0,
+        15.104755674,
+        131.83962588
+      ],
+      "meanDelta": 28.02560412,
+      "signFlipP": 0.5,
+      "bonferroniFive": 1
+    },
+    "qlib_vsumd20": {
+      "paired": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-12-02",
+        "2026-12-10",
+        "2026-12-18"
+      ],
+      "missed": [],
+      "deltaBp": [
+        31.40337924,
+        0.0,
+        -334.550384986,
+        87.647929378,
+        0.0
+      ],
+      "meanDelta": -43.099815274,
+      "signFlipP": 1.0,
+      "bonferroniFive": 1
+    },
+    "qlib_wvma20": {
+      "paired": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-12-02",
+        "2026-12-10",
+        "2026-12-18"
+      ],
+      "missed": [],
+      "deltaBp": [
+        -455.272447352,
+        254.839195934,
+        -514.939345604,
+        -155.887845324,
+        131.83962588
+      ],
+      "meanDelta": -147.884163293,
+      "signFlipP": 0.375,
+      "bonferroniFive": 1
+    },
+    "amihud_illiq20_rmb": {
+      "paired": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-12-02",
+        "2026-12-10",
+        "2026-12-18"
+      ],
+      "missed": [],
+      "deltaBp": [
+        0.0,
+        0.0,
+        0.0,
+        0.940928661,
+        0.0
+      ],
+      "meanDelta": 0.188185732,
+      "signFlipP": 1.0,
+      "bonferroniFive": 1
+    },
+    "qlib_sumd20": {
+      "paired": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-12-02",
+        "2026-12-10",
+        "2026-12-18"
+      ],
+      "missed": [],
+      "deltaBp": [
+        -87.431889536,
+        0.0,
+        -532.326040244,
+        40.5115101,
+        150.392684421
+      ],
+      "meanDelta": -85.770747052,
+      "signFlipP": 0.75,
+      "bonferroniFive": 1
+    }
+  },
+  "trainingRepeated": false,
+  "weightsChanged": false,
+  "realForwardDaysAdded": 0,
+  "productionTrialsAdded": 0
+}

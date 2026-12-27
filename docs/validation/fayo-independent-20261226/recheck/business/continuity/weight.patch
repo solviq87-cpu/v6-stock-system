@@ -1,0 +1,14 @@
+--- a/V6_BO/public/nova/muse-p1b-handler-complete.mjs
++++ b/V6_BO/public/nova/muse-p1b-handler-complete.mjs
+@@ -403,7 +403,9 @@
+   SYS41(p){ const r=concentration(p?.positions,p?.netAssets);const miss=[];
+     if(r.kind==='missing')miss.push('concentration-input');
+-    if(fin(p?.hedgeWeightPct)&&(p.hedgeWeightPct<0||p.hedgeWeightPct>100))miss.push('hedge-weight');
++    if(p?.hedgeWeightPct!=null&&(!fin(p.hedgeWeightPct)||p.hedgeWeightPct<0||p.hedgeWeightPct>100))miss.push('hedge-weight');
++    const held=new Set((arr(p?.positions)??[]).filter(x=>x?.qty>0).map(x=>String(x.code)));
++    if(p?.announcementRisks!=null&&!arr(p.announcementRisks))miss.push('announcement-link');
+     for(const a of arr(p?.announcementRisks)??[])
+-      if(!code6(a?.code)||!str(a?.level))miss.push('announcement-link');
++      if(!code6(a?.code)||!held.has(a.code)||!str(a?.level))miss.push('announcement-link');
+     return miss.length?bad('SYS41',{concentration:r},miss)
+       :ok('SYS41',{concentration:r,hedgeWeightPct:p?.hedgeWeightPct??null,

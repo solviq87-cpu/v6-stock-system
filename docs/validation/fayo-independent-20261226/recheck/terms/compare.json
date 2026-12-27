@@ -1,0 +1,59 @@
+{
+  "candidate": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "original": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "version": "v22.23.4",
+  "priorEvidenceChecked": 106,
+  "openSHA256": "c5472d019494110cb166135384b72d6f4995f977da225b3fcead9cca1980c2e8",
+  "changedV6": [
+    "V6_BO/public/nova/opportunity-radar.js",
+    "V6_BO/public/nova/radar-card-check.mjs",
+    "V6_BO/public/nova/tianshu.html",
+    "V6_BO/public/sw.js",
+    "V6_BO/tests/fayo-quant-radar-clock.test.mjs"
+  ],
+  "unchangedC38": {
+    "public/nova/phoenix-card-readouts.mjs": "5649829331294d72c1688b315dc7a5387e72ade85c798c2f11f60603ccca20df",
+    "src/core/recommendation-evidence-review.js": "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3",
+    "src/core/kline-source-continuity.js": "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5",
+    "src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+  },
+  "nativeC38Cases": [
+    "C38 preserves scope when max=1 truncates the hit list and labels current vs cumulative movement",
+    "C38 never turns incomplete, contradictory or legacy evidence into a verified zero",
+    "C38 clears the item and its claim on expiry, backward time and incomplete coverage receipts",
+    "C38 rejects duplicate symbols, future inputs and a cumulative gain inconsistent with raw endpoints",
+    "C38 the native original public confirmation expires on its quote, survives neither a reversed clock nor a failed read",
+    "C38 invalid, conflicting, waiting, stale, future, suspended or off-session rows cannot carry a green dot or publish a current quote",
+    "C38 retained discoveries and signal logs cannot resuscitate a current confirmation",
+    "C38 keeps the existing radar link and makes the editor review discoverable",
+    "C38 a validated original empty batch, missing state and an incomplete archive show different messages",
+    "C38 a recent quote cannot authorize a later revision or one future part of a merged radar row"
+  ],
+  "miniSHA256": "8c78a8b99a8e892d90c31ae1a55847d1dc20c38ca2d0d8766693f0a32a1d2c12",
+  "proposalSHA256": "1a9a82a352b3331ded90026f315d0b680f9f7228179937b2ef9c3a71e8d52f5f",
+  "miniResults": {
+    "native": {
+      "delayMs": 2426,
+      "reported": 1,
+      "evaluated": 1,
+      "visible": false,
+      "rejectedFutureAtPlus1ms": true,
+      "exit": 1,
+      "reportSHA256": "c42c7330a1b1da1ed267f5d20a094c90a6b0ba124351867c6d50ed90f07f81aa"
+    },
+    "proposed": {
+      "delayMs": 2426,
+      "reported": 1,
+      "evaluated": 1,
+      "visible": true,
+      "rejectedFutureAtPlus1ms": true,
+      "exit": 0,
+      "reportSHA256": "193ab6d4bdf84d875239ab4752e5aaa36b0ad60fd94e9cc7e04eb14a295e0798"
+    }
+  },
+  "retainedComparison": "77e9a423c1f86a1e6c60e4a6c93ed61c6104a0219a2bc43280869284645ee387",
+  "replayedCachedQuotes": true,
+  "scope": "Same C38 scanner and reader. mini outputs match both previous records byte for byte. Historical focus and price replays identical. No new sampling, signature, or status change."
+}

@@ -1,0 +1,661 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "sourceHashes": {
+    "public/nova/research-extensions.js": "3e3dc4d738d365550fe1d118ca25ae5de1ad183336b175353234cd651e25699b",
+    "src/core/native-strategy-daily-runner.js": "84dd5b4ded35add2f544af67ecc95ff691fc0550585205b65f20a12d03a7b36f",
+    "strategies/a-share-strategy-pack.json": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534",
+    "src/core/historical-validation.js": "1e2ab20a15715f87d5de0d2053b80aa6d04c9842471acc279f817b4aabac80c9",
+    "src/strategy/rule-comparison.js": "015ba56c55b4b76969e8be835d27a3c67bd798af6922d1256a1ffa63305267a8",
+    "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+    "bazi.js": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c",
+    "public/nova/research.js": "132f950fdbf25abc7b754d4138f7a0a391819f07da9607f64e991166edf31c2f",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+  },
+  "evidenceSha256": "c1cbd2dad807c8381df4dcecf9f8479276d717304f1dd06c2b17c38a5f9633b4",
+  "runAt": "2026-12-27T05:09:14.154Z",
+  "controls": {
+    "fourteenWrongSymbol": {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "3b59c6ee61b1a8c3264392e329e14ca38a3de3b3dccd9dbc19996b27c1de00ea",
+      "responseSha256": "8de19da36faeccb1fb5d53888911bf0b11e8d96ed254db3f9f557d1047ae6e6c",
+      "ok": false,
+      "error": "规则对照失败: 四体系证券或交易日不一致，拒绝跨股跨日对照"
+    },
+    "baziLater": {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "5a07fc738b6bc1fa335a236945cd945b7e008d323b310696931f9c9833c307e1",
+      "responseSha256": "144343b2a268895c92f26c671955df05d4891fbe47d596f66e53dbdb13402960",
+      "ok": false,
+      "error": "规则对照失败: 历史记录晚于四体系交易日"
+    },
+    "gptFuture": {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "8f5d9089580fe62542a73eb5a588e4e7d418319a85ebf3e4749b63035159ce97",
+      "responseSha256": "8de19da36faeccb1fb5d53888911bf0b11e8d96ed254db3f9f557d1047ae6e6c",
+      "ok": false,
+      "error": "规则对照失败: 四体系证券或交易日不一致，拒绝跨股跨日对照"
+    },
+    "duplicate": {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "889db471b73c269e3a58d8f2988560742ac8502c4226ed034ba37cd1ec429275",
+      "responseSha256": "a8e4185545eb9d63c741cc673f196cfbb27c5e8f3630ba8c53bc7288f0df1eb8",
+      "ok": false,
+      "error": "规则对照失败: 四体系历史交易日无效、重复或倒序"
+    },
+    "requestDate": {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "ba58032903aec56035bcfda4523d418000f4ecefc67b396de39360d985e5a9c9",
+      "responseSha256": "8de19da36faeccb1fb5d53888911bf0b11e8d96ed254db3f9f557d1047ae6e6c",
+      "ok": false,
+      "error": "规则对照失败: 四体系证券或交易日不一致，拒绝跨股跨日对照"
+    },
+    "qfq": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "9a3ed29c3f51623fcc60cfedcdf50a45c79bf58b1ec1371d754091fe23a86cc2",
+      "responseSha256": "40972b8c48f673bae4a2c8d914742ab5f0ef36b8e99342dbe62f8ecbe2f9fb62",
+      "ok": false,
+      "error": "四套策略研究失败: 成交账本要求未复权价格"
+    },
+    "qfqScope": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "83bd866e7144769fdd75ae006357ce97ecb36dff74e12e00247e4464eaee4d4f",
+      "responseSha256": "a3b440700f15b9ca71a404d2f0ac2dab8d32b1599b937406904d0a02638e7e8e",
+      "ok": false,
+      "error": "四套策略研究失败: 历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted"
+    },
+    "qfqStock": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "49d381a797f6f780fb8b10d34c04a07869f8fdab64a1dceb802cc51827df830b",
+      "responseSha256": "a3b440700f15b9ca71a404d2f0ac2dab8d32b1599b937406904d0a02638e7e8e",
+      "ok": false,
+      "error": "四套策略研究失败: 历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted"
+    },
+    "qfqOnlyScope": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "30ac10c8399c35052a9c6b29141e01fb7ddd491b332003af761f5ea77830b391",
+      "responseSha256": "a3b440700f15b9ca71a404d2f0ac2dab8d32b1599b937406904d0a02638e7e8e",
+      "ok": false,
+      "error": "四套策略研究失败: 历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted"
+    },
+    "qfqOnlyStock": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "24da7b84af2aca360c7e237b944c613a07db7142f4041024c815657cb12a3e32",
+      "responseSha256": "a3b440700f15b9ca71a404d2f0ac2dab8d32b1599b937406904d0a02638e7e8e",
+      "ok": false,
+      "error": "四套策略研究失败: 历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted"
+    },
+    "unknownSnapshot": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "abd9dd733a32c707f9f30f06b920dbce92229046b7ecc01d31305222e00e4622",
+      "responseSha256": "489e467c01ad07ca6edf0eeedb3821ffa59e978f9e8820dc0f5e404834ddf4de",
+      "ok": false,
+      "error": "四套策略研究失败: 快照包含未知股票、非交易日或未来日期: 000586/2026-12-18"
+    },
+    "futurePython": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "cdce688c38661562957fb4ae390e83fd704c465254aae2c92c5c4ec93d3f710f",
+      "responseSha256": "a6e65a3d28ec57c7eefb2384026d8e4b00025246511258cbbda321bc2e581224",
+      "ok": false,
+      "error": "四套策略研究失败: Python证据包含未知股票、非交易日或未来日期: 000586/2026-12-18"
+    },
+    "crossed": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "5451df901c3b955fd1d35f7d69d1d9e4bdcb9bfc087f8df2555227ccc0ff6eaa",
+      "responseSha256": "98148e88f300f041cc5c36702a8d1891a67a6a07da7c29fb7bfa33bd9ebe3b01",
+      "ok": false,
+      "error": "四套策略研究失败: 快照来源或观察日期无效: 000586/2026-12-17"
+    },
+    "asymmetric": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "cae0ffe8a110c2a3f5a210ed2f65829ce1b2c1adb7302791c2b5230a34cf3de9",
+      "responseSha256": "c916a84a9baf62d62cf0c25bd2265ee1c5e1f267690a411d2d2f96fa2d1d0f77",
+      "ok": false,
+      "error": "四套策略研究失败: 各股票历史交易日未对齐"
+    },
+    "futureBar": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "4dbe210c045d523911930164e9580f4213ecd1290b404b11fe3a5f52c3a29947",
+      "responseSha256": "06c27f05a708dfefffc30b34dc5397a259dde2166331c1b6daedddb44b5c756b",
+      "ok": false,
+      "error": "四套策略研究失败: 历史行情包含超过截至日期的未来K线"
+    },
+    "duplicatedStock": {
+      "api": "/api/reference-strategy-research",
+      "status": 400,
+      "cache": "no-store",
+      "requestSha256": "cbbd8868a5264babd7db403875bda22d14780d0e50935545cce296b3339bc29e",
+      "responseSha256": "4f4306030226efa12df2b46ceddb1acb162f59f3825dd7672ded82346370ed09",
+      "ok": false,
+      "error": "四套策略研究失败: 股票代码无效或重复: 002045"
+    }
+  },
+  "browser": [
+    {
+      "width": 1440,
+      "requests": 8,
+      "iterations": [
+        {
+          "tag": "000586/2026-12-17",
+          "status": 200,
+          "sha256": "6d14d45e355f792846d1765c1d20f29c8f49c7f7c9711381c990889abc5baf7f",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "cross-date",
+          "status": 200,
+          "sha256": "144343b2a268895c92f26c671955df05d4891fbe47d596f66e53dbdb13402960",
+          "cleared": true,
+          "prior": 0
+        },
+        {
+          "tag": "002045/2026-12-17",
+          "status": 200,
+          "sha256": "97f3dcb3a9846b2193f7e3291f66734f745fb295b81da612504e8d354a8f6b3e",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "000586/2026-12-18",
+          "status": 200,
+          "sha256": "78f17ac67eb8f5b79210fcbc6cc40911e3080b75ff582e5255f58fbfc1a30e67",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "002045/2026-12-18",
+          "status": 200,
+          "sha256": "da7a5243df3a43f6195b4b44efe0cefd855ab9dd3bbde09fadc3086bd37b07db",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "native",
+          "status": 200,
+          "sha256": "bced1ee631255881dff8162fc9299aa449a2cac53d75a56c553bb09b142c876b",
+          "exactRows": 760,
+          "pages": 8
+        },
+        {
+          "tag": "qfq",
+          "status": 400,
+          "sha256": "40972b8c48f673bae4a2c8d914742ab5f0ef36b8e99342dbe62f8ecbe2f9fb62",
+          "cleared": true
+        },
+        {
+          "tag": "restore",
+          "status": 200,
+          "sha256": "361206f637226e2cd22eec577440bc78554ce8a60b0956e0db513874d19c71df",
+          "exactRows": 760,
+          "pages": 8
+        }
+      ],
+      "externalBlocked": 0,
+      "unsafeBlocked": 0,
+      "errors": 0,
+      "viewport": {
+        "inner": 1440,
+        "document": 1440
+      }
+    },
+    {
+      "width": 390,
+      "requests": 8,
+      "iterations": [
+        {
+          "tag": "000586/2026-12-17",
+          "status": 200,
+          "sha256": "6d14d45e355f792846d1765c1d20f29c8f49c7f7c9711381c990889abc5baf7f",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "cross-date",
+          "status": 200,
+          "sha256": "144343b2a268895c92f26c671955df05d4891fbe47d596f66e53dbdb13402960",
+          "cleared": true,
+          "prior": 0
+        },
+        {
+          "tag": "002045/2026-12-17",
+          "status": 200,
+          "sha256": "97f3dcb3a9846b2193f7e3291f66734f745fb295b81da612504e8d354a8f6b3e",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "000586/2026-12-18",
+          "status": 200,
+          "sha256": "78f17ac67eb8f5b79210fcbc6cc40911e3080b75ff582e5255f58fbfc1a30e67",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "002045/2026-12-18",
+          "status": 200,
+          "sha256": "da7a5243df3a43f6195b4b44efe0cefd855ab9dd3bbde09fadc3086bd37b07db",
+          "alignedRows": 14,
+          "prior": 0
+        },
+        {
+          "tag": "native",
+          "status": 200,
+          "sha256": "50a06fb2240ec7ee181cf1367cec1c3e6c7833d7f6c8787ea239a5946523ccc1",
+          "exactRows": 760,
+          "pages": 8
+        },
+        {
+          "tag": "qfq",
+          "status": 400,
+          "sha256": "40972b8c48f673bae4a2c8d914742ab5f0ef36b8e99342dbe62f8ecbe2f9fb62",
+          "cleared": true
+        },
+        {
+          "tag": "restore",
+          "status": 200,
+          "sha256": "652a2cf9eb7c5808a746740d8efce2e30218587745084beeb8841aeb0f4235c3",
+          "exactRows": 760,
+          "pages": 8
+        }
+      ],
+      "externalBlocked": 0,
+      "unsafeBlocked": 0,
+      "errors": 0,
+      "viewport": {
+        "inner": 390,
+        "document": 390
+      }
+    }
+  ],
+  "scope": "Ephemeral owner, localhost only. Two Chromium layouts, not physical devices.",
+  "single": [
+    {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "e1e4a8af152a4ee77922a123e601eb26e42960b6f0674b7fbcf938f2e30571eb",
+      "responseSha256": "6d14d45e355f792846d1765c1d20f29c8f49c7f7c9711381c990889abc5baf7f",
+      "identity": {
+        "symbol": "000586",
+        "date": "2026-12-17",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "verdict": "unknown",
+      "coverage": {
+        "total": 14,
+        "known": 5,
+        "passed": 2,
+        "failed": 3,
+        "unknown": 9,
+        "coverageRate": 0.3571,
+        "knownPassRate": 0.4
+      },
+      "passed": [
+        2,
+        10
+      ],
+      "failed": [
+        3,
+        4,
+        13
+      ],
+      "bazi": [
+        {
+          "id": "trend",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "板块"
+          ]
+        },
+        {
+          "id": "fund",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "资金流"
+          ]
+        },
+        {
+          "id": "position",
+          "status": "pass",
+          "score": 60,
+          "missing": []
+        },
+        {
+          "id": "support",
+          "status": "pass",
+          "score": 76,
+          "missing": []
+        }
+      ],
+      "gptUnknown": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "python": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "rankingModified": false,
+      "verifiedLive": false
+    },
+    {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "36f56e08562e51c4d13ec421907c25dbea3357751c11f2dd82bfa86e38235b56",
+      "responseSha256": "78f17ac67eb8f5b79210fcbc6cc40911e3080b75ff582e5255f58fbfc1a30e67",
+      "identity": {
+        "symbol": "000586",
+        "date": "2026-12-18",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "verdict": "unknown",
+      "coverage": {
+        "total": 14,
+        "known": 5,
+        "passed": 2,
+        "failed": 3,
+        "unknown": 9,
+        "coverageRate": 0.3571,
+        "knownPassRate": 0.4
+      },
+      "passed": [
+        2,
+        10
+      ],
+      "failed": [
+        3,
+        4,
+        13
+      ],
+      "bazi": [
+        {
+          "id": "trend",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "板块"
+          ]
+        },
+        {
+          "id": "fund",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "资金流"
+          ]
+        },
+        {
+          "id": "position",
+          "status": "pass",
+          "score": 66,
+          "missing": []
+        },
+        {
+          "id": "support",
+          "status": "pass",
+          "score": 80,
+          "missing": []
+        }
+      ],
+      "gptUnknown": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "python": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "rankingModified": false,
+      "verifiedLive": false
+    },
+    {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "dc7caab367ffb2fbf457af762e7381fb98948e83beec3b4aa0e83bfaa3b1ac96",
+      "responseSha256": "97f3dcb3a9846b2193f7e3291f66734f745fb295b81da612504e8d354a8f6b3e",
+      "identity": {
+        "symbol": "002045",
+        "date": "2026-12-17",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "verdict": "unknown",
+      "coverage": {
+        "total": 14,
+        "known": 5,
+        "passed": 3,
+        "failed": 2,
+        "unknown": 9,
+        "coverageRate": 0.3571,
+        "knownPassRate": 0.6
+      },
+      "passed": [
+        2,
+        3,
+        10
+      ],
+      "failed": [
+        4,
+        13
+      ],
+      "bazi": [
+        {
+          "id": "trend",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "板块"
+          ]
+        },
+        {
+          "id": "fund",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "资金流"
+          ]
+        },
+        {
+          "id": "position",
+          "status": "pass",
+          "score": 22,
+          "missing": []
+        },
+        {
+          "id": "support",
+          "status": "pass",
+          "score": 56,
+          "missing": []
+        }
+      ],
+      "gptUnknown": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "python": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "rankingModified": false,
+      "verifiedLive": false
+    },
+    {
+      "api": "/api/research/rule-comparison",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "e301e0ee878f32fc36e8882bd92ac8bfa31c313c260bf086cf4b014f3123e310",
+      "responseSha256": "da7a5243df3a43f6195b4b44efe0cefd855ab9dd3bbde09fadc3086bd37b07db",
+      "identity": {
+        "symbol": "002045",
+        "date": "2026-12-18",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "verdict": "unknown",
+      "coverage": {
+        "total": 14,
+        "known": 5,
+        "passed": 4,
+        "failed": 1,
+        "unknown": 9,
+        "coverageRate": 0.3571,
+        "knownPassRate": 0.8
+      },
+      "passed": [
+        2,
+        3,
+        10,
+        13
+      ],
+      "failed": [
+        4
+      ],
+      "bazi": [
+        {
+          "id": "trend",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "板块"
+          ]
+        },
+        {
+          "id": "fund",
+          "status": "unknown",
+          "score": null,
+          "missing": [
+            "资金流"
+          ]
+        },
+        {
+          "id": "position",
+          "status": "pass",
+          "score": 22,
+          "missing": []
+        },
+        {
+          "id": "support",
+          "status": "pass",
+          "score": 56,
+          "missing": []
+        }
+      ],
+      "gptUnknown": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "python": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "rankingModified": false,
+      "verifiedLive": false
+    }
+  ],
+  "native": {
+    "api": "/api/reference-strategy-research",
+    "status": 200,
+    "cache": "no-store",
+    "requestSha256": "4b99bfc29abaf383c6ec5958539ba4e1dc8ee430076c7b7a2e845788c565eb3d",
+    "responseSha256": "d5a616fd3b25a264f0bf687080f3be5e648a63f0a692503c82b931cd158eb9ec",
+    "splitDay": 75,
+    "asOf": "2026-12-17",
+    "fingerprint": "e9f3244cefc4f7f8a999d66a1c346a95c1c6fc3b18aaace97d8cb0cc30551fbc",
+    "stableSha256": "9d339b5a23d589a67e633b6516d5f6d7e2cbb1da0a0008ec024c17831890e807",
+    "records": 760,
+    "barTiming": {
+      "total": 190,
+      "missingReceipt": 0,
+      "visibleWithReceipt": 0,
+      "unavailable": 190
+    },
+    "coverage": {
+      "fourteen": {
+        "evaluated": 0,
+        "unknown": 190
+      },
+      "bazi": {
+        "evaluated": 0,
+        "unknown": 190
+      },
+      "gpt": {
+        "evaluated": 0,
+        "unknown": 190
+      },
+      "python": {
+        "evaluated": 0,
+        "unknown": 190
+      }
+    },
+    "reasons": {
+      "fourteen": {
+        "当日收盘K线在决策时点不可用": 190
+      },
+      "bazi": {
+        "当日收盘K线在决策时点不可用": 190
+      },
+      "gpt": {
+        "没有同日GPT因子快照": 190
+      },
+      "python": {
+        "缺少原生Python三轮执行证据": 190
+      }
+    },
+    "canTrade": false,
+    "verifiedLive": false
+  },
+  "engine": "156.0.8078.79",
+  "serverNetworkDenied": 0
+}

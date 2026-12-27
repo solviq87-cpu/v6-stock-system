@@ -1,0 +1,16 @@
+﻿id,ledger,originalReceipt,crossCheck,rule
+ACT05,正式签收,development,ids.csv#ACT05,仅引原号历史，不扩大范围
+ACT11,正式签收,external-review,ids.csv#ACT11,仅引原号历史，不扩大范围
+ACT12,正式签收,handoff-latest.md L1779,ids.csv#ACT12,独立历史授权，未套用其他原号
+ACT14,尚未完成,development+external-review+106,A L1908,豁免手机实机，仍须自然周六及原周五信号
+ACT17,正式签收,external-review,ids.csv#ACT17,仅引原号历史，不扩大范围
+C15,正式签收,development+external-review,ids.csv#C15,仅引原号历史，不扩大范围
+C22,正式签收,development,ids.csv#C22,仅引原号历史，不扩大范围
+C26,尚未完成,development,B 113 L486,只复用原导入预览豁免，不放宽其余数据和联动
+FN093,尚未完成,development 仍列真机,B 049 L227,未见本号直接豁免，实机与技术原接口分列
+FN117,正式签收,development,ids.csv#FN117,仅引原号历史，不扩大范围
+R22,正式签收,external-review,ids.csv#R22,仅引原号历史，不扩大范围
+REPORT08,尚未完成,development+external-review+106,A L1820,豁免手机实机，保留双端实操、私有 HTTPS 与费用边界
+SITE01,尚未完成,development+external-review+106,A L1932,豁免手机实机，保留双端实操、私有 HTTPS 与费用边界
+SYS47,尚未完成,development+external-review+106,A L1900,豁免手机实机，保留双端实操、私有 HTTPS 与费用边界
+UI11,正式签收,development,ids.csv#UI11,仅引原号历史，不扩大范围

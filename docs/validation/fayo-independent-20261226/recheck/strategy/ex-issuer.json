@@ -1,0 +1,698 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "report": "2026-07-20 to 2026-12-25 inclusive",
+  "wbSha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "sources": "28438e1fa4010a04a09121efb74bb06a24f719c9a645c47d70214ea03cb0374b",
+  "earlier": "57000c7310ec3bfee86b1e88d9e504cba990375548408d373adfdcf1a0601655",
+  "notices": [
+    {
+      "symbol": "600004",
+      "record": "2026-07-23",
+      "ex": "2026-07-24",
+      "directoryDay": "2026-07-17",
+      "filing": "1225428322",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:50:11.648098+00:00",
+          "sha256": "e70df9971362e9f79e6d0d0db1da3a2db3655229ad1c1b9935f4086b305858e8",
+          "bytes": 1599,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "600004",
+            "seDate": "2026-07-10~2026-07-24",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-07-17/1225428322.PDF",
+        "knownAt": "2026-12-27T04:50:22.305876+00:00",
+        "sha256": "38df29d4e47339190ac714994be40a1f2ac552860e6dc9c7368b853c849df929",
+        "bytes": 111551,
+        "form": null
+      },
+      "bodyPages": 3,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.285",
+      "referenceDeduction": "0.285",
+      "dilutionFormula": false,
+      "halfTick": true,
+      "referenceAfterRounding": "7.68",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "edb026b956df7b072724e3ab2058c9e2a77fdc765edee56cb89981fe0e61b26e"
+    },
+    {
+      "symbol": "002594",
+      "record": "2026-07-30",
+      "ex": "2026-07-31",
+      "directoryDay": "2026-07-24",
+      "filing": "1225438683",
+      "directories": [
+        {
+          "url": "https://www.szse.cn/api/disc/announcement/annList",
+          "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+          "post": {
+            "pageSize": 50,
+            "pageNum": 1,
+            "stock": [
+              "002594"
+            ],
+            "channelCode": [
+              "listedNotice_disc"
+            ],
+            "plateCode": [
+              "11",
+              "16"
+            ],
+            "seDate": [
+              "2026-07-17",
+              "2026-07-31"
+            ]
+          },
+          "start": "2026-12-26T13:33:20.714355+00:00",
+          "knownAt": "2026-12-26T13:33:21.177025+00:00",
+          "http": "200",
+          "bytes": 510,
+          "sha256": "2ecbb187afa56554508d7c2b1d9c333bb0f37f5806e47b8c0513162017881099"
+        }
+      ],
+      "pdf": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-07-24/39a39d44-7007-489a-ae4e-bc77b021952d.PDF",
+        "knownAt": "2026-12-26T13:33:23.264691+00:00",
+        "sha256": "dc9b4d9d3a6f28d7ca966aa33d1d0060bc19afb3f76786721abd88ffdb2df80f",
+        "bytes": 82618
+      },
+      "bodyPages": 4,
+      "amountPages": [
+        1,
+        2
+      ],
+      "datePages": [
+        2
+      ],
+      "cashEntitledPerShare": "0.358",
+      "referenceDeduction": "0.358",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "95.84",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "b8b1b7176d93b6e4255bd0ea31da8b0ee0d677d33ccb9ee78bffef8a3549e5e7"
+    },
+    {
+      "symbol": "300750",
+      "record": "2026-08-07",
+      "ex": "2026-08-10",
+      "directoryDay": "2026-08-04",
+      "filing": "1225456175",
+      "directories": [
+        {
+          "url": "https://www.szse.cn/api/disc/announcement/annList",
+          "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+          "post": {
+            "pageSize": 50,
+            "pageNum": 1,
+            "stock": [
+              "300750"
+            ],
+            "channelCode": [
+              "listedNotice_disc"
+            ],
+            "plateCode": [
+              "11",
+              "16"
+            ],
+            "seDate": [
+              "2026-07-27",
+              "2026-08-10"
+            ]
+          },
+          "start": "2026-12-26T13:33:19.126659+00:00",
+          "knownAt": "2026-12-26T13:33:19.412353+00:00",
+          "http": "200",
+          "bytes": 2149,
+          "sha256": "d2345a7656036fa0fba75df777ac030040f8531ff0c876f7fa41e99cdccd305d"
+        }
+      ],
+      "pdf": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-04/86fab3d4-f48e-43fd-a5ca-faf2ed80ad9d.PDF",
+        "knownAt": "2026-12-26T13:34:25.373410+00:00",
+        "sha256": "42196742c9fc92cceeb9ec23246c2cd7855189235e801908ee89b3a08cc94c59",
+        "bytes": 155504
+      },
+      "bodyPages": 5,
+      "amountPages": [
+        1,
+        2
+      ],
+      "datePages": [
+        1,
+        3
+      ],
+      "cashEntitledPerShare": "1.411",
+      "referenceDeduction": "1.4019358",
+      "dilutionFormula": true,
+      "halfTick": false,
+      "referenceAfterRounding": "386.67",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "93b3348cb01ca41dbac866bd58dcaff0e9f7634092384335d20bedf9347384a1"
+    },
+    {
+      "symbol": "601899",
+      "record": "2026-08-20",
+      "ex": "2026-08-21",
+      "directoryDay": "2026-08-13",
+      "filing": "1225470513",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:50:34.864940+00:00",
+          "sha256": "1c01308dca76ce88766d2e9792604873978843fc47a4149b8a9622d57eaa286f",
+          "bytes": 2376,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "601899",
+            "seDate": "2026-08-07~2026-08-21",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        },
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:50:48.299776+00:00",
+          "sha256": "ea0fdd9fed3bb8e80aecca6c5b7d842d38ceebdda3bc888ea3b488b211f45cce",
+          "bytes": 2383,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "seDate": "2026-08-07~2026-08-21",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false",
+            "stock": "601899,9900004143"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-08-13/1225470513.PDF",
+        "knownAt": "2026-12-27T04:51:01.381063+00:00",
+        "sha256": "2cd423890283ca8da436d062b7fcff1a3e7f46c862db4ecf896ec2aebb24c45f",
+        "bytes": 134325,
+        "form": null
+      },
+      "bodyPages": 4,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.42",
+      "referenceDeduction": "0.42",
+      "dilutionFormula": true,
+      "halfTick": false,
+      "referenceAfterRounding": "33.83",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "35020841ded34acc71403758a64c65661aa258d078412b30c654634b6e64d941"
+    },
+    {
+      "symbol": "601318",
+      "record": "2026-09-09",
+      "ex": "2026-09-10",
+      "directoryDay": "2026-09-03",
+      "filing": "1225543317",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:51:12.222329+00:00",
+          "sha256": "4c1d93dc7d500f2aefb3d9b17e32da151b38f822b3d3ca58300d878a358b2349",
+          "bytes": 2124,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "601318",
+            "seDate": "2026-08-27~2026-09-10",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-09-03/1225543317.PDF",
+        "knownAt": "2026-12-27T04:51:26.934499+00:00",
+        "sha256": "ac2b7a1be69bb445aab05b358e030c7725971d68f9d621adbe1b57b4945f1c93",
+        "bytes": 157200,
+        "form": null
+      },
+      "bodyPages": 3,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.98",
+      "referenceDeduction": "0.98",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "55.28",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "9eba3a8ade48a4b1299504940bdcb827b36632d01d212738cc75a47365ea104a"
+    },
+    {
+      "symbol": "601857",
+      "record": "2026-09-15",
+      "ex": "2026-09-16",
+      "directoryDay": "2026-09-08",
+      "filing": "1225551253",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:51:39.758839+00:00",
+          "sha256": "3a37fc0e224421624cf6dd7de9bf3c13645787f691f748c859367ed5e8478934",
+          "bytes": 893,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "601857",
+            "seDate": "2026-09-02~2026-09-16",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-09-08/1225551253.PDF",
+        "knownAt": "2026-12-27T04:51:50.419682+00:00",
+        "sha256": "3cbe337252d64743a658cf9c41ae61adacf947f311da0cd1086698336eeb45a7",
+        "bytes": 147797,
+        "form": null
+      },
+      "bodyPages": 3,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.26",
+      "referenceDeduction": "0.26",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "10.85",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "c92243aca16521bedac0110ef59d64113c3518149e9ff8efc5b1a5f5d9afed10"
+    },
+    {
+      "symbol": "600009",
+      "record": "2026-09-16",
+      "ex": "2026-09-17",
+      "directoryDay": "2026-09-11",
+      "filing": "1225558264",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:52:02.324257+00:00",
+          "sha256": "c641ff367068b818f389217d03a9eeb5f10df9d240345e02928e5ad44b81bd45",
+          "bytes": 832,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "600009",
+            "seDate": "2026-09-03~2026-09-17",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-09-11/1225558264.PDF",
+        "knownAt": "2026-12-27T04:52:15.768498+00:00",
+        "sha256": "cd6be85a07dbfe2b91c495a6d2fe3355744732598010ef2efbd94c7e718d72cc",
+        "bytes": 133512,
+        "form": null
+      },
+      "bodyPages": 3,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.27",
+      "referenceDeduction": "0.27",
+      "dilutionFormula": true,
+      "halfTick": false,
+      "referenceAfterRounding": "22.58",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "ee862a4f8e06a41de1b3354c9ffee4bc06ae5232983e65cd7225be6129b2c19d"
+    },
+    {
+      "symbol": "000001",
+      "record": "2026-09-23",
+      "ex": "2026-09-24",
+      "directoryDay": "2026-09-17",
+      "filing": "1225568476",
+      "directories": [
+        {
+          "url": "https://www.szse.cn/api/disc/announcement/annList",
+          "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+          "post": {
+            "pageSize": 50,
+            "pageNum": 1,
+            "stock": [
+              "000001"
+            ],
+            "channelCode": [
+              "listedNotice_disc"
+            ],
+            "plateCode": [
+              "11",
+              "16"
+            ],
+            "seDate": [
+              "2026-09-10",
+              "2026-09-24"
+            ]
+          },
+          "start": "2026-12-26T13:32:05.703155+00:00",
+          "knownAt": "2026-12-26T13:32:06.027497+00:00",
+          "http": "200",
+          "bytes": 1542,
+          "sha256": "ab07ed0a446b13be7c0ba0da53f9218901048f15b20ddf5a152085c06e753691"
+        }
+      ],
+      "pdf": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-09-17/4a85465f-ee68-4948-8e59-80585d049dbc.PDF",
+        "knownAt": "2026-12-26T13:32:08.133397+00:00",
+        "sha256": "cf4f9d00ef78fcdc70d69a124709973e78913fc477d87094afb8c0cac3b33457",
+        "bytes": 153289
+      },
+      "bodyPages": 3,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        2
+      ],
+      "cashEntitledPerShare": "0.249",
+      "referenceDeduction": "0.249",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "11.35",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "c8bdbedefe7acbd1d0dfa6ff54b30ec2195e183dbd6490873aad59828c516df4"
+    },
+    {
+      "symbol": "600028",
+      "record": "2026-09-29",
+      "ex": "2026-09-30",
+      "directoryDay": "2026-09-23",
+      "filing": "1225576461",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:52:30.017015+00:00",
+          "sha256": "643bb12f4d1661dfb702a4610d8053dc1a756e88f226421935eea0480cfabf44",
+          "bytes": 8238,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "600028",
+            "seDate": "2026-09-16~2026-09-30",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-09-23/1225576461.PDF",
+        "knownAt": "2026-12-27T04:53:27.273596+00:00",
+        "sha256": "0699e27564ff60fb4fc2dce1c5578870c7245bd55d63b1519a4061296a422894",
+        "bytes": 118058,
+        "form": null
+      },
+      "bodyPages": 4,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.105",
+      "referenceDeduction": "0.105",
+      "dilutionFormula": false,
+      "halfTick": true,
+      "referenceAfterRounding": "5.18",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "799c870fb3b58def1a91bed9b220b4071977a7a0e32122a39b2bbcb3eede9008"
+    },
+    {
+      "symbol": "601988",
+      "record": "2026-12-10",
+      "ex": "2026-12-11",
+      "directoryDay": "2026-12-07",
+      "filing": "1225710428",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:52:57.555449+00:00",
+          "sha256": "6042cc93766c44fc511d916d1bb53540b74edcc9374f7dc998aff70e5d686cb3",
+          "bytes": 10924,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 30,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "601988",
+            "seDate": "2026-11-27~2026-12-11",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710428.PDF",
+        "knownAt": "2026-12-27T04:53:40.606266+00:00",
+        "sha256": "5eb9b5608cf933561c37d04417fb09035bfb42c59122c7ab4e2e836d28353c03",
+        "bytes": 166554,
+        "form": null
+      },
+      "bodyPages": 5,
+      "amountPages": [
+        1,
+        2
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "0.1190",
+      "referenceDeduction": "0.1190",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "7.04",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "40ce43094e8b18226f318add101925ec7a439d971d8d9dfd3b9dc1e6325a9af4"
+    },
+    {
+      "symbol": "600519",
+      "record": "2026-12-17",
+      "ex": "2026-12-18",
+      "directoryDay": "2026-12-12",
+      "filing": "1225720858",
+      "directories": [
+        {
+          "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+          "knownAt": "2026-12-27T04:36:43.270941+00:00",
+          "sha256": "02f823e5eb9b49a75a440d44cc9d6d1747109ce7c2be48ff5e4f518b4c05e864",
+          "bytes": 826,
+          "form": {
+            "pageNum": 1,
+            "pageSize": 20,
+            "tabName": "fulltext",
+            "column": "sse",
+            "searchkey": "600519",
+            "seDate": "2026-12-11~2026-12-12",
+            "sortName": "time",
+            "sortType": "desc",
+            "isHLtitle": "false"
+          }
+        }
+      ],
+      "pdf": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225720858.PDF",
+        "knownAt": "2026-12-27T04:36:50.744930+00:00",
+        "sha256": "704b98535507bba8d833158456e563ec9e5af2da4e76b311a1f19b1f91f5b5e8",
+        "bytes": 106581,
+        "form": null
+      },
+      "bodyPages": 4,
+      "amountPages": [
+        1
+      ],
+      "datePages": [
+        1,
+        2
+      ],
+      "cashEntitledPerShare": "25.60",
+      "referenceDeduction": "25.60",
+      "dilutionFormula": false,
+      "halfTick": false,
+      "referenceAfterRounding": "1486.40",
+      "referenceAgrees": true,
+      "sameWBCloses": true,
+      "comparisonSha256": "f5cd9b2273a6c5911858d496ec527f818d8f5ad396c275db371ac8fc53691200"
+    }
+  ],
+  "coverage": 11,
+  "marked": 91,
+  "counterfactual": {
+    "1": {
+      "sample": 432,
+      "crossed": 2,
+      "unadjustedPct": -0.6846844500017366,
+      "withGrossCashPct": 0.7526860245678626,
+      "nonPositiveToPositive": 0,
+      "ids": [],
+      "allSampleMeanSensitivityBp": 0.665449293782222
+    },
+    "5": {
+      "sample": 432,
+      "crossed": 8,
+      "unadjustedPct": -1.7971578102372974,
+      "withGrossCashPct": -0.22267897599075756,
+      "nonPositiveToPositive": 1,
+      "ids": [
+        "WB129-2026-09-16-600009"
+      ],
+      "allSampleMeanSensitivityBp": 2.9157015449009998
+    },
+    "20": {
+      "sample": 360,
+      "crossed": 29,
+      "unadjustedPct": -1.0071164777769868,
+      "withGrossCashPct": 0.5560314428236954,
+      "nonPositiveToPositive": 2,
+      "ids": [
+        "WB129-2026-08-21-600009",
+        "WB129-2026-09-16-600009"
+      ],
+      "allSampleMeanSensitivityBp": 12.59202491594994
+    },
+    "60": {
+      "sample": 216,
+      "crossed": 52,
+      "unadjustedPct": 1.805680386440506,
+      "withGrossCashPct": 3.5426577301999838,
+      "nonPositiveToPositive": 4,
+      "ids": [
+        "WB129-2026-07-20-600004",
+        "WB129-2026-07-20-601899",
+        "WB129-2026-07-28-600009",
+        "WB129-2026-09-08-601318"
+      ],
+      "allSampleMeanSensitivityBp": 41.8161212386541
+    }
+  },
+  "unchangedOriginalBooks": {
+    "candidate": {
+      "scopedTo": "Original pre-fix paper simulation",
+      "holdings": [
+        {
+          "symbol": "002594",
+          "buy": "2026-07-28",
+          "sell": "2026-07-31",
+          "quantity": 1000,
+          "exDates": [
+            "2026-07-31"
+          ],
+          "conditionalGrossCashCNY": 358.0
+        },
+        {
+          "symbol": "601899",
+          "buy": "2026-08-19",
+          "sell": "2026-08-24",
+          "quantity": 3000,
+          "exDates": [
+            "2026-08-21"
+          ],
+          "conditionalGrossCashCNY": 1260.0
+        },
+        {
+          "symbol": "601318",
+          "buy": "2026-09-09",
+          "sell": "2026-09-14",
+          "quantity": 1700,
+          "exDates": [
+            "2026-09-10"
+          ],
+          "conditionalGrossCashCNY": 1666.0
+        }
+      ],
+      "totalGrossCNY": 3284.0
+    },
+    "baseline": {
+      "scopedTo": "Original pre-fix paper simulation",
+      "holdings": [
+        {
+          "symbol": "601857",
+          "buy": "2026-09-15",
+          "sell": "2026-09-18",
+          "quantity": 9000,
+          "exDates": [
+            "2026-09-16"
+          ],
+          "conditionalGrossCashCNY": 2340.0
+        }
+      ],
+      "totalGrossCNY": 2340.0
+    }
+  },
+  "scope": "Issuer filings for previously marked cash events only. Retrospective pre-tax hypothetical cash sensitivity, without reinvestment. Does not prove any actual payout, complete event absence, historical receipt, admission or future return."
+}

@@ -1,0 +1,32 @@
+{
+  "sha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "serverSHA256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "scope": "Disposable mixed selection and independent pending item. No worker.",
+  "steps": [
+    {
+      "label": "both-pending",
+      "status": "pending",
+      "eligible": 2,
+      "pending": true,
+      "offered": "pair"
+    },
+    {
+      "label": "first-mixed",
+      "status": "pending",
+      "eligible": 2,
+      "pending": true,
+      "offered": "pair"
+    },
+    {
+      "label": "both-stale",
+      "status": "pending",
+      "eligible": 2,
+      "pending": true,
+      "offered": "pair"
+    }
+  ],
+  "executions": 0,
+  "externalMessages": 0,
+  "fileCount": 2,
+  "unchanged": true
+}

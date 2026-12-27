@@ -1,0 +1,245 @@
+{
+  "candidate": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "hashes": {
+    "V6_BO/integration/six-photo-final-live-20261106bi.json": "f0bb95a21687af255bb50c07d1ae71c3b3b883f007dcb769fcddef3e4653ab2d",
+    "V6_BO/scripts/six-photo-sources.py": "a953e0511647a4dab51d95825930aed872a0143d625c0c524694b59e27b29244",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/baostock-basic.json": "304891502b5c2adcb088078b95b96cf96ffb0d6c525fbc8e282311e20070aed3",
+    "docs/function-integration/provider-szse-check.json": "cb1c64f8a548f61e4782b4798f127e72aaf685dcc79748e3bb1e235e99a67bd7",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+    "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+    "V6_BO/scripts/import-official-security-observations.py": "6461580278b79799136b0cb25cbbb18fe3c5201d7b151125493e123dcda28114",
+    "V6_BO/scripts/inspect-official-research-inputs.js": "8f79c3ddfffd88dfff5be11b3b9fe3476fc6f8f14aabb0b264488d9b2801e771",
+    "V6_BO/src/core/official-security-observations.js": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb",
+    "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/shanghai-observation.json": "5c7214e2999feb2d7f14910cfe47fd643c583d9ed3b9d6cec0d0c931a885eccf",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/disclosures.json": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/BSE-calendar.json": "3a0896639494f3002a514f46dcbdb6b179ca4677394cecdd1f607d82913f20f5",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.raw.gz": "d78657a4c0e2f8520a7bd774fdd168724617b7f995d100840646a5b13f32280e",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.meta.json": "1556b3c57ee463495e9876caa9ea94418bb485fb2a8369b0406f30954147e115"
+  },
+  "sdk": {
+    "stock": "600519",
+    "retainedAudit": [
+      {
+        "id": "akshare.daily",
+        "interface": "stock_zh_a_hist",
+        "upstream": "eastmoney",
+        "sdkVersion": "1.20.35",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:09.182+00:00",
+        "retained": 5,
+        "truncated": false
+      },
+      {
+        "id": "baostock.daily",
+        "interface": "query_history_k_data_plus",
+        "upstream": "baostock",
+        "sdkVersion": null,
+        "requestAttempted": true,
+        "status": "unavailable",
+        "receiptUTC": "2026-11-06T13:12:09.755+00:00",
+        "retained": 0,
+        "truncated": null
+      },
+      {
+        "id": "efinance.daily",
+        "interface": "stock.get_quote_history",
+        "upstream": "eastmoney",
+        "sdkVersion": "0.5.9",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:17.354+00:00",
+        "retained": 5,
+        "truncated": false
+      },
+      {
+        "id": "akshare.minute.em",
+        "interface": "stock_zh_a_hist_min_em",
+        "upstream": "eastmoney",
+        "sdkVersion": "1.20.35",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:25.941+00:00",
+        "retained": 200,
+        "truncated": true
+      },
+      {
+        "id": "akshare.minute.sina",
+        "interface": "stock_zh_a_minute",
+        "upstream": "sina",
+        "sdkVersion": "1.20.35",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:34.877+00:00",
+        "retained": 200,
+        "truncated": true
+      },
+      {
+        "id": "baostock.minute",
+        "interface": "query_history_k_data_plus",
+        "upstream": "baostock",
+        "sdkVersion": null,
+        "requestAttempted": true,
+        "status": "unavailable",
+        "receiptUTC": "2026-11-06T13:12:35.384+00:00",
+        "retained": 0,
+        "truncated": null
+      },
+      {
+        "id": "efinance.fund.nav",
+        "interface": "fund.get_quote_history",
+        "upstream": "eastmoney",
+        "sdkVersion": "0.5.9",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:44.279+00:00",
+        "retained": 200,
+        "truncated": true
+      },
+      {
+        "id": "cninfo.announcements",
+        "interface": "公告查询/结构化API目录",
+        "upstream": "cninfo",
+        "sdkVersion": null,
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:52.450+00:00",
+        "retained": 1,
+        "truncated": false
+      },
+      {
+        "id": "easyquotation.realtime",
+        "interface": "use('sina').real",
+        "upstream": "sina",
+        "sdkVersion": "0.7.7",
+        "requestAttempted": true,
+        "status": "returned",
+        "receiptUTC": "2026-11-06T13:12:59.416+00:00",
+        "retained": 1,
+        "truncated": false
+      },
+      {
+        "id": "efinance.realtime",
+        "interface": "stock.get_realtime_quotes",
+        "upstream": "eastmoney",
+        "sdkVersion": null,
+        "requestAttempted": true,
+        "status": "timeout",
+        "receiptUTC": "2026-11-06T13:13:24.454+00:00",
+        "retained": 0,
+        "truncated": null
+      }
+    ],
+    "dailySameUpstreamMatches": {
+      "开盘": 5,
+      "最高": 5,
+      "最低": 5,
+      "收盘": 5,
+      "成交量": 5,
+      "成交额": 5
+    },
+    "minuteComparison": {
+      "currentAdapterPeriodMinutes": 5,
+      "labelsAllOnFiveMinuteGrid": true,
+      "matched": 200,
+      "emOnly": 0,
+      "sinaOnly": 0,
+      "bothTruncated": true,
+      "emValid": 200,
+      "sinaValid": 200,
+      "matches": {
+        "open": 66,
+        "high": 104,
+        "low": 86,
+        "close": 92
+      },
+      "ohlcMatch": 10,
+      "volumeIfLotsVsSharesMatch": 22,
+      "amountMatch": 5,
+      "firstCloseMismatch": "2026-11-02 14:25:00",
+      "maxCloseDiffCents": 152
+    }
+  },
+  "baostock": {
+    "version": "0.9.4",
+    "error": "10002007",
+    "status": "failed",
+    "networkRetries": 0
+  },
+  "official": {
+    "consumerMatchedExceptTwoReadClocks": true,
+    "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+    "states": {
+      "bseCurrent": 359,
+      "szseCurrent": 2906,
+      "szseDelisted": 213,
+      "szseDelistedA": 190,
+      "szseDelistedB": 23
+    },
+    "shanghai": {
+      "ordinaryA": 2317,
+      "B": 41,
+      "preferred": 14,
+      "DR": 1
+    },
+    "calendar": {
+      "status": "available",
+      "exchange": "BSE",
+      "sessions": 242,
+      "knowledgeAvailableAt": "2026-12-12T09:04:05.836Z",
+      "sourcePrintedYear": null,
+      "yearBinding": "acquisition-year-checked-against-all-printed-weekdays"
+    },
+    "consistentSZSEIdentities": 2906,
+    "consistentSZSEShareCounts": 2906,
+    "independentParserSHA": "e15c0f6759b99599898bb01d8459751abd21789d87b5c53aa3d88c6ee0a7f6af",
+    "seatCases": 4,
+    "ambiguousSeatCases": 3,
+    "historicalUniverseComplete": false,
+    "canTrade": false,
+    "canNotify": false,
+    "observations": [
+      {
+        "symbol": "000001",
+        "exchange": "SZSE",
+        "studyDate": "2026-12-11",
+        "status": "retrospective-lifecycle-candidate",
+        "historicalEligible": null
+      },
+      {
+        "symbol": "000003",
+        "exchange": "SZSE",
+        "studyDate": "2026-12-11",
+        "status": "outside-declared-listing",
+        "historicalEligible": null
+      },
+      {
+        "symbol": "920092",
+        "exchange": "BSE",
+        "studyDate": "2026-12-11",
+        "status": "observed-name-lifecycle-unknown",
+        "historicalEligible": null
+      },
+      {
+        "symbol": "600000",
+        "exchange": "SSE",
+        "studyDate": "2026-12-11",
+        "status": "observed-name-lifecycle-unknown",
+        "historicalEligible": null
+      }
+    ],
+    "SZSEMonthArchive": {
+      "requests": 2,
+      "qualifiedRows": 917,
+      "consumer": {
+        "method": "compareArchivedMonths",
+        "status": "observed",
+        "selectedPublicSymbol": "159150",
+        "canTrade": false
+      }
+    }
+  },
+  "scope": "The 11/06 records are retained SDK results only. The two daily wrappers use the same upstream. Matching a minute label does not guarantee matching periods, access, unit or upstream identity. Official samples are limited to personal retrospective verification. No new logins or live observations."
+}

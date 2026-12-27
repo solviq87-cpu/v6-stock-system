@@ -1,0 +1,47 @@
+{
+  "comparison": {
+    "at": "2026-12-27 05:08:32 UTC",
+    "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+    "head": "integration/fayo-wb129-phoenix-20261226",
+    "status": "identical",
+    "ahead": 0,
+    "behind": 0,
+    "changed": 0,
+    "ownerLike": 0
+  },
+  "comments": {
+    "issueNumber": 1151,
+    "capturedAt": "2026-12-27 05:08:37 UTC",
+    "comments": 21,
+    "exactTitle": [],
+    "gatewayMentions": 6,
+    "screen": []
+  },
+  "openPRsUpdatedSince1226": {
+    "time": "2026-12-27 05:09:00 UTC",
+    "pr": [
+      {
+        "number": 1151,
+        "updated": "2026-12-27T05:00:57Z",
+        "related": false,
+        "exact": false
+      }
+    ]
+  },
+  "branchSearch": {
+    "at": "2026-12-27 05:08:45 UTC",
+    "items": {
+      "20261227": {
+        "total": 0,
+        "complete": true,
+        "related": []
+      },
+      "owner": {
+        "total": 0,
+        "complete": true,
+        "related": []
+      }
+    }
+  },
+  "scope": "Point-in-time metadata and exact title count only. No conclusion about deliveries outside visible repository evidence, unpublished work or branches with different names. No external messages."
+}

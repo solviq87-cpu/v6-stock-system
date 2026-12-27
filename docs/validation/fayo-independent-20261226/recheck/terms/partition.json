@@ -1,0 +1,89 @@
+{
+  "sourceSHA": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+  "moduleSHA": "be6cc6a90887cd09a6883c23ecf6cbbd99bd659adc31a8095a689130906d4689",
+  "cases": {
+    "original": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 0,
+      "agree": 1,
+      "reason": null
+    },
+    "twoTickers": {
+      "rows": 2,
+      "covered": 2,
+      "invalid": 0,
+      "conflicts": 0,
+      "agree": 0,
+      "reason": null
+    },
+    "twoValidPairs": {
+      "rows": 4,
+      "covered": 2,
+      "invalid": 0,
+      "conflicts": 0,
+      "agree": 2,
+      "reason": null
+    },
+    "industryIndex": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 1,
+      "conflicts": 0,
+      "agree": 0,
+      "reason": "INVALID_IDENTITY"
+    },
+    "marketIndex": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 1,
+      "conflicts": 0,
+      "agree": 0,
+      "reason": "INVALID_IDENTITY"
+    },
+    "secondBatch": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 0,
+      "agree": 0,
+      "reason": "BATCH_MIX"
+    },
+    "secondClock": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 1,
+      "agree": 0,
+      "reason": "SOURCE_CONFLICT"
+    },
+    "nextDay": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 0,
+      "agree": 0,
+      "reason": "TRADING_DAY_MIX"
+    },
+    "mixedUnit": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 1,
+      "agree": 0,
+      "reason": "SOURCE_CONFLICT"
+    },
+    "differentBasis": {
+      "rows": 2,
+      "covered": 1,
+      "invalid": 0,
+      "conflicts": 1,
+      "agree": 0,
+      "reason": "SOURCE_CONFLICT"
+    }
+  },
+  "scope": "Controlled partition tests for the stock quote audit. These examples do not evaluate industry rotation. No provider claim for any changed attribute.",
+  "proposedModuleSHA": "bcfd5f6089979a24e7c44288bb6c15a73bb3017b0a65525835b69eeb4cd1dd2e",
+  "allCasesIdentical": true
+}

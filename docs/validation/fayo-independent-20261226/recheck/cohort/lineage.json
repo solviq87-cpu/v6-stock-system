@@ -1,0 +1,227 @@
+{
+  "hashes": {
+    "V6_BO/src/core/historical-universe.js": "ff6c69c19c42463af98cac781e05e85b30a77bd7023dd50ee5c1029ac96017cd",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "V6_BO/src/core/official-security-observations.js": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb",
+    "V6_BO/src/core/kline-source-continuity.js": "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5",
+    "V6_BO/src/server/exchange-roster.js": "faf779ab7487e9b7c4593d694e69809f429ac51714d2d43ddf109c641ba3a553",
+    "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+    "docs/validation/fayo-product-closure-20261202/suspension-comparison.json": "78d169a35c0d9cec0acca187b32479efcb79ffda862c281e0fe2dd0285dc3fbf",
+    "docs/validation/fayo-product-closure-20261202/quote-recovery.json": "47f5a3b72864c3f8debed8d6c6a274dcfc1d0242f94ddae2e8d8616ee225452e",
+    "docs/validation/fayo-product-closure-20261202/prescreen.json": "d7f969f6419745d0afd4f445fd6ae5d3062a556f86fe750e2a7589535e75e02b",
+    "docs/validation/fayo-product-closure-20261202/exchange-members-20261202.tsv": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804"
+  },
+  "sourceInventory": 22,
+  "boardCounts": {
+    "深市主板": 1494,
+    "创业板": 1411,
+    "沪市主板": 1700,
+    "科创板": 619,
+    "北交所": 357
+  },
+  "stats": {
+    "firstDay": [
+      {
+        "code": "688845",
+        "line": 5224
+      }
+    ],
+    "disclosedDelisting": [
+      {
+        "code": "688121",
+        "line": 4714,
+        "delistedOn": "2026-12-04"
+      }
+    ],
+    "stNameCount": 196,
+    "starST": 88
+  },
+  "membershipListSHA256": "734da01e55593ddf1c08b5de38ba5fc2859a1d3466a93255ab4b28a11f85baac",
+  "previousManifestSHA256": "12dbf938baeb4724171a7a9136093e94ffb9e7dba5a17c541055c7b121fda306",
+  "rawSourceBytesAvailable": false,
+  "timesUTC": {
+    "quotesDone": "2026-12-02T13:08:00.668Z",
+    "roster": "2026-12-02T13:54:29.727Z",
+    "recovery": "2026-12-02T14:22:36.834Z",
+    "suspension": "2026-12-02T15:02:04.502Z",
+    "sameHashRuntime": "2026-12-02T15:05:03.987Z"
+  },
+  "identities": {
+    "base": {
+      "supplied": 5573,
+      "identified": 5572,
+      "excluded": 9,
+      "unresolvedInSupplied": [
+        "302132"
+      ]
+    },
+    "withEight": {
+      "supplied": 5581,
+      "identified": 5580,
+      "excluded": 1,
+      "unresolvedInSupplied": [
+        "302132"
+      ]
+    }
+  },
+  "recovered": {
+    "stale": {
+      "added": 8,
+      "total": 5581,
+      "absent": []
+    },
+    "duplicateControl": {
+      "added": 7,
+      "total": 5580,
+      "absent": [
+        "002717"
+      ]
+    },
+    "elapsedMs": 2662,
+    "staleZeros": [
+      "000698",
+      "002717",
+      "600180",
+      "603030",
+      "688059",
+      "688121",
+      "688496"
+    ],
+    "allStale": true,
+    "heldReadback": {
+      "matched": 5581,
+      "absent": 0,
+      "conflict": 0,
+      "unknown": 0,
+      "priorDay": 0,
+      "dated": 5581,
+      "rising": 3803,
+      "falling": 1597,
+      "flat": 174,
+      "changeUnknown": 7
+    },
+    "positiveVolume": [
+      "600182"
+    ]
+  },
+  "originalPrescreen": {
+    "sameQuoteInput": true,
+    "eligibleScope": 2035,
+    "prescreened": 552,
+    "historyEvaluationRun": false
+  },
+  "priorSZ": {
+    "session": "2026-12-03",
+    "cutoffUTC": "2026-12-03T01:30:00.000Z",
+    "knownUTC": "2026-12-02T15:05:03.987Z",
+    "priorSZSE": 2905,
+    "passedMembership": 2905,
+    "codesSHA256": "c6258ce0a2994ef4fe121c8caa9cf64bb1d26c7cf4b7e75177c75d666bd3a480",
+    "haltOverlapRetained": [
+      "000877",
+      "002717"
+    ],
+    "retained302132": true,
+    "membershipMissingAfterDropping002717": true,
+    "notInFrozen": [
+      "301661",
+      "301639"
+    ],
+    "rejectedOneMsLate": 2905,
+    "strictPITRejected": true,
+    "masterMissing": 2905,
+    "costYuan": null,
+    "costReason": "membership study only, no transactions",
+    "orders": 0,
+    "scope": "Entire SZSE list evaluated by universeObservation. Halt intervals were independently joined to members. Membership does not permit trading."
+  },
+  "cutoff": {
+    "originalDay": [
+      "000698",
+      "002717",
+      "600180",
+      "603030",
+      "688059",
+      "688121",
+      "688496"
+    ],
+    "visibleAtMinus1ms": false,
+    "priorDayForDec03": [
+      "000877",
+      "002717",
+      "600180",
+      "603030",
+      "688059",
+      "688121",
+      "688496"
+    ],
+    "frozenMembership": [
+      {
+        "date": "2026-12-02",
+        "priorKnown": false,
+        "inFrozenCohort": 0,
+        "unavailableAtOpen": 5581,
+        "unavailableAtClose": 5581,
+        "priorDeclaredExit": 0,
+        "fullPITVerified": 0,
+        "overlappingReportedSuspensions": null
+      },
+      {
+        "date": "2026-12-03",
+        "priorKnown": true,
+        "inFrozenCohort": 5581,
+        "unavailableAtOpen": 0,
+        "unavailableAtClose": 0,
+        "priorDeclaredExit": 0,
+        "fullPITVerified": 0,
+        "overlappingReportedSuspensions": 7
+      },
+      {
+        "date": "2026-12-04",
+        "priorKnown": true,
+        "inFrozenCohort": 5580,
+        "unavailableAtOpen": 0,
+        "unavailableAtClose": 0,
+        "priorDeclaredExit": 1,
+        "fullPITVerified": 0,
+        "overlappingReportedSuspensions": 6
+      }
+    ]
+  },
+  "laterArchives": [
+    {
+      "label": "SZSE",
+      "frozen": 2905,
+      "later": 2906,
+      "laterKnownUTC": "2026-12-12T09:04:05.836Z",
+      "noLongerSeen": [],
+      "firstSeenLater": [
+        "301661"
+      ]
+    },
+    {
+      "label": "BSE",
+      "frozen": 357,
+      "later": 359,
+      "laterKnownUTC": "2026-12-12T09:04:05.836Z",
+      "noLongerSeen": [],
+      "firstSeenLater": [
+        "920113",
+        "920319"
+      ]
+    },
+    {
+      "label": "SSE",
+      "frozen": 2319,
+      "later": 2317,
+      "laterKnownUTC": "2026-12-12T09:15:44.568Z",
+      "noLongerSeen": [
+        "688121",
+        "688496"
+      ],
+      "firstSeenLater": []
+    }
+  ],
+  "scope": "Source identifiers, dated membership and quote-presence flags only for the initial 5573. No invented prices. Only the original eight public supplemental prices were replayed. The next two days are prior-day cohort controls, not reconstructed complete daily universes. Later Shanghai names are a search list, not admission records. Neither membership nor security-master verification grants access to trading or notifications."
+}

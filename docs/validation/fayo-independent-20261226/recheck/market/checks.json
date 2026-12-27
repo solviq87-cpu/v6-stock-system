@@ -1,5 +1,14 @@
 {
   "candidate": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "supplement": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "C38": {
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
   "originalOpenSHA256": "6463b4424d9b4ef9462b50243e92c9d931d5b92851881f10359d497d07f16b6a",
   "originalTotal": 276,
   "assigned": 50,
@@ -24,7 +33,7 @@
     "SYS01",
     "SYS02"
   ],
-  "otherCandidateInputs": 98,
+  "otherCandidateInputs": 107,
   "uniqueSourceReceipts": 241,
   "bodyHashesReadAtCollection": 234,
   "szseAShareDays": 243905,

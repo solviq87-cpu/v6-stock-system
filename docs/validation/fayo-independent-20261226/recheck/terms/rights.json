@@ -1,0 +1,59 @@
+{
+  "candidate": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "ledger": "0665e7c218c27d174221850e116e087e2b252aed763dc1ce601e1e290c9891d9",
+  "registry": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+  "config": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+  "entries": 126,
+  "registryMatches": 126,
+  "catalogEntries": 14,
+  "upstreamGroups": 81,
+  "unresolved": [
+    "ashare",
+    "cnequity-official",
+    "finance-datareader",
+    "openbb",
+    "qlib",
+    "vnpy",
+    "tickflow",
+    "ashareapi"
+  ],
+  "registryCount": {
+    "permission-review": 45,
+    "guarded-research": 2,
+    "registered-only": 50,
+    "credentials-required": 27,
+    "client-required": 2
+  },
+  "reviewCount": {
+    "书面授权受限": 10,
+    "未得条款": 26,
+    "网页取阅": 5,
+    "项目方说明": 1,
+    "上游未定": 8,
+    "只登记": 38,
+    "公开披露": 1,
+    "官方网页非商业浏览下载": 8,
+    "凭证或套餐": 26,
+    "产品合同另核": 1,
+    "本地客户端": 2
+  },
+  "directRoles": {
+    "manual-research-archive": 2,
+    "mainline-quote": 3,
+    "descriptive-external-display": 2,
+    "manual-research-comparison": 2,
+    "optional-report-only": 3,
+    "not-reviewed": 96,
+    "optional-bank-only": 4,
+    "conditional-readonly-quote-fallback": 1,
+    "conditional-announcement-research": 1,
+    "manual-import-contract": 3,
+    "conditional-diagnostic-only": 2,
+    "generic-gateway-contract": 1,
+    "manual-background-archive": 6
+  },
+  "observedRoutePermissionNewlyGranted": 0,
+  "sourceCodeReferences": 40,
+  "scopeSHA256": "eaa2523be1efa5081e2bc1e10d0049fba36e3879d0562ffba3617e8a67154b96",
+  "notes": "Registry and configuration matched to the held ledger. Static roles are not runtime activation. Website conditions do not grant API quotas or redistribution. Unexamined publishers remain unverified, not denied. Status of active calls is supported only by the original receipts."
+}

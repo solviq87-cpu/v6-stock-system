@@ -1,0 +1,405 @@
+{
+  "ids": "MD07 MD13 MD14 MD15 MD30 MD36 C12",
+  "inputs": {
+    "docs/validation/fayo-1149-intraday-108.json": "32e42945e95099813c720b93cdfc955d709b7d7a339600890236ab13e4a7e6e6",
+    "docs/validation/fayo-1149-published-age.json": "a3fdbf0828929f4c02f9f43a6674fbd8faedf3318775932ca049826582dc5d9c",
+    "docs/validation/fayo-1149-scan-storage.json": "38a53502e34ff14f410aa5138d0d0b6474574e762e8c89220ed780f28452424c",
+    "docs/validation/fayo-1149-pool-session.json": "e7db90d7ef2ccdff92f57a9faddb9db06e5bfd42f5b20c4da49f5ce95b025af1",
+    "docs/validation/fayo-1149-live-pressure.json": "64709ac656ed028d82e43abaa4672d4ad9066f39307b9b161742906413e476f0",
+    "docs/validation/fayo-1149-afternoon-base.json": "b26852378bdedbc1daf6a99c5dcdbfb306230410d59d7a491dea9c7cf2280d49",
+    "docs/validation/fayo-1149-focus-afternoon.json": "b43208e1676cf3953556e4f204a6d8a5561683fbe4e56e718bbae8dad75d93f6",
+    "docs/validation/fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "docs/validation/fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "docs/validation/fayo-1149-closing-window.json": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a",
+    "docs/validation/fayo-1149-final-hour.json": "9bd954356636ee39b9ee66a6179fa541fbf9d33e0a2e29d18a8c0758dc1ceeec",
+    "docs/validation/fayo-1149-pm-20261223.json": "f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf",
+    "docs/validation/fayo-1149-opening-108.json": "0d7a71b103918b33bd4b4525076a9dc2e09d4927b64031a7f1173ea2d981b2b6",
+    "docs/validation/fayo-1149-market-priority.json": "aa4746f07aded7f61bb3e7456a4e3e1b26db45ce6773549997b3250a0059222f"
+  },
+  "duplicates": [
+    {
+      "file": "opening-108",
+      "path": "/published",
+      "version": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "same": [
+        "snapshotVersion",
+        "rosterSha256",
+        "startedAt",
+        "stockSnapshotAt",
+        "publishedAt",
+        "base10m",
+        "rosterQuality",
+        "baseInputs"
+      ]
+    },
+    {
+      "file": "market-priority",
+      "path": "/observedNext/receipt",
+      "version": "c7f71272e67466bc5b033e1161de8947f3c2d0b7653db4441f4d6e3bf2b659b3",
+      "same": [
+        "snapshotVersion",
+        "rosterSha256",
+        "startedAt",
+        "stockSnapshotAt",
+        "publishedAt",
+        "base10m",
+        "rosterQuality",
+        "baseInputs"
+      ]
+    },
+    {
+      "file": "market-priority",
+      "path": "/receipt",
+      "version": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+      "same": [
+        "snapshotVersion",
+        "rosterSha256",
+        "startedAt",
+        "stockSnapshotAt",
+        "publishedAt",
+        "base10m",
+        "rosterQuality",
+        "baseInputs"
+      ]
+    }
+  ],
+  "originalVersions": 33,
+  "daily": {
+    "2026-12-22": {
+      "versions": 26,
+      "roster": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "full": 23,
+      "deficient": 3,
+      "primary": {
+        "held": 10,
+        "unresolved": 3,
+        "reported-failed": 13
+      },
+      "sumByStockVersion": {
+        "expected": 145132,
+        "reportedBase10m": 136786,
+        "absent": 8346,
+        "reported15s": 69204,
+        "missingSpeed": 136786,
+        "completeInputs": 0
+      },
+      "withinTrialPublicationGaps": {
+        "count": 12,
+        "min": 203564,
+        "max": 604683
+      },
+      "above600s": 2,
+      "comparisonsOnly": {
+        "backupBase10m": 70584,
+        "backup15s": 38073
+      }
+    },
+    "2026-12-23": {
+      "versions": 7,
+      "roster": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "full": 7,
+      "deficient": 0,
+      "primary": {
+        "reported-failed": 3,
+        "held": 4
+      },
+      "sumByStockVersion": {
+        "expected": 39081,
+        "reportedBase10m": 39081,
+        "absent": 0,
+        "reported15s": 11977,
+        "missingSpeed": 39081,
+        "completeInputs": 0
+      },
+      "withinTrialPublicationGaps": {
+        "count": 6,
+        "min": 294730,
+        "max": 641721
+      },
+      "above600s": 2,
+      "comparisonsOnly": {
+        "backupBase10m": 16749,
+        "backup15s": 5215
+      }
+    }
+  },
+  "order": {
+    "rounds": 26,
+    "emptyOrderSlots": 7,
+    "requestedRounds": 19,
+    "requested": 1590,
+    "returned": 1589,
+    "shortages": [
+      {
+        "round": 16,
+        "requested": 84,
+        "eligible": 83
+      }
+    ],
+    "scheduleGapMs": {
+      "count": 18,
+      "min": 4993,
+      "max": 5621
+    },
+    "nominations": 17,
+    "laterFresh": 1360,
+    "continued": 154,
+    "timing": {
+      "eligible": 1589,
+      "outsideSession": 0,
+      "unverified": 0,
+      "reusedReceipt": 0,
+      "abnormalOrder": 0,
+      "received5To10": 840,
+      "receivedOver10": 0,
+      "sourceRepeated": 33,
+      "advancedReceived5To10": 827,
+      "receivedGapMs": {
+        "count": 1504,
+        "min": 3581,
+        "max": 6236
+      },
+      "sourceAdvanceMs": {
+        "count": 1471,
+        "min": 3000,
+        "max": 12000
+      },
+      "receiveDelayMs": {
+        "count": 1471,
+        "min": 1610,
+        "max": 8339
+      },
+      "withoutPrevious": 85
+    }
+  },
+  "firstOnTime": [
+    {
+      "version": "dffe8d43b5d915bff7d143f2550f5a107a4e27ffea237a0f20b3c577186d9509",
+      "summary": {
+        "rounds": 18,
+        "unique": 68,
+        "counts": {
+          "nominated": 1224,
+          "admitted": 0,
+          "withdrawn": 68,
+          "pending": 1156,
+          "missingDispatch": 0,
+          "missingSpeed": 1224,
+          "over15s": 0,
+          "rejected": 0,
+          "sourceAdvanced": 1124,
+          "sourceRepeated": 32
+        },
+        "quoteAgeMs": {
+          "count": 1224,
+          "min": 1519,
+          "max": 10136
+        },
+        "dispatchDelayMs": {
+          "count": 1224,
+          "min": 2,
+          "max": 2754
+        },
+        "transportMs": {
+          "count": 1224,
+          "min": 459,
+          "max": 3551
+        },
+        "sameSourceReceiptGapMs": {
+          "count": 1156,
+          "min": 2275,
+          "max": 8429
+        }
+      },
+      "firstReceipts": {
+        "count": 68,
+        "min": 1976,
+        "max": 5976
+      },
+      "sameCodeAsPreviousVersion": 0,
+      "sourceNewerThanPublication": 68
+    },
+    {
+      "version": "e84bc61244065e6bb80a9e2b7da8731288b8e8da225344908e1d0939488310f8",
+      "summary": {
+        "rounds": 18,
+        "unique": 63,
+        "counts": {
+          "nominated": 1134,
+          "admitted": 0,
+          "withdrawn": 0,
+          "pending": 1134,
+          "missingDispatch": 0,
+          "missingSpeed": 1134,
+          "over15s": 0,
+          "rejected": 0,
+          "sourceAdvanced": 1071
+        },
+        "quoteAgeMs": {
+          "count": 1134,
+          "min": 1420,
+          "max": 7161
+        },
+        "dispatchDelayMs": {
+          "count": 1134,
+          "min": 2,
+          "max": 1955
+        },
+        "transportMs": {
+          "count": 1134,
+          "min": 462,
+          "max": 946
+        },
+        "sameSourceReceiptGapMs": {
+          "count": 1071,
+          "min": 3890,
+          "max": 6166
+        }
+      },
+      "firstReceipts": {
+        "count": 63,
+        "min": 2024,
+        "max": 7024
+      },
+      "sameCodeAsPreviousVersion": 63,
+      "sourceNewerThanPublication": 11
+    }
+  ],
+  "radar": {
+    "closing-window/updated": {
+      "symbols": 17,
+      "revisions": 694,
+      "byState": {
+        "invalid": {
+          "records": 1,
+          "withRules": 1,
+          "priorConfirmationAgeMs": {
+            "count": 1,
+            "min": 4282,
+            "max": 4282
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 1
+        },
+        "observed": {
+          "records": 66,
+          "withRules": 39,
+          "priorConfirmationAgeMs": {
+            "count": 66,
+            "min": 2516,
+            "max": 13623
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 0
+        },
+        "unknown": {
+          "records": 7,
+          "withRules": 7,
+          "priorConfirmationAgeMs": {
+            "count": 7,
+            "min": 3490,
+            "max": 10222
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 7
+        },
+        "waiting": {
+          "records": 620,
+          "withRules": 0,
+          "priorConfirmationAgeMs": {
+            "count": 610,
+            "min": 3403,
+            "max": 5644
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 580
+        }
+      }
+    },
+    "final-hour": {
+      "symbols": 6,
+      "revisions": 40,
+      "byState": {
+        "invalid": {
+          "records": 1,
+          "withRules": 1,
+          "priorConfirmationAgeMs": {
+            "count": 1,
+            "min": 5388,
+            "max": 5388
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 1
+        },
+        "observed": {
+          "records": 37,
+          "withRules": 27,
+          "priorConfirmationAgeMs": {
+            "count": 37,
+            "min": 2212,
+            "max": 12729
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 0
+        },
+        "unknown": {
+          "records": 2,
+          "withRules": 2,
+          "priorConfirmationAgeMs": {
+            "count": 2,
+            "min": 7282,
+            "max": 10822
+          },
+          "storedMoreThan15sAfterConfirmedPrice": 2
+        }
+      }
+    }
+  },
+  "radarScreens": [
+    {
+      "code": "603712",
+      "revision": 3,
+      "state": "observed",
+      "source": "tencent",
+      "quoteAt": 1797921831000,
+      "confirmedQuoteAt": 1797921831000,
+      "recordedAt": 1797921836718,
+      "timeToRecordMs": 5718,
+      "views": {
+        "1440": {
+          "viewAt": 1797921844949,
+          "currentRuleAgeMs": 13949,
+          "priorConfirmedPriceAgeMs": 13949
+        },
+        "390": {
+          "viewAt": 1797921845216,
+          "currentRuleAgeMs": 14216,
+          "priorConfirmedPriceAgeMs": 14216
+        }
+      }
+    },
+    {
+      "code": "603955",
+      "revision": 7,
+      "state": "invalid",
+      "source": "tencent",
+      "quoteAt": 1797922184000,
+      "confirmedQuoteAt": 1797922148000,
+      "recordedAt": 1797922185899,
+      "timeToRecordMs": 1899,
+      "views": {
+        "1440": {
+          "viewAt": 1797922251161,
+          "currentRuleAgeMs": 67161,
+          "priorConfirmedPriceAgeMs": 103161
+        },
+        "390": {
+          "viewAt": 1797922251412,
+          "currentRuleAgeMs": 67412,
+          "priorConfirmedPriceAgeMs": 103412
+        }
+      }
+    }
+  ],
+  "scope": [
+    "A retained snapshot version is counted once across files. Different trial windows, versions or software revisions are not combined into a continuous record. A version can represent a partial roster. Counters are from the original receipt aggregates. No raw per-row reconstruction.",
+    "Backup counts require a reported comparison. Failed is the archived attempt status, not independent packet delivery evidence. A missing comparison or held primary has no known net rescue. A 10-minute eligible count and a 15-second eligible count have different bases. No admission or source licence inferred.",
+    "The original final-hour.remaining note references 14:20 and 14:30. Those versions belong to closing-window/baseline. The final-hour scans themselves published at 14:43 and 14:50, both with reported failed primary attempts.",
+    "Each nomination row is the first timely receipt for one symbol and one publication only. Later repetitions in aggregate are not additional per-symbol raw records. Nominee count differs from focus-stock count. Scheduling, dispatch, arrival, publication and source age are distinct.",
+    "A Radar confirmation has no source receipt timestamp. Its confirmation age cannot certify arrival cadence. Delayed waiting, unknown and invalid versions retain earlier confirmation evidence. A visible confirmation label does not certify a fresh price at display."
+  ]
+}

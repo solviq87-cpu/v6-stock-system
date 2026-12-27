@@ -1,0 +1,132 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "retrospectiveOnly": true,
+  "anchors": [
+    {
+      "symbol": "000586",
+      "date": "2026-12-17",
+      "questions": {
+        "2": true,
+        "3": false,
+        "4": false,
+        "10": true,
+        "13": false
+      },
+      "trendBranches": {
+        "bull": false,
+        "glue": false,
+        "channel": false,
+        "r2": "0.530986"
+      },
+      "limitSignalCount": 2,
+      "pile": "1.203031",
+      "volumeVsPrior": "0.649017",
+      "closeAbovePrev60": false,
+      "position": 60,
+      "support": 76,
+      "supportCheck": {
+        "up": 5,
+        "down": 4,
+        "downVsUp": "0.735217",
+        "lowerShadows": 3
+      },
+      "allMatch": true
+    },
+    {
+      "symbol": "000586",
+      "date": "2026-12-18",
+      "questions": {
+        "2": true,
+        "3": false,
+        "4": false,
+        "10": true,
+        "13": false
+      },
+      "trendBranches": {
+        "bull": false,
+        "glue": false,
+        "channel": false,
+        "r2": "0.519930"
+      },
+      "limitSignalCount": 3,
+      "pile": "1.117418",
+      "volumeVsPrior": "5.752390",
+      "closeAbovePrev60": false,
+      "position": 66,
+      "support": 80,
+      "supportCheck": {
+        "up": 6,
+        "down": 3,
+        "downVsUp": "0.490395",
+        "lowerShadows": 4
+      },
+      "allMatch": true
+    },
+    {
+      "symbol": "002045",
+      "date": "2026-12-17",
+      "questions": {
+        "2": true,
+        "3": true,
+        "4": false,
+        "10": true,
+        "13": false
+      },
+      "trendBranches": {
+        "bull": true,
+        "glue": false,
+        "channel": false,
+        "r2": "0.449600"
+      },
+      "limitSignalCount": 8,
+      "pile": "1.308167",
+      "volumeVsPrior": "1.214616",
+      "closeAbovePrev60": true,
+      "position": 22,
+      "support": 56,
+      "supportCheck": {
+        "up": 6,
+        "down": 4,
+        "downVsUp": "0.522354",
+        "lowerShadows": 1
+      },
+      "allMatch": true
+    },
+    {
+      "symbol": "002045",
+      "date": "2026-12-18",
+      "questions": {
+        "2": true,
+        "3": true,
+        "4": false,
+        "10": true,
+        "13": true
+      },
+      "trendBranches": {
+        "bull": true,
+        "glue": false,
+        "channel": false,
+        "r2": "0.461564"
+      },
+      "limitSignalCount": 9,
+      "pile": "1.371904",
+      "volumeVsPrior": "2.072525",
+      "closeAbovePrev60": true,
+      "position": 22,
+      "support": 56,
+      "supportCheck": {
+        "up": 7,
+        "down": 3,
+        "downVsUp": "0.490922",
+        "lowerShadows": 1
+      },
+      "allMatch": true
+    }
+  ],
+  "knownRuleDecisions": 20,
+  "knownDimensionScores": 8,
+  "browserRowsPerOriginal": 760,
+  "repeatedAfterReject": 760,
+  "sourceReceiptSha256": "9808a840d49ae7db45ae29f36de2143848c0bab70e8066828eefd72ec941005c",
+  "apiReceiptSha256": "97c4689b312b4e832ec17bc0342a175833be931d16958ce85eacf68422497192"
+}

@@ -1,0 +1,271 @@
+{
+  "item": "MD07",
+  "hashes": {
+    "docs/validation/fayo-1149-quick-declaration.json": "16fd1007ccd594397862028a70f6b2c3305fe359020f6c4ff32bfea723e05cd5",
+    "docs/validation/fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "docs/validation/fayo-1149-declared-position-pm.json": "88a5e1901005190b2627238caebfa4e272bde3180bcdacf503e788bcdaf8a075",
+    "V6_BO/src/core/market-batch-evidence.js": "4791ab05db8c3a24b5974d2a2cc2351808fd63c0b715f64f124effe67313a859",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/market-snapshot-quote-time.js": "82e567bb876ca3da973cd10739164a3023ca379ae9ddeb460b979e0fb6a3c279",
+    "V6_BO/src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097"
+  },
+  "symbol": "600519",
+  "checkedAt": "2026-12-22T01:40:50.440Z",
+  "original": [
+    {
+      "provider": "tencent",
+      "quoteAt": "2026-12-22T01:33:39.000Z",
+      "receivedAt": "2026-12-22T01:33:43.695Z",
+      "ageMs": 431440
+    },
+    {
+      "provider": "tencent",
+      "quoteAt": "2026-12-22T01:40:45.000Z",
+      "receivedAt": "2026-12-22T01:40:49.373Z",
+      "ageMs": 5440
+    },
+    {
+      "provider": "sina",
+      "quoteAt": "2026-12-22T01:40:45.000Z",
+      "receivedAt": "2026-12-22T01:40:49.753Z",
+      "ageMs": 5440
+    },
+    {
+      "provider": "tencent",
+      "quoteAt": "2026-12-23T05:34:26.000Z",
+      "receivedAt": "2026-12-23T05:34:29.647Z",
+      "ageMs": -100415560
+    }
+  ],
+  "differentEarlierPrice": true,
+  "controls": [
+    {
+      "order": [
+        "earlierTencent"
+      ],
+      "submitted": "earlierTencent",
+      "cutoff": "2026-12-22T01:40:50.440Z",
+      "individualEligible": true,
+      "reason": null,
+      "conflicts": 0,
+      "baseEligible": 1,
+      "prepared": 0,
+      "assessment": 1,
+      "instantTiming": 0
+    },
+    {
+      "order": [
+        "laterSina"
+      ],
+      "submitted": "laterSina",
+      "cutoff": "2026-12-22T01:40:50.440Z",
+      "individualEligible": true,
+      "reason": null,
+      "conflicts": 0,
+      "baseEligible": 1,
+      "prepared": 0,
+      "assessment": 1,
+      "instantTiming": 1
+    }
+  ],
+  "orders": [
+    {
+      "older": {
+        "order": [
+          "earlierTencent",
+          "laterSina"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 1,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "newer": {
+        "order": [
+          "earlierTencent",
+          "laterSina"
+        ],
+        "submitted": "laterSina",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 1
+      }
+    },
+    {
+      "older": {
+        "order": [
+          "laterSina",
+          "earlierTencent"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 1,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "newer": {
+        "order": [
+          "laterSina",
+          "earlierTencent"
+        ],
+        "submitted": "laterSina",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 1
+      }
+    },
+    {
+      "older": {
+        "order": [
+          "earlierTencent",
+          "laterTencent"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 1,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "newer": {
+        "order": [
+          "earlierTencent",
+          "laterTencent"
+        ],
+        "submitted": "laterTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 1
+      }
+    },
+    {
+      "older": {
+        "order": [
+          "laterTencent",
+          "earlierTencent"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 1,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "newer": {
+        "order": [
+          "laterTencent",
+          "earlierTencent"
+        ],
+        "submitted": "laterTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 1
+      }
+    }
+  ],
+  "late": [
+    {
+      "rejected": {
+        "order": [
+          "earlierTencent",
+          "laterSina"
+        ],
+        "submitted": "laterSina",
+        "cutoff": "2026-12-22T01:40:49.752Z",
+        "individualEligible": false,
+        "reason": "invalid-original-clock",
+        "conflicts": 0,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "previous": {
+        "order": [
+          "earlierTencent",
+          "laterSina"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:49.752Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 0
+      }
+    },
+    {
+      "rejected": {
+        "order": [
+          "earlierTencent",
+          "nextDayTencent"
+        ],
+        "submitted": "nextDayTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": false,
+        "reason": "invalid-original-clock",
+        "conflicts": 0,
+        "baseEligible": 0,
+        "prepared": 0,
+        "assessment": 0,
+        "instantTiming": 0
+      },
+      "previous": {
+        "order": [
+          "earlierTencent",
+          "nextDayTencent"
+        ],
+        "submitted": "earlierTencent",
+        "cutoff": "2026-12-22T01:40:50.440Z",
+        "individualEligible": true,
+        "reason": null,
+        "conflicts": 0,
+        "baseEligible": 1,
+        "prepared": 0,
+        "assessment": 1,
+        "instantTiming": 0
+      }
+    }
+  ],
+  "nextDayRejectsEarlier": "different-trade-date",
+  "proposal": "A newer admissible observation supersedes an older one in the same morning batch, even if delivered out of order. A later receipt, a future trading day and a prior-day carry cannot replace an already admissible observation at an earlier cutoff.",
+  "scope": "Original 600519 timestamps, prices and provider labels. Offline one-code batch with controlled order and cutoff. Tencent and Sina are original sources, with unadjusted basis set per public price contract. Duplicate screen readings deduplicated. Batch thresholds are observations only. No live Eastmoney failback, continuous trading approval, or strategy result."
+}

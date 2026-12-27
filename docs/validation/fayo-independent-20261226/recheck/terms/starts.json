@@ -1,0 +1,227 @@
+{
+  "start": "2026-12-27T04:58:59.657+00:00",
+  "end": "2026-12-27T04:59:03.179+00:00",
+  "sha256": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+  "node": "v22.23.4",
+  "processes": 2,
+  "networkRequests": 0,
+  "families": {
+    "eastmoney": {
+      "operations": [
+        {
+          "worker": 1,
+          "host": "push2his.eastmoney.com",
+          "round": 1,
+          "provider": "eastmoney",
+          "requested": 1798347540065,
+          "lastStartAt": 1798347540068,
+          "entered": 1798347540068,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 1,
+          "host": "push2his.eastmoney.com",
+          "round": 2,
+          "provider": "eastmoney",
+          "requested": 1798347540094,
+          "lastStartAt": 1798347541085,
+          "entered": 1798347541085,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "push2.eastmoney.com",
+          "round": 1,
+          "provider": "eastmoney",
+          "requested": 1798347540207,
+          "lastStartAt": 1798347542087,
+          "entered": 1798347542088,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "push2.eastmoney.com",
+          "round": 2,
+          "provider": "eastmoney",
+          "requested": 1798347542100,
+          "lastStartAt": 1798347543091,
+          "entered": 1798347543091,
+          "stateUnavailable": false
+        }
+      ],
+      "recordedStartGapsMs": [
+        1017,
+        1002,
+        1004
+      ],
+      "callbackGapsMs": [
+        1017,
+        1003,
+        1003
+      ]
+    },
+    "sina": {
+      "operations": [
+        {
+          "worker": 1,
+          "host": "finance.sina.com.cn",
+          "round": 1,
+          "provider": "sina",
+          "requested": 1798347540074,
+          "lastStartAt": 1798347540077,
+          "entered": 1798347540077,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "hq.sinajs.cn",
+          "round": 1,
+          "provider": "sina",
+          "requested": 1798347540248,
+          "lastStartAt": 1798347541112,
+          "entered": 1798347541112,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "hq.sinajs.cn",
+          "round": 2,
+          "provider": "sina",
+          "requested": 1798347541138,
+          "lastStartAt": 1798347542116,
+          "entered": 1798347542116,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 1,
+          "host": "finance.sina.com.cn",
+          "round": 2,
+          "provider": "sina",
+          "requested": 1798347540095,
+          "lastStartAt": 1798347543145,
+          "entered": 1798347543145,
+          "stateUnavailable": false
+        }
+      ],
+      "recordedStartGapsMs": [
+        1035,
+        1004,
+        1029
+      ],
+      "callbackGapsMs": [
+        1035,
+        1004,
+        1029
+      ]
+    },
+    "tencent": {
+      "operations": [
+        {
+          "worker": 1,
+          "host": "web.ifzq.gtimg.cn",
+          "round": 1,
+          "provider": "tencent",
+          "requested": 1798347540047,
+          "lastStartAt": 1798347540059,
+          "entered": 1798347540060,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "qt.gtimg.cn",
+          "round": 1,
+          "provider": "tencent",
+          "requested": 1798347540157,
+          "lastStartAt": 1798347541070,
+          "entered": 1798347541071,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "qt.gtimg.cn",
+          "round": 2,
+          "provider": "tencent",
+          "requested": 1798347541090,
+          "lastStartAt": 1798347542075,
+          "entered": 1798347542075,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 1,
+          "host": "web.ifzq.gtimg.cn",
+          "round": 2,
+          "provider": "tencent",
+          "requested": 1798347540094,
+          "lastStartAt": 1798347543093,
+          "entered": 1798347543094,
+          "stateUnavailable": false
+        }
+      ],
+      "recordedStartGapsMs": [
+        1011,
+        1005,
+        1018
+      ],
+      "callbackGapsMs": [
+        1011,
+        1004,
+        1019
+      ]
+    },
+    "ths": {
+      "operations": [
+        {
+          "worker": 1,
+          "host": "quantapi.51ifind.com",
+          "round": 1,
+          "provider": "ths",
+          "requested": 1798347540081,
+          "lastStartAt": 1798347540082,
+          "entered": 1798347540082,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 1,
+          "host": "quantapi.51ifind.com",
+          "round": 2,
+          "provider": "ths",
+          "requested": 1798347540096,
+          "lastStartAt": 1798347541120,
+          "entered": 1798347541120,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "www.10jqka.com.cn",
+          "round": 1,
+          "provider": "ths",
+          "requested": 1798347540275,
+          "lastStartAt": 1798347542143,
+          "entered": 1798347542143,
+          "stateUnavailable": false
+        },
+        {
+          "worker": 0,
+          "host": "www.10jqka.com.cn",
+          "round": 2,
+          "provider": "ths",
+          "requested": 1798347542147,
+          "lastStartAt": 1798347543147,
+          "entered": 1798347543147,
+          "stateUnavailable": false
+        }
+      ],
+      "recordedStartGapsMs": [
+        1038,
+        1023,
+        1004
+      ],
+      "callbackGapsMs": [
+        1038,
+        1023,
+        1004
+      ]
+    }
+  },
+  "scope": "Original default singleton with isolated shared state. Each task reads Date.now() and returns immediately. Callback arrival and internal admission clocks are kept separate. No transport, private credential, external quota or billing event."
+}

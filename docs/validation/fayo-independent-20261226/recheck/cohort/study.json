@@ -1,0 +1,546 @@
+{
+  "summary": {
+    "studyFrom": "2026-12-02",
+    "through": "2026-12-25",
+    "priorFrozenCodes": 2905,
+    "survivorCodes": 2906,
+    "days": 18,
+    "activeAndOmitted": {
+      "current": 52297,
+      "zero": 31,
+      "riskNames": 2058,
+      "survivorMissing": 8,
+      "futureAdded": 19,
+      "frozenMissing": 17,
+      "frozenInactive": 10,
+      "nonTradingOmitted": 8,
+      "retiredObservation": 8
+    },
+    "addedAfterStart": {
+      "301661": "2026-12-08",
+      "301639": "2026-12-23"
+    },
+    "retirement": {
+      "code": "002717",
+      "lastObservation": "2026-12-11",
+      "date": "2026-12-14",
+      "sourceRow": 141
+    },
+    "declarationVsNextDay": [
+      {
+        "code": "000877",
+        "reportedIntervalOverlapsNextOpen": true,
+        "expectedResume": "2026-12-04",
+        "retrospectiveReportedHalt": true,
+        "laterZeroVolume": true
+      },
+      {
+        "code": "000698",
+        "reportedIntervalOverlapsNextOpen": false,
+        "expectedResume": "2026-12-03",
+        "retrospectiveReportedHalt": false,
+        "laterZeroVolume": false
+      },
+      {
+        "code": "300663",
+        "reportedIntervalOverlapsNextOpen": false,
+        "expectedResume": "2026-12-02",
+        "retrospectiveReportedHalt": false,
+        "laterZeroVolume": false
+      },
+      {
+        "code": "300366",
+        "reportedIntervalOverlapsNextOpen": false,
+        "expectedResume": "2026-12-02",
+        "retrospectiveReportedHalt": false,
+        "laterZeroVolume": false
+      },
+      {
+        "code": "002717",
+        "reportedIntervalOverlapsNextOpen": true,
+        "expectedResume": null,
+        "retrospectiveReportedHalt": true,
+        "laterZeroVolume": true
+      }
+    ],
+    "riskChanges": [
+      {
+        "day": "2026-12-03",
+        "code": "000698",
+        "priorST": true,
+        "currentST": false,
+        "sourceLine": 10
+      },
+      {
+        "day": "2026-12-04",
+        "code": "000877",
+        "priorST": false,
+        "currentST": true,
+        "sourceLine": 9
+      },
+      {
+        "day": "2026-12-25",
+        "code": "002689",
+        "priorST": true,
+        "currentST": false,
+        "sourceLine": 2
+      }
+    ],
+    "allNameChanges": 9,
+    "subsequentFrozenStudy": {
+      "sessions": 17,
+      "cohortSize": 2905,
+      "symbolSessions": 49385,
+      "outcomes": {
+        "observed": 49375,
+        "halt": 29,
+        "riskNames": 1943,
+        "alreadyDelisted": 10,
+        "noKnownReason": 0,
+        "absentFromFreeze": 17
+      },
+      "observed002717WhileHalted": 7,
+      "journalOrders": 0,
+      "cost": null,
+      "netPnL": null,
+      "note": "Fixed SZSE cohort as of 12/02 after close. Each later exchange worksheet joined on the retained codes. Delisted security retained with an exit status. No execution, cost or returns study, and no retrospective adjustment to 12/02 inputs.",
+      "bySession": [
+        {
+          "day": "2026-12-03",
+          "observed": 2905,
+          "halt": 2,
+          "riskNames": 114,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 0
+        },
+        {
+          "day": "2026-12-04",
+          "observed": 2905,
+          "halt": 1,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 0
+        },
+        {
+          "day": "2026-12-07",
+          "observed": 2905,
+          "halt": 1,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 0
+        },
+        {
+          "day": "2026-12-08",
+          "observed": 2905,
+          "halt": 1,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-09",
+          "observed": 2905,
+          "halt": 1,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-10",
+          "observed": 2905,
+          "halt": 1,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-11",
+          "observed": 2905,
+          "halt": 3,
+          "riskNames": 115,
+          "alreadyDelisted": 0,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-14",
+          "observed": 2904,
+          "halt": 2,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-15",
+          "observed": 2904,
+          "halt": 1,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-16",
+          "observed": 2904,
+          "halt": 1,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-17",
+          "observed": 2904,
+          "halt": 1,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-18",
+          "observed": 2904,
+          "halt": 1,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-21",
+          "observed": 2904,
+          "halt": 2,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-22",
+          "observed": 2904,
+          "halt": 2,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 1
+        },
+        {
+          "day": "2026-12-23",
+          "observed": 2904,
+          "halt": 3,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 2
+        },
+        {
+          "day": "2026-12-24",
+          "observed": 2904,
+          "halt": 4,
+          "riskNames": 114,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 2
+        },
+        {
+          "day": "2026-12-25",
+          "observed": 2904,
+          "halt": 2,
+          "riskNames": 113,
+          "alreadyDelisted": 1,
+          "noKnownReason": 0,
+          "absentFromFreeze": 2
+        }
+      ]
+    }
+  },
+  "openingCheck": {
+    "symbol": "000001",
+    "date": "2026-12-02",
+    "sourceRow": 5888,
+    "matched": [
+      "open",
+      "openPct"
+    ],
+    "amountArithmeticMatched": true,
+    "amountScope": "lots x 100 x auction price checked against original record only. The daily report cannot confirm auction quantity or time."
+  },
+  "daily": [
+    {
+      "date": "2026-12-02",
+      "current": 2905,
+      "codesSHA256": "c6258ce0a2994ef4fe121c8caa9cf64bb1d26c7cf4b7e75177c75d666bd3a480",
+      "zero": 2,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 2,
+      "frozenMissing": 0,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-03",
+      "current": 2905,
+      "codesSHA256": "c6258ce0a2994ef4fe121c8caa9cf64bb1d26c7cf4b7e75177c75d666bd3a480",
+      "zero": 2,
+      "riskNames": 114,
+      "survivorMissing": 1,
+      "futureAdded": 2,
+      "frozenMissing": 0,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-04",
+      "current": 2905,
+      "codesSHA256": "c6258ce0a2994ef4fe121c8caa9cf64bb1d26c7cf4b7e75177c75d666bd3a480",
+      "zero": 1,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 2,
+      "frozenMissing": 0,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-07",
+      "current": 2905,
+      "codesSHA256": "c6258ce0a2994ef4fe121c8caa9cf64bb1d26c7cf4b7e75177c75d666bd3a480",
+      "zero": 1,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 2,
+      "frozenMissing": 0,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-08",
+      "current": 2906,
+      "codesSHA256": "acf7d3ee6b62421eee94c479ba47d81d051f0f3b3b94f5f561a8fec72ad1efab",
+      "zero": 1,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-09",
+      "current": 2906,
+      "codesSHA256": "acf7d3ee6b62421eee94c479ba47d81d051f0f3b3b94f5f561a8fec72ad1efab",
+      "zero": 1,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-10",
+      "current": 2906,
+      "codesSHA256": "acf7d3ee6b62421eee94c479ba47d81d051f0f3b3b94f5f561a8fec72ad1efab",
+      "zero": 1,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-11",
+      "current": 2906,
+      "codesSHA256": "acf7d3ee6b62421eee94c479ba47d81d051f0f3b3b94f5f561a8fec72ad1efab",
+      "zero": 3,
+      "riskNames": 115,
+      "survivorMissing": 1,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 0,
+      "nonTradingOmitted": 1,
+      "retiredObservation": true
+    },
+    {
+      "date": "2026-12-14",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 2,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-15",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 1,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-16",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 1,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-17",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 1,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-18",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 1,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-21",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 2,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-22",
+      "current": 2905,
+      "codesSHA256": "3f253a279820dc4f4ccf474004484b03074de9b7afca6f3e4ce4399fd8a93ed0",
+      "zero": 2,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 1,
+      "frozenMissing": 1,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-23",
+      "current": 2906,
+      "codesSHA256": "3419b33700114702499bf50773171ca0b2fe215083911d0c5abbcfbb1f2a51ea",
+      "zero": 3,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 0,
+      "frozenMissing": 2,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-24",
+      "current": 2906,
+      "codesSHA256": "3419b33700114702499bf50773171ca0b2fe215083911d0c5abbcfbb1f2a51ea",
+      "zero": 4,
+      "riskNames": 114,
+      "survivorMissing": 0,
+      "futureAdded": 0,
+      "frozenMissing": 2,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    },
+    {
+      "date": "2026-12-25",
+      "current": 2906,
+      "codesSHA256": "3419b33700114702499bf50773171ca0b2fe215083911d0c5abbcfbb1f2a51ea",
+      "zero": 2,
+      "riskNames": 113,
+      "survivorMissing": 0,
+      "futureAdded": 0,
+      "frozenMissing": 2,
+      "frozenInactive": 1,
+      "nonTradingOmitted": 0,
+      "retiredObservation": false
+    }
+  ],
+  "receipts": {
+    "szroster.xlsx": {
+      "sha256": "191ef388fc770e8d08716c5cc63d5a7ed6907a5941cd48fb0292774ca14a687e",
+      "receivedUTC": "2026-12-26T12:59:59.506+00:00"
+    },
+    "delisted.xlsx": {
+      "sha256": "a792cc1c369f8e6c248dcd7030e5b33bb46e4c1b39d53e9a588ebee09223b7b6",
+      "receivedUTC": "2026-12-26T13:11:44.167+00:00"
+    },
+    "haltrange.xlsx": {
+      "sha256": "37db7256294a476afea103168c9695950e2bda34b8ccaa56ceef7715af63e511",
+      "receivedUTC": "2026-12-26T13:06:37.518+00:00"
+    },
+    "changeS.xlsx": {
+      "sha256": "ea9ac8caab48e08aa51fa8bfef78fc3059b73be5320da4125107ce816941b7ed",
+      "receivedUTC": "2026-12-26T13:07:26.481+00:00"
+    },
+    "quotes2026-11-302026-12-04.xlsx": {
+      "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "receivedUTC": "2026-12-26T13:03:57.013+00:00"
+    },
+    "quotes2026-12-072026-12-11.xlsx": {
+      "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+      "receivedUTC": "2026-12-26T13:03:07.333+00:00"
+    },
+    "quotes2026-12-142026-12-18.xlsx": {
+      "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+      "receivedUTC": "2026-12-26T13:00:47.621+00:00"
+    },
+    "quotes2026-12-212026-12-25.xlsx": {
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "receivedUTC": "2026-12-26T13:00:10.891+00:00"
+    }
+  },
+  "scope": "Later SZSE reports validate the frozen 12/02 SZSE sub-universe and the five same-venue after-close disclosures. Historical stock-day counts retain zero-volume suspensions. No trading eligibility, net returns, intraday order, prior receipt of later files, or portfolio costs inferred."
+}

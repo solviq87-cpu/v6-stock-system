@@ -1,0 +1,92 @@
+{
+  "hashes": {
+    "roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+    "quote-recovery.json": "47f5a3b72864c3f8debed8d6c6a274dcfc1d0242f94ddae2e8d8616ee225452e",
+    "suspension-comparison.json": "78d169a35c0d9cec0acca187b32479efcb79ffda862c281e0fe2dd0285dc3fbf",
+    "prescreen.json": "d7f969f6419745d0afd4f445fd6ae5d3062a556f86fe750e2a7589535e75e02b",
+    "exchange-members-20261202.tsv": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+    "strategy-replay.json": "74053ba1266d441407e71f8832428a062944b83604f44e9c02a97b40d7bcb4a0",
+    "../fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd",
+    "opening-prints.json": "6e2d8ad9d5353793d6e6495ec2a7970848d3ea405e23d1d0f40228198bf88f83",
+    "counts-browser.json": "0439c9bf04fb89b9686e776d1d89f8ff35f6b1b627db899107fc64d5b79c4e37",
+    "intraday-browser.json": "36af5d0c3e4674fd1b2c8638742c6c73ccb415c549372cd35151a6fab035133f",
+    "strategy-browser.json": "67c7f782e0f7a52d84959f0f807d27cb2c41b65f27ee60a376af2f5625f260a3",
+    "roster-recovery.json": "336a3ed3f8fc413d6acd59427c0f16a235b692e77932d1c8e553dcab61394180"
+  },
+  "screen": {
+    "inputSHA256": "0497c81188998368cbbc5aa03903b3fce798dee53e28d1a84373ca45bd30d3e4",
+    "firstReceiptUTC": "2026-12-02T13:06:25.903+00:00",
+    "lastReceiptUTC": "2026-12-02T13:08:00.668+00:00",
+    "observed": {
+      "SZSE": 2903,
+      "SSE": 2313,
+      "BSE": 357
+    },
+    "screenedByVenue": {
+      "BSE": 9,
+      "SSE": 275,
+      "SZSE": 268
+    },
+    "eligible": 2035,
+    "prescreened": 552,
+    "scored": 0,
+    "identityOfPrescreened": null,
+    "historyEvaluationRun": false,
+    "fundsKnown": 0
+  },
+  "native": {
+    "executedBeforeFirstQuote": true,
+    "executedUTC": "2026-12-02T12:51:50.243Z",
+    "source": "sina",
+    "code": "600000",
+    "through": "2026-11-27",
+    "bars": 120,
+    "decisions": 480,
+    "matchedFeasibleSecurityDates": 0,
+    "originalDecisionDay": "2026-11-30",
+    "priorEnrolled": 16,
+    "priorAttemptsUnknownListedInReplay": 12,
+    "day1NotListedInReplay": 4,
+    "priorModeledAtEnrolment": 0,
+    "newRealReceipts": 0,
+    "tradeRequests": 0,
+    "linksToPrescreened": null
+  },
+  "opening": {
+    "confirmed": "000001",
+    "quoteUTC": "2026-12-02T01:25:00.000+00:00",
+    "receiptUTC": "2026-12-02T14:27:19.719+00:00",
+    "receiptDelayMs": 46939719,
+    "unconfirmed": [
+      "600000",
+      "600182"
+    ],
+    "lotToShareAmountMatched": true,
+    "predecisionKnown": false
+  },
+  "archivedUI": {
+    "scope": "archived readbacks only",
+    "countsWidths": [
+      1440,
+      390
+    ],
+    "receivedBefore": 5573,
+    "receivedAfter": 5581,
+    "within15Seconds": 0,
+    "gatewaysAcceptedAt": null,
+    "intradaySource": "synthetic",
+    "strategyWidths": [
+      1366,
+      390,
+      320
+    ],
+    "strategyCandidateRecordsPerView": 89,
+    "unassessed": true,
+    "oldRosterRecovery": {
+      "pages": 22,
+      "damaged": "unknown",
+      "restored": 5581
+    }
+  },
+  "scope": "Digest equality joins the 5573 source counts and roster coverage. Neither 552 prescreened identities, 12/02 per-stock evaluations nor contemporary trading outcomes can be reconstructed. No messages sent."
+}
