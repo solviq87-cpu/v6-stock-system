@@ -114,7 +114,7 @@ test('indicative evidence rejects mismatched security and adverse declarations b
   }
 });
 test('single and paired Tencent minutes reject adverse envelopes without losing original receipts',async()=>{
-  for(const paired of [false,true])for(const layer of [p=>p,p=>p.data,p=>p.data.sh600000,p=>p.data.sh600000.data]){
+  for(const paired of [false,true])for(const layer of [p=>p,p=>p.data,p=>p.data.sh600000,p=>p.data.sh600000.data,p=>p.data.sh600000.qt]){
     const packet=JSON.parse(raw);
     layer(packet).withdrawn=true;
     const bytes=Buffer.from(JSON.stringify(packet));
@@ -144,7 +144,7 @@ test('an isolated field with no raw receipt cannot be certified by a previously 
 test('matched print retains both original receipts but never certifies a withdrawn or synthetic minute tape',async()=>{
   const knownAt=cutoff+303000;
   const detail=Buffer.from('v_detail_data_sh600000=[0,"0/09:25:00/11.00/0.00/150/165000/B"];');
-  for(const rejected of [null,p=>{p.withdrawn=true;},p=>{p.data.sh600000.data.synthetic=true;}]){
+  for(const rejected of [null,p=>{p.withdrawn=true;},p=>{p.data.sh600000.data.synthetic=true;},p=>{p.data.sh600000.qt.withdrawn=true;}]){
     const packet=JSON.parse(raw),series=packet.data.sh600000;
     Object.assign(series.qt.sh600000,{5:'11',30:'20261228093000'});
     series.data.data=['0930 11.00 150 165000'];
@@ -157,4 +157,31 @@ test('matched print retains both original receipts but never certifies a withdra
     if(rejected) assert.equal(result,null);
     else assert.deepEqual([result.code,result.quoteAt,result.knownAt,result.lots,result.amountYuan],[code,cutoff,knownAt,150,165000]);
   }
+});
+
+test('minute tape checks the Tencent qt parent and declared provider family before projecting prices',async()=>{
+  const rejected=[];
+  for (const [label,mutate,expected] of [
+    ['native',()=>{},10.1],
+    ['same family',s=>{s.quoteSource='tencent-auction';s.qt.quoteProvider='tencent';},10.1],
+    ['withdrawn qt',s=>{s.qt.withdrawn=true;},null],
+    ['synthetic qt',s=>{s.qt.synthetic=true;},null],
+    ['wrong series',s=>{s.quoteSource='eastmoney';},null],
+    ['wrong qt',s=>{s.qt.source='eastmoney-minute';},null],
+    ['conflicting provider',s=>{s.data.quoteSource=s.data.quoteProvider='sina';},null]
+  ]) {
+    const packet=JSON.parse(raw);
+    mutate(packet.data.sh600000);
+    const bytes=Buffer.from(JSON.stringify(packet)),receipts=[];
+    const result=await route({stage:'indicative',code},(...a)=>receipts.push(receipt(...a)),['tencent'],
+      {clock:()=>now,wire:async()=>({raw:bytes})});
+    assert.deepEqual(receipts,[receipt('tencent',bytes,now)]);
+    if ((result?.price??null)!==expected) rejected.push([label,result?.price??null,expected]);
+  }
+  assert.deepEqual(rejected,[]);
+});
+test('Eastmoney tape cannot inherit a contradictory Tencent declaration',async()=>{
+  const payload=Buffer.from(JSON.stringify({...emPacket,quoteSource:'tencent'}));
+  assert.equal(await route({stage:'indicative',code},()=>{},['eastmoney'],
+    {clock:()=>now,wire:async()=>({raw:payload})}),null);
 });

@@ -102,20 +102,25 @@ async function printAfterOpen(code, save, wire, clock) {
 const {toStock}=require('../src/core/eastmoney-market-snapshot');
 const {quoteSourceIsLiveObservation}=require('../src/core/quote-observation-view');
 const emId=code=>(code.startsWith('6')?'1.':'0.')+code;
-function validWireRow(row) {
+function validWireRow(row,provider) {
   return !!row && row.ok!==false && row.success!==false && (row.rc==null || row.rc===0 || row.rc==='0') &&
     ![row.status,row.state].some(s=>typeof s==='string' && /^(error|failed|rejected|unavailable|invalid)$/i.test(s.trim())) &&
     !['canTrade','canNotify'].some(k=>row[k]!==undefined && row[k]!==true) &&
-    quoteSourceIsLiveObservation({...row,quoteSource:row.quoteSource??row.source});
+    // Bind all declared identities to the contacted feed. Comparing aliases
+    // only with each other would accept two matching but foreign labels.
+    (!provider || ['quoteSource','quoteProvider','source','provider'].every(k=>row[k]==null ||
+      quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:row[k]}))) &&
+    quoteSourceIsLiveObservation({...row,quoteSource:row.quoteSource??row.source??provider});
 }
 // Eastmoney minute parser is internal to em.js. Match its trends2 contract
 // on this one day: f51 time, f53 price, preClose on the response envelope.
 function eligibleTape(provider,packet,code) {
-  if(!validWireRow(packet)||!validWireRow(packet.data))return false;
+  if(!validWireRow(packet,provider)||!validWireRow(packet.data,provider))return false;
   if(provider==='eastmoney')return packet.data.code===code &&
     (packet.data.market==null || String(packet.data.market)===emId(code)[0]);
   const series=packet.data[(code.startsWith('6')?'sh':'sz')+code];
-  return provider==='tencent' && validWireRow(series) && validWireRow(series.data);
+  return provider==='tencent' && validWireRow(series,provider) &&
+    validWireRow(series.data,provider) && validWireRow(series.qt,provider);
 }
 function emIndicator(packet,code,receivedAt) {
   const d=packet?.data;
