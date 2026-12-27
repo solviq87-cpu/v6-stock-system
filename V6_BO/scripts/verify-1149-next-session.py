@@ -16,7 +16,6 @@ import tempfile
 import time
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
-from playwright.sync_api import sync_playwright
 
 HERE=Path(__file__).resolve().parent
 ZONE=ZoneInfo('Asia/Shanghai')
@@ -161,6 +160,7 @@ def service_start(block,start):
 
 
 def run(block,day,work,source,start,stop,sha,prior_history=None,*,sys11=False):
+    from playwright.sync_api import sync_playwright
     probe=runpy.run_path(str(HERE/'verify-1149-intraday.py'))
     clock=probe['clock']
     session=probe['session']

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import fundCoverage from '../src/core/fund-batch-coverage.js';
 import {projectSectorBoard,projectSectorFlows,projectDecisionSectors,decisionSectorReader} from '../public/nova/decision-sector-context.mjs';
 
 const day='2026-11-16',now=Date.parse(day+'T14:00:00+08:00');
@@ -19,6 +20,12 @@ test('the actual sector parser mainInflow/CNY/receipt contract is projected with
  const sandbox={EM:'https://upstream.invalid',Date:{now:()=>now-1000},get:async()=>({data:{diff:[
   {f12:'BK0475',f14:'银行',f62:126000000,f3:1.2,f104:7,f105:3}
  ]}})};
+ // The extracted adapter now validates all three raw layers before projection.
+ // Expose its real validator only, never the host's unrestricted require.
+ sandbox.require=id=>{
+  assert.equal(id,'./src/core/fund-batch-coverage');
+  return fundCoverage;
+ };
  vm.runInNewContext(source.slice(start,end)+';this.read=fetchSectorFlow;',sandbox);
  const original=await sandbox.read(2),before=JSON.stringify(original);
  const result=projectSectorFlows(state(original),{day,now});

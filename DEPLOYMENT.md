@@ -1,3 +1,9 @@
+## 2026-12-28 · 8f12e034 后续修复
+
+沿用原认证卷、备份与发布流程。收盘缓存使用 settings-paths 的通用写入器，认证仍经 openAccessStore 锁和两次校验。候选以原 sw-cache-version 生成器核对离线外壳，不能缓存私有响应。竞价及名册不再因连续盘缺少 Playwright 而提前退出，仍逐源核许可。连续盘必须在采集环境另行证实浏览器依赖及启动成功。
+
+核验命令为在仓库根目录执行 node scripts/ci/release-compatibility.cjs，并在 V6_BO 下执行 node --test tests/close-cache-recovery.test.js tests/decision-sector-context.test.mjs tests/sw-cache-version.test.js tests/access-settings-authority.test.js tests/owner-recovery.test.js。回退时先停写并按下节完整备份核对，可隔离恢复至 8f12e034 及对应外壳，保留新撤销记录、资金流水和原档。禁止以恢复旧认证或清空数据代替回滚。
+
 ## 2026-12-28 · #1151 合入 #1152 后的隔离验证与回退
 
 本次候选沿用 b661848bd 以前的版本、本人权限、备份、升级和恢复入口。按 093d20505 的十个提交顺序继承，未合入 dev/main，未改在用实例、通知、权重、原断言或历史摘要。新改动覆盖认证写入、模拟盘累计成交、竞价原档校验、学习复算和 C38 定位。没有新增第三方运行依赖。

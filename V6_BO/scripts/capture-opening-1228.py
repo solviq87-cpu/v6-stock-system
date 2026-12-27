@@ -199,6 +199,15 @@ def main():
             node=subprocess.check_output(['node','-v'],text=True).strip())
         allowed=permitted_sources()
         log(step='source-access',allowed=allowed,blocked=[p for p in QUOTES if p not in allowed])
+        # The browser is needed for the continuous session only. Record its
+        # readiness even when a provider is blocked; never lose the opening.
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as error:
+            log(step='continuous-preflight', failure=type(error).__name__,
+                dependency='playwright.sync_api')
+        else:
+            log(step='continuous-preflight', playwrightImport=True)
         if args.live and set(QUOTES[:2]).intersection(allowed):
             identity = dest/'candidate.json'
             expected = dict(commit=sha, branch=branch, day=DAY)
