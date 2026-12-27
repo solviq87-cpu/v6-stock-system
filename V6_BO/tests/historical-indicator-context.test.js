@@ -59,19 +59,27 @@ test('context retains at most 2048 bars, releases oversized history and keeps le
  equalFresh(bars,context);assert.equal(stats(context).retainedBars,95);
 });
 test('original feed, candidate, playbook and ladder paths share math but recheck freshness and hard risk',()=>{
- const {validateFeed}=require('../src/strategy/feed-quality'),{evaluateCandidate}=require('../src/strategy/strategy-service');
- const {classifyLimitLadder}=require('../src/strategy/limit-ladder-engine');
- const now=Date.parse('2026-04-06T10:00:00+08:00'),context=createHistoricalIndicatorContext();
- const stock={code:'600001',bars:structuredClone(bars),feed:{source:'eastmoney',timestamp:now}};
- const quality=validateFeed(stock,{now,maxAgeMs:15000,indicatorContext:context});assert.equal(quality.fresh,true);
- const result=evaluateCandidate({stock,indicatorContext:context});
- assert.deepEqual(result,evaluateCandidate({stock,indicatorContext:{}}));
- assert.deepEqual(classifyLimitLadder(stock,{asOf:now,indicatorContext:context}),classifyLimitLadder(stock,{asOf:now}));
- assert.equal(stats(context).computed,13);assert.equal(stats(context).hits,39);
- assert.equal(validateFeed(stock,{now:now+15001,maxAgeMs:15000,indicatorContext:context}).fresh,false);
- stock.feed.source='simulated';assert.equal(validateFeed(stock,{now,requireReal:true,indicatorContext:context}).usable,false);
- stock.isST=true;assert.equal(evaluateCandidate({stock,indicatorContext:context}).pass,false);
- assert.equal(stats(context).computed,13,'quote and risk changes cannot inherit cached permission');
+ for(const withScore of [false,true]){
+  const {validateFeed}=require('../src/strategy/feed-quality'),{evaluateCandidate}=require('../src/strategy/strategy-service');
+  const {classifyLimitLadder}=require('../src/strategy/limit-ladder-engine');
+  const now=Date.parse('2026-04-06T10:00:00+08:00'),context=createHistoricalIndicatorContext();
+  const stock={code:'600001',bars:structuredClone(bars),feed:{source:'eastmoney',timestamp:now}};
+  if(withScore)stock.sealQualityScore=0;
+  const quality=validateFeed(stock,{now,maxAgeMs:15000,indicatorContext:context});assert.equal(quality.fresh,true);
+  const result=evaluateCandidate({stock,indicatorContext:context});
+  assert.deepEqual(result,evaluateCandidate({stock,indicatorContext:{}}));
+  assert.deepEqual(classifyLimitLadder(stock,{asOf:now,indicatorContext:context}),classifyLimitLadder(stock,{asOf:now}));
+  assert.equal(stats(context).computed,13);
+  // 13 cached values per consumer. The full path still has three hits per
+  // value. With no board scores, only the playbook and scanner use them.
+  if(withScore)assert.equal(stats(context).hits,39);
+  else assert.equal(stats(context).hits,26);
+  assert.equal(validateFeed(stock,{now:now+15001,maxAgeMs:15000,indicatorContext:context}).fresh,false);
+  stock.feed.source='simulated';assert.equal(validateFeed(stock,{now,requireReal:true,indicatorContext:context}).usable,false);
+  stock.isST=true;assert.equal(evaluateCandidate({stock,indicatorContext:context}).pass,false);
+  assert.equal(stats(context).computed,13,'quote and risk changes cannot inherit cached permission');
+  releaseHistoricalIndicatorContext(context);
+ }
 });
 
 test('expanding extrema and terminal means agree with independent windows at every prefix',()=>{
