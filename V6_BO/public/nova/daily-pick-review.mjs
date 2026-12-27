@@ -429,6 +429,21 @@ function visibleSummary(input){
  const summary=Object.getOwnPropertyDescriptor(input,'summary')?.value;
  return readableSection(summary)?summary:null;
 }
+// A decision timestamp confirms a calculation, while its scan receipt determines
+// whether an empty display represents an observed zero.
+export function decisionSelectionSummary(board){
+ if(!Number.isSafeInteger(board?.calculatedAt)||board.calculatedAt<=0||!Array.isArray(board.cards))return {count:null,title:'等待决策数据',metric:'待核验'};
+ const count=board.cards.length,scan=board.scan;
+ if(count)return {count,title:'关注当期入选的 '+count+' 只股票',metric:count+' / 3 只'};
+ if(scan?.outcome==='disabled')return {count:null,title:'决策模块未启用',metric:'未运行'};
+ if(scan?.outcome==='session-closed'||board.sessionOpen===false)return {count:null,title:'已休市，等待有效决策时段',metric:'已休市'};
+ if(scan?.status==='finished'&&['screened-empty','risk-blocked'].includes(scan.outcome)){
+  return {count:0,title:scan.outcome==='risk-blocked'?'市场风险拦截，本次零入选':'本次有效筛选零入选',metric:'0 / 3 只'};
+ }
+ const status={partial:'部分行情或证据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'复核证据不足'};
+ return {count:null,title:status[scan?.status]||'扫描完成情况未知',metric:'待核验'};
+}
+
 function decisionCenterRows(input){
  const board=readableSection(input)?input:null;
  if(!board)return [['决策中心','本次未取得（未知，不等于零入选）']];
@@ -442,7 +457,14 @@ function decisionCenterRows(input){
     '仓位上限 '+format(weather.positionCapPct,1)+'%':null,
    Array.isArray(weather.missing)&&weather.missing.length?'缺项 '+weather.missing.filter(reviewText).join('、'):null
   ].filter(Boolean).join(' · '):'未取得（未知）']);
- if(Array.isArray(board.cards)){
+ const scan=board.scan,selection=decisionSelectionSummary(board);
+ // Earlier replies supplied the displayed list without a session or scan.
+ // Preserve its size while separating that fact from a confirmed screening.
+ const legacy=scan===undefined&&board.sessionOpen===undefined&&reviewTime(board.calculatedAt)&&reviewText(board.day);
+ if(Array.isArray(board.cards)&&!board.cards.length){
+  if(legacy)rows.push(['当期入选','0 只'],['扫描依据','仅原回包列表为空，未取得筛选完成回执']);
+  else rows.push(['当期入选',selection.count===0?'0 只 · '+selection.title:selection.title+' · 入选数未知']);
+ }else if(Array.isArray(board.cards)){
   const names=board.cards.map(card=>/^\d{6}$/.test(card?.code||'')?
    card.code+(reviewText(card.name)?' '+card.name.trim():''):null).filter(Boolean);
   // 畸形回包：任意数组不得直接计数；无有效身份不标 N 只（M8）。
@@ -450,10 +472,9 @@ function decisionCenterRows(input){
     ' 条均无有效代码，不标入选数）':names.length+' 只'+(names.length?' · '+names.join('、'):'')+
    (names.length!==board.cards.length?' · 另 '+(board.cards.length-names.length)+' 条身份待核验':'')]);
  }else rows.push(['当期入选','未取得（入选数未知，不标 0 只）']);
- const scan=board.scan;
  if(scan&&typeof scan==='object')rows.push(['扫描回执',
   [reviewText(scan.status)&&'状态 '+scan.status,reviewText(scan.outcome)&&'结果 '+scan.outcome,
-   reviewCount(board.qualifiedCount)!==null&&'合格 '+board.qualifiedCount+' 只'].filter(Boolean).join(' · ')||'待核验']);
+   selection.count!==null&&reviewCount(board.qualifiedCount)!==null&&'合格 '+board.qualifiedCount+' 只'].filter(Boolean).join(' · ')||'待核验']);
  const reasons=Array.isArray(board.reasons)?board.reasons.map(reviewText).filter(Boolean).slice(0,3):[];
  if(reasons.length)rows.push(['决策说明',reasons.join('；')]);
  return rows;

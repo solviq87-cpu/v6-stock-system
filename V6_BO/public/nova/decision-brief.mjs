@@ -1,22 +1,9 @@
 import {h, button, icon, format, dateTime, plainResearchMeaning} from './ui.js';
-import {createDailyPickReview} from './daily-pick-review.mjs';
+import {createDailyPickReview,decisionSelectionSummary} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 
-// A decision timestamp confirms a calculation, while its scan receipt determines
-// whether an empty display represents an observed zero.
-export function decisionSelectionSummary(board){
- if(!Number.isSafeInteger(board?.calculatedAt)||board.calculatedAt<=0||!Array.isArray(board.cards))return {count:null,title:'等待决策数据',metric:'待核验'};
- const count=board.cards.length,scan=board.scan;
- if(count)return {count,title:'关注当期入选的 '+count+' 只股票',metric:count+' / 3 只'};
- if(scan?.outcome==='disabled')return {count:null,title:'决策模块未启用',metric:'未运行'};
- if(scan?.outcome==='session-closed'||board.sessionOpen===false)return {count:null,title:'已休市，等待有效决策时段',metric:'已休市'};
- if(scan?.status==='finished'&&['screened-empty','risk-blocked'].includes(scan.outcome)){
-  return {count:0,title:scan.outcome==='risk-blocked'?'市场风险拦截，本次零入选':'本次有效筛选零入选',metric:'0 / 3 只'};
- }
- const status={partial:'部分行情或证据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'复核证据不足'};
- return {count:null,title:status[scan?.status]||'扫描完成情况未知',metric:'待核验'};
-}
+export {decisionSelectionSummary};
 
 // Only a checked readDecisionBoard projection reaches this presentation.
 export function decisionReadingGuide(board,readError=''){
