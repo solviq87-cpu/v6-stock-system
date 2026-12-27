@@ -1,0 +1,101 @@
+--- a/V6_BO/public/nova/takeover-04.mjs
++++ b/V6_BO/public/nova/takeover-04.mjs
+@@ -220,11 +220,15 @@
+   return Math.max(0,Math.min(qty,sellable));
+ }
+-// 涨跌停不可成交：触限且无量拒单
++// 触限时，当日成交量不能证明本单能排到。未知状态不放行，也不作为已失败的成交样本。
+ export function limitFill(side,price,limitUp,limitDown,volume){
+   if(!['buy','sell'].includes(side)||!fin(price)||price<=0||!fin(limitUp)||!fin(limitDown)||limitUp<limitDown)return {fillable:false,reason:'input-invalid'};
+-  if(side==='buy'&&price>limitUp)return {fillable:false,reason:'above-limit-up'};
+-  if(side==='sell'&&price<limitDown)return {fillable:false,reason:'below-limit-down'};
+-  if(side==='buy'&&price>=limitUp&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-up-no-volume'};
+-  if(side==='sell'&&price<=limitDown&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-down-no-volume'};
++  if(price>limitUp)return {fillable:false,reason:'above-limit-up'};
++  if(price<limitDown)return {fillable:false,reason:'below-limit-down'};
++  if(side==='buy'&&price===limitUp)return volume===0
++    ?{fillable:false,reason:'limit-up-no-volume'}
++    :{fillable:null,reason:'limit-up-queue-unconfirmed'};
++  if(side==='sell'&&price===limitDown)return volume===0
++    ?{fillable:false,reason:'limit-down-no-volume'}
++    :{fillable:null,reason:'limit-down-queue-unconfirmed'};
+   return {fillable:true};
+ }
+--- a/V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs
++++ b/V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs
+@@ -211,5 +211,5 @@
+           v.push(`${r.sampleId}:自报fillable与limitFill复算不符(${f.reason??'fillable'})`);
+       }else if(typeof r.fillable==='boolean')fillable=r.fillable;
+-      if(r.atLimitUp&&fillable===null)
++      if(r.atLimitUp&&fillable===null&&r.price===undefined)
+         v.push(`${r.sampleId}:涨停行须带价量或fillable,买不进不可判`);
+       if(r.hit&&Object.is(fillable, false))unfillableHits++;
+@@ -218,10 +218,12 @@
+     const limitUps=rows.filter(r=>r.atLimitUp).length;
+     const hits=rows.filter(r=>r.hit).length;
+-    return{numerator:unfillableHits,denominator:hits,metrics:{
++    const known=unfillableHits+fillableHits;
++    return{numerator:unfillableHits,denominator:known,metrics:{
+       rosterCount:rows.length,limitUpCount:limitUps,
+       limitUpRatePct:rate(limitUps,rows.length),
+       isThousandLimitUp:limitUps>=1000,hitCount:hits,
+       hitLimitUpCount:rows.filter(r=>r.hit&&r.atLimitUp).length,
+-      unfillableHitRatePct:rate(unfillableHits,hits),
++      unknownFillHitCount:hits-known,knownFillHitCount:known,
++      unfillableHitRatePct:rate(unfillableHits,known),
+       fillableHitCount:fillableHits}};}},
+  '30.d':{kind:'sector-recovery-order',title:'板块恢复顺序',statistical:false,
+--- a/V6_BO/public/nova/muse-wiring-semantics.mjs
++++ b/V6_BO/public/nova/muse-wiring-semantics.mjs
+@@ -508,4 +508,5 @@
+     if (!['buy', 'sell'].includes(p.side) || !fin(p.price)) return missing(s, ['side', 'price', 'limitUp', 'limitDown', 'volume']);
+     const r = T4.limitFill(p.side, p.price, p.limitUp, p.limitDown, p.volume);
++    if (r.fillable === null) return result(s, 'executed', '排队成交未证实，暂不放行', r);
+     return result(s, 'executed', r.fillable ? '可成交判定通过' : `不可成交：${r.reason}`, r);
+   }),
+--- a/V6_BO/public/nova/muse-pipeline.mjs
++++ b/V6_BO/public/nova/muse-pipeline.mjs
+@@ -754,5 +754,6 @@
+         fill=limitFill(input.order.side,price??input.order.price,input.limitUp,input.limitDown,input.volume);
+         trace.push('takeover-04:limitFill');
+-        if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
++        if(fill.fillable===null)reasons.push('order-fill-unconfirmed:'+fill.reason);
++        else if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
+         if(!Number.isSafeInteger(orderQty)||orderQty<=0)
+           reasons.push('order-qty-invalid:订单数量非正整数，T+1无从核对');
+--- a/V6_BO/test/muse-p1b-recon-health-recalc.test.mjs
++++ b/V6_BO/test/muse-p1b-recon-health-recalc.test.mjs
+@@ -60,5 +60,9 @@
+   assert.equal(r.computed.metrics.limitUpCount,6);
+   assert.equal(r.computed.metrics.isThousandLimitUp,false);
+-  assert.equal(r.computed.numerator,3); // 命中4中3只涨停无量买不进
++  assert.equal(r.computed.numerator,3); // 无量三只，触限有量一只单列未知
++  assert.equal(r.computed.denominator,3);
++  assert.equal(r.computed.metrics.hitCount,4);
++  assert.equal(r.computed.metrics.unknownFillHitCount,1);
++  assert.equal(r.computed.metrics.fillableHitCount,0);
+   const lie=rs.map((x,i)=>i===0?{...x,fillable:true}:x);
+   assert.equal(recalcReconHealth9('13.a',
+@@ -169,2 +173,22 @@
+   assert.throws(()=>createReconHealthReadHandler(null));
+ });
++
++test('触限有量不能证明本单可成交，双向越界拒绝',async()=>{
++  const {limitFill}=await import('../public/nova/takeover-04.mjs');
++  assert.deepEqual(limitFill('buy',14.51,14.51,11.87,14673600),
++    {fillable:null,reason:'limit-up-queue-unconfirmed'});
++  assert.deepEqual(limitFill('sell',9,11,9,1200),
++    {fillable:null,reason:'limit-down-queue-unconfirmed'});
++  for(const side of ['buy','sell']){
++    assert.equal(limitFill(side,10,11,9,1200).fillable,true);
++    assert.equal(limitFill(side,8.99,11,9,1200).fillable,false);
++    assert.equal(limitFill(side,11.01,11,9,1200).fillable,false);
++  }
++  const rs=rows(1,i=>({code:'000158',tradeDate:'2024-10-08',
++    atLimitUp:true,hit:true,price:14.51,limitUp:14.51,limitDown:11.87,volume:14673600}));
++  const r=recalcReconHealth9('13.a',{rows:rs,ctx:{tradeDate:'2024-10-08'}});
++  assert.equal(r.computed.numerator,0);
++  assert.equal(r.computed.denominator,0);
++  assert.equal(r.computed.ratePct,null);
++  assert.equal(r.computed.metrics.unknownFillHitCount,1);
++});

@@ -1,0 +1,34 @@
+{
+  "receipts": 241,
+  "bytesRechecked": 234,
+  "status": {
+    "200": 234,
+    "TimeoutError": 1,
+    "503": 1,
+    "404": 5
+  },
+  "hosts": {
+    "web.ifzq.gtimg.cn": 2,
+    "query.sse.com.cn": 1,
+    "www.szse.cn": 173,
+    "disc.static.szse.cn": 21,
+    "money.finance.sina.com.cn": 10,
+    "static.cninfo.com.cn": 12,
+    "q.stock.sohu.com": 1,
+    "file.finance.sina.com.cn": 7,
+    "res.static.szse.cn": 1,
+    "www.sse.com.cn": 7,
+    "res.szse.cn": 5,
+    "www.stcn.com": 1
+  },
+  "missingBodies": [
+    "announce603030.json",
+    "issueAnnPage1.json",
+    "public-ann-form.js",
+    "public-form.js",
+    "sseprice.html",
+    "szlist.js",
+    "szse-forms.js"
+  ],
+  "scope": "Public HTTP metadata in private raw directory, including research-only probes and failed attempts. Four earlier receipts supplied by parent retain their own receipt UTC. No redistribution of full vendor data. Governed provider reads, legacy evidence and browser checks have their own metadata."
+}

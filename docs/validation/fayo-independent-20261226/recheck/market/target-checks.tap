@@ -1,0 +1,1745 @@
+TAP version 13
+# Subtest: final batch publication uses original 15-second boundary rather than freshness labels
+ok 1 - final batch publication uses original 15-second boundary rather than freshness labels
+  ---
+  duration_ms: 36.145339
+  type: 'test'
+  ...
+# Subtest: a recent label cannot authorize missing source, invalid price or invalid reception evidence
+ok 2 - a recent label cannot authorize missing source, invalid price or invalid reception evidence
+  ---
+  duration_ms: 29.229484
+  type: 'test'
+  ...
+# Subtest: final publication preserves each source row and reception time without mutating its input
+ok 3 - final publication preserves each source row and reception time without mutating its input
+  ---
+  duration_ms: 4.345999
+  type: 'test'
+  ...
+# Subtest: a quote that was future at reception cannot become usable just because publication waited
+ok 4 - a quote that was future at reception cannot become usable just because publication waited
+  ---
+  duration_ms: 4.671282
+  type: 'test'
+  ...
+# Subtest: live batch publication does not cross the Beijing trading date even inside 15 seconds
+ok 5 - live batch publication does not cross the Beijing trading date even inside 15 seconds
+  ---
+  duration_ms: 2.962346
+  type: 'test'
+  ...
+# Subtest: duplicate and unexpected provider rows keep one latest complete row per requested stock
+ok 6 - duplicate and unexpected provider rows keep one latest complete row per requested stock
+  ---
+  duration_ms: 7.038135
+  type: 'test'
+  ...
+# Subtest: a stale successful primary cannot occupy the symbol and block a fresh secondary
+ok 7 - a stale successful primary cannot occupy the symbol and block a fresh secondary
+  ---
+  duration_ms: 13.571579
+  type: 'test'
+  ...
+# Subtest: an EM quote expiring while Tencent serves other stocks gets one bounded recovery attempt
+ok 8 - an EM quote expiring while Tencent serves other stocks gets one bounded recovery attempt
+  ---
+  duration_ms: 6.323159
+  type: 'test'
+  ...
+# Subtest: recovery cannot loop or request a Tencent stock twice when waiting expires another result
+ok 9 - recovery cannot loop or request a Tencent stock twice when waiting expires another result
+  ---
+  duration_ms: 5.31761
+  type: 'test'
+  ...
+# Subtest: Tencent 61-stock serial batches reclassify early rows at the final clock
+ok 10 - Tencent 61-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 68.042904
+  type: 'test'
+  ...
+# Subtest: Tencent 121-stock serial batches reclassify early rows at the final clock
+ok 11 - Tencent 121-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 18.726227
+  type: 'test'
+  ...
+# Subtest: Tencent 220-stock serial batches reclassify early rows at the final clock
+ok 12 - Tencent 220-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 16.210245
+  type: 'test'
+  ...
+# Subtest: a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+ok 13 - a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+  ---
+  duration_ms: 6.233969
+  type: 'test'
+  ...
+# Subtest: a first Tencent batch failure does not prevent later stocks from succeeding
+ok 14 - a first Tencent batch failure does not prevent later stocks from succeeding
+  ---
+  duration_ms: 1.818319
+  type: 'test'
+  ...
+# Subtest: Tencent all-batch failure remains an error after all bounded batches have been attempted
+ok 15 - Tencent all-batch failure remains an error after all bounded batches have been attempted
+  ---
+  duration_ms: 2.883302
+  type: 'test'
+  ...
+# Subtest: a 6000-stock Tencent outage stops after four consecutive request failures
+ok 16 - a 6000-stock Tencent outage stops after four consecutive request failures
+  ---
+  duration_ms: 3.322841
+  type: 'test'
+  ...
+# Subtest: Tencent preserves an earlier successful batch when four later failures stop a large request
+ok 17 - Tencent preserves an earlier successful batch when four later failures stop a large request
+  ---
+  duration_ms: 11.659698
+  type: 'test'
+  ...
+# Subtest: HTTP success resets the consecutive failure budget and healthy 100-batch requests stay complete
+ok 18 - HTTP success resets the consecutive failure budget and healthy 100-batch requests stay complete
+  ---
+  duration_ms: 473.962059
+  type: 'test'
+  ...
+# Subtest: Tencent direct history rows preserve unknown and original future times without execution permission
+ok 19 - Tencent direct history rows preserve unknown and original future times without execution permission
+  ---
+  duration_ms: 2.156987
+  type: 'test'
+  ...
+# Subtest: Tencent direct input duplicates do not consume another batch or repeat an already requested stock
+ok 20 - Tencent direct input duplicates do not consume another batch or repeat an already requested stock
+  ---
+  duration_ms: 4.262875
+  type: 'test'
+  ...
+# Subtest: Tencent direct duplicate responses choose the latest valid complete row without mixing fields
+ok 21 - Tencent direct duplicate responses choose the latest valid complete row without mixing fields
+  ---
+  duration_ms: 1.843595
+  type: 'test'
+  ...
+# Subtest: Tencent dated history beats unknown or future duplicates and preserves requested output order
+ok 22 - Tencent dated history beats unknown or future duplicates and preserves requested output order
+  ---
+  duration_ms: 1.647808
+  type: 'test'
+  ...
+# Subtest: the real Tencent-to-primary wrapper filters serially expired rows instead of publishing stale labels
+ok 23 - the real Tencent-to-primary wrapper filters serially expired rows instead of publishing stale labels
+  ---
+  duration_ms: 11.936793
+  type: 'test'
+  ...
+# Subtest: fresh research fallback keeps canTrade false and is rechecked after preceding sources fail
+ok 24 - fresh research fallback keeps canTrade false and is rechecked after preceding sources fail
+  ---
+  duration_ms: 1.123988
+  type: 'test'
+  ...
+# Subtest: stale research fallback cannot bypass the final publication gate
+ok 25 - stale research fallback cannot bypass the final publication gate
+  ---
+  duration_ms: 1.104172
+  type: 'test'
+  ...
+# Subtest: raw quote and original Tencent batch consumers share the same request without merging different symbols
+ok 26 - raw quote and original Tencent batch consumers share the same request without merging different symbols
+  ---
+  duration_ms: 1.689903
+  type: 'test'
+  ...
+# Subtest: shared Tencent bytes retain one supplier receipt and detached buffers across consumers
+ok 27 - shared Tencent bytes retain one supplier receipt and detached buffers across consumers
+  ---
+  duration_ms: 1.182833
+  type: 'test'
+  ...
+# Subtest: a restricted primary cannot veto fresh independent secondary quotes
+ok 28 - a restricted primary cannot veto fresh independent secondary quotes
+  ---
+  duration_ms: 1.196313
+  type: 'test'
+  ...
+# Subtest: all-source restriction still rejects rather than returning a clean empty snapshot
+ok 29 - all-source restriction still rejects rather than returning a clean empty snapshot
+  ---
+  duration_ms: 1.317521
+  type: 'test'
+  ...
+# Subtest: governed full refresh rotates ordinary blocks, keeps focus late and never renews early grants
+ok 30 - governed full refresh rotates ordinary blocks, keeps focus late and never renews early grants
+  ---
+  duration_ms: 317.136605
+  type: 'test'
+  ...
+# Subtest: incremental collection repairs only missing identities and respects a source restriction
+ok 31 - incremental collection repairs only missing identities and respects a source restriction
+  ---
+  duration_ms: 25.922451
+  type: 'test'
+  ...
+# Subtest: the priority monitor uses bounded batches independently of the market sweep
+ok 32 - the priority monitor uses bounded batches independently of the market sweep
+  ---
+  duration_ms: 42.759997
+  type: 'test'
+  ...
+# Subtest: a full sweep coalesces scattered omissions without re-reading successful symbols
+ok 33 - a full sweep coalesces scattered omissions without re-reading successful symbols
+  ---
+  duration_ms: 63.198842
+  type: 'test'
+  ...
+# Subtest: 监控仅透传最终未救回的拒绝原因，旧价与冲突行不进入发布报价
+ok 34 - 监控仅透传最终未救回的拒绝原因，旧价与冲突行不进入发布报价
+  ---
+  duration_ms: 2.716248
+  type: 'test'
+  ...
+# Subtest: 已有过期证据在备用限频时仍能归因，拒绝不可变成正常空批
+ok 35 - 已有过期证据在备用限频时仍能归因，拒绝不可变成正常空批
+  ---
+  duration_ms: 3.11804
+  type: 'test'
+  ...
+# Subtest: 未选择监控诊断的调用不写入拒绝归因
+ok 36 - 未选择监控诊断的调用不写入拒绝归因
+  ---
+  duration_ms: 2.155646
+  type: 'test'
+  ...
+# Subtest: 重点监控按供应商最终发布时钟计数，备用救回、冲突和过期分列，不泄漏名单
+ok 37 - 重点监控按供应商最终发布时钟计数，备用救回、冲突和过期分列，不泄漏名单
+  ---
+  duration_ms: 6.8302
+  type: 'test'
+  ...
+# Subtest: 重点监控只保留最近128批且无返回不计成功
+ok 38 - 重点监控只保留最近128批且无返回不计成功
+  ---
+  duration_ms: 23.315171
+  type: 'test'
+  ...
+# Subtest: 重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟
+ok 39 - 重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟
+  ---
+  duration_ms: 8.165826
+  type: 'test'
+  ...
+# Subtest: 重点当前时段分别核对读取时效、实收间隔、源时点推进与接收延迟
+ok 40 - 重点当前时段分别核对读取时效、实收间隔、源时点推进与接收延迟
+  ---
+  duration_ms: 7.284134
+  type: 'test'
+  ...
+# Subtest: 重点当前时段随官方交易日和连续时段切换，历史批次仍保留
+ok 41 - 重点当前时段随官方交易日和连续时段切换，历史批次仍保留
+  ---
+  duration_ms: 9.130529
+  type: 'test'
+  ...
+# Subtest: 重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对
+ok 42 - 重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对
+  ---
+  duration_ms: 5.635383
+  type: 'test'
+  ...
+# Subtest: 重点时效排除矛盾、未核、撤下、过期、未来时点和拒发，保留原各批结果
+ok 43 - 重点时效排除矛盾、未核、撤下、过期、未来时点和拒发，保留原各批结果
+  ---
+  duration_ms: 4.155644
+  type: 'test'
+  ...
+# Subtest: 重点时效的成对样本两端都须位于 128 批窗口内
+ok 44 - 重点时效的成对样本两端都须位于 128 批窗口内
+  ---
+  duration_ms: 20.407195
+  type: 'test'
+  ...
+# Subtest: an unresolved primary conflict blocks older and equal backup ticks including research fallback
+ok 45 - an unresolved primary conflict blocks older and equal backup ticks including research fallback
+  ---
+  duration_ms: 7.72692
+  type: 'test'
+  ...
+# Subtest: same-clock turnover, capitalization, speed and funds disagreements never enter monitor output
+ok 46 - same-clock turnover, capitalization, speed and funds disagreements never enter monitor output
+  ---
+  duration_ms: 22.108718
+  type: 'test'
+  ...
+# Subtest: observation-only conflict witnesses expire during the remaining fallback reads
+ok 47 - observation-only conflict witnesses expire during the remaining fallback reads
+  ---
+  duration_ms: 2.347792
+  type: 'test'
+  ...
+# Subtest: monitor forwards disputed source endpoints even on failure or successful repair without leaking prices
+ok 48 - monitor forwards disputed source endpoints even on failure or successful repair without leaking prices
+  ---
+  duration_ms: 21.501115
+  type: 'test'
+  ...
+# Subtest: source correction survives latest-per-code reduction and expiration on both monitor suppliers
+ok 49 - source correction survives latest-per-code reduction and expiration on both monitor suppliers
+  ---
+  duration_ms: 20.425695
+  type: 'test'
+  ...
+# Subtest: expiry while waiting for another Tencent block is not a source correction
+ok 50 - expiry while waiting for another Tencent block is not a source correction
+  ---
+  duration_ms: 35.576159
+  type: 'test'
+  ...
+# Subtest: focused receipt separates unavailable, skipped, withheld and omitted symbols without granting a partial restricted batch
+ok 51 - focused receipt separates unavailable, skipped, withheld and omitted symbols without granting a partial restricted batch
+  ---
+  duration_ms: 74.262279
+  type: 'test'
+  ...
+# Subtest: a newly expired primary cannot reopen a restricted spare during the same acquisition
+ok 52 - a newly expired primary cannot reopen a restricted spare during the same acquisition
+  ---
+  duration_ms: 6.234853
+  type: 'test'
+  ...
+# Subtest: same-tick contradiction remains a conflict even after waiting past the time limit
+ok 53 - same-tick contradiction remains a conflict even after waiting past the time limit
+  ---
+  duration_ms: 4.664446
+  type: 'test'
+  ...
+# Subtest: a restricted spare retains independently completed full-market blocks and rechecks their publication time
+ok 54 - a restricted spare retains independently completed full-market blocks and rechecks their publication time
+  ---
+  duration_ms: 114.244845
+  type: 'test'
+  ...
+# Subtest: a primary trading flag cannot create a missing or malformed notification flag during full assembly
+ok 55 - a primary trading flag cannot create a missing or malformed notification flag during full assembly
+  ---
+  duration_ms: 108.127513
+  type: 'test'
+  ...
+# Subtest: focus retry refused locally cannot erase a completed block, a real missing row or an earlier transport failure
+ok 56 - focus retry refused locally cannot erase a completed block, a real missing row or an earlier transport failure
+  ---
+  duration_ms: 22.596377
+  type: 'test'
+  ...
+# Subtest: a held full-market spare still vetoes the supplement but cannot claim a new upstream denial
+ok 57 - a held full-market spare still vetoes the supplement but cannot claim a new upstream denial
+  ---
+  duration_ms: 3.396493
+  type: 'test'
+  ...
+# Subtest: source warnings preserve failure class and size without disclosing watched identities
+ok 58 - source warnings preserve failure class and size without disclosing watched identities
+  ---
+  duration_ms: 3.93505
+  type: 'test'
+  ...
+# Subtest: private-only quotes are not counted in the shared focus diagnostics
+ok 59 - private-only quotes are not counted in the shared focus diagnostics
+  ---
+  duration_ms: 5.027579
+  type: 'test'
+  ...
+# Subtest: sparse repeated monitor receipts recover only verified native observations, in either order
+ok 60 - sparse repeated monitor receipts recover only verified native observations, in either order
+  ---
+  duration_ms: 26.871581
+  type: 'test'
+  ...
+# Subtest: a single late supplier correction can retract a retained endpoint but never enters observations
+ok 61 - a single late supplier correction can retract a retained endpoint but never enters observations
+  ---
+  duration_ms: 16.764247
+  type: 'test'
+  ...
+# Subtest: a conflicting retained tick cannot be re-admitted by another supplier at that same time
+ok 62 - a conflicting retained tick cannot be re-admitted by another supplier at that same time
+  ---
+  duration_ms: 4.82576
+  type: 'test'
+  ...
+# Subtest: monitor batches keep a disputed original tick out until its source clock advances
+ok 63 - monitor batches keep a disputed original tick out until its source clock advances
+  ---
+  duration_ms: 54.118574
+  type: 'test'
+  ...
+# Subtest: raw quote envelopes, diff rows and normalized monitor rows cannot launder simulated prices
+ok 64 - raw quote envelopes, diff rows and normalized monitor rows cannot launder simulated prices
+  ---
+  duration_ms: 165.321167
+  type: 'test'
+  ...
+# Subtest: route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size
+ok 65 - route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size
+  ---
+  duration_ms: 3.889758
+  type: 'test'
+  ...
+# Subtest: a partial sweep gives missing roster members the next spare blocks without reusing a quote
+ok 66 - a partial sweep gives missing roster members the next spare blocks without reusing a quote
+  ---
+  duration_ms: 307.065437
+  type: 'test'
+  ...
+# Subtest: C03 spare sweep positions preserve watch suffix, original roster and ten requests
+ok 67 - C03 spare sweep positions preserve watch suffix, original roster and ten requests
+  ---
+  duration_ms: 592.976152
+  type: 'test'
+  ...
+# Subtest: normal publication, restart, formatting-only input changes and valid cross-instance append
+ok 68 - normal publication, restart, formatting-only input changes and valid cross-instance append
+  ---
+  duration_ms: 44.070178
+  type: 'test'
+  ...
+# Subtest: worker must explicitly succeed, and supply a valid research-only report
+ok 69 - worker must explicitly succeed, and supply a valid research-only report
+  ---
+  duration_ms: 28.790673
+  type: 'test'
+  ...
+# Subtest: new result must bind the original source, provider, input version, date and decision clock
+ok 70 - new result must bind the original source, provider, input version, date and decision clock
+  ---
+  duration_ms: 21.392774
+  type: 'test'
+  ...
+# Subtest: invalid input identity cannot be published even when injected worker returns matching metadata
+ok 71 - invalid input identity cannot be published even when injected worker returns matching metadata
+  ---
+  duration_ms: 26.942281
+  type: 'test'
+  ...
+# Subtest: recovered report must bind all original input metadata even with a valid seal
+ok 72 - recovered report must bind all original input metadata even with a valid seal
+  ---
+  duration_ms: 30.688384
+  type: 'test'
+  ...
+# Subtest: observed index cannot be truncated to an earlier valid revision
+ok 73 - observed index cannot be truncated to an earlier valid revision
+  ---
+  duration_ms: 22.759609
+  type: 'test'
+  ...
+# Subtest: observed single-report index deletion is not mistaken for interrupted first publication
+ok 74 - observed single-report index deletion is not mistaken for interrupted first publication
+  ---
+  duration_ms: 12.124402
+  type: 'test'
+  ...
+# Subtest: a re-sealed report and index cannot replace an observed history prefix
+ok 75 - a re-sealed report and index cannot replace an observed history prefix
+  ---
+  duration_ms: 10.28893
+  type: 'test'
+  ...
+# Subtest: same source-date-version identity cannot be repeated in an otherwise valid index
+ok 76 - same source-date-version identity cannot be repeated in an otherwise valid index
+  ---
+  duration_ms: 23.808861
+  type: 'test'
+  ...
+# Subtest: input replacement after report publish prevents index commit and preserves previous version
+ok 77 - input replacement after report publish prevents index commit and preserves previous version
+  ---
+  duration_ms: 37.180989
+  type: 'test'
+  ...
+# Subtest: newer or modified index during compute cannot be overwritten by stale commit
+ok 78 - newer or modified index during compute cannot be overwritten by stale commit
+  ---
+  duration_ms: 19.11834
+  type: 'test'
+  ...
+# Subtest: existing valid report-before-index interruption can recover without recomputation
+ok 79 - existing valid report-before-index interruption can recover without recomputation
+  ---
+  duration_ms: 14.546964
+  type: 'test'
+  ...
+# Subtest: worker input changes during calculation preserve existing good index
+ok 80 - worker input changes during calculation preserve existing good index
+  ---
+  duration_ms: 17.676722
+  type: 'test'
+  ...
+# Subtest: restart restores only the archived original receipt time, not file mtime or archive replay time
+ok 81 - restart restores only the archived original receipt time, not file mtime or archive replay time
+  ---
+  duration_ms: 7.350303
+  type: 'test'
+  ...
+# Subtest: touch or later review cannot renew stale original evidence; independently archived backup is selected
+ok 82 - touch or later review cannot renew stale original evidence; independently archived backup is selected
+  ---
+  duration_ms: 5.87484
+  type: 'test'
+  ...
+# Subtest: missing configured root, invalid directory or lost previously seen archive cannot downgrade to legacy
+ok 83 - missing configured root, invalid directory or lost previously seen archive cannot downgrade to legacy
+  ---
+  duration_ms: 3.86414
+  type: 'test'
+  ...
+# Subtest: changed projection, corrupt raw bytes, no admission and impossible receipt metadata fail closed
+ok 84 - changed projection, corrupt raw bytes, no admission and impossible receipt metadata fail closed
+  ---
+  duration_ms: 8.911747
+  type: 'test'
+  ...
+# Subtest: current importer success must bind its published file and exact admitted receipt before primary recovery
+ok 85 - current importer success must bind its published file and exact admitted receipt before primary recovery
+  ---
+  duration_ms: 3.950375
+  type: 'test'
+  ...
+# Subtest: file replacement during archive verification is refused; truly unarchived legacy history is labelled
+ok 86 - file replacement during archive verification is refused; truly unarchived legacy history is labelled
+  ---
+  duration_ms: 4.370085
+  type: 'test'
+  ...
+# Subtest: normal primary to backup and recovered primary keeps separate source identity
+ok 87 - normal primary to backup and recovered primary keeps separate source identity
+  ---
+  duration_ms: 12.483446
+  type: 'test'
+  ...
+# Subtest: a swallowed child clock rollback cannot continue fallback even after later recovery
+ok 88 - a swallowed child clock rollback cannot continue fallback even after later recovery
+  ---
+  duration_ms: 6.690911
+  type: 'test'
+  ...
+# Subtest: throwing clock fails closed without physical calls
+ok 89 - throwing clock fails closed without physical calls
+  ---
+  duration_ms: 1.149591
+  type: 'test'
+  ...
+# Subtest: malformed successful receipt cannot be reclassified as cache
+ok 90 - malformed successful receipt cannot be reclassified as cache
+  ---
+  duration_ms: 1.722736
+  type: 'test'
+  ...
+# Subtest: receipt asOf must match its persisted source date
+ok 91 - receipt asOf must match its persisted source date
+  ---
+  duration_ms: 1.869044
+  type: 'test'
+  ...
+# Subtest: declared old original receipt cannot be refreshed by touching its file
+ok 92 - declared old original receipt cannot be refreshed by touching its file
+  ---
+  duration_ms: 1.636088
+  type: 'test'
+  ...
+# Subtest: previously verified file hash cannot silently change on failed acquisition
+ok 93 - previously verified file hash cannot silently change on failed acquisition
+  ---
+  duration_ms: 2.543005
+  type: 'test'
+  ...
+# Subtest: legacy cache is explicitly mtime-only, never live or trading evidence
+ok 94 - legacy cache is explicitly mtime-only, never live or trading evidence
+  ---
+  duration_ms: 1.40387
+  type: 'test'
+  ...
+# Subtest: caller mutation cannot corrupt internal attempts or source status
+ok 95 - caller mutation cannot corrupt internal attempts or source status
+  ---
+  duration_ms: 2.393367
+  type: 'test'
+  ...
+# Subtest: case-folded file IDs cannot collide across source routes
+ok 96 - case-folded file IDs cannot collide across source routes
+  ---
+  duration_ms: 1.308686
+  type: 'test'
+  ...
+# Subtest: shared governor prevents a restricted source retry, allows independent backup and recovers at expiry
+ok 97 - shared governor prevents a restricted source retry, allows independent backup and recovers at expiry
+  ---
+  duration_ms: 5.350079
+  type: 'test'
+  ...
+# Subtest: shared governor clock rollback fences already active success
+ok 98 - shared governor clock rollback fences already active success
+  ---
+  duration_ms: 0.53318
+  type: 'test'
+  ...
+# Subtest: a rollback detected by another family fences already active success even if time recovers
+ok 99 - a rollback detected by another family fences already active success even if time recovers
+  ---
+  duration_ms: 0.956873
+  type: 'test'
+  ...
+# Subtest: state refresh exposes restrictions written by another governor before a new request
+ok 100 - state refresh exposes restrictions written by another governor before a new request
+  ---
+  duration_ms: 4.637593
+  type: 'test'
+  ...
+# Subtest: persisted HTTP 429 blocks a separate process until its original expiry
+ok 101 - persisted HTTP 429 blocks a separate process until its original expiry
+  ---
+  duration_ms: 228.747418
+  type: 'test'
+  ...
+# Subtest: persisted HTTP 403 blocks a separate process until its original expiry
+ok 102 - persisted HTTP 403 blocks a separate process until its original expiry
+  ---
+  duration_ms: 205.006797
+  type: 'test'
+  ...
+# Subtest: a process that exits leaving the exclusive lock does not reopen the source after restart
+ok 103 - a process that exits leaving the exclusive lock does not reopen the source after restart
+  ---
+  duration_ms: 219.263991
+  type: 'test'
+  ...
+# Subtest: another process can publish cooldown evidence visible to an already running governor
+ok 104 - another process can publish cooldown evidence visible to an already running governor
+  ---
+  duration_ms: 85.380852
+  type: 'test'
+  ...
+# Subtest: a state file corrupted by another process fences the active result and subsequent requests
+ok 105 - a state file corrupted by another process fences the active result and subsequent requests
+  ---
+  duration_ms: 73.770049
+  type: 'test'
+  ...
+# Subtest: MD10 production singleton spaces independent processes sharing a private directory
+ok 106 - MD10 production singleton spaces independent processes sharing a private directory
+  ---
+  duration_ms: 2105.800193
+  type: 'test'
+  ...
+# Subtest: MD10 shared start contention preserves abort and deadline, broken journal isolates one family
+ok 107 - MD10 shared start contention preserves abort and deadline, broken journal isolates one family
+  ---
+  duration_ms: 110.69799
+  type: 'test'
+  ...
+# Subtest: MD10 SYS10 interrupted dispatch re-arms one shared interval before either competing process may start
+ok 108 - MD10 SYS10 interrupted dispatch re-arms one shared interval before either competing process may start
+  ---
+  duration_ms: 1145.587881
+  type: 'test'
+  ...
+# Subtest: MD10 live owners and unrelated PID namespaces never authorize stale-marker recovery
+ok 109 - MD10 live owners and unrelated PID namespaces never authorize stale-marker recovery
+  ---
+  duration_ms: 1505.898871
+  type: 'test'
+  ...
+# Subtest: MD10 recovery preserves future start budgets, saved restrictions and malformed journals
+ok 110 - MD10 recovery preserves future start budgets, saved restrictions and malformed journals
+  ---
+  duration_ms: 1102.227019
+  type: 'test'
+  ...
+# Subtest: MD09 a dead half-open owner can be replaced and a broken journal isolates one family
+ok 111 - MD09 a dead half-open owner can be replaced and a broken journal isolates one family
+  ---
+  duration_ms: 108.337664
+  type: 'test'
+  ...
+# Subtest: D54 both unavailable, both dated, missing and partial reports remain separate evidence
+ok 112 - D54 both unavailable, both dated, missing and partial reports remain separate evidence
+  ---
+  duration_ms: 4.262715
+  type: 'test'
+  ...
+# Subtest: D54 outside-session report is not a two-provider failure
+ok 113 - D54 outside-session report is not a two-provider failure
+  ---
+  duration_ms: 0.863463
+  type: 'test'
+  ...
+# Subtest: D74 nested unsafe evidence and malformed or future receipt cannot certify quality
+ok 114 - D74 nested unsafe evidence and malformed or future receipt cannot certify quality
+  ---
+  duration_ms: 0.917655
+  type: 'test'
+  ...
+# Subtest: D55 chronological multi-window scorecard uses all expected slots and missing observations
+ok 115 - D55 chronological multi-window scorecard uses all expected slots and missing observations
+  ---
+  duration_ms: 1.323302
+  type: 'test'
+  ...
+# Subtest: D55 entirely missing mature window remains in the denominator
+ok 116 - D55 entirely missing mature window remains in the denominator
+  ---
+  duration_ms: 0.534361
+  type: 'test'
+  ...
+# Subtest: D55 cannot duplicate, overlap, reorder or compare a different security or policy
+ok 117 - D55 cannot duplicate, overlap, reorder or compare a different security or policy
+  ---
+  duration_ms: 3.084884
+  type: 'test'
+  ...
+# Subtest: D55 lunch and close-crossing planned slots cannot become supplier failures
+ok 118 - D55 lunch and close-crossing planned slots cannot become supplier failures
+  ---
+  duration_ms: 0.331653
+  type: 'test'
+  ...
+# Subtest: D55 small samples retain insufficient grade without a supplier verdict
+ok 119 - D55 small samples retain insufficient grade without a supplier verdict
+  ---
+  duration_ms: 0.474576
+  type: 'test'
+  ...
+# Subtest: D76 no cost record is not free and partial coverage cannot produce a total
+ok 120 - D76 no cost record is not free and partial coverage cannot produce a total
+  ---
+  duration_ms: 1.331038
+  type: 'test'
+  ...
+# Subtest: D73 D76 documented zero and positive allocated costs use exact provider and complete window scope
+ok 121 - D73 D76 documented zero and positive allocated costs use exact provider and complete window scope
+  ---
+  duration_ms: 0.641194
+  type: 'test'
+  ...
+# Subtest: D76 mixed currencies and no fresh observations never produce fabricated comparable unit cost
+ok 122 - D76 mixed currencies and no fresh observations never produce fabricated comparable unit cost
+  ---
+  duration_ms: 1.248531
+  type: 'test'
+  ...
+# Subtest: D73 rejects future, premature, duplicate, unscoped or untrusted cost evidence
+ok 123 - D73 rejects future, premature, duplicate, unscoped or untrusted cost evidence
+  ---
+  duration_ms: 2.580281
+  type: 'test'
+  ...
+# Subtest: D55 exact grade thresholds are not raised by rounded percentages
+ok 124 - D55 exact grade thresholds are not raised by rounded percentages
+  ---
+  duration_ms: 0.608829
+  type: 'test'
+  ...
+# Subtest: D54 history combines disagreements without attributing blame or raising trade permission
+ok 125 - D54 history combines disagreements without attributing blame or raising trade permission
+  ---
+  duration_ms: 0.463291
+  type: 'test'
+  ...
+# Subtest: D55 existing offline CLI can replay history without network and rejects malformed UTF8
+ok 126 - D55 existing offline CLI can replay history without network and rejects malformed UTF8
+  ---
+  duration_ms: 153.131779
+  type: 'test'
+  ...
+# Subtest: D55 overlapping report windows cannot reuse or regress one provider original fresh quote
+ok 127 - D55 overlapping report windows cannot reuse or regress one provider original fresh quote
+  ---
+  duration_ms: 0.631601
+  type: 'test'
+  ...
+# Subtest: D55 legitimate distinct fresh observations survive overlapping lag windows and out-of-order input
+ok 128 - D55 legitimate distinct fresh observations survive overlapping lag windows and out-of-order input
+  ---
+  duration_ms: 1.122002
+  type: 'test'
+  ...
+# Subtest: D54 repeated old dated snapshots remain nonfresh observations rather than supplier coverage
+ok 129 - D54 repeated old dated snapshots remain nonfresh observations rather than supplier coverage
+  ---
+  duration_ms: 0.393262
+  type: 'test'
+  ...
+# Subtest: D74 explicit source conflict and quote date contradictions cannot earn a quality grade
+ok 130 - D74 explicit source conflict and quote date contradictions cannot earn a quality grade
+  ---
+  duration_ms: 0.685055
+  type: 'test'
+  ...
+# Subtest: D55 adjacent mature history windows cannot count the same original fresh quote twice
+ok 131 - D55 adjacent mature history windows cannot count the same original fresh quote twice
+  ---
+  duration_ms: 0.721924
+  type: 'test'
+  ...
+# Subtest: D55 one provider regressing across nonoverlapping mature windows blocks cumulative cost and grade
+ok 132 - D55 one provider regressing across nonoverlapping mature windows blocks cumulative cost and grade
+  ---
+  duration_ms: 0.61235
+  type: 'test'
+  ...
+# Subtest: D55 adjacent distinct fresh quotes and out of order observation arrays remain valid
+ok 133 - D55 adjacent distinct fresh quotes and out of order observation arrays remain valid
+  ---
+  duration_ms: 0.536143
+  type: 'test'
+  ...
+# Subtest: D54 adjacent repeated dated observations remain nonfresh and do not poison later distinct quotes
+ok 134 - D54 adjacent repeated dated observations remain nonfresh and do not poison later distinct quotes
+  ---
+  duration_ms: 0.344554
+  type: 'test'
+  ...
+# Subtest: focus trend must not count one repeated quote as three confirmations
+ok 135 - focus trend must not count one repeated quote as three confirmations
+  ---
+  duration_ms: 30.652851
+  type: 'test'
+  ...
+# Subtest: three distinct advancing observations still produce the two original trend reasons together
+ok 136 - three distinct advancing observations still produce the two original trend reasons together
+  ---
+  duration_ms: 3.739775
+  type: 'test'
+  ...
+# Subtest: monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+    # Subtest: omitted
+    ok 1 - omitted
+      ---
+      duration_ms: 8.122823
+      type: 'test'
+      ...
+    # Subtest: unknown funds clock
+    ok 2 - unknown funds clock
+      ---
+      duration_ms: 2.983914
+      type: 'test'
+      ...
+    # Subtest: withdrawn
+    ok 3 - withdrawn
+      ---
+      duration_ms: 3.719316
+      type: 'test'
+      ...
+    # Subtest: outflow
+    ok 4 - outflow
+      ---
+      duration_ms: 4.358934
+      type: 'test'
+      ...
+    # Subtest: source change
+    ok 5 - source change
+      ---
+      duration_ms: 2.78716
+      type: 'test'
+      ...
+    # Subtest: price rewind
+    ok 6 - price rewind
+      ---
+      duration_ms: 2.118681
+      type: 'test'
+      ...
+    # Subtest: funds replay
+    ok 7 - funds replay
+      ---
+      duration_ms: 2.711704
+      type: 'test'
+      ...
+    # Subtest: last stale millisecond
+    ok 8 - last stale millisecond
+      ---
+      duration_ms: 3.000959
+      type: 'test'
+      ...
+    1..8
+ok 137 - monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+  ---
+  duration_ms: 31.399737
+  type: 'test'
+  ...
+# Subtest: overnight or long pauses cannot turn morning ticks into a later hold
+ok 138 - overnight or long pauses cannot turn morning ticks into a later hold
+  ---
+  duration_ms: 6.455714
+  type: 'test'
+  ...
+# Subtest: original 0.25-point alert stays available without certifying a seal; stale quote never fires
+ok 139 - original 0.25-point alert stays available without certifying a seal; stale quote never fires
+  ---
+  duration_ms: 4.97237
+  type: 'test'
+  ...
+# Subtest: missing original funds time never borrows the independently advancing price time
+ok 140 - missing original funds time never borrows the independently advancing price time
+  ---
+  duration_ms: 3.786284
+  type: 'test'
+  ...
+# Subtest: resetting observations after a lapse does not reset same-day firing discipline
+ok 141 - resetting observations after a lapse does not reset same-day firing discipline
+  ---
+  duration_ms: 4.139927
+  type: 'test'
+  ...
+# Subtest: H02 actual attempt identity, fixed reason and time without private error
+ok 142 - H02 actual attempt identity, fixed reason and time without private error
+  ---
+  duration_ms: 6.817228
+  type: 'test'
+  ...
+# Subtest: H02 new in-flight pass is distinct from previous success; busy calls start no new work
+ok 143 - H02 new in-flight pass is distinct from previous success; busy calls start no new work
+  ---
+  duration_ms: 6.041437
+  type: 'test'
+  ...
+# Subtest: H02 clock rollback after real attempt retains an unknown completion and stops fallback
+ok 144 - H02 clock rollback after real attempt retains an unknown completion and stops fallback
+  ---
+  duration_ms: 1.169715
+  type: 'test'
+  ...
+# Subtest: H02 malformed receipt and rejected persisted identity remain separate without extra work
+ok 145 - H02 malformed receipt and rejected persisted identity remain separate without extra work
+  ---
+  duration_ms: 2.495149
+  type: 'test'
+  ...
+# Subtest: invalid date cannot be an open trading session
+ok 146 - invalid date cannot be an open trading session
+  ---
+  duration_ms: 5.048826
+  type: 'test'
+  ...
+# Subtest: uncovered future weekdays are unknown, not open sessions
+ok 147 - uncovered future weekdays are unknown, not open sessions
+  ---
+  duration_ms: 1.337806
+  type: 'test'
+  ...
+# Subtest: bundled known-year weekday, holiday and weekend behavior is retained
+ok 148 - bundled known-year weekday, holiday and weekend behavior is retained
+  ---
+  duration_ms: 3.695837
+  type: 'test'
+  ...
+# Subtest: explicit original calendar may declare a later session and still owns its failures
+ok 149 - explicit original calendar may declare a later session and still owns its failures
+  ---
+  duration_ms: 1.72462
+  type: 'test'
+  ...
+# Subtest: invalid date never reaches the configured calendar, even if its stub returns open
+ok 150 - invalid date never reaches the configured calendar, even if its stub returns open
+  ---
+  duration_ms: 1.305014
+  type: 'test'
+  ...
+# Subtest: 2026 fallback matches all 365 civil dates and keeps the K-line gap audit aligned
+ok 151 - 2026 fallback matches all 365 civil dates and keeps the K-line gap audit aligned
+  ---
+  duration_ms: 3.793793
+  type: 'test'
+  ...
+# Subtest: SYS01 unknown calendar coverage does not permanently void historical judgments
+ok 152 - SYS01 unknown calendar coverage does not permanently void historical judgments
+  ---
+  duration_ms: 15.403787
+  type: 'test'
+  ...
+# Subtest: default singleton API is available without starting any request
+ok 153 - default singleton API is available without starting any request
+  ---
+  duration_ms: 1.973686
+  type: 'test'
+  ...
+# Subtest: supplier aliases share FIFO starts at least 1000ms apart, with only one active task
+ok 154 - supplier aliases share FIFO starts at least 1000ms apart, with only one active task
+  ---
+  duration_ms: 2.827774
+  type: 'test'
+  ...
+# Subtest: a delay between dispatch and the native start cannot consume the supplier interval
+ok 155 - a delay between dispatch and the native start cannot consume the supplier interval
+  ---
+  duration_ms: 0.814713
+  type: 'test'
+  ...
+# Subtest: start reservations also prevent a burst when maxActive is greater than one
+ok 156 - start reservations also prevent a burst when maxActive is greater than one
+  ---
+  duration_ms: 0.775341
+  type: 'test'
+  ...
+# Subtest: different supplier families have independent bounded queues
+ok 157 - different supplier families have independent bounded queues
+  ---
+  duration_ms: 0.882702
+  type: 'test'
+  ...
+# Subtest: 429 rejects queued and new requests across the supplier family, and never sends them after cooldown
+ok 158 - 429 rejects queued and new requests across the supplier family, and never sends them after cooldown
+  ---
+  duration_ms: 3.045625
+  type: 'test'
+  ...
+# Subtest: Retry-After supports seconds, HTTP dates, Headers objects, and minimum cooldowns
+ok 159 - Retry-After supports seconds, HTTP dates, Headers objects, and minimum cooldowns
+  ---
+  duration_ms: 1.959636
+  type: 'test'
+  ...
+# Subtest: a restriction found inside an active task releases its slot but does not dispatch queued work
+ok 160 - a restriction found inside an active task releases its slot but does not dispatch queued work
+  ---
+  duration_ms: 1.777756
+  type: 'test'
+  ...
+# Subtest: queue capacity and the 30s deadline bound work even if the active request hangs
+ok 161 - queue capacity and the 30s deadline bound work even if the active request hangs
+  ---
+  duration_ms: 0.771322
+  type: 'test'
+  ...
+# Subtest: default queue admits 100 waiting tasks and rejects task 101
+ok 162 - default queue admits 100 waiting tasks and rejects task 101
+  ---
+  duration_ms: 9.155834
+  type: 'test'
+  ...
+# Subtest: an overdue dispatch timer discards expired work after an event-loop stall
+ok 163 - an overdue dispatch timer discards expired work after an event-loop stall
+  ---
+  duration_ms: 0.956967
+  type: 'test'
+  ...
+# Subtest: task errors free capacity without bypassing the start interval
+ok 164 - task errors free capacity without bypassing the start interval
+  ---
+  duration_ms: 1.931669
+  type: 'test'
+  ...
+# Subtest: state is a detached read-only snapshot without raw URLs or response headers
+ok 165 - state is a detached read-only snapshot without raw URLs or response headers
+  ---
+  duration_ms: 0.913906
+  type: 'test'
+  ...
+# Subtest: invalid inputs cannot call a task or create a timer
+ok 166 - invalid inputs cannot call a task or create a timer
+  ---
+  duration_ms: 1.353874
+  type: 'test'
+  ...
+# Subtest: HTTP 429 cooldown survives a new governor and expires without rewriting state
+ok 167 - HTTP 429 cooldown survives a new governor and expires without rewriting state
+  ---
+  duration_ms: 18.611167
+  type: 'test'
+  ...
+# Subtest: HTTP 403 cooldown survives a new governor and expires without rewriting state
+ok 168 - HTTP 403 cooldown survives a new governor and expires without rewriting state
+  ---
+  duration_ms: 13.175333
+  type: 'test'
+  ...
+# Subtest: long Retry-After survives restart, and writers merge both other families and longer cooldowns
+ok 169 - long Retry-After survives restart, and writers merge both other families and longer cooldowns
+  ---
+  duration_ms: 17.869165
+  type: 'test'
+  ...
+# Subtest: queued physical dispatch reloads a restriction written by another instance
+ok 170 - queued physical dispatch reloads a restriction written by another instance
+  ---
+  duration_ms: 11.502018
+  type: 'test'
+  ...
+# Subtest: successful and failed ordinary requests never create or rewrite persistent files
+ok 171 - successful and failed ordinary requests never create or rewrite persistent files
+  ---
+  duration_ms: 1.59512
+  type: 'test'
+  ...
+# Subtest: restriction-only persistence does not alter source caches or serialize URLs and headers
+ok 172 - restriction-only persistence does not alter source caches or serialize URLs and headers
+  ---
+  duration_ms: 3.257772
+  type: 'test'
+  ...
+# Subtest: corrupt, unknown-schema, oversized and unexpected-family state fail closed
+ok 173 - corrupt, unknown-schema, oversized and unexpected-family state fail closed
+  ---
+  duration_ms: 8.755246
+  type: 'test'
+  ...
+# Subtest: insecure directory/file permission bits fail closed even for a root process
+ok 174 - insecure directory/file permission bits fail closed even for a root process
+  ---
+  duration_ms: 2.811179
+  type: 'test'
+  ...
+# Subtest: symlinked private files and parent directories are rejected without altering their targets
+ok 175 - symlinked private files and parent directories are rejected without altering their targets
+  ---
+  duration_ms: 2.225765
+  type: 'test'
+  ...
+# Subtest: a state file changed to corrupt after startup blocks the very next physical request
+ok 176 - a state file changed to corrupt after startup blocks the very next physical request
+  ---
+  duration_ms: 2.23113
+  type: 'test'
+  ...
+# Subtest: an exclusive restriction-write lock prevents stale writers from overwriting state
+ok 177 - an exclusive restriction-write lock prevents stale writers from overwriting state
+  ---
+  duration_ms: 2.5506
+  type: 'test'
+  ...
+# Subtest: a crash lock without a published state file fails closed on restart and dispatch
+ok 178 - a crash lock without a published state file fails closed on restart and dispatch
+  ---
+  duration_ms: 1.307421
+  type: 'test'
+  ...
+# Subtest: atomic rename failure fails closed and removes only this writer temporary and lock files
+ok 179 - atomic rename failure fails closed and removes only this writer temporary and lock files
+  ---
+  duration_ms: 2.66538
+  type: 'test'
+  ...
+# Subtest: invalid persistence locations fail closed rather than falling back to another directory
+ok 180 - invalid persistence locations fail closed rather than falling back to another directory
+  ---
+  duration_ms: 0.229342
+  type: 'test'
+  ...
+# Subtest: official iFinD route shares the Tonghuashun request restrictions
+ok 181 - official iFinD route shares the Tonghuashun request restrictions
+  ---
+  duration_ms: 0.138316
+  type: 'test'
+  ...
+# Subtest: only HTTP(S) targets without embedded credentials enter the request governor
+ok 182 - only HTTP(S) targets without embedded credentials enter the request governor
+  ---
+  duration_ms: 0.304878
+  type: 'test'
+  ...
+# Subtest: unreadable Retry-After still applies the mandatory restriction and rejects queued work
+ok 183 - unreadable Retry-After still applies the mandatory restriction and rejects queued work
+  ---
+  duration_ms: 0.213729
+  type: 'test'
+  ...
+# Subtest: Retry-After rejects non HTTP date syntax but preserves supported date formats
+ok 184 - Retry-After rejects non HTTP date syntax but preserves supported date formats
+  ---
+  duration_ms: 0.22842
+  type: 'test'
+  ...
+# Subtest: a shorter restriction never changes the cause of the effective longer cooldown
+ok 185 - a shorter restriction never changes the cause of the effective longer cooldown
+  ---
+  duration_ms: 0.31947
+  type: 'test'
+  ...
+# Subtest: equal persisted deadlines converge to 403 without shortening or rewriting state
+ok 186 - equal persisted deadlines converge to 403 without shortening or rewriting state
+  ---
+  duration_ms: 2.656365
+  type: 'test'
+  ...
+# Subtest: a late ordinary transport failure after clock regression is fail-closed
+ok 187 - a late ordinary transport failure after clock regression is fail-closed
+  ---
+  duration_ms: 0.344971
+  type: 'test'
+  ...
+# Subtest: late ordinary transport failure cannot bypass a newly restricted family; others remain independent
+ok 188 - late ordinary transport failure cannot bypass a newly restricted family; others remain independent
+  ---
+  duration_ms: 0.344618
+  type: 'test'
+  ...
+# Subtest: late ordinary failure observes a restriction persisted by a different instance
+ok 189 - late ordinary failure observes a restriction persisted by a different instance
+  ---
+  duration_ms: 4.032209
+  type: 'test'
+  ...
+# Subtest: corrupt persisted state cannot turn a late transport failure into a retry signal
+ok 190 - corrupt persisted state cannot turn a late transport failure into a retry signal
+  ---
+  duration_ms: 2.934396
+  type: 'test'
+  ...
+# Subtest: unrepresentable Retry-After never shortens an upstream restriction to the local minimum
+ok 191 - unrepresentable Retry-After never shortens an upstream restriction to the local minimum
+  ---
+  duration_ms: 0.620333
+  type: 'test'
+  ...
+# Subtest: cooldown state replacement during read fails closed instead of admitting a fresh state
+ok 192 - cooldown state replacement during read fails closed instead of admitting a fresh state
+  ---
+  duration_ms: 1.717692
+  type: 'test'
+  ...
+# Subtest: cooldown state growth is bounded before parsing and blocks request dispatch
+ok 193 - cooldown state growth is bounded before parsing and blocks request dispatch
+  ---
+  duration_ms: 1.408254
+  type: 'test'
+  ...
+# Subtest: cooldown state swapped to FIFO cannot block the request event loop
+ok 194 - cooldown state swapped to FIFO cannot block the request event loop
+  ---
+  duration_ms: 128.060342
+  type: 'test'
+  ...
+# Subtest: transport quality windows are bounded per provider and do not count refusals or unobserved tasks as successful data
+ok 195 - transport quality windows are bounded per provider and do not count refusals or unobserved tasks as successful data
+  ---
+  duration_ms: 6.529493
+  type: 'test'
+  ...
+# Subtest: three observed upstream errors open a local breaker, shed queued work and allow a single ordinary recovery read
+ok 196 - three observed upstream errors open a local breaker, shed queued work and allow a single ordinary recovery read
+  ---
+  duration_ms: 2.181456
+  type: 'test'
+  ...
+# Subtest: transport outage cannot shorten a mandatory cooldown or transfer to a different supplier
+ok 197 - transport outage cannot shorten a mandatory cooldown or transfer to a different supplier
+  ---
+  duration_ms: 0.475302
+  type: 'test'
+  ...
+# Subtest: a native fetch outage trips the same breaker without creating synthetic curl or node-https measurements
+ok 198 - a native fetch outage trips the same breaker without creating synthetic curl or node-https measurements
+  ---
+  duration_ms: 0.636634
+  type: 'test'
+  ...
+# Subtest: persistent transport outage backs off ordinary probes beyond a slow sweep and resets without delaying a separate supplier
+ok 199 - persistent transport outage backs off ordinary probes beyond a slow sweep and resets without delaying a separate supplier
+  ---
+  duration_ms: 3.051179
+  type: 'test'
+  ...
+# Subtest: physical starts count in-flight calls, excluding native fetch and local postprocessing
+ok 200 - physical starts count in-flight calls, excluding native fetch and local postprocessing
+  ---
+  duration_ms: 25.934358
+  type: 'test'
+  ...
+# Subtest: cancelling queued reads frees capacity without consuming a start or cancelling the active transport
+ok 201 - cancelling queued reads frees capacity without consuming a start or cancelling the active transport
+  ---
+  duration_ms: 0.706975
+  type: 'test'
+  ...
+# Subtest: provider cooldown removes queued cancellation listeners without releasing in-flight work
+ok 202 - provider cooldown removes queued cancellation listeners without releasing in-flight work
+  ---
+  duration_ms: 0.308952
+  type: 'test'
+  ...
+# Subtest: future shared start refuses impossible jobs immediately, keeps the marker and recovers only at the allowed time
+ok 203 - future shared start refuses impossible jobs immediately, keeps the marker and recovers only at the allowed time
+  ---
+  duration_ms: 9.402318
+  type: 'test'
+  ...
+# Subtest: focus backup can use the next free start but cannot starve queued history
+ok 204 - focus backup can use the next free start but cannot starve queued history
+  ---
+  duration_ms: 0.454419
+  type: 'test'
+  ...
+# Subtest: a pending focus read shares the ordinary supplier restriction and never starts after 429
+ok 205 - a pending focus read shares the ordinary supplier restriction and never starts after 429
+  ---
+  duration_ms: 0.351046
+  type: 'test'
+  ...
+# Subtest: historical HTTP failures cannot shed queued quotes or be reset by a healthy quote
+ok 206 - historical HTTP failures cannot shed queued quotes or be reset by a healthy quote
+  ---
+  duration_ms: 0.763986
+  type: 'test'
+  ...
+# Subtest: a history probe is single-flight and never overrides a shared rate restriction
+ok 207 - a history probe is single-flight and never overrides a shared rate restriction
+  ---
+  duration_ms: 0.755951
+  type: 'test'
+  ...
+# Subtest: unattributed transport loss still opens the family circuit on a history request
+ok 208 - unattributed transport loss still opens the family circuit on a history request
+  ---
+  duration_ms: 0.275972
+  type: 'test'
+  ...
+# Subtest: a healthy history receipt interrupts a network-loss streak, without clearing quote HTTP failures
+ok 209 - a healthy history receipt interrupts a network-loss streak, without clearing quote HTTP failures
+  ---
+  duration_ms: 2.257968
+  type: 'test'
+  ...
+# Subtest: normal monitoring keeps pool-external holdings before candidates and deduplicates across accounts
+ok 210 - normal monitoring keeps pool-external holdings before candidates and deduplicates across accounts
+  ---
+  duration_ms: 35.233019
+  type: 'test'
+  ...
+# Subtest: 221 holdings rotate within the unchanged 220-symbol budget instead of starving the last stock
+ok 211 - 221 holdings rotate within the unchanged 220-symbol budget instead of starving the last stock
+  ---
+  duration_ms: 22.346092
+  type: 'test'
+  ...
+# Subtest: private watch uses spare capacity without entering strategy prices or public coverage
+ok 212 - private watch uses spare capacity without entering strategy prices or public coverage
+  ---
+  duration_ms: 1.835079
+  type: 'test'
+  ...
+# Subtest: normal monitor and both reads expose native ticks only to the original role and outside closing storage
+ok 213 - normal monitor and both reads expose native ticks only to the original role and outside closing storage
+  ---
+  duration_ms: 11.064311
+  type: 'test'
+  ...
+# Subtest: real tick requests evidenced public matches and active observations and stops on withdrawal
+ok 214 - real tick requests evidenced public matches and active observations and stops on withdrawal
+  ---
+  duration_ms: 3.3549
+  type: 'test'
+  ...
+# Subtest: the original rotation covers new market candidates and tracked matches under pressure
+ok 215 - the original rotation covers new market candidates and tracked matches under pressure
+  ---
+  duration_ms: 23.493725
+  type: 'test'
+  ...
+# Subtest: overflow records an explicit incomplete snapshot and retains original quote ages
+ok 216 - overflow records an explicit incomplete snapshot and retains original quote ages
+  ---
+  duration_ms: 9.577353
+  type: 'test'
+  ...
+# Subtest: missing, stale, future and observation-only rows cannot inflate held coverage
+ok 217 - missing, stale, future and observation-only rows cannot inflate held coverage
+  ---
+  duration_ms: 2.093829
+  type: 'test'
+  ...
+# Subtest: collection failure preserves the failed held receipt and keeps source conflicts in focus diagnostics
+ok 218 - collection failure preserves the failed held receipt and keeps source conflicts in focus diagnostics
+  ---
+  duration_ms: 2.677418
+  type: 'test'
+  ...
+# Subtest: a deferred stock loses its old funds baseline, even when it returns in the next tick
+ok 219 - a deferred stock loses its old funds baseline, even when it returns in the next tick
+  ---
+  duration_ms: 6.278401
+  type: 'test'
+  ...
+# Subtest: large holding sets get bounded, duplicate-free service across consecutive cycles
+ok 220 - large holding sets get bounded, duplicate-free service across consecutive cycles
+  ---
+  duration_ms: 48.91097
+  type: 'test'
+  ...
+# Subtest: a holding added during collection cannot produce a falsely complete coverage snapshot
+ok 221 - a holding added during collection cannot produce a falsely complete coverage snapshot
+  ---
+  duration_ms: 2.211393
+  type: 'test'
+  ...
+# Subtest: capacity reached during one automatic buy batch commits only the first allowed purchase
+ok 222 - capacity reached during one automatic buy batch commits only the first allowed purchase
+  ---
+  duration_ms: 2.413553
+  type: 'test'
+  ...
+# Subtest: real automatic buy checks monitor capacity for 219 distinct existing holdings
+ok 223 - real automatic buy checks monitor capacity for 219 distinct existing holdings
+  ---
+  duration_ms: 1.543484
+  type: 'test'
+  ...
+# Subtest: real automatic buy checks monitor capacity for 220 distinct existing holdings
+ok 224 - real automatic buy checks monitor capacity for 220 distinct existing holdings
+  ---
+  duration_ms: 1.458411
+  type: 'test'
+  ...
+# Subtest: real automatic buy checks monitor capacity for 221 distinct existing holdings
+ok 225 - real automatic buy checks monitor capacity for 221 distinct existing holdings
+  ---
+  duration_ms: 1.430309
+  type: 'test'
+  ...
+# Subtest: contradictory held quote duplicates cannot inflate original monitor coverage
+ok 226 - contradictory held quote duplicates cannot inflate original monitor coverage
+  ---
+  duration_ms: 2.330957
+  type: 'test'
+  ...
+# Subtest: held coverage counts withheld source conflicts once and a newer recovered quote clears them
+ok 227 - held coverage counts withheld source conflicts once and a newer recovered quote clears them
+  ---
+  duration_ms: 3.775996
+  type: 'test'
+  ...
+# Subtest: runtime uses only original monitor receipts for unchanged holdings and re-ages each original quote
+ok 228 - runtime uses only original monitor receipts for unchanged holdings and re-ages each original quote
+  ---
+  duration_ms: 2.033554
+  type: 'test'
+  ...
+# Subtest: failed and capacity-deferred monitor observations preserve the complete holding denominator
+ok 229 - failed and capacity-deferred monitor observations preserve the complete holding denominator
+  ---
+  duration_ms: 8.091092
+  type: 'test'
+  ...
+# Subtest: A27 watch budget refuses malformed, duplicate and over-cap identities while keeping private quotes out of strategy
+ok 230 - A27 watch budget refuses malformed, duplicate and over-cap identities while keeping private quotes out of strategy
+  ---
+  duration_ms: 0.415385
+  type: 'test'
+  ...
+# Subtest: real tick gives manual holdings spare seats without public strategy or radar exposure
+ok 231 - real tick gives manual holdings spare seats without public strategy or radar exposure
+  ---
+  duration_ms: 1.502172
+  type: 'test'
+  ...
+# Subtest: spare places can reobserve a valid roster candidate but cannot waive native speed or displace watches
+ok 232 - spare places can reobserve a valid roster candidate but cannot waive native speed or displace watches
+  ---
+  duration_ms: 1.043947
+  type: 'test'
+  ...
+# Subtest: base nominations re-age frozen rows and missing-speed probes without extending their nomination lifetime
+ok 233 - base nominations re-age frozen rows and missing-speed probes without extending their nomination lifetime
+  ---
+  duration_ms: 1.058709
+  type: 'test'
+  ...
+# Subtest: base nominations keep two-receipt speed identity and stop at a trading window boundary
+ok 234 - base nominations keep two-receipt speed identity and stop at a trading window boundary
+  ---
+  duration_ms: 3.87507
+  type: 'test'
+  ...
+# Subtest: the same spare-seat focus request reaches an exact 300-second receipt after the 90-second nomination expires
+ok 235 - the same spare-seat focus request reaches an exact 300-second receipt after the 90-second nomination expires
+  ---
+  duration_ms: 15.718238
+  type: 'test'
+  ...
+# Subtest: a continuation needs a measured uninterrupted seed in the same current publication and actual spare seats
+ok 236 - a continuation needs a measured uninterrupted seed in the same current publication and actual spare seats
+  ---
+  duration_ms: 55.788388
+  type: 'test'
+  ...
+# Subtest: the continuation preserves original base expiry and the continuous trading window
+ok 237 - the continuation preserves original base expiry and the continuous trading window
+  ---
+  duration_ms: 6.161302
+  type: 'test'
+  ...
+# Subtest: production tick keeps observation continuity only in spare places without restoring strategy or private inputs
+ok 238 - production tick keeps observation continuity only in spare places without restoring strategy or private inputs
+  ---
+  duration_ms: 80.886986
+  type: 'test'
+  ...
+# Subtest: a returning f22 cannot promote a superseded public probe into strategies or marks
+ok 239 - a returning f22 cannot promote a superseded public probe into strategies or marks
+  ---
+  duration_ms: 11.494358
+  type: 'test'
+  ...
+# Subtest: public-only nominations need a distinct later source tick from the planned read before strategy admission
+ok 240 - public-only nominations need a distinct later source tick from the planned read before strategy admission
+  ---
+  duration_ms: 102.694589
+  type: 'test'
+  ...
+# Subtest: public discovery is withdrawn in flight without consuming independent follow or private seats
+ok 241 - public discovery is withdrawn in flight without consuming independent follow or private seats
+  ---
+  duration_ms: 17.834565
+  type: 'test'
+  ...
+# Subtest: a withdrawn continuation still quarantines its original conflict when the same code becomes watched
+ok 242 - a withdrawn continuation still quarantines its original conflict when the same code becomes watched
+  ---
+  duration_ms: 16.761891
+  type: 'test'
+  ...
+# Subtest: continued observation rechecks actual roster membership after the request
+ok 243 - continued observation rechecks actual roster membership after the request
+  ---
+  duration_ms: 2.832991
+  type: 'test'
+  ...
+# Subtest: MD07/12 focus publication cannot reverse a later price or silently replace a same-time conflict
+ok 244 - MD07/12 focus publication cannot reverse a later price or silently replace a same-time conflict
+  ---
+  duration_ms: 3.622066
+  type: 'test'
+  ...
+# Subtest: MD07/12 a disputed endpoint fences cold and older caches across supplier retry until source time advances
+ok 245 - MD07/12 a disputed endpoint fences cold and older caches across supplier retry until source time advances
+  ---
+  duration_ms: 8.137447
+  type: 'test'
+  ...
+# Subtest: MD12 only fresh valid conflict clocks can create a new block, late evidence can retract the identical endpoint
+ok 246 - MD12 only fresh valid conflict clocks can create a new block, late evidence can retract the identical endpoint
+  ---
+  duration_ms: 0.306319
+  type: 'test'
+  ...
+# Subtest: focus receipt reports each source sample, withheld rows and cross-source disputes with the original denominators
+ok 247 - focus receipt reports each source sample, withheld rows and cross-source disputes with the original denominators
+  ---
+  duration_ms: 29.999273
+  type: 'test'
+  ...
+# Subtest: focus receipt shows unknown ratios without auditable responses, including on the old wire format
+ok 248 - focus receipt shows unknown ratios without auditable responses, including on the old wire format
+  ---
+  duration_ms: 4.667244
+  type: 'test'
+  ...
+# Subtest: focus receipt rejects unreconciled counts, timestamps and the cross-source conflict subset
+ok 249 - focus receipt rejects unreconciled counts, timestamps and the cross-source conflict subset
+  ---
+  duration_ms: 8.041293
+  type: 'test'
+  ...
+# Subtest: focus timing displays per-source receipt intervals, source advance and real zero delay
+ok 250 - focus timing displays per-source receipt intervals, source advance and real zero delay
+  ---
+  duration_ms: 8.178494
+  type: 'test'
+  ...
+# Subtest: focus timing separates no pairs, zero advances with measured pairs, and invalid aggregates
+ok 251 - focus timing separates no pairs, zero advances with measured pairs, and invalid aggregates
+  ---
+  duration_ms: 17.568119
+  type: 'test'
+  ...
+# Subtest: diagnostic timestamp must belong to that receipt and false is not a delivery confirmation
+ok 252 - diagnostic timestamp must belong to that receipt and false is not a delivery confirmation
+  ---
+  duration_ms: 9.071323
+  type: 'test'
+  ...
+# Subtest: daily guard summaries show real zero separately from absent counts and unrecorded event times
+ok 253 - daily guard summaries show real zero separately from absent counts and unrecorded event times
+  ---
+  duration_ms: 4.075853
+  type: 'test'
+  ...
+# Subtest: focus current period distinguishes receipt checks, last read expiry and disabled collection
+ok 254 - focus current period distinguishes receipt checks, last read expiry and disabled collection
+  ---
+  duration_ms: 25.220789
+  type: 'test'
+  ...
+# Subtest: comparison denominator uses original public verdicts, excludes unknowns and never exports codes
+ok 255 - comparison denominator uses original public verdicts, excludes unknowns and never exports codes
+  ---
+  duration_ms: 96.339702
+  type: 'test'
+  ...
+# Subtest: the first empty focus window has no request counters, and no invented rate
+ok 256 - the first empty focus window has no request counters, and no invented rate
+  ---
+  duration_ms: 2.214432
+  type: 'test'
+  ...
+# Subtest: route order at selection is distinct from the later preference and malformed reasons cannot be shown
+ok 257 - route order at selection is distinct from the later preference and malformed reasons cannot be shown
+  ---
+  duration_ms: 9.016444
+  type: 'test'
+  ...
+# Subtest: paired focus rounds distinguish missing quotes from unmatched source subsets
+ok 258 - paired focus rounds distinguish missing quotes from unmatched source subsets
+  ---
+  duration_ms: 2.680788
+  type: 'test'
+  ...
+# Subtest: C12 keeps historical service pauses separate from provider availability
+ok 259 - C12 keeps historical service pauses separate from provider availability
+  ---
+  duration_ms: 1.03659
+  type: 'test'
+  ...
+# Subtest: a primary success receipt must bind its actual persisted data before recovering primary status
+ok 260 - a primary success receipt must bind its actual persisted data before recovering primary status
+  ---
+  duration_ms: 7.023251
+  type: 'test'
+  ...
+# Subtest: busy, thrown and malformed primary replies do not abort the original fallback chain
+ok 261 - busy, thrown and malformed primary replies do not abort the original fallback chain
+  ---
+  duration_ms: 4.294508
+  type: 'test'
+  ...
+# Subtest: bad successful source file cannot be reclassified as an eligible cached fallback in the same pass
+ok 262 - bad successful source file cannot be reclassified as an eligible cached fallback in the same pass
+  ---
+  duration_ms: 1.900015
+  type: 'test'
+  ...
+# Subtest: clock rollback during a sync cannot publish a recovered or cached feed
+ok 263 - clock rollback during a sync cannot publish a recovered or cached feed
+  ---
+  duration_ms: 1.577682
+  type: 'test'
+  ...
+# Subtest: a normal cached degraded result retains its source identity and stale flag
+ok 264 - a normal cached degraded result retains its source identity and stale flag
+  ---
+  duration_ms: 1.414746
+  type: 'test'
+  ...
+# Subtest: a fallback with an older asOf than an already persisted source cannot replace the newer projection
+ok 265 - a fallback with an older asOf than an already persisted source cannot replace the newer projection
+  ---
+  duration_ms: 2.77339
+  type: 'test'
+  ...
+# Subtest: a report published after 16 seconds downgrades all initially fresh sources
+ok 266 - a report published after 16 seconds downgrades all initially fresh sources
+  ---
+  duration_ms: 32.318241
+  type: 'test'
+  ...
+# Subtest: at the exact freshness boundary both sources remain research-only fresh
+ok 267 - at the exact freshness boundary both sources remain research-only fresh
+  ---
+  duration_ms: 1.139543
+  type: 'test'
+  ...
+# Subtest: a regressed publication clock cannot preserve fresh statuses
+ok 268 - a regressed publication clock cannot preserve fresh statuses
+  ---
+  duration_ms: 5.168877
+  type: 'test'
+  ...
+# Subtest: three declared valid slots measure freshness and relative time alignment without granting execution
+ok 269 - three declared valid slots measure freshness and relative time alignment without granting execution
+  ---
+  duration_ms: 3.269427
+  type: 'test'
+  ...
+# Subtest: missing scheduled observations penalize coverage, not counted as success
+ok 270 - missing scheduled observations penalize coverage, not counted as success
+  ---
+  duration_ms: 0.532806
+  type: 'test'
+  ...
+# Subtest: fresh but time-misaligned snapshots are not allowed to count as consistent
+ok 271 - fresh but time-misaligned snapshots are not allowed to count as consistent
+  ---
+  duration_ms: 0.633314
+  type: 'test'
+  ...
+# Subtest: same-time price conflict remains unattributed to any one supplier
+ok 272 - same-time price conflict remains unattributed to any one supplier
+  ---
+  duration_ms: 0.395352
+  type: 'test'
+  ...
+# Subtest: unavailable provider loses fresh coverage rather than being treated as a zero price
+ok 273 - unavailable provider loses fresh coverage rather than being treated as a zero price
+  ---
+  duration_ms: 0.837843
+  type: 'test'
+  ...
+# Subtest: duplicate, unregistered, future, stale, forged and missing original-time evidence are blocked
+ok 274 - duplicate, unregistered, future, stale, forged and missing original-time evidence are blocked
+  ---
+  duration_ms: 0.612224
+  type: 'test'
+  ...
+# Subtest: cannot hide a conflict through duplicate provider identities or contradictory pair verdicts
+ok 275 - cannot hide a conflict through duplicate provider identities or contradictory pair verdicts
+  ---
+  duration_ms: 0.758339
+  type: 'test'
+  ...
+# Subtest: rounded boundary conflicts remain conflicts without certifying agreement
+ok 276 - rounded boundary conflicts remain conflicts without certifying agreement
+  ---
+  duration_ms: 0.226721
+  type: 'test'
+  ...
+# Subtest: offline CLI accepts bounded evidence and refuses symlinks and oversized inputs
+ok 277 - offline CLI accepts bounded evidence and refuses symlinks and oversized inputs
+  ---
+  duration_ms: 281.130991
+  type: 'test'
+  ...
+# Subtest: B07 withdrawn diagnostic receipts never earn fresh-source coverage
+ok 278 - B07 withdrawn diagnostic receipts never earn fresh-source coverage
+  ---
+  duration_ms: 2.486192
+  type: 'test'
+  ...
+# Subtest: a cached 2027 label calendar cannot leak through a rollback of the observation clock
+ok 279 - a cached 2027 label calendar cannot leak through a rollback of the observation clock
+  ---
+  duration_ms: 11.641386
+  type: 'test'
+  ...
+# Subtest: explicit annual boundary and May sessions 600000
+ok 280 - explicit annual boundary and May sessions 600000
+  ---
+  duration_ms: 29.739672
+  type: 'test'
+  ...
+# Subtest: explicit annual boundary and May sessions 000001
+ok 281 - explicit annual boundary and May sessions 000001
+  ---
+  duration_ms: 23.700611
+  type: 'test'
+  ...
+1..281
+# tests 289
+# suites 0
+# pass 289
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7900.22791

@@ -1,0 +1,24 @@
+{
+  "fragmentSha": "dd77675185e757711a5ecc98a365f65182e0f36f4742c0d89c2e825fdd5549fe",
+  "rosterSourceSha": "faf779ab7487e9b7c4593d694e69809f429ac51714d2d43ddf109c641ba3a553",
+  "measureSourceSha": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+  "checked": 46,
+  "units": {
+    "lots": 43,
+    "shares": 3
+  },
+  "star": {
+    "688001": 4059792,
+    "688002": 6144057,
+    "688981": 34668432
+  },
+  "turnover": 28,
+  "consistent": 25,
+  "different": [
+    "002645",
+    "300340",
+    "300341"
+  ],
+  "ineligibleLate": 28,
+  "scope": "Arithmetic only, original pure comparator. A later operator workbook is not an authenticated same-day receipt."
+}

@@ -1,0 +1,86 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "patchSHA256": "b823aa717e19a39aeef67913dee32d9f7e55c7a1eb8bd5b07c790ba96b9fb270",
+  "historicalFailuresInScope": [
+    122,
+    831,
+    834,
+    835,
+    836,
+    843,
+    844,
+    1241,
+    1247,
+    1251
+  ],
+  "scope": "Original archived production sources. All test runtime changes live only in a disposable git archive. No transport, deployment, real device, user account or notification.",
+  "original": {
+    "sha256": "5faf5e5182c683a918ebc42e2f2afdc1bea27775fa289e166911bcff38bb1f6e",
+    "counts": {
+      "tests": 3140,
+      "pass": 3126,
+      "fail": 13,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "failedOrdinals": [
+      25,
+      122,
+      202,
+      203,
+      831,
+      834,
+      835,
+      836,
+      843,
+      844,
+      1241,
+      1247,
+      1251
+    ]
+  },
+  "node": "v22.23.4",
+  "pristinePagesSHA256": {
+    "muse-candidate.html": "13eb6aa74bcf2f9b774ff00aa908df2d71d41c53c8908b7e2552f663f7350f39",
+    "muse-live.html": "1f101badc572424505fee8a4cd5f78b8816e0d68e0d54389d5cf9e9b87ce2527"
+  },
+  "selected": {
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sha256": "210964b550fdc52de2ed9c0554f23157aa5b9d2a91ccecbb957bcff71f2c2d3f",
+    "historicalOrdinalToTargeted": {
+      "122": 1,
+      "831": 3,
+      "834": 6,
+      "835": 7,
+      "836": 8,
+      "843": 9,
+      "844": 10,
+      "1241": 12,
+      "1247": 13,
+      "1251": 14
+    }
+  },
+  "layoutFaultsRejected": 48,
+  "testControls": [
+    {
+      "id": 122,
+      "mutation": "identity !== gen.identity || market !== gen.market || sessionRole !== 'edit' => identity !== gen.identity || sessionRole !== 'edit'",
+      "rejected": true,
+      "assertion": "ERR_ASSERTION"
+    },
+    {
+      "id": 843,
+      "mutation": "klineFresh = snapshot ? '收盘复盘' : freshness(klineLastDay) => klineFresh = freshness(klineLastDay)",
+      "rejected": true,
+      "assertion": "ERR_ASSERTION"
+    }
+  ]
+}

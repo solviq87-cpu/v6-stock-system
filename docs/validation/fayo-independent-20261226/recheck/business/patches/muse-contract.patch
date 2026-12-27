@@ -1,0 +1,203 @@
+--- a/V6_BO/test/muse-116-fn072-fn048-wiring.test.mjs
++++ b/V6_BO/test/muse-116-fn072-fn048-wiring.test.mjs
+@@ -24,10 +24,16 @@
+ });
+ 
+-test('页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残留', () => {
++test('页面接线：edit 新鲜取数喂 fetched，失效不发，身份清残留', () => {
+   assert.match(live, /async function loadAuthRoutes\(\)/);
+   assert.match(live, /if \(sessionRole !== 'edit'\) return;/);
+   assert.match(live,
+     /\['\/api\/lock\/pending-status', '\/api\/devices'\]/);
+-  assert.match(live, /await loadPools\(\); await loadAuthRoutes\(\);/);
++  const refresh = live.slice(live.indexOf('async function refreshAll()'), live.indexOf("$('btnRefresh').onclick = refreshAll"));
++  const auth = live.slice(live.indexOf('async function loadAuthRoutes()'), live.indexOf('async function loadPools()'));
++  assert.match(refresh, /const ok = await loadMarket\(\);\s+if \(ok\) \{[^]*?await Promise\.all\(\[/);
++  assert.match(refresh, /loadPools\(\)\.then\(\(\)=>sessionRole \? loadAuthRoutes\(\) : null\)/);
++  assert.match(auth, /if \(sessionRole !== 'edit'\) return;/);
++  assert.match(auth, /if \(path === '\/api\/lock\/pending-status'\) continue;/);
++  assert.match(auth, /await apiGet\(path\);\s+if \(identity !== gen\.identity \|\| market !== gen\.market \|\| sessionRole !== 'edit'\) return;\s+authPayloadAll\[path\] = stripSensitive\(data\)/);
+   assert.match(live, /Object\.entries\(authPayloadAll/);
+   assert.match(live, /authPayloadAll = \{\}; \/\/ 身份变化/);
+--- a/V6_BO/test/muse-candidate-gen-h345.test.mjs
++++ b/V6_BO/test/muse-candidate-gen-h345.test.mjs
+@@ -138,5 +138,6 @@
+   assert.match(html, /analyzeView\(aRes\.d, \{ code, date: day10\(tradeDay\)/);
+   assert.match(html, /klineFieldView\(kRes\.d, \{ code, date: day10\(tradeDay\)/);
+-  assert.match(html, /klineFresh = freshness\(klineLastDay\)/);
++  assert.match(html, /klineFresh = snapshot \? '收盘复盘' : freshness\(klineLastDay\)/);
++  assert.match(html, /klineFresh !== 'fresh' \? '（降级，不计当日依据）'/);
+   assert.match(html, /末根=' \+ fmt\(klineLastDay\)|末根=\$\{fmt\(klineLastDay\)\}/);
+   // 跨日回前台:清派生区 + 明示过期
+--- a/V6_BO/test/muse-candidate-entry-d2d6.test.mjs
++++ b/V6_BO/test/muse-candidate-entry-d2d6.test.mjs
+@@ -4,4 +4,5 @@
+ // 旧结果、consumed 逐条列名与全域分列、忙碌态。
+ import test from 'node:test';
++import {cardWorkspace} from '../public/nova/card-workspaces.mjs';
+ import assert from 'node:assert/strict';
+ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+@@ -39,4 +40,9 @@
+   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+   dispatch(type) { for (const fn of this.listeners[type] || []) fn({}); }
++  replaceChildren(...nodes) {
++    this.children = nodes;
++    this.innerHTML = ''; this.textContent = '';
++    if (nodes.length === 0) this.value = '';
++  }
+   querySelectorAll() { return []; }
+   getContext() {
+@@ -63,5 +69,6 @@
+   globalThis.history = { replaceState() {} };
+   const fetchCalls = [];
+-  globalThis.fetch = async (route) => {
++  globalThis.fetch = async (route, options = {}) => {
++    assert.equal(options.method ?? 'GET', 'GET');
+     const url = new URL(route, location.origin);
+     assert.equal(url.origin, location.origin);
+@@ -88,5 +95,5 @@
+ }
+ 
+-const stateOk = { sessionRole: 'view',
++const stateOk = { sessionRole: 'edit', authenticated: true,
+   marketClock: { day: TODAY, trading: true }, snapshotDay: null,
+   dashboard: { indices: [], mood: {},
+@@ -167,5 +174,12 @@
+   await el('btnCardAll').click();
+   const all = el('outCard').innerHTML;
+-  assert.equal((all.match(/<tr><td>C\d{2}<\/td>/g) || []).length, 40);
++  // Authenticated rows must bind all forty distinct original workspaces, in order.
++  const cells = [...all.matchAll(/<tr><td>(C\d{2}) <a data-original-card="(C\d{2})" href="([^"]+)">打开工作区<\/a><\/td>/g)];
++  const ids = Array.from({length:40}, (_,i)=>'C'+String(i+1).padStart(2,'0'));
++  assert.deepEqual(cells.map(m=>m[1]), ids);
++  for(const [, id, linked, href] of cells){
++    assert.equal(linked,id);
++    assert.equal(href,cardWorkspace(id,'edit'));
++  }
+   assert.equal((all.match(/候选证据全域/g) || []).length, 1);
+   assert.match(all, /回包来源：页面已取回包/);
+--- a/V6_BO/test/muse-candidate-f1-401-deeplink.test.mjs
++++ b/V6_BO/test/muse-candidate-f1-401-deeplink.test.mjs
+@@ -23,4 +23,13 @@
+   }
+   addEventListener(t, fn) { (this.listeners[t] ??= []).push(fn); }
++  append(...nodes) {
++    for (const node of nodes) if (typeof node === 'object') node.isConnected = true;
++    (this.children ??= []).push(...nodes);
++  }
++  replaceChildren(...nodes) {
++    this.children = nodes;
++    this.innerHTML = ''; this.textContent = '';
++    if (nodes.length === 0) this.value = '';
++  }
+   querySelectorAll() { return []; }
+   getContext() {
+@@ -39,4 +48,5 @@
+   };
+   globalThis.document = {
++    createElement: () => new FakeEl(), removeEventListener() {},
+     getElementById: el, querySelectorAll: () => [],
+     documentElement: { outerHTML: html },
+@@ -47,5 +57,6 @@
+   globalThis.history = { replaceState() {} };
+   const fetchCalls = [];
+-  globalThis.fetch = async (route) => {
++  globalThis.fetch = async (route, options = {}) => {
++    assert.equal(options.method ?? 'GET', 'GET');
+     const url = new URL(route, location.origin);
+     route = url.pathname + url.search;
+@@ -81,4 +92,6 @@
+   assert.match(el('metaMarket').textContent, /401/);
+   assert.match(el('globalMeta').textContent, /身份失效/);
++  assert.equal(el('chartFocus').hidden, true);
++  assert.equal(el('chartFocusDate').children.length, 0);
+ });
+ 
+@@ -86,5 +99,5 @@
+   const pool = { items: [], count: 0 };
+   const { el, fetchCalls } = await loadPage({
+-    '/api/state': { sessionRole: 'view',
++    '/api/state': { sessionRole: 'edit', authenticated: true,
+       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
+       dashboard: { indices: [], mood: {}, rows: [] },
+@@ -94,8 +107,15 @@
+     '/api/v6/matches': { items: [], totalSignals: 0 },
+     '/api/analyze': { code: '600000', asOf: TODAY },
++    '/api/analyze?view=issuer&code=600000': { ok: true, code: '600000',
++      issuer: { phase: 'disabled', code: '600000' } },
+     '/api/kline': { code: '600000', rows: [] },
+   }, '#code=600000');
+   assert.equal(el('inCode').value, '600000');
+-  assert.equal(fetchCalls.filter((r) => r.startsWith('/api/analyze')).length, 1);
++  assert.equal(fetchCalls.filter(x => x === '/api/devices').length, 1);
++  assert.ok(!fetchCalls.some(x => x.startsWith('/api/lock/pending-status')));
++  assert.ok(fetchCalls.indexOf('/api/devices') > fetchCalls.indexOf('/api/v6/matches'));
++  // Exactly one primary analysis. The issuer directory is an independent read.
++  assert.deepEqual(fetchCalls.filter(r => r.startsWith('/api/analyze')),
++    ['/api/analyze?code=600000', '/api/analyze?view=issuer&code=600000']);
+   assert.equal(fetchCalls.filter((r) => r.startsWith('/api/kline')).length, 1);
+   assert.ok(fetchCalls.indexOf('/api/state') <
+--- a/V6_BO/test/muse-candidate-overview-evidence.test.mjs
++++ b/V6_BO/test/muse-candidate-overview-evidence.test.mjs
+@@ -40,4 +40,9 @@
+   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+   dispatch(type) { for (const fn of this.listeners[type] || []) fn({}); }
++  replaceChildren(...nodes) {
++    this.children = nodes;
++    this.innerHTML = ''; this.textContent = '';
++    if (nodes.length === 0) this.value = '';
++  }
+   querySelectorAll() { return []; }
+   getContext() {
+@@ -64,5 +69,6 @@
+   globalThis.history = { replaceState() {} };
+   const fetchCalls = [];
+-  globalThis.fetch = async (route) => {
++  globalThis.fetch = async (route, options = {}) => {
++    assert.equal(options.method ?? 'GET', 'GET');
+     fetchCalls.push(route);
+     const body = routes[route];
+@@ -92,4 +98,5 @@
+   await el('btnCardAll').click();
+   const all = el('outCard').innerHTML;
++  assert.doesNotMatch(all, /data-original-card=/);
+   assert.equal((all.match(/<tr><td>C\d{2}<\/td>/g) || []).length, 40);
+   assert.match(all, /<th>证据verdict<\/th><th>证据缺口/);
+@@ -98,5 +105,5 @@
+   for (let n = 1; n <= 40; n++) {
+     const ev = evidenceDisplay('C' + String(n).padStart(2, '0'), {},
+-      { role: 'view' });
++      { role: 'unknown' });
+     if (ev.missingFields.length) missingCards++;
+     missing += ev.missingFields.length;
+--- a/V6_BO/public/nova/muse-closure-batch5.mjs
++++ b/V6_BO/public/nova/muse-closure-batch5.mjs
+@@ -431,5 +431,5 @@
+ 
+ /** 双端模拟校验：对候选页 HTML 做静态布局断言（非真机）。
+- *  390 手机：viewport、overflow-x 隐藏、移动媒体查询、触摸目标≥44px；
++ *  390 手机：viewport、全局不裁切且宽表局部滚动、移动媒体查询、触摸目标≥44px；
+  *  1440 桌面：内容限宽居中。缺任一即 fail，不冒充真机通过。 */
+ export function dualViewportSimulation(html) {
+@@ -441,9 +441,19 @@
+   const css = [...s.matchAll(/<style[^>]*>([^]*?)<\/style>/gi)]
+     .map(m => m[1]).join('\n');
++  // Keep the legacy component fixture. The actual page now bounds its root,
++  // wraps narrow sections and puts wide tables in local scroll containers.
++  const isPage = /<(?:html|body|main|section)\b/i.test(s);
++  const rootCrop = /(?:^|[{},])\s*(?:html|body)\s*\{[^}]*\boverflow(?:-x)?\s*:\s*(?:hidden|clip|scroll|auto)\b/i.test(css);
++  const boundedRoot = /(?:^|\})\s*html\s*,\s*body\s*\{[^}]*\bmax-width\s*:\s*100%\s*[;}]/i.test(css);
++  const wrapSections = /(?:^|\})\s*section\s*\{[^}]*\bmin-width\s*:\s*0\s*;[^}]*\boverflow-wrap\s*:\s*anywhere\s*[;}]/i.test(css);
++  const boundedTables = ['.twrap', '.fy-table-wrap'].every(selector => {
++    const rule = css.split('}').find(x => x.trim().startsWith(selector + '{')) || '';
++    return /\boverflow-x\s*:\s*auto\b/i.test(rule) && /\bmax-width\s*:\s*100%\s*;?\s*(?:$|;)/i.test(rule);
++  });
+   const checks = {
+     viewportMeta: /<meta[^>]*name=["']viewport["'][^>]*width=device-width/.test(s),
+     safeArea: /viewport-fit=cover/.test(s),
+-    noHorizontalOverflow: /overflow-x:\s*hidden/.test(css) &&
+-      !/overflow-x:\s*visible/.test(css),
++    noHorizontalOverflow: !rootCrop && !/overflow-x:\s*visible/i.test(css) &&
++      (isPage ? boundedRoot && wrapSections && boundedTables : /overflow-x:\s*hidden/.test(css)),
+     mobileMediaQuery: /@media\(max-width:\s*640px\)/.test(css),
+     touchTarget44: /min-height:\s*44px/.test(css),

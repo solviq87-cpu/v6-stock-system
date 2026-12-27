@@ -1,0 +1,147 @@
+{
+  "compared": [
+    "trendScore",
+    "ma5up",
+    "nearMa5",
+    "gentle",
+    "ma20up",
+    "aboveMa20",
+    "aboveMa60",
+    "midOk",
+    "aboveMa10",
+    "partBull",
+    "zt60",
+    "lb",
+    "strongOk",
+    "vReversal",
+    "fundIn",
+    "capOk",
+    "channel",
+    "jumpy",
+    "ok"
+  ],
+  "mode": "corrected",
+  "sources": {
+    "analysis.js": "e4c09b0ef456873a44f4ce953857a65969ceb60d7b30e87c3bb5b4467df83746",
+    "server.js": "0012811c7b206102a10633d0f63b05e8c3794956429c12dca79e8cf9bfef6408",
+    "src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+    "src/core/kline-score-rows.js": "7241d830369263443c4fe53b6210663bb16004410e8aca687c98af6f7fe428c3"
+  },
+  "archive": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+  "windows": 57777,
+  "changes": 0,
+  "errorDays": 0,
+  "stats": {
+    "lastDateCases": 1008,
+    "smallFloating": 512,
+    "amountHighOnly": 407,
+    "volumeHighOnly": 387,
+    "admitted:强势": 1018,
+    "admitted:温和": 1469,
+    "vAmount": 124,
+    "vVolume": 123,
+    "exceptBurst": 223,
+    "admitted:V反": 71,
+    "lastDateAdmitted": 28,
+    "admittedAbovePreference": 5
+  },
+  "unit": {
+    "changed": 3,
+    "amountOnly": 2,
+    "channelChanged": 2,
+    "admissionChanged": 2,
+    "admitAmountOnly": 1,
+    "admitVolumeOnly": 1,
+    "admitted": [
+      {
+        "code": "000690",
+        "day": "2026-10-29",
+        "row": 3156,
+        "amountRatio": 1.525733,
+        "volumeRatio": 1.496957,
+        "amountChannel": "V反",
+        "volumeChannel": null,
+        "amountAccept": true,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.53,
+          "channel": "V反",
+          "admit": true
+        }
+      },
+      {
+        "code": "002987",
+        "day": "2026-11-02",
+        "row": 13218,
+        "amountRatio": 1.490828,
+        "volumeRatio": 1.516196,
+        "amountChannel": null,
+        "volumeChannel": "V反",
+        "amountAccept": false,
+        "volumeAccept": true,
+        "native": {
+          "v": false,
+          "ratio": 1.49,
+          "channel": null,
+          "admit": false
+        }
+      }
+    ],
+    "alternates": [
+      {
+        "code": "000690",
+        "day": "2026-10-29",
+        "row": 3156,
+        "amountRatio": 1.525733,
+        "volumeRatio": 1.496957,
+        "amountChannel": "V反",
+        "volumeChannel": null,
+        "amountAccept": true,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.53,
+          "channel": "V反",
+          "admit": true
+        }
+      },
+      {
+        "code": "002572",
+        "day": "2026-12-07",
+        "row": 12845,
+        "amountRatio": 1.505843,
+        "volumeRatio": 1.479055,
+        "amountChannel": "温和",
+        "volumeChannel": "温和",
+        "amountAccept": false,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.51,
+          "channel": "温和",
+          "admit": false
+        }
+      },
+      {
+        "code": "002987",
+        "day": "2026-11-02",
+        "row": 13218,
+        "amountRatio": 1.490828,
+        "volumeRatio": 1.516196,
+        "amountChannel": null,
+        "volumeChannel": "V反",
+        "amountAccept": false,
+        "volumeAccept": true,
+        "native": {
+          "v": false,
+          "ratio": 1.49,
+          "channel": null,
+          "admit": false
+        }
+      }
+    ]
+  },
+  "errors": [],
+  "decisions": "7d71fd60745cc65ca272642c33776396141a5e68c7085602eb18ecea8b38d725"
+}

@@ -1,0 +1,16 @@
+{
+  "action": "breadth",
+  "at": 1798291331750,
+  "moduleChecksums": {
+    "public-market-context": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "research-curl-bytes": "7cd00b5c479135ffb000e49b54ad901d89f7c582f180f4d77d2b517a40a82cb5",
+    "market-request-governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+    "eastmoney-current-board-members": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+    "eastmoney-market-snapshot": "4cc0d48c29d24a50d72877c768e7d48695c33d94ab0e70d9c4200df139b941af"
+  },
+  "options": {},
+  "failed": "fetch failed",
+  "httpStatus": null,
+  "cause": "ECONNREFUSED",
+  "end": 1798291336922
+}

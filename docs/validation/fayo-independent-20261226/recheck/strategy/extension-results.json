@@ -1,0 +1,1430 @@
+{
+  "planSha": "a543d68b9499fb44b447729b07727bced20d2161f46f5b0629ac001d827b5b95",
+  "originalPlanSha": "7bc2a970d1be375c0bac3f6f83d7a58f77b6adce3c7183c70696a57f9666b167",
+  "sourceSha": "63e4754b6fbcdfb979b80cb241db6c5f368f24f314d5b0ffaa3cce94e0cb2112",
+  "first": "2026-09-28",
+  "last": "2026-12-25",
+  "priorSessions": 24,
+  "calendarSessions": 84,
+  "rows": 70020,
+  "selectionCount": 1167,
+  "selectionSha": "496ebbf4e3ee4e4b94bf80e7ba4eecbd3a7838598d3ba134fa7ef1332d49128f",
+  "allBreakoutStatuses": {
+    "no_break": 64465,
+    "event": 907,
+    "same_symbol_cooldown": 671,
+    "reference_break": 3591,
+    "suspended_or_no_amount": 272,
+    "flagged": 114
+  },
+  "byHorizon": {
+    "1": {
+      "status": {
+        "diagnostic": 827,
+        "opening_limit_up": 45,
+        "closing_limit_down": 24,
+        "unmatured": 8,
+        "reference_break": 2,
+        "suspended_or_no_amount": 1
+      },
+      "primaryStatus": {
+        "diagnostic": 698,
+        "opening_limit_up": 24,
+        "closing_limit_down": 20,
+        "unmatured": 5,
+        "reference_break": 1
+      },
+      "groups": {
+        "0": {
+          "events": 827,
+          "days": 59,
+          "stocks": 565,
+          "dailyGrossBp": 36.96152,
+          "minimumReached": true
+        },
+        "1.1": {
+          "events": 733,
+          "days": 58,
+          "stocks": 529,
+          "dailyGrossBp": 18.265094,
+          "minimumReached": true
+        },
+        "1.2": {
+          "events": 698,
+          "days": 58,
+          "stocks": 511,
+          "dailyGrossBp": 19.550336,
+          "minimumReached": true
+        },
+        "1.3": {
+          "events": 653,
+          "days": 58,
+          "stocks": 496,
+          "dailyGrossBp": 23.848245,
+          "minimumReached": true
+        }
+      }
+    },
+    "3": {
+      "status": {
+        "closing_limit_down": 35,
+        "price_only": 777,
+        "unmatured": 44,
+        "opening_limit_up": 42,
+        "reference_break": 7,
+        "suspended_or_no_amount": 2
+      },
+      "primaryStatus": {
+        "closing_limit_down": 33,
+        "price_only": 656,
+        "unmatured": 28,
+        "opening_limit_up": 24,
+        "reference_break": 6,
+        "suspended_or_no_amount": 1
+      },
+      "groups": {
+        "0": {
+          "events": 777,
+          "days": 57,
+          "stocks": 542,
+          "dailyGrossBp": -56.635687,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -76.635687,
+            "50": -106.635687,
+            "100": -156.635687
+          },
+          "netBp": {
+            "0": -77.761661,
+            "5": -87.733486,
+            "25": -127.620326,
+            "50": -177.4787
+          },
+          "positiveNet": 270,
+          "nonPositiveNet": 507,
+          "worstNetBp": -2202.048304,
+          "worstExcursionBp": -2568.181818
+        },
+        "1.1": {
+          "events": 688,
+          "days": 56,
+          "stocks": 503,
+          "dailyGrossBp": -72.061562,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -92.061562,
+            "50": -122.061562,
+            "100": -172.061562
+          },
+          "netBp": {
+            "0": -93.167332,
+            "5": -103.131455,
+            "25": -142.987435,
+            "50": -192.80725
+          },
+          "positiveNet": 239,
+          "nonPositiveNet": 449,
+          "worstNetBp": -2077.681159,
+          "worstExcursionBp": -2361.111111
+        },
+        "1.2": {
+          "events": 656,
+          "days": 56,
+          "stocks": 484,
+          "dailyGrossBp": -69.156018,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -89.156018,
+            "50": -119.156018,
+            "100": -169.156018
+          },
+          "netBp": {
+            "0": -90.265598,
+            "5": -100.231173,
+            "25": -140.092967,
+            "50": -189.920037
+          },
+          "positiveNet": 229,
+          "nonPositiveNet": 427,
+          "worstNetBp": -2077.681159,
+          "worstExcursionBp": -2361.111111
+        },
+        "1.3": {
+          "events": 612,
+          "days": 56,
+          "stocks": 468,
+          "dailyGrossBp": -77.500684,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -97.500684,
+            "50": -127.500684,
+            "100": -177.500684
+          },
+          "netBp": {
+            "0": -98.599332,
+            "5": -108.56073,
+            "25": -148.405838,
+            "50": -198.212055
+          },
+          "positiveNet": 209,
+          "nonPositiveNet": 403,
+          "worstNetBp": -2077.681159,
+          "worstExcursionBp": -2361.111111
+        }
+      }
+    },
+    "5": {
+      "status": {
+        "price_only": 707,
+        "unmatured": 121,
+        "opening_limit_up": 41,
+        "reference_break": 12,
+        "closing_limit_down": 23,
+        "suspended_or_no_amount": 3
+      },
+      "primaryStatus": {
+        "price_only": 613,
+        "unmatured": 82,
+        "opening_limit_up": 23,
+        "reference_break": 11,
+        "closing_limit_down": 17,
+        "suspended_or_no_amount": 2
+      },
+      "groups": {
+        "0": {
+          "events": 707,
+          "days": 55,
+          "stocks": 495,
+          "dailyGrossBp": -218.80374,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -238.80374,
+            "50": -268.80374,
+            "100": -318.80374
+          },
+          "netBp": {
+            "0": -239.717207,
+            "5": -249.607931,
+            "25": -289.170431,
+            "50": -338.623404
+          },
+          "positiveNet": 230,
+          "nonPositiveNet": 477,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "1.1": {
+          "events": 641,
+          "days": 54,
+          "stocks": 469,
+          "dailyGrossBp": -208.882325,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -228.882325,
+            "50": -258.882325,
+            "100": -308.882325
+          },
+          "netBp": {
+            "0": -229.808782,
+            "5": -239.704471,
+            "25": -279.286812,
+            "50": -328.764592
+          },
+          "positiveNet": 208,
+          "nonPositiveNet": 433,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "1.2": {
+          "events": 613,
+          "days": 54,
+          "stocks": 455,
+          "dailyGrossBp": -216.001097,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -236.001097,
+            "50": -266.001097,
+            "100": -316.001097
+          },
+          "netBp": {
+            "0": -236.918228,
+            "5": -246.81036,
+            "25": -286.378464,
+            "50": -335.838437
+          },
+          "positiveNet": 195,
+          "nonPositiveNet": 418,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "1.3": {
+          "events": 573,
+          "days": 54,
+          "stocks": 441,
+          "dailyGrossBp": -231.026498,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -251.026498,
+            "50": -281.026498,
+            "100": -331.026498
+          },
+          "netBp": {
+            "0": -251.923938,
+            "5": -261.808551,
+            "25": -301.346611,
+            "50": -350.76902
+          },
+          "positiveNet": 179,
+          "nonPositiveNet": 394,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        }
+      }
+    },
+    "10": {
+      "status": {
+        "price_only": 584,
+        "unmatured": 249,
+        "opening_limit_up": 39,
+        "closing_limit_down": 13,
+        "reference_break": 19,
+        "suspended_or_no_amount": 3
+      },
+      "primaryStatus": {
+        "price_only": 520,
+        "unmatured": 179,
+        "opening_limit_up": 21,
+        "closing_limit_down": 9,
+        "reference_break": 17,
+        "suspended_or_no_amount": 2
+      },
+      "groups": {
+        "0": {
+          "events": 584,
+          "days": 50,
+          "stocks": 425,
+          "dailyGrossBp": -457.646951,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -477.646951,
+            "50": -507.646951,
+            "100": -557.646951
+          },
+          "netBp": {
+            "0": -478.247505,
+            "5": -488.018783,
+            "25": -527.103637,
+            "50": -575.959485
+          },
+          "positiveNet": 175,
+          "nonPositiveNet": 409,
+          "worstNetBp": -3826.57386,
+          "worstExcursionBp": -4558.303887
+        },
+        "1.1": {
+          "events": 539,
+          "days": 49,
+          "stocks": 407,
+          "dailyGrossBp": -409.865489,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -429.865489,
+            "50": -459.865489,
+            "100": -509.865489
+          },
+          "netBp": {
+            "0": -430.52865,
+            "5": -440.323829,
+            "25": -479.504236,
+            "50": -528.479547
+          },
+          "positiveNet": 163,
+          "nonPositiveNet": 376,
+          "worstNetBp": -3826.57386,
+          "worstExcursionBp": -4558.303887
+        },
+        "1.2": {
+          "events": 520,
+          "days": 49,
+          "stocks": 395,
+          "dailyGrossBp": -403.2875,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -423.2875,
+            "50": -453.2875,
+            "100": -503.2875
+          },
+          "netBp": {
+            "0": -423.959294,
+            "5": -433.757764,
+            "25": -472.951327,
+            "50": -521.94307
+          },
+          "positiveNet": 158,
+          "nonPositiveNet": 362,
+          "worstNetBp": -3826.57386,
+          "worstExcursionBp": -4558.303887
+        },
+        "1.3": {
+          "events": 493,
+          "days": 49,
+          "stocks": 385,
+          "dailyGrossBp": -404.533605,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -424.533605,
+            "50": -454.533605,
+            "100": -504.533605
+          },
+          "netBp": {
+            "0": -425.203757,
+            "5": -435.001599,
+            "25": -474.192674,
+            "50": -523.181302
+          },
+          "positiveNet": 149,
+          "nonPositiveNet": 344,
+          "worstNetBp": -3826.57386,
+          "worstExcursionBp": -4558.303887
+        }
+      }
+    },
+    "20": {
+      "status": {
+        "price_only": 407,
+        "unmatured": 429,
+        "opening_limit_up": 33,
+        "reference_break": 27,
+        "closing_limit_down": 8,
+        "suspended_or_no_amount": 3
+      },
+      "primaryStatus": {
+        "price_only": 358,
+        "unmatured": 342,
+        "opening_limit_up": 18,
+        "reference_break": 22,
+        "closing_limit_down": 6,
+        "suspended_or_no_amount": 2
+      },
+      "groups": {
+        "0": {
+          "events": 407,
+          "days": 40,
+          "stocks": 321,
+          "dailyGrossBp": -710.435479,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -730.435479,
+            "50": -760.435479,
+            "100": -810.435479
+          },
+          "netBp": {
+            "0": -730.704947,
+            "5": -740.34985,
+            "25": -778.929094,
+            "50": -827.152971
+          },
+          "positiveNet": 106,
+          "nonPositiveNet": 301,
+          "worstNetBp": -3872.693256,
+          "worstExcursionBp": -4584.539509
+        },
+        "1.1": {
+          "events": 372,
+          "days": 39,
+          "stocks": 305,
+          "dailyGrossBp": -620.528957,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -640.528957,
+            "50": -670.528957,
+            "100": -720.528957
+          },
+          "netBp": {
+            "0": -640.916183,
+            "5": -650.606041,
+            "25": -689.365105,
+            "50": -737.813746
+          },
+          "positiveNet": 98,
+          "nonPositiveNet": 274,
+          "worstNetBp": -3872.693256,
+          "worstExcursionBp": -4584.539509
+        },
+        "1.2": {
+          "events": 358,
+          "days": 39,
+          "stocks": 294,
+          "dailyGrossBp": -632.838495,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -652.838495,
+            "50": -682.838495,
+            "100": -732.838495
+          },
+          "netBp": {
+            "0": -653.209594,
+            "5": -662.8933,
+            "25": -701.627745,
+            "50": -750.045597
+          },
+          "positiveNet": 95,
+          "nonPositiveNet": 263,
+          "worstNetBp": -3872.693256,
+          "worstExcursionBp": -4584.539509
+        },
+        "1.3": {
+          "events": 342,
+          "days": 39,
+          "stocks": 288,
+          "dailyGrossBp": -652.741934,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -672.741934,
+            "50": -702.741934,
+            "100": -752.741934
+          },
+          "netBp": {
+            "0": -673.086952,
+            "5": -682.7607,
+            "25": -721.455341,
+            "50": -769.823438
+          },
+          "positiveNet": 87,
+          "nonPositiveNet": 255,
+          "worstNetBp": -3863.310841,
+          "worstExcursionBp": -4580.587178
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "allBreakouts_grossBp": {
+      "days": 54,
+      "matchedCells": 54,
+      "aRows": 613,
+      "bRows": 706,
+      "meanDifferenceBp": -4.846697,
+      "medianDifferenceBp": 0.0,
+      "positiveDays": 13,
+      "block95": [
+        -46.441297,
+        31.489527
+      ]
+    },
+    "allBreakouts_net0": {
+      "days": 54,
+      "matchedCells": 54,
+      "aRows": 613,
+      "bRows": 706,
+      "meanDifferenceBp": -4.840354,
+      "medianDifferenceBp": 0.0,
+      "positiveDays": 13,
+      "block95": [
+        -46.38047,
+        31.448266
+      ]
+    },
+    "exclusive_grossBp": {
+      "days": 33,
+      "matchedCells": 33,
+      "aRows": 429,
+      "bRows": 93,
+      "meanDifferenceBp": -51.01973,
+      "medianDifferenceBp": -192.026062,
+      "positiveDays": 13,
+      "block95": [
+        -517.108216,
+        335.600666
+      ]
+    },
+    "exclusive_net0": {
+      "days": 33,
+      "matchedCells": 33,
+      "aRows": 429,
+      "bRows": 93,
+      "meanDifferenceBp": -50.952939,
+      "medianDifferenceBp": -191.774629,
+      "positiveDays": 13,
+      "block95": [
+        -516.430909,
+        335.160818
+      ]
+    },
+    "exclusive_liquidity": {
+      "days": 31,
+      "matchedCells": 49,
+      "aRows": 283,
+      "bRows": 87,
+      "meanDifferenceBp": -99.853019,
+      "medianDifferenceBp": -252.804489,
+      "positiveDays": 13,
+      "block95": [
+        -582.445104,
+        244.724246
+      ]
+    },
+    "exclusive_industry": {
+      "days": 19,
+      "matchedCells": 33,
+      "aRows": 61,
+      "bRows": 43,
+      "meanDifferenceBp": -358.805009,
+      "medianDifferenceBp": -144.940703,
+      "positiveDays": 8,
+      "block95": [
+        -708.775011,
+        116.508936
+      ]
+    },
+    "exclusive_industry_liquidity": {
+      "days": 15,
+      "matchedCells": 24,
+      "aRows": 37,
+      "bRows": 27,
+      "meanDifferenceBp": -173.367741,
+      "medianDifferenceBp": 192.339111,
+      "positiveDays": 8,
+      "block95": [
+        -520.393883,
+        271.667693
+      ]
+    }
+  },
+  "halfAndExposure": {
+    "half": {
+      "first30": {
+        "primary": {
+          "events": 314,
+          "days": 30,
+          "stocks": 267,
+          "dailyGrossBp": -336.97826,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -356.97826,
+            "50": -386.97826,
+            "100": -436.97826
+          },
+          "netBp": {
+            "0": -357.736944,
+            "5": -367.568592,
+            "25": -406.894771,
+            "50": -456.052249
+          },
+          "positiveNet": 94,
+          "nonPositiveNet": 220,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "other": {
+          "events": 39,
+          "days": 19,
+          "stocks": 36,
+          "dailyGrossBp": -289.54024,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -309.54024,
+            "50": -339.54024,
+            "100": -389.54024
+          },
+          "netBp": {
+            "0": -310.361093,
+            "5": -320.216427,
+            "25": -359.637568,
+            "50": -408.913693
+          },
+          "positiveNet": 11,
+          "nonPositiveNet": 28,
+          "worstNetBp": -2651.244684,
+          "worstExcursionBp": -2657.76699
+        },
+        "paired": {
+          "days": 19,
+          "matchedCells": 19,
+          "aRows": 220,
+          "bRows": 39,
+          "meanDifferenceBp": -76.559467,
+          "medianDifferenceBp": -171.345981,
+          "positiveDays": 9,
+          "block95": [
+            -901.003763,
+            434.845918
+          ]
+        }
+      },
+      "last30": {
+        "primary": {
+          "events": 299,
+          "days": 24,
+          "stocks": 269,
+          "dailyGrossBp": -64.779642,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -84.779642,
+            "50": -114.779642,
+            "100": -164.779642
+          },
+          "netBp": {
+            "0": -85.894832,
+            "5": -95.86257,
+            "25": -135.733081,
+            "50": -185.571172
+          },
+          "positiveNet": 101,
+          "nonPositiveNet": 198,
+          "worstNetBp": -3191.149554,
+          "worstExcursionBp": -3303.571429
+        },
+        "other": {
+          "events": 55,
+          "days": 15,
+          "stocks": 52,
+          "dailyGrossBp": -192.000077,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -212.000077,
+            "50": -242.000077,
+            "100": -292.000077
+          },
+          "netBp": {
+            "0": -212.948527,
+            "5": -222.85266,
+            "25": -262.468729,
+            "50": -311.988714
+          },
+          "positiveNet": 24,
+          "nonPositiveNet": 31,
+          "worstNetBp": -1973.183829,
+          "worstExcursionBp": -2568.181818
+        },
+        "paired": {
+          "days": 14,
+          "matchedCells": 14,
+          "aRows": 209,
+          "bRows": 54,
+          "meanDifferenceBp": -16.201222,
+          "medianDifferenceBp": -337.868386,
+          "positiveDays": 4,
+          "block95": [
+            -378.942944,
+            732.430927
+          ]
+        }
+      }
+    },
+    "decliningMajority": {
+      "False": {
+        "primary": {
+          "events": 292,
+          "days": 22,
+          "stocks": 264,
+          "dailyGrossBp": -325.910968,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -345.910968,
+            "50": -375.910968,
+            "100": -425.910968
+          },
+          "netBp": {
+            "0": -346.684073,
+            "5": -356.521233,
+            "25": -395.869537,
+            "50": -445.054722
+          },
+          "positiveNet": 75,
+          "nonPositiveNet": 217,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "other": {
+          "events": 51,
+          "days": 14,
+          "stocks": 49,
+          "dailyGrossBp": -284.855378,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -304.855378,
+            "50": -334.855378,
+            "100": -384.855378
+          },
+          "netBp": {
+            "0": -305.682278,
+            "5": -315.539985,
+            "25": -354.970388,
+            "50": -404.258192
+          },
+          "positiveNet": 23,
+          "nonPositiveNet": 28,
+          "worstNetBp": -2651.244684,
+          "worstExcursionBp": -2657.76699
+        },
+        "paired": {
+          "days": 14,
+          "matchedCells": 14,
+          "aRows": 207,
+          "bRows": 51,
+          "meanDifferenceBp": -138.717004,
+          "medianDifferenceBp": -337.841845,
+          "positiveDays": 4,
+          "block95": [
+            -367.36498,
+            76.651549
+          ]
+        }
+      },
+      "True": {
+        "primary": {
+          "events": 321,
+          "days": 32,
+          "stocks": 255,
+          "dailyGrossBp": -140.43806,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -160.43806,
+            "50": -190.43806,
+            "100": -240.43806
+          },
+          "netBp": {
+            "0": -161.454209,
+            "5": -171.384135,
+            "25": -211.103352,
+            "50": -260.752241
+          },
+          "positiveNet": 120,
+          "nonPositiveNet": 201,
+          "worstNetBp": -2865.669516,
+          "worstExcursionBp": -3102.836879
+        },
+        "other": {
+          "events": 43,
+          "days": 20,
+          "stocks": 39,
+          "dailyGrossBp": -219.664521,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -239.664521,
+            "50": -269.664521,
+            "100": -319.664521
+          },
+          "netBp": {
+            "0": -240.576839,
+            "5": -250.467111,
+            "25": -290.027964,
+            "50": -339.478809
+          },
+          "positiveNet": 12,
+          "nonPositiveNet": 31,
+          "worstNetBp": -2138.584329,
+          "worstExcursionBp": -2605.430387
+        },
+        "paired": {
+          "days": 19,
+          "matchedCells": 19,
+          "aRows": 222,
+          "bRows": 42,
+          "meanDifferenceBp": 13.71532,
+          "medianDifferenceBp": -18.451874,
+          "positiveDays": 9,
+          "block95": [
+            -735.713884,
+            627.612012
+          ]
+        }
+      }
+    },
+    "cap": {
+      "50to300": {
+        "primary": {
+          "events": 355,
+          "days": 52,
+          "stocks": 254,
+          "dailyGrossBp": -40.693205,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -60.693205,
+            "50": -90.693205,
+            "100": -140.693205
+          },
+          "netBp": {
+            "0": -61.839906,
+            "5": -71.81963,
+            "25": -111.738403,
+            "50": -161.636664
+          },
+          "positiveNet": 128,
+          "nonPositiveNet": 227,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "other": {
+          "events": 53,
+          "days": 25,
+          "stocks": 46,
+          "dailyGrossBp": -34.336525,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -54.336525,
+            "50": -84.336525,
+            "100": -134.336525
+          },
+          "netBp": {
+            "0": -55.491628,
+            "5": -65.474657,
+            "25": -105.406035,
+            "50": -155.320183
+          },
+          "positiveNet": 23,
+          "nonPositiveNet": 30,
+          "worstNetBp": -2280.141521,
+          "worstExcursionBp": -2346.230159
+        },
+        "paired": {
+          "days": 23,
+          "matchedCells": 23,
+          "aRows": 202,
+          "bRows": 50,
+          "meanDifferenceBp": -231.706112,
+          "medianDifferenceBp": -189.129239,
+          "positiveDays": 8,
+          "block95": [
+            -761.742214,
+            169.962082
+          ]
+        }
+      },
+      "above300": {
+        "primary": {
+          "events": 69,
+          "days": 28,
+          "stocks": 44,
+          "dailyGrossBp": 13.115436,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -6.884564,
+            "50": -36.884564,
+            "100": -86.884564
+          },
+          "netBp": {
+            "0": -8.101928,
+            "5": -18.108679,
+            "25": -58.134965,
+            "50": -108.167738
+          },
+          "positiveNet": 33,
+          "nonPositiveNet": 36,
+          "worstNetBp": -1197.758998,
+          "worstExcursionBp": -1477.043391
+        },
+        "other": {
+          "events": 18,
+          "days": 15,
+          "stocks": 14,
+          "dailyGrossBp": -85.379972,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -105.379972,
+            "50": -135.379972,
+            "100": -185.379972
+          },
+          "netBp": {
+            "0": -106.468081,
+            "5": -116.425583,
+            "25": -156.255053,
+            "50": -206.041317
+          },
+          "positiveNet": 8,
+          "nonPositiveNet": 10,
+          "worstNetBp": -1749.16257,
+          "worstExcursionBp": -1858.559724
+        },
+        "paired": {
+          "days": 12,
+          "matchedCells": 12,
+          "aRows": 32,
+          "bRows": 15,
+          "meanDifferenceBp": -95.170876,
+          "medianDifferenceBp": -49.378788,
+          "positiveDays": 5,
+          "block95": [
+            -324.09336,
+            86.417392
+          ]
+        }
+      },
+      "below50": {
+        "primary": {
+          "events": 189,
+          "days": 51,
+          "stocks": 157,
+          "dailyGrossBp": -516.86241,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -536.86241,
+            "50": -566.86241,
+            "100": -616.86241
+          },
+          "netBp": {
+            "0": -537.385419,
+            "5": -547.127103,
+            "25": -586.093485,
+            "50": -634.801321
+          },
+          "positiveNet": 34,
+          "nonPositiveNet": 155,
+          "worstNetBp": -3268.236133,
+          "worstExcursionBp": -3251.295337
+        },
+        "other": {
+          "events": 23,
+          "days": 17,
+          "stocks": 22,
+          "dailyGrossBp": -793.694653,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -813.694653,
+            "50": -843.694653,
+            "100": -893.694653
+          },
+          "netBp": {
+            "0": -813.854834,
+            "5": -823.45789,
+            "25": -861.870794,
+            "50": -909.886642
+          },
+          "positiveNet": 4,
+          "nonPositiveNet": 19,
+          "worstNetBp": -2651.244684,
+          "worstExcursionBp": -2657.76699
+        },
+        "paired": {
+          "days": 17,
+          "matchedCells": 17,
+          "aRows": 81,
+          "bRows": 23,
+          "meanDifferenceBp": 138.065135,
+          "medianDifferenceBp": -27.733754,
+          "positiveDays": 8,
+          "block95": [
+            -445.592652,
+            674.601519
+          ]
+        }
+      }
+    },
+    "liquidity": {
+      "1to5": {
+        "primary": {
+          "events": 318,
+          "days": 53,
+          "stocks": 252,
+          "dailyGrossBp": -139.248897,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -159.248897,
+            "50": -189.248897,
+            "100": -239.248897
+          },
+          "netBp": {
+            "0": -160.266581,
+            "5": -170.197069,
+            "25": -209.918699,
+            "50": -259.570537
+          },
+          "positiveNet": 111,
+          "nonPositiveNet": 207,
+          "worstNetBp": -3268.236133,
+          "worstExcursionBp": -3251.295337
+        },
+        "other": {
+          "events": 49,
+          "days": 23,
+          "stocks": 44,
+          "dailyGrossBp": -170.372109,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -190.372109,
+            "50": -220.372109,
+            "100": -270.372109
+          },
+          "netBp": {
+            "0": -191.348727,
+            "5": -201.263634,
+            "25": -240.923091,
+            "50": -290.49712
+          },
+          "positiveNet": 17,
+          "nonPositiveNet": 32,
+          "worstNetBp": -2651.244684,
+          "worstExcursionBp": -2657.76699
+        },
+        "paired": {
+          "days": 23,
+          "matchedCells": 23,
+          "aRows": 166,
+          "bRows": 49,
+          "meanDifferenceBp": -26.247558,
+          "medianDifferenceBp": -94.573456,
+          "positiveDays": 9,
+          "block95": [
+            -716.488584,
+            578.785854
+          ]
+        }
+      },
+      "above5": {
+        "primary": {
+          "events": 79,
+          "days": 35,
+          "stocks": 59,
+          "dailyGrossBp": -247.705795,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -267.705795,
+            "50": -297.705795,
+            "100": -347.705795
+          },
+          "netBp": {
+            "0": -268.581342,
+            "5": -278.457695,
+            "25": -317.96233,
+            "50": -367.34306
+          },
+          "positiveNet": 26,
+          "nonPositiveNet": 53,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "other": {
+          "events": 27,
+          "days": 20,
+          "stocks": 21,
+          "dailyGrossBp": -199.392636,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -219.392636,
+            "50": -249.392636,
+            "100": -299.392636
+          },
+          "netBp": {
+            "0": -220.331731,
+            "5": -230.232258,
+            "25": -269.833565,
+            "50": -319.33495
+          },
+          "positiveNet": 14,
+          "nonPositiveNet": 13,
+          "worstNetBp": -2280.141521,
+          "worstExcursionBp": -2346.230159
+        },
+        "paired": {
+          "days": 15,
+          "matchedCells": 15,
+          "aRows": 36,
+          "bRows": 20,
+          "meanDifferenceBp": -18.596301,
+          "medianDifferenceBp": -228.308228,
+          "positiveDays": 7,
+          "block95": [
+            -478.141816,
+            439.496728
+          ]
+        }
+      },
+      "below1": {
+        "primary": {
+          "events": 216,
+          "days": 48,
+          "stocks": 187,
+          "dailyGrossBp": -339.100109,
+          "minimumReached": true,
+          "fixedCostBp": {
+            "20": -359.100109,
+            "50": -389.100109,
+            "100": -439.100109
+          },
+          "netBp": {
+            "0": -359.855989,
+            "5": -369.686555,
+            "25": -409.008487,
+            "50": -458.160701
+          },
+          "positiveNet": 58,
+          "nonPositiveNet": 158,
+          "worstNetBp": -2419.880264,
+          "worstExcursionBp": -2661.950856
+        },
+        "other": {
+          "events": 18,
+          "days": 11,
+          "stocks": 18,
+          "dailyGrossBp": -301.632976,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -321.632976,
+            "50": -351.632976,
+            "100": -401.632976
+          },
+          "netBp": {
+            "0": -322.437965,
+            "5": -332.287114,
+            "25": -371.683818,
+            "50": -420.930144
+          },
+          "positiveNet": 4,
+          "nonPositiveNet": 14,
+          "worstNetBp": -1739.60298,
+          "worstExcursionBp": -1936.813187
+        },
+        "paired": {
+          "days": 11,
+          "matchedCells": 11,
+          "aRows": 81,
+          "bRows": 18,
+          "meanDifferenceBp": -216.322701,
+          "medianDifferenceBp": -199.856141,
+          "positiveDays": 3,
+          "block95": [
+            -815.295434,
+            189.265904
+          ]
+        }
+      }
+    },
+    "relativeIndex": {
+      "flat": {
+        "primary": {
+          "events": 12,
+          "days": 1,
+          "stocks": 12,
+          "dailyGrossBp": -679.48348,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -699.48348,
+            "50": -729.48348,
+            "100": -779.48348
+          },
+          "netBp": {
+            "0": -699.793519,
+            "5": -709.453949,
+            "25": -748.095083,
+            "50": -796.396226
+          },
+          "positiveNet": 2,
+          "nonPositiveNet": 10,
+          "worstNetBp": -2419.880264,
+          "worstExcursionBp": -2465.753425
+        },
+        "other": {
+          "events": 1,
+          "days": 1,
+          "stocks": 1,
+          "dailyGrossBp": -970.307529,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -990.307529,
+            "50": -1020.307529,
+            "100": -1070.307529
+          },
+          "netBp": {
+            "0": -990.236899,
+            "5": -999.751896,
+            "25": -1037.811881,
+            "50": -1085.385862
+          },
+          "positiveNet": 0,
+          "nonPositiveNet": 1,
+          "worstNetBp": -990.236899,
+          "worstExcursionBp": -1166.489926
+        },
+        "paired": {
+          "days": 1,
+          "matchedCells": 1,
+          "aRows": 12,
+          "bRows": 1,
+          "meanDifferenceBp": 290.443381,
+          "medianDifferenceBp": 290.443381,
+          "positiveDays": 1,
+          "block95": null
+        }
+      },
+      "largeAhead": {
+        "primary": {
+          "events": 245,
+          "days": 23,
+          "stocks": 207,
+          "dailyGrossBp": -171.95629,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -191.95629,
+            "50": -221.95629,
+            "100": -271.95629
+          },
+          "netBp": {
+            "0": -192.931122,
+            "5": -202.845286,
+            "25": -242.50145,
+            "50": -292.071558
+          },
+          "positiveNet": 85,
+          "nonPositiveNet": 160,
+          "worstNetBp": -3279.430762,
+          "worstExcursionBp": -3417.441346
+        },
+        "other": {
+          "events": 34,
+          "days": 15,
+          "stocks": 31,
+          "dailyGrossBp": -430.12027,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -450.12027,
+            "50": -480.12027,
+            "100": -530.12027
+          },
+          "netBp": {
+            "0": -450.75696,
+            "5": -460.541983,
+            "25": -499.681923,
+            "50": -548.606598
+          },
+          "positiveNet": 11,
+          "nonPositiveNet": 23,
+          "worstNetBp": -2138.584329,
+          "worstExcursionBp": -2605.430387
+        },
+        "paired": {
+          "days": 14,
+          "matchedCells": 14,
+          "aRows": 187,
+          "bRows": 33,
+          "meanDifferenceBp": 205.898979,
+          "medianDifferenceBp": 18.263492,
+          "positiveDays": 7,
+          "block95": [
+            -532.712194,
+            932.959131
+          ]
+        }
+      },
+      "smallAhead": {
+        "primary": {
+          "events": 356,
+          "days": 30,
+          "stocks": 305,
+          "dailyGrossBp": -234.319369,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -254.319369,
+            "50": -284.319369,
+            "100": -334.319369
+          },
+          "netBp": {
+            "0": -255.2125,
+            "5": -265.095464,
+            "25": -304.626955,
+            "50": -354.041118
+          },
+          "positiveNet": 108,
+          "nonPositiveNet": 248,
+          "worstNetBp": -3191.149554,
+          "worstExcursionBp": -3303.571429
+        },
+        "other": {
+          "events": 59,
+          "days": 18,
+          "stocks": 55,
+          "dailyGrossBp": -53.286341,
+          "minimumReached": false,
+          "fixedCostBp": {
+            "20": -73.286341,
+            "50": -103.286341,
+            "100": -153.286341
+          },
+          "netBp": {
+            "0": -74.416521,
+            "5": -84.39002,
+            "25": -124.283555,
+            "50": -174.150335
+          },
+          "positiveNet": 24,
+          "nonPositiveNet": 35,
+          "worstNetBp": -2651.244684,
+          "worstExcursionBp": -2657.76699
+        },
+        "paired": {
+          "days": 18,
+          "matchedCells": 18,
+          "aRows": 230,
+          "bRows": 59,
+          "meanDifferenceBp": -269.693114,
+          "medianDifferenceBp": -278.433929,
+          "positiveDays": 5,
+          "block95": [
+            -839.360696,
+            178.458445
+          ]
+        }
+      }
+    }
+  },
+  "highOnlyFades": {
+    "all": 1118,
+    "primary": 813,
+    "statuses": {
+      "price_only": 705,
+      "unmatured": 74,
+      "closing_limit_down": 22,
+      "suspended_or_no_amount": 2,
+      "reference_break": 9,
+      "opening_limit_up": 1
+    },
+    "eligible": {
+      "events": 705,
+      "days": 55,
+      "stocks": 516,
+      "dailyGrossBp": -146.910063,
+      "minimumReached": true,
+      "fixedCostBp": {
+        "20": -166.910063,
+        "50": -196.910063,
+        "100": -246.910063
+      },
+      "netBp": {
+        "0": -167.917736,
+        "5": -177.844389,
+        "25": -217.550709,
+        "50": -267.183419
+      },
+      "positiveNet": 236,
+      "nonPositiveNet": 469,
+      "worstNetBp": -3146.329026,
+      "worstExcursionBp": -3600.0
+    },
+    "breakMinusFade": {
+      "days": 54,
+      "matchedCells": 54,
+      "aRows": 613,
+      "bRows": 700,
+      "meanDifferenceBp": -66.64518,
+      "medianDifferenceBp": -71.946411,
+      "positiveDays": 21,
+      "block95": [
+        -182.962937,
+        16.688425
+      ]
+    }
+  },
+  "stressDetails": {
+    "N": 613,
+    "participationOver1Pct": 0,
+    "maxVolumeFraction": 0.00752159,
+    "maxSameName": 5,
+    "uniqueSymbols": 455,
+    "feesYuan": 126681.72,
+    "adverseAtLeast5Pct": 343
+  },
+  "privateLedgerSHA256": {
+    "extended-signals.csv": "15e06ad672c21d64478eeacdec0a884556d74917380bdf216c10d5efeff43c7c",
+    "extended-targets.csv": "59b9b79a5672898622eb5125138791862aefc9886c75621bd9f76ea8d8b80db3"
+  }
+}

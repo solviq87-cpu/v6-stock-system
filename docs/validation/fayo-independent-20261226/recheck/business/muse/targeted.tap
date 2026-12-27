@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: 页面接线：edit 新鲜取数喂 fetched，失效不发，身份清残留
+ok 1 - 页面接线：edit 新鲜取数喂 fetched，失效不发，身份清残留
+  ---
+  duration_ms: 3.527742
+  type: 'test'
+  ...
+# Subtest: D2/D3/D4/D5/D6 状态成功：roster传入、已取回包、清旧结果、总览
+ok 2 - D2/D3/D4/D5/D6 状态成功：roster传入、已取回包、清旧结果、总览
+  ---
+  duration_ms: 1921.758916
+  type: 'test'
+  ...
+# Subtest: D2 状态失败：tradeDay为空fail-closed、roster未提供绑定未核降级
+ok 3 - D2 状态失败：tradeDay为空fail-closed、roster未提供绑定未核降级
+  ---
+  duration_ms: 252.662096
+  type: 'test'
+  ...
+# Subtest: D3/D5 静态：多行载荷框、导航入口、文案同步P2-A52
+ok 4 - D3/D5 静态：多行载荷框、导航入口、文案同步P2-A52
+  ---
+  duration_ms: 0.517066
+  type: 'test'
+  ...
+# Subtest: P2-A45 D2-D6收口：严格日期、非对象载荷、gate/undated可见、423防重入
+ok 5 - P2-A45 D2-D6收口：严格日期、非对象载荷、gate/undated可见、423防重入
+  ---
+  duration_ms: 642.623737
+  type: 'test'
+  ...
+# Subtest: C06 selected stock reuses fetched day bars without making a second request or crossing identities
+ok 6 - C06 selected stock reuses fetched day bars without making a second request or crossing identities
+  ---
+  duration_ms: 688.487004
+  type: 'test'
+  ...
+# Subtest: F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活
+ok 7 - F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活
+  ---
+  duration_ms: 458.072223
+  type: 'test'
+  ...
+# Subtest: F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发
+ok 8 - F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发
+  ---
+  duration_ms: 279.366996
+  type: 'test'
+  ...
+# Subtest: H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt
+ok 9 - H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt
+  ---
+  duration_ms: 2.430726
+  type: 'test'
+  ...
+# Subtest: 40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账
+ok 10 - 40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账
+  ---
+  duration_ms: 723.526939
+  type: 'test'
+  ...
+# Subtest: 第十批:双端模拟空格/大小写/vw/%/calc超宽绕过拦截
+ok 11 - 第十批:双端模拟空格/大小写/vw/%/calc超宽绕过拦截
+  ---
+  duration_ms: 27.014221
+  type: 'test'
+  ...
+# Subtest: 双端模拟：候选页静态断言通过且明示非真机；残缺页失败
+ok 12 - 双端模拟：候选页静态断言通过且明示非真机；残缺页失败
+  ---
+  duration_ms: 14.983932
+  type: 'test'
+  ...
+# Subtest: 双端模拟：注释里的样式不能伪造通过；候选页挂载绑定卡校验
+ok 13 - 双端模拟：注释里的样式不能伪造通过；候选页挂载绑定卡校验
+  ---
+  duration_ms: 7.554235
+  type: 'test'
+  ...
+# Subtest: 双端模拟 script 字符串不能伪造通过，候选页真样式仍通过
+ok 14 - 双端模拟 script 字符串不能伪造通过，候选页真样式仍通过
+  ---
+  duration_ms: 12.088203
+  type: 'test'
+  ...
+# Subtest: 双端min-width超宽伪造拦截
+ok 15 - 双端min-width超宽伪造拦截
+  ---
+  duration_ms: 7.390799
+  type: 'test'
+  ...
+# Subtest: 双端小数px/rem超宽伪造拦截
+ok 16 - 双端小数px/rem超宽伪造拦截
+  ---
+  duration_ms: 8.607913
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26845.563738

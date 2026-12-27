@@ -1,0 +1,522 @@
+{
+  "compared": [
+    "trendScore",
+    "ma5up",
+    "nearMa5",
+    "gentle",
+    "ma20up",
+    "aboveMa20",
+    "aboveMa60",
+    "midOk",
+    "aboveMa10",
+    "partBull",
+    "zt60",
+    "lb",
+    "strongOk",
+    "vReversal",
+    "fundIn",
+    "capOk",
+    "channel",
+    "jumpy",
+    "ok"
+  ],
+  "mode": "exact",
+  "sources": {
+    "analysis.js": "380895d30c1dffe1e4a4d7d1935e395d9a31a33f9a4209c7ea95ef0cbc268b6e",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+    "src/core/kline-score-rows.js": "7241d830369263443c4fe53b6210663bb16004410e8aca687c98af6f7fe428c3"
+  },
+  "archive": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+  "windows": 57777,
+  "changes": 32,
+  "errorDays": 15,
+  "stats": {
+    "lastDateCases": 1008,
+    "smallFloating": 512,
+    "amountHighOnly": 407,
+    "volumeHighOnly": 387,
+    "admitted:强势": 1018,
+    "admitted:温和": 1469,
+    "error:trendScore": 12,
+    "error:aboveMa20": 10,
+    "error:midOk": 5,
+    "vAmount": 124,
+    "vVolume": 123,
+    "exceptBurst": 223,
+    "admitted:V反": 71,
+    "lastDateAdmitted": 28,
+    "error:aboveMa60": 2,
+    "error:nearMa5": 2,
+    "admittedAbovePreference": 5,
+    "error:channel": 1
+  },
+  "unit": {
+    "changed": 3,
+    "amountOnly": 2,
+    "channelChanged": 2,
+    "admissionChanged": 2,
+    "admitAmountOnly": 1,
+    "admitVolumeOnly": 1,
+    "admitted": [
+      {
+        "code": "000690",
+        "day": "2026-10-29",
+        "row": 3156,
+        "amountRatio": 1.525733,
+        "volumeRatio": 1.496957,
+        "amountChannel": "V反",
+        "volumeChannel": null,
+        "amountAccept": true,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.53,
+          "channel": "V反",
+          "admit": true
+        }
+      },
+      {
+        "code": "002987",
+        "day": "2026-11-02",
+        "row": 13218,
+        "amountRatio": 1.490828,
+        "volumeRatio": 1.516196,
+        "amountChannel": null,
+        "volumeChannel": "V反",
+        "amountAccept": false,
+        "volumeAccept": true,
+        "native": {
+          "v": false,
+          "ratio": 1.49,
+          "channel": null,
+          "admit": false
+        }
+      }
+    ],
+    "alternates": [
+      {
+        "code": "000690",
+        "day": "2026-10-29",
+        "row": 3156,
+        "amountRatio": 1.525733,
+        "volumeRatio": 1.496957,
+        "amountChannel": "V反",
+        "volumeChannel": null,
+        "amountAccept": true,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.53,
+          "channel": "V反",
+          "admit": true
+        }
+      },
+      {
+        "code": "002572",
+        "day": "2026-12-07",
+        "row": 12845,
+        "amountRatio": 1.505843,
+        "volumeRatio": 1.479055,
+        "amountChannel": "温和",
+        "volumeChannel": "温和",
+        "amountAccept": false,
+        "volumeAccept": false,
+        "native": {
+          "v": true,
+          "ratio": 1.51,
+          "channel": "温和",
+          "admit": false
+        }
+      },
+      {
+        "code": "002987",
+        "day": "2026-11-02",
+        "row": 13218,
+        "amountRatio": 1.490828,
+        "volumeRatio": 1.516196,
+        "amountChannel": null,
+        "volumeChannel": "V反",
+        "amountAccept": false,
+        "volumeAccept": true,
+        "native": {
+          "v": false,
+          "ratio": 1.49,
+          "channel": null,
+          "admit": false
+        }
+      }
+    ]
+  },
+  "errors": [
+    {
+      "code": "000543",
+      "day": "2026-12-08",
+      "row": 8953,
+      "error": {
+        "trendScore": [
+          74,
+          66
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ],
+        "midOk": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 74,
+      "closeTimes60Fen": 45180,
+      "maTimes60Fen": [
+        45156,
+        45108,
+        45180,
+        44314
+      ]
+    },
+    {
+      "code": "000061",
+      "day": "2026-11-10",
+      "row": 8870,
+      "error": {
+        "trendScore": [
+          28,
+          20
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 28,
+      "closeTimes60Fen": 33840,
+      "maTimes60Fen": [
+        34236,
+        33624,
+        33840,
+        35639
+      ]
+    },
+    {
+      "code": "001227",
+      "day": "2026-11-06",
+      "row": 436,
+      "error": {
+        "trendScore": [
+          55,
+          35
+        ],
+        "aboveMa60": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 55,
+      "closeTimes60Fen": 12780,
+      "maTimes60Fen": [
+        12936,
+        12828,
+        12738,
+        12780
+      ]
+    },
+    {
+      "code": "002565",
+      "day": "2026-11-17",
+      "row": 9891,
+      "error": {
+        "trendScore": [
+          42,
+          34
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ],
+        "midOk": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 42,
+      "closeTimes60Fen": 53280,
+      "maTimes60Fen": [
+        58044,
+        59118,
+        53280,
+        52211
+      ]
+    },
+    {
+      "code": "002511",
+      "day": "2026-12-25",
+      "row": 1009,
+      "error": {
+        "trendScore": [
+          63,
+          51
+        ]
+      },
+      "admitted": false,
+      "score": 63,
+      "closeTimes60Fen": 43920,
+      "maTimes60Fen": [
+        44376,
+        44760,
+        44376,
+        43620
+      ]
+    },
+    {
+      "code": "000802",
+      "day": "2026-10-16",
+      "row": 288,
+      "error": {
+        "nearMa5": [
+          false,
+          true
+        ]
+      },
+      "admitted": false,
+      "score": 0,
+      "closeTimes60Fen": 23280,
+      "maTimes60Fen": [
+        24000,
+        23640,
+        23781,
+        24943
+      ]
+    },
+    {
+      "code": "000430",
+      "day": "2026-11-10",
+      "row": 8917,
+      "error": {
+        "trendScore": [
+          30,
+          22
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 30,
+      "closeTimes60Fen": 36660,
+      "maTimes60Fen": [
+        36756,
+        36288,
+        36660,
+        40020
+      ]
+    },
+    {
+      "code": "000900",
+      "day": "2026-11-18",
+      "row": 6230,
+      "error": {
+        "trendScore": [
+          68,
+          48
+        ],
+        "aboveMa60": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 68,
+      "closeTimes60Fen": 21600,
+      "maTimes60Fen": [
+        21480,
+        21528,
+        21345,
+        21600
+      ]
+    },
+    {
+      "code": "002366",
+      "day": "2026-12-03",
+      "row": 3822,
+      "error": {
+        "trendScore": [
+          26,
+          18
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 26,
+      "closeTimes60Fen": 29460,
+      "maTimes60Fen": [
+        28788,
+        27906,
+        29460,
+        32245
+      ]
+    },
+    {
+      "code": "000529",
+      "day": "2026-12-21",
+      "row": 11885,
+      "error": {
+        "trendScore": [
+          28,
+          20
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ],
+        "midOk": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 28,
+      "closeTimes60Fen": 25140,
+      "maTimes60Fen": [
+        25104,
+        25254,
+        25140,
+        27351
+      ]
+    },
+    {
+      "code": "002259",
+      "day": "2026-10-12",
+      "row": 12561,
+      "error": {
+        "nearMa5": [
+          false,
+          true
+        ],
+        "channel": [
+          null,
+          "温和"
+        ]
+      },
+      "admitted": false,
+      "score": 75,
+      "closeTimes60Fen": 29100,
+      "maTimes60Fen": [
+        30000,
+        29292,
+        27333,
+        24532
+      ]
+    },
+    {
+      "code": "002001",
+      "day": "2026-10-19",
+      "row": 12316,
+      "error": {
+        "trendScore": [
+          34,
+          26
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ],
+        "midOk": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 34,
+      "closeTimes60Fen": 157140,
+      "maTimes60Fen": [
+        155712,
+        156084,
+        157140,
+        166990
+      ]
+    },
+    {
+      "code": "000965",
+      "day": "2026-12-16",
+      "row": 6275,
+      "error": {
+        "trendScore": [
+          26,
+          18
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ],
+        "midOk": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 26,
+      "closeTimes60Fen": 15960,
+      "maTimes60Fen": [
+        16212,
+        16038,
+        15960,
+        17685
+      ]
+    },
+    {
+      "code": "002530",
+      "day": "2026-12-02",
+      "row": 6913,
+      "error": {
+        "trendScore": [
+          32,
+          24
+        ],
+        "aboveMa20": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 32,
+      "closeTimes60Fen": 39240,
+      "maTimes60Fen": [
+        38532,
+        37422,
+        39240,
+        41746
+      ]
+    },
+    {
+      "code": "002421",
+      "day": "2026-12-14",
+      "row": 12704,
+      "error": {
+        "aboveMa20": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "score": 0,
+      "closeTimes60Fen": 16320,
+      "maTimes60Fen": [
+        16476,
+        16518,
+        16320,
+        18142
+      ]
+    }
+  ],
+  "decisions": "65e6d11f80cdfe9bfbd1cf184f94d76be84de080fa317bb8c99d7f0aed5f82ac"
+}

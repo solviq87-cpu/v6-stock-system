@@ -1,0 +1,26 @@
+{
+  "code": "688002",
+  "day": "2026-12-25",
+  "attempts": [
+    {
+      "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh688002&p=0",
+      "at": 1798293958246,
+      "receivedAt": 1798293959936,
+      "status": 200,
+      "bytes": 2560,
+      "sha256": "0b424e6cd098d1fdf1e2a133659623df288ecf642ac2a99b9d98d4039da301c7"
+    },
+    {
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh688002",
+      "at": 1798293974944,
+      "receivedAt": 1798293977001,
+      "status": 200,
+      "bytes": 11055,
+      "sha256": "c223d8acbf23f0c8cd6d5319e5a177f74e9dabc3a4f68a921453bb2cc410ec99"
+    }
+  ],
+  "readerSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+  "matched": null,
+  "minuteDay": "20261225",
+  "firstTrade": "0/09:25:00/121.90/0.40/197/2403259/B"
+}

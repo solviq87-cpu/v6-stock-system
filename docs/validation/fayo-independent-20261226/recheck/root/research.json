@@ -1,0 +1,117 @@
+{
+  "market": {
+    "sha256": "775b50cde244de52540fbaf7b6819686f30b0a540bb95dd1f4a265029169b5d0",
+    "reviewed": 50,
+    "retained": 35,
+    "inherited": [
+      "MD03",
+      "R01",
+      "R03",
+      "R04",
+      "R06",
+      "R07",
+      "R14"
+    ],
+    "additional": [
+      "21.a",
+      "23.a",
+      "30.d",
+      "30.f",
+      "C19",
+      "MD30",
+      "SYS01",
+      "SYS02"
+    ],
+    "heldPrior": []
+  },
+  "business": {
+    "sha256": "482a3190d2f0ceb401f32b9aab40521cd977b5749c19c10d5d97fb4d6804bbfc",
+    "reviewed": 73,
+    "retained": 58,
+    "inherited": [
+      "FD007",
+      "RT065",
+      "RT071",
+      "RT082",
+      "SYS14",
+      "SYS16"
+    ],
+    "additional": [
+      "ACT14",
+      "STATE02",
+      "STATE03",
+      "STATE04",
+      "STATE05",
+      "STATE06",
+      "STATE08",
+      "SYS10",
+      "SYS32"
+    ],
+    "heldPrior": []
+  },
+  "strategy": {
+    "sha256": "0e45a7acd63537fb373084c7396a3166fa7bdb0d821ff0ebb24fc252b55f8d10",
+    "reviewed": 78,
+    "retained": 65,
+    "inherited": [
+      "09.a",
+      "R02",
+      "R09",
+      "R13",
+      "STR02",
+      "STR03",
+      "STR07",
+      "STR11"
+    ],
+    "additional": [
+      "09.p",
+      "FN038",
+      "FN039",
+      "FN099",
+      "STR05"
+    ],
+    "heldPrior": []
+  },
+  "subtotal": {
+    "covered": 201,
+    "suggested": 43,
+    "overlapWithPrior": 21,
+    "outsidePrior": 22,
+    "unreviewedInThisSubset": 75,
+    "signoffsByThisReview": 0
+  },
+  "am": {
+    "batches": 11,
+    "publicationGaps": 10,
+    "overTenMinutes": 5,
+    "longestMs": 612232,
+    "perStockBatches": 0,
+    "within10Minutes": null,
+    "speedRows": null
+  },
+  "pm": {
+    "batches": 12,
+    "publicationGaps": 11,
+    "overTenMinutes": 6,
+    "longestMs": 615388,
+    "perStockBatches": 12,
+    "within10Minutes": 67008,
+    "speedRows": 0
+  },
+  "learningSensitivity": {
+    "icReversed": 27,
+    "effectChanged": 16,
+    "stateChanged": 23,
+    "warningChanged": 129,
+    "alertOnlyBefore": 9,
+    "alertOnlyAfter": 2
+  },
+  "resonanceSummaryOnly": {
+    "hitsWithPrice": "1515",
+    "controlsWithPrice": "7427",
+    "pairedDays": "55",
+    "dailyDeltaBp": "-10.871004",
+    "lower95Bp": "-84.928027",
+    "upper95Bp": "51.742003"
+  }
+}

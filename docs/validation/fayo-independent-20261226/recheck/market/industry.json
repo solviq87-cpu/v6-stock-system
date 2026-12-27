@@ -1,0 +1,191 @@
+{
+  "venue": "SZSE A+B shares for turnover. Prior-version A-share breadth listed separately.",
+  "dayTotals": {
+    "2026-12-14": {
+      "issues": 2941,
+      "amountCny": 776161390771
+    },
+    "2026-12-15": {
+      "issues": 2941,
+      "amountCny": 702841864445
+    },
+    "2026-12-16": {
+      "issues": 2941,
+      "amountCny": 740585574736
+    },
+    "2026-12-17": {
+      "issues": 2941,
+      "amountCny": 727965953198
+    },
+    "2026-12-18": {
+      "issues": 2941,
+      "amountCny": 727059538147
+    },
+    "2026-12-21": {
+      "issues": 2941,
+      "amountCny": 744352653751
+    },
+    "2026-12-22": {
+      "issues": 2941,
+      "amountCny": 790964078713
+    },
+    "2026-12-23": {
+      "issues": 2942,
+      "amountCny": 720382535612
+    },
+    "2026-12-24": {
+      "issues": 2942,
+      "amountCny": 659121898225
+    },
+    "2026-12-25": {
+      "issues": 2942,
+      "amountCny": 671370133089
+    }
+  },
+  "sectorSumsWithRounding": [
+    {
+      "day": "2026-12-14",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-14",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": -1
+    },
+    {
+      "day": "2026-12-15",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": 2
+    },
+    {
+      "day": "2026-12-16",
+      "field": "成交金额(元)",
+      "sumOfSectorsMinusTotal": 2
+    },
+    {
+      "day": "2026-12-16",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": -2
+    },
+    {
+      "day": "2026-12-17",
+      "field": "成交金额(元)",
+      "sumOfSectorsMinusTotal": -1
+    },
+    {
+      "day": "2026-12-17",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": -2
+    },
+    {
+      "day": "2026-12-17",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": -1
+    },
+    {
+      "day": "2026-12-18",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-21",
+      "field": "成交金额(元)",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-21",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": -2
+    },
+    {
+      "day": "2026-12-22",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": -1
+    },
+    {
+      "day": "2026-12-23",
+      "field": "成交金额(元)",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-23",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-24",
+      "field": "成交金额(元)",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-24",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-24",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": 1
+    },
+    {
+      "day": "2026-12-25",
+      "field": "总市值",
+      "sumOfSectorsMinusTotal": 2
+    },
+    {
+      "day": "2026-12-25",
+      "field": "流通市值",
+      "sumOfSectorsMinusTotal": -1
+    }
+  ],
+  "industryCount": 19,
+  "snapshotConstituentCheck": "2026-12-25 only, 2942 issues, 19 sectors, totals and float shares",
+  "rotation": {
+    "rule": "Rank daily percentage-point gain in sector share of venue traded amount. One-session hold to evaluate persistence.",
+    "comparisons": 9,
+    "nextObservations": 8,
+    "leaderChanges": 6,
+    "leaderRuns": [
+      [
+        "C",
+        2
+      ],
+      [
+        "I",
+        1
+      ],
+      [
+        "A",
+        1
+      ],
+      [
+        "I",
+        1
+      ],
+      [
+        "C",
+        2
+      ],
+      [
+        "I",
+        1
+      ],
+      [
+        "J",
+        1
+      ]
+    ],
+    "maxLeaderRun": 2,
+    "priorLeaderFell": 5,
+    "priorLeaderMedianNextRank": 17.5,
+    "top3Survivors": 4,
+    "top3Opportunities": 24
+  },
+  "cautions": [
+    "Traded amount includes buying and selling. Changes in share do not identify capital inflow, strategy performance or causal delays.",
+    "19 aggregate sectors are not substitutes for the fixed nine November themes.",
+    "Prior A-share descriptive median uses archived 12/12 classification intersected with the day roster. New 301639 is not rolled backward.",
+    "12/23 manufacturing gained one issue. Preserve the denominator break."
+  ]
+}

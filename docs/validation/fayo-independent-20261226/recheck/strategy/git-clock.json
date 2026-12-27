@@ -1,0 +1,27 @@
+{
+  "path": "docs/validation/fayo-1149-forward-seal.json",
+  "source": "d8f19a27aac604c119e65e7d4ecc2b575af0b833",
+  "pin": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "versionUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/d8f19a27aac604c119e65e7d4ecc2b575af0b833/docs/validation/fayo-1149-forward-seal.json",
+  "blob": "1887b4c0d219b7626e4d172b1e81472ae315152f",
+  "bytes": 33664,
+  "sha256": "6ccf126c2a6a47c90fba2a654d71ae934864c3959bbdfe454aa26a6b3e251c04",
+  "gitCommitAt": "2026-12-20T21:46:23Z",
+  "workflowRuns": [
+    "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50684213784",
+    "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50684213786"
+  ],
+  "pushRunCreatedAt": "2026-12-20T21:46:27Z",
+  "originOfPushClock": "GitHub API workflow metadata independently checked by coordinating auditor, not a clock reconstructed by this local script.",
+  "upperBoundChina": "2026-12-21T05:46:27+08:00",
+  "nextSessionOpenChina": "2026-12-21T09:30:00+08:00",
+  "secondsBeforeOpen": 13413.0,
+  "runId": "d7629b7512a32736680dd27ae98ea4b192bd6d1288cdc2f0cf895831ab043191",
+  "forecastId": "ae8237741177394d3bdc284eecf89432b1a87a31914641d1ece3e9db3c3e17ff",
+  "model": {
+    "id": "LogDrift20",
+    "revision": "v1",
+    "trainingCutoff": "2026-12-18"
+  },
+  "warning": "This bounds the archived forecast before market open. It cannot establish trading, accuracy, real-time feed provenance or an original trading-system recommendation."
+}

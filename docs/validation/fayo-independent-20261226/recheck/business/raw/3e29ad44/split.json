@@ -1,0 +1,55 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "node": "v24.22.3",
+  "scope": "Three explicitly separated temporary backups using the existing original interfaces. One placeholder identity metadata file with no token or password, one simulated paper ledger, one independent history. No material from a user device, no historical BO/BS data, no actual account or production recovery.",
+  "software": {
+    "scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81",
+    "scripts/secure-backup.js": "91a52de3b789311a19dec97d7235ee5d5b27bb316b59c07df4fd15dfb143e667",
+    "src/core/paper-order-lifecycle.js": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b"
+  },
+  "domains": [
+    {
+      "domain": "identity",
+      "files": 1,
+      "encrypted": true,
+      "privateMode": true,
+      "verified": true,
+      "previewSideEffects": 0,
+      "matchedBytes": true,
+      "otherCategoryFiles": 0,
+      "overwriteRefused": true
+    },
+    {
+      "domain": "holdings",
+      "files": 1,
+      "encrypted": true,
+      "privateMode": true,
+      "verified": true,
+      "previewSideEffects": 0,
+      "matchedBytes": true,
+      "otherCategoryFiles": 0,
+      "overwriteRefused": true
+    },
+    {
+      "domain": "history",
+      "files": 1,
+      "encrypted": true,
+      "privateMode": true,
+      "verified": true,
+      "previewSideEffects": 0,
+      "matchedBytes": true,
+      "otherCategoryFiles": 0,
+      "overwriteRefused": true
+    }
+  ],
+  "restored": {
+    "simulatedFills": 2,
+    "openShares": 100,
+    "tradeEvents": 7,
+    "combinedLedgerExact": true,
+    "retainedIdentityMetadataOnly": true
+  },
+  "originalProduction": false,
+  "networkCalls": 0,
+  "scratchRemoved": true
+}

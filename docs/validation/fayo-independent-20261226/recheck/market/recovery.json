@@ -1,0 +1,242 @@
+{
+  "codes": [
+    "002771",
+    "603324",
+    "603030"
+  ],
+  "observedAsOf": "2026-12-26",
+  "fixed": "2026-11-20 through 2026-12-07",
+  "extendedThrough": "2026-12-25",
+  "source": "Two vendor displays. Common upstream not excluded. SZSE third check only 002771.",
+  "earlierBasis": "All three named issuers disclosed abnormal trading on 11/19 for 11/17–18. All closed at the upper limit on 11/17–19.",
+  "proofBoundary": "Retrospective ladder proxy. Not the original strategy classification or evidence that FAYO had these observations then.",
+  "prices": {
+    "002771": {
+      "sessions": 30,
+      "matchingOhlc": 30,
+      "nov17Through20": [
+        {
+          "day": "2026-11-17",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.0
+        },
+        {
+          "day": "2026-11-18",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.016835
+        },
+        {
+          "day": "2026-11-19",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.022953
+        },
+        {
+          "day": "2026-11-20",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.013908
+        }
+      ]
+    },
+    "603324": {
+      "sessions": 30,
+      "matchingOhlc": 30,
+      "nov17Through20": [
+        {
+          "day": "2026-11-17",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 9.984152
+        },
+        {
+          "day": "2026-11-18",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 9.990394
+        },
+        {
+          "day": "2026-11-19",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.0
+        },
+        {
+          "day": "2026-11-20",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.00397
+        }
+      ]
+    },
+    "603030": {
+      "sessions": 27,
+      "matchingOhlc": 27,
+      "nov17Through20": [
+        {
+          "day": "2026-11-17",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 10.227273
+        },
+        {
+          "day": "2026-11-18",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 9.793814
+        },
+        {
+          "day": "2026-11-19",
+          "up": true,
+          "down": false,
+          "dailyReturnPct": 9.859155
+        },
+        {
+          "day": "2026-11-20",
+          "up": false,
+          "down": true,
+          "dailyReturnPct": -9.82906
+        }
+      ]
+    }
+  },
+  "sessionsOriginal": 12,
+  "securitiesOriginal": 36,
+  "matchedOHLCOriginal": 33,
+  "announcedSuspensionsOriginal": 3,
+  "matchedOHLCTotal": 87,
+  "volumeDifferences": [
+    {
+      "code": "002771",
+      "day": "2026-12-07",
+      "tencentMinusSohuShares": -100
+    },
+    {
+      "code": "603030",
+      "day": "2026-11-26",
+      "tencentMinusSohuShares": -100
+    },
+    {
+      "code": "603030",
+      "day": "2026-12-08",
+      "tencentMinusSohuShares": 100
+    },
+    {
+      "code": "603030",
+      "day": "2026-12-18",
+      "tencentMinusSohuShares": 100
+    }
+  ],
+  "zeroThreshold": "Equal-weight daily unadjusted returns only when all three observed. Preserve prior 0% threshold. No interpolation.",
+  "firstNegative": "2026-12-04",
+  "announcements": [
+    {
+      "symbol": "002771",
+      "day": "2026-11-19",
+      "edition": "2026-029",
+      "receipt": "2026-12-26T13:38:32.286+00:00",
+      "file": "first002771.pdf",
+      "checks": [
+        "11月17日",
+        "11月18日",
+        "股票交易异常波动"
+      ],
+      "textSha256": "1b84fd4e26587d015f2dfde8426ba13dc5b450bd69d3d49d9397f9d69f96f36b",
+      "pdfSha256": "2d9d91a187631314cbb49d819332050cf98045cd11b0064f7648e24021423cd3",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2026/2026-11/2026-11-19/12713242.PDF"
+    },
+    {
+      "symbol": "603324",
+      "day": "2026-11-19",
+      "edition": "2026-061",
+      "receipt": "2026-12-26T13:38:12.881+00:00",
+      "file": "first603324.pdf",
+      "checks": [
+        "11月17日",
+        "11月18日",
+        "股票交易异常波动"
+      ],
+      "textSha256": "c2ed2ca361c905bfa4665567dcf4556b946c2a9b2b7e4ddae6a0ef0ba093d780",
+      "pdfSha256": "7188c7f1430252229cb93b5aacf62c34762dbd4327f2aeee475a8e337126cc0f",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-11/2026-11-19/12712693.PDF"
+    },
+    {
+      "symbol": "603030",
+      "day": "2026-11-19",
+      "edition": "2026-044",
+      "receipt": "2026-12-26T13:37:49.237+00:00",
+      "file": "first603030.pdf",
+      "checks": [
+        "11月17日",
+        "11月18日",
+        "股票交易异常波动"
+      ],
+      "textSha256": "559764ae05b67bd82055985619a7e036f1f4cb16b1280a4bb619abe3082c2e62",
+      "pdfSha256": "eabd9dee5774843956bbd974a5b779f7be9eec64138fda10b965184d157b6740",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-11/2026-11-19/12712674.PDF"
+    },
+    {
+      "symbol": "002771",
+      "day": "2026-11-21",
+      "edition": "2026-030",
+      "receipt": "2026-12-26T13:37:02.228+00:00",
+      "file": "wave002771.pdf",
+      "checks": [
+        "11月19日",
+        "11月20日",
+        "股票交易异常波动"
+      ],
+      "textSha256": "ee130038eb3263a0ec355846944964ea4cd9c7e8b142de58536aa1cdf725b94e",
+      "pdfSha256": "fb0775515e0830b646668d8e0e04571c652acb5124447c50b306f2f44082f511",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2026/2026-11/2026-11-21/12717150.PDF"
+    },
+    {
+      "symbol": "603324",
+      "day": "2026-11-21",
+      "edition": "2026-063",
+      "receipt": "2026-12-26T13:37:27.686+00:00",
+      "file": "wave603324.pdf",
+      "checks": [
+        "11月19日",
+        "11月20日",
+        "股票交易异常波动"
+      ],
+      "textSha256": "1aabe8494acc3502d9ea9f48e84dee3885e2138216a6c0bd74b172f32cae459e",
+      "pdfSha256": "584b457025cd6b2226e33d8d11de690c262e7b895159e242bfdaf608d77fd732",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-11/2026-11-21/12716978.PDF"
+    },
+    {
+      "symbol": "603030",
+      "day": "2026-12-01",
+      "edition": "2026-051",
+      "receipt": "2026-12-26T13:36:22.045+00:00",
+      "file": "pause.pdf",
+      "checks": [
+        "12月1日",
+        "开市起停牌"
+      ],
+      "textSha256": "97e73ef66d53b2cb41624fc5728e6de2a6f8bc5d7544b493cacff6e1aa0beeda",
+      "pdfSha256": "ca41e99487ef62b80697ab6a2854f033c24418e6fd48fa295c12043b1908d084",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-12/2026-12-01/12733579.PDF"
+    },
+    {
+      "symbol": "603030",
+      "day": "2026-12-04",
+      "edition": "2026-052",
+      "receipt": "2026-12-26T13:36:43.308+00:00",
+      "file": "resume.pdf",
+      "checks": [
+        "12月4日",
+        "开市起复牌"
+      ],
+      "textSha256": "0cb8f0e7470591c0bc14e4581981e82823fef80c6970db733ab57194f37f555c",
+      "pdfSha256": "e09719a3a161188d919a15c8582343b4882eb6b2b77df43fad4a9698e76b2b3e",
+      "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-12/2026-12-04/692B3AD95E-E3CA4F0DA533B023B249CFB87B5247C5.PDF"
+    }
+  ],
+  "secondReadAt": "2026-12-26T13:39:20.808+00:00",
+  "secondSourceHash": "3348edb30d509dd384c354e9188fe428fd74b84f5991a844757613fe45a3b57f",
+  "priceVersion": "1bca565e29c728d34f0c093f6d35db92d3450f61e1c864fe08912cbc4e4c9216"
+}

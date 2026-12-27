@@ -1,0 +1,317 @@
+[
+  {
+    "code": "000543",
+    "day": "2026-12-08",
+    "szseRow": 8953,
+    "closeTimes60Fen": 45180,
+    "maTimes60Fen": {
+      "5": 45156,
+      "10": 45108,
+      "20": 45180,
+      "60": 44314
+    },
+    "drawdownMarginFen": 593,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002110",
+    "day": "2026-12-14",
+    "szseRow": 12410,
+    "closeTimes60Fen": 15360,
+    "maTimes60Fen": {
+      "5": 15108,
+      "10": 14988,
+      "20": 15090,
+      "60": 16361
+    },
+    "drawdownMarginFen": 0,
+    "changes": {
+      "six/analysis/strong-trend-shape": "f>p"
+    }
+  },
+  {
+    "code": "002613",
+    "day": "2026-11-12",
+    "szseRow": 4051,
+    "closeTimes60Fen": 19860,
+    "maTimes60Fen": {
+      "5": 19860,
+      "10": 19470,
+      "20": 19290,
+      "60": 20205
+    },
+    "drawdownMarginFen": 119,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002613",
+    "day": "2026-11-13",
+    "szseRow": 1108,
+    "closeTimes60Fen": 19920,
+    "maTimes60Fen": {
+      "5": 19920,
+      "10": 19596,
+      "20": 19323,
+      "60": 20196
+    },
+    "drawdownMarginFen": 124,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002165",
+    "day": "2026-12-01",
+    "szseRow": 9518,
+    "closeTimes60Fen": 45120,
+    "maTimes60Fen": {
+      "5": 41520,
+      "10": 39768,
+      "20": 37266,
+      "60": 40114
+    },
+    "drawdownMarginFen": 0,
+    "changes": {
+      "six/analysis/strong-trend-shape": "f>p"
+    }
+  },
+  {
+    "code": "000573",
+    "day": "2026-10-09",
+    "szseRow": 148,
+    "closeTimes60Fen": 23340,
+    "maTimes60Fen": {
+      "5": 23340,
+      "10": 23058,
+      "20": 22776,
+      "60": 22200
+    },
+    "drawdownMarginFen": 345,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f"
+    }
+  },
+  {
+    "code": "002697",
+    "day": "2026-10-19",
+    "szseRow": 12966,
+    "closeTimes60Fen": 28080,
+    "maTimes60Fen": {
+      "5": 28488,
+      "10": 28488,
+      "20": 28182,
+      "60": 28006
+    },
+    "drawdownMarginFen": 356,
+    "changes": {
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002678",
+    "day": "2026-10-14",
+    "szseRow": 7060,
+    "closeTimes60Fen": 26640,
+    "maTimes60Fen": {
+      "5": 26640,
+      "10": 26514,
+      "20": 26634,
+      "60": 27155
+    },
+    "drawdownMarginFen": 84,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002367",
+    "day": "2026-12-02",
+    "szseRow": 6766,
+    "closeTimes60Fen": 29640,
+    "maTimes60Fen": {
+      "5": 29640,
+      "10": 29268,
+      "20": 29349,
+      "60": 32123
+    },
+    "drawdownMarginFen": -150,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002646",
+    "day": "2026-09-30",
+    "szseRow": 1138,
+    "closeTimes60Fen": 42840,
+    "maTimes60Fen": {
+      "5": 42840,
+      "10": 42132,
+      "20": 42303,
+      "60": 41194
+    },
+    "drawdownMarginFen": 462,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002567",
+    "day": "2026-11-12",
+    "szseRow": 4007,
+    "closeTimes60Fen": 22320,
+    "maTimes60Fen": {
+      "5": 22320,
+      "10": 21810,
+      "20": 21576,
+      "60": 22224
+    },
+    "drawdownMarginFen": 184,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "000928",
+    "day": "2026-12-17",
+    "szseRow": 3309,
+    "closeTimes60Fen": 32460,
+    "maTimes60Fen": {
+      "5": 32460,
+      "10": 31728,
+      "20": 31353,
+      "60": 32269
+    },
+    "drawdownMarginFen": 397,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002001",
+    "day": "2026-10-19",
+    "szseRow": 12316,
+    "closeTimes60Fen": 157140,
+    "maTimes60Fen": {
+      "5": 155712,
+      "10": 156084,
+      "20": 157140,
+      "60": 166990
+    },
+    "drawdownMarginFen": 295,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002112",
+    "day": "2026-12-15",
+    "szseRow": 9469,
+    "closeTimes60Fen": 71100,
+    "maTimes60Fen": {
+      "5": 71100,
+      "10": 69714,
+      "20": 67857,
+      "60": 76923
+    },
+    "drawdownMarginFen": -423,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002520",
+    "day": "2026-10-08",
+    "szseRow": 3962,
+    "closeTimes60Fen": 36780,
+    "maTimes60Fen": {
+      "5": 37944,
+      "10": 37836,
+      "20": 37836,
+      "60": 36410
+    },
+    "drawdownMarginFen": 253,
+    "changes": {
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002520",
+    "day": "2026-12-08",
+    "szseRow": 9850,
+    "closeTimes60Fen": 39960,
+    "maTimes60Fen": {
+      "5": 40044,
+      "10": 40044,
+      "20": 40524,
+      "60": 38068
+    },
+    "drawdownMarginFen": 42,
+    "changes": {
+      "six/analysis/strong-trend-shape": "p>f"
+    }
+  },
+  {
+    "code": "002302",
+    "day": "2026-10-15",
+    "szseRow": 3765,
+    "closeTimes60Fen": 27540,
+    "maTimes60Fen": {
+      "5": 28404,
+      "10": 28236,
+      "20": 28236,
+      "60": 28209
+    },
+    "drawdownMarginFen": 171,
+    "changes": {
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002530",
+    "day": "2026-12-02",
+    "szseRow": 6913,
+    "closeTimes60Fen": 39240,
+    "maTimes60Fen": {
+      "5": 38532,
+      "10": 37422,
+      "20": 39240,
+      "60": 41746
+    },
+    "drawdownMarginFen": 214,
+    "changes": {
+      "six/fourteen/ma-glue-break": "p>f",
+      "fourteen/3": "p>f"
+    }
+  },
+  {
+    "code": "002474",
+    "day": "2026-10-29",
+    "szseRow": 3921,
+    "closeTimes60Fen": 34260,
+    "maTimes60Fen": {
+      "5": 39024,
+      "10": 39024,
+      "20": 38892,
+      "60": 38635
+    },
+    "drawdownMarginFen": -273,
+    "changes": {
+      "fourteen/3": "p>f"
+    }
+  }
+]

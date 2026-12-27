@@ -1,0 +1,98 @@
+--- a/V6_BO/src/core/factor-shadow-evolution.js
++++ b/V6_BO/src/core/factor-shadow-evolution.js
+@@ -779,6 +779,9 @@
+   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
+   shadowDecay,cooldown,modelComparison,sizeStyleComparison,factorMarginalContribution,trialAudit,
+   factorPromotionReview:{candidateFingerprint:trialAudit.candidateFingerprint,packFingerprint:PACK_HASH,
++   // lastObservationDay belongs to the signal and budget, not to a mature review.
++   inputsObservedAt:Math.max(...episodes.map(e=>e.report.observedAt)),reviewedAt:now,
++   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
+    preregistrationStatus:preregistration.status,trialStatus:trialAudit.status,
+    holdoutFirstDay:trialAudit.firstHoldoutDay,holdoutLastDay:trialAudit.lastHoldoutDay,
+    originalShadowOutcome:accepted?'shadow-updated':'shadow-unchanged',
+--- a/V6_BO/src/core/shadow-rollback-executor.js
++++ b/V6_BO/src/core/shadow-rollback-executor.js
+@@ -35,6 +35,14 @@
+   throw Error('影子回执缺少候选/因子包指纹');
+  if(typeof review.note!=='string'||!review.note.includes('不复制权重到正式四体系'))
+   throw Error('影子回执未声明不复制权重到正式四体系');
++ if(!Number.isSafeInteger(review.inputsObservedAt)||review.inputsObservedAt<=0||
++    !Number.isSafeInteger(review.reviewedAt)||review.reviewedAt<review.inputsObservedAt||
++    review.reviewedAt>8640000000000000||typeof review.rollbackReviewSuggested!=='boolean')
++  throw Error('影子审阅缺少可核的输入、审阅时钟或回退建议');
++ const updated=review.originalShadowOutcome==='shadow-updated';
++ if((!updated&&review.originalShadowOutcome!=='shadow-unchanged')||
++    review.shadowResearchUse!==(updated?'original-shadow-research-only':'not-approved-for-new-shadow-weights')||
++    (updated&&review.rollbackReviewSuggested))throw Error('影子回执用途或回退建议冲突');
+  return hash(review);
+ }
+ function rollbackReceiptFile(root,at,candidateFingerprint){
+@@ -59,7 +67,9 @@
+  const receipts=assertPrivateAbsolute(receiptRoot,'影子回执目录');
+  const reviewFingerprint=validateShadowReview(review);
+  const at=clock();
+- if(!Number.isSafeInteger(at)||at<=0)throw Error('影子回滚时钟无效');
++ if(!Number.isSafeInteger(at)||at<review.reviewedAt||at>8640000000000000)
++  throw Error('影子回滚时钟无效或早于原审阅');
++ if(!review.rollbackReviewSuggested)throw Error('原影子审阅没有回退建议');
+  const registry=createRegistry(root);
+  const before=registry.status();
+  if(before.canTrade!==false||before.mode!=='research-learning-registry')throw Error('注册档案不是只读研究注册器');
+--- a/V6_BO/src/core/wb129-learning-ledger.cjs
++++ b/V6_BO/src/core/wb129-learning-ledger.cjs
+@@ -440,6 +440,8 @@
+           review.candidateFingerprint !== d.trialAudit?.candidateFingerprint) continue;
+       try {
+         validateShadowReview(review);
++        if (!(cutoff(d.lastObservationDay) <= review.inputsObservedAt) ||
++            d.rollbackReviewSuggested !== review.rollbackReviewSuggested) continue;
+         promotionReviews.push({ file: rel, review, day: d.lastObservationDay });
+       } catch { /* an unverified fragment does not prove a shadow review */ }
+     }
+@@ -450,7 +452,9 @@
+   try { verifySeedRegistrationMetadata({}); } catch (e) { preregRefusal = e.message; }
+   try { validateShadowReview({}); } catch (e) { reviewRefusal = e.message; }
+   // An executor receipt alone does not identify a daily research trial.
+-  const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ report }) => {
++  const verifiedReviews = new Set(promotionReviews.map(r => r.file));
++  const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ file, report }) => {
++    if (!verifiedReviews.has(file) || report.factorPromotionReview.reviewedAt > record.observedAt) return false;
+     if (report.rollbackReviewSuggested !== true || report.packFingerprint !== record.packFingerprint ||
+         report.trialAudit?.candidateFingerprint !== record.candidateFingerprint ||
+         hash(Object.fromEntries(Object.entries(report).filter(([key]) => key !== 'fingerprint'))) !== report.fingerprint ||
+@@ -472,7 +476,7 @@
+     (r.mode !== SEED_MODE || (Number.isSafeInteger(r.recordedAt) && r.recordedAt >= r.registeredAt && r.recordedAt <= at)));
+   return { ...inventory, preregistrations,
+     trialArchives: inventory.trialArchives.filter(({report}) => !(cutoff(report.lastObservationDay) > at)),
+-    promotionReviews: inventory.promotionReviews.filter(x => cutoff(x.day) <= at),
++    promotionReviews: inventory.promotionReviews.filter(x => cutoff(x.day) <= at && x.review.reviewedAt <= at),
+     rollbackReceipts: inventory.rollbackReceipts.filter(x => x.record.observedAt <= at) };
+ 
+ }
+--- a/V6_BO/tests/shadow-rollback-executor.test.js
++++ b/V6_BO/tests/shadow-rollback-executor.test.js
+@@ -17,9 +17,11 @@
+ function data(n=150){const x=fixture(n);for(const s of x.stocks)s.bars.forEach((b,i)=>{const c=(s.symbol==='600000'?20:30)*1.01**i;Object.assign(b,{close:c,open:c*.9998,high:c*1.0005,low:c*.9995});});x.simulation={initialCash:100000,topN:2,holdDays:1,feeBps:8,slippageBps:10,sellTaxBps:5};return x;}
+ function review(){
+  return {candidateFingerprint:'a'.repeat(64),packFingerprint:'b'.repeat(64),
+-  preregistrationStatus:'preregistered',trialStatus:'matured',
++  inputsObservedAt:Date.parse('2026-01-05T16:00:00+08:00'),
++  reviewedAt:Date.parse('2026-01-05T16:01:00+08:00'),rollbackReviewSuggested:true,
++  preregistrationStatus:'cooldown-monitoring-no-candidate-promoted',trialStatus:'not-evaluated',
+   holdoutFirstDay:null,holdoutLastDay:null,
+-  originalShadowOutcome:'shadow-updated',shadowResearchUse:'original-shadow-research-only',
++  originalShadowOutcome:'shadow-unchanged',shadowResearchUse:'not-approved-for-new-shadow-weights',
+   approvedUses:[],independentEconomicValueVerified:false,requiresOriginalHumanApproval:true,
+   canTrade:false,canNotify:false,productionWeightsChanged:false,
+   note:'原影子晋级不等同正式批准；不复制权重到正式四体系。'};
+@@ -115,7 +117,9 @@
+   r=>r.productionWeightsChanged=true,r=>r.independentEconomicValueVerified=true,
+   r=>r.canTrade=true,r=>r.canNotify=true,r=>delete r.note,
+   r=>r.note='可复制权重到正式四体系',r=>r.candidateFingerprint='xyz',
+-  r=>{r.approvedUses=null;}];
++  r=>{r.approvedUses=null;},r=>delete r.inputsObservedAt,r=>delete r.reviewedAt,
++  r=>r.reviewedAt=r.inputsObservedAt-1,r=>r.rollbackReviewSuggested=false,
++  r=>r.shadowResearchUse='approved-for-production'];
+  for(const change of changes){
+   const x=setup(t),r=review();change(r);
+   assert.throws(()=>executeShadowRollback({...x.args,review:r}));

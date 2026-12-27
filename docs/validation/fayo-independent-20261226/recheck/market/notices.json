@@ -1,0 +1,176 @@
+{
+  "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "scope": "owner-only, private temporary read-only browser session, local summaries after independent checks, explicit unknown publication minute",
+  "network": [
+    [
+      1,
+      "lo"
+    ]
+  ],
+  "documents": [
+    {
+      "symbol": "002689",
+      "id": 1225741301,
+      "title": "ST远智：关于公司股票交易撤销其他风险警示暨停复牌的公告",
+      "verifiedSummary": "政策状态核对。12 月 24 日停牌，25 日复牌，撤销其他风险警示并改名远大智能，日涨跌幅限制仍为 10%。",
+      "day": "2026-12-24",
+      "firstReleaseMinute": null,
+      "catalogueSha": "2c921b3a2a7bc7c8e3d005ef18f8fa4aa47990b9f5d6338716eb9136bedcbf91",
+      "sha": "50471c1a84a40ba545a91c1785f75b076faf9f7378bd072a79327535a83e09c7",
+      "textSha": "ce6ffccf78a733bacfc7ae86dd4ce7031ad8f8c571f2185a7fea24d1f1ceac22",
+      "pairedKnownAt": "2026-12-26T13:09:14.572+00:00",
+      "issuerSource": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-24/9de2b562-07e7-460a-abfe-c59a8946d9f3.PDF",
+      "matchingMirror": "https://static.cninfo.com.cn/finalpage/2026-12-24/1225741301.PDF"
+    },
+    {
+      "symbol": "000656",
+      "id": 1225739698,
+      "title": "金科股份：关于公司股票将被终止上市暨停牌的风险提示公告",
+      "verifiedSummary": "12 月 23 日起停牌，收到终止上市风险提示。停牌与正式摘牌分开记录。",
+      "day": "2026-12-23",
+      "firstReleaseMinute": null,
+      "catalogueSha": "2c921b3a2a7bc7c8e3d005ef18f8fa4aa47990b9f5d6338716eb9136bedcbf91",
+      "sha": "364fedacbac01e48449ff257181abe0666cc77d9d59d1241c9484f110dd01580",
+      "textSha": "a6224e9c93b4a6e3c8be604f553e83dae0678d4bdbfb0ac179976b3885112921",
+      "pairedKnownAt": "2026-12-26T13:09:23.200+00:00",
+      "issuerSource": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-23/a77b8490-767c-4a23-8431-da28b3aeb0f3.PDF",
+      "matchingMirror": "https://static.cninfo.com.cn/finalpage/2026-12-23/1225739698.PDF"
+    },
+    {
+      "symbol": "000610",
+      "id": 1225744295,
+      "title": "*ST西旅：关于公司股票停牌的提示性公告",
+      "verifiedSummary": "12 月 25 日停牌一个交易日。公告写明计划于 28 日开市起复牌，尚未观察实际复牌。",
+      "day": "2026-12-25",
+      "firstReleaseMinute": null,
+      "catalogueSha": "2c921b3a2a7bc7c8e3d005ef18f8fa4aa47990b9f5d6338716eb9136bedcbf91",
+      "sha": "ec0b7e84d79ebd1a9f9434a4448cb61389cb5638f7f620e64ccbce6cddd69c28",
+      "textSha": "c59b9dee432395772bd9ed2da292284f2dac7e7f8c6d1e888a0dfdd256abe67b",
+      "pairedKnownAt": "2026-12-26T13:09:37.026+00:00",
+      "issuerSource": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-25/63ed2fd6-ad68-46f9-a934-fa6224be2d0e.PDF",
+      "matchingMirror": "https://static.cninfo.com.cn/finalpage/2026-12-25/1225744295.PDF"
+    },
+    {
+      "symbol": "301639",
+      "id": 1225736983,
+      "title": "优邦科技：首次公开发行股票并在创业板上市之上市公告书",
+      "verifiedSummary": "12 月 23 日创业板上市。前五个交易日不设涨跌幅限制。",
+      "day": "2026-12-22",
+      "firstReleaseMinute": null,
+      "catalogueSha": "2c921b3a2a7bc7c8e3d005ef18f8fa4aa47990b9f5d6338716eb9136bedcbf91",
+      "sha": "f98957686a4f7f2fc46a9cd8eb4678e6f37c3fdfaffc4e92a869dbf3f4cda262",
+      "textSha": "9f13891b6ef28f5aae0bf317fe2587c4b1004f69c0b67ca7bba2cc78f5364fcd",
+      "pairedKnownAt": "2026-12-26T13:09:36.972+00:00",
+      "issuerSource": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-22/20d009f1-2cc6-4cd2-ae9a-f2a65d130b83.PDF",
+      "matchingMirror": "https://static.cninfo.com.cn/finalpage/2026-12-22/1225736983.PDF"
+    },
+    {
+      "symbol": "002717",
+      "id": 1225722896,
+      "title": "*ST岭南：关于公司股票和可转换公司债券终止上市暨摘牌的公告",
+      "verifiedSummary": "股票和可转换公司债券 12 月 14 日摘牌。",
+      "day": "2026-12-12",
+      "firstReleaseMinute": null,
+      "catalogueSha": "684977766813aa045000d0810eaf7107f1bcf3ba91e617e85bde2750de2d1f1f",
+      "sha": "526e76811f66e5dd3d80838c29f10acff4727e07185dfd746bee3ea6a0a4f864",
+      "textSha": "ca5189c376e891e5977cb0cf24b84c2b3f366a1fc476516d0b93c12780194427",
+      "pairedKnownAt": "2026-12-26T13:10:05.437+00:00",
+      "issuerSource": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-12/659492d9-f738-4581-9078-3e3eed7b8db9.PDF",
+      "matchingMirror": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225722896.PDF"
+    }
+  ],
+  "probes": [
+    {
+      "code": 200,
+      "sha": "cc3dea8292de4ce78ceff99c87555926320d8479ea84af80c87a28729276987f",
+      "size": 3441,
+      "asOf": 1798290659382,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "0123b45a2ae6ff7393cf18be5e76669f170b31818dfb6902e6fb018f343e15d0",
+      "size": 12628,
+      "asOf": 1798290659383,
+      "summary": {
+        "totalRevisions": 5,
+        "currentEvents": 5,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 5
+      }
+    },
+    {
+      "code": 200,
+      "sha": "f40cb106d4f01da5287d6185c142ab6be46b19d2b1329b5f95d9349b6b881ccf",
+      "size": 5264,
+      "codeMatch": "002689",
+      "status": "unknown"
+    },
+    {
+      "code": 200,
+      "sha": "6fec2b30b6ac4bf26d9e69d636e715950f3b7587c5706201416a3aff1e087b2a",
+      "size": 5284,
+      "codeMatch": "000656",
+      "status": "unknown"
+    },
+    {
+      "code": 200,
+      "sha": "2cab6067f5f0e10266e3f52e3198f169973ab825be38914cfcc99ade12c2265e",
+      "size": 5273,
+      "codeMatch": "000610",
+      "status": "unknown"
+    },
+    {
+      "code": 200,
+      "sha": "ff874558d8f1caf9382310c9a91328ab0dbed777528f3ed580d11c75e33cd6ff",
+      "size": 5260,
+      "codeMatch": "301639",
+      "status": "unknown"
+    },
+    {
+      "code": 200,
+      "sha": "c3a9387d69e438bdd42ce2d70b62f23dd3097e052eed27408bcb68d38f01a484",
+      "size": 5246,
+      "codeMatch": "002717",
+      "status": "unknown"
+    }
+  ],
+  "pages": [
+    {
+      "width": 390,
+      "role": "owner",
+      "route": "/m",
+      "readCode": 200,
+      "filterRetained": "002689",
+      "codeSwitch": "000656",
+      "firstTitleCleared": true,
+      "digestSHA": "ea1cbfc978052338edb9a0d58c8e272b6ce2148c53352a025efce5af29844558",
+      "errorCount": 0,
+      "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\nszse-operator-notes\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n监管与风险\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:11:05 北京时间 · 已读 5/5 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:10:05 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n重点核对 · 监管与风险 · ST远智：关于公司股票交易撤销其他风险警示暨停复牌的公告"
+    },
+    {
+      "width": 1440,
+      "role": "owner",
+      "route": "/",
+      "readCode": 200,
+      "filterRetained": "002689",
+      "codeSwitch": "000656",
+      "firstTitleCleared": true,
+      "digestSHA": "cd47084fab7fdac736b52eea2e2808921e5a415ad4c12620317dc80ee5ff6652",
+      "errorCount": 0,
+      "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\nszse-operator-notes\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n监管与风险\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:11:08 北京时间 · 已读 5/5 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:10:05 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n重点核对 · 监管与风险 · ST远智：关于公司股票交易撤销其他风险警示暨停复牌的公告"
+    }
+  ],
+  "retained": {
+    "first": 1798290659383,
+    "inserted": 5,
+    "repeatReused": 5
+  }
+}

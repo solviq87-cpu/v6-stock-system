@@ -1,0 +1,542 @@
+{
+  "order": "R13",
+  "issue831": "https://github.com/solviq87-cpu/v6-stock-system/pull/831",
+  "issueUpdated": "2026-12-07T09:26:50Z",
+  "legacyEvidence": {
+    "E062": {
+      "path": "docs/validation/fayo-1151-browser/10584ca5/radar-checks.json",
+      "sha256": "c105238d007e5e796d56eb3acfc373ca6158abd8710ef1431e18e1feec87c8a6",
+      "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+      "kind": "原仓固定版本",
+      "evidenceTime": "2026-12-26T13:48:26+08:00"
+    },
+    "E070": {
+      "path": "docs/validation/fayo-1149-patterns195.json",
+      "sha256": "e3b8e7ac62d3b0377129099adb16efb2d944027cf287c6f67e1623eb8cc13732",
+      "revision": "9f5c940c9ab6e26319ab8ecbca1e55aa48a699cc",
+      "evidenceTime": "2026-12-21T03:14:44Z",
+      "kind": "原导出来源提交"
+    }
+  },
+  "origins": {
+    "prior": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+    "original": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+    "after": [
+      "trend-exact",
+      "trend-admission",
+      "trend-value-label"
+    ]
+  },
+  "dual": [
+    {
+      "archivedRole": "edit",
+      "width": 1440,
+      "sums": [
+        5582,
+        5582,
+        5582,
+        5582,
+        5582,
+        5582,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "archivedRole": "view",
+      "width": 390,
+      "sums": [
+        5582,
+        5582,
+        5582,
+        5582,
+        5582,
+        5582,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  ],
+  "dec23": {
+    "research/n-reversal": [
+      0,
+      31,
+      5552
+    ],
+    "fourteen/volume-left-peak": [
+      2,
+      29,
+      5552
+    ],
+    "fourteen/ma-glue-break": [
+      8,
+      23,
+      5552
+    ],
+    "research/web-box-break-close": [
+      1,
+      30,
+      5552
+    ],
+    "research/old-duck-head": [
+      0,
+      26,
+      5557
+    ],
+    "analysis/strong-trend-shape": [
+      14,
+      17,
+      5552
+    ]
+  },
+  "warm": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+  "prior": {
+    "hashes": {
+      "analysis.js": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+      "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+      "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+      "src/core/native-technical-pattern-evidence.js": "721e8cd28b61896d9205c14642590da690152f9d12fc83649779e511a05d2dc1"
+    },
+    "reports": 30,
+    "digest": "3315f6dcbb1e7c0dcbc225e158334f7b4502fb97599023a25f344b3048b3c14b",
+    "changes": [
+      {
+        "code": "000543",
+        "day": "2026-12-08",
+        "row": 8953,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002110",
+        "day": "2026-12-14",
+        "row": 12410,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "fail"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-12",
+        "row": 4051,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-13",
+        "row": 1108,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002165",
+        "day": "2026-12-01",
+        "row": 9518,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "fail"
+      },
+      {
+        "code": "000573",
+        "day": "2026-10-09",
+        "row": 148,
+        "n": 77,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002678",
+        "day": "2026-10-14",
+        "row": 7060,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002367",
+        "day": "2026-12-02",
+        "row": 6766,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002646",
+        "day": "2026-09-30",
+        "row": 1138,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002567",
+        "day": "2026-11-12",
+        "row": 4007,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "000928",
+        "day": "2026-12-17",
+        "row": 3309,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002001",
+        "day": "2026-10-19",
+        "row": 12316,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002112",
+        "day": "2026-12-15",
+        "row": 9469,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002520",
+        "day": "2026-12-08",
+        "row": 9850,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "pass"
+      },
+      {
+        "code": "002530",
+        "day": "2026-12-02",
+        "row": 6913,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      }
+    ]
+  },
+  "original": {
+    "hashes": {
+      "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+      "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+      "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+      "src/core/native-technical-pattern-evidence.js": "721e8cd28b61896d9205c14642590da690152f9d12fc83649779e511a05d2dc1"
+    },
+    "reports": 30,
+    "digest": "3315f6dcbb1e7c0dcbc225e158334f7b4502fb97599023a25f344b3048b3c14b",
+    "changes": [
+      {
+        "code": "000543",
+        "day": "2026-12-08",
+        "row": 8953,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002110",
+        "day": "2026-12-14",
+        "row": 12410,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "fail"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-12",
+        "row": 4051,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-13",
+        "row": 1108,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002165",
+        "day": "2026-12-01",
+        "row": 9518,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "fail"
+      },
+      {
+        "code": "000573",
+        "day": "2026-10-09",
+        "row": 148,
+        "n": 77,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002678",
+        "day": "2026-10-14",
+        "row": 7060,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002367",
+        "day": "2026-12-02",
+        "row": 6766,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002646",
+        "day": "2026-09-30",
+        "row": 1138,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002567",
+        "day": "2026-11-12",
+        "row": 4007,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "000928",
+        "day": "2026-12-17",
+        "row": 3309,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002001",
+        "day": "2026-10-19",
+        "row": 12316,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002112",
+        "day": "2026-12-15",
+        "row": 9469,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      },
+      {
+        "code": "002520",
+        "day": "2026-12-08",
+        "row": 9850,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "pass"
+      },
+      {
+        "code": "002530",
+        "day": "2026-12-02",
+        "row": 6913,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "pass"
+      }
+    ]
+  },
+  "after": {
+    "hashes": {
+      "analysis.js": "e4c09b0ef456873a44f4ce953857a65969ceb60d7b30e87c3bb5b4467df83746",
+      "myrules.js": "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028",
+      "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+      "src/core/native-technical-pattern-evidence.js": "721e8cd28b61896d9205c14642590da690152f9d12fc83649779e511a05d2dc1"
+    },
+    "reports": 30,
+    "digest": "ccba0416d7e9e5fed8ef3bb8d83bc36d19a0b121b40831581d8189b8d9b27cac",
+    "changes": [
+      {
+        "code": "000543",
+        "day": "2026-12-08",
+        "row": 8953,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002110",
+        "day": "2026-12-14",
+        "row": 12410,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "pass"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-12",
+        "row": 4051,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002613",
+        "day": "2026-11-13",
+        "row": 1108,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002165",
+        "day": "2026-12-01",
+        "row": 9518,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "pass"
+      },
+      {
+        "code": "000573",
+        "day": "2026-10-09",
+        "row": 148,
+        "n": 77,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002678",
+        "day": "2026-10-14",
+        "row": 7060,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002367",
+        "day": "2026-12-02",
+        "row": 6766,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002646",
+        "day": "2026-09-30",
+        "row": 1138,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002567",
+        "day": "2026-11-12",
+        "row": 4007,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "000928",
+        "day": "2026-12-17",
+        "row": 3309,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002001",
+        "day": "2026-10-19",
+        "row": 12316,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002112",
+        "day": "2026-12-15",
+        "row": 9469,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      },
+      {
+        "code": "002520",
+        "day": "2026-12-08",
+        "row": 9850,
+        "n": 80,
+        "id": "analysis/strong-trend-shape",
+        "version": "native-analysis-shapes-v1",
+        "status": "fail"
+      },
+      {
+        "code": "002530",
+        "day": "2026-12-02",
+        "row": 6913,
+        "n": 80,
+        "id": "fourteen/ma-glue-break",
+        "version": "v6-fourteen-native-2",
+        "status": "fail"
+      }
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "summary": [
+    {
+      "receivedAt": 1798291192084,
+      "bytes": 95,
+      "sha": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "kind": "marketFlow",
+      "status": 503,
+      "failure": "upstream connection termination"
+    },
+    {
+      "receivedAt": 1798291193648,
+      "bytes": 95,
+      "sha": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "kind": "stockFlow",
+      "status": 503,
+      "failure": "upstream connection termination"
+    },
+    {
+      "receivedAt": 1798291194961,
+      "bytes": 6390,
+      "sha": "d62cbf41787b8254fff247f166502b8842db298a5965cd67ae0752f61d1165d7",
+      "kind": "sealed",
+      "rc": 0,
+      "qdate": "2026-12-25",
+      "rows": 24
+    },
+    {
+      "receivedAt": 1798291196257,
+      "bytes": 4191,
+      "sha": "3898738b43624c303fc6cb3a9bb0a0d66990565d5a2246296475b907c0d576e5",
+      "kind": "broken",
+      "rc": 0,
+      "qdate": "2026-12-25",
+      "rows": 15
+    }
+  ],
+  "poolCount": 39,
+  "overlap": 0,
+  "pricesMatchedTX": 39,
+  "scope": "SZ close. Names and units do not imply same upstream window. First seal times are vendor fields, not execution receipts.",
+  "txSZMatchedOHLCAndReference": 28,
+  "txDailyStarUnits": {
+    "688001": [
+      "shares",
+      "4059792"
+    ],
+    "688002": [
+      "shares",
+      "6144057"
+    ],
+    "688981": [
+      "shares",
+      "34668432"
+    ]
+  },
+  "szLinked": {
+    "broken": 11,
+    "amountMatchesNearestWan": 24,
+    "sealed": 13,
+    "emFloatMatchesVenue": 8,
+    "emVolumeWithinHalfLotOfTX": 13
+  },
+  "szAmountsVenueMinusPool": {
+    "minCny": 1087,
+    "maxCny": 40684024,
+    "positive": 24
+  },
+  "rawHighHitsOutsidePool": {
+    "000078": {
+      "dayLine": 47,
+      "st": true,
+      "closedAtLimit": true
+    },
+    "000980": {
+      "dayLine": 400,
+      "st": false,
+      "closedAtLimit": false
+    },
+    "002017": {
+      "dayLine": 550,
+      "st": false,
+      "closedAtLimit": false
+    },
+    "002190": {
+      "dayLine": 714,
+      "st": false,
+      "closedAtLimit": false
+    },
+    "002193": {
+      "dayLine": 717,
+      "st": true,
+      "closedAtLimit": true
+    },
+    "002482": {
+      "dayLine": 986,
+      "st": false,
+      "closedAtLimit": false
+    },
+    "002514": {
+      "dayLine": 1012,
+      "st": true,
+      "closedAtLimit": true
+    },
+    "002542": {
+      "dayLine": 1039,
+      "st": true,
+      "closedAtLimit": false
+    },
+    "300338": {
+      "dayLine": 1841,
+      "st": true,
+      "closedAtLimit": true
+    }
+  },
+  "turnoverSZ": {
+    "checked": 28,
+    "sameAtTwoDecimals": 25,
+    "mismatch": [
+      "002645",
+      "300340",
+      "300341"
+    ]
+  },
+  "example002645": {
+    "issuer": "华宏科技：2026年半年度报告",
+    "annId": 1225498809,
+    "asOf": "2026-06-30",
+    "pdfPage": 32,
+    "txtSha": "d3c2434c6f1f134fd1f54a166dd98b788df2531fed208569447a4636a6b1018f",
+    "section": "第六节 股份变动及股东情况，一、股份变动情况，二、无限售条件股份，本次变动后，数量",
+    "issuerHalfYearShares": 680213487,
+    "emImpliedShares": 680213487,
+    "dec12And25VenueShares": 706473621,
+    "differenceShares": 26260134,
+    "txVolumeShares": 63395100,
+    "reportedPct": "9.32",
+    "recalculatedPct": "8.9735",
+    "excludedSimpleExplanation": "1225727019 employee plan, 3,936,981 shares, does not explain this difference by itself",
+    "inference": "Exact match to an older reporting period. Supplier methodology and causal source remain unknown."
+  },
+  "cautions": [
+    "SZSE volume in ten thousands of shares is shown to two decimals. Exchange and portal total volumes differ.",
+    "Official-sector code, portal-industry text and index constituents are distinct. No inferred synonym.",
+    "A daily high at the price limit does not prove a sealed order book, buy queue, precise timestamp or fill.",
+    "Trade amount and sealed amount are distinct from net money flow, which failed for both attempted requests."
+  ]
+}

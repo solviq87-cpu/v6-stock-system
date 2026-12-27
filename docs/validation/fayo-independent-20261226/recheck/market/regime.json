@@ -1,0 +1,252 @@
+{
+  "route": "/api/research/observed-regime",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "src/core/observed-market-regime.js": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+    "src/core/market-breadth.js": "54aa06b9b2e340c5482f81e866cdb91217eb090d4def6147e9cecda88c02f352",
+    "src/core/return-distribution.js": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba"
+  },
+  "nodeVersion": "v22.23.4",
+  "sessions": 84,
+  "all": {
+    "total": 243905,
+    "observed": 243578,
+    "suspended": 314,
+    "excludedOutside": 13,
+    "up": 106577,
+    "down": 131881,
+    "flat": 5120,
+    "decisionQualified": 0
+  },
+  "outside": [
+    {
+      "day": "2026-09-01",
+      "symbol": "301697",
+      "name": "N贝特利",
+      "pct": 196.69,
+      "origin": "quotes2026-08-312026-09-04.xlsx#11753"
+    },
+    {
+      "day": "2026-09-02",
+      "symbol": "301688",
+      "name": "N格林生物",
+      "pct": 104.41,
+      "origin": "quotes2026-08-312026-09-04.xlsx#8813"
+    },
+    {
+      "day": "2026-09-09",
+      "symbol": "301699",
+      "name": "N洛轴股份",
+      "pct": 101.45,
+      "origin": "quotes2026-09-072026-09-11.xlsx#8820"
+    },
+    {
+      "day": "2026-09-10",
+      "symbol": "301689",
+      "name": "N电科思仪",
+      "pct": 237.5,
+      "origin": "quotes2026-09-072026-09-11.xlsx#5877"
+    },
+    {
+      "day": "2026-09-22",
+      "symbol": "301686",
+      "name": "N中塑股份",
+      "pct": 683.29,
+      "origin": "quotes2026-09-212026-09-24.xlsx#8818"
+    },
+    {
+      "day": "2026-09-29",
+      "symbol": "301716",
+      "name": "N鸿富诚",
+      "pct": 653.16,
+      "origin": "quotes2026-09-282026-09-30.xlsx#5886"
+    },
+    {
+      "day": "2026-09-30",
+      "symbol": "001246",
+      "name": "N力勤资源",
+      "pct": 206.59,
+      "origin": "quotes2026-09-282026-09-30.xlsx#449"
+    },
+    {
+      "day": "2026-10-13",
+      "symbol": "301660",
+      "name": "N粤芯半导体-U",
+      "pct": 223.06,
+      "origin": "quotes2026-10-122026-10-16.xlsx#11760"
+    },
+    {
+      "day": "2026-10-15",
+      "symbol": "301569",
+      "name": "N联亚药业",
+      "pct": 401.71,
+      "origin": "quotes2026-10-122026-10-16.xlsx#5823"
+    },
+    {
+      "day": "2026-10-22",
+      "symbol": "301718",
+      "name": "N通则康威",
+      "pct": 171.54,
+      "origin": "quotes2026-10-192026-10-23.xlsx#5890"
+    },
+    {
+      "day": "2026-11-03",
+      "symbol": "001381",
+      "name": "N皇冠新材",
+      "pct": 397.94,
+      "origin": "quotes2026-11-022026-11-06.xlsx#9349"
+    },
+    {
+      "day": "2026-12-08",
+      "symbol": "301661",
+      "name": "N猎奇智能",
+      "pct": 372.68,
+      "origin": "quotes2026-12-072026-12-11.xlsx#11754"
+    },
+    {
+      "day": "2026-12-23",
+      "symbol": "301639",
+      "name": "N优邦科技",
+      "pct": 194.94,
+      "origin": "quotes2026-12-212026-12-25.xlsx#8805"
+    }
+  ],
+  "reportedFlatBelowReference": [
+    {
+      "day": "2026-08-25",
+      "symbol": "300476",
+      "name": "胜宏科技",
+      "reference": "245.00",
+      "close": "244.99",
+      "pctReceived": "0.00",
+      "fromPricesPct": -0.004082,
+      "origin": "quotes2026-08-242026-08-28.xlsx#10783"
+    },
+    {
+      "day": "2026-09-22",
+      "symbol": "301626",
+      "name": "苏州天脉",
+      "reference": "332.00",
+      "close": "331.99",
+      "pctReceived": "0.00",
+      "fromPricesPct": -0.003012,
+      "origin": "quotes2026-09-212026-09-24.xlsx#8795"
+    },
+    {
+      "day": "2026-12-21",
+      "symbol": "300757",
+      "name": "罗博特科",
+      "reference": "242.89",
+      "close": "242.88",
+      "pctReceived": "0.00",
+      "fromPricesPct": -0.004117,
+      "origin": "quotes2026-12-212026-12-25.xlsx#14011"
+    },
+    {
+      "day": "2026-12-25",
+      "symbol": "300750",
+      "name": "宁德时代",
+      "reference": "206.41",
+      "close": "206.40",
+      "pctReceived": "0.00",
+      "fromPricesPct": -0.004845,
+      "origin": "quotes2026-12-212026-12-25.xlsx#2230"
+    }
+  ],
+  "last": {
+    "usable": false,
+    "historicalOnly": true,
+    "reason": "导入历史样本仅供描述，不参与判断或评分",
+    "breadth": {
+      "usable": true,
+      "date": "2026-12-25",
+      "source": "SZSE-ShowReport-historical-A",
+      "observed": 2904,
+      "universeSize": 2906,
+      "coverage": 0.9993,
+      "invalid": 2,
+      "up": 339,
+      "down": 2542,
+      "flat": 23,
+      "limitUp": null,
+      "limitDown": null,
+      "observedAmount": 671327461400,
+      "amountObserved": 2904,
+      "amountMissing": 0,
+      "qualifiedObserved": 0,
+      "decisionCoverage": 0,
+      "rejectedDecisionSymbols": 2,
+      "decisionUsable": false,
+      "decisionBreadthScore": null,
+      "decisionMissingReason": "historical-import-only",
+      "limitUpFlagObserved": 0,
+      "limitDownFlagObserved": 0,
+      "distribution": {
+        "medianPct": -3.49,
+        "meanPct": -3.324201101928375,
+        "declinerMeanPct": -4.11715971675846,
+        "downShare": 0.8753443526170799,
+        "minimumDownShare": 0.874741913282863,
+        "maximumDownShare": 0.8754301445285616,
+        "returnIqrPctPoints": 3.499999999999994,
+        "returnPopulationSdPctPoints": 3.227442833041316
+      },
+      "breadthScore": 11.67,
+      "advanceDeclineRatio": 0.1334,
+      "warning": "涨跌停数量只统计来源明确标记的股票；成交额为有效记录汇总，不代表交易所认证全市场成交额"
+    },
+    "regime": null,
+    "weights": null
+  },
+  "negative": {
+    "exact-dup": {
+      "observed": 2904,
+      "invalid": 3,
+      "decisionUsable": false
+    },
+    "conflicting-dup": {
+      "observed": 2903,
+      "invalid": 4,
+      "decisionUsable": false
+    }
+  },
+  "loopback": [
+    {
+      "variant": "original",
+      "code": 200,
+      "sha": "57500bd0dc5d8dca3a324fdcc14d8b787b72ec9406ce809df04a1fcbac055436",
+      "size": 1280,
+      "bodyOk": true,
+      "verifiedLive": false,
+      "usable": false,
+      "breadthUsable": true,
+      "reason": "导入历史样本仅供描述，不参与判断或评分",
+      "observed": 2904
+    },
+    {
+      "variant": "missing-date",
+      "code": 200,
+      "sha": "c8ad1214835774d498a094e94444e9d5b68d9075db79cb96800c0e7d227db97d",
+      "size": 385,
+      "bodyOk": true,
+      "verifiedLive": false,
+      "usable": false,
+      "breadthUsable": false,
+      "reason": "缺少可信日期、来源、股票列表或市场总数",
+      "observed": null
+    },
+    {
+      "variant": "after-asof",
+      "code": 200,
+      "sha": "5889ce857a267126f2af475888d250332edbdd5240c6d1ad83acc8ae339c840c",
+      "size": 412,
+      "bodyOk": true,
+      "verifiedLive": false,
+      "usable": false,
+      "breadthUsable": false,
+      "reason": "快照日期位于未来",
+      "observed": null
+    }
+  ],
+  "scope": "SZSE A only. Venue final pct and amount in CNY, zero-volume halts confirmed independently. No raw limit flags, no score, no retroactive decision, no network beyond loopback. Historical mode tests only."
+}

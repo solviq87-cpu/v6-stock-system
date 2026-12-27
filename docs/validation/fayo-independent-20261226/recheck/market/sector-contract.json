@@ -1,0 +1,20 @@
+{
+  "lockedUTC": "2026-12-27T04:17:48+00:00",
+  "originalFiles": {
+    "RECOVERY_30B_PLAN.json": "a2b92d1cb94fb86daea37a096de39cee4b73880ada3994bfbc47d36e18e63bf7",
+    "recovery30b-held-originals-result.json": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d",
+    "recovery30b-source-label-errata.json": "aa6a7a1c7d1a90a664c6cf23709820008241db004e84fcd469160aedf4bcf60b"
+  },
+  "priorQuestion": "30.d 分析板块恢复顺序",
+  "priorScope": "Retain the nine original same-name Daban Ke series and preserve all absences. Prior no-substitution applies to the old active/total series. Do not interchange with venue sectors or proceed on a sparse original.",
+  "newScope": "Separate retrospective sector study on all SZSE industry indices actually reported in 399231-399249 on 2026-11-20. Every subsequent observation retains original code and label. Do not propagate any constituent list. Record additions or gaps, never drop first-day identities. No basis to infer the originally absent concept-theme activity.",
+  "window": [
+    "2026-11-20",
+    "2026-12-07"
+  ],
+  "extension": "2026-12-25",
+  "observedBefore": "The original core-stock outcomes and venue prior turnover, the sector list and selected amounts were known. Protocol written before computing the sector recovery ranks. This retrospective check is not preregistration or hold-out evidence.",
+  "primary": "Close level in published index points. Baseline is first close. Find first strict fall below first-day baseline. Record the earliest return to at least that level on two consecutive sessions after the fall, flagging date of confirmation. Record no dip, gap, unconfirmed or not recovered separately.",
+  "secondary": "Repeat with own turnover in the published index series and in all 19 SZSE industry rows in CNY. Independent readings only. Never treat turnover as net inflow. Leave the 12/08–11 gap in venue rows. Compare official-sector return (nonnegative) after 12/04, following the inherited fixed three-symbol anchor.",
+  "correlation": "Use the 84-session official index changes as published, independent of membership. No latest roster backfill. Same-code comparison must show missing observations. No synthetic funding, eligibility, weights, alerts or live decisions."
+}

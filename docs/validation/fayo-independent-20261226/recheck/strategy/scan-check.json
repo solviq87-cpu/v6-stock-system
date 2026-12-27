@@ -1,0 +1,23 @@
+{
+  "total": 20,
+  "fromDay": "2026-09-28",
+  "toDay": "2026-12-25",
+  "configHash": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+  "checked": 340,
+  "status": {
+    "not_matched": 307,
+    "insufficient_data": 20,
+    "matched": 13
+  },
+  "matches": {
+    "three_black_crows": 3,
+    "bearish_engulfing": 1,
+    "ma5_ma20_death_cross": 2,
+    "momentum20_above_ma50": 4,
+    "breakout20_liquid": 1,
+    "support_stabilization": 1,
+    "breakdown20_volume": 1
+  },
+  "mismatches": [],
+  "limitUnknownReason": "Uploaded daily history did not declare a fixed 10% board. No invented limit regime."
+}

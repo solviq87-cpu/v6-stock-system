@@ -1,0 +1,105 @@
+{
+  "repo": "solviq87-cpu/v6-stock-system",
+  "pr": {
+    "at": "2026-12-27 04:27:27 UTC",
+    "head": "integration/fayo-wb129-phoenix-20261226",
+    "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+    "updated": "2026-12-26T14:10:28Z",
+    "state": "open",
+    "exact": false,
+    "binding": false
+  },
+  "comparison": {
+    "at": "2026-12-27 04:23:30 UTC",
+    "base": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+    "head": "integration/fayo-wb129-phoenix-20261226",
+    "status": "identical",
+    "ahead": 0,
+    "behind": 0,
+    "changed": 0,
+    "ownerLike": 0
+  },
+  "branches": {
+    "at": "2026-12-27 04:23:42 UTC",
+    "pages": 15,
+    "complete": true,
+    "unique": 1315,
+    "total": 1315,
+    "recent": [
+      "audit/fayo-independent-20261226-bd15844e",
+      "audit/fayo-logic-20261226-2b95326e",
+      "candidate/fayo-ops-dr-third-20261226",
+      "integration/fayo-wb129-phoenix-20261226"
+    ],
+    "additional": 24
+  },
+  "prUpdated": [
+    {
+      "n": 1151,
+      "owner": false
+    }
+  ],
+  "comments1151": {
+    "at": "2026-12-27 04:23:56 UTC",
+    "count": 19,
+    "latest": {
+      "id": 8094989658,
+      "at": "2026-12-26T14:10:28Z",
+      "owner": false,
+      "exact": false,
+      "legacy": false,
+      "accepted": false,
+      "confirmed": false,
+      "attempts": false
+    },
+    "filtered": []
+  },
+  "ledger": {
+    "at": "2026-12-27 04:23:56 UTC",
+    "updated": "2026-12-25T23:24:51Z",
+    "comments": 443,
+    "state": "open",
+    "chars": 1807,
+    "owner": false,
+    "exact": false,
+    "legacy": false,
+    "accepted": true,
+    "confirmed": false,
+    "attempts": false,
+    "signed953": true,
+    "remaining": true
+  },
+  "ledgerComments": {
+    "captureAt": "2026-12-27 04:27:40 UTC",
+    "count": 443,
+    "ownerRule": [
+      7599258389,
+      7618825432,
+      7619203077,
+      7619447555,
+      7620881416,
+      7622438703,
+      7622622412,
+      7644084564,
+      7644494387,
+      7647961721,
+      7649447875,
+      7650498665,
+      7650737881,
+      7654056737,
+      7654683453,
+      7659973465,
+      7665030082,
+      7665439210
+    ],
+    "binding": [],
+    "migration": [
+      7622345814
+    ],
+    "deviceWaiver": [],
+    "act14": [
+      7801310973
+    ],
+    "exact": []
+  }
+}

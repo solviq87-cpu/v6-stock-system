@@ -1,0 +1,128 @@
+{
+  "status": "interrupted-after-minute-90",
+  "ids": [
+    "SYS11",
+    "SYS31"
+  ],
+  "original": {
+    "utc": "2026-12-26T12:57:54Z",
+    "phase": "start",
+    "minutes": 130,
+    "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "commit": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+    "node": "v24.22.3",
+    "network": [
+      [
+        1,
+        "lo"
+      ]
+    ],
+    "credentials": "temporary-local-only",
+    "smoke": false
+  },
+  "sha256": "ff4b70569c7e17130ed51ce098d10e47f2fdeb83ec7ec3d81f135d6e996c34ad",
+  "runnerSha256": "6264569bf09a0c7b9e292f5dafb2f21c5fad845de19840941e6af3ebc4714f14",
+  "openedThenClosed": "2026-12-26T12:58:02Z",
+  "historicalRoleScope": "Before the later owner-only instruction. The original closed browser process was never restarted.",
+  "closedLast": "2026-12-26T14:28:02Z",
+  "samples": 91,
+  "elapsedSeconds": 5400.001,
+  "probeMinutes": [
+    0,
+    1,
+    10,
+    20,
+    30,
+    40,
+    50,
+    59,
+    60,
+    61,
+    65,
+    70,
+    80,
+    90
+  ],
+  "probeCount": 14,
+  "samplesWithoutHttp": 77,
+  "shortLockedMinutes": [
+    60,
+    61,
+    65,
+    70,
+    80,
+    90
+  ],
+  "callbacks": {
+    "market-tick": {
+      "intervalMs": 5000,
+      "calls": 1080,
+      "registeredAt": 1798289874813,
+      "lastSettledAt": 1798295279038,
+      "lastRejectedAt": null,
+      "dropped": 0,
+      "businessSuccessCertified": false
+    },
+    "allstocks": {
+      "intervalMs": 600000,
+      "calls": 9,
+      "registeredAt": 1798289874813,
+      "lastSettledAt": 1798294800021,
+      "lastRejectedAt": null,
+      "dropped": 0,
+      "businessSuccessCertified": false
+    },
+    "holdings": {
+      "intervalMs": 30000,
+      "calls": 180,
+      "registeredAt": 1798289874813,
+      "lastSettledAt": 1798295278622,
+      "lastRejectedAt": null,
+      "dropped": 0,
+      "businessSuccessCertified": false
+    },
+    "daily-pick-review": {
+      "intervalMs": 15000,
+      "calls": 360,
+      "registeredAt": 1798289874777,
+      "lastSettledAt": 1798295275419,
+      "lastRejectedAt": null,
+      "dropped": 0,
+      "businessSuccessCertified": false
+    }
+  },
+  "resource": {
+    "rssKiB": {
+      "first": 175844,
+      "last": 339508,
+      "min": 143156,
+      "max": 344496,
+      "delta": 163664
+    },
+    "fd": {
+      "first": 19,
+      "last": 19,
+      "min": 19,
+      "max": 23,
+      "delta": 0
+    },
+    "dataCount": {
+      "first": 53,
+      "last": 261,
+      "min": 53,
+      "max": 261,
+      "delta": 208
+    },
+    "dataBytes": {
+      "first": 255551,
+      "last": 1124344,
+      "min": 255551,
+      "max": 1127874,
+      "delta": 868793
+    }
+  },
+  "reopened": null,
+  "exit": null,
+  "certifiedTradingInputs": false,
+  "scope": "Temporary copy, real weekend clock, loopback only. Receipt counts are scheduler callbacks, not scan outputs. Aggregate file size excludes code trees. No later records, final status or reopening inferred. Distinct from the prior 136-minute run."
+}

@@ -1,0 +1,233 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "node": "v22.23.4",
+  "sources": {
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "config/research-calendar-2027.json": "77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b",
+    "../docs/validation/fayo-1151-browser/10584ca5/pick-review.json": "a3879427bf64f79f654640e5829487346f49b97262c48aaca45091dee7ae87f0",
+    "src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+    "src/core/pick-review-horizons.js": "058c980c438c87cf8e93d3fc52ad5ea58593daadbac72b42bbcd14655ee60ce7",
+    "src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d"
+  },
+  "scope": "The historical source gives an aggregate and hashes, without editable tasks. Eight synthetic rows exercise the original registration and later access paths in disposable archives. Recomputed targets do not alter any original task ID, clock, weight or ledger. No forward window collector.",
+  "timePrecision": "As recorded by source files. Test controls are 15:05 and 17:05 China time, not the publication times of the original 8 signals.",
+  "asOf": "2026-12-27T04:12:00.000Z",
+  "observed2027": "2026-12-25T08:12:03.465230Z",
+  "sourceLimits": {
+    "sourceAuthenticated": false,
+    "verifiedExternal": false,
+    "tradeEligible": false,
+    "runtimeEligible": false,
+    "sources": [
+      {
+        "id": "上证函〔2026〕4229号",
+        "publicationDate": "2026-12-23",
+        "type": "exchange-original-notice",
+        "rawHash": "sha256:90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c"
+      },
+      {
+        "id": "深证会〔2026〕492号",
+        "publicationDate": "2026-12-23",
+        "type": "exchange-notice-on-authorized-disclosure-platform",
+        "rawHash": "sha256:545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7"
+      }
+    ]
+  },
+  "original": {
+    "base": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+    "centralStatus": "coverage-incomplete",
+    "centralFreezes": 18,
+    "independent": [
+      {
+        "producer": "yier",
+        "count": 6
+      },
+      {
+        "producer": "lianban",
+        "count": 2
+      }
+    ],
+    "windows": [
+      {
+        "days": 1,
+        "registeredStatus": "registered",
+        "target": "2026-12-28",
+        "dueAt": 1798441800000,
+        "signals": 8
+      },
+      {
+        "days": 3,
+        "registeredStatus": "registered",
+        "target": "2026-12-30",
+        "dueAt": 1798614600000,
+        "signals": 8
+      },
+      {
+        "days": 5,
+        "registeredStatus": "calendar-unknown",
+        "target": null,
+        "dueAt": null,
+        "signals": 8
+      },
+      {
+        "days": 10,
+        "registeredStatus": "calendar-unknown",
+        "target": null,
+        "dueAt": null,
+        "signals": 8
+      },
+      {
+        "days": 20,
+        "registeredStatus": "calendar-unknown",
+        "target": null,
+        "dueAt": null,
+        "signals": 8
+      }
+    ]
+  },
+  "atControl": [
+    {
+      "days": 1,
+      "target": "2026-12-28"
+    },
+    {
+      "days": 3,
+      "target": "2026-12-30"
+    },
+    {
+      "days": 5,
+      "target": null
+    },
+    {
+      "days": 10,
+      "target": null
+    },
+    {
+      "days": 20,
+      "target": null
+    }
+  ],
+  "availableNow": [
+    {
+      "days": 1,
+      "target": "2026-12-28"
+    },
+    {
+      "days": 3,
+      "target": "2026-12-30"
+    },
+    {
+      "days": 5,
+      "target": "2027-01-04"
+    },
+    {
+      "days": 10,
+      "target": "2027-01-11"
+    },
+    {
+      "days": 20,
+      "target": "2027-01-25"
+    }
+  ],
+  "outbound": 0,
+  "collections": 0,
+  "forwardCounts": 0,
+  "early": {
+    "capturedAt": "2026-12-25T07:05:00.000Z",
+    "count": 8,
+    "allTasks": 40,
+    "distinctTaskIds": 40,
+    "verbatimOnReread": true,
+    "originalJournalUnchanged": true,
+    "horizons": [
+      {
+        "days": 1,
+        "target": "2026-12-28",
+        "dueAt": 1798441800000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 3,
+        "target": "2026-12-30",
+        "dueAt": 1798614600000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 5,
+        "target": null,
+        "dueAt": null,
+        "status": "calendar-unknown",
+        "count": 8
+      },
+      {
+        "days": 10,
+        "target": null,
+        "dueAt": null,
+        "status": "calendar-unknown",
+        "count": 8
+      },
+      {
+        "days": 20,
+        "target": null,
+        "dueAt": null,
+        "status": "calendar-unknown",
+        "count": 8
+      }
+    ]
+  },
+  "late": {
+    "capturedAt": "2026-12-25T09:05:00.000Z",
+    "count": 8,
+    "allTasks": 40,
+    "distinctTaskIds": 40,
+    "verbatimOnReread": true,
+    "originalJournalUnchanged": true,
+    "horizons": [
+      {
+        "days": 1,
+        "target": "2026-12-28",
+        "dueAt": 1798441800000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 3,
+        "target": "2026-12-30",
+        "dueAt": 1798614600000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 5,
+        "target": "2027-01-04",
+        "dueAt": 1799046600000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 10,
+        "target": "2027-01-11",
+        "dueAt": 1799651400000,
+        "status": "pending-close",
+        "count": 8
+      },
+      {
+        "days": 20,
+        "target": "2027-01-25",
+        "dueAt": 1800861000000,
+        "status": "pending-close",
+        "count": 8
+      }
+    ]
+  },
+  "summary": {
+    "earlierPending": 16,
+    "earlierCalendarUnknown": 24,
+    "newlyComputableTargets": 3,
+    "laterPending": 40,
+    "originalRegistrationsAdded": 0
+  }
+}

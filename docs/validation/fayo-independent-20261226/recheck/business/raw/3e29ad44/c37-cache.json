@@ -1,0 +1,437 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "node": "v22.23.4",
+  "sourceSha": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "patchSha": "72e75078773ec11684c9d6348099f5d11044f03afaa83322933a3a73b74f00e8",
+  "scope": "Only the isolated JSON responder and synthetic payloads. Native login and pick review evidence are in the related owner test. No change to user identity, roles, routes or notifications.",
+  "outbound": 0,
+  "serverMutations": 0,
+  "baseline": {
+    "responderSHA": "40de4bf86a76b4f05780304bb09aeae6b5cbd61195b219d8928fdbb0932ff463",
+    "cases": [
+      {
+        "declared": null,
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": false
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": false
+      }
+    ],
+    "policiesPreserved": 14
+  },
+  "proposal": {
+    "responderSHA": "8a883ed163af92789598da3341ed4fde9b612ee778e503c0ed98df7a298df712",
+    "cases": [
+      {
+        "declared": null,
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": null,
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": null,
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "no-store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "private, no-store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1024,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1024,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1025,
+        "encoding": "identity",
+        "out": {
+          "code": 200,
+          "gzip": false,
+          "vary": null,
+          "policy": "Private, No-Store",
+          "exact": true
+        },
+        "matches": true
+      },
+      {
+        "declared": "Private, No-Store",
+        "size": 1025,
+        "encoding": "gzip",
+        "out": {
+          "code": 200,
+          "gzip": true,
+          "vary": "Accept-Encoding",
+          "policy": "private, no-store",
+          "exact": true
+        },
+        "matches": true
+      }
+    ],
+    "policiesPreserved": 16
+  }
+}

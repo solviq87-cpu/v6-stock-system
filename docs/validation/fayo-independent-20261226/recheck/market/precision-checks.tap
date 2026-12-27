@@ -1,0 +1,382 @@
+TAP version 13
+# Subtest: coverage counts only observed closes, preserves the roster denominator and unknown limit counts
+ok 1 - coverage counts only observed closes, preserves the roster denominator and unknown limit counts
+  ---
+  duration_ms: 34.4403
+  type: 'test'
+  ...
+# Subtest: duplicates, wrong dates, missing prices, suspension and return conflicts fail closed
+ok 2 - duplicates, wrong dates, missing prices, suspension and return conflicts fail closed
+  ---
+  duration_ms: 0.870836
+  type: 'test'
+  ...
+# Subtest: read-only archive verifies reported totals and never supplies live or other-day views
+ok 3 - read-only archive verifies reported totals and never supplies live or other-day views
+  ---
+  duration_ms: 929.360185
+  type: 'test'
+  ...
+# Subtest: late exclusions are derived from bounded original rows and never backdated into the market inputs
+ok 4 - late exclusions are derived from bounded original rows and never backdated into the market inputs
+  ---
+  duration_ms: 525.640826
+  type: 'test'
+  ...
+# Subtest: dated exchange summaries retain the original date, not the latest single exchange
+ok 5 - dated exchange summaries retain the original date, not the latest single exchange
+  ---
+  duration_ms: 14.55504
+  type: 'test'
+  ...
+# Subtest: paired close pools require independent agreement for every stock
+ok 6 - paired close pools require independent agreement for every stock
+  ---
+  duration_ms: 2.312418
+  type: 'test'
+  ...
+# Subtest: score and match cursors cannot cross scopes or generations
+ok 7 - score and match cursors cannot cross scopes or generations
+  ---
+  duration_ms: 19.777345
+  type: 'test'
+  ...
+# Subtest: the close chain rejects a same-day market sample with changed breadth
+ok 8 - the close chain rejects a same-day market sample with changed breadth
+  ---
+  duration_ms: 26.322418
+  type: 'test'
+  ...
+# Subtest: label rollup only pairs real subsequent bars, never counts a terminal close
+ok 9 - label rollup only pairs real subsequent bars, never counts a terminal close
+  ---
+  duration_ms: 23.589144
+  type: 'test'
+  ...
+# Subtest: unclassified boards and missing streaks cannot enter historical industry rank
+ok 10 - unclassified boards and missing streaks cannot enter historical industry rank
+  ---
+  duration_ms: 11.870378
+  type: 'test'
+  ...
+# Subtest: dated six-rule rows verify distinct stock and signal counts, preserving incomplete scope
+ok 11 - dated six-rule rows verify distinct stock and signal counts, preserving incomplete scope
+  ---
+  duration_ms: 491.501545
+  type: 'test'
+  ...
+# Subtest: dated score rows are distinct from the current market clock and must bind the historical receipt
+ok 12 - dated score rows are distinct from the current market clock and must bind the historical receipt
+  ---
+  duration_ms: 119.585486
+  type: 'test'
+  ...
+# Subtest: per-page receipts cannot reassign a signal from one condition to another across pages
+ok 13 - per-page receipts cannot reassign a signal from one condition to another across pages
+  ---
+  duration_ms: 2.198063
+  type: 'test'
+  ...
+# Subtest: retained fourteen board receipts require positive paired members, real provenance and dated prices
+ok 14 - retained fourteen board receipts require positive paired members, real provenance and dated prices
+  ---
+  duration_ms: 25.168009
+  type: 'test'
+  ...
+# Subtest: six-rule reasons require the original security, batch, quote, verdict and adjustment
+ok 15 - six-rule reasons require the original security, batch, quote, verdict and adjustment
+  ---
+  duration_ms: 41.504151
+  type: 'test'
+  ...
+# Subtest: shared board ordering preserves capitalization boundaries and stable ties
+ok 16 - shared board ordering preserves capitalization boundaries and stable ties
+  ---
+  duration_ms: 0.953124
+  type: 'test'
+  ...
+# Subtest: paired reviews retain exact provider levels, isolate missing levels and reject mismatched tiers
+ok 17 - paired reviews retain exact provider levels, isolate missing levels and reject mismatched tiers
+  ---
+  duration_ms: 155.12773
+  type: 'test'
+  ...
+# Subtest: FD142–148 an exact-day disclosure completes a delayed pair once without replacing its original or borrowing a clock
+ok 18 - FD142–148 an exact-day disclosure completes a delayed pair once without replacing its original or borrowing a clock
+  ---
+  duration_ms: 72.763007
+  type: 'test'
+  ...
+# Subtest: same-close declines retain unknown observations and isolate inconsistent breakdowns
+ok 19 - same-close declines retain unknown observations and isolate inconsistent breakdowns
+  ---
+  duration_ms: 0.864044
+  type: 'test'
+  ...
+# Subtest: same archived search row keeps its dated review after restart without replacing a live or ambiguous quote
+ok 20 - same archived search row keeps its dated review after restart without replacing a live or ambiguous quote
+  ---
+  duration_ms: 5.775443
+  type: 'test'
+  ...
+# Subtest: native stock study timestamp cannot certify a different receipt
+ok 21 - native stock study timestamp cannot certify a different receipt
+  ---
+  duration_ms: 18.04662
+  type: 'test'
+  ...
+# Subtest: same-day receipts cannot use a live publication or next-day clock
+ok 22 - same-day receipts cannot use a live publication or next-day clock
+  ---
+  duration_ms: 0.835072
+  type: 'test'
+  ...
+# Subtest: a matching scan cannot substitute another receipt for the selected stock
+ok 23 - a matching scan cannot substitute another receipt for the selected stock
+  ---
+  duration_ms: 1.033791
+  type: 'test'
+  ...
+# Subtest: browser checks the same Tencent precision at both sides of the half step
+ok 24 - browser checks the same Tencent precision at both sides of the half step
+  ---
+  duration_ms: 224.724621
+  type: 'test'
+  ...
+# Subtest: the Shanghai half-step needs a reported THS close receipt and cannot stack a volume tolerance
+ok 25 - the Shanghai half-step needs a reported THS close receipt and cannot stack a volume tolerance
+  ---
+  duration_ms: 0.91592
+  type: 'test'
+  ...
+# Subtest: a reported daily chart can bind a close when search returned a retained market row
+ok 26 - a reported daily chart can bind a close when search returned a retained market row
+  ---
+  duration_ms: 6.794979
+  type: 'test'
+  ...
+# Subtest: an explicit review may read a distinct same-day close after a stale dashboard was excluded
+ok 27 - an explicit review may read a distinct same-day close after a stale dashboard was excluded
+  ---
+  duration_ms: 92.486202
+  type: 'test'
+  ...
+# Subtest: closed session distinguishes a one-cent move from an unchanged price despite rounded feed return
+ok 28 - closed session distinguishes a one-cent move from an unchanged price despite rounded feed return
+  ---
+  duration_ms: 1873.099779
+  type: 'test'
+  ...
+# Subtest: formal shrink, turnover and breakout rules retain strict bounds and prior windows
+ok 29 - formal shrink, turnover and breakout rules retain strict bounds and prior windows
+  ---
+  duration_ms: 8.581822
+  type: 'test'
+  ...
+# Subtest: missing turnover history is unknown and conflicting or withdrawn inputs cannot be reviewed
+ok 30 - missing turnover history is unknown and conflicting or withdrawn inputs cannot be reviewed
+  ---
+  duration_ms: 27.138715
+  type: 'test'
+  ...
+# Subtest: read-only route evidence keeps sample, market and execution scopes distinct
+ok 31 - read-only route evidence keeps sample, market and execution scopes distinct
+  ---
+  duration_ms: 853.069737
+  type: 'test'
+  ...
+# Subtest: UI verifies score components, sample counts, date and no trading authority
+ok 32 - UI verifies score components, sample counts, date and no trading authority
+  ---
+  duration_ms: 154.503271
+  type: 'test'
+  ...
+# Subtest: market pass records missing history, partial score inputs and true hits separately
+ok 33 - market pass records missing history, partial score inputs and true hits separately
+  ---
+  duration_ms: 1841.918581
+  type: 'test'
+  ...
+# Subtest: STAR turnover keeps exact odd shares and normalizes only the strategy input to lots
+ok 34 - STAR turnover keeps exact odd shares and normalizes only the strategy input to lots
+  ---
+  duration_ms: 1.134705
+  type: 'test'
+  ...
+# Subtest: half lot requires exact shares, matching OHLC and independently reported rounded amounts
+ok 35 - half lot requires exact shares, matching OHLC and independently reported rounded amounts
+  ---
+  duration_ms: 15.670909
+  type: 'test'
+  ...
+# Subtest: short listings may provide turnover evidence without satisfying the full strategy window
+ok 36 - short listings may provide turnover evidence without satisfying the full strategy window
+  ---
+  duration_ms: 0.581373
+  type: 'test'
+  ...
+# Subtest: snapshot-bound 36-rule detail forbids cross-scope or ambiguous batch ids
+ok 37 - snapshot-bound 36-rule detail forbids cross-scope or ambiguous batch ids
+  ---
+  duration_ms: 5.669918
+  type: 'test'
+  ...
+# Subtest: a partial five-session turnover window stays unknown without suppressing independent breakouts
+ok 38 - a partial five-session turnover window stays unknown without suppressing independent breakouts
+  ---
+  duration_ms: 1.235576
+  type: 'test'
+  ...
+# Subtest: a balanced empty daily directory produces diagnostics only and recovers on the next generation
+ok 39 - a balanced empty daily directory produces diagnostics only and recovers on the next generation
+  ---
+  duration_ms: 7287.268728
+  type: 'test'
+  ...
+# Subtest: daily scan uses THS precision at 3 lots, preserves both raw values, isolates 301 shares
+ok 40 - daily scan uses THS precision at 3 lots, preserves both raw values, isolates 301 shares
+  ---
+  duration_ms: 7.836195
+  type: 'test'
+  ...
+# Subtest: conflicting turnover preserves the original open 7% and closed 5% price bounds
+ok 41 - conflicting turnover preserves the original open 7% and closed 5% price bounds
+  ---
+  duration_ms: 10.620151
+  type: 'test'
+  ...
+# Subtest: counts observed market breadth without fabricated values
+ok 42 - counts observed market breadth without fabricated values
+  ---
+  duration_ms: 5.865056
+  type: 'test'
+  ...
+# Subtest: rejects low coverage instead of reporting misleading market regime
+ok 43 - rejects low coverage instead of reporting misleading market regime
+  ---
+  duration_ms: 1.130097
+  type: 'test'
+  ...
+# Subtest: does not double count duplicates or suspended quotes
+ok 44 - does not double count duplicates or suspended quotes
+  ---
+  duration_ms: 0.553702
+  type: 'test'
+  ...
+# Subtest: rejects future snapshot and missing provenance
+ok 45 - rejects future snapshot and missing provenance
+  ---
+  duration_ms: 0.225807
+  type: 'test'
+  ...
+# Subtest: never guesses daily price limits from percent change alone
+ok 46 - never guesses daily price limits from percent change alone
+  ---
+  duration_ms: 2.154043
+  type: 'test'
+  ...
+# Subtest: withdrawn or malformed market evidence cannot contribute to qualified breadth or recent structure
+ok 47 - withdrawn or malformed market evidence cannot contribute to qualified breadth or recent structure
+  ---
+  duration_ms: 7.358363
+  type: 'test'
+  ...
+# Subtest: sample amounts accept legacy or explicit reported CNY and volumes require explicit units
+ok 48 - sample amounts accept legacy or explicit reported CNY and volumes require explicit units
+  ---
+  duration_ms: 1.312911
+  type: 'test'
+  ...
+# Subtest: historical breadth does not qualify stale, mixed-clock or future-at-receipt quotes for decisions
+ok 49 - historical breadth does not qualify stale, mixed-clock or future-at-receipt quotes for decisions
+  ---
+  duration_ms: 1.843447
+  type: 'test'
+  ...
+# Subtest: an unchanged quote with zero volume is not a confirmed flat trade
+ok 50 - an unchanged quote with zero volume is not a confirmed flat trade
+  ---
+  duration_ms: 1.053084
+  type: 'test'
+  ...
+# Subtest: 同批涨跌分布排除冲突和缺档，未覆盖仅影响名册边界，不改判断门禁
+ok 51 - 同批涨跌分布排除冲突和缺档，未覆盖仅影响名册边界，不改判断门禁
+  ---
+  duration_ms: 7.024043
+  type: 'test'
+  ...
+# Subtest: 历史观测即使带评分也只描述，日期或来源混用不展示分布
+ok 52 - 历史观测即使带评分也只描述，日期或来源混用不展示分布
+  ---
+  duration_ms: 47.210249
+  type: 'test'
+  ...
+# Subtest: 观测与日档按同一有效集合区分真实零、缺标记、冲突和重复
+ok 53 - 观测与日档按同一有效集合区分真实零、缺标记、冲突和重复
+  ---
+  duration_ms: 20.061192
+  type: 'test'
+  ...
+# Subtest: classifies sourced observed breadth with independently dated scores
+ok 54 - classifies sourced observed breadth with independently dated scores
+  ---
+  duration_ms: 12.928674
+  type: 'test'
+  ...
+# Subtest: insufficient coverage blocks regime and weights
+ok 55 - insufficient coverage blocks regime and weights
+  ---
+  duration_ms: 13.708889
+  type: 'test'
+  ...
+# Subtest: missing scores do not silently default to neutral
+ok 56 - missing scores do not silently default to neutral
+  ---
+  duration_ms: 1.015287
+  type: 'test'
+  ...
+# Subtest: rejects score source or trading-date mismatch
+ok 57 - rejects score source or trading-date mismatch
+  ---
+  duration_ms: 0.711511
+  type: 'test'
+  ...
+# Subtest: rejects out-of-range score rather than clipping it silently
+ok 58 - rejects out-of-range score rather than clipping it silently
+  ---
+  duration_ms: 0.578984
+  type: 'test'
+  ...
+# Subtest: historical identity stays separate from scoring, names never join codes or dates
+ok 59 - historical identity stays separate from scoring, names never join codes or dates
+  ---
+  duration_ms: 82.918135
+  type: 'test'
+  ...
+# Subtest: observed regime research endpoint requires POST and editor access
+ok 60 - observed regime research endpoint requires POST and editor access
+  ---
+  duration_ms: 2.890783
+  type: 'test'
+  ...
+# Subtest: observed regime endpoint bounds payload and uses source-bound classification
+ok 61 - observed regime endpoint bounds payload and uses source-bound classification
+  ---
+  duration_ms: 1.621679
+  type: 'test'
+  ...
+# Subtest: original strategy dashboard remains separate from research classification
+ok 62 - original strategy dashboard remains separate from research classification
+  ---
+  duration_ms: 3.07302
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12571.163931

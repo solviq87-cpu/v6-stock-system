@@ -1,0 +1,749 @@
+{
+  "paths": {
+    "fayo-1151-browser/review-79330c88/schedule/live.json": "e4060885b63b65d630a8701e972dfdecca3cf61c02aa7d55c222e579668d2df9",
+    "fayo-1151-browser/focus-gaps.json": "3155d22a64185e94521ec0491134c75b42b74c64e2bdc55a723326832a074496",
+    "fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "fayo-1149-focus-afternoon.json": "b43208e1676cf3953556e4f204a6d8a5561683fbe4e56e718bbae8dad75d93f6"
+  },
+  "collector": {
+    "file": "V6_BO/scripts/verify-1149-intraday.py",
+    "fromLine": 348,
+    "toLine": 407,
+    "sha256": "799f77c10e21d262384a4c5492c541e8929e3f79f48806d3d455dada90141e29",
+    "fieldsFrom": "same-session /api/diag backoff.focusQuotes and backoff.marketRequests, compared with Chromium panel.inner_text",
+    "sourceSnapshots": [
+      {
+        "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+        "day": "2026-12-25",
+        "window": "am",
+        "serviceStart": 1798161180259,
+        "validationStart": "2026-12-25T09:30:00+08:00"
+      },
+      {
+        "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+        "day": "2026-12-25",
+        "window": "pm",
+        "serviceStart": 1798174800102,
+        "validationStart": "2026-12-25T13:00:00+08:00"
+      }
+    ]
+  },
+  "ids": "C12 MD06 MD07 MD15 MD36",
+  "checked": 240,
+  "screens": [
+    {
+      "day": "2026-12-25",
+      "session": "am",
+      "width": 1440,
+      "snapshotTime": 1798169377878,
+      "inputsEqual": true,
+      "providers": {
+        "eastmoney": {
+          "checked": 30,
+          "latest": {
+            "requested": 11,
+            "auditable": 0,
+            "eligible15s": 0
+          },
+          "health": {
+            "circuit": {
+              "openings": 94,
+              "refused": 18297,
+              "recoveries": 34,
+              "resumeAt": 1798169415798,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 22,
+              "refused": 156,
+              "recoveries": 4,
+              "resumeAt": 1798168499513,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 0,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 0,
+            "receivedOver10": 0,
+            "sourceRepeated": 0,
+            "advancedReceived5To10": 0,
+            "receivedGapMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceAdvanceMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "receiveDelayMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "withoutPrevious": 0
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2456,
+            "可核对股次": 0,
+            "发布时窗内股次": 0,
+            "到达已过期": 0,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 22,
+            "未派发股次": 2434,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "0f5df242456690dbadedbeaf9ad215b69ff8605c9a8fbd7e18cecfa7a8871746",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        },
+        "tencent": {
+          "checked": 30,
+          "latest": {
+            "requested": 11,
+            "auditable": 11,
+            "eligible15s": 11
+          },
+          "health": {
+            "circuit": {
+              "openings": 0,
+              "refused": 0,
+              "recoveries": 0,
+              "resumeAt": null,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 52,
+              "refused": 26258,
+              "recoveries": 14,
+              "resumeAt": null,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 2441,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 1,
+            "received5To10": 1337,
+            "receivedOver10": 0,
+            "sourceRepeated": 138,
+            "advancedReceived5To10": 1281,
+            "receivedGapMs": {
+              "count": 2351,
+              "min": 1883,
+              "max": 8825
+            },
+            "sourceAdvanceMs": {
+              "count": 2213,
+              "min": 3000,
+              "max": 15000
+            },
+            "receiveDelayMs": {
+              "count": 2213,
+              "min": 840,
+              "max": 9220
+            },
+            "withoutPrevious": 89
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2456,
+            "可核对股次": 2445,
+            "发布时窗内股次": 2441,
+            "到达已过期": 4,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 11,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "380c9d47fe86639c8fcc23cdd02acf6add0d1bd791333f95570eff1c5b82b7b6",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        }
+      },
+      "decision": "最近一批首选 东方财富 · 选择时点 2026-12-25 11:29:29 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富"
+    },
+    {
+      "day": "2026-12-25",
+      "session": "am",
+      "width": 390,
+      "snapshotTime": 1798169383877,
+      "inputsEqual": true,
+      "providers": {
+        "eastmoney": {
+          "checked": 30,
+          "latest": {
+            "requested": 11,
+            "auditable": 0,
+            "eligible15s": 0
+          },
+          "health": {
+            "circuit": {
+              "openings": 94,
+              "refused": 18301,
+              "recoveries": 34,
+              "resumeAt": 1798169415798,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 22,
+              "refused": 156,
+              "recoveries": 4,
+              "resumeAt": 1798168499513,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 0,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 0,
+            "receivedOver10": 0,
+            "sourceRepeated": 0,
+            "advancedReceived5To10": 0,
+            "receivedGapMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceAdvanceMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "receiveDelayMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "withoutPrevious": 0
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2458,
+            "可核对股次": 0,
+            "发布时窗内股次": 0,
+            "到达已过期": 0,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 22,
+            "未派发股次": 2436,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "80f38708b14fd6c83ed99a5cd0efdc6f8a0790bc84b9728493578105305aff60",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        },
+        "tencent": {
+          "checked": 30,
+          "latest": {
+            "requested": 11,
+            "auditable": 11,
+            "eligible15s": 11
+          },
+          "health": {
+            "circuit": {
+              "openings": 0,
+              "refused": 0,
+              "recoveries": 0,
+              "resumeAt": null,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 52,
+              "refused": 26258,
+              "recoveries": 14,
+              "resumeAt": null,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 2444,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 1,
+            "received5To10": 1339,
+            "receivedOver10": 0,
+            "sourceRepeated": 136,
+            "advancedReceived5To10": 1283,
+            "receivedGapMs": {
+              "count": 2354,
+              "min": 1883,
+              "max": 8825
+            },
+            "sourceAdvanceMs": {
+              "count": 2218,
+              "min": 3000,
+              "max": 15000
+            },
+            "receiveDelayMs": {
+              "count": 2218,
+              "min": 840,
+              "max": 9220
+            },
+            "withoutPrevious": 89
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2458,
+            "可核对股次": 2447,
+            "发布时窗内股次": 2444,
+            "到达已过期": 3,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 11,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "03108e1048be377e872e890419222c93b026eb7a2a262f59bcb9cc05998739fa",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        }
+      },
+      "decision": "最近一批首选 东方财富 · 选择时点 2026-12-25 11:29:41 · 选择依据 未满足连续三批同样本接管条件 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富"
+    },
+    {
+      "day": "2026-12-25",
+      "session": "pm",
+      "width": 1440,
+      "snapshotTime": 1798181794746,
+      "inputsEqual": true,
+      "providers": {
+        "eastmoney": {
+          "checked": 30,
+          "latest": {
+            "requested": 9,
+            "auditable": 0,
+            "eligible15s": 0
+          },
+          "health": {
+            "circuit": {
+              "openings": 113,
+              "refused": 27542,
+              "recoveries": 36,
+              "resumeAt": 1798182393647,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 22,
+              "refused": 0,
+              "recoveries": 4,
+              "resumeAt": 1798168499513,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 0,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 0,
+            "receivedOver10": 0,
+            "sourceRepeated": 0,
+            "advancedReceived5To10": 0,
+            "receivedGapMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceAdvanceMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "receiveDelayMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "withoutPrevious": 0
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2019,
+            "可核对股次": 0,
+            "发布时窗内股次": 0,
+            "到达已过期": 0,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 2019,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "fe5f989d9347e9cc8ea34e5a58020e3f416544ac99ed56865f8dafd96bc21a64",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        },
+        "tencent": {
+          "checked": 30,
+          "latest": {
+            "requested": 9,
+            "auditable": 9,
+            "eligible15s": 9
+          },
+          "health": {
+            "circuit": {
+              "openings": 0,
+              "refused": 0,
+              "recoveries": 0,
+              "resumeAt": null,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 73,
+              "refused": 26912,
+              "recoveries": 16,
+              "resumeAt": 1798182190730,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 2009,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 1043,
+            "receivedOver10": 0,
+            "sourceRepeated": 47,
+            "advancedReceived5To10": 1032,
+            "receivedGapMs": {
+              "count": 1939,
+              "min": 1605,
+              "max": 9141
+            },
+            "sourceAdvanceMs": {
+              "count": 1892,
+              "min": 3000,
+              "max": 12000
+            },
+            "receiveDelayMs": {
+              "count": 1892,
+              "min": 1275,
+              "max": 8942
+            },
+            "withoutPrevious": 70
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2019,
+            "可核对股次": 2010,
+            "发布时窗内股次": 2009,
+            "到达已过期": 1,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 9,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "905897bdec1efcf3d1a51b38588636fb7301cf374139b97e1b63077d3d85bf9d",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        }
+      },
+      "decision": "最近一批首选 东方财富 · 选择时点 2026-12-25 14:56:30 · 选择依据 未满足连续三批同样本接管条件 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富"
+    },
+    {
+      "day": "2026-12-25",
+      "session": "pm",
+      "width": 390,
+      "snapshotTime": 1798181801354,
+      "inputsEqual": true,
+      "providers": {
+        "eastmoney": {
+          "checked": 30,
+          "latest": {
+            "requested": 9,
+            "auditable": 0,
+            "eligible15s": 0
+          },
+          "health": {
+            "circuit": {
+              "openings": 113,
+              "refused": 27547,
+              "recoveries": 36,
+              "resumeAt": 1798182393647,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 22,
+              "refused": 0,
+              "recoveries": 4,
+              "resumeAt": 1798168499513,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 0,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 0,
+            "receivedOver10": 0,
+            "sourceRepeated": 0,
+            "advancedReceived5To10": 0,
+            "receivedGapMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceAdvanceMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "receiveDelayMs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "withoutPrevious": 0
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2019,
+            "可核对股次": 0,
+            "发布时窗内股次": 0,
+            "到达已过期": 0,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 2019,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "b2c38c593997cff24345ed6e4f6bd9f5ee6d4a955ffa90d4abe312510a56481b",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        },
+        "tencent": {
+          "checked": 30,
+          "latest": {
+            "requested": 9,
+            "auditable": 9,
+            "eligible15s": 9
+          },
+          "health": {
+            "circuit": {
+              "openings": 0,
+              "refused": 0,
+              "recoveries": 0,
+              "resumeAt": null,
+              "probing": false
+            },
+            "historyCircuit": {
+              "openings": 73,
+              "refused": 26915,
+              "recoveries": 16,
+              "resumeAt": 1798182190730,
+              "probing": false
+            }
+          },
+          "source": {
+            "eligible": 2009,
+            "outsideSession": 0,
+            "unverified": 0,
+            "reusedReceipt": 0,
+            "abnormalOrder": 0,
+            "received5To10": 1052,
+            "receivedOver10": 0,
+            "sourceRepeated": 46,
+            "advancedReceived5To10": 1041,
+            "receivedGapMs": {
+              "count": 1939,
+              "min": 1605,
+              "max": 9141
+            },
+            "sourceAdvanceMs": {
+              "count": 1893,
+              "min": 3000,
+              "max": 12000
+            },
+            "receiveDelayMs": {
+              "count": 1893,
+              "min": 1275,
+              "max": 8942
+            },
+            "withoutPrevious": 70
+          },
+          "screenCountsOnly": {
+            "逻辑请求股次": 2019,
+            "可核对股次": 2010,
+            "发布时窗内股次": 2009,
+            "到达已过期": 1,
+            "汇总等待过期": 0,
+            "因争议拦下股次": 0,
+            "其他无效": 0,
+            "缺行": 0,
+            "请求不可用股次": 0,
+            "未派发股次": 9,
+            "已返回但受限撤下股次": 0
+          },
+          "digest": "77596aeba1704c43328b962434cea1f5bac9dc07904ce62907d8ab8c962b0653",
+          "windowBatches": 128,
+          "bothEmpty": 1
+        }
+      },
+      "decision": "最近一批首选 东方财富 · 选择时点 2026-12-25 14:56:35 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富"
+    }
+  ],
+  "earlier": [
+    {
+      "session": "am",
+      "samples": 208,
+      "emptyPairedWindow": {
+        "count": 2,
+        "batches": 128,
+        "asOf": 1798165352203
+      },
+      "overruns": {
+        "tencent": {
+          "maxMs": 12454,
+          "asOf": 1798168287205,
+          "pairs": 3948
+        }
+      }
+    },
+    {
+      "session": "pm",
+      "samples": 202,
+      "emptyPairedWindow": {
+        "count": 3,
+        "batches": 128,
+        "asOf": 1798180812655
+      },
+      "overruns": {}
+    }
+  ],
+  "earlier22": {
+    "revision": "a6acc29cc6b7d8479c40d3a476a16fba64a2c13f",
+    "overlapping": 23,
+    "last": {
+      "at": 1797917993755,
+      "providers": {
+        "eastmoney": {
+          "day": "2026-12-22",
+          "window": "afternoon-continuous-window",
+          "asOf": 1797917991746,
+          "readAt": 1797917993747,
+          "batches": 128,
+          "requested": 3518,
+          "inWindow": 0,
+          "notDispatched": 3438,
+          "unavailable": 80,
+          "noRow": 0,
+          "staleAtReceipt": 0,
+          "expiredWaiting": 0,
+          "pairedBatches": 128,
+          "pairedEmpty": 15,
+          "consecutiveEmpty": 128,
+          "gap": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "advanced": 0,
+          "over10": 0,
+          "sourceRepeated": 0,
+          "delay": {
+            "count": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        "tencent": {
+          "day": "2026-12-22",
+          "window": "afternoon-continuous-window",
+          "asOf": 1797917991746,
+          "readAt": 1797917993747,
+          "batches": 128,
+          "requested": 3518,
+          "inWindow": 3354,
+          "notDispatched": 164,
+          "unavailable": 0,
+          "noRow": 0,
+          "staleAtReceipt": 0,
+          "expiredWaiting": 0,
+          "pairedBatches": 128,
+          "pairedEmpty": 15,
+          "consecutiveEmpty": 2,
+          "gap": {
+            "count": 3228,
+            "min": 3129,
+            "max": 6243
+          },
+          "advanced": 2028,
+          "over10": 0,
+          "sourceRepeated": 60,
+          "delay": {
+            "count": 3168,
+            "min": 861,
+            "max": 9636
+          }
+        }
+      }
+    }
+  },
+  "naturalOrder": {
+    "requested": 1590,
+    "returned": 1589,
+    "verified": 1589,
+    "eligible": 1589,
+    "repeats": 33,
+    "older": 0,
+    "advances": 1471,
+    "noDispatch": 0
+  },
+  "controlledReverse": {
+    "tested": 84,
+    "invalid": 84,
+    "afterGap": 0,
+    "resumed": 84
+  },
+  "ticker": "605318",
+  "tickerPairs": [
+    {
+      "receivedDeltaMs": 5851,
+      "publishedDeltaMs": 5848,
+      "sourceDeltaMs": 6000,
+      "delayMs": 4339,
+      "within5To10": true
+    },
+    {
+      "receivedDeltaMs": 4025,
+      "publishedDeltaMs": 4026,
+      "sourceDeltaMs": 3000,
+      "delayMs": 5364,
+      "within5To10": false
+    },
+    {
+      "receivedDeltaMs": 5288,
+      "publishedDeltaMs": 5290,
+      "sourceDeltaMs": 9000,
+      "delayMs": 1652,
+      "within5To10": true
+    }
+  ],
+  "scope": "Stored browser aggregate and card text agree on tested fields. No individual quotes inferred from overlapping windows. Screen-only count identities are internal checks. No natural recovery, last-success or archive proof inferred."
+}

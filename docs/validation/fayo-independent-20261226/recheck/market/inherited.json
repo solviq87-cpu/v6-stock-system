@@ -1,0 +1,226 @@
+{
+  "scope": "Static prior evidence only. Legacy screens were captured at their original versions. No renewed viewer run or notification.",
+  "books": {
+    "handoff": {
+      "hash": "be7467a5f0ef9800576cd1c8ada6e1ed196f9db0f388c9ac6e2aa3ba2bf55d79",
+      "entries": 10
+    },
+    "recovery-MD03": {
+      "hash": "b65dae0a667fec0db2caa9648512f5dca567e4f7c49029b891d13dba438a60ef",
+      "entries": 9
+    }
+  },
+  "evidence": {
+    "E001": {
+      "path": "docs/validation/fayo-1149-radar230.json",
+      "sha256": "a4229c5d69063b088dc438f0555ca0f525e89d104a033774cff7cf1625ae585e"
+    },
+    "E062": {
+      "path": "docs/validation/fayo-1151-browser/10584ca5/radar-checks.json",
+      "sha256": "c105238d007e5e796d56eb3acfc373ca6158abd8710ef1431e18e1feec87c8a6"
+    },
+    "E066": {
+      "path": "docs/validation/fayo-1149-scope205.json",
+      "sha256": "660040098f988ba50b7f302cb0226a3eedcf6b832a2acbbcb81870b5be29c0da"
+    },
+    "E004": {
+      "path": "docs/validation/fayo-1149-radar213.json",
+      "sha256": "7f1b8630ef0d8e711d8cf18decf3de57ee8ef33bfaceaa928e8a7d76a9c6e6b9"
+    },
+    "E002": {
+      "path": "docs/validation/fayo-1151-browser/radar-queue-f9779aec.json",
+      "sha256": "a62890af2e0a0fd4b66de65f7a776c4f3c50fa02bdc501e2c335a5ca701f099f"
+    },
+    "E063": {
+      "path": "docs/validation/fayo-1151-browser/radar-discovery-f9779aec.json",
+      "sha256": "a63d9e6d64b760b471a0e4d85ef77d7e811fd280ca4f6ff5e6d8dbd34c7a4391"
+    },
+    "E065": {
+      "path": "docs/validation/fayo-1151-browser/10584ca5/exchange-batches.json",
+      "sha256": "c814a2e0ec7cae8cffd9d18cf50a8daf21be1eab3e5b95341b0234d6e95c4dea"
+    }
+  },
+  "R01": [
+    {
+      "originalRole": "edit",
+      "width": 1440,
+      "counts": {
+        "batchAt": 1798007435065,
+        "rising": 688,
+        "falling": 4831,
+        "flat": 55,
+        "changeUnknown": 9
+      },
+      "denominator": 5583,
+      "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f"
+    },
+    {
+      "originalRole": "view",
+      "width": 390,
+      "counts": {
+        "batchAt": 1798007435065,
+        "rising": 688,
+        "falling": 4831,
+        "flat": 55,
+        "changeUnknown": 9
+      },
+      "denominator": 5583,
+      "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f"
+    }
+  ],
+  "R06": {
+    "day": "2026-12-21",
+    "records": 936,
+    "roots": 34,
+    "dayDigest": "8ff2a89c63f9ed7e31f9776cd1c6e0792d22f8c241a7f1707949c78ad1341714",
+    "earlierDay": "2026-12-18",
+    "earlierRows": 0,
+    "holidayStatus": 400,
+    "unchanged": true,
+    "laterResponseRejected": true
+  },
+  "R03_R04_R07_R14": {
+    "queues": [
+      {
+        "proof": 4,
+        "role": "edit",
+        "width": 1440,
+        "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "completed": [
+          0,
+          3230,
+          5583
+        ],
+        "lastLine": "2026/12/23 14:35:48 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583"
+      },
+      {
+        "proof": 4,
+        "role": "view",
+        "width": 390,
+        "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "completed": [
+          70,
+          5583
+        ],
+        "lastLine": "2026/12/23 14:35:48 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583"
+      },
+      {
+        "proof": 2,
+        "role": "edit",
+        "width": 1440,
+        "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "completed": [
+          0,
+          4950,
+          5583
+        ],
+        "lastLine": "2026/12/23 14:35:46 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583"
+      },
+      {
+        "proof": 2,
+        "role": "view",
+        "width": 390,
+        "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "completed": [
+          0,
+          5583
+        ],
+        "lastLine": "2026/12/23 14:35:46 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583"
+      },
+      {
+        "proof": 63,
+        "role": "edit",
+        "width": 1440,
+        "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "completed": [
+          0,
+          960,
+          3140,
+          5583
+        ],
+        "lastLine": "2026/12/23 13:50:34 · 原公开队列待处理 0 只 · 批次 08ff0521edfa · 原名册实算 5583/5583 · 已处理 5583/5583"
+      },
+      {
+        "proof": 63,
+        "role": "view",
+        "width": 390,
+        "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "completed": [
+          3100,
+          5583
+        ],
+        "lastLine": "2026/12/23 13:50:34 · 原公开队列待处理 0 只 · 批次 08ff0521edfa · 原名册实算 5583/5583 · 已处理 5583/5583"
+      }
+    ],
+    "distinctVersions": 2,
+    "activeCards": 7,
+    "olderCard": "000573"
+  },
+  "naturalPM": {
+    "count": 12,
+    "reportedBasePositions": 67008,
+    "nativeSpeed": 0,
+    "terminalEvaluated": 0,
+    "terminalReusedRange": [
+      5575,
+      5584
+    ],
+    "coverageTurnover": {
+      "SZSE": {
+        "checked": 34872,
+        "serviceReconciled": 34848,
+        "equalAt2dp": 31315,
+        "smallDifference": 2319,
+        "beyondReference": 1238,
+        "notEligible": 24
+      },
+      "BSE": {
+        "checked": 4320,
+        "serviceReconciled": 4320,
+        "equalAt2dp": 4131,
+        "smallDifference": 105,
+        "beyondReference": 84
+      }
+    },
+    "source": {
+      "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+      "day": "2026-12-25",
+      "window": "pm",
+      "serviceStart": 1798174800102,
+      "validationStart": "2026-12-25T13:00:00+08:00"
+    },
+    "scope": "Terminal reuse is not a reconstructed full scan."
+  },
+  "MD03": {
+    "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+    "sourceSha": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "maxStartErrorMs": 1,
+    "utc": "2026-12-26T06:32:49.841Z",
+    "end": "2026-12-26T06:32:58.390Z",
+    "wireCount": 7,
+    "sources": {
+      "eastmoney": {
+        "total": 2,
+        "success": 2,
+        "failedInRow": 0
+      },
+      "tencent": {
+        "total": 2,
+        "success": 2,
+        "failedInRow": 0
+      },
+      "sina": {
+        "total": 2,
+        "success": 2,
+        "failedInRow": 0
+      },
+      "ths": {
+        "total": 1,
+        "success": 0,
+        "failedInRow": 1,
+        "lastFailureCode": 502
+      }
+    },
+    "boundary": "Transmission accounting only. Never infer quote correctness, a sustained provider rate or an unused retry authorization from these counts."
+  }
+}

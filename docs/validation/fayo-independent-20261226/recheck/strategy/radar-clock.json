@@ -1,0 +1,76 @@
+{
+  "repo": "solviq87-cpu/v6-stock-system",
+  "method": "GitHub push runs matching head SHA, then execution jobs and checkout log timestamps. No job output, authorization data or provider bytes copied. Earliest run references do not prove exchange receipt times. The displayed matching log time is an upper bound.",
+  "runs": {
+    "41d5e405c23310eb356827a950dabc247598d7a6": [
+      {
+        "id": 50993142635
+      },
+      {
+        "id": 50993142703
+      }
+    ],
+    "0a3ee79f23b477359366f232197ecfd2fa08a08b": [
+      {
+        "id": 51053526734
+      },
+      {
+        "id": 51053526761
+      }
+    ],
+    "6c1d7399ec03d269a812cc0ba1f3be6eb7d4aed1": [
+      {
+        "id": 51050342317
+      },
+      {
+        "id": 51050342607
+      }
+    ],
+    "1dff91bfdd186863389c0fe1a6f0c6cf1f845ec9": [
+      {
+        "id": 51011766168
+      },
+      {
+        "id": 51011766171
+      }
+    ]
+  },
+  "jobs": {
+    "41d5e405c23310eb356827a950dabc247598d7a6": {
+      "run_id": 50993142703,
+      "job_id": 157428205568,
+      "logStart": "2026-12-22T06:44:23.0770747Z",
+      "shaMatches": 3,
+      "firstSha": "2026-12-22T06:44:27.9163841Z",
+      "lastSha": "2026-12-22T06:44:34.6591544Z",
+      "fullCommitLine": "2026-12-22T06:44:34.6591544Z"
+    },
+    "0a3ee79f23b477359366f232197ecfd2fa08a08b": {
+      "run_id": 51053526734,
+      "job_id": 157631384977,
+      "logStart": "2026-12-22T12:08:21.9727209Z",
+      "shaMatches": 3,
+      "firstSha": "2026-12-22T12:08:23.1557417Z",
+      "lastSha": "2026-12-22T12:08:30.5896949Z",
+      "fullCommitLine": "2026-12-22T12:08:30.5896949Z"
+    },
+    "6c1d7399ec03d269a812cc0ba1f3be6eb7d4aed1": {
+      "run_id": 51050342317,
+      "job_id": 157620578900,
+      "logStart": "2026-12-22T11:51:45.6865521Z",
+      "shaMatches": 3,
+      "firstSha": "2026-12-22T11:51:46.7198419Z",
+      "lastSha": "2026-12-22T11:51:53.4882009Z",
+      "fullCommitLine": "2026-12-22T11:51:53.4882009Z"
+    },
+    "1dff91bfdd186863389c0fe1a6f0c6cf1f845ec9": {
+      "run_id": 51011766168,
+      "job_id": 157489589908,
+      "logStart": "2026-12-22T08:33:14.5944800Z",
+      "shaMatches": 3,
+      "firstSha": "2026-12-22T08:33:15.9252087Z",
+      "lastSha": "2026-12-22T08:33:23.8556318Z",
+      "fullCommitLine": "2026-12-22T08:33:23.8556318Z"
+    }
+  }
+}

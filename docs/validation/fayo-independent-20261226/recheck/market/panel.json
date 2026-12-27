@@ -1,0 +1,260 @@
+{
+  "venue": "SZSE",
+  "mode": "retrospective only",
+  "firstKnown": "Every weekly file was received after its covered sessions",
+  "asOfChecks": "Use panel.cjs for original knownAt guard. No person, order, real-time signal or forward result.",
+  "denominator": "Daily stock report IDs checked against listing through day before delisting. Quote activity is independent of eligibility.",
+  "total": {
+    "first": "2026-08-24",
+    "last": "2026-12-25",
+    "sessions": 84,
+    "rawRows": 247168,
+    "a": 243905,
+    "main": 125506,
+    "chinext": 118399,
+    "b": 3095,
+    "preferred": 168,
+    "listedToday": 13,
+    "laterDelisted": 206,
+    "noTrade": 314,
+    "st": 9700,
+    "delistingPeriod": 30,
+    "up": 106590,
+    "down": 131885,
+    "flat": 5116,
+    "skipLimit": 96,
+    "touchedUpper": 4302,
+    "limitUpClose": 2921,
+    "limitDownClose": 920,
+    "openedUpper": 418,
+    "onePriceUpper": 201,
+    "onePriceLower": 125,
+    "adjacentReferenceChanges": 551
+  },
+  "last64": {
+    "first": "2026-09-21",
+    "last": "2026-12-25",
+    "sessions": 64,
+    "rawRows": 188386,
+    "a": 185923,
+    "main": 95626,
+    "chinext": 90297,
+    "b": 2335,
+    "preferred": 128,
+    "listedToday": 9,
+    "laterDelisted": 126,
+    "noTrade": 230,
+    "st": 7322,
+    "delistingPeriod": 30,
+    "up": 79097,
+    "down": 102875,
+    "flat": 3721,
+    "skipLimit": 73,
+    "touchedUpper": 3377,
+    "limitUpClose": 2283,
+    "limitDownClose": 822,
+    "openedUpper": 313,
+    "onePriceUpper": 143,
+    "onePriceLower": 111,
+    "adjacentReferenceChanges": 407
+  },
+  "last60": {
+    "first": "2026-09-28",
+    "last": "2026-12-25",
+    "sessions": 60,
+    "rawRows": 176619,
+    "a": 174316,
+    "main": 89650,
+    "chinext": 84666,
+    "b": 2183,
+    "preferred": 120,
+    "listedToday": 8,
+    "laterDelisted": 110,
+    "noTrade": 207,
+    "st": 6846,
+    "delistingPeriod": 30,
+    "up": 73919,
+    "down": 96692,
+    "flat": 3498,
+    "skipLimit": 70,
+    "touchedUpper": 3192,
+    "limitUpClose": 2148,
+    "limitDownClose": 804,
+    "openedUpper": 295,
+    "onePriceUpper": 131,
+    "onePriceLower": 109,
+    "adjacentReferenceChanges": 322
+  },
+  "new": [
+    {
+      "symbol": "301697",
+      "listedOn": "2026-09-01",
+      "origin": "szroster.xlsx#2901"
+    },
+    {
+      "symbol": "301688",
+      "listedOn": "2026-09-02",
+      "origin": "szroster.xlsx#2898"
+    },
+    {
+      "symbol": "301699",
+      "listedOn": "2026-09-09",
+      "origin": "szroster.xlsx#2902"
+    },
+    {
+      "symbol": "301689",
+      "listedOn": "2026-09-10",
+      "origin": "szroster.xlsx#2899"
+    },
+    {
+      "symbol": "301686",
+      "listedOn": "2026-09-22",
+      "origin": "szroster.xlsx#2896"
+    },
+    {
+      "symbol": "301716",
+      "listedOn": "2026-09-29",
+      "origin": "szroster.xlsx#2904"
+    },
+    {
+      "symbol": "001246",
+      "listedOn": "2026-09-30",
+      "origin": "szroster.xlsx#448"
+    },
+    {
+      "symbol": "301660",
+      "listedOn": "2026-10-13",
+      "origin": "szroster.xlsx#2883"
+    },
+    {
+      "symbol": "301569",
+      "listedOn": "2026-10-15",
+      "origin": "szroster.xlsx#2835"
+    },
+    {
+      "symbol": "301718",
+      "listedOn": "2026-10-22",
+      "origin": "szroster.xlsx#2906"
+    },
+    {
+      "symbol": "001381",
+      "listedOn": "2026-11-03",
+      "origin": "szroster.xlsx#517"
+    },
+    {
+      "symbol": "301661",
+      "listedOn": "2026-12-08",
+      "origin": "szroster.xlsx#2884"
+    },
+    {
+      "symbol": "301639",
+      "listedOn": "2026-12-23",
+      "origin": "szroster.xlsx#2879"
+    }
+  ],
+  "exits": [
+    {
+      "symbol": "000016",
+      "lastDate": "2026-10-22",
+      "delistedOn": "2026-10-23",
+      "origin": "delisted.xlsx#7"
+    },
+    {
+      "symbol": "301139",
+      "lastDate": "2026-10-27",
+      "delistedOn": "2026-10-28",
+      "origin": "delisted.xlsx#215"
+    },
+    {
+      "symbol": "002731",
+      "lastDate": "2026-11-12",
+      "delistedOn": "2026-11-13",
+      "origin": "delisted.xlsx#142"
+    },
+    {
+      "symbol": "002717",
+      "lastDate": "2026-12-11",
+      "delistedOn": "2026-12-14",
+      "origin": "delisted.xlsx#141"
+    }
+  ],
+  "missing": 0,
+  "extra": 0,
+  "duplicate": 0,
+  "invalidOHLC": 0,
+  "unexpectedZeroRows": 0,
+  "firstDayNameChangesOutsideComparisons": 0,
+  "matchedNameChanges": 60,
+  "stChanges": 22,
+  "haltEpisodes": 56,
+  "symbolsWithHalt": 53,
+  "interruptWithinSession": [
+    {
+      "symbol": "001381",
+      "halt": "2026-11-03 10:33:39",
+      "resume": "2026-11-03 10:43:40",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#446",
+      "seconds": 601
+    },
+    {
+      "symbol": "001381",
+      "halt": "2026-11-03 10:45:52",
+      "resume": "2026-11-03 10:55:53",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#447",
+      "seconds": 601
+    },
+    {
+      "symbol": "301718",
+      "halt": "2026-10-23 11:01:00",
+      "resume": "2026-10-23 11:11:01",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#519",
+      "seconds": 601
+    },
+    {
+      "symbol": "301569",
+      "halt": "2026-10-15 09:31:10",
+      "resume": "2026-10-15 09:41:11",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#596",
+      "seconds": 601
+    },
+    {
+      "symbol": "001246",
+      "halt": "2026-09-30 09:34:03",
+      "resume": "2026-09-30 09:44:04",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#648",
+      "seconds": 601
+    },
+    {
+      "symbol": "301139",
+      "halt": "2026-09-30 11:13:41",
+      "resume": "2026-09-30 11:23:42",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#658",
+      "seconds": 601
+    },
+    {
+      "symbol": "301686",
+      "halt": "2026-09-22 13:13:03",
+      "resume": "2026-09-22 13:23:04",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#695",
+      "seconds": 601
+    },
+    {
+      "symbol": "301686",
+      "halt": "2026-09-22 13:23:39",
+      "resume": "2026-09-22 13:33:40",
+      "reason": "盘中临时停牌",
+      "origin": "haltrange.xlsx#696",
+      "seconds": 601
+    }
+  ],
+  "flags": "ST derived only from dated abbreviation. Skip N, C and 退 for limit counts. No order queue estimates.",
+  "issueRows": [],
+  "referenceChanges": "Previous session close differs from exchange reference. Not proof of a distribution."
+}

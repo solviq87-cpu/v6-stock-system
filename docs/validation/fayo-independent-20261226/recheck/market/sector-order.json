@@ -1,0 +1,1345 @@
+{
+  "sourceSHA256": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+  "planSHA256": "d5400b5a1269d29812334023cd9647c3683c2634dd5a6351d0cc231e5f5b442e",
+  "nativeCases": 97,
+  "noDipNoCall": 6,
+  "refusedBackdated": 96,
+  "missingRejected": 96,
+  "summary": {
+    "original|close": {
+      "not-recovered-in-window": 2,
+      "recovered-observed": 11,
+      "no-dip": 1
+    },
+    "original|turnoverYi": {
+      "no-dip": 2,
+      "recovered-observed": 12
+    },
+    "original|changePct": {
+      "crossing-unconfirmed": 7,
+      "not-recovered-in-window": 7
+    },
+    "extension|close": {
+      "recovered-observed": 13,
+      "no-session-after-trough": 1
+    },
+    "extension|turnoverYi": {
+      "no-dip": 1,
+      "recovered-observed": 13
+    },
+    "extension|changePct": {
+      "recovered-observed": 12,
+      "not-recovered-in-window": 2
+    },
+    "original|amountCny": {
+      "no-dip": 2,
+      "recovered-observed": 17
+    }
+  },
+  "ranking": {
+    "original|close": {
+      "not-recovered-in-window": [
+        "399231 农林指数",
+        "399237 运输指数"
+      ],
+      "2026-11-27 confirmed 2026-11-30": [
+        "399232 采矿指数",
+        "399233 制造指数",
+        "399234 水电指数",
+        "399235 建筑指数",
+        "399236 批零指数",
+        "399239 IT指数",
+        "399240 金融指数",
+        "399241 地产指数",
+        "399242 商务指数",
+        "399243 科研指数",
+        "399244 公共指数"
+      ],
+      "no-dip": [
+        "399248 文化指数"
+      ]
+    },
+    "original|turnoverYi": {
+      "no-dip": [
+        "399231 农林指数",
+        "399233 制造指数"
+      ],
+      "2026-11-26 confirmed 2026-11-27": [
+        "399232 采矿指数",
+        "399235 建筑指数"
+      ],
+      "2026-11-27 confirmed 2026-11-30": [
+        "399234 水电指数",
+        "399236 批零指数",
+        "399237 运输指数",
+        "399239 IT指数",
+        "399240 金融指数",
+        "399242 商务指数",
+        "399243 科研指数",
+        "399244 公共指数",
+        "399248 文化指数"
+      ],
+      "2026-12-01 confirmed 2026-12-02": [
+        "399241 地产指数"
+      ]
+    },
+    "original|changePct": {
+      "crossing-unconfirmed": [
+        "399231 农林指数",
+        "399232 采矿指数",
+        "399234 水电指数",
+        "399236 批零指数",
+        "399237 运输指数",
+        "399240 金融指数",
+        "399241 地产指数"
+      ],
+      "not-recovered-in-window": [
+        "399233 制造指数",
+        "399235 建筑指数",
+        "399239 IT指数",
+        "399242 商务指数",
+        "399243 科研指数",
+        "399244 公共指数",
+        "399248 文化指数"
+      ]
+    },
+    "extension|close": {
+      "2026-12-08 confirmed 2026-12-09": [
+        "399231 农林指数"
+      ],
+      "2026-11-27 confirmed 2026-11-30": [
+        "399232 采矿指数",
+        "399233 制造指数",
+        "399234 水电指数",
+        "399235 建筑指数",
+        "399236 批零指数",
+        "399239 IT指数",
+        "399240 金融指数",
+        "399241 地产指数",
+        "399242 商务指数",
+        "399243 科研指数",
+        "399244 公共指数"
+      ],
+      "2026-12-10 confirmed 2026-12-11": [
+        "399237 运输指数"
+      ],
+      "no-session-after-trough": [
+        "399248 文化指数"
+      ]
+    },
+    "extension|turnoverYi": {
+      "no-dip": [
+        "399231 农林指数"
+      ],
+      "2026-11-26 confirmed 2026-11-27": [
+        "399232 采矿指数",
+        "399235 建筑指数"
+      ],
+      "2026-12-10 confirmed 2026-12-11": [
+        "399233 制造指数"
+      ],
+      "2026-11-27 confirmed 2026-11-30": [
+        "399234 水电指数",
+        "399236 批零指数",
+        "399237 运输指数",
+        "399239 IT指数",
+        "399240 金融指数",
+        "399242 商务指数",
+        "399243 科研指数",
+        "399244 公共指数",
+        "399248 文化指数"
+      ],
+      "2026-12-01 confirmed 2026-12-02": [
+        "399241 地产指数"
+      ]
+    },
+    "extension|changePct": {
+      "2026-12-07 confirmed 2026-12-08": [
+        "399231 农林指数",
+        "399232 采矿指数",
+        "399234 水电指数",
+        "399236 批零指数",
+        "399237 运输指数",
+        "399240 金融指数",
+        "399241 地产指数"
+      ],
+      "2026-12-14 confirmed 2026-12-15": [
+        "399233 制造指数"
+      ],
+      "not-recovered-in-window": [
+        "399235 建筑指数",
+        "399242 商务指数"
+      ],
+      "2026-12-16 confirmed 2026-12-17": [
+        "399239 IT指数",
+        "399243 科研指数"
+      ],
+      "2026-12-10 confirmed 2026-12-11": [
+        "399244 公共指数",
+        "399248 文化指数"
+      ]
+    },
+    "original|amountCny": {
+      "no-dip": [
+        "A 农林牧渔",
+        "C 制造业"
+      ],
+      "2026-11-26 confirmed 2026-11-27": [
+        "B 采矿业",
+        "E 建筑业",
+        "O 居民服务",
+        "S 综合"
+      ],
+      "2026-11-27 confirmed 2026-11-30": [
+        "D 水电煤气",
+        "F 批发零售",
+        "G 运输仓储",
+        "I 信息技术",
+        "J 金融业",
+        "L 商务服务",
+        "M 科研服务",
+        "N 公共环保",
+        "Q 卫生",
+        "R 文化传播"
+      ],
+      "2026-12-02 confirmed 2026-12-03": [
+        "H 住宿餐饮"
+      ],
+      "2026-11-30 confirmed 2026-12-01": [
+        "K 房地产"
+      ],
+      "2026-12-03 confirmed 2026-12-04": [
+        "P 教育"
+      ]
+    }
+  },
+  "cases": {
+    "original|399231|close": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "387a5c2f2df73a0221469773bdcb77c40269d0a2eeb425992bb98e311747a79f",
+      "asOf": "2026-12-26"
+    },
+    "original|399231|turnoverYi": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-26"
+    },
+    "original|399231|changePct": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "e6d1b36121251094f4834eef91ef08b7b13866f6448108dd32d9a9630bced04c",
+      "asOf": "2026-12-26"
+    },
+    "original|399232|close": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "a5f3dc94e6d06ab431124a62032cdf03fc3066963171c5974bbbb4887118e9df",
+      "asOf": "2026-12-26"
+    },
+    "original|399232|turnoverYi": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "29baeca7c2905118f575b733d2ae23adc23b2c13740d4c0c35dc510c024d8f80",
+      "asOf": "2026-12-26"
+    },
+    "original|399232|changePct": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "296d7bca05d5d9a44a08e287ff546e2e0377e428d414553602e36b63a3a86084",
+      "asOf": "2026-12-26"
+    },
+    "original|399233|close": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "e372584e83610b21888ae3c520235d0d14a2448e66330d0c5b739039bc5183d2",
+      "asOf": "2026-12-26"
+    },
+    "original|399233|turnoverYi": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-26"
+    },
+    "original|399233|changePct": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "fba32e89b9f135664a0fb4786f650643aebbb13aa194127212560f5ea330aac7",
+      "asOf": "2026-12-26"
+    },
+    "original|399234|close": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "8cdf8aafc30fc8172a1c9d496ab37a6470ceb091502747759f4a4b39c78766b7",
+      "asOf": "2026-12-26"
+    },
+    "original|399234|turnoverYi": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "6d7afe8785d47847da712071ae5284a949435c46adf862f7e07b26306317b6ed",
+      "asOf": "2026-12-26"
+    },
+    "original|399234|changePct": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "51a04ecfd1233bebd5cae89878268ca480f129ecf47a5f7e2f15028c2a4af2fa",
+      "asOf": "2026-12-26"
+    },
+    "original|399235|close": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "a4dbbc9ec67db6c667d6a3bc69bb028bdcfe3e0fda68b498c431b6085276679f",
+      "asOf": "2026-12-26"
+    },
+    "original|399235|turnoverYi": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "3afff28e599385898d07497475bbbd4583aed817eaa516586148af997d0ded79",
+      "asOf": "2026-12-26"
+    },
+    "original|399235|changePct": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "47e188ad0823c766675ecc85aa45e966ee2ba75b39cce136bacf58456134acd3",
+      "asOf": "2026-12-26"
+    },
+    "original|399236|close": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "03ab07e1cabaade637aa65a0c0e79ff60d11b9a85e7ce22254c21d2dbc9daf95",
+      "asOf": "2026-12-26"
+    },
+    "original|399236|turnoverYi": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "99effc1cc8f5703dc57aff6a4b7d503d4559fe6df22db4c95c6f751e7833d6f5",
+      "asOf": "2026-12-26"
+    },
+    "original|399236|changePct": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "7a3889dca459cf41153b4d1bb9eb3070c715de3ec5f1a54fef88431d6e3104fe",
+      "asOf": "2026-12-26"
+    },
+    "original|399237|close": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "d195a9bef8c36e36e0dc653df4cecb321f21bf412d702121579b5cb7cc592053",
+      "asOf": "2026-12-26"
+    },
+    "original|399237|turnoverYi": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "0f62a0a4bf0fd1e37d4681f6cee1d58417927a421aa40ec9610caabf21e814ae",
+      "asOf": "2026-12-26"
+    },
+    "original|399237|changePct": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "ebe646ca0b82975f708d433f5787f447508a68680a32f336373e5350556688b2",
+      "asOf": "2026-12-26"
+    },
+    "original|399239|close": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1d1ef8da53d616809b8a7f8e10c4cece740e4fcf7b08b2fca49fa01702d4a176",
+      "asOf": "2026-12-26"
+    },
+    "original|399239|turnoverYi": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "6359dc7a62531fc2d8a4cde0874009472a5a2ca4aec064be0a7cae418ace146d",
+      "asOf": "2026-12-26"
+    },
+    "original|399239|changePct": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "1d83600f5d5554c93b54712d47019932f45dc3b946247ad2e746959d5eea9cdb",
+      "asOf": "2026-12-26"
+    },
+    "original|399240|close": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "bd884b6f92ffd4763ad2b6212f21c8fe50be92043ab67f4feb6c5f592b7874f3",
+      "asOf": "2026-12-26"
+    },
+    "original|399240|turnoverYi": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "8562f8c6580539e50818f54d27b80bcdf072b61e342ac30c451fda78a7478195",
+      "asOf": "2026-12-26"
+    },
+    "original|399240|changePct": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "bdce2035b29f70b0dc62f24d07a1b171b70f56230bd75bbc8462d42ac0f43d66",
+      "asOf": "2026-12-26"
+    },
+    "original|399241|close": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "68bd015877afbd4ea0d87ab8f9affec2c107646ee252b4ec1d2ed42a1a6922a1",
+      "asOf": "2026-12-26"
+    },
+    "original|399241|turnoverYi": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-01",
+      "confirmedBy": "2026-12-02",
+      "fingerprint": "0782daa746cf97d11d5f508bc197856507ffbc079be1652df8f9b6a12da159df",
+      "asOf": "2026-12-26"
+    },
+    "original|399241|changePct": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "8c58da5461f8663e57851243d341c2e31784079062e77edbcc6abfe9c950f413",
+      "asOf": "2026-12-26"
+    },
+    "original|399242|close": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "ac19010eac92420a29014c6e24b3295db2de69543bd4152a4888ddc699140fe0",
+      "asOf": "2026-12-26"
+    },
+    "original|399242|turnoverYi": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "fd237a27d96b845cc0dc290e9f2720231c6c3097d96330cb8c80e620a36c43d6",
+      "asOf": "2026-12-26"
+    },
+    "original|399242|changePct": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "1201203ae226d8f481e155d30018a900ffd969af48bb08f8ec14fa85f03bd519",
+      "asOf": "2026-12-26"
+    },
+    "original|399243|close": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "d1a7fe3d87725e50a07ca9a0f6d9560a58b130f32af84ceefc4225b4d03879ff",
+      "asOf": "2026-12-26"
+    },
+    "original|399243|turnoverYi": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1a959734ea8bc6c3685009411d86ae3d224a8e7786b83a2f293ac46a102da18a",
+      "asOf": "2026-12-26"
+    },
+    "original|399243|changePct": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "2e8aa2ee34d02e6f5172191ae3a5350b36ebbf42fc0887cef310756c12146c79",
+      "asOf": "2026-12-26"
+    },
+    "original|399244|close": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "880fa77b2a319aad73e10a9a64bf31759f09ace2c8db69679912d4160798b288",
+      "asOf": "2026-12-26"
+    },
+    "original|399244|turnoverYi": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "2aae8e6dd40dea8870ddbe85c16ae22c6d86270e90a6eccbdf69a102ff3f11fd",
+      "asOf": "2026-12-26"
+    },
+    "original|399244|changePct": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "c73a5cca58523abb0699769abcde40847b0c5a01aba52f3a40a3449f6c8fae6b",
+      "asOf": "2026-12-26"
+    },
+    "original|399248|close": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-26"
+    },
+    "original|399248|turnoverYi": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "7277fe251d39d8e99d3c22a6ed0ffaa4be986777d16dacc86651568a19979930",
+      "asOf": "2026-12-26"
+    },
+    "original|399248|changePct": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "2ff73bf8f1a05a8f57f5f8bbbb3493710c7f263adde564907940d1499cf01b3a",
+      "asOf": "2026-12-26"
+    },
+    "extension|399231|close": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-08",
+      "confirmedBy": "2026-12-09",
+      "fingerprint": "9d8cbaf6071e2155f88aac696af6d991f26923fd4a532a123968912aa19fb2fd",
+      "asOf": "2026-12-26"
+    },
+    "extension|399231|turnoverYi": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-26"
+    },
+    "extension|399231|changePct": {
+      "id": "399231",
+      "scope": "农林指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "49d87e3ab6b7ba7854a42cf8ab9ccfcb8a3203f7404bc2b6a5f60f24a1540f95",
+      "asOf": "2026-12-26"
+    },
+    "extension|399232|close": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "ac46aa9c3fca7398d11fdfad2a69d77804a041b4799fbf8c8eb1f322b472f32f",
+      "asOf": "2026-12-26"
+    },
+    "extension|399232|turnoverYi": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "70b008d3a136d8725d3c2b1b0067a3a9883046686cadda1b51e091bc2276c88f",
+      "asOf": "2026-12-26"
+    },
+    "extension|399232|changePct": {
+      "id": "399232",
+      "scope": "采矿指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "631ae26b8eee4a213d55e00b8fa6bc52930f8cfaba6b5544d9c9db52ae8e39e4",
+      "asOf": "2026-12-26"
+    },
+    "extension|399233|close": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "eee77120cbd579c19c958121161acee416917a26ef7db0652a02281b9134b3c2",
+      "asOf": "2026-12-26"
+    },
+    "extension|399233|turnoverYi": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": "2026-12-09",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-10",
+      "confirmedBy": "2026-12-11",
+      "fingerprint": "ab2f2a5bab9a0392784da96fceb4cf5c1a7a42120054d299e663455be892e5c1",
+      "asOf": "2026-12-26"
+    },
+    "extension|399233|changePct": {
+      "id": "399233",
+      "scope": "制造指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-14",
+      "confirmedBy": "2026-12-15",
+      "fingerprint": "a748c6c690eab8ce3c51873dc8b24b248f76100083d70166c4635e5e42e564ba",
+      "asOf": "2026-12-26"
+    },
+    "extension|399234|close": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "e120e32294fb289cefc55a509d7f35b8d98cefe06babb6260666920fb03a8098",
+      "asOf": "2026-12-26"
+    },
+    "extension|399234|turnoverYi": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1f65f8e1612a07efb0560aafea8a1b21abca0f1d859ecec9966b3100f8c260a4",
+      "asOf": "2026-12-26"
+    },
+    "extension|399234|changePct": {
+      "id": "399234",
+      "scope": "水电指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "a3db5bf5ba8dfe93dc4bf8f4d89de75e2697eee80da48b3eb5df22f9b9ffbf1a",
+      "asOf": "2026-12-26"
+    },
+    "extension|399235|close": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "c40a7a6937ccf83f7a3bd37ca888e27c14d5bf48d6ee7d44d74e22f210ba514e",
+      "asOf": "2026-12-26"
+    },
+    "extension|399235|turnoverYi": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "de1186900ceca3ba7c3afdef753140925c6178538284b5d2e2777310f3a1d34d",
+      "asOf": "2026-12-26"
+    },
+    "extension|399235|changePct": {
+      "id": "399235",
+      "scope": "建筑指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "4f4b18954e8f07a9819d04965e7203bfe587f882de2a333ae4202878483219b4",
+      "asOf": "2026-12-26"
+    },
+    "extension|399236|close": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "f27f2044be4c83a598006d6a599b8746e96c84c90a3ea01a86f655da370544ba",
+      "asOf": "2026-12-26"
+    },
+    "extension|399236|turnoverYi": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "34fa47228a6f3132f3860690fe11a9106b583b2c9e2cdf872bf1cb5816388878",
+      "asOf": "2026-12-26"
+    },
+    "extension|399236|changePct": {
+      "id": "399236",
+      "scope": "批零指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "144f55dfd5d76e87384a571ddf3ca654dafc49a9848ba9019206f869104a4890",
+      "asOf": "2026-12-26"
+    },
+    "extension|399237|close": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-10",
+      "confirmedBy": "2026-12-11",
+      "fingerprint": "c67ab0d2656f63b160e6baef97ce2f2fbfd572ceddac7ed7f3fd37a1ffebbf4d",
+      "asOf": "2026-12-26"
+    },
+    "extension|399237|turnoverYi": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "ceac84f20424a12096e36bda490578959be188576311c91629eaa6b20713627e",
+      "asOf": "2026-12-26"
+    },
+    "extension|399237|changePct": {
+      "id": "399237",
+      "scope": "运输指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "6560fcde0a315479f69f016b629968b4640bef646637789ac3309a0876b2ff02",
+      "asOf": "2026-12-26"
+    },
+    "extension|399239|close": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "bdf18ec722c42b3fb544e7ced4e4cda00b256c92dfb5b315c69c9a00c2d7cc97",
+      "asOf": "2026-12-26"
+    },
+    "extension|399239|turnoverYi": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "79cbff0a770e2f04384f2619f3d85cb82fc024b870cff3fcbf336e71ebadca1d",
+      "asOf": "2026-12-26"
+    },
+    "extension|399239|changePct": {
+      "id": "399239",
+      "scope": "IT指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-16",
+      "confirmedBy": "2026-12-17",
+      "fingerprint": "0a161d20322aad604a63d9552aadc194daaf144a420e8e8e785bb2d0fae3824b",
+      "asOf": "2026-12-26"
+    },
+    "extension|399240|close": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "f47ded3c5dc3d2cefea4617e474591539d734dac6ee40a6fcf82992e4429d737",
+      "asOf": "2026-12-26"
+    },
+    "extension|399240|turnoverYi": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "0d6d02bc80666f963de9acfb5cd5455d2309af1269e9306acd552cd5560c1f46",
+      "asOf": "2026-12-26"
+    },
+    "extension|399240|changePct": {
+      "id": "399240",
+      "scope": "金融指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "f1225aebe8422841de4d3dbc0673b3f2ba718029b3976ece6111181781851287",
+      "asOf": "2026-12-26"
+    },
+    "extension|399241|close": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "98c1a6c62e06247d111d432e6ff9566624747b553a6d3bd96b283f718d1471da",
+      "asOf": "2026-12-26"
+    },
+    "extension|399241|turnoverYi": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-01",
+      "confirmedBy": "2026-12-02",
+      "fingerprint": "6254c1d2a3c6e4bb349826653b674bdec7e566cd6e90f14be1be05a2ad0d4ad0",
+      "asOf": "2026-12-26"
+    },
+    "extension|399241|changePct": {
+      "id": "399241",
+      "scope": "地产指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-07",
+      "confirmedBy": "2026-12-08",
+      "fingerprint": "7022eafd1c546df452d615f40080baa201e8135ee9ccfa0a6aeccc80d4cbadc5",
+      "asOf": "2026-12-26"
+    },
+    "extension|399242|close": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1c44dc5dce5cf461c8539840bcdea65ba27c7dd8a7f5887ebdbf14ff6c0f8a3a",
+      "asOf": "2026-12-26"
+    },
+    "extension|399242|turnoverYi": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "5a5496cdeb6d2f157b385627cd1b7c76c632c7f82ddadd6e45412df4bf93bf48",
+      "asOf": "2026-12-26"
+    },
+    "extension|399242|changePct": {
+      "id": "399242",
+      "scope": "商务指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "fingerprint": "16f080c92bcbb58fa2d6cbd447c899596e770b6b8114bf28c747fe23839b9a33",
+      "asOf": "2026-12-26"
+    },
+    "extension|399243|close": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "49adda963633e6f25ed3e992aaf8a5ac7269a54558526e29e68a6c662e4edec3",
+      "asOf": "2026-12-26"
+    },
+    "extension|399243|turnoverYi": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "433567c13d97fdf1a7b112b1a3acabbaaf2716f3f7f333487a5caeca0d152932",
+      "asOf": "2026-12-26"
+    },
+    "extension|399243|changePct": {
+      "id": "399243",
+      "scope": "科研指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-16",
+      "confirmedBy": "2026-12-17",
+      "fingerprint": "30c13c2cb97d37651916339fea051f2e2474db71157d85bf147d62b3771618d9",
+      "asOf": "2026-12-26"
+    },
+    "extension|399244|close": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "730dee5dbfc6189eeece8ea0464566b2976e717e97cb4d6aeddf96191e6f91df",
+      "asOf": "2026-12-26"
+    },
+    "extension|399244|turnoverYi": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "777dd91e762562100a5ef69251eadcf64e3b42e9e71e85f83e7905f72168cb3f",
+      "asOf": "2026-12-26"
+    },
+    "extension|399244|changePct": {
+      "id": "399244",
+      "scope": "公共指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-10",
+      "confirmedBy": "2026-12-11",
+      "fingerprint": "43aa3e5a88dc47de8f5d6a158c5cb451145a22ca7e7f388d3062d2b8bb0db13a",
+      "asOf": "2026-12-26"
+    },
+    "extension|399248|close": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": "2026-12-25",
+      "status": "no-session-after-trough",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-26"
+    },
+    "extension|399248|turnoverYi": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "00ea7d64e4206ff40b1ea42544216c1af5e5ae130e8d4654a720fdf0c6ecff4f",
+      "asOf": "2026-12-26"
+    },
+    "extension|399248|changePct": {
+      "id": "399248",
+      "scope": "文化指数",
+      "base": 0,
+      "troughDate": "2026-12-04",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-10",
+      "confirmedBy": "2026-12-11",
+      "fingerprint": "4768eb05ea51f903392570f3e8276cbef67d14520096569c0a51a94a0ba206f2",
+      "asOf": "2026-12-26"
+    },
+    "original|A|amountCny": {
+      "id": "A",
+      "scope": "农林牧渔",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-27"
+    },
+    "original|B|amountCny": {
+      "id": "B",
+      "scope": "采矿业",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "622e88cffbb2ad619015a664c5f1169b6f1e6a333655a755e49d5c4924ef802d",
+      "asOf": "2026-12-27"
+    },
+    "original|C|amountCny": {
+      "id": "C",
+      "scope": "制造业",
+      "base": 0,
+      "troughDate": null,
+      "status": "no-dip",
+      "recoveredDate": null,
+      "confirmedBy": null,
+      "asOf": "2026-12-27"
+    },
+    "original|D|amountCny": {
+      "id": "D",
+      "scope": "水电煤气",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "bd382ce1a770dbff89b23a1b86d0706929b14189d6cd392d82a5a274e1e4a31e",
+      "asOf": "2026-12-27"
+    },
+    "original|E|amountCny": {
+      "id": "E",
+      "scope": "建筑业",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "5464d976a056582cf48a468639a02f793fe5fa3b0286ac89114b47cc82ba5ecd",
+      "asOf": "2026-12-27"
+    },
+    "original|F|amountCny": {
+      "id": "F",
+      "scope": "批发零售",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1226997764388b04a36774eca48e191e41e3f19a510a29f78d11441ce1526a54",
+      "asOf": "2026-12-27"
+    },
+    "original|G|amountCny": {
+      "id": "G",
+      "scope": "运输仓储",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "aa8e070af8d516666e84ad46ee63da248871f4d2837c0f58dde35fdcf8825f66",
+      "asOf": "2026-12-27"
+    },
+    "original|H|amountCny": {
+      "id": "H",
+      "scope": "住宿餐饮",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-02",
+      "confirmedBy": "2026-12-03",
+      "fingerprint": "aef06df7567809639e47806a52bb82a63b0f54ef1583b7df81e7c1e52c4d3801",
+      "asOf": "2026-12-27"
+    },
+    "original|I|amountCny": {
+      "id": "I",
+      "scope": "信息技术",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "1870c63ec4f92e4f691e8ea07400c2d16b1b5edf76aa3e592368b40186c054f5",
+      "asOf": "2026-12-27"
+    },
+    "original|J|amountCny": {
+      "id": "J",
+      "scope": "金融业",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "9392c959acfc776caeefde29928ac7290cffcaf0c8818fa519f2cfb493dbe19a",
+      "asOf": "2026-12-27"
+    },
+    "original|K|amountCny": {
+      "id": "K",
+      "scope": "房地产",
+      "base": 0,
+      "troughDate": "2026-11-23",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-30",
+      "confirmedBy": "2026-12-01",
+      "fingerprint": "c757f1d0311285874656fc5e8e43e6ff8d7bbed2314137718dac918c36fe3c79",
+      "asOf": "2026-12-27"
+    },
+    "original|L|amountCny": {
+      "id": "L",
+      "scope": "商务服务",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "489b6fc402197eaa5580b9df230cd9086dec20a25adb6b69daefc28849fd3353",
+      "asOf": "2026-12-27"
+    },
+    "original|M|amountCny": {
+      "id": "M",
+      "scope": "科研服务",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "7f6ad5263e4ecca7014a1d92bd9fd40732e305c0663a1cd130c50b69fbd1b27f",
+      "asOf": "2026-12-27"
+    },
+    "original|N|amountCny": {
+      "id": "N",
+      "scope": "公共环保",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "2dd6607b684f43348e35b2d3d5c8049bd9c8eb685408b8e38d86bcac1fabd56f",
+      "asOf": "2026-12-27"
+    },
+    "original|O|amountCny": {
+      "id": "O",
+      "scope": "居民服务",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "7686aebce089e2700d18f57b47ff423d38e8fdfb46aa94eb558b51ec526a05e9",
+      "asOf": "2026-12-27"
+    },
+    "original|P|amountCny": {
+      "id": "P",
+      "scope": "教育",
+      "base": 0,
+      "troughDate": "2026-12-02",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-03",
+      "confirmedBy": "2026-12-04",
+      "fingerprint": "1b09a860f18854fce57ba3f894ad5d686c69c55317cb1fbf3b941b51e802a634",
+      "asOf": "2026-12-27"
+    },
+    "original|Q|amountCny": {
+      "id": "Q",
+      "scope": "卫生",
+      "base": 0,
+      "troughDate": "2026-11-26",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "c8ac1aafa2d71a5b70e12763ce5db2f36f1c0aeeb2363e731962fc1206b346ad",
+      "asOf": "2026-12-27"
+    },
+    "original|R|amountCny": {
+      "id": "R",
+      "scope": "文化传播",
+      "base": 0,
+      "troughDate": "2026-11-25",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-27",
+      "confirmedBy": "2026-11-30",
+      "fingerprint": "34814e68cd321dab072133648f7051b01d7856786a25752a7ad29bd3587f6e65",
+      "asOf": "2026-12-27"
+    },
+    "original|S|amountCny": {
+      "id": "S",
+      "scope": "综合",
+      "base": 0,
+      "troughDate": "2026-11-24",
+      "status": "recovered-observed",
+      "recoveredDate": "2026-11-26",
+      "confirmedBy": "2026-11-27",
+      "fingerprint": "5c3ef423abf8ba9d52c692e2fc7cd23eb0c8cddf91eeed05e0599b8763e15514",
+      "asOf": "2026-12-27"
+    }
+  },
+  "scope": "No claim about the sparse nine historical themes. Observation date is the actual receipt day. A no-dip case is not a recovery and does not enter the native function. This independent sector-order study creates no trading permission."
+}

@@ -1,0 +1,73 @@
+{
+  "sha": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+  "serverSHA256": "9ded5b29fe42781df49b594fd39c4fbb29647ea23326fd68fdac4025e26173fb",
+  "blockSHA256": "b82a822685fee2f748b34ca01bb44af79345ceb50b54ffbe3c7ea72918030121",
+  "line": 18247,
+  "scope": "Synthetic prices only. Original application functions in the upstream VM harness. This does not grant any trading permission or write a fill.",
+  "samples": [
+    {
+      "label": "legacy-omits-both",
+      "lag": 1000,
+      "receipt": false,
+      "permission": null,
+      "cache": 0,
+      "direct": 0
+    },
+    {
+      "label": "missing-mark",
+      "lag": 1000,
+      "receipt": true,
+      "permission": null,
+      "cache": 0,
+      "direct": 0
+    },
+    {
+      "label": "missing-receipt",
+      "lag": 1000,
+      "receipt": false,
+      "permission": true,
+      "cache": 0,
+      "direct": 0
+    },
+    {
+      "label": "provider-prohibited",
+      "lag": 1000,
+      "receipt": true,
+      "permission": false,
+      "cache": 0,
+      "direct": 0
+    },
+    {
+      "label": "fresh",
+      "lag": 1000,
+      "receipt": true,
+      "permission": true,
+      "cache": 10,
+      "direct": 10
+    },
+    {
+      "label": "edge",
+      "lag": 15000,
+      "receipt": true,
+      "permission": true,
+      "cache": 10,
+      "direct": 10
+    },
+    {
+      "label": "expired",
+      "lag": 15001,
+      "receipt": true,
+      "permission": true,
+      "cache": 0,
+      "direct": 0
+    },
+    {
+      "label": "future",
+      "lag": -1,
+      "receipt": true,
+      "permission": true,
+      "cache": 0,
+      "direct": 0
+    }
+  ]
+}

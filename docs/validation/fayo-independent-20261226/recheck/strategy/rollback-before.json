@@ -1,0 +1,537 @@
+{
+  "candidate": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "filesSha": {
+    "src/core/factor-shadow-evolution.js": "9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18",
+    "src/core/shadow-rollback-executor.js": "1486f00466fb5bad874dd8efc5eedc8bee666214fe7c800ec6348d2489afd32e",
+    "src/core/learning-profile-registry.js": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+    "src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+    "tests/factor-shadow-evolution.test.js": "92212c41f88e4616ed0cb1066a64ca132b559de7a31b0dc69e4433e121f9fd00",
+    "tests/shadow-rollback-executor.test.js": "f29cd736a8668408c36e50330826470a61a7059bd724049754d8d5d2bf522d56",
+    "tests/helpers/adaptive-fixture.js": "299c99497626c40d9273968dbd3f412dcee92428a539334c6190925e52f6e35e"
+  },
+  "calendar": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "traces": [
+    {
+      "n": 56,
+      "signal": "2026-10-30",
+      "latestInput": "2026-11-06",
+      "maximumObservedAt": 1793952000000,
+      "status": "shadow-updated",
+      "consumed": "consumed",
+      "rollbackSuggested": false,
+      "recoveryDays": null,
+      "postRecovery": 0,
+      "gatePhase": null,
+      "firstHoldout": "2026-10-22",
+      "holdoutDays": 7,
+      "fingerprint": "e8ea3a4f08153265d02d9787b5e8dc21c2ff46b8450a73770a8e01ba594ac185"
+    },
+    {
+      "n": 61,
+      "signal": "2026-11-06",
+      "latestInput": "2026-11-13",
+      "maximumObservedAt": 1794556800000,
+      "status": "paused-shadow-decay",
+      "consumed": "not-evaluated",
+      "rollbackSuggested": true,
+      "recoveryDays": null,
+      "postRecovery": 0,
+      "gatePhase": "active",
+      "firstHoldout": null,
+      "holdoutDays": 0,
+      "fingerprint": "62752c033839811ac832fbcb3dd2fb6f2ec515b7e364affb6ab5a648775b5d33"
+    },
+    {
+      "n": 70,
+      "signal": "2026-11-19",
+      "latestInput": "2026-11-26",
+      "maximumObservedAt": 1795680000000,
+      "status": "paused-shadow-cooldown",
+      "consumed": "not-evaluated",
+      "rollbackSuggested": true,
+      "recoveryDays": 9,
+      "postRecovery": 0,
+      "gatePhase": "active",
+      "firstHoldout": null,
+      "holdoutDays": 0,
+      "fingerprint": "cc956b9af576833166099fd92651b869fcc80892e4d0cdc3f8a088c75533ace6"
+    },
+    {
+      "n": 71,
+      "signal": "2026-11-20",
+      "latestInput": "2026-11-27",
+      "maximumObservedAt": 1795766400000,
+      "status": "shadow-recovered",
+      "consumed": "not-evaluated",
+      "rollbackSuggested": false,
+      "recoveryDays": 10,
+      "postRecovery": 0,
+      "gatePhase": "recovered",
+      "firstHoldout": null,
+      "holdoutDays": 0,
+      "fingerprint": "2b2c05411ee9de1c4f354beefbd0c72f2aa8e4c3196e7f95c6acef088b002603"
+    },
+    {
+      "n": 75,
+      "signal": "2026-11-26",
+      "latestInput": "2026-12-03",
+      "maximumObservedAt": 1796284800000,
+      "status": "paused-shadow-cooldown",
+      "consumed": "not-evaluated",
+      "rollbackSuggested": true,
+      "recoveryDays": 10,
+      "postRecovery": 4,
+      "gatePhase": "recovered",
+      "firstHoldout": null,
+      "holdoutDays": 0,
+      "fingerprint": "b0fa8ae36662b5741a0c49c87b916792d679bc434015d315ac565bdc775921c5"
+    },
+    {
+      "n": 76,
+      "signal": "2026-11-27",
+      "latestInput": "2026-12-04",
+      "maximumObservedAt": 1796371200000,
+      "status": "shadow-updated",
+      "consumed": "consumed",
+      "rollbackSuggested": false,
+      "recoveryDays": 10,
+      "postRecovery": 5,
+      "gatePhase": "recovered",
+      "firstHoldout": "2026-11-23",
+      "holdoutDays": 5,
+      "fingerprint": "8a6d4b95536b5ccb81f58ad86ffdc6f4c08dc7f784aafd257cc6c1c888c06214"
+    }
+  ],
+  "strict": {
+    "controls": {
+      "none": "候选预注册缺失，严格研究模式拒绝查看样本外结果",
+      "prefixOmission": "候选预注册时点、冻结前缀或模型血缘不一致，拒绝样本外验证",
+      "fourNewSignals": "新增独立样本外交易日不足，不能重复优化已看过的测试集",
+      "clockLate": "候选预注册时点、冻结前缀或模型血缘不一致，拒绝样本外验证"
+    },
+    "registeredAt": 1795766580000,
+    "latestFrozenSignal": "2026-11-27",
+    "firstNewSignal": "2026-11-30",
+    "holdoutFirst": "2026-11-30",
+    "holdoutLast": "2026-12-04",
+    "holdoutDays": 5,
+    "latestInput": "2026-12-11",
+    "declaration": "candidate-committed-before-new-signal",
+    "declaredClock": "declared-registration-time",
+    "trial": "consumed",
+    "outcome": "shadow-retained",
+    "formalChange": false
+  },
+  "budgetCheck": [
+    {
+      "asOf": "2026-10-30",
+      "used": 1,
+      "left": 5,
+      "window": 90,
+      "archive": "sealed-native-verified"
+    },
+    {
+      "asOf": "2026-11-06",
+      "used": 1,
+      "left": 5,
+      "window": 90,
+      "archive": "sealed-native-verified"
+    },
+    {
+      "asOf": "2026-11-19",
+      "used": 1,
+      "left": 5,
+      "window": 90,
+      "archive": "sealed-native-verified"
+    },
+    {
+      "asOf": "2026-11-20",
+      "used": 1,
+      "left": 5,
+      "window": 90,
+      "archive": "sealed-native-verified"
+    },
+    {
+      "asOf": "2026-12-04",
+      "used": 2,
+      "left": 4,
+      "window": 90,
+      "archive": "sealed-native-verified"
+    }
+  ],
+  "budgetModule": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+  "run": [
+    {
+      "id": "correct",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "1d9fbb115770d95ddd4e897ea8034b28b09d1d3930517b30917de5bf1666ec77",
+      "coldReplay": true,
+      "corruptionRejected": true
+    },
+    {
+      "id": "at-maturity",
+      "clock": 1794556800000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "c49d280c32840b4ac87ce21d451dc1df05796f92645448d2c7cd691df01aefd9"
+    },
+    {
+      "id": "same-signal",
+      "clock": 1793952000000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "4efc5e3dafbb9b199a8c6bd5369471b4c1a8a35fe5afd40080db864be363497f"
+    },
+    {
+      "id": "before-final-price",
+      "clock": 1794556799999,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "879bea8e94e5966948fa37c54f64df45deef58df2a62b36afe8f67024cd3459e"
+    },
+    {
+      "id": "stale-revision",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "研究参数修订冲突",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "no-decay",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "缺少原影子衰减/冷却回退审查建议，拒绝执行",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "wrong-scope",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "影子回滚执行器仅允许影子环境执行，正式权重不动",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "canTrade",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "影子回执字段不符：canTrade",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "already-approved",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "存在已批准用途，拒绝影子回滚",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "canNotify",
+      "clock": 1794556860000,
+      "accepted": false,
+      "err": "影子回执字段不符：canNotify",
+      "active": "prior4",
+      "revision": 4,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      }
+    },
+    {
+      "id": "contradictory-research-use",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      },
+      "receipt": "62eb6b621a7aa3f3efe5cbb4240f9d8580449ec446ce5617943f64d4e0b09473"
+    },
+    {
+      "id": "no-native-suggestion",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      },
+      "receipt": "0819107f137adfbbc8b7c984c6fa03e433b1aac4c189ff775e4a2dc6d3a8e630"
+    },
+    {
+      "id": "missing-clock",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "1d9fbb115770d95ddd4e897ea8034b28b09d1d3930517b30917de5bf1666ec77"
+    },
+    {
+      "id": "review-before-input",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 0
+      },
+      "receipt": "ac6cb55104b4cda21959f2c4be6b491841a3ce43c32053df08c92445db9b78bc"
+    },
+    {
+      "id": "later-review",
+      "clock": 1794556860000,
+      "accepted": true,
+      "err": null,
+      "active": "baseline",
+      "revision": 5,
+      "asSignal": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "asMaturity": {
+        "visibleReviews": 1,
+        "linked": 0
+      },
+      "after": {
+        "visibleReviews": 1,
+        "linked": 1
+      },
+      "foreign": {
+        "visibleReviews": 0,
+        "linked": 1
+      },
+      "receipt": "1d9fbb115770d95ddd4e897ea8034b28b09d1d3930517b30917de5bf1666ec77"
+    }
+  ],
+  "declaration": "Synthetic, ephemeral registry only, with real util-linux flock. No market inference or user review. The historical calendar is the only WB122 input. Nominal research-profile activation and rollback remain inside isolated test fixtures and do not register any real trial, strategy, prospective day, approval, order or communication."
+}

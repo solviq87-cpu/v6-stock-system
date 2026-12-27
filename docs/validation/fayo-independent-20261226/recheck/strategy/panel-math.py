@@ -8,6 +8,12 @@ if not __debug__:raise RuntimeError('Enable assertions')
 D=Path(os.environ['FAYO_PRIVATE']);O=Path(sys.argv[1])
 z=lambda name:json.loads(gzip.decompress((D/(name+'.json.gz')).read_bytes()))
 X=z('extended');suffix='-after' if '--after' in sys.argv else '';S=z('panel-trend' if suffix else 'panel');E=z('panel-extra')
+warm='--warm' in sys.argv
+if warm:
+ X=z('warm');V=z('warm-panel');S['rows']=V['rows']
+ if suffix:
+  for r in S['rows']:r.update(r['after'])
+ suffix='-warm'+suffix
 assert len(S['rows'])==len(E['statuses'])==70020
 keys={k:[x['ref']for x in v]for k,v in S['summary']['mapped'].items()}
 keys['playbook']=[x['sourceId']for x in E['summary']['registry'] if x['tier']=='playbook']
@@ -62,6 +68,7 @@ def evaluate(r,plays):
  check(r,'six',forms)
  price=[None]*14;price[1]=p<4000 if n else None;price[2]=bull or glue or ch if n>=60 else None;price[3]=gene;price[9]=p>max(h[-21:-1]) if n>=25 else None;price[12]=left
  check(r,'fourteen',price)
+ if warm:return
  r36={};play=[None]*10
  if n>=27:
   q5,q10,q20=a/20,b/20,e/20
@@ -75,6 +82,9 @@ def evaluate(r,plays):
   play[:3]=[p>max(c[-21:-1])and vr>=1.5,a>b>e and b<=20*p and 2000*p<=103*a and vr<1,a>b and hist>0 and 55<=rsi<=80]
  check(r,'research36',[r36.get(k)for k in keys['research36']]);check(r,'playbook',play)
 for r,p in zip(S['rows'],E['statuses'],strict=True):evaluate(r,p)
+if warm:
+ if suffix.endswith('-after'):assert not allbad,allbad[:4]
+ else:assert allbad==V['changed'],(len(allbad),len(V['changed']),allbad[:2],V['changed'][:2])
 summary=dict(scope='Comparisons use integer prices, reported changes, turnover and volumes. Floating EMA/MACD is recomputed and rounded to original four decimals. For external fields this checks unknown propagation only, never correctness of a missing value.',cells=sum(sum(c.values())for c in counts.values()),mismatches=len(allbad),counts=counts,witness=bad)
 (O/('panel-math'+suffix+'.json')).write_text(json.dumps(summary,indent=2)+'\n')
 (D/('panel-mismatches'+suffix+'.json')).write_text(json.dumps(allbad,indent=2))

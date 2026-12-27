@@ -1,0 +1,174 @@
+{
+  "candidate": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "originalOpenSHA256": "6463b4424d9b4ef9462b50243e92c9d931d5b92851881f10359d497d07f16b6a",
+  "originalTotal": 276,
+  "assigned": 50,
+  "decisions": {
+    "建议通过": 15,
+    "保留": 35
+  },
+  "recommendations": [
+    "R01",
+    "R03",
+    "R04",
+    "R06",
+    "R07",
+    "R14",
+    "MD03",
+    "MD30",
+    "21.a",
+    "23.a",
+    "30.d",
+    "30.f",
+    "C19",
+    "SYS01",
+    "SYS02"
+  ],
+  "otherCandidateInputs": 98,
+  "uniqueSourceReceipts": 241,
+  "bodyHashesReadAtCollection": 234,
+  "szseAShareDays": 243905,
+  "marketBatches": 23,
+  "proposedFiles": 34,
+  "targetedOnly": {
+    "board-checks.tap": {
+      "tests": 54,
+      "pass": 54,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "board-extra-checks.tap": {
+      "tests": 149,
+      "pass": 149,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "consumer-checks.tap": {
+      "tests": 83,
+      "pass": 83,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "opening-checks.tap": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "precision-checks.tap": {
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-checks.tap": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "target-checks.tap": {
+      "tests": 289,
+      "pass": 289,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "combined": {
+    "tests": 112,
+    "pass": 112,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "earlierAttempts": {
+    "consumer-v4-failures.tap": {
+      "tests": 22,
+      "pass": 17,
+      "fail": 5,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "joint-incomplete-copy.tap": {
+      "tests": 112,
+      "pass": 111,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "opening-before.tap": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "precision-before.tap": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-native-failures.tap": {
+      "tests": 14,
+      "pass": 9,
+      "fail": 5,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-v2-native-failures.tap": {
+      "tests": 12,
+      "pass": 10,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-v2.tap": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-v3-native-failures.tap": {
+      "tests": 13,
+      "pass": 9,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "queue-v3.tap": {
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "scope": "Offline joins of retained observations, receipts and pinned candidate files. Source bodies remain in the private archive. Test groups overlap. No formal acceptance, runtime collection, signing, delivery or trading."
+}

@@ -1,0 +1,10 @@
+ok 5424 - weekend display retention preserves original quotes while keeping current news and does not mutate either response
+ok 5425 - an explicitly live weekday response is not silently replaced with a prior Friday pool
+ok 5426 - server market fields keep their original dates while an explicit new empty scope stays empty
+ok 5427 - retention never fabricates a Friday history when no actual prior snapshot exists
+ok 5431 - retained Friday cards keep their matching counts rather than presenting a false zero pool
+ok 5432 - server-owned closed-session relay and movement data preserves each original result and its own source day atomically
+ok 10156 - recovery selects a valid Friday instead of a newer weekend quote across inputs
+ok 10159 - weekend-only and unavailable calendars cannot establish an original session
+ok 10398 - completed Friday responses survive Sunday process restart with original clocks and no execution use
+ok 10399 - empty, revoked, future, malformed and Sunday recomputed results cannot overwrite Friday evidence

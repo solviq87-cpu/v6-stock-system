@@ -1,0 +1,143 @@
+{
+  "originalFiles": {
+    "src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+    "src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3"
+  },
+  "originalInventory": {
+    "searchedFiles": 14,
+    "trialRecords": 0,
+    "registered": 0,
+    "verifiedSeeds": 0,
+    "promotionReviews": 0,
+    "linkedReversals": 0,
+    "evidence": "empty-input"
+  },
+  "historicalReplay": {
+    "entries": 114,
+    "ledgerHash": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2",
+    "pack": "4d67fb3d3bbd4f12ac61e2ce63ba482f36ed0664009d8570f8690712db2b0e25",
+    "inspected": [
+      {
+        "day": "2026-08-17",
+        "first": "2026-08-11",
+        "days": 5,
+        "n": 1,
+        "fingerprint": "2a343886a2efa0be1b35a25f532521b69098d03631760b421c029e6c7fd2452e"
+      },
+      {
+        "day": "2026-09-10",
+        "first": "2026-09-04",
+        "days": 5,
+        "n": 2,
+        "fingerprint": "112910082162af2d9d530f933bbdfb4fe678719691ce9b72857958e79ad1c318"
+      },
+      {
+        "day": "2026-10-14",
+        "first": "2026-10-08",
+        "days": 5,
+        "n": 3,
+        "fingerprint": "0272a8646ca03435f58be6bd8a9b096eb58eff48b4506574341f4777f541f4e6"
+      },
+      {
+        "day": "2026-11-09",
+        "first": "2026-11-03",
+        "days": 5,
+        "n": 4,
+        "fingerprint": "62034b5d2b1402fb47ce4000966b23076a84a12690aeb048d43326da85d60985"
+      },
+      {
+        "day": "2026-12-03",
+        "first": "2026-11-27",
+        "days": 5,
+        "n": 5,
+        "fingerprint": "cc3e8f24be85b59e694ec9596869718873f3af408c5388aa31af90308f7ab7d6"
+      }
+    ],
+    "budget": {
+      "status": "budget-available",
+      "windowTradingDays": 90,
+      "maxTrials": 6,
+      "windowStartDay": "2026-08-14",
+      "asOfDay": "2026-12-25",
+      "windowHistoryComplete": true,
+      "manifestDayCount": 389,
+      "expiryEvidence": "full-observation-window",
+      "archiveEvidence": "sealed-native-verified",
+      "independenceCertified": false,
+      "carriedBeforeManifestTrials": 0,
+      "allTimeTrialCount": 5,
+      "usedTrials": 5,
+      "historicalTrialDisposition": {
+        "shadow-updated": 0,
+        "shadow-retained": 5,
+        "paused-market-shock": 0,
+        "paused-shadow-decay": 70,
+        "paused-shadow-cooldown": 39,
+        "shadow-recovered": 0,
+        "retainedOrShockInspections": 5,
+        "omittedNegativeTrialsPermitted": false,
+        "independentNetReturnMatrixCertified": false
+      },
+      "remainingTrials": 1,
+      "lastTrialFingerprint": "cc3e8f24be85b59e694ec9596869718873f3af408c5388aa31af90308f7ab7d6",
+      "holdoutAlreadyInspected": true,
+      "canTrade": false,
+      "productionWeightsChanged": false
+    }
+  },
+  "disk": {
+    "unrelated": 2603,
+    "accepted": 114,
+    "cold": 114,
+    "hashMatched": true,
+    "tooManyCandidates": "学习档案未完整扫描，试验预算未判定"
+  },
+  "syntheticControls": {
+    "sixthReceipt": "budget-exhausted",
+    "noAutoPromotion": true,
+    "remaining": 0,
+    "expiry": [
+      {
+        "asOf": "2026-12-25",
+        "windowStart": "2026-08-14",
+        "used": 6,
+        "remaining": 0
+      },
+      {
+        "asOf": "2026-12-28",
+        "windowStart": "2026-08-17",
+        "used": 6,
+        "remaining": 0
+      },
+      {
+        "asOf": "2026-12-29",
+        "windowStart": "2026-08-18",
+        "used": 5,
+        "remaining": 1
+      },
+      {
+        "asOf": "2026-12-30",
+        "windowStart": "2026-08-19",
+        "used": 5,
+        "remaining": 1
+      },
+      {
+        "asOf": "2026-12-31",
+        "windowStart": "2026-08-20",
+        "used": 5,
+        "remaining": 1
+      }
+    ],
+    "guards": {
+      "overlap": "全局研究试验跨模型版本复用了同一批保留日",
+      "duplicate": "全局研究报告指纹缺失、无效或重复",
+      "tamper": "全局研究报告指纹缺失、无效或重复",
+      "disguise": "全局试验审计状态与报告状态不一致，拒绝少计试验",
+      "chain": "全局试验归档血缘断裂或编号冲突",
+      "clock": "全局监控档案晚于当前研究清单，历史交易日倒退",
+      "dayDuplicate": "试验预算的研究交易日缺失、重复或无效",
+      "resetModelStillUsed": 6
+    }
+  },
+  "scope": "Original inventory is separate from the 114 in-memory replay diagnostics. Six-slot stress was synthetic, never submitted to an account or invoked as a strategy trial."
+}

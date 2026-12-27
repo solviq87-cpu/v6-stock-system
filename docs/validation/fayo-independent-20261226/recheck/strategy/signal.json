@@ -1,0 +1,255 @@
+{
+  "planSha": "6467d9f782c38a67d2608394c87126cd5199d9281fee117172b69790318c2653",
+  "asOf": "2026-12-26",
+  "originalConsumer": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+  "latestClock": 1798293666865,
+  "halts": "40d3a1e463cf1577c0455dfa30e6aab93d18a2669a217a90dbc9429c45b8ecc3",
+  "sha256": {
+    "signal-by-date.csv": "8fe6ec2d7aa6904b5548dedff511ee4836a47c72b3a30113ff52d0b44d611173",
+    "signal-recovery.csv": "f4c454998bc52f7c1a17a218d1d4cebf00ee448e9bd782f87f2a087ec6f3443b",
+    "signal-confirmations.csv": "5f249d56d11714835dbe5843793e195991c7671c4523ba0c703456882c58a2d1"
+  },
+  "checks": 5312,
+  "controls": [
+    {
+      "tag": "missing",
+      "reason": "dimension-session-gap-no-interpolation"
+    },
+    {
+      "tag": "duplicate",
+      "reason": "dimension-row-invalid-or-duplicate"
+    },
+    {
+      "tag": "early",
+      "reason": "dimension-row-invalid-or-duplicate"
+    }
+  ],
+  "privateWitnesses": "46382638b3a783563d8b378f804b5f011b9a296ed9fd5a91c4d56fddbdc7c703",
+  "rules": [
+    {
+      "i": 0,
+      "key": "research/n-reversal",
+      "version": "research-bar-patterns-v1",
+      "source": "shape"
+    },
+    {
+      "i": 1,
+      "key": "fourteen/volume-left-peak",
+      "version": "v6-fourteen-native-2",
+      "source": "shape"
+    },
+    {
+      "i": 2,
+      "key": "fourteen/ma-glue-break",
+      "version": "v6-fourteen-native-2",
+      "source": "shape"
+    },
+    {
+      "i": 3,
+      "key": "research/web-box-break-close",
+      "version": "research-bar-patterns-v1",
+      "source": "shape"
+    },
+    {
+      "i": 4,
+      "key": "research/old-duck-head",
+      "version": "research-bar-patterns-v1",
+      "source": "shape"
+    },
+    {
+      "i": 5,
+      "key": "analysis/strong-trend-shape",
+      "version": "native-analysis-shapes-v1",
+      "source": "shape"
+    },
+    {
+      "i": 0,
+      "key": "research36:ma_trend",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 1,
+      "key": "research36:platform",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 2,
+      "key": "research36:pullback",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 3,
+      "key": "research36:new_high",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 4,
+      "key": "research36:macd",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 7,
+      "key": "research36:price_volume",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 17,
+      "key": "research36:engulfing",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 33,
+      "key": "research36:oversold",
+      "version": "research36-20261113-v1-data1",
+      "source": "registry"
+    },
+    {
+      "i": 36,
+      "key": "playbook:platform_breakout",
+      "version": "2026-11-04",
+      "source": "registry"
+    },
+    {
+      "i": 37,
+      "key": "playbook:trend_pullback",
+      "version": "2026-11-04",
+      "source": "registry"
+    },
+    {
+      "i": 38,
+      "key": "playbook:momentum_acceleration",
+      "version": "2026-11-04",
+      "source": "registry"
+    }
+  ],
+  "brief": [
+    {
+      "anchor": "2026-11-20",
+      "end": "2026-12-07",
+      "uniqueDipped": 314,
+      "uniqueReappeared": 117,
+      "dipped": 927,
+      "reappeared": 197,
+      "unconfirmed": 49,
+      "notRecovered": 681,
+      "aggregateZero": [
+        [
+          "research/n-reversal",
+          "no-prior-signal",
+          null
+        ],
+        [
+          "fourteen/volume-left-peak",
+          "recovered-observed",
+          "2026-11-23"
+        ],
+        [
+          "research/old-duck-head",
+          "not-recovered-in-window",
+          null
+        ]
+      ],
+      "earliest": "2026-11-23",
+      "early": 21,
+      "affectedRuleCounts": []
+    },
+    {
+      "anchor": "2026-11-20",
+      "end": "2026-12-25",
+      "uniqueDipped": 307,
+      "uniqueReappeared": 200,
+      "dipped": 899,
+      "reappeared": 413,
+      "unconfirmed": 5,
+      "notRecovered": 481,
+      "aggregateZero": [
+        [
+          "research/n-reversal",
+          "no-prior-signal",
+          null
+        ],
+        [
+          "fourteen/volume-left-peak",
+          "recovered-observed",
+          "2026-11-23"
+        ],
+        [
+          "research/old-duck-head",
+          "recovered-observed",
+          "2026-12-22"
+        ]
+      ],
+      "earliest": "2026-11-23",
+      "early": 21,
+      "affectedRuleCounts": []
+    },
+    {
+      "anchor": "2026-12-04",
+      "end": "2026-12-07",
+      "uniqueDipped": 595,
+      "uniqueReappeared": 0,
+      "dipped": 1223,
+      "reappeared": 0,
+      "unconfirmed": 102,
+      "notRecovered": 1121,
+      "aggregateZero": [
+        [
+          "research/n-reversal",
+          "not-recovered-in-window",
+          null
+        ],
+        [
+          "research/web-box-break-close",
+          "crossing-unconfirmed",
+          null
+        ],
+        [
+          "research/old-duck-head",
+          "no-prior-signal",
+          null
+        ]
+      ],
+      "earliest": null,
+      "early": 0,
+      "affectedRuleCounts": []
+    },
+    {
+      "anchor": "2026-12-04",
+      "end": "2026-12-25",
+      "uniqueDipped": 581,
+      "uniqueReappeared": 230,
+      "dipped": 1188,
+      "reappeared": 296,
+      "unconfirmed": 18,
+      "notRecovered": 874,
+      "aggregateZero": [
+        [
+          "research/n-reversal",
+          "not-recovered-in-window",
+          null
+        ],
+        [
+          "research/web-box-break-close",
+          "recovered-observed",
+          "2026-12-07"
+        ],
+        [
+          "research/old-duck-head",
+          "no-prior-signal",
+          null
+        ]
+      ],
+      "earliest": "2026-12-07",
+      "early": 53,
+      "affectedRuleCounts": []
+    }
+  ],
+  "basis": "Daily versions are offline from archived SZSE data, full-day signal evaluation only. Neither actual producer history nor executable or real-time signals. Original publication status unknown. At least one positive in prior four daily sessions required. Comparable whole-window coverage is selected after the fact. Counts overlap across rules and periods."
+}

@@ -1,0 +1,12 @@
+{
+  "plan": "12095d6efeb5f39fec2eae243b4fd8bf1f8b52e6ea743b48fb60e13d6398bdd3",
+  "matrix": "18649b2fd44f25cfea1c71f65b1e8b8429c90a77d1898515bb8d2051e43a4484",
+  "rows": 22,
+  "eligibleIntervals": 20,
+  "lowerUnadjusted": 11,
+  "confidenceBelowZero": 3,
+  "minHolm": 0.417582,
+  "directionPreserved": 10,
+  "methodology": "First/last 30 and pre-December/December. Delete five observations just before each boundary and final five immature observations. The paired series is daily net of hit minus daily net of checked non-hit. The change is later minus prior. Liquidity-matched differences weight each turnover band by its matched hits. Same-style sensitivity then equal-weights shared sign cells (100 vs 700, 300 growth vs value, broad majority declining), with ties excluded. No original regime claims.",
+  "uncertainty": "1000 moving-block resamples of 5 consecutive signal days within each period, seed 168. Keep gaps. Interval only with two or more paired dates on each side and 800 or more nonempty replicates. Centered empirical two-sided tails with one pseudo-observation, Holm across 22 including unassessed. Descriptive sensitivity after seeing the unpurged matrix. Few effective time blocks and many correlated strategies do not support tuning or promotion."
+}

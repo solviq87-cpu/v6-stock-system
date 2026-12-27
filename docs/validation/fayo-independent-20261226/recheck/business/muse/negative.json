@@ -1,0 +1,62 @@
+{
+  "muse-candidate.html": {
+    "base": true,
+    "realDeviceVerified": false,
+    "blocked": [
+      "noRoot",
+      "rootInComment",
+      "rootInTemplate",
+      "rootInScript",
+      "noRootWithOtherHidden",
+      "globalHidden",
+      "clipped",
+      "nestedCrop",
+      "globalScroll",
+      "globalAuto",
+      "visible",
+      "noTableScroll",
+      "noSecondTableScroll",
+      "noWrap",
+      "noMinWidth",
+      "noViewport",
+      "noSafeArea",
+      "noMobileRules",
+      "tinyButtons",
+      "desktopUnbounded",
+      "hugeColumn",
+      "hugeFractionalColumn",
+      "hugePercent",
+      "hugeInline"
+    ]
+  },
+  "muse-live.html": {
+    "base": true,
+    "realDeviceVerified": false,
+    "blocked": [
+      "noRoot",
+      "rootInComment",
+      "rootInTemplate",
+      "rootInScript",
+      "noRootWithOtherHidden",
+      "globalHidden",
+      "clipped",
+      "nestedCrop",
+      "globalScroll",
+      "globalAuto",
+      "visible",
+      "noTableScroll",
+      "noSecondTableScroll",
+      "noWrap",
+      "noMinWidth",
+      "noViewport",
+      "noSafeArea",
+      "noMobileRules",
+      "tinyButtons",
+      "desktopUnbounded",
+      "hugeColumn",
+      "hugeFractionalColumn",
+      "hugePercent",
+      "hugeInline"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "dataPoints": 1440,
+  "stocks": 24,
+  "savedAtRangeUTC": [
+    "2026-12-26T12:59:33.425000+00:00",
+    "2026-12-26T13:00:51.361000+00:00"
+  ],
+  "nodeChecks": {
+    "known": 44633,
+    "unknown": 99367,
+    "total": 144000,
+    "raw": 4320,
+    "sourceNegatives": 24,
+    "technicalComparisons": 5760
+  },
+  "independentChecks": {
+    "six": 8640,
+    "fourteen": 7200,
+    "research36": 11520
+  },
+  "mismatches": [],
+  "counts": {
+    "six": {
+      "f": 7116,
+      "?": 1248,
+      "p": 276
+    },
+    "fourteen": {
+      "?": 12973,
+      "p": 1746,
+      "f": 5441
+    },
+    "research36": {
+      "f": 10928,
+      "?": 40327,
+      "p": 585
+    }
+  },
+  "h5": {
+    "price_only": 1314,
+    "execution_uncertain": 6,
+    "pending": 120
+  },
+  "sixCompleteEligible": 119,
+  "sixMultipleVsSingle": {
+    "sessionsA": 2,
+    "sessionsB": 5,
+    "nA": 2,
+    "nB": 45,
+    "meanA": 7.579549,
+    "meanB": -108.84461,
+    "pairs": 2,
+    "delta": 83.361526,
+    "block95": null
+  },
+  "research36CompleteSubset": [
+    "ma_trend",
+    "platform",
+    "pullback",
+    "macd",
+    "price_volume",
+    "engulfing",
+    "oversold"
+  ],
+  "research36FamiliesManyVsSingle": {
+    "sessionsA": 35,
+    "sessionsB": 55,
+    "nA": 66,
+    "nB": 281,
+    "meanA": -247.29412,
+    "meanB": -121.335156,
+    "pairs": 35,
+    "delta": -165.856449,
+    "block95": [
+      -363.9192,
+      44.9748
+    ]
+  },
+  "a01": {
+    "sessionsA": 12,
+    "sessionsB": 13,
+    "nA": 15,
+    "nB": 17,
+    "meanA": -338.359352,
+    "meanB": -306.898655,
+    "pairs": 12,
+    "delta": 10.532902,
+    "block95": [
+      0.0,
+      31.5987
+    ],
+    "costBp": {
+      "20": -358.3594,
+      "50": -388.3594,
+      "100": -438.3594
+    },
+    "excluded": {
+      "cooldown": 13,
+      "pending": 3
+    },
+    "matchedControlSessions": 1,
+    "conditionalNetBp": {
+      "sessionsA": 12,
+      "sessionsB": 13,
+      "nA": 15,
+      "nB": 17,
+      "meanA": -359.116079,
+      "meanB": -327.696456,
+      "pairs": 12,
+      "delta": 10.519078,
+      "block95": [
+        0.0,
+        31.5572
+      ]
+    },
+    "primaryVsNonPrimaryNetBp": {
+      "sessionsA": 12,
+      "sessionsB": 2,
+      "nA": 15,
+      "nB": 2,
+      "meanA": -359.116079,
+      "meanB": -229.136792,
+      "pairs": 1,
+      "delta": 252.45787,
+      "block95": null
+    },
+    "underpowered": true
+  },
+  "opening": {
+    "pairs": 1416,
+    "lowAtLeast3": 22,
+    "lowAtLeast5": 6,
+    "lowLiftClose": 10,
+    "highAtLeast3": 12,
+    "highFallClose": 7
+  },
+  "afterSix": {
+    "pairs": 251,
+    "lowAtLeast3": 2,
+    "lowAtLeast5": 1,
+    "lowLiftClose": 2,
+    "highAtLeast3": 2,
+    "highFallClose": 1
+  },
+  "lastDayHashes": [
+    {
+      "day": "2026-12-25",
+      "inputHash": "8c582ab8d6903b511e665d1871ae432ed1ce2afc364da12531a3f8bf122f2cbb",
+      "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+      "catalogVersion": "research36-20261113-v1-data1"
+    }
+  ]
+}

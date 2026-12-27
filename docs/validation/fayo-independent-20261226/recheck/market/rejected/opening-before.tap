@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: STAR detail is in whole lots while dated opening minute is in shares, including odd lots
+not ok 1 - STAR detail is in whole lots while dated opening minute is in shares, including odd lots
+  ---
+  duration_ms: 5.836065
+  type: 'test'
+  location: '/workspace/market/openingbad/V6_BO/tests/intraday-session-feed.test.js:135:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'volumeShares')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/market/openingbad/V6_BO/tests/intraday-session-feed.test.js:143:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Opening followup preserves precise STAR volume and rejects mismatched volume fields
+not ok 2 - Opening followup preserves precise STAR volume and rejects mismatched volume fields
+  ---
+  duration_ms: 17.928975
+  type: 'test'
+  location: '/workspace/market/openingbad/V6_BO/tests/nova-auction-review-summary.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 19715
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 19715
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/openingbad/V6_BO/tests/nova-auction-review-summary.test.mjs:143:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293.969958

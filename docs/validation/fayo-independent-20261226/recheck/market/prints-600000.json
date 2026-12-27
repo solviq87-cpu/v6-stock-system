@@ -1,0 +1,37 @@
+{
+  "code": "600000",
+  "day": "2026-12-25",
+  "attempts": [
+    {
+      "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0",
+      "at": 1798293995313,
+      "receivedAt": 1798293997105,
+      "status": 200,
+      "bytes": 2481,
+      "sha256": "c4bffdd1286bbefb59569d8270ae58b6e02150d3a5740b345d265b3a164c33b8"
+    },
+    {
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600000",
+      "at": 1798294012116,
+      "receivedAt": 1798294014231,
+      "status": 200,
+      "bytes": 10363,
+      "sha256": "0af762cb2fd65f3fea74dbbbcf23fdae1b48f9c55686efb926588b1e8db5be1a"
+    }
+  ],
+  "readerSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+  "matched": {
+    "code": "600000",
+    "name": "浦发银行",
+    "day": "2026-12-25",
+    "quoteAt": 1798161900000,
+    "knownAt": 1798294014231,
+    "price": 10.83,
+    "openPct": 0.19,
+    "amountYuan": 881562,
+    "lots": 814,
+    "source": "腾讯逐笔成交与当日分时"
+  },
+  "minuteDay": "20261225",
+  "firstTrade": "0/09:25:00/10.83/0.00/814/881562/S"
+}

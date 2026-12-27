@@ -1,0 +1,58 @@
+{
+  "action": "board",
+  "at": 1798291260693,
+  "moduleChecksums": {
+    "public-market-context": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "research-curl-bytes": "7cd00b5c479135ffb000e49b54ad901d89f7c582f180f4d77d2b517a40a82cb5",
+    "market-request-governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+    "eastmoney-current-board-members": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+    "eastmoney-market-snapshot": "4cc0d48c29d24a50d72877c768e7d48695c33d94ab0e70d9c4200df139b941af"
+  },
+  "options": {
+    "maxBoards": 1,
+    "historyDays": 5
+  },
+  "rawResultHash": "5fbf37b451b075fa77697f556362f495437f4b9ce6519aae157f5c1c99e10009",
+  "responseTime": 1798291267181,
+  "errors": [
+    {
+      "request": "catalogue",
+      "error": "行情网关HTTP 503",
+      "status": null,
+      "resumeAt": null
+    },
+    {
+      "request": "catalogue",
+      "error": "行情网关HTTP 503",
+      "status": null,
+      "resumeAt": null
+    }
+  ],
+  "raw": [
+    {
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "request": "catalogue",
+      "observedAt": 1798291262762,
+      "decode": "not JSON"
+    },
+    {
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "request": "catalogue",
+      "observedAt": 1798291267181,
+      "decode": "not JSON"
+    }
+  ],
+  "catalogue": {
+    "count": null,
+    "status": "unknown",
+    "requestedDate": "2026-12-26",
+    "tradeDate": null,
+    "selectionRequired": true,
+    "boards": 0,
+    "daily": false,
+    "requests": 2
+  },
+  "end": 1798291267182
+}

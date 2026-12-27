@@ -1,0 +1,242 @@
+{
+  "files": {
+    "V6_BO/em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "docs/validation/fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "code": "605318",
+  "startAt": 1797918067044,
+  "runs": [
+    {
+      "variant": "as-received",
+      "trace": [
+        {
+          "checkedAt": 1797918068497,
+          "receivedAt": 1797918068488,
+          "quoteAt": 1797918064000,
+          "receivedGapMs": null,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918074345,
+          "receivedAt": 1797918074339,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5851,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918078371,
+          "receivedAt": 1797918078364,
+          "quoteAt": 1797918073000,
+          "receivedGapMs": 4025,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        },
+        {
+          "checkedAt": 1797918083661,
+          "receivedAt": 1797918083652,
+          "quoteAt": 1797918082000,
+          "receivedGapMs": 5288,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "paired-recovery-unverified"
+        }
+      ],
+      "after30s": "expired-primary-history"
+    },
+    {
+      "variant": "third-plus-1s",
+      "trace": [
+        {
+          "checkedAt": 1797918068497,
+          "receivedAt": 1797918068488,
+          "quoteAt": 1797918064000,
+          "receivedGapMs": null,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918074345,
+          "receivedAt": 1797918074339,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5851,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918079371,
+          "receivedAt": 1797918079364,
+          "quoteAt": 1797918073000,
+          "receivedGapMs": 5025,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": true,
+          "reason": "three-paired-recoveries"
+        },
+        {
+          "checkedAt": 1797918083661,
+          "receivedAt": 1797918083652,
+          "quoteAt": 1797918082000,
+          "receivedGapMs": 4288,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        }
+      ],
+      "after30s": "expired-primary-history"
+    },
+    {
+      "variant": "unpaired",
+      "trace": [
+        {
+          "checkedAt": 1797918068497,
+          "receivedAt": 1797918068488,
+          "quoteAt": 1797918064000,
+          "receivedGapMs": null,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918074345,
+          "receivedAt": 1797918074339,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5851,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918079371,
+          "receivedAt": 1797918079364,
+          "quoteAt": 1797918073000,
+          "receivedGapMs": 5025,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "paired-recovery-unverified"
+        },
+        {
+          "checkedAt": 1797918083661,
+          "receivedAt": 1797918083652,
+          "quoteAt": 1797918082000,
+          "receivedGapMs": 4288,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        }
+      ],
+      "after30s": "expired-primary-history"
+    },
+    {
+      "variant": "not-sent",
+      "trace": [
+        {
+          "checkedAt": 1797918068497,
+          "receivedAt": 1797918068488,
+          "quoteAt": 1797918064000,
+          "receivedGapMs": null,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918074345,
+          "receivedAt": 1797918074339,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5851,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918079371,
+          "receivedAt": 1797918079364,
+          "quoteAt": 1797918073000,
+          "receivedGapMs": 5025,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "paired-recovery-unverified"
+        },
+        {
+          "checkedAt": 1797918083661,
+          "receivedAt": 1797918083652,
+          "quoteAt": 1797918082000,
+          "receivedGapMs": 4288,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        }
+      ],
+      "after30s": "expired-primary-history"
+    },
+    {
+      "variant": "repeated-clock",
+      "trace": [
+        {
+          "checkedAt": 1797918068497,
+          "receivedAt": 1797918068488,
+          "quoteAt": 1797918064000,
+          "receivedGapMs": null,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918074345,
+          "receivedAt": 1797918074339,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5851,
+          "eligible": 1,
+          "advancedReceived5To10": 1,
+          "preferred": false,
+          "reason": "insufficient-history"
+        },
+        {
+          "checkedAt": 1797918079371,
+          "receivedAt": 1797918079364,
+          "quoteAt": 1797918070000,
+          "receivedGapMs": 5025,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        },
+        {
+          "checkedAt": 1797918083661,
+          "receivedAt": 1797918083652,
+          "quoteAt": 1797918082000,
+          "receivedGapMs": 4288,
+          "eligible": 1,
+          "advancedReceived5To10": 0,
+          "preferred": false,
+          "reason": "backup-timing-unverified"
+        }
+      ],
+      "after30s": "expired-primary-history"
+    }
+  ],
+  "scope": "605318 Tencent historical receipt fields. Primary failure and pairing are controlled. Variants from second onward move third reception/check 1s later. No claim of an actual primary recovery."
+}

@@ -1,0 +1,334 @@
+TAP version 13
+# Subtest: B02 浮点近似反例：整数分口径给出十进制四舍五入正确答案
+ok 1 - B02 浮点近似反例：整数分口径给出十进制四舍五入正确答案
+  ---
+  duration_ms: 3.125018
+  type: 'test'
+  ...
+# Subtest: B02 板块与制度日期版本：创业板改革日、北交所开市日边界
+ok 2 - B02 板块与制度日期版本：创业板改革日、北交所开市日边界
+  ---
+  duration_ms: 0.654522
+  type: 'test'
+  ...
+# Subtest: B02 边界恰好相等视为触及；证据状态不冒充2026认证；非法输入拒绝
+ok 3 - B02 边界恰好相等视为触及；证据状态不冒充2026认证；非法输入拒绝
+  ---
+  duration_ms: 0.528626
+  type: 'test'
+  ...
+# Subtest: B02 2026 minimum tick delta, minimum one-cent price and safe integer arithmetic
+ok 4 - B02 2026 minimum tick delta, minimum one-cent price and safe integer arithmetic
+  ---
+  duration_ms: 0.77079
+  type: 'test'
+  ...
+# Subtest: existing journal is the only input and unlock plan and release are distinct nonconfirmed clues
+ok 5 - existing journal is the only input and unlock plan and release are distinct nonconfirmed clues
+  ---
+  duration_ms: 34.64631
+  type: 'test'
+  ...
+# Subtest: pledge disclosure and release never become net pledged shares or cancellation of risk
+ok 6 - pledge disclosure and release never become net pledged shares or cancellation of risk
+  ---
+  duration_ms: 4.568787
+  type: 'test'
+  ...
+# Subtest: delisting warning, warning removal and termination process remain separate title clues
+ok 7 - delisting warning, warning removal and termination process remain separate title clues
+  ---
+  duration_ms: 8.55715
+  type: 'test'
+  ...
+# Subtest: negated, corrected, uncertain and multiple lifecycle titles stay manual review, never a directional signal
+ok 8 - negated, corrected, uncertain and multiple lifecycle titles stay manual review, never a directional signal
+  ---
+  duration_ms: 7.013165
+  type: 'test'
+  ...
+# Subtest: late correction and retraction change only later visible evidence, not earlier decision snapshots
+ok 9 - late correction and retraction change only later visible evidence, not earlier decision snapshots
+  ---
+  duration_ms: 14.346081
+  type: 'test'
+  ...
+# Subtest: same official document across provider labels counts once; conflicting variants and removed association suppress it
+ok 10 - same official document across provider labels counts once; conflicting variants and removed association suppress it
+  ---
+  duration_ms: 16.736896
+  type: 'test'
+  ...
+# Subtest: wrong security, untrusted path, unknown publication and mock source never establish facts or scope coverage
+ok 11 - wrong security, untrusted path, unknown publication and mock source never establish facts or scope coverage
+  ---
+  duration_ms: 12.061562
+  type: 'test'
+  ...
+# Subtest: bounded result retains honest denominator; corrupt original journal refuses all results without repairing bytes
+ok 12 - bounded result retains honest denominator; corrupt original journal refuses all results without repairing bytes
+  ---
+  duration_ms: 10.654506
+  type: 'test'
+  ...
+# Subtest: EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge
+ok 13 - EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge
+  ---
+  duration_ms: 5.434666
+  type: 'test'
+  ...
+# Subtest: auto makes one EM attempt then one TX; TX original day has no manufactured amount
+ok 14 - auto makes one EM attempt then one TX; TX original day has no manufactured amount
+  ---
+  duration_ms: 1.237331
+  type: 'test'
+  ...
+# Subtest: actual 120-bar TX dividend annotation shape retains extras only in exact raw evidence
+ok 15 - actual 120-bar TX dividend annotation shape retains extras only in exact raw evidence
+  ---
+  duration_ms: 2.662005
+  type: 'test'
+  ...
+# Subtest: parsed but rejected responses retain the same supplier raw bytes, identity and SHA
+ok 16 - parsed but rejected responses retain the same supplier raw bytes, identity and SHA
+  ---
+  duration_ms: 1.817498
+  type: 'test'
+  ...
+# Subtest: source outages are unknown and are never retried
+ok 17 - source outages are unknown and are never retried
+  ---
+  duration_ms: 0.395518
+  type: 'test'
+  ...
+# Subtest: actual raw UTF8 bytes determine SHA; conflicting injected json is ignored
+ok 18 - actual raw UTF8 bytes determine SHA; conflicting injected json is ignored
+  ---
+  duration_ms: 0.903015
+  type: 'test'
+  ...
+# Subtest: selected raw evidence reconstructs exact response bytes and hash including unsupported units
+ok 19 - selected raw evidence reconstructs exact response bytes and hash including unsupported units
+  ---
+  duration_ms: 1.775888
+  type: 'test'
+  ...
+# Subtest: response code, mandatory security identity and raw day identity are strict
+ok 20 - response code, mandatory security identity and raw day identity are strict
+  ---
+  duration_ms: 2.1744
+  type: 'test'
+  ...
+# Subtest: malformed OHLCV, missing fields, impossible ranges and invalid dates reject the response
+ok 21 - malformed OHLCV, missing fields, impossible ranges and invalid dates reject the response
+  ---
+  duration_ms: 3.027673
+  type: 'test'
+  ...
+# Subtest: missing real amount stays absent, actual zero volume and amount are preserved
+ok 22 - missing real amount stays absent, actual zero volume and amount are preserved
+  ---
+  duration_ms: 1.101398
+  type: 'test'
+  ...
+# Subtest: duplicate identical dates are deduplicated; conflicting or descending dates reject
+ok 23 - duplicate identical dates are deduplicated; conflicting or descending dates reject
+  ---
+  duration_ms: 1.227085
+  type: 'test'
+  ...
+# Subtest: future bars are excluded without changing dates; history length selects trailing actual sessions
+ok 24 - future bars are excluded without changing dates; history length selects trailing actual sessions
+  ---
+  duration_ms: 0.589856
+  type: 'test'
+  ...
+# Subtest: same-day bars wait until 15:10 China time; retain unclosed raw rows and receipt time
+ok 25 - same-day bars wait until 15:10 China time; retain unclosed raw rows and receipt time
+  ---
+  duration_ms: 0.851289
+  type: 'test'
+  ...
+# Subtest: an unclosed EM observation survives a failed fallback without entering research bars
+ok 26 - an unclosed EM observation survives a failed fallback without entering research bars
+  ---
+  duration_ms: 0.525482
+  type: 'test'
+  ...
+# Subtest: late historical bars are first observed at current receipt time, never at historical close
+ok 27 - late historical bars are first observed at current receipt time, never at historical close
+  ---
+  duration_ms: 0.359742
+  type: 'test'
+  ...
+# Subtest: old TX endpoint unverified STAR/BSE units remain unsupported, source identity retained
+ok 28 - old TX endpoint unverified STAR/BSE units remain unsupported, source identity retained
+  ---
+  duration_ms: 0.809
+  type: 'test'
+  ...
+# Subtest: Beijing EM market zero and A-share input validation reject B shares/URLs/CDR/index codes
+ok 29 - Beijing EM market zero and A-share input validation reject B shares/URLs/CDR/index codes
+  ---
+  duration_ms: 1.880812
+  type: 'test'
+  ...
+# Subtest: transport rejects arbitrary endpoints, adjusted data and bad identity before any network
+ok 30 - transport rejects arbitrary endpoints, adjusted data and bad identity before any network
+  ---
+  duration_ms: 0.629724
+  type: 'test'
+  ...
+# Subtest: oversized/invalid raw bytes and backwards completion clock remain unknown
+ok 31 - oversized/invalid raw bytes and backwards completion clock remain unknown
+  ---
+  duration_ms: 0.616255
+  type: 'test'
+  ...
+# Subtest: adverse history payloads preserve raw evidence but publish no unadjusted bars
+ok 32 - adverse history payloads preserve raw evidence but publish no unadjusted bars
+  ---
+  duration_ms: 1.104678
+  type: 'test'
+  ...
+# Subtest: actual report field shapes retain source dates, date-only publication precision and actual receipt knowledge
+ok 33 - actual report field shapes retain source dates, date-only publication precision and actual receipt knowledge
+  ---
+  duration_ms: 10.336293
+  type: 'test'
+  ...
+# Subtest: precise raw bytes, including whitespace, are reconstructable and hash without reserialization
+ok 34 - precise raw bytes, including whitespace, are reconstructable and hash without reserialization
+  ---
+  duration_ms: 3.182214
+  type: 'test'
+  ...
+# Subtest: valid empty reports and unrelated suspension announcements never imply a normal trading state
+ok 35 - valid empty reports and unrelated suspension announcements never imply a normal trading state
+  ---
+  duration_ms: 1.654784
+  type: 'test'
+  ...
+# Subtest: all pages must have stable totals and unique records to claim complete coverage
+ok 36 - all pages must have stable totals and unique records to claim complete coverage
+  ---
+  duration_ms: 5.561506
+  type: 'test'
+  ...
+# Subtest: request scheduling stays within two concurrent calls and eight requests, no retries
+ok 37 - request scheduling stays within two concurrent calls and eight requests, no retries
+  ---
+  duration_ms: 10.128399
+  type: 'test'
+  ...
+# Subtest: same-day quote first received before 09:30 qualifies only as preopen observed vendor evidence
+ok 38 - same-day quote first received before 09:30 qualifies only as preopen observed vendor evidence
+  ---
+  duration_ms: 2.419655
+  type: 'test'
+  ...
+# Subtest: old quote dates are retained and can never become requested-date preopen limits
+ok 39 - old quote dates are retained and can never become requested-date preopen limits
+  ---
+  duration_ms: 0.858962
+  type: 'test'
+  ...
+# Subtest: quote identity, timestamp and missing actual limit prices fail closed without evaluating text
+ok 40 - quote identity, timestamp and missing actual limit prices fail closed without evaluating text
+  ---
+  duration_ms: 4.063659
+  type: 'test'
+  ...
+# Subtest: source errors do not block independent evidence and absent fields remain null
+ok 41 - source errors do not block independent evidence and absent fields remain null
+  ---
+  duration_ms: 3.099901
+  type: 'test'
+  ...
+# Subtest: invalid report identities, dates and undeclared coverage cannot produce complete evidence
+ok 42 - invalid report identities, dates and undeclared coverage cannot produce complete evidence
+  ---
+  duration_ms: 3.946017
+  type: 'test'
+  ...
+# Subtest: input and transport URL allowlists reject arbitrary targets and parameter injection before network
+ok 43 - input and transport URL allowlists reject arbitrary targets and parameter injection before network
+  ---
+  duration_ms: 1.182657
+  type: 'test'
+  ...
+# Subtest: oversized and missing raw bytes are rejected; malformed JSON keeps exact raw evidence for auditing
+ok 44 - oversized and missing raw bytes are rejected; malformed JSON keeps exact raw evidence for auditing
+  ---
+  duration_ms: 1.466897
+  type: 'test'
+  ...
+# Subtest: E2 partial HTTP or inconsistent original content length cannot certify a full status report or quote
+ok 45 - E2 partial HTTP or inconsistent original content length cannot certify a full status report or quote
+  ---
+  duration_ms: 5.856796
+  type: 'test'
+  ...
+# Subtest: one click archives real bytes and current shapes without inventing historical eligibility
+ok 46 - one click archives real bytes and current shapes without inventing historical eligibility
+  ---
+  duration_ms: 98.730433
+  type: 'test'
+  ...
+# Subtest: duplicate capture keeps original knownAt/revision, while correction cannot change earlier reads
+ok 47 - duplicate capture keeps original knownAt/revision, while correction cannot change earlier reads
+  ---
+  duration_ms: 129.339458
+  type: 'test'
+  ...
+# Subtest: unchanged source observations can repair failed research publication without backdating a prediction
+ok 48 - unchanged source observations can repair failed research publication without backdating a prediction
+  ---
+  duration_ms: 47.229175
+  type: 'test'
+  ...
+# Subtest: missing or unsupported calendar still stores prices, never derives open dates from their rows
+ok 49 - missing or unsupported calendar still stores prices, never derives open dates from their rows
+  ---
+  duration_ms: 13.453916
+  type: 'test'
+  ...
+# Subtest: unsupported units retain source bytes without forging a usable bar or memory
+ok 50 - unsupported units retain source bytes without forging a usable bar or memory
+  ---
+  duration_ms: 2.779263
+  type: 'test'
+  ...
+# Subtest: invalid inputs never fetch and tampered raw bytes or public/symlink paths never publish
+ok 51 - invalid inputs never fetch and tampered raw bytes or public/symlink paths never publish
+  ---
+  duration_ms: 2.257608
+  type: 'test'
+  ...
+# Subtest: automatic history worker cannot publish under revoked authority, including rapid re-promotion
+ok 52 - automatic history worker cannot publish under revoked authority, including rapid re-promotion
+  ---
+  duration_ms: 1033.89041
+  type: 'test'
+  ...
+# Subtest: each observation store checks the original authority immediately before publishing its staged bytes
+ok 53 - each observation store checks the original authority immediately before publishing its staged bytes
+  ---
+  duration_ms: 142.066815
+  type: 'test'
+  ...
+# Subtest: 研究观察拒绝指定来源错配、双证券标识冲突、复权口径及来源凭据冲突
+ok 54 - 研究观察拒绝指定来源错配、双证券标识冲突、复权口径及来源凭据冲突
+  ---
+  duration_ms: 6.034918
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1862.243622

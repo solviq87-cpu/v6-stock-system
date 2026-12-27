@@ -1,0 +1,1027 @@
+{
+  "plan": "12095d6efeb5f39fec2eae243b4fd8bf1f8b52e6ea743b48fb60e13d6398bdd3",
+  "source": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+  "panel": "cf50e071b28d2ba0f715d4201a1a8d5582ff923ae24f51aaeb3c42fc7828506c",
+  "recent": {
+    "first": "2026-09-28",
+    "last": "2026-12-25",
+    "paths": {
+      "noBreak": 64250,
+      "event": 904,
+      "cooldown": 667,
+      "ex_memo": 3813,
+      "suspended_or_no_amount": 272,
+      "flagged": 114
+    },
+    "primary": 744,
+    "allH5": {
+      "signals": 904,
+      "symbols": 600,
+      "signalDays": 60,
+      "status": {
+        "conditional-price": 704,
+        "unmatured": 121,
+        "opening_limit_up": 41,
+        "ex_memo": 12,
+        "closing_limit_down": 23,
+        "suspended_or_no_amount": 3
+      },
+      "overOnePct": 0,
+      "adverse500": 380,
+      "signalCloseReturnBp": {
+        "n": 768,
+        "days": 55,
+        "positive": 250,
+        "negative": 515,
+        "meanPerDay": -133.865498,
+        "meanPerEvent": -201.443922,
+        "quantileByEvent": [
+          -3963.636364,
+          -1898.322441,
+          -743.49007,
+          -266.657572,
+          177.205629,
+          1798.649757,
+          6109.785203
+        ]
+      },
+      "grossBp": {
+        "n": 704,
+        "days": 55,
+        "positive": 232,
+        "negative": 466,
+        "meanPerDay": -220.633677,
+        "meanPerEvent": -263.38088,
+        "quantileByEvent": [
+          -3262.505533,
+          -1761.050076,
+          -728.764907,
+          -247.095545,
+          153.08279,
+          1137.711533,
+          5697.674419
+        ]
+      },
+      "net0": {
+        "n": 704,
+        "days": 55,
+        "positive": 228,
+        "negative": 476,
+        "meanPerDay": -241.54475,
+        "meanPerEvent": -284.235943,
+        "quantileByEvent": [
+          -3279.430762,
+          -1779.943632,
+          -749.010068,
+          -267.972072,
+          131.682291,
+          1115.021586,
+          5669.009623
+        ]
+      },
+      "net5": {
+        "n": 704,
+        "days": 55,
+        "positive": 223,
+        "negative": 481,
+        "meanPerDay": -251.434559,
+        "meanPerEvent": -294.104367,
+        "quantileByEvent": [
+          -3287.799308,
+          -1789.063107,
+          -758.645259,
+          -277.848826,
+          121.605726,
+          1104.45301,
+          5656.160786
+        ]
+      },
+      "net25": {
+        "n": 704,
+        "days": 55,
+        "positive": 205,
+        "negative": 499,
+        "meanPerDay": -290.993396,
+        "meanPerEvent": -333.577729,
+        "quantileByEvent": [
+          -3321.274498,
+          -1825.541157,
+          -797.18803,
+          -317.354838,
+          81.299209,
+          1062.177307,
+          5604.765437
+        ]
+      },
+      "net50": {
+        "n": 704,
+        "days": 55,
+        "positive": 186,
+        "negative": 518,
+        "meanPerDay": -340.441797,
+        "meanPerEvent": -382.919256,
+        "quantileByEvent": [
+          -3363.118234,
+          -1871.139234,
+          -845.366495,
+          -366.736595,
+          30.916878,
+          1009.333028,
+          5540.521251
+        ]
+      }
+    },
+    "horizons": {
+      "1": {
+        "signals": 744,
+        "symbols": 534,
+        "signalDays": 59,
+        "status": {
+          "T1-price-only": 694,
+          "opening_limit_up": 24,
+          "closing_limit_down": 20,
+          "unmatured": 5,
+          "ex_memo": 1
+        },
+        "overOnePct": 0,
+        "adverse500": 122,
+        "signalCloseReturnBp": {
+          "n": 738,
+          "days": 58,
+          "positive": 293,
+          "negative": 436,
+          "meanPerDay": 10.733613,
+          "meanPerEvent": -23.165363,
+          "quantileByEvent": [
+            -1005.36193,
+            -694.108013,
+            -293.65482,
+            -75.984903,
+            182.701972,
+            999.296616,
+            1018.181818
+          ]
+        },
+        "grossBp": {
+          "n": 694,
+          "days": 58,
+          "positive": 315,
+          "negative": 365,
+          "meanPerDay": 18.713848,
+          "meanPerEvent": -11.59645,
+          "quantileByEvent": [
+            -1180.0,
+            -595.613508,
+            -224.739276,
+            -22.296793,
+            178.364823,
+            620.716434,
+            1354.401806
+          ]
+        },
+        "net0": null,
+        "net5": null,
+        "net25": null,
+        "net50": null
+      },
+      "5": {
+        "signals": 744,
+        "symbols": 534,
+        "signalDays": 59,
+        "status": {
+          "conditional-price": 610,
+          "unmatured": 81,
+          "opening_limit_up": 23,
+          "ex_memo": 11,
+          "closing_limit_down": 17,
+          "suspended_or_no_amount": 2
+        },
+        "overOnePct": 0,
+        "adverse500": 341,
+        "signalCloseReturnBp": {
+          "n": 650,
+          "days": 54,
+          "positive": 202,
+          "negative": 446,
+          "meanPerDay": -182.191597,
+          "meanPerEvent": -251.633166,
+          "quantileByEvent": [
+            -3963.636364,
+            -1898.411784,
+            -783.891979,
+            -290.369775,
+            149.467649,
+            1642.696107,
+            6109.785203
+          ]
+        },
+        "grossBp": {
+          "n": 610,
+          "days": 54,
+          "positive": 196,
+          "negative": 409,
+          "meanPerDay": -218.52863,
+          "meanPerEvent": -279.293264,
+          "quantileByEvent": [
+            -3262.505533,
+            -1757.31436,
+            -740.504535,
+            -271.706094,
+            125.999405,
+            1144.309453,
+            5697.674419
+          ]
+        },
+        "net0": {
+          "n": 610,
+          "days": 54,
+          "positive": 193,
+          "negative": 417,
+          "meanPerDay": -239.442454,
+          "meanPerEvent": -300.127492,
+          "quantileByEvent": [
+            -3279.430762,
+            -1776.212771,
+            -760.734753,
+            -292.550427,
+            104.634306,
+            1121.610603,
+            5669.009623
+          ]
+        },
+        "net5": {
+          "n": 610,
+          "days": 54,
+          "positive": 189,
+          "negative": 421,
+          "meanPerDay": -249.333323,
+          "meanPerEvent": -309.987957,
+          "quantileByEvent": [
+            -3287.799308,
+            -1785.334114,
+            -770.364288,
+            -302.414902,
+            94.571356,
+            1111.038489,
+            5656.160786
+          ]
+        },
+        "net25": {
+          "n": 610,
+          "days": 54,
+          "positive": 173,
+          "negative": 437,
+          "meanPerDay": -288.896369,
+          "meanPerEvent": -349.429496,
+          "quantileByEvent": [
+            -3321.274498,
+            -1821.819936,
+            -808.883429,
+            -341.871288,
+            54.319307,
+            1068.74969,
+            5604.765437
+          ]
+        },
+        "net50": {
+          "n": 610,
+          "days": 54,
+          "positive": 155,
+          "negative": 455,
+          "meanPerDay": -338.350025,
+          "meanPerEvent": -398.731241,
+          "quantileByEvent": [
+            -3363.118234,
+            -1867.426751,
+            -857.032356,
+            -391.192148,
+            4.004309,
+            1015.888777,
+            5540.521251
+          ]
+        }
+      },
+      "20": {
+        "signals": 744,
+        "symbols": 534,
+        "signalDays": 59,
+        "status": {
+          "conditional-price": 355,
+          "unmatured": 341,
+          "opening_limit_up": 18,
+          "ex_memo": 22,
+          "closing_limit_down": 6,
+          "suspended_or_no_amount": 2
+        },
+        "overOnePct": 0,
+        "adverse500": 293,
+        "signalCloseReturnBp": {
+          "n": 379,
+          "days": 39,
+          "positive": 105,
+          "negative": 274,
+          "meanPerDay": -502.255474,
+          "meanPerEvent": -566.90015,
+          "quantileByEvent": [
+            -3791.982665,
+            -2611.315668,
+            -1779.39151,
+            -876.28866,
+            125.364759,
+            2571.647206,
+            12584.704743
+          ]
+        },
+        "grossBp": {
+          "n": 355,
+          "days": 39,
+          "positive": 93,
+          "negative": 260,
+          "meanPerDay": -652.450992,
+          "meanPerEvent": -684.085706,
+          "quantileByEvent": [
+            -3856.545513,
+            -2551.395769,
+            -1840.105905,
+            -841.584158,
+            107.779757,
+            1579.019612,
+            11113.122172
+          ]
+        },
+        "net0": {
+          "n": 355,
+          "days": 39,
+          "positive": 93,
+          "negative": 262,
+          "meanPerDay": -672.7964,
+          "meanPerEvent": -704.389672,
+          "quantileByEvent": [
+            -3872.693256,
+            -2569.25334,
+            -1858.894921,
+            -861.681961,
+            86.438726,
+            1555.750082,
+            11077.363499
+          ]
+        },
+        "net5": {
+          "n": 355,
+          "days": 39,
+          "positive": 93,
+          "negative": 262,
+          "meanPerDay": -682.470299,
+          "meanPerEvent": -714.047742,
+          "quantileByEvent": [
+            -3880.765519,
+            -2577.977994,
+            -1867.974886,
+            -871.260968,
+            76.385061,
+            1544.960016,
+            11061.805933
+          ]
+        },
+        "net25": {
+          "n": 355,
+          "days": 39,
+          "positive": 91,
+          "negative": 264,
+          "meanPerDay": -721.165519,
+          "meanPerEvent": -752.679725,
+          "quantileByEvent": [
+            -3913.052428,
+            -2612.875202,
+            -1904.295295,
+            -909.578,
+            36.168399,
+            1501.801774,
+            10999.579688
+          ]
+        },
+        "net50": {
+          "n": 355,
+          "days": 39,
+          "positive": 86,
+          "negative": 269,
+          "meanPerDay": -769.534336,
+          "meanPerEvent": -800.969441,
+          "quantileByEvent": [
+            -3953.410529,
+            -2656.497065,
+            -1949.69465,
+            -957.47404,
+            -14.100423,
+            1447.854478,
+            10921.797888
+          ]
+        }
+      },
+      "60": {
+        "signals": 744,
+        "symbols": 534,
+        "signalDays": 59,
+        "status": {
+          "unmatured": 744
+        },
+        "overOnePct": 0,
+        "adverse500": 0,
+        "signalCloseReturnBp": null,
+        "grossBp": null,
+        "net0": null,
+        "net5": null,
+        "net25": null,
+        "net50": null
+      }
+    },
+    "withdrawn": [
+      [
+        "000400",
+        "2026-11-02"
+      ],
+      [
+        "000685",
+        "2026-12-23"
+      ],
+      [
+        "001296",
+        "2026-12-23"
+      ],
+      [
+        "001308",
+        "2026-10-13"
+      ],
+      [
+        "002131",
+        "2026-11-05"
+      ],
+      [
+        "002293",
+        "2026-10-12"
+      ],
+      [
+        "002587",
+        "2026-10-13"
+      ]
+    ],
+    "added": [
+      [
+        "000400",
+        "2026-11-03"
+      ],
+      [
+        "000685",
+        "2026-12-25"
+      ],
+      [
+        "001296",
+        "2026-12-24"
+      ],
+      [
+        "002293",
+        "2026-10-13"
+      ]
+    ],
+    "overlap": 900
+  },
+  "historical": {
+    "first": "2026-07-03",
+    "last": "2026-09-24",
+    "paths": {
+      "noBreak": 59250,
+      "reference_break": 6086,
+      "event": 1760,
+      "cooldown": 1300,
+      "ex_memo": 864,
+      "flagged": 444,
+      "suspended_or_no_amount": 316
+    },
+    "primary": 1216,
+    "allH5": {
+      "signals": 1760,
+      "symbols": 967,
+      "signalDays": 60,
+      "status": {
+        "conditional-price": 1664,
+        "opening_limit_up": 43,
+        "closing_limit_down": 26,
+        "suspended_or_no_amount": 4,
+        "ex_memo": 7,
+        "reference_break": 16
+      },
+      "overOnePct": 0,
+      "adverse500": 701,
+      "signalCloseReturnBp": {
+        "n": 1733,
+        "days": 60,
+        "positive": 663,
+        "negative": 1045,
+        "meanPerDay": -141.876758,
+        "meanPerEvent": -112.767637,
+        "quantileByEvent": [
+          -3649.878641,
+          -1292.328263,
+          -508.986341,
+          -118.577075,
+          193.133047,
+          1123.310158,
+          6114.551084
+        ]
+      },
+      "grossBp": {
+        "n": 1664,
+        "days": 60,
+        "positive": 688,
+        "negative": 956,
+        "meanPerDay": -121.169938,
+        "meanPerEvent": -111.669951,
+        "quantileByEvent": [
+          -2787.834902,
+          -1194.861779,
+          -477.845919,
+          -95.631425,
+          197.337873,
+          952.62737,
+          5833.333333
+        ]
+      },
+      "net0": {
+        "n": 1664,
+        "days": 60,
+        "positive": 664,
+        "negative": 1000,
+        "meanPerDay": -142.211315,
+        "meanPerEvent": -132.723783,
+        "quantileByEvent": [
+          -2805.383579,
+          -1214.49598,
+          -498.419357,
+          -116.7061,
+          175.878897,
+          930.178716,
+          5804.49196
+        ]
+      },
+      "net5": {
+        "n": 1664,
+        "days": 60,
+        "positive": 651,
+        "negative": 1013,
+        "meanPerDay": -152.150833,
+        "meanPerEvent": -142.668049,
+        "quantileByEvent": [
+          -2813.990466,
+          -1223.898294,
+          -508.180572,
+          -126.657933,
+          165.780128,
+          919.702267,
+          5791.575444
+        ]
+      },
+      "net25": {
+        "n": 1664,
+        "days": 60,
+        "positive": 597,
+        "negative": 1067,
+        "meanPerDay": -191.908646,
+        "meanPerEvent": -182.444869,
+        "quantileByEvent": [
+          -2848.413991,
+          -1261.509251,
+          -547.225181,
+          -166.467775,
+          125.385052,
+          877.79647,
+          5739.908376
+        ]
+      },
+      "net50": {
+        "n": 1664,
+        "days": 60,
+        "positive": 517,
+        "negative": 1147,
+        "meanPerDay": -241.605698,
+        "meanPerEvent": -232.165657,
+        "quantileByEvent": [
+          -2891.444404,
+          -1308.521671,
+          -596.031006,
+          -216.227943,
+          74.891707,
+          825.415076,
+          5675.324792
+        ]
+      }
+    },
+    "horizons": {
+      "1": {
+        "signals": 1216,
+        "symbols": 809,
+        "signalDays": 60,
+        "status": {
+          "T1-price-only": 1163,
+          "opening_limit_up": 30,
+          "closing_limit_down": 16,
+          "ex_memo": 1,
+          "reference_break": 5,
+          "suspended_or_no_amount": 1
+        },
+        "overOnePct": 0,
+        "adverse500": 116,
+        "signalCloseReturnBp": {
+          "n": 1209,
+          "days": 60,
+          "positive": 517,
+          "negative": 674,
+          "meanPerDay": -39.595841,
+          "meanPerEvent": -20.245467,
+          "quantileByEvent": [
+            -1001.430615,
+            -671.776156,
+            -268.065268,
+            -49.822064,
+            158.227848,
+            997.395707,
+            1015.873016
+          ]
+        },
+        "grossBp": {
+          "n": 1163,
+          "days": 60,
+          "positive": 556,
+          "negative": 596,
+          "meanPerDay": 10.199424,
+          "meanPerEvent": 0.157541,
+          "quantileByEvent": [
+            -993.265993,
+            -493.684126,
+            -204.242112,
+            -17.006803,
+            166.04403,
+            570.220588,
+            1362.549801
+          ]
+        },
+        "net0": null,
+        "net5": null,
+        "net25": null,
+        "net50": null
+      },
+      "5": {
+        "signals": 1216,
+        "symbols": 809,
+        "signalDays": 60,
+        "status": {
+          "conditional-price": 1142,
+          "opening_limit_up": 30,
+          "closing_limit_down": 21,
+          "suspended_or_no_amount": 3,
+          "ex_memo": 7,
+          "reference_break": 13
+        },
+        "overOnePct": 0,
+        "adverse500": 545,
+        "signalCloseReturnBp": {
+          "n": 1193,
+          "days": 60,
+          "positive": 420,
+          "negative": 761,
+          "meanPerDay": -165.437359,
+          "meanPerEvent": -158.848633,
+          "quantileByEvent": [
+            -3649.878641,
+            -1354.004392,
+            -572.687225,
+            -169.794459,
+            200.250313,
+            1189.481612,
+            6110.772976
+          ]
+        },
+        "grossBp": {
+          "n": 1142,
+          "days": 60,
+          "positive": 443,
+          "negative": 688,
+          "meanPerDay": -127.795863,
+          "meanPerEvent": -138.127896,
+          "quantileByEvent": [
+            -2787.834902,
+            -1252.537328,
+            -534.91904,
+            -141.887396,
+            208.946078,
+            1006.162876,
+            4821.428571
+          ]
+        },
+        "net0": {
+          "n": 1142,
+          "days": 60,
+          "positive": 430,
+          "negative": 712,
+          "meanPerDay": -148.828564,
+          "meanPerEvent": -159.147071,
+          "quantileByEvent": [
+            -2805.383579,
+            -1272.096239,
+            -555.418102,
+            -162.901837,
+            187.472546,
+            983.64607,
+            4793.91334
+          ]
+        },
+        "net5": {
+          "n": 1142,
+          "days": 60,
+          "positive": 425,
+          "negative": 717,
+          "meanPerDay": -158.764778,
+          "meanPerEvent": -169.078116,
+          "quantileByEvent": [
+            -2813.990466,
+            -1281.470266,
+            -565.150367,
+            -172.831093,
+            177.367369,
+            973.143047,
+            4781.502525
+          ]
+        },
+        "net25": {
+          "n": 1142,
+          "days": 60,
+          "positive": 397,
+          "negative": 745,
+          "meanPerDay": -198.509333,
+          "meanPerEvent": -208.802016,
+          "quantileByEvent": [
+            -2848.413991,
+            -1318.965372,
+            -604.08118,
+            -212.547118,
+            136.949427,
+            931.130902,
+            4731.859267
+          ]
+        },
+        "net50": {
+          "n": 1142,
+          "days": 60,
+          "positive": 352,
+          "negative": 790,
+          "meanPerDay": -248.189824,
+          "meanPerEvent": -258.456667,
+          "quantileByEvent": [
+            -2891.444404,
+            -1365.833552,
+            -652.743507,
+            -262.1924,
+            86.427816,
+            878.614778,
+            4669.806197
+          ]
+        }
+      },
+      "20": {
+        "signals": 1216,
+        "symbols": 809,
+        "signalDays": 60,
+        "status": {
+          "conditional-price": 1108,
+          "opening_limit_up": 30,
+          "suspended_or_no_amount": 9,
+          "ex_memo": 41,
+          "reference_break": 22,
+          "closing_limit_down": 6
+        },
+        "overOnePct": 0,
+        "adverse500": 877,
+        "signalCloseReturnBp": {
+          "n": 1144,
+          "days": 60,
+          "positive": 347,
+          "negative": 783,
+          "meanPerDay": -400.795703,
+          "meanPerEvent": -395.350924,
+          "quantileByEvent": [
+            -4132.53012,
+            -2383.819264,
+            -1110.023209,
+            -431.550521,
+            153.640591,
+            1634.52381,
+            10469.411312
+          ]
+        },
+        "grossBp": {
+          "n": 1108,
+          "days": 60,
+          "positive": 356,
+          "negative": 743,
+          "meanPerDay": -374.608459,
+          "meanPerEvent": -370.363861,
+          "quantileByEvent": [
+            -4136.650948,
+            -2315.295178,
+            -1044.449307,
+            -374.652998,
+            201.731349,
+            1552.298178,
+            9248.197734
+          ]
+        },
+        "net0": {
+          "n": 1108,
+          "days": 60,
+          "positive": 348,
+          "negative": 760,
+          "meanPerDay": -395.317815,
+          "meanPerEvent": -391.078793,
+          "quantileByEvent": [
+            -4152.432026,
+            -2333.462241,
+            -1064.280968,
+            -395.36226,
+            180.265911,
+            1529.064316,
+            9214.882575
+          ]
+        },
+        "net5": {
+          "n": 1108,
+          "days": 60,
+          "positive": 343,
+          "negative": 765,
+          "meanPerDay": -405.130627,
+          "meanPerEvent": -400.893717,
+          "quantileByEvent": [
+            -4160.364202,
+            -2342.304758,
+            -1073.758754,
+            -405.174808,
+            170.164543,
+            1518.288097,
+            9200.258476
+          ]
+        },
+        "net25": {
+          "n": 1108,
+          "days": 60,
+          "positive": 323,
+          "negative": 785,
+          "meanPerDay": -444.381551,
+          "meanPerEvent": -440.153144,
+          "quantileByEvent": [
+            -4192.0909,
+            -2377.674168,
+            -1111.669656,
+            -444.425502,
+            129.761582,
+            1475.183571,
+            9141.761071
+          ]
+        },
+        "net50": {
+          "n": 1108,
+          "days": 60,
+          "positive": 305,
+          "negative": 803,
+          "meanPerDay": -493.445013,
+          "meanPerEvent": -489.227209,
+          "quantileByEvent": [
+            -4231.748771,
+            -2421.886095,
+            -1159.059099,
+            -493.489246,
+            79.257254,
+            1421.302171,
+            9068.641586
+          ]
+        }
+      },
+      "60": {
+        "signals": 1216,
+        "symbols": 809,
+        "signalDays": 60,
+        "status": {
+          "conditional-price": 984,
+          "opening_limit_up": 29,
+          "ex_memo": 155,
+          "suspended_or_no_amount": 19,
+          "closing_limit_down": 5,
+          "reference_break": 24
+        },
+        "overOnePct": 0,
+        "adverse500": 939,
+        "signalCloseReturnBp": {
+          "n": 1018,
+          "days": 60,
+          "positive": 144,
+          "negative": 872,
+          "meanPerDay": -1289.77215,
+          "meanPerEvent": -1356.476364,
+          "quantileByEvent": [
+            -5496.957404,
+            -3897.519111,
+            -2502.424892,
+            -1678.200908,
+            -668.463612,
+            1251.701124,
+            29373.716632
+          ]
+        },
+        "grossBp": {
+          "n": 984,
+          "days": 60,
+          "positive": 141,
+          "negative": 841,
+          "meanPerDay": -1222.344636,
+          "meanPerEvent": -1314.082398,
+          "quantileByEvent": [
+            -5496.957404,
+            -3955.949433,
+            -2492.206995,
+            -1638.846913,
+            -573.813302,
+            1289.461611,
+            29495.365602
+          ]
+        },
+        "net0": {
+          "n": 984,
+          "days": 60,
+          "positive": 139,
+          "negative": 845,
+          "meanPerDay": -1241.943478,
+          "meanPerEvent": -1333.561076,
+          "quantileByEvent": [
+            -5510.95642,
+            -3971.96725,
+            -2510.141606,
+            -1657.899646,
+            -594.26106,
+            1266.572315,
+            29435.526342
+          ]
+        },
+        "net5": {
+          "n": 984,
+          "days": 60,
+          "positive": 139,
+          "negative": 845,
+          "meanPerDay": -1251.332441,
+          "meanPerEvent": -1342.904156,
+          "quantileByEvent": [
+            -5518.208454,
+            -3979.989497,
+            -2518.895452,
+            -1667.080121,
+            -603.974216,
+            1255.926696,
+            29410.778256
+          ]
+        },
+        "net25": {
+          "n": 984,
+          "days": 60,
+          "positive": 136,
+          "negative": 848,
+          "meanPerDay": -1288.88787,
+          "meanPerEvent": -1380.276124,
+          "quantileByEvent": [
+            -5547.214539,
+            -4012.077599,
+            -2553.911341,
+            -1703.802529,
+            -642.827092,
+            1213.347773,
+            29311.786919
+          ]
+        },
+        "net50": {
+          "n": 984,
+          "days": 60,
+          "positive": 132,
+          "negative": 852,
+          "meanPerDay": -1335.831981,
+          "meanPerEvent": -1426.990898,
+          "quantileByEvent": [
+            -5583.471633,
+            -4052.187947,
+            -2597.680571,
+            -1749.705412,
+            -691.39237,
+            1160.125007,
+            29188.049514
+          ]
+        }
+      }
+    }
+  },
+  "eligibility": "Fixed prior20 breakout and >1.2 volume, rolling 5-day same-symbol cooldown after every initial breakout. Older 60 days ends exactly 60 sessions before the cutoff. Separate cooldown reset at each study start. Last 60 observations are all immature at T+60. No contemporaneous member or eligibility claims.",
+  "path": "Additional 06/01 through 08/21 use preceding-close against published reference change only. The subsequent 84 days also use ex-day memo. Exclude flagged dates anywhere in signal and horizon. Price basis unadjusted, no distribution income. Survivorship-affected. No claim of executable post-cost return, capacity, representativeness or forward result."
+}

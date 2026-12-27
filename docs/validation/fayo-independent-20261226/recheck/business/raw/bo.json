@@ -1,0 +1,348 @@
+{
+  "scope": "Historical BO manifest recreated against four immutable Git trees. No archive restored, no secrets or unredacted file rows output. Original bo149.csv and complete signed BS path inventory unavailable. Missing entries are exact path matches only. No claims of business feature loss from byte differences.",
+  "manifestPath": "V6_BO/integration/PACKAGE_SHA256_20261107bo.json",
+  "manifestSHA256": "33704df0f4d1e090e8b70df2fea46a7e2ec3e8db695bb03197c5b63df1a0f789",
+  "entries": 4354,
+  "classifierSHA256": "2046c833e1688af57ad6e99e7d307d0683f393deea676dd4b93d20b17bfdcbef",
+  "historicalMetadataOnly": {
+    "noteSHA256": "8ab70444cd507f39d46caa8c998d1eba1705f53987a691a71dd04e1e801b247c",
+    "BOBytes": 70795284,
+    "BOSHA256": "28e73e364a846339bd9394ef7210dcdab8a0ae6aacfde4ad92c0a9f19cde22cb",
+    "manifestParts": 68,
+    "previouslyListedParts": 21,
+    "listedBytes": 22020096,
+    "unavailableParts": 47,
+    "BSBytes": 71203740,
+    "BSSHA256": "cfc96a973b7800d3d197c5d46be0d5b8211fc50dc1808105a2fd830bec07df2e",
+    "priorBSAddedPaths": 21,
+    "priorBSMainProjectAdditions": 11,
+    "priorBSChangedCommon": 11,
+    "noEncryptedPartRead": true
+  },
+  "trees": [
+    {
+      "commit": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "tree": "4fdb9ad71d41b00f4c05c42a7870e9bae79008e6",
+      "tracked": 7340,
+      "common": 1670,
+      "notInOriginalBO": 5670,
+      "counts": {
+        "changed": 309,
+        "same": 1361,
+        "missing": 2684
+      },
+      "kinds": {
+        "source-or-configuration": {
+          "changed": 302,
+          "same": 817,
+          "missing": 32
+        },
+        "sensitive-review": {
+          "changed": 2,
+          "same": 6,
+          "missing": 14
+        },
+        "documentation-or-evidence": {
+          "same": 538,
+          "changed": 5
+        },
+        "generated-not-runtime": {
+          "missing": 289
+        },
+        "offline-history-review": {
+          "missing": 2349
+        }
+      },
+      "areas": {
+        "root": {
+          "changed": 68,
+          "same": 621,
+          "missing": 32
+        },
+        "config": {
+          "changed": 2,
+          "same": 2
+        },
+        "public": {
+          "changed": 15,
+          "same": 11
+        },
+        "scripts": {
+          "missing": 1,
+          "same": 38,
+          "changed": 19
+        },
+        "src": {
+          "changed": 111,
+          "same": 20
+        },
+        "strategies": {
+          "same": 3
+        },
+        "tests": {
+          "same": 116,
+          "changed": 85
+        }
+      },
+      "rootScriptsAbsent": 32,
+      "rootScriptExtensions": {
+        ".py": 30,
+        ".js": 2
+      },
+      "exactOldScriptsElsewhere": 0,
+      "allRowsSHA256": "ef8b96e5c013e7d7c40353b3b670c8cf1579e8c97d31526a334852e3ab055215",
+      "matchesOriginalBreakdown": true
+    },
+    {
+      "commit": "13873c389f90d13e7ab67083d0ef541dcb32ab2f",
+      "tree": "2d76424736be59e2d5300eb8c9cd649f1cff2e57",
+      "tracked": 7354,
+      "common": 1670,
+      "notInOriginalBO": 5684,
+      "counts": {
+        "changed": 325,
+        "same": 1345,
+        "missing": 2684
+      },
+      "kinds": {
+        "source-or-configuration": {
+          "changed": 318,
+          "same": 801,
+          "missing": 32
+        },
+        "sensitive-review": {
+          "changed": 2,
+          "same": 6,
+          "missing": 14
+        },
+        "documentation-or-evidence": {
+          "same": 538,
+          "changed": 5
+        },
+        "generated-not-runtime": {
+          "missing": 289
+        },
+        "offline-history-review": {
+          "missing": 2349
+        }
+      },
+      "areas": {
+        "root": {
+          "changed": 78,
+          "same": 611,
+          "missing": 32
+        },
+        "config": {
+          "changed": 2,
+          "same": 2
+        },
+        "public": {
+          "changed": 15,
+          "same": 11
+        },
+        "scripts": {
+          "missing": 1,
+          "same": 38,
+          "changed": 19
+        },
+        "src": {
+          "changed": 114,
+          "same": 17
+        },
+        "strategies": {
+          "same": 3
+        },
+        "tests": {
+          "same": 113,
+          "changed": 88
+        }
+      },
+      "rootScriptsAbsent": 32,
+      "rootScriptExtensions": {
+        ".py": 30,
+        ".js": 2
+      },
+      "exactOldScriptsElsewhere": 0,
+      "allRowsSHA256": "e4953ff526a0ab1d97fa86a90a187cce12766cfb3c2768e0f3baf5ea6297f1df",
+      "matchesOriginalBreakdown": false
+    },
+    {
+      "commit": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "tree": "4fdb9ad71d41b00f4c05c42a7870e9bae79008e6",
+      "tracked": 7340,
+      "common": 1670,
+      "notInOriginalBO": 5670,
+      "counts": {
+        "changed": 309,
+        "same": 1361,
+        "missing": 2684
+      },
+      "kinds": {
+        "source-or-configuration": {
+          "changed": 302,
+          "same": 817,
+          "missing": 32
+        },
+        "sensitive-review": {
+          "changed": 2,
+          "same": 6,
+          "missing": 14
+        },
+        "documentation-or-evidence": {
+          "same": 538,
+          "changed": 5
+        },
+        "generated-not-runtime": {
+          "missing": 289
+        },
+        "offline-history-review": {
+          "missing": 2349
+        }
+      },
+      "areas": {
+        "root": {
+          "changed": 68,
+          "same": 621,
+          "missing": 32
+        },
+        "config": {
+          "changed": 2,
+          "same": 2
+        },
+        "public": {
+          "changed": 15,
+          "same": 11
+        },
+        "scripts": {
+          "missing": 1,
+          "same": 38,
+          "changed": 19
+        },
+        "src": {
+          "changed": 111,
+          "same": 20
+        },
+        "strategies": {
+          "same": 3
+        },
+        "tests": {
+          "same": 116,
+          "changed": 85
+        }
+      },
+      "rootScriptsAbsent": 32,
+      "rootScriptExtensions": {
+        ".py": 30,
+        ".js": 2
+      },
+      "exactOldScriptsElsewhere": 0,
+      "allRowsSHA256": "ef8b96e5c013e7d7c40353b3b670c8cf1579e8c97d31526a334852e3ab055215",
+      "matchesOriginalBreakdown": true
+    },
+    {
+      "commit": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+      "tracked": 9002,
+      "common": 1670,
+      "notInOriginalBO": 7332,
+      "counts": {
+        "changed": 358,
+        "same": 1312,
+        "missing": 2684
+      },
+      "kinds": {
+        "source-or-configuration": {
+          "changed": 351,
+          "same": 768,
+          "missing": 32
+        },
+        "sensitive-review": {
+          "changed": 2,
+          "same": 6,
+          "missing": 14
+        },
+        "documentation-or-evidence": {
+          "same": 538,
+          "changed": 5
+        },
+        "generated-not-runtime": {
+          "missing": 289
+        },
+        "offline-history-review": {
+          "missing": 2349
+        }
+      },
+      "areas": {
+        "root": {
+          "changed": 95,
+          "same": 594,
+          "missing": 32
+        },
+        "config": {
+          "changed": 2,
+          "same": 2
+        },
+        "public": {
+          "changed": 15,
+          "same": 11
+        },
+        "scripts": {
+          "missing": 1,
+          "same": 38,
+          "changed": 19
+        },
+        "src": {
+          "changed": 119,
+          "same": 12
+        },
+        "strategies": {
+          "same": 3
+        },
+        "tests": {
+          "same": 102,
+          "changed": 99
+        }
+      },
+      "rootScriptsAbsent": 32,
+      "rootScriptExtensions": {
+        ".py": 30,
+        ".js": 2
+      },
+      "exactOldScriptsElsewhere": 0,
+      "allRowsSHA256": "17d5695a7fb3087827d003dbec3ae3acad1601bfd1d5e1226452673a95092407",
+      "matchesOriginalBreakdown": false
+    }
+  ],
+  "comparisons": [
+    {
+      "start": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "end": "13873c389f90d13e7ab67083d0ef541dcb32ab2f",
+      "byteDifferences": 48,
+      "changedLabels": {
+        "same-to-changed": 16
+      }
+    },
+    {
+      "start": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "end": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "byteDifferences": 0,
+      "changedLabels": {}
+    },
+    {
+      "start": "13873c389f90d13e7ab67083d0ef541dcb32ab2f",
+      "end": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "byteDifferences": 48,
+      "changedLabels": {
+        "changed-to-same": 16
+      }
+    },
+    {
+      "start": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "end": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "byteDifferences": 165,
+      "changedLabels": {
+        "same-to-changed": 49
+      }
+    }
+  ]
+}

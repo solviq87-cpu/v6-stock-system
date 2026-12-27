@@ -1,0 +1,47 @@
+{
+  "moduleSha": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+  "rows": [
+    {
+      "symbol": "002771",
+      "hash": "777d16dee455b82f66abb4e7772b5db495994fb19df14638e0dc4c00a6cb79dc",
+      "status": "observed-unverified",
+      "bars": 50,
+      "adjust": "unadjusted",
+      "first": "2026-10-19",
+      "last": "2026-12-25",
+      "source": "tencent",
+      "retrievedAt": 1798291716464,
+      "rawHash": "0e0dfe8b6397403990ab987ae67f38a52c6582de321a65bd1c9941a67b17ce85",
+      "request": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002771%2Cday%2C%2C%2C50%2C",
+      "errors": []
+    },
+    {
+      "symbol": "603324",
+      "hash": "b7554a472aa8cf861b6b2b83215c7941439cd85b9f5a9c45627ee1fd687e0f0a",
+      "status": "observed-unverified",
+      "bars": 50,
+      "adjust": "unadjusted",
+      "first": "2026-10-19",
+      "last": "2026-12-25",
+      "source": "tencent",
+      "retrievedAt": 1798291779267,
+      "rawHash": "68537c8325e9a2ad2247f72b5ac70ad229c3b55145818515fc3bff9e2090fe1c",
+      "request": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603324%2Cday%2C%2C%2C50%2C",
+      "errors": []
+    },
+    {
+      "symbol": "603030",
+      "hash": "ca4bfa0db302075072e246438c8478bb0caa11872d0c5413e31f8097f1f06a0c",
+      "status": "observed-unverified",
+      "bars": 50,
+      "adjust": "unadjusted",
+      "first": "2026-10-14",
+      "last": "2026-12-25",
+      "source": "tencent",
+      "retrievedAt": 1798291797568,
+      "rawHash": "1a79c9c652b28275c33bebc47307eae5c0d8f0b440a20518183ae3de4e30ec1c",
+      "request": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603030%2Cday%2C%2C%2C50%2C",
+      "errors": []
+    }
+  ]
+}

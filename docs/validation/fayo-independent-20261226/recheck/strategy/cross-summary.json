@@ -1,0 +1,463 @@
+{
+  "first": "2026-09-28",
+  "last": "2026-12-25",
+  "new": {
+    "counts": {
+      "total": 1440,
+      "ohlcAgreed": 1440,
+      "volWithin300Shares": 295,
+      "flatOrZeroVolume": 0,
+      "referenceBreaks": 4
+    },
+    "ohlcDisputes": []
+  },
+  "wb": {
+    "counts": {
+      "total": 360,
+      "ohlcAgreed": 360,
+      "volWithin300Shares": 30,
+      "flatOrZeroVolume": 1,
+      "referenceBreaks": 0
+    },
+    "ohlcDisputes": []
+  },
+  "breadth": {
+    "mode": "index-breadth-divergence-v1",
+    "status": "descriptive-unverified",
+    "knownSessions": 60,
+    "unknownSessions": 0,
+    "divergenceDays": 9,
+    "weightSupportPatternDays": 4,
+    "earningEffect": {
+      "firstHalfAdvShare": 0.425957,
+      "secondHalfAdvShare": 0.423127,
+      "deteriorating": true,
+      "sessions": 60
+    },
+    "longWindow": {
+      "sessions": 60,
+      "cumulativeIndexReturnPct": -22.558432,
+      "turnoverFirstHalfMean": 878812483433.3334,
+      "turnoverSecondHalfMean": 815557776090,
+      "turnoverShrinking": true,
+      "weakReboundDays": null,
+      "weakReboundBasis": "unknown-qs-definition-required"
+    },
+    "total": 174316,
+    "valid": 174109,
+    "invalid": 207,
+    "declinersAboveHalf": 36,
+    "declinersAbove80Pct": 18,
+    "mostDecliners": {
+      "date": "2026-11-20",
+      "indexReturnPct": -3.09,
+      "aRows": 2905,
+      "valid": 2902,
+      "invalid": 3,
+      "advancers": 141,
+      "decliners": 2752,
+      "flat": 9,
+      "turnover": 720638780400,
+      "down970": 86
+    },
+    "mostDeclined970bp": {
+      "date": "2026-11-25",
+      "indexReturnPct": -3.24,
+      "aRows": 2905,
+      "valid": 2902,
+      "invalid": 3,
+      "advancers": 287,
+      "decliners": 2587,
+      "flat": 28,
+      "turnover": 731387185700,
+      "down970": 95
+    }
+  },
+  "gap24": {
+    "pairs": 1416,
+    "high3": 12,
+    "high3Slipped": 7,
+    "high5": 5,
+    "high5Slipped": 2,
+    "low3": 22,
+    "low3Lifted": 10,
+    "low3Flat": 0,
+    "low3ClosedAbovePrevious": 1,
+    "referenceChanged": 4,
+    "low5": 6,
+    "low5Lifted": 5,
+    "low5Flat": 0,
+    "low5ClosedAbovePrevious": 0
+  },
+  "gapClean": {
+    "pairs": 9676,
+    "high3": 151,
+    "high3Slipped": 84,
+    "high5": 65,
+    "high5Slipped": 30,
+    "low3": 300,
+    "low3Lifted": 163,
+    "low3Flat": 16,
+    "low3ClosedAbovePrevious": 43,
+    "low5": 79,
+    "low5Lifted": 40,
+    "low5Flat": 14,
+    "low5ClosedAbovePrevious": 7
+  },
+  "gapCleanDec": {
+    "pairs": 3116,
+    "high3": 45,
+    "high3Slipped": 21,
+    "low3": 64,
+    "low3Lifted": 29,
+    "low3Flat": 8,
+    "low3ClosedAbovePrevious": 8,
+    "high5": 22,
+    "high5Slipped": 12,
+    "low5": 25,
+    "low5Lifted": 8,
+    "low5Flat": 8,
+    "low5ClosedAbovePrevious": 2
+  },
+  "cohort24NoBreak": [
+    "002322",
+    "002468",
+    "000063",
+    "000009",
+    "002326",
+    "000504",
+    "000008",
+    "001339",
+    "002235",
+    "002596",
+    "000813",
+    "001270",
+    "002958",
+    "000626",
+    "002059",
+    "000501",
+    "002159",
+    "001332",
+    "002824",
+    "000882"
+  ],
+  "breadthGroups": {
+    "decliningMajority": {
+      "sessions": 36,
+      "all": {
+        "n": 864,
+        "pending": 72,
+        "uncertain": 4,
+        "quoted": 788,
+        "negative": 433,
+        "negative500bp": 189,
+        "dailyNetBp": -93.533593,
+        "worstBp": -2320.806726
+      },
+      "sixAny": {
+        "n": 111,
+        "pending": 14,
+        "uncertain": 1,
+        "quoted": 96,
+        "negative": 53,
+        "negative500bp": 17,
+        "dailyNetBp": -130.859068,
+        "worstBp": -1731.912077
+      },
+      "oneFamily": {
+        "n": 169,
+        "pending": 23,
+        "uncertain": 1,
+        "quoted": 145,
+        "negative": 88,
+        "negative500bp": 37,
+        "dailyNetBp": -123.195768,
+        "worstBp": -2320.806726
+      },
+      "multipleFamilies": {
+        "n": 24,
+        "pending": 1,
+        "uncertain": 2,
+        "quoted": 21,
+        "negative": 14,
+        "negative500bp": 6,
+        "dailyNetBp": -194.362483,
+        "worstBp": -1588.396336
+      }
+    },
+    "other": {
+      "sessions": 24,
+      "all": {
+        "n": 576,
+        "pending": 48,
+        "uncertain": 2,
+        "quoted": 526,
+        "negative": 315,
+        "negative500bp": 106,
+        "dailyNetBp": -136.091397,
+        "worstBp": -2108.262447
+      },
+      "sixAny": {
+        "n": 143,
+        "pending": 19,
+        "uncertain": 0,
+        "quoted": 124,
+        "negative": 66,
+        "negative500bp": 17,
+        "dailyNetBp": -51.527399,
+        "worstBp": -1723.629525
+      },
+      "oneFamily": {
+        "n": 154,
+        "pending": 18,
+        "uncertain": 0,
+        "quoted": 136,
+        "negative": 76,
+        "negative500bp": 22,
+        "dailyNetBp": -118.544238,
+        "worstBp": -2108.262447
+      },
+      "multipleFamilies": {
+        "n": 48,
+        "pending": 3,
+        "uncertain": 0,
+        "quoted": 45,
+        "negative": 33,
+        "negative500bp": 13,
+        "dailyNetBp": -291.868131,
+        "worstBp": -1723.629525
+      }
+    }
+  },
+  "timeGroups": {
+    "first30": {
+      "sessions": 30,
+      "all": {
+        "n": 720,
+        "pending": 0,
+        "uncertain": 4,
+        "quoted": 716,
+        "negative": 448,
+        "negative500bp": 187,
+        "dailyNetBp": -203.754378,
+        "worstBp": -2320.806726
+      },
+      "sixAny": {
+        "n": 98,
+        "pending": 0,
+        "uncertain": 1,
+        "quoted": 97,
+        "negative": 62,
+        "negative500bp": 22,
+        "dailyNetBp": -180.086612,
+        "worstBp": -1731.912077
+      },
+      "oneFamily": {
+        "n": 139,
+        "pending": 0,
+        "uncertain": 1,
+        "quoted": 138,
+        "negative": 82,
+        "negative500bp": 34,
+        "dailyNetBp": -162.064544,
+        "worstBp": -2320.806726
+      },
+      "multipleFamilies": {
+        "n": 38,
+        "pending": 0,
+        "uncertain": 1,
+        "quoted": 37,
+        "negative": 28,
+        "negative500bp": 14,
+        "dailyNetBp": -441.502058,
+        "worstBp": -1723.629525
+      }
+    },
+    "last30": {
+      "sessions": 30,
+      "all": {
+        "n": 720,
+        "pending": 120,
+        "uncertain": 2,
+        "quoted": 598,
+        "negative": 300,
+        "negative500bp": 108,
+        "dailyNetBp": 1.28048,
+        "worstBp": -1819.483928
+      },
+      "sixAny": {
+        "n": 156,
+        "pending": 33,
+        "uncertain": 0,
+        "quoted": 123,
+        "negative": 57,
+        "negative500bp": 12,
+        "dailyNetBp": 27.78473,
+        "worstBp": -1590.570228
+      },
+      "oneFamily": {
+        "n": 184,
+        "pending": 41,
+        "uncertain": 0,
+        "quoted": 143,
+        "negative": 82,
+        "negative500bp": 25,
+        "dailyNetBp": -72.459891,
+        "worstBp": -1543.594552
+      },
+      "multipleFamilies": {
+        "n": 34,
+        "pending": 4,
+        "uncertain": 1,
+        "quoted": 29,
+        "negative": 19,
+        "negative500bp": 5,
+        "dailyNetBp": 44.017786,
+        "worstBp": -1590.570228
+      }
+    },
+    "december": {
+      "sessions": 19,
+      "all": {
+        "n": 456,
+        "pending": 120,
+        "uncertain": 2,
+        "quoted": 334,
+        "negative": 161,
+        "negative500bp": 38,
+        "dailyNetBp": 26.798576,
+        "worstBp": -1590.570228
+      },
+      "sixAny": {
+        "n": 144,
+        "pending": 33,
+        "uncertain": 0,
+        "quoted": 111,
+        "negative": 50,
+        "negative500bp": 11,
+        "dailyNetBp": 81.021634,
+        "worstBp": -1590.570228
+      },
+      "oneFamily": {
+        "n": 137,
+        "pending": 41,
+        "uncertain": 0,
+        "quoted": 96,
+        "negative": 53,
+        "negative500bp": 12,
+        "dailyNetBp": -4.757774,
+        "worstBp": -921.630265
+      },
+      "multipleFamilies": {
+        "n": 20,
+        "pending": 4,
+        "uncertain": 1,
+        "quoted": 15,
+        "negative": 11,
+        "negative500bp": 4,
+        "dailyNetBp": -42.37973,
+        "worstBp": -1590.570228
+      }
+    }
+  },
+  "a01Predefined": {
+    "0": {
+      "events": 17,
+      "sessions": 13,
+      "positiveDays": 4,
+      "dailyGrossBp": -306.898655,
+      "dailyCostCasesBp": {
+        "20": -326.898655,
+        "50": -356.898655,
+        "100": -406.898655
+      },
+      "dailyQuotedNetBp": -327.696456
+    },
+    "1.1": {
+      "events": 16,
+      "sessions": 12,
+      "positiveDays": 3,
+      "dailyGrossBp": -348.892254,
+      "dailyCostCasesBp": {
+        "20": -368.892254,
+        "50": -398.892254,
+        "100": -448.892254
+      },
+      "dailyQuotedNetBp": -369.635157
+    },
+    "1.2": {
+      "events": 15,
+      "sessions": 12,
+      "positiveDays": 3,
+      "dailyGrossBp": -338.359352,
+      "dailyCostCasesBp": {
+        "20": -358.359352,
+        "50": -388.359352,
+        "100": -438.359352
+      },
+      "dailyQuotedNetBp": -359.116079
+    },
+    "1.3": {
+      "events": 13,
+      "sessions": 11,
+      "positiveDays": 3,
+      "dailyGrossBp": -380.096475,
+      "dailyCostCasesBp": {
+        "20": -400.096475,
+        "50": -430.096475,
+        "100": -480.096475
+      },
+      "dailyQuotedNetBp": -400.798553
+    }
+  },
+  "a01NoReferenceBreak": {
+    "0": {
+      "events": 11,
+      "sessions": 9,
+      "positiveDays": 0,
+      "dailyGrossBp": -662.641279,
+      "dailyCostCasesBp": {
+        "20": -682.641279,
+        "50": -712.641279,
+        "100": -762.641279
+      },
+      "dailyQuotedNetBp": -682.973295
+    },
+    "1.1": {
+      "events": 11,
+      "sessions": 9,
+      "positiveDays": 0,
+      "dailyGrossBp": -662.641279,
+      "dailyCostCasesBp": {
+        "20": -682.641279,
+        "50": -712.641279,
+        "100": -762.641279
+      },
+      "dailyQuotedNetBp": -682.973295
+    },
+    "1.2": {
+      "events": 11,
+      "sessions": 9,
+      "positiveDays": 0,
+      "dailyGrossBp": -662.641279,
+      "dailyCostCasesBp": {
+        "20": -682.641279,
+        "50": -712.641279,
+        "100": -762.641279
+      },
+      "dailyQuotedNetBp": -682.973295
+    },
+    "1.3": {
+      "events": 10,
+      "sessions": 9,
+      "positiveDays": 0,
+      "dailyGrossBp": -683.60358,
+      "dailyCostCasesBp": {
+        "20": -703.60358,
+        "50": -733.60358,
+        "100": -783.60358
+      },
+      "dailyQuotedNetBp": -703.908081
+    }
+  }
+}

@@ -1,0 +1,628 @@
+{
+  "pin": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "sourceFiles": {
+    "closing-window": {
+      "path": "docs/validation/fayo-1149-closing-window.json",
+      "commit": "41d5e405c23310eb356827a950dabc247598d7a6",
+      "blob": "8a380c2264b1ace6ec797bd0f3fe9da12811207e",
+      "sha256": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a",
+      "bytes": 422133,
+      "githubLogUpperBound": "2026-12-22T06:44:34.6591544Z"
+    },
+    "radar-daily-roots": {
+      "path": "docs/validation/fayo-1149-radar-daily-roots.json",
+      "commit": "0a3ee79f23b477359366f232197ecfd2fa08a08b",
+      "blob": "1a37667e4f2c82c267d724f764617d3ac48e798b",
+      "sha256": "d77d4abebd414dd4935a5b91070d31121c3d458f126b5e865adaff8c7083ea8a",
+      "bytes": 2539,
+      "githubLogUpperBound": "2026-12-22T12:08:30.5896949Z"
+    },
+    "frozen-stage-route": {
+      "path": "docs/validation/fayo-1149-frozen-stage-route.json",
+      "commit": "6c1d7399ec03d269a812cc0ba1f3be6eb7d4aed1",
+      "blob": "97023480f5ef6e5566c49a2ffcf192af61946f5a",
+      "sha256": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+      "bytes": 2144,
+      "githubLogUpperBound": "2026-12-22T11:51:53.4882009Z"
+    },
+    "pick-journal": {
+      "path": "docs/validation/fayo-1149-pick-journal.json",
+      "commit": "1dff91bfdd186863389c0fe1a6f0c6cf1f845ec9",
+      "blob": "bfa1b01c3a4e58290e5c6b1a8a987ac5f8bdfc0a",
+      "sha256": "608843429bbc4b626b2f4121393772a64ef488e5d7c20b78ea5e8474db5d80c7",
+      "bytes": 2309,
+      "githubLogUpperBound": "2026-12-22T08:33:23.8556318Z"
+    }
+  },
+  "rows": 694,
+  "rootCodes": 17,
+  "firstConfirmations": 7,
+  "missingAnchors": 10,
+  "retainedRootIDs": 1,
+  "firstIDsControlDigest": "4bc7680ba0cb68be202ac97ed6b2d99ac35585d191081d25a017e248b14eeda1",
+  "originals": "41d5e405c23310eb356827a950dabc247598d7a6",
+  "riskClassification": "Historical only. The six named initial confirmations have quote price and original observation times but no retained root ID, receipt timestamp or complete individual journal. No later confirmation repairs a waiting root. Independent 000837 indication scored at a different time is not a radar confirmation or central admission. Actual late unadjusted targets, no execution, adjustment or cash dividend inference.",
+  "marketValidation": {
+    "ohlc2": 32,
+    "ohlc3": 12
+  },
+  "receipts": [
+    {
+      "code": "000795",
+      "recordedAt": "2026-12-26T13:34:18.533+00:00",
+      "sourceHash": "9d6ea67fe6882ca013cad260a0f7b67889e0f70a3ab91497e6cfde127001a447",
+      "bytes": 12587,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "000796",
+      "recordedAt": "2026-12-26T13:34:24.353+00:00",
+      "sourceHash": "33c468cbfd31a313702476a1542812fef879593be19146bfb5b22b137b545055",
+      "bytes": 12406,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "603069",
+      "recordedAt": "2026-12-26T13:34:30.572+00:00",
+      "sourceHash": "13e4ddae9730c821b8d786c4c8a71f76480f4783954b9bdc6d16abc694e531bd",
+      "bytes": 12957,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "603712",
+      "recordedAt": "2026-12-26T13:34:37.193+00:00",
+      "sourceHash": "2e3f65cf78b236a10f44ab74501fe0b01294877aeb2c310c67ea3d08ed25eadb",
+      "bytes": 13082,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "603777",
+      "recordedAt": "2026-12-26T13:34:43.285+00:00",
+      "sourceHash": "3985f67c0b3a09b521ef0122e376ef025852228d6e1af12c58de90eba1a03131",
+      "bytes": 13032,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "603955",
+      "recordedAt": "2026-12-26T13:34:50.860+00:00",
+      "sourceHash": "fbb7140d345bfaf33807b7af58b6b949d1034dbae63efc5b0c7c0abc1ebf8cf9",
+      "bytes": 12960,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "605118",
+      "recordedAt": "2026-12-26T13:34:57.665+00:00",
+      "sourceHash": "b17a149d81d33ae60abe5a76ca45b81a3f15385b7f0dcbcc460dea8b57214526",
+      "bytes": 13157,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    },
+    {
+      "code": "000837",
+      "recordedAt": "2026-12-26T13:35:03.689+00:00",
+      "sourceHash": "15a7c4d4e8a430324cbe2457feaa3372b4812cd7c1d69bbf7171d566163ec875",
+      "bytes": 12897,
+      "sameProvider": true,
+      "sameBasis": true,
+      "withinRange": true
+    }
+  ],
+  "rejected": [
+    {
+      "code": "000837",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "17a734c728ba6d44eb3fcf04c24ef29dc3833e5a532665208f66d257b5f75eb2"
+    },
+    {
+      "code": "002896",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "61419ba78d472ce98c541710157224c46936200608270d02e7fed139c306717c"
+    },
+    {
+      "code": "002987",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "c47ec72be40088aac2d28d6a6b89814cba818ed443af732d9cb510c44f566a86"
+    },
+    {
+      "code": "003033",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "a9105b966faa1558574c2d08e67704ab31f53d3d0056fa8f5949f9eff94754bb"
+    },
+    {
+      "code": "600877",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "c086932918fe2d468ddbbc3eb87b1c372f6663409853882180ab680277cd097f"
+    },
+    {
+      "code": "601360",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "81eb626070a73d0cb0826089fcb4bdda782ff7590403f943962f6e7b51bce123"
+    },
+    {
+      "code": "603068",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "e419c116ee94231beb5a181302df51d01d0db626b151cbfd2881d2a26f2cf5f9"
+    },
+    {
+      "code": "603608",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "9470d0e3329896ebd2c693d2e4cf286990cef95275cbd3afe9e5aef8b567d48f"
+    },
+    {
+      "code": "603728",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "8408b0f0e6ed117d026f16fb71832aa680c882035982968591d3850a3281a85d"
+    },
+    {
+      "code": "603809",
+      "revisionCount": 64,
+      "first": "waiting",
+      "laterObserved": true,
+      "firstDigest": "36efb136cca6f0d2e775b6a4009b5692e152a99f045414411bc344f7920ff0cf"
+    }
+  ],
+  "records": [
+    {
+      "kind": "first-confirmed-public",
+      "code": "000795",
+      "firstDigest": "a25f4f1ddea3c80aea22042d2c3019b873e8fd3ce80c19312ae1c4d128985ecc",
+      "rule": "radar/limit-observation",
+      "revisionCount": 2,
+      "firstIndex": 109,
+      "finalStatus": "observed",
+      "price": 9.17,
+      "quoteAt": 1797921621000,
+      "source": "tencent",
+      "observedAt": 1797921634623,
+      "lagMs": 13623,
+      "recordedAt": 1797921634628,
+      "versionKnownForThisIndividual": "consistent-with-retained-anchor",
+      "receivedAt": 1797921625321,
+      "rootId": "5c8ed6b4149bbfb806db7528868f3060cf1982ce0324497b95d101314c1d218a",
+      "deterministicControlMatches": true,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 10.032715,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": true
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 25.081788,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": true
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "000796",
+      "firstDigest": "9b34ea024bb49fcfdd9918a0e5f88a0dd8a0cd24abd356675dbcd94c06548298",
+      "rule": "radar/limit-observation",
+      "revisionCount": 2,
+      "firstIndex": 110,
+      "finalStatus": "observed",
+      "price": 4.09,
+      "quoteAt": 1797921621000,
+      "source": "tencent",
+      "observedAt": 1797921634623,
+      "lagMs": 13623,
+      "recordedAt": 1797921634633,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -2.933985,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -14.180929,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "603069",
+      "firstDigest": "390ef8b65952d50eb447dff5abdeef2d351bf8483f55b375bf8134b6f67aba27",
+      "rule": "radar/limit-observation",
+      "revisionCount": 4,
+      "firstIndex": 0,
+      "finalStatus": "observed",
+      "price": 13.37,
+      "quoteAt": 1797921165000,
+      "source": "tencent",
+      "observedAt": 1797921175390,
+      "lagMs": 10390,
+      "recordedAt": 1797921175395,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 0.224383,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -16.828721,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "603712",
+      "firstDigest": "f0bd6595bf075387eaa4f1baf35dbc5c0cf1e973965636267216b3b5ee26a0a2",
+      "rule": "radar/limit-observation",
+      "revisionCount": 12,
+      "firstIndex": 1,
+      "finalStatus": "observed",
+      "price": 13.82,
+      "quoteAt": 1797921165000,
+      "source": "tencent",
+      "observedAt": 1797921175449,
+      "lagMs": 10449,
+      "recordedAt": 1797921175454,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 2.60492,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 1.30246,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "603777",
+      "firstDigest": "59efe579d332205ce89d24ff06313a1eed54a9a24e69e76a99c924ba9df04c25",
+      "rule": "radar/limit-observation",
+      "revisionCount": 12,
+      "firstIndex": 2,
+      "finalStatus": "observed",
+      "price": 14.51,
+      "quoteAt": 1797921166000,
+      "source": "tencent",
+      "observedAt": 1797921175461,
+      "lagMs": 9461,
+      "recordedAt": 1797921175464,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -3.790489,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -13.990351,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "603955",
+      "firstDigest": "850ef58122afc3cd1984c8622206664df93e87f236b9a2649199821b47e159b4",
+      "rule": "radar/limit-observation",
+      "revisionCount": 18,
+      "firstIndex": 3,
+      "finalStatus": "observed",
+      "price": 35.77,
+      "quoteAt": 1797921167000,
+      "source": "tencent",
+      "observedAt": 1797921175478,
+      "lagMs": 8478,
+      "recordedAt": 1797921175482,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -10.930948,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -15.991054,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "first-confirmed-public",
+      "code": "605118",
+      "firstDigest": "fc71e6fd5e76efac5430592e107d882e140fcf55a134a9c4761540f8d1549fb6",
+      "rule": "radar/limit-observation",
+      "revisionCount": 4,
+      "firstIndex": 4,
+      "finalStatus": "invalid",
+      "price": 29.29,
+      "quoteAt": 1797921164000,
+      "source": "tencent",
+      "observedAt": 1797921175491,
+      "lagMs": 11491,
+      "recordedAt": 1797921175494,
+      "versionKnownForThisIndividual": "same-process-only",
+      "receivedAt": null,
+      "rootId": null,
+      "deterministicControlMatches": null,
+      "modelScore": null,
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -6.930693,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -13.554114,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": false
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    },
+    {
+      "kind": "independent-candidate",
+      "code": "000837",
+      "signalId": "965063c8efbf8d2bf280845260fb5905f7fc9ec7ab2e6075b6232dff1335f7de",
+      "source": "tencent",
+      "price": 11.61,
+      "quoteAt": 1797921153000,
+      "receivedAt": 1797921157711,
+      "evaluatedAt": 1797921604415,
+      "recordedAt": 1797921612553,
+      "quoteToEvaluationMs": 451415,
+      "score": 60,
+      "threshold": 58,
+      "scanVersion": "3a45f98f50636f061aa4f2bb6f4f1aecddd610561855bf963c39a1b26ee79cb5",
+      "ruleFingerprint": "65c5a8c272a5274296d4197548c72cc33d58c4dd3c1de1b1876758f69bdff7b7",
+      "freeze": "06fd41bd6d640c5ede8fa02ee4fcc884496b7f579ba34ed24d0587046fa6f1e4",
+      "paths": [
+        {
+          "h": 1,
+          "target": "2026-12-23",
+          "status": "corporate-action-unknown",
+          "rawChangePct": -2.670112,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": true
+        },
+        {
+          "h": 3,
+          "target": "2026-12-25",
+          "status": "corporate-action-unknown",
+          "rawChangePct": 14.470284,
+          "changePct": null,
+          "netReturn": null,
+          "before": "missing-bar",
+          "atTarget": "missing-bar",
+          "sourceMismatch": "missing-bar",
+          "checkedAgain": true
+        },
+        {
+          "h": 5,
+          "status": "unmatured",
+          "due": "2026-12-29",
+          "rawChangePct": null
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "h": 1,
+      "positive": 3,
+      "negative": 4,
+      "flat": 0,
+      "meanRawPctRounded": -1.674871
+    },
+    {
+      "h": 3,
+      "positive": 2,
+      "negative": 5,
+      "flat": 0,
+      "meanRawPctRounded": -6.880132
+    }
+  ],
+  "formalSignals": 0,
+  "externalNotifications": 0
+}

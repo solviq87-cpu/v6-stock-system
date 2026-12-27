@@ -1,0 +1,444 @@
+{
+  "displayedPrecisionExceptions": [
+    {
+      "day": "2026-09-17",
+      "code": "399604",
+      "reportedPct": "0.14",
+      "fromDisplayedLevelsPct": 0.145079,
+      "line": "273"
+    },
+    {
+      "day": "2026-09-18",
+      "code": "399346",
+      "reportedPct": "2.10",
+      "fromDisplayedLevelsPct": 2.094909,
+      "line": "92"
+    },
+    {
+      "day": "2026-09-24",
+      "code": "399106",
+      "open": "2515.95",
+      "high": "2518.57",
+      "low": "2476.08",
+      "close": "2476.07",
+      "line": "26"
+    },
+    {
+      "day": "2026-09-28",
+      "code": "399348",
+      "reportedPct": "-1.13",
+      "fromDisplayedLevelsPct": -1.124977,
+      "line": "447"
+    },
+    {
+      "day": "2026-10-27",
+      "code": "399602",
+      "open": "1107.02",
+      "high": "1112.34",
+      "low": "1077.62",
+      "close": "1077.61",
+      "line": "626"
+    },
+    {
+      "day": "2026-10-30",
+      "code": "399330",
+      "reportedPct": "-2.40",
+      "fromDisplayedLevelsPct": -2.394956,
+      "line": "85"
+    },
+    {
+      "day": "2026-11-05",
+      "code": "399602",
+      "reportedPct": "1.89",
+      "fromDisplayedLevelsPct": 1.884861,
+      "line": "272"
+    },
+    {
+      "day": "2026-11-25",
+      "code": "399602",
+      "open": "1002.58",
+      "high": "1010.91",
+      "low": "976.52",
+      "close": "976.51",
+      "line": "449"
+    }
+  ],
+  "dates": [
+    "2026-08-24",
+    "2026-12-25"
+  ],
+  "sessions": 84,
+  "series": {
+    "399106": {
+      "name": "深证综指",
+      "start": 2539.5,
+      "end": 1961.5,
+      "wholePct": -22.760386,
+      "last60Pct": -20.781723,
+      "lastDayPct": -2.09
+    },
+    "399001": {
+      "name": "深证成指",
+      "start": 14094.17,
+      "end": 10310.05,
+      "wholePct": -26.848832,
+      "last60Pct": -22.579611,
+      "lastDayPct": -1.6
+    },
+    "399006": {
+      "name": "创业板指",
+      "start": 3545.58,
+      "end": 2189.33,
+      "wholePct": -38.251852,
+      "last60Pct": -33.433771,
+      "lastDayPct": -2.18
+    },
+    "399330": {
+      "name": "深证100",
+      "start": 6136.26,
+      "end": 4338.95,
+      "wholePct": -29.289991,
+      "last60Pct": -23.584608,
+      "lastDayPct": -1.24
+    },
+    "399010": {
+      "name": "深证700",
+      "start": 8584.92,
+      "end": 6959.46,
+      "wholePct": -18.933898,
+      "last60Pct": -18.627457,
+      "lastDayPct": -2.26
+    },
+    "399346": {
+      "name": "深证成长",
+      "start": 4813.66,
+      "end": 3111.1,
+      "wholePct": -35.369345,
+      "last60Pct": -29.814627,
+      "lastDayPct": -2.19
+    },
+    "399348": {
+      "name": "深证价值",
+      "start": 6454.88,
+      "end": 5894.97,
+      "wholePct": -8.674212,
+      "last60Pct": -4.110656,
+      "lastDayPct": 0.06
+    },
+    "399602": {
+      "name": "中小成长",
+      "start": 1318.54,
+      "end": 1004.56,
+      "wholePct": -23.812702,
+      "last60Pct": -20.201451,
+      "lastDayPct": -1.73
+    },
+    "399604": {
+      "name": "中小价值",
+      "start": 2012.01,
+      "end": 1839.59,
+      "wholePct": -8.56954,
+      "last60Pct": -4.695813,
+      "lastDayPct": -0.09
+    },
+    "399628": {
+      "name": "700成长",
+      "start": 2493.83,
+      "end": 1969.21,
+      "wholePct": -21.036719,
+      "last60Pct": -20.539339,
+      "lastDayPct": -2.23
+    },
+    "399629": {
+      "name": "700价值",
+      "start": 2777.07,
+      "end": 2537.01,
+      "wholePct": -8.644363,
+      "last60Pct": -7.284548,
+      "lastDayPct": -0.75
+    }
+  },
+  "spreads": {
+    "399330-399010": {
+      "all": {
+        "n": 84,
+        "positive": 32,
+        "negative": 50,
+        "median": -0.145,
+        "mean": -0.171786,
+        "minDay": "2026-11-30",
+        "minSpreadPp": -2.38,
+        "maxDay": "2026-11-20",
+        "maxSpreadPp": 2.69,
+        "atLeast1pp": 23,
+        "oppositeDirection": 15
+      },
+      "last60": {
+        "n": 60,
+        "positive": 26,
+        "negative": 33,
+        "median": -0.055,
+        "mean": -0.117167,
+        "minDay": "2026-11-30",
+        "minSpreadPp": -2.38,
+        "maxDay": "2026-11-20",
+        "maxSpreadPp": 2.69,
+        "atLeast1pp": 19,
+        "oppositeDirection": 10
+      },
+      "lastDayPp": 1.02,
+      "wholeReturnDifferencePp": -10.356093,
+      "membersDec25": {
+        "shared": 0,
+        "leftOnly": {
+          "size": 100,
+          "nontradedA": [],
+          "aActiveReturnPct": {
+            "n": 100,
+            "positive": 33,
+            "negative": 65,
+            "median": -0.98,
+            "mean": -1.3978
+          },
+          "medianActiveACapYiCny": 885.011225
+        },
+        "rightOnly": {
+          "size": 700,
+          "nontradedA": [],
+          "aActiveReturnPct": {
+            "n": 700,
+            "positive": 129,
+            "negative": 563,
+            "median": -2.24,
+            "mean": -2.245957
+          },
+          "medianActiveACapYiCny": 101.044475
+        }
+      }
+    },
+    "399346-399348": {
+      "all": {
+        "n": 84,
+        "positive": 32,
+        "negative": 51,
+        "median": -0.445,
+        "mean": -0.389405,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.94,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 6.76,
+        "atLeast1pp": 44,
+        "oppositeDirection": 32
+      },
+      "last60": {
+        "n": 60,
+        "positive": 24,
+        "negative": 36,
+        "median": -0.61,
+        "mean": -0.491833,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.94,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 6.76,
+        "atLeast1pp": 34,
+        "oppositeDirection": 25
+      },
+      "lastDayPp": -2.25,
+      "wholeReturnDifferencePp": -26.695133,
+      "membersDec25": {
+        "shared": 21,
+        "leftOnly": {
+          "size": 79,
+          "nontradedA": [],
+          "aActiveReturnPct": {
+            "n": 79,
+            "positive": 13,
+            "negative": 65,
+            "median": -2.64,
+            "mean": -3.005696
+          },
+          "medianActiveACapYiCny": 462.816639
+        },
+        "rightOnly": {
+          "size": 79,
+          "nontradedA": [],
+          "aActiveReturnPct": {
+            "n": 79,
+            "positive": 34,
+            "negative": 42,
+            "median": -0.21,
+            "mean": -0.36
+          },
+          "medianActiveACapYiCny": 437.326765
+        }
+      }
+    },
+    "399602-399604": {
+      "all": {
+        "n": 84,
+        "positive": 39,
+        "negative": 45,
+        "median": -0.15,
+        "mean": -0.203929,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.24,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 4.1,
+        "atLeast1pp": 39,
+        "oppositeDirection": 32
+      },
+      "last60": {
+        "n": 60,
+        "positive": 27,
+        "negative": 33,
+        "median": -0.225,
+        "mean": -0.2795,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.24,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 4.1,
+        "atLeast1pp": 32,
+        "oppositeDirection": 23
+      },
+      "lastDayPp": -1.64,
+      "wholeReturnDifferencePp": -15.243162
+    },
+    "399628-399629": {
+      "all": {
+        "n": 84,
+        "positive": 39,
+        "negative": 45,
+        "median": -0.175,
+        "mean": -0.15619,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.18,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 4.4,
+        "atLeast1pp": 41,
+        "oppositeDirection": 16
+      },
+      "last60": {
+        "n": 60,
+        "positive": 26,
+        "negative": 34,
+        "median": -0.315,
+        "mean": -0.234667,
+        "minDay": "2026-11-16",
+        "minSpreadPp": -3.18,
+        "maxDay": "2026-11-27",
+        "maxSpreadPp": 4.4,
+        "atLeast1pp": 34,
+        "oppositeDirection": 12
+      },
+      "lastDayPp": -1.48,
+      "wholeReturnDifferencePp": -12.392356
+    }
+  },
+  "memberSnapshot": "2026-12-25 only, obtained 2026-12-26",
+  "members": {
+    "399001": {
+      "size": 500,
+      "nontradedA": [],
+      "aActiveReturnPct": {
+        "n": 500,
+        "positive": 122,
+        "negative": 367,
+        "median": -1.445,
+        "mean": -1.8524
+      },
+      "medianActiveACapYiCny": 245.989355,
+      "countB": 0,
+      "flagZero": [],
+      "memberSetSha": "aec66ec8f9602b0985241a3e560524384ae20547787373be0ef66e36fc65d982"
+    },
+    "399106": {
+      "size": 2942,
+      "nontradedA": [
+        "000610",
+        "000656"
+      ],
+      "aActiveReturnPct": {
+        "n": 2903,
+        "positive": 339,
+        "negative": 2541,
+        "median": -3.49,
+        "mean": -3.322143
+      },
+      "medianActiveACapYiCny": 46.597824,
+      "countB": 36,
+      "flagZero": [
+        "301639"
+      ],
+      "memberSetSha": "23c8b54017edbee2d02aae1cb27e637133e461b3fd2989bc186661479d691ddd"
+    },
+    "399330": {
+      "size": 100,
+      "nontradedA": [],
+      "aActiveReturnPct": {
+        "n": 100,
+        "positive": 33,
+        "negative": 65,
+        "median": -0.98,
+        "mean": -1.3978
+      },
+      "medianActiveACapYiCny": 885.011225,
+      "countB": 0,
+      "flagZero": [],
+      "memberSetSha": "341b6b3be58c6da5b42846a211b96bd5e61caa4c212e0fcb683d04a6ebd7015f"
+    },
+    "399010": {
+      "size": 700,
+      "nontradedA": [],
+      "aActiveReturnPct": {
+        "n": 700,
+        "positive": 129,
+        "negative": 563,
+        "median": -2.24,
+        "mean": -2.245957
+      },
+      "medianActiveACapYiCny": 101.044475,
+      "countB": 0,
+      "flagZero": [],
+      "memberSetSha": "1f82a2fad35710077b18d27719b94643def003f3c7db51dd98649c6b0bd512fc"
+    },
+    "399346": {
+      "size": 100,
+      "nontradedA": [],
+      "aActiveReturnPct": {
+        "n": 100,
+        "positive": 26,
+        "negative": 72,
+        "median": -2.02,
+        "mean": -2.2799
+      },
+      "medianActiveACapYiCny": 457.027906,
+      "countB": 0,
+      "flagZero": [],
+      "memberSetSha": "924d0917160944ce219d059c89559de6a27e42673479a50c9631aa4849f05dbd"
+    },
+    "399348": {
+      "size": 100,
+      "nontradedA": [],
+      "aActiveReturnPct": {
+        "n": 100,
+        "positive": 47,
+        "negative": 49,
+        "median": 0.0,
+        "mean": -0.1898
+      },
+      "medianActiveACapYiCny": 438.808457,
+      "countB": 0,
+      "flagZero": [],
+      "memberSetSha": "13b00443108873ea2f27a6cb468fd3c5fbbb0baaf5aab7fd6f7daaebdb53860e"
+    }
+  },
+  "checkedAgainstRoster": 2906,
+  "shareFieldsMatched": 5812,
+  "caveats": [
+    "Use reported percentage changes for spreads, first previous close to last close for cumulative returns.",
+    "399330 vs 399010 uses the published SZ100 and SZ700 series as relative size proxies. No back-cast weights.",
+    "A-share market value = same-day A shares outstanding x A close. Does not include other share classes or change selection rules.",
+    "Growth and value cohorts overlap. Equal-weight active A-share comparisons are descriptive only.",
+    "Flag zero counts in volume/amount, not level. No licensing, live permission, strategy efficacy or causal interpretation inferred."
+  ]
+}

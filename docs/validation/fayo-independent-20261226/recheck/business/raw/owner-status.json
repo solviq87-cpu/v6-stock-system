@@ -1,0 +1,18 @@
+{
+ "source":"GitHub connector compare_commits against the candidate branch and search_branches full pagination. No ability to infer unpublished local work.",
+ "repository":"solviq87-cpu/v6-stock-system",
+ "reference":"3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "candidate":"integration/fayo-wb129-phoenix-20261226",
+ "timesUtc":"2026-12-26",
+ "identicalCandidateChecks":["13:58:34","14:01:37","14:05:18","14:09:39","14:11:44"],
+ "branchSweeps":[
+  {"at":"14:01:53","unique":1315,"complete":true},
+  {"at":"14:05:32","unique":1315,"complete":true},
+  {"at":"14:11:56","unique":1315,"complete":true}
+ ],
+ "nameFilter":"20261226|single[-_]?owner|owner[-_]?only|私密|单人|独享|sole-owner|bo149|70mb",
+ "matches":["audit/fayo-independent-20261226-bd15844e","audit/fayo-logic-20261226-2b95326e","candidate/fayo-ops-dr-third-20261226","integration/fayo-wb129-phoenix-20261226"],
+ "otherCandidateCompared":{"branch":"candidate/fayo-ops-dr-third-20261226","status":"diverged","ahead":14,"behind":985,"files":58,"matches":0,"filenameFilter":"access-settings|owner-recovery|feishu|single-owner|owner-only|bo149|sys44"},
+ "submittedSingleOwnerResultLocated":false,
+ "evidence":"raw/3e29ad44/owner.json"
+}

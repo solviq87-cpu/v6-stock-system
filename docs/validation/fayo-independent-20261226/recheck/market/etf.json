@@ -1,0 +1,116 @@
+{
+  "receivedNoEarlierThan": "2026-12-26T13:04:14.818+00:00",
+  "sizeRows": 7839,
+  "quoteRowsAllFunds": 5502,
+  "fundQuotePairs": 3921,
+  "days": [
+    {
+      "day": "2026-12-14",
+      "sizeRows": 781,
+      "consecutive": 0,
+      "increase": 0,
+      "decrease": 0,
+      "unchanged": 0,
+      "quoteRequested": false,
+      "matched": null
+    },
+    {
+      "day": "2026-12-15",
+      "sizeRows": 782,
+      "consecutive": 781,
+      "increase": 172,
+      "decrease": 190,
+      "unchanged": 419,
+      "quoteRequested": false,
+      "matched": null
+    },
+    {
+      "day": "2026-12-16",
+      "sizeRows": 784,
+      "consecutive": 782,
+      "increase": 124,
+      "decrease": 245,
+      "unchanged": 413,
+      "quoteRequested": false,
+      "matched": null
+    },
+    {
+      "day": "2026-12-17",
+      "sizeRows": 784,
+      "consecutive": 784,
+      "increase": 138,
+      "decrease": 232,
+      "unchanged": 414,
+      "quoteRequested": false,
+      "matched": null
+    },
+    {
+      "day": "2026-12-18",
+      "sizeRows": 784,
+      "consecutive": 784,
+      "increase": 154,
+      "decrease": 239,
+      "unchanged": 391,
+      "quoteRequested": false,
+      "matched": null
+    },
+    {
+      "day": "2026-12-21",
+      "sizeRows": 783,
+      "consecutive": 783,
+      "increase": 194,
+      "decrease": 198,
+      "unchanged": 391,
+      "quoteRequested": true,
+      "matched": 783
+    },
+    {
+      "day": "2026-12-22",
+      "sizeRows": 783,
+      "consecutive": 783,
+      "increase": 171,
+      "decrease": 264,
+      "unchanged": 348,
+      "quoteRequested": true,
+      "matched": 783
+    },
+    {
+      "day": "2026-12-23",
+      "sizeRows": 786,
+      "consecutive": 783,
+      "increase": 200,
+      "decrease": 213,
+      "unchanged": 370,
+      "quoteRequested": true,
+      "matched": 783
+    },
+    {
+      "day": "2026-12-24",
+      "sizeRows": 786,
+      "consecutive": 786,
+      "increase": 187,
+      "decrease": 161,
+      "unchanged": 438,
+      "quoteRequested": true,
+      "matched": 786
+    },
+    {
+      "day": "2026-12-25",
+      "sizeRows": 786,
+      "consecutive": 786,
+      "increase": 189,
+      "decrease": 167,
+      "unchanged": 430,
+      "quoteRequested": true,
+      "matched": 786
+    }
+  ],
+  "units": {
+    "szETF.xlsx": "fund units (份)",
+    "szfund_week.xlsx": "volume in 10,000 units. Amount in 10,000 CNY"
+  },
+  "caveats": [
+    "Outstanding ETF units may change without reflecting executed stock-level flows.",
+    "This is a historical day-level cross-check. No large-order amount, holder identity or 5-minute ratio is inferred."
+  ]
+}

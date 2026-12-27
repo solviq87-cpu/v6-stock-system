@@ -1,0 +1,32 @@
+{
+  "checksum": {
+    "historical-universe": "ff6c69c19c42463af98cac781e05e85b30a77bd7023dd50ee5c1029ac96017cd",
+    "a-share-price-limit": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "a-share-calendar": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+    "kline-source-continuity": "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5"
+  },
+  "rawSha256": "d2bfb111dc59184ece331a76dbe89eb1c2a628233f2b7fb0f2195c615012e5ff",
+  "sessions": 84,
+  "seen": 243905,
+  "retrospectiveLabels": 243821,
+  "omitted": {
+    "302132": 84
+  },
+  "periods": 52327,
+  "rejected": {
+    "open:NO_POINT_IN_TIME_MEMBERSHIP": 243905,
+    "close:NO_POINT_IN_TIME_MEMBERSHIP": 243905
+  },
+  "known": 0,
+  "nativeRoster": {
+    "status": "roster-gaps-observed",
+    "lateKnownRows": 243905,
+    "missingDates": [],
+    "missingSecurityMaster": 243905,
+    "entriesLackingMaster": 13,
+    "exitsLackingMaster": 4,
+    "canTrade": false,
+    "fullHistoricalUniverseVerified": false
+  },
+  "remark": "Venue dates and lifecycle matched separately. No securityMaster was fabricated to stand in for missing PIT fee/action records. These inputs were read after their observation windows."
+}

@@ -1,0 +1,388 @@
+{
+  "learningArchiveSHA": "f3a4ae0d30c432793da4c6df20170feb04c80f8d5995c13a6032ea538baa7e14",
+  "exchangeArchiveSHA": "611e21d9caeb975341bcb479bd83ccf7bb24879ba3df718216f418ed50125678",
+  "selected": 192,
+  "used": 164,
+  "excluded": 28,
+  "previousCloseBreaks": 26,
+  "checkedOHLC": {
+    "closeGain": 180,
+    "openGap": 180,
+    "maxGain": 180
+  },
+  "expected": 180,
+  "stored": 180,
+  "days": 52,
+  "securities": 74,
+  "classes": {
+    "strong": 52,
+    "miss": 41,
+    "fake": 62,
+    "ok": 25
+  },
+  "limits": {
+    "signalClosesAtRounded10Pct": 177,
+    "nextOneLine": 5,
+    "nextReached3Pct": 139,
+    "signalNearOnly": 3
+  },
+  "blockedAttempts": 0,
+  "storedSHA": {
+    "seedSHA": "773a9cf3aad83561da38c42b32ec8d08ae83ca33c2129a4e31d0e6e66afea1f3",
+    "repeatSHA": "773a9cf3aad83561da38c42b32ec8d08ae83ca33c2129a4e31d0e6e66afea1f3",
+    "restartSHA": "773a9cf3aad83561da38c42b32ec8d08ae83ca33c2129a4e31d0e6e66afea1f3"
+  },
+  "http": {
+    "empty": {
+      "api": "/api/learn-status",
+      "method": "GET",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "responseSha256": "8323fd3a0f3b75dd539658239ef184939887c99c771c2af0682b4111f89100e9",
+      "ok": true,
+      "counts": {
+        "total": 0,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 0,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "seeded": null,
+      "operation": {
+        "state": "idle",
+        "kind": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "beforeMatured": null,
+        "afterMatured": null,
+        "fetched": 0,
+        "attempted": 0,
+        "newOutcomes": 0,
+        "error": null
+      },
+      "liveSamples": 0
+    },
+    "seed": {
+      "api": "/api/learn-status",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "25f867040e8988724ae40f32af26c5df24ede85e88a098ea8536d43e17e5ba50",
+      "responseSha256": "4f5898d2a270818ba94d8092f4034d4ec56dc6357cd894b23cf9f254a61b4e9a",
+      "ok": true,
+      "counts": {
+        "total": 180,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 180,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "seeded": {
+        "added": 180,
+        "total": 180,
+        "capacityReached": false
+      },
+      "operation": {
+        "state": "success",
+        "kind": "seed",
+        "startedAt": 1798290764357,
+        "finishedAt": 1798290764565,
+        "beforeMatured": 0,
+        "afterMatured": 0,
+        "fetched": 0,
+        "attempted": 0,
+        "newOutcomes": 0,
+        "error": null
+      },
+      "liveSamples": 0
+    },
+    "repeat": {
+      "api": "/api/learn-status",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "25f867040e8988724ae40f32af26c5df24ede85e88a098ea8536d43e17e5ba50",
+      "responseSha256": "053a4b45200d3e5d6a638c3d6dcd38749dcdf917d9d0e18645ea9d57c2bdb3ee",
+      "ok": true,
+      "counts": {
+        "total": 180,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 180,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "seeded": {
+        "added": 0,
+        "total": 180,
+        "capacityReached": false
+      },
+      "operation": {
+        "state": "success",
+        "kind": "seed",
+        "startedAt": 1798290764581,
+        "finishedAt": 1798290764604,
+        "beforeMatured": 0,
+        "afterMatured": 0,
+        "fetched": 0,
+        "attempted": 0,
+        "newOutcomes": 0,
+        "error": null
+      },
+      "liveSamples": 0
+    },
+    "read": {
+      "api": "/api/learn-status",
+      "method": "GET",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "responseSha256": "52f6f999fc11fa69bfcc9f28ffad75aa291cd330bec7ae9b56204e7e899e8d69",
+      "ok": true,
+      "counts": {
+        "total": 180,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 180,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "seeded": null,
+      "operation": {
+        "state": "success",
+        "kind": "seed",
+        "startedAt": 1798290764581,
+        "finishedAt": 1798290764604,
+        "beforeMatured": 0,
+        "afterMatured": 0,
+        "fetched": 0,
+        "attempted": 0,
+        "newOutcomes": 0,
+        "error": null
+      },
+      "liveSamples": 0
+    },
+    "scan": {
+      "api": "/api/research/scan",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "01db581f9210746ba274d4e077ab63e29c8946ebb300208f7fb0b26262d96229",
+      "responseSha256": "6c08d2ddeaa245f74f187f1134355bdbaf2e7a7c58af107dca2713a207092db9",
+      "ok": true,
+      "verifiedLive": false,
+      "stocks": 20,
+      "sameDay": 0,
+      "late": 1200,
+      "missing": 0,
+      "stages": [
+        {
+          "id": "quality",
+          "label": "来源与数据质量",
+          "before": 20,
+          "after": 20,
+          "removed": 0,
+          "unknown": 0
+        },
+        {
+          "id": "risk",
+          "label": "原有风险过滤",
+          "before": 20,
+          "after": 20,
+          "removed": 0,
+          "unknown": 0
+        },
+        {
+          "id": "strategy",
+          "label": "原有策略条件",
+          "before": 20,
+          "after": 0,
+          "removed": 20,
+          "unknown": 0
+        },
+        {
+          "id": "eligibility",
+          "label": "原有候选资格",
+          "before": 0,
+          "after": 0,
+          "removed": 0,
+          "unknown": 0
+        }
+      ],
+      "total": 20,
+      "eligible": 0,
+      "rejected": 0,
+      "simulated": 0
+    },
+    "ledger": {
+      "api": "/api/research/ledger",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "01db581f9210746ba274d4e077ab63e29c8946ebb300208f7fb0b26262d96229",
+      "responseSha256": "b009378b31badd34c733a50220c57511d22ffc482c3bcf62473ef80b1c8c2081",
+      "ok": true,
+      "verifiedLive": false,
+      "stocks": 20,
+      "sameDay": 0,
+      "late": 1200,
+      "missing": 0,
+      "researchOnly": true,
+      "canTrade": false,
+      "strict": false,
+      "equityRows": 33,
+      "orders": 0,
+      "trades": 0,
+      "metrics": {
+        "initialCash": 100000,
+        "finalEquity": 100000,
+        "returnPct": 0,
+        "maxDrawdownPct": 0,
+        "riskPauseDays": 0,
+        "closedTrades": 0,
+        "winRatePct": null
+      },
+      "boundary": {
+        "dates": "aligned-dated",
+        "calendar": "provided-unverified",
+        "universe": "legacy-unverified",
+        "securityStatus": "unverified-stock-fallback",
+        "strictHistoricalStatus": false,
+        "priceBasis": "declared-unadjusted",
+        "corporateActions": "unknown",
+        "factors": "historical-bar-prefix-only; untimed bar factors remain unverified"
+      }
+    },
+    "strict": {
+      "api": "/api/research/ledger",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "def70f1a69f42293e77ab192f455e160073f23f1fe018a058f1f4cea58e81237",
+      "responseSha256": "85b2023a6043d146263198cd764567b7190918312018fa5a33bd5e4a9b5c236c",
+      "ok": false,
+      "error": "002322 2026-09-28 逐日ST、停牌及可交易状态缺失或冲突"
+    },
+    "factors": {
+      "api": "/api/research/public-factors",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "9b7aec452bcec30cd71d337cbd3bdb7fe0f3ff75cbe41c4051cf1bb6bd562da0",
+      "responseSha256": "ba328513721f55a29c86cbee75f2fda58b7968656d076c4f034ca07cad667440",
+      "ok": true,
+      "statusCounts": {
+        "unavailable": 20
+      },
+      "reasons": {
+        "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED": 20
+      }
+    },
+    "probe": {
+      "api": "/api/research/learning-runtime",
+      "method": "POST",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "1f4ccba8a43ae3f4f6b60e9cd879f3c8de42dc9f5e07ca4a2969e3f338da0bec",
+      "responseSha256": "e3c453621af0627d25cd7a2937820fd85de27c839e835426710d79f84bad7a5d",
+      "ok": true,
+      "canTrade": false,
+      "canNotify": false,
+      "overall": "unconfigured",
+      "model": {
+        "status": "disabled",
+        "modelName": null,
+        "modelDigest": null,
+        "checkedAt": null,
+        "inferenceVerified": false
+      },
+      "checkedAt": 1798290766011,
+      "eligibleForPromotion": false,
+      "productionWeightsChanged": false
+    },
+    "attribution": {
+      "api": "/api/reference-strategy-stats",
+      "method": "GET",
+      "status": 200,
+      "cache": "private, no-store",
+      "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "responseSha256": "e77bcc52bbf106390465c34efa6cbb51f9b0f9ed29b60bc0f2ea07dbafa92f37",
+      "ok": true,
+      "candidatePoolSize": 0,
+      "explicitUnique": null,
+      "unresolvedRows": 0,
+      "attributionBinding": "unbound",
+      "items": {
+        "rule14": {
+          "count": null,
+          "attributedRows": 0,
+          "status": "unavailable"
+        },
+        "bazi": {
+          "count": null,
+          "attributedRows": 0,
+          "status": "unavailable"
+        },
+        "gpt": {
+          "count": null,
+          "attributedRows": 0,
+          "status": "unavailable"
+        },
+        "python": {
+          "count": null,
+          "attributedRows": 0,
+          "status": "unavailable"
+        }
+      }
+    },
+    "restarted": {
+      "api": "/api/learn-status",
+      "method": "GET",
+      "status": 200,
+      "cache": "no-store",
+      "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "responseSha256": "9ec4ae4f2e0cd8353cfd94ae9728ff94bd26363a227f011f09b7b59f95a5beb8",
+      "ok": true,
+      "counts": {
+        "total": 180,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 180,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "seeded": null,
+      "operation": {
+        "state": "idle",
+        "kind": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "beforeMatured": null,
+        "afterMatured": null,
+        "fetched": 0,
+        "attempted": 0,
+        "newOutcomes": 0,
+        "error": null
+      },
+      "liveSamples": 0
+    }
+  }
+}

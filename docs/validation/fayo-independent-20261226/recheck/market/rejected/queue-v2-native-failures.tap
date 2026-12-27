@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: 9条编号齐全且与113中等清单对账/策略健康子集一致
+ok 1 - 9条编号齐全且与113中等清单对账/策略健康子集一致
+  ---
+  duration_ms: 1.721004
+  type: 'test'
+  ...
+# Subtest: 11.a 普跌:逐行复算下跌/恐慌/扩散/选中超额,声称不符mismatch,串日拒绝
+ok 2 - 11.a 普跌:逐行复算下跌/恐慌/扩散/选中超额,声称不符mismatch,串日拒绝
+  ---
+  duration_ms: 50.984345
+  type: 'test'
+  ...
+# Subtest: 11.b 暴露:逐策略暴露合计>100拒绝,过滤价值逐行复算
+ok 3 - 11.b 暴露:逐策略暴露合计>100拒绝,过滤价值逐行复算
+  ---
+  duration_ms: 11.445988
+  type: 'test'
+  ...
+# Subtest: 13.a 涨停:limitFill复算买不进,自报fillable矛盾拒绝,千股口径如实
+not ok 4 - 13.a 涨停:limitFill复算买不进,自报fillable矛盾拒绝,千股口径如实
+  ---
+  duration_ms: 4.048661
+  type: 'test'
+  location: 'V6_BO/test/independent-queue-failure.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    4 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 4
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (V6_BO/test/independent-queue-failure.test.mjs:63:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 30.d/30.f/30.g 恢复顺序:未恢复不混入顺序,串类与非核心拒绝
+ok 5 - 30.d/30.f/30.g 恢复顺序:未恢复不混入顺序,串类与非核心拒绝
+  ---
+  duration_ms: 5.414059
+  type: 'test'
+  ...
+# Subtest: 40.a 容量:参与率金额复算,声称不符与超门槛不可执行
+ok 6 - 40.a 容量:参与率金额复算,声称不符与超门槛不可执行
+  ---
+  duration_ms: 16.951141
+  type: 'test'
+  ...
+# Subtest: STR04 分层:逐行分 regime 复算期望/胜率/健康,加权勾稽
+ok 7 - STR04 分层:逐行分 regime 复算期望/胜率/健康,加权勾稽
+  ---
+  duration_ms: 12.915771
+  type: 'test'
+  ...
+# Subtest: STR09 名册:退市停牌被排除拒绝,未来名册拒绝,齐备复算
+ok 8 - STR09 名册:退市停牌被排除拒绝,未来名册拒绝,齐备复算
+  ---
+  duration_ms: 7.828329
+  type: 'test'
+  ...
+# Subtest: 通用门:未来函数/重复冲突/无效行不缩分母/价格复算
+ok 9 - 通用门:未来函数/重复冲突/无效行不缩分母/价格复算
+  ---
+  duration_ms: 14.367753
+  type: 'test'
+  ...
+# Subtest: hub派发接线:大小写归一,空载荷不冒充,未知编号仍undecided
+ok 10 - hub派发接线:大小写归一,空载荷不冒充,未知编号仍undecided
+  ---
+  duration_ms: 4.000127
+  type: 'test'
+  ...
+# Subtest: 后台只读接口适配:注入导出才算,缺导出如实unknown,未知编号拒绝
+ok 11 - 后台只读接口适配:注入导出才算,缺导出如实unknown,未知编号拒绝
+  ---
+  duration_ms: 1.42767
+  type: 'test'
+  ...
+# Subtest: 触限有量不能证明本单可成交，双向越界拒绝
+not ok 12 - 触限有量不能证明本单可成交，双向越界拒绝
+  ---
+  duration_ms: 1.538414
+  type: 'test'
+  location: 'V6_BO/test/independent-queue-failure.test.mjs:176:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   fillable: true
+    -   fillable: null,
+    -   reason: 'limit-up-queue-unconfirmed'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    fillable: ~
+    reason: 'limit-up-queue-unconfirmed'
+  actual:
+    fillable: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (V6_BO/test/independent-queue-failure.test.mjs:178:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 10
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 655.703894

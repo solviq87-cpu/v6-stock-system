@@ -1,0 +1,253 @@
+{
+  "cases": [
+    {
+      "code": "688001",
+      "day": "2026-12-25",
+      "name": "华兴源创",
+      "quoteDate": "20261225161456",
+      "attempts": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh688001&p=0",
+          "at": 1798293922738,
+          "receivedAt": 1798293924993,
+          "status": 200,
+          "bytes": 2444,
+          "sha256": "0ad727f12949318824d9cd20ca4d9efc863d90d2426198b77734c7a2e33eb55a"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh688001",
+          "at": 1798293940000,
+          "receivedAt": 1798293941578,
+          "status": 200,
+          "bytes": 10586,
+          "sha256": "e0dc9ed152993089e4eca1f16b3fc11982f51191c145101bc78473185f7ed209"
+        }
+      ],
+      "detailRows": 70,
+      "lastTime": "09:33:54",
+      "firstTime": "09:25:00",
+      "price": "32.11",
+      "firstLots": 122,
+      "wholeLotTimes100": 12200,
+      "minuteCode": "0930",
+      "firstMinuteQuantity": 12200,
+      "minuteUnit": "shares",
+      "amountYuan": 391742,
+      "displayDeltaShares": 0,
+      "amountMinusPriceSharesYuan": "0.00",
+      "firstPreciseShares": 12200,
+      "minuteRows": 267,
+      "at1500Native": 4059792,
+      "at1530Native": 4059792,
+      "deltaNative": 0,
+      "deltaAmountYuan": "0.00",
+      "before": {
+        "moduleSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+        "matched": null
+      },
+      "proposed": {
+        "moduleSha": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+        "matched": {
+          "code": "688001",
+          "name": "华兴源创",
+          "day": "2026-12-25",
+          "quoteAt": 1798161900000,
+          "knownAt": 1798293941578,
+          "price": 32.11,
+          "openPct": -0.28,
+          "amountYuan": 391742,
+          "lots": 122,
+          "volumeShares": 12200,
+          "source": "腾讯逐笔成交与当日分时"
+        }
+      }
+    },
+    {
+      "code": "688002",
+      "day": "2026-12-25",
+      "name": "睿创微纳",
+      "quoteDate": "20261225161459",
+      "attempts": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh688002&p=0",
+          "at": 1798293958246,
+          "receivedAt": 1798293959936,
+          "status": 200,
+          "bytes": 2560,
+          "sha256": "0b424e6cd098d1fdf1e2a133659623df288ecf642ac2a99b9d98d4039da301c7"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh688002",
+          "at": 1798293974944,
+          "receivedAt": 1798293977001,
+          "status": 200,
+          "bytes": 11055,
+          "sha256": "c223d8acbf23f0c8cd6d5319e5a177f74e9dabc3a4f68a921453bb2cc410ec99"
+        }
+      ],
+      "detailRows": 70,
+      "lastTime": "09:33:42",
+      "firstTime": "09:25:00",
+      "price": "121.90",
+      "firstLots": 197,
+      "wholeLotTimes100": 19700,
+      "minuteCode": "0930",
+      "firstMinuteQuantity": 19715,
+      "minuteUnit": "shares",
+      "amountYuan": 2403259,
+      "displayDeltaShares": 15,
+      "amountMinusPriceSharesYuan": "0.50",
+      "firstPreciseShares": 19715,
+      "minuteRows": 267,
+      "at1500Native": 6144057,
+      "at1530Native": 6144257,
+      "deltaNative": 200,
+      "deltaAmountYuan": "24282.00",
+      "before": {
+        "moduleSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+        "matched": null
+      },
+      "proposed": {
+        "moduleSha": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+        "matched": {
+          "code": "688002",
+          "name": "睿创微纳",
+          "day": "2026-12-25",
+          "quoteAt": 1798161900000,
+          "knownAt": 1798293977001,
+          "price": 121.9,
+          "openPct": -0.78,
+          "amountYuan": 2403259,
+          "lots": 197,
+          "volumeShares": 19715,
+          "source": "腾讯逐笔成交与当日分时"
+        }
+      }
+    },
+    {
+      "code": "688981",
+      "day": "2026-12-25",
+      "name": "中芯国际",
+      "quoteDate": "20261225161449",
+      "attempts": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh688981&p=0",
+          "at": 1798294027142,
+          "receivedAt": 1798294028431,
+          "status": 200,
+          "bytes": 2645,
+          "sha256": "4e330bcc30e752e8f424b4a2dc2edd81fe4477ff4fcc7ba0214dc30fdc303b42"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh688981",
+          "at": 1798294043444,
+          "receivedAt": 1798294044114,
+          "status": 200,
+          "bytes": 11528,
+          "sha256": "eccdcb9d939dbe970048de5681e9a098b981592cd78a68ffb9bea47827f713c1"
+        }
+      ],
+      "detailRows": 70,
+      "lastTime": "09:33:25",
+      "firstTime": "09:25:01",
+      "price": "112.01",
+      "firstLots": 1058,
+      "wholeLotTimes100": 105800,
+      "minuteCode": "0930",
+      "firstMinuteQuantity": 105796,
+      "minuteUnit": "shares",
+      "amountYuan": 11850210,
+      "displayDeltaShares": -4,
+      "amountMinusPriceSharesYuan": "0.04",
+      "firstPreciseShares": 105796,
+      "minuteRows": 267,
+      "at1500Native": 34668432,
+      "at1530Native": 34688991,
+      "deltaNative": 20559,
+      "deltaAmountYuan": "2374564.50",
+      "before": {
+        "moduleSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+        "matched": null
+      },
+      "proposed": {
+        "moduleSha": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+        "matched": null
+      }
+    },
+    {
+      "code": "600000",
+      "day": "2026-12-25",
+      "name": "浦发银行",
+      "quoteDate": "20261225161455",
+      "attempts": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0",
+          "at": 1798293995313,
+          "receivedAt": 1798293997105,
+          "status": 200,
+          "bytes": 2481,
+          "sha256": "c4bffdd1286bbefb59569d8270ae58b6e02150d3a5740b345d265b3a164c33b8"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600000",
+          "at": 1798294012116,
+          "receivedAt": 1798294014231,
+          "status": 200,
+          "bytes": 10363,
+          "sha256": "0af762cb2fd65f3fea74dbbbcf23fdae1b48f9c55686efb926588b1e8db5be1a"
+        }
+      ],
+      "detailRows": 70,
+      "lastTime": "09:33:33",
+      "firstTime": "09:25:00",
+      "price": "10.83",
+      "firstLots": 814,
+      "wholeLotTimes100": 81400,
+      "minuteCode": "0930",
+      "firstMinuteQuantity": 814,
+      "minuteUnit": "displayed lots",
+      "amountYuan": 881562,
+      "displayDeltaShares": 0,
+      "amountMinusPriceSharesYuan": "0.00",
+      "firstPreciseShares": null,
+      "minuteRows": 267,
+      "at1500Native": 401138,
+      "at1530Native": 401392,
+      "deltaNative": 254,
+      "deltaAmountYuan": "276860.00",
+      "before": {
+        "moduleSha": "e6c0502f9300e71e74167dd81120e91e90778717caa9fc175a18465edc3dc022",
+        "matched": {
+          "code": "600000",
+          "name": "浦发银行",
+          "day": "2026-12-25",
+          "quoteAt": 1798161900000,
+          "knownAt": 1798294014231,
+          "price": 10.83,
+          "openPct": 0.19,
+          "amountYuan": 881562,
+          "lots": 814,
+          "source": "腾讯逐笔成交与当日分时"
+        }
+      },
+      "proposed": {
+        "moduleSha": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+        "matched": {
+          "code": "600000",
+          "name": "浦发银行",
+          "day": "2026-12-25",
+          "quoteAt": 1798161900000,
+          "knownAt": 1798294014231,
+          "price": 10.83,
+          "openPct": 0.19,
+          "amountYuan": 881562,
+          "lots": 814,
+          "source": "腾讯逐笔成交与当日分时"
+        }
+      }
+    }
+  ],
+  "source": "Tencent public detail page 0 and dated minute query. Four low-frequency pairs. All received on 2026-12-26.",
+  "boundary": "70 vendor prints per page, often grouped. The dealer page has no date and only displays whole lots. Pair with dated securities by symbol, opening, time, amount and previous-close identity. The minute field is the precise source for STAR share totals. No claim to individual exchange executions.",
+  "late": "15:00 and 15:30 are different provider slots. No inference of post-market order type from a later cumulative change. No 12/25 cutoff receives retrospective input."
+}

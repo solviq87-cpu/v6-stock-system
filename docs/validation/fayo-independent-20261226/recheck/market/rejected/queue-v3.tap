@@ -1,0 +1,262 @@
+TAP version 13
+# Subtest: 9条编号齐全且与113中等清单对账/策略健康子集一致
+ok 1 - 9条编号齐全且与113中等清单对账/策略健康子集一致
+  ---
+  duration_ms: 6.384203
+  type: 'test'
+  ...
+# Subtest: 11.a 普跌:逐行复算下跌/恐慌/扩散/选中超额,声称不符mismatch,串日拒绝
+ok 2 - 11.a 普跌:逐行复算下跌/恐慌/扩散/选中超额,声称不符mismatch,串日拒绝
+  ---
+  duration_ms: 146.766243
+  type: 'test'
+  ...
+# Subtest: 11.b 暴露:逐策略暴露合计>100拒绝,过滤价值逐行复算
+ok 3 - 11.b 暴露:逐策略暴露合计>100拒绝,过滤价值逐行复算
+  ---
+  duration_ms: 20.461974
+  type: 'test'
+  ...
+# Subtest: 13.a 涨停:limitFill复算买不进,自报fillable矛盾拒绝,千股口径如实
+ok 4 - 13.a 涨停:limitFill复算买不进,自报fillable矛盾拒绝,千股口径如实
+  ---
+  duration_ms: 11.627631
+  type: 'test'
+  ...
+# Subtest: 30.d/30.f/30.g 恢复顺序:未恢复不混入顺序,串类与非核心拒绝
+ok 5 - 30.d/30.f/30.g 恢复顺序:未恢复不混入顺序,串类与非核心拒绝
+  ---
+  duration_ms: 8.943002
+  type: 'test'
+  ...
+# Subtest: 40.a 容量:参与率金额复算,声称不符与超门槛不可执行
+ok 6 - 40.a 容量:参与率金额复算,声称不符与超门槛不可执行
+  ---
+  duration_ms: 25.599461
+  type: 'test'
+  ...
+# Subtest: STR04 分层:逐行分 regime 复算期望/胜率/健康,加权勾稽
+ok 7 - STR04 分层:逐行分 regime 复算期望/胜率/健康,加权勾稽
+  ---
+  duration_ms: 22.083044
+  type: 'test'
+  ...
+# Subtest: STR09 名册:退市停牌被排除拒绝,未来名册拒绝,齐备复算
+ok 8 - STR09 名册:退市停牌被排除拒绝,未来名册拒绝,齐备复算
+  ---
+  duration_ms: 13.406042
+  type: 'test'
+  ...
+# Subtest: 通用门:未来函数/重复冲突/无效行不缩分母/价格复算
+ok 9 - 通用门:未来函数/重复冲突/无效行不缩分母/价格复算
+  ---
+  duration_ms: 46.875483
+  type: 'test'
+  ...
+# Subtest: hub派发接线:大小写归一,空载荷不冒充,未知编号仍undecided
+ok 10 - hub派发接线:大小写归一,空载荷不冒充,未知编号仍undecided
+  ---
+  duration_ms: 9.065177
+  type: 'test'
+  ...
+# Subtest: 后台只读接口适配:注入导出才算,缺导出如实unknown,未知编号拒绝
+ok 11 - 后台只读接口适配:注入导出才算,缺导出如实unknown,未知编号拒绝
+  ---
+  duration_ms: 3.103822
+  type: 'test'
+  ...
+# Subtest: 触限有量不能证明本单可成交，双向越界拒绝
+ok 12 - 触限有量不能证明本单可成交，双向越界拒绝
+  ---
+  duration_ms: 3.982793
+  type: 'test'
+  ...
+# Subtest: 13.a 与 40.a 缺价量或触限有量均未知，零成交另列
+ok 13 - 13.a 与 40.a 缺价量或触限有量均未知，零成交另列
+  ---
+  duration_ms: 16.876287
+  type: 'test'
+  ...
+# Subtest: E2E模拟回包全链路: candidate-simulated 且六模块真实调用
+ok 14 - E2E模拟回包全链路: candidate-simulated 且六模块真实调用
+  ---
+  duration_ms: 253.385678
+  type: 'test'
+  ...
+# Subtest: E2E反例-串股: 融合异股/异股K线雷达剔除/回包身份不一致
+ok 15 - E2E反例-串股: 融合异股/异股K线雷达剔除/回包身份不一致
+  ---
+  duration_ms: 133.310408
+  type: 'test'
+  ...
+# Subtest: E2E反例-旧行情: 超15秒决策门阻断信号，复盘独立运行
+ok 16 - E2E反例-旧行情: 超15秒决策门阻断信号，复盘独立运行
+  ---
+  duration_ms: 17.858158
+  type: 'test'
+  ...
+# Subtest: E2E反例-双账不一致: 证据全hit也不下信号
+ok 17 - E2E反例-双账不一致: 证据全hit也不下信号
+  ---
+  duration_ms: 63.602517
+  type: 'test'
+  ...
+# Subtest: E2E守卫: 来源未标注/跨日/权限/证据缺项不冒充
+ok 18 - E2E守卫: 来源未标注/跨日/权限/证据缺项不冒充
+  ---
+  duration_ms: 305.186796
+  type: 'test'
+  ...
+# Subtest: 全量逐项核查(本地可枚举): C329+40卡+105路由，1229如实标不可本地核
+ok 19 - 全量逐项核查(本地可枚举): C329+40卡+105路由，1229如实标不可本地核
+  ---
+  duration_ms: 98.600601
+  type: 'test'
+  ...
+# Subtest: 188 条唯一且恰覆盖 generic148+missing40
+ok 20 - 188 条唯一且恰覆盖 generic148+missing40
+  ---
+  duration_ms: 14.161955
+  type: 'test'
+  ...
+# Subtest: 空载荷 188 条全 missing 不假成功；编号串项全拒
+ok 21 - 空载荷 188 条全 missing 不假成功；编号串项全拒
+  ---
+  duration_ms: 341.46919
+  type: 'test'
+  ...
+# Subtest: RT32 权限矩阵与期望字母一致（RT076/RT095 已整改）
+ok 22 - RT32 权限矩阵与期望字母一致（RT076/RT095 已整改）
+  ---
+  duration_ms: 154.885251
+  type: 'test'
+  ...
+# Subtest: POOL22 池身份不可互换，计数/去重/状态复核
+ok 23 - POOL22 池身份不可互换，计数/去重/状态复核
+  ---
+  duration_ms: 121.249674
+  type: 'test'
+  ...
+# Subtest: 业务复核反例：率值造假/未知填零/串股/串账/估计冒充成交
+ok 24 - 业务复核反例：率值造假/未知填零/串股/串账/估计冒充成交
+  ---
+  duration_ms: 20.954167
+  type: 'test'
+  ...
+# Subtest: missing40 补功能：写计划须确认+幂等，交互状态机可判
+ok 25 - missing40 补功能：写计划须确认+幂等，交互状态机可判
+  ---
+  duration_ms: 13.055116
+  type: 'test'
+  ...
+# Subtest: render423 挂载渲染转义且状态如实
+ok 26 - render423 挂载渲染转义且状态如实
+  ---
+  duration_ms: 5.453724
+  type: 'test'
+  ...
+# Subtest: audit1229 新分布：423 generic/missing 清零转 partial，签收口径不变
+ok 27 - audit1229 新分布：423 generic/missing 清零转 partial，签收口径不变
+  ---
+  duration_ms: 15.281615
+  type: 'test'
+  ...
+# Subtest: 清单齐全:05共10/08共9/10共5,每条level与check
+ok 28 - 清单齐全:05共10/08共9/10共5,每条level与check
+  ---
+  duration_ms: 2.391685
+  type: 'test'
+  ...
+# Subtest: 每条合法载荷通过(full=executed,partial=partial),不冒充正式验收
+ok 29 - 每条合法载荷通过(full=executed,partial=partial),不冒充正式验收
+  ---
+  duration_ms: 73.831539
+  type: 'test'
+  ...
+# Subtest: 每条空载荷=missing不假成功
+ok 30 - 每条空载荷=missing不假成功
+  ---
+  duration_ms: 10.563056
+  type: 'test'
+  ...
+# Subtest: 每条违反参数域/复核=rejected
+ok 31 - 每条违反参数域/复核=rejected
+  ---
+  duration_ms: 8.313818
+  type: 'test'
+  ...
+# Subtest: 串项拒绝:itemId/spec.id/兄弟FLOW载荷互喂
+ok 32 - 串项拒绝:itemId/spec.id/兄弟FLOW载荷互喂
+  ---
+  duration_ms: 1.033799
+  type: 'test'
+  ...
+# Subtest: helpers注入(semantics签名)时状态口径不被带偏
+ok 33 - helpers注入(semantics签名)时状态口径不被带偏
+  ---
+  duration_ms: 2.126964
+  type: 'test'
+  ...
+# Subtest: 关键复核值:MD19除权价/MD24量比混用/SYS24网关≠实收/ACT14周六
+ok 34 - 关键复核值:MD19除权价/MD24量比混用/SYS24网关≠实收/ACT14周六
+  ---
+  duration_ms: 1.795798
+  type: 'test'
+  ...
+# Subtest: 双账冲突停对账
+ok 35 - 双账冲突停对账
+  ---
+  duration_ms: 27.622545
+  type: 'test'
+  ...
+# Subtest: 缺价不显零
+ok 36 - 缺价不显零
+  ---
+  duration_ms: 0.19192
+  type: 'test'
+  ...
+# Subtest: 集中度与回撤
+ok 37 - 集中度与回撤
+  ---
+  duration_ms: 0.601895
+  type: 'test'
+  ...
+# Subtest: T+1与涨停拒单
+ok 38 - T+1与涨停拒单
+  ---
+  duration_ms: 0.578666
+  type: 'test'
+  ...
+# Subtest: 费用分项
+ok 39 - 费用分项
+  ---
+  duration_ms: 0.64138
+  type: 'test'
+  ...
+# Subtest: 验收四态与签收门禁
+ok 40 - 验收四态与签收门禁
+  ---
+  duration_ms: 0.543332
+  type: 'test'
+  ...
+# Subtest: 防重复签收与回归
+ok 41 - 防重复签收与回归
+  ---
+  duration_ms: 0.249698
+  type: 'test'
+  ...
+# Subtest: 未核验不可交易
+ok 42 - 未核验不可交易
+  ---
+  duration_ms: 0.282505
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1785.536354

@@ -1,0 +1,39 @@
+{
+  "archive": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+  "panel": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "patched": "76f39f4024c42eaf1bbf607f41e4392e56ef0fd9a761bc3b08f7103be4e6622f",
+  "flags": {
+    "prior.valid": 67788,
+    "prior.reference_break": 479,
+    "recent.valid": 97574,
+    "recent.ex_memo": 236,
+    "prior.flagged": 492,
+    "prior.suspended_or_no_amount": 94,
+    "recent.suspended_or_no_amount": 90,
+    "recent.flagged": 128
+  },
+  "additions": {
+    "fourteen/4/?f": 14445,
+    "six/fourteen/ma-glue-break/?f": 29208,
+    "six/analysis/strong-trend-shape/?f": 30873,
+    "fourteen/3/?f": 27083,
+    "six/fourteen/volume-left-peak/?f": 34261,
+    "fourteen/13/?f": 34261,
+    "six/research/old-duck-head/?f": 47174,
+    "fourteen/4/?p": 851,
+    "six/fourteen/ma-glue-break/?p": 4355,
+    "fourteen/3/?p": 6480,
+    "six/analysis/strong-trend-shape/?p": 2690,
+    "six/fourteen/volume-left-peak/?p": 111,
+    "fourteen/13/?p": 111,
+    "six/research/old-duck-head/?p": 22
+  },
+  "enabled": {
+    "full": 51858
+  },
+  "rows": 70020,
+  "recalcs": 53856,
+  "reused": 16164,
+  "changedCells": 30,
+  "changedWindows": 19
+}

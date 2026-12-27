@@ -1,0 +1,23 @@
+{
+  "purpose": "30.g 同版策略信号再现研究。沿已做原始判断，不称从未见过历史结果。时间为本轮固定分析方法时刻。",
+  "writtenAt": "2026-12-27T04:21:56+00:00",
+  "candidate": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "origin": "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/RESEARCH_DEFINITION_SCOPE_REVIEW.json",
+  "window": "11/20..12/07 原12日，延长到12/25。11/20 大范围下跌日和12/04 原高梯队首次负值日分别观察。不重定起点。",
+  "scope": "warm-panel 原六形态，common 中 11 条同窗实测全判的研究规则和剧本。用原版与仅修六形态边界的副本并排。每证券每日每规则一条，固定之前哈希选取的1167股。只在该组解释。",
+  "primary": "首日之前连续四个交易日期间至少一次有效命中，首日已核未中。连续两个后续交易日实见再次命中，首日记再现，次日记确认。缺原判断不补零，整个窗口必须完整方可计入。按独立证券与规则分列。原库项目未发布者不赋予信号身份。",
+  "aggregate": "另对四个前置日和当段全有同版实测的固定证券子组，检验整个规则是否先有正命中、首日归零、后续两日重现。该子组按后验完整性限制，不能证前瞻。若没有归零，不按恢复计数。",
+  "states": "按原日期列应核、命中、已核未中、停牌、价量不可用、状态或连续性不足、窗口不足和缺源。真实发布时的应扫、实扫、入选与未运行均保持未知。以末次取得日作研究时钟，不回填首次可知。零换股、零重调模型。",
+  "limits": "反例至少包括缺交易日、时点倒填和日期重复。资金、误报、买入和实际收益不由本项推断。实际研究目标为策略身份和恢复次序。",
+  "privateInputs": {
+    "warm": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02",
+    "warm-panel": "cf50e071b28d2ba0f715d4201a1a8d5582ff923ae24f51aaeb3c42fc7828506c",
+    "common": "89921bda12c63cb53d9dfa91bf5ad1de0b5cff8cea7ff1a82dba2701ac50b31a"
+  },
+  "publicInputs": {
+    "market/sector-order.json": "8e17323f4b8f999ca6f3a04754e3ca4cbbec651b8beecce1b736e289032247ec",
+    "market/recovery-order.json": "127c2bcd622c6cd7d4b191cdb5c1ed6b924cf43c6337429597a74c4292f2d8a5",
+    "common.csv": "4aa24b02ac6fdb86ccd47b554475e4bd8d5e067b6eec3a530fea6d173f881038",
+    "recovery-contract": "745e3c597c7635e62b0c0793fca8dd8db8038c5cd99b46caa6a9e41f871db587"
+  }
+}

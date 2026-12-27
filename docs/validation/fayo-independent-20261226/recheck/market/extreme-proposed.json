@@ -1,0 +1,228 @@
+{
+  "modules": {
+    "core/a-share-price-limit": "5e0cd421fbbf39ed0ba055ba2983f44c8595b40faec7fbe028e89e7fe3326c7d",
+    "strategy/historical-session": "faca30a652afde40866e77cd212a71922118550f7a68b912c47c3e06dbf4f8db",
+    "core/paper-execution-preflight": "7135309f46a51bb887e4f4369d1d952355fcb87ff5d968b81f1fea4ed7ba6d5f",
+    "core/market-mechanism-risk": "67d624b52b1a6c596aec081499e4735fb369489803ed1bb58c79499b96d1099f"
+  },
+  "inputSha256": "699c9fbe78802845fa1a792e5da623a608128ed5610d825d6dbbf48f2dbc6fd0",
+  "rows": 29709,
+  "unknown": [],
+  "perDay": {
+    "2015-07-08": {
+      "rows": 754,
+      "upperOpen": 3,
+      "lowerOpen": 723,
+      "blockedBuyUpper": 3,
+      "blockedSellLower": 723,
+      "buyGateUpper": 3,
+      "sameNameCountsOnce": 3,
+      "lateLimitRejected": 754,
+      "mathUnsupported": 0
+    },
+    "2015-07-09": {
+      "rows": 677,
+      "upperOpen": 2,
+      "lowerOpen": 148,
+      "blockedBuyUpper": 2,
+      "blockedSellLower": 148,
+      "buyGateUpper": 2,
+      "sameNameCountsOnce": 2,
+      "lateLimitRejected": 677,
+      "mathUnsupported": 0
+    },
+    "2015-07-10": {
+      "rows": 700,
+      "upperOpen": 102,
+      "lowerOpen": 2,
+      "blockedBuyUpper": 102,
+      "blockedSellLower": 2,
+      "buyGateUpper": 102,
+      "sameNameCountsOnce": 102,
+      "lateLimitRejected": 700,
+      "mathUnsupported": 0
+    },
+    "2015-07-13": {
+      "rows": 842,
+      "upperOpen": 356,
+      "lowerOpen": 9,
+      "blockedBuyUpper": 356,
+      "blockedSellLower": 9,
+      "buyGateUpper": 356,
+      "sameNameCountsOnce": 356,
+      "lateLimitRejected": 842,
+      "mathUnsupported": 0
+    },
+    "2015-07-17": {
+      "rows": 1223,
+      "upperOpen": 43,
+      "lowerOpen": 11,
+      "blockedBuyUpper": 43,
+      "blockedSellLower": 11,
+      "buyGateUpper": 43,
+      "sameNameCountsOnce": 43,
+      "lateLimitRejected": 1223,
+      "mathUnsupported": 0
+    },
+    "2015-09-16": {
+      "rows": 1405,
+      "upperOpen": 1,
+      "lowerOpen": 32,
+      "blockedBuyUpper": 1,
+      "blockedSellLower": 32,
+      "buyGateUpper": 1,
+      "sameNameCountsOnce": 1,
+      "lateLimitRejected": 1405,
+      "mathUnsupported": 0
+    },
+    "2015-09-17": {
+      "rows": 1405,
+      "upperOpen": 12,
+      "lowerOpen": 16,
+      "blockedBuyUpper": 12,
+      "blockedSellLower": 16,
+      "buyGateUpper": 12,
+      "sameNameCountsOnce": 6,
+      "lateLimitRejected": 1405,
+      "mathUnsupported": 0
+    },
+    "2024-09-27": {
+      "rows": 2830,
+      "upperOpen": 9,
+      "lowerOpen": 0,
+      "blockedBuyUpper": 9,
+      "blockedSellLower": 0,
+      "buyGateUpper": 9,
+      "sameNameCountsOnce": 9,
+      "lateLimitRejected": 2830,
+      "mathUnsupported": 0
+    },
+    "2024-09-30": {
+      "rows": 2828,
+      "upperOpen": 31,
+      "lowerOpen": 2,
+      "blockedBuyUpper": 31,
+      "blockedSellLower": 2,
+      "buyGateUpper": 31,
+      "sameNameCountsOnce": 31,
+      "lateLimitRejected": 2828,
+      "mathUnsupported": 0
+    },
+    "2024-10-08": {
+      "rows": 2825,
+      "upperOpen": 931,
+      "lowerOpen": 2,
+      "blockedBuyUpper": 931,
+      "blockedSellLower": 2,
+      "buyGateUpper": 931,
+      "sameNameCountsOnce": 333,
+      "lateLimitRejected": 2825,
+      "mathUnsupported": 0
+    },
+    "2024-10-09": {
+      "rows": 2826,
+      "upperOpen": 11,
+      "lowerOpen": 4,
+      "blockedBuyUpper": 11,
+      "blockedSellLower": 4,
+      "buyGateUpper": 11,
+      "sameNameCountsOnce": 8,
+      "lateLimitRejected": 2826,
+      "mathUnsupported": 0
+    },
+    "2024-10-10": {
+      "rows": 2827,
+      "upperOpen": 11,
+      "lowerOpen": 3,
+      "blockedBuyUpper": 11,
+      "blockedSellLower": 3,
+      "buyGateUpper": 11,
+      "sameNameCountsOnce": 8,
+      "lateLimitRejected": 2827,
+      "mathUnsupported": 0
+    },
+    "2025-04-03": {
+      "rows": 2857,
+      "upperOpen": 5,
+      "lowerOpen": 3,
+      "blockedBuyUpper": 5,
+      "blockedSellLower": 3,
+      "buyGateUpper": 5,
+      "sameNameCountsOnce": 5,
+      "lateLimitRejected": 2857,
+      "mathUnsupported": 0
+    },
+    "2025-04-07": {
+      "rows": 2856,
+      "upperOpen": 5,
+      "lowerOpen": 122,
+      "blockedBuyUpper": 5,
+      "blockedSellLower": 122,
+      "buyGateUpper": 5,
+      "sameNameCountsOnce": 5,
+      "lateLimitRejected": 2856,
+      "mathUnsupported": 0
+    },
+    "2025-04-08": {
+      "rows": 2854,
+      "upperOpen": 5,
+      "lowerOpen": 55,
+      "blockedBuyUpper": 5,
+      "blockedSellLower": 55,
+      "buyGateUpper": 5,
+      "sameNameCountsOnce": 5,
+      "lateLimitRejected": 2854,
+      "mathUnsupported": 0
+    }
+  },
+  "samples": [
+    {
+      "date": "2015-07-13",
+      "advShare": 0.986936,
+      "limitDownShare": 0.005938,
+      "limitUpShare": 0.921615,
+      "fullyEvaluated": false,
+      "turnover": 391476395500,
+      "suspended": null,
+      "labels": [],
+      "verdict": "unknown-qs-thresholds-required"
+    },
+    {
+      "date": "2015-09-16",
+      "advShare": 0.987189,
+      "limitDownShare": 0.010676,
+      "limitUpShare": 0.52669,
+      "fullyEvaluated": false,
+      "turnover": 284705033800,
+      "suspended": null,
+      "labels": [],
+      "verdict": "unknown-qs-thresholds-required"
+    },
+    {
+      "date": "2024-10-08",
+      "advShare": 0.950796,
+      "limitDownShare": 0.000708,
+      "limitUpShare": 0.162832,
+      "fullyEvaluated": false,
+      "turnover": 1929378683700,
+      "suspended": null,
+      "labels": [],
+      "verdict": "unknown-qs-thresholds-required"
+    },
+    {
+      "date": "2025-04-07",
+      "advShare": 0.017857,
+      "limitDownShare": 0.608894,
+      "limitUpShare": 0.004202,
+      "fullyEvaluated": false,
+      "turnover": 851313106600,
+      "suspended": null,
+      "labels": [],
+      "verdict": "unknown-qs-thresholds-required"
+    }
+  ],
+  "queueFill": "unknown-daily-data-cannot-prove-fill",
+  "exitability": "unknown-daily-data-cannot-prove-exit",
+  "scope": "Daily activity only. Prior close field in arithmetic-only checks uses venue limit reference. No historical order, threshold, fill or PIT permission.",
+  "duplicateMeaning": "Opening at upper limit and closing there counts as one security day, not two trades."
+}

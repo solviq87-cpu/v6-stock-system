@@ -1,0 +1,438 @@
+{
+  "csv": "18649b2fd44f25cfea1c71f65b1e8b8429c90a77d1898515bb8d2051e43a4484",
+  "registry": "8034dbba16bba814e03e108a4af653b22d64f4141107e832672177584c1c0117",
+  "rule": "Hash UTF8 including CSV header, LF, one row, LF. Groups with a priced observation are supplied, including research leaves outside the native runner. All other cells are explicitly omitted. This adapter never approves a formal signal.",
+  "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim.",
+  "projection": {
+    "schemaVersion": 1,
+    "kind": "dtl-environment-strategy-matrix",
+    "originalConditions": [
+      "80.d"
+    ],
+    "formed": true,
+    "contentMature": false,
+    "allStrategiesEvaluated": false,
+    "acceptanceRegistered": false,
+    "canTrade": false,
+    "registryScope": "source-enumerable-native-only",
+    "completeness": "pending-owner-ruling",
+    "status": "descriptive-only",
+    "environments": [
+      "all",
+      "large",
+      "small",
+      "sizeTie",
+      "growth",
+      "value",
+      "growthTie",
+      "declineMajority",
+      "otherBreadth",
+      "first30",
+      "last30",
+      "beforeDec",
+      "December"
+    ],
+    "strategies": 54,
+    "totalCells": 702,
+    "suppliedCells": 130,
+    "unknownCells": 572,
+    "invalidCells": 0,
+    "unregisteredCells": 0,
+    "duplicateCells": 0,
+    "matrixFingerprint": "0ad96bc0c116348b1750ca86db7fd5c32a72797ed046ff92f69c79c6fd26d9e7",
+    "limitations": [
+      "形成矩阵不等于矩阵内容成熟或全部策略已评价；缺格为unknown-not-supplied",
+      "环境分箱口径待QS裁定，cell证据hash/scope由上游产物供给、本层不认证来源"
+    ]
+  },
+  "overview": {
+    "schemaVersion": 1,
+    "kind": "dtl-all-strategy-evaluation",
+    "originalConditions": [
+      "80.e"
+    ],
+    "formed": true,
+    "status": "descriptive-only",
+    "registryScope": "source-enumerable-native-only",
+    "completeness": "pending-owner-ruling",
+    "declaredLeaves": 54,
+    "evaluated": 11,
+    "pendingOwnerRuling": 35,
+    "unknownNotSupplied": 8,
+    "invalidEvaluations": 0,
+    "unregisteredEvaluations": 0,
+    "allStrategiesIndependentlyVerified": false,
+    "acceptanceRegistered": false,
+    "canTrade": false,
+    "rows": [
+      {
+        "declaredKey": "native:fourteen",
+        "sourceId": "fourteen",
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "native:bazi",
+        "sourceId": "bazi",
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "gpt:trend",
+        "sourceId": null,
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "gpt:momentum",
+        "sourceId": null,
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "gpt:breakout",
+        "sourceId": null,
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "gpt:quality",
+        "sourceId": null,
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "gpt:reversal",
+        "sourceId": null,
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "native:python",
+        "sourceId": "python",
+        "supportStatus": "wired",
+        "status": "unknown-not-supplied"
+      },
+      {
+        "declaredKey": "research36:ma_trend",
+        "sourceId": "ma_trend",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "88da630c52e62f6906c71b239a23ff1c1ce867db83b89d408f786633a946413f",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 8352
+      },
+      {
+        "declaredKey": "research36:platform",
+        "sourceId": "platform",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "16df11700ce75e090b6e8935f30c7876035ba1ff6cdc17b18a38581de841eead",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 674
+      },
+      {
+        "declaredKey": "research36:pullback",
+        "sourceId": "pullback",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "363f2eba8ccfb8b23a6926843ba8a9845caf81fe2415f87e703c9908f13bf993",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 2655
+      },
+      {
+        "declaredKey": "research36:new_high",
+        "sourceId": "new_high",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "0d546185f03895f8a99708570bf005875c3d37f2929567bec053c52214b00389",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 93
+      },
+      {
+        "declaredKey": "research36:macd",
+        "sourceId": "macd",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "37f1ca9d8ffb77d7ae7abe894457d739d9fb79173907a5ff741963db6a087097",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 1061
+      },
+      {
+        "declaredKey": "research36:bollinger",
+        "sourceId": "bollinger",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:restart",
+        "sourceId": "restart",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:price_volume",
+        "sourceId": "price_volume",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "8c1357a19c690968131679267a2e6e4bf14aab4c659ad9e83385a69e6ecd6b26",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 3959
+      },
+      {
+        "declaredKey": "research36:sector_resonance",
+        "sourceId": "sector_resonance",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:relative_strength",
+        "sourceId": "relative_strength",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:turnover",
+        "sourceId": "turnover",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:fund_persistence",
+        "sourceId": "fund_persistence",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:chip_breakout",
+        "sourceId": "chip_breakout",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:first_board",
+        "sourceId": "first_board",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:first_pullback",
+        "sourceId": "first_pullback",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:one_to_two",
+        "sourceId": "one_to_two",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:weak_to_strong",
+        "sourceId": "weak_to_strong",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:engulfing",
+        "sourceId": "engulfing",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "5658b0634635de421039999e95e7bc4157186993d34ddac5b984d1610389af71",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 1768
+      },
+      {
+        "declaredKey": "research36:leader_divergence",
+        "sourceId": "leader_divergence",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:auction",
+        "sourceId": "auction",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:late_confirm",
+        "sourceId": "late_confirm",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:roe",
+        "sourceId": "roe",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:cashflow",
+        "sourceId": "cashflow",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:value_growth",
+        "sourceId": "value_growth",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:dividend_lowvol",
+        "sourceId": "dividend_lowvol",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:earnings_accel",
+        "sourceId": "earnings_accel",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:industry_leader",
+        "sourceId": "industry_leader",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:earnings_event",
+        "sourceId": "earnings_event",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:repurchase",
+        "sourceId": "repurchase",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:news",
+        "sourceId": "news",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:dragon_tiger",
+        "sourceId": "dragon_tiger",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:rotation",
+        "sourceId": "rotation",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:etf",
+        "sourceId": "etf",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:oversold",
+        "sourceId": "oversold",
+        "supportStatus": "not-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "1ba18733914a9576e64caeed82b99df306724d1eebb1fae17a26460029ae1cfd",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 3170
+      },
+      {
+        "declaredKey": "research36:multifactor",
+        "sourceId": "multifactor",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "research36:adaptive",
+        "sourceId": "adaptive",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:platform_breakout",
+        "sourceId": "platform_breakout",
+        "supportStatus": "engine-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "d527bdaa1216838e701d78d4673587f1c797abf72847c9d8dc5f673cd564b4e2",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 1059
+      },
+      {
+        "declaredKey": "playbook:trend_pullback",
+        "sourceId": "trend_pullback",
+        "supportStatus": "engine-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "1bdfb3f96a6bd35e915bdc839ce9344a78cfeab180dd41cc63db261c923c33ac",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 3649
+      },
+      {
+        "declaredKey": "playbook:momentum_acceleration",
+        "sourceId": "momentum_acceleration",
+        "supportStatus": "engine-wired",
+        "status": "evaluated-descriptive",
+        "evidenceHash": "d68b39b46d4cefcb1bba6be91f593c79fb7e3317fe826e8c1ebd31f0f9396b9b",
+        "scope": "SZSE 2026-09-28 to 12-25, 1167 terminal-universe symbols, late T+1 open to T+5 close, conditional one-lot-or-more, commissions, fees, no slippage, no fill claim",
+        "samples": 8068
+      },
+      {
+        "declaredKey": "playbook:low_vol_quality",
+        "sourceId": "low_vol_quality",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:first_board_quality",
+        "sourceId": "first_board_quality",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:first_to_second",
+        "sourceId": "first_to_second",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:second_to_third",
+        "sourceId": "second_to_third",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:reseal_strength",
+        "sourceId": "reseal_strength",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:leader_sector",
+        "sourceId": "leader_sector",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      },
+      {
+        "declaredKey": "playbook:money_flow_continuation",
+        "sourceId": "money_flow_continuation",
+        "supportStatus": "not-wired",
+        "status": "pending-owner-ruling"
+      }
+    ],
+    "limitations": [
+      "形成全策略评价汇编不等于全部策略已独立验证；未覆盖明列pending/unknown",
+      "正式/研究策略最终分母待C/QS裁定，declaredKey不是正式策略编号"
+    ]
+  },
+  "controls": {
+    "duplicateStatus": "unknown-duplicate-cell",
+    "duplicates": 1,
+    "unknown": 1,
+    "badHash": 1,
+    "supplied": 129
+  }
+}

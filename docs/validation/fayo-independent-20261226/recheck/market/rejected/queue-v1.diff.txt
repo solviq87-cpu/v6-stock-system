@@ -1,0 +1,39 @@
+--- a/V6_BO/public/nova/takeover-04.mjs
++++ b/V6_BO/public/nova/takeover-04.mjs
+@@ -220,5 +220,5 @@
+   return Math.max(0,Math.min(qty,sellable));
+ }
+-// 涨跌停不可成交：触限且无量拒单
++// 市场成交总量不能证明本单能排到。触限时保留原无量原因，其他情况标为排队未证实。
+ export function limitFill(side,price,limitUp,limitDown,volume){
+   if(!['buy','sell'].includes(side)||!fin(price)||price<=0||!fin(limitUp)||!fin(limitDown)||limitUp<limitDown)return {fillable:false,reason:'input-invalid'};
+@@ -227,4 +227,6 @@
+   if(side==='buy'&&price>=limitUp&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-up-no-volume'};
+   if(side==='sell'&&price<=limitDown&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-down-no-volume'};
++  if(side==='buy'&&price===limitUp)return {fillable:false,reason:'limit-up-queue-unconfirmed'};
++  if(side==='sell'&&price===limitDown)return {fillable:false,reason:'limit-down-queue-unconfirmed'};
+   return {fillable:true};
+ }
+--- a/V6_BO/test/muse-p1b-recon-health-recalc.test.mjs
++++ b/V6_BO/test/muse-p1b-recon-health-recalc.test.mjs
+@@ -60,5 +60,6 @@
+   assert.equal(r.computed.metrics.limitUpCount,6);
+   assert.equal(r.computed.metrics.isThousandLimitUp,false);
+-  assert.equal(r.computed.numerator,3); // 命中4中3只涨停无量买不进
++  assert.equal(r.computed.numerator,4); // 触限成交量不能替代排队成交证据
++  assert.equal(r.computed.metrics.fillableHitCount,0);
+   const lie=rs.map((x,i)=>i===0?{...x,fillable:true}:x);
+   assert.equal(recalcReconHealth9('13.a',
+@@ -169,2 +170,12 @@
+   assert.throws(()=>createReconHealthReadHandler(null));
+ });
++
++test('触限有量不能证明本单可成交',async()=>{
++  const {limitFill}=await import('../public/nova/takeover-04.mjs');
++  assert.deepEqual(limitFill('buy',14.51,14.51,11.87,14673600),
++    {fillable:false,reason:'limit-up-queue-unconfirmed'});
++  assert.deepEqual(limitFill('sell',9,11,9,1200),
++    {fillable:false,reason:'limit-down-queue-unconfirmed'});
++  assert.equal(limitFill('buy',10,11,9,1200).fillable,true);
++  assert.equal(limitFill('sell',10,11,9,1200).fillable,true);
++});

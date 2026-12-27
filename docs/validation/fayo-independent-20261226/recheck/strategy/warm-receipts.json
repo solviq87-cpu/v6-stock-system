@@ -1,0 +1,202 @@
+{
+  "sources": [
+    {
+      "name": "events-stock06-01.xlsx",
+      "sha256": "cc8360a05468978961c27c957c0eee27f5d2f2a56dcbd22c8b4af7b3b758b677",
+      "knownAt": "2026-12-26T14:00:23.919+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-06-01&txtEndDate=2026-06-05",
+      "bytes": 1153150,
+      "total": 14662,
+      "hits": 5835,
+      "days": [
+        "2026-06-01",
+        "2026-06-02",
+        "2026-06-03",
+        "2026-06-04",
+        "2026-06-05"
+      ]
+    },
+    {
+      "name": "events-stock06-08.xlsx",
+      "sha256": "ca8b442c50382e3a8f40207c0253555327d727e6c0bc61d14ffa8bcea83a93cd",
+      "knownAt": "2026-12-26T14:00:44.798+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-06-08&txtEndDate=2026-06-12",
+      "bytes": 1155766,
+      "total": 14664,
+      "hits": 5835,
+      "days": [
+        "2026-06-08",
+        "2026-06-09",
+        "2026-06-10",
+        "2026-06-11",
+        "2026-06-12"
+      ]
+    },
+    {
+      "name": "events-stock06-15.xlsx",
+      "sha256": "885aa57745062816b512766d57f1c2a3d2a29dc8432d61c4adf9071ea5f74929",
+      "knownAt": "2026-12-26T14:01:06.865+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-06-15&txtEndDate=2026-06-18",
+      "bytes": 920775,
+      "total": 11732,
+      "hits": 4668,
+      "days": [
+        "2026-06-15",
+        "2026-06-16",
+        "2026-06-17",
+        "2026-06-18"
+      ]
+    },
+    {
+      "name": "events-stock06-22.xlsx",
+      "sha256": "0a1ded9dc6d5b078192a26d2cfa8b779066e455bb940fdea32a0663cfcaa05e4",
+      "knownAt": "2026-12-26T13:56:19.703+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-06-22&txtEndDate=2026-06-26",
+      "bytes": 1155908,
+      "total": 14666,
+      "hits": 5835,
+      "days": [
+        "2026-06-22",
+        "2026-06-23",
+        "2026-06-24",
+        "2026-06-25",
+        "2026-06-26"
+      ]
+    },
+    {
+      "name": "events-stock06-29.xlsx",
+      "sha256": "40bd0d2ea775096ec6561ab6ee60d41a496133df4e4f6f2b53a7a8b6222825b7",
+      "knownAt": "2026-12-26T13:58:06.489+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-06-29&txtEndDate=2026-07-03",
+      "bytes": 1153905,
+      "total": 14672,
+      "hits": 5835,
+      "days": [
+        "2026-06-29",
+        "2026-06-30",
+        "2026-07-01",
+        "2026-07-02",
+        "2026-07-03"
+      ]
+    },
+    {
+      "name": "events-stock07-06.xlsx",
+      "sha256": "40c4e1d1c58d58d8d18a82f9a5732a747edb4443d79f9fa1b6707570459a32d0",
+      "knownAt": "2026-12-26T13:58:45.693+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-06&txtEndDate=2026-07-10",
+      "bytes": 1152599,
+      "total": 14675,
+      "hits": 5835,
+      "days": [
+        "2026-07-06",
+        "2026-07-07",
+        "2026-07-08",
+        "2026-07-09",
+        "2026-07-10"
+      ]
+    },
+    {
+      "name": "events-stock07-13.xlsx",
+      "sha256": "0662b1ea9d194a75d488bc333add3d820a8a76da689cb24b21c69546c42be517",
+      "knownAt": "2026-12-26T13:59:32.228+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-13&txtEndDate=2026-07-17",
+      "bytes": 1151972,
+      "total": 14666,
+      "hits": 5835,
+      "days": [
+        "2026-07-13",
+        "2026-07-14",
+        "2026-07-15",
+        "2026-07-16",
+        "2026-07-17"
+      ]
+    },
+    {
+      "name": "quotes2026-07-202026-07-24.xlsx",
+      "sha256": "e9a2387894e6da507e6bfd80544ef6421457259dded43445b66181890d22ac26",
+      "knownAt": "2026-12-26T13:50:56.869+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-20&txtEndDate=2026-07-24",
+      "bytes": 1151146,
+      "total": 14660,
+      "hits": 5835,
+      "days": [
+        "2026-07-20",
+        "2026-07-21",
+        "2026-07-22",
+        "2026-07-23",
+        "2026-07-24"
+      ]
+    },
+    {
+      "name": "events-stock07-27.xlsx",
+      "sha256": "0e1fcbb4fe94616849a4f3971072e9d5a9fcdb693cf8f8167ddf4cc5d99c9633",
+      "knownAt": "2026-12-26T13:50:35.352+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-27&txtEndDate=2026-07-31",
+      "bytes": 1143660,
+      "total": 14662,
+      "hits": 5835,
+      "days": [
+        "2026-07-27",
+        "2026-07-28",
+        "2026-07-29",
+        "2026-07-30",
+        "2026-07-31"
+      ]
+    },
+    {
+      "name": "events-stock08-03.xlsx",
+      "sha256": "32dc4ea9beb5a54681c49333e77efb4861fe6b6c70c21c43ad2d5c08babe66d2",
+      "knownAt": "2026-12-26T13:51:08.287+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-03&txtEndDate=2026-08-07",
+      "bytes": 1144455,
+      "total": 14670,
+      "hits": 5835,
+      "days": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ]
+    },
+    {
+      "name": "events-stock08-10.xlsx",
+      "sha256": "16fb6d5954279c8bf26e68123f90cc33bd15b3b7c664a3f1f3252bcce77c61b7",
+      "knownAt": "2026-12-26T13:50:45.286+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-10&txtEndDate=2026-08-14",
+      "bytes": 1144714,
+      "total": 14679,
+      "hits": 5835,
+      "days": [
+        "2026-08-10",
+        "2026-08-11",
+        "2026-08-12",
+        "2026-08-13",
+        "2026-08-14"
+      ]
+    },
+    {
+      "name": "window-stock.xlsx",
+      "sha256": "073cb3bf7ccdc0e3f2199593b6ae4af547d8db92591189b8c77f83bb1fb55925",
+      "knownAt": "2026-12-26T13:44:30.510+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-17&txtEndDate=2026-08-21",
+      "bytes": 1147507,
+      "total": 14682,
+      "hits": 5835,
+      "days": [
+        "2026-08-17",
+        "2026-08-18",
+        "2026-08-19",
+        "2026-08-20",
+        "2026-08-21"
+      ]
+    }
+  ],
+  "plan": "12095d6efeb5f39fec2eae243b4fd8bf1f8b52e6ea743b48fb60e13d6398bdd3",
+  "earliest": "2026-06-01",
+  "through": "2026-08-21",
+  "added": 59,
+  "total": 143,
+  "missing": 0,
+  "digest": "08da45bbf77b94fb3da4b89378ed0ee901ddb17a62be3080c5e62045c1248b02"
+}

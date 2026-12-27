@@ -1,0 +1,144 @@
+{
+  "code": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+  "priceFile": "78dfe2f17911532e30dac490eb3dd7056888d8daacd3255bad910cdade13cdcf",
+  "asOf": "2026-12-26",
+  "method": "Compare daily close to the previous traded close. No imputation during an issuer suspension. Require three active rows for the equal-weight mean. First negative complete day and the inherited zero threshold need two successive non-negative sessions.",
+  "identity": "Fixed Nov 20 ladder proxy supported by dated issuer announcements and daily limit prices. No assertion that the original system classified or traded this group.",
+  "troughDate": "2026-12-04",
+  "original": {
+    "603030": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "b55a3522e758be8a78c2b31a387ac9df050d36f2dcfbc4afbccf6d49c08d6fb7",
+      "sessions": 12,
+      "observed": 9,
+      "confirmedBy": null
+    },
+    "603324": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "e1f6bc6c621fdf5ad159dbd65e036475cab4c9a880dd1b0e3d67032695c2e822",
+      "sessions": 12,
+      "observed": 12,
+      "confirmedBy": null
+    },
+    "002771": {
+      "status": "crossing-unconfirmed",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "f6214a94fec7601df24cd1292f475cd13f1662514979c51274bcb9850378b8b9",
+      "sessions": 12,
+      "observed": 12,
+      "confirmedBy": null
+    },
+    "completeMeanPct": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "8e01458d8bda5a12ceca08c509ba2427a01f397597f68a387f913c8f434cf321",
+      "sessions": 12,
+      "observed": 9,
+      "confirmedBy": null
+    }
+  },
+  "extension": {
+    "603030": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "649356a03a7903c198314389222635d9abdd77016bd077e26deac3e90f4e4685",
+      "sessions": 26,
+      "observed": 23,
+      "confirmedBy": null
+    },
+    "603324": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "44d5ae0d918bcbaa6a9875db19b23bfe00704478ed39eee24d5754e0fd9868db",
+      "sessions": 26,
+      "observed": 26,
+      "confirmedBy": null
+    },
+    "002771": {
+      "status": "recovered-observed",
+      "recoveredDate": "2026-12-10",
+      "sessionsFromTrough": 4,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "66b0da64b421175eb7ef3c0a220ec701499c8868967339de21d9d35339893ae8",
+      "sessions": 26,
+      "observed": 26,
+      "confirmedBy": "2026-12-11"
+    },
+    "completeMeanPct": {
+      "status": "not-recovered-in-window",
+      "recoveredDate": null,
+      "threshold": {
+        "direction": "at-or-above",
+        "value": 0
+      },
+      "seriesFingerprint": "9748edcea2be03a04302cd044f4f65bbe81ab1132f1bef2cbc5ef15b9281cc44",
+      "sessions": 26,
+      "observed": 23,
+      "confirmedBy": null
+    }
+  },
+  "historicalCutoff": {
+    "603030": {
+      "status": "unknown",
+      "reason": "dimension-row-invalid-or-duplicate",
+      "recoveredDate": null,
+      "sessions": 12,
+      "observed": 9,
+      "confirmedBy": null
+    },
+    "603324": {
+      "status": "unknown",
+      "reason": "dimension-row-invalid-or-duplicate",
+      "recoveredDate": null,
+      "sessions": 12,
+      "observed": 12,
+      "confirmedBy": null
+    },
+    "002771": {
+      "status": "unknown",
+      "reason": "dimension-row-invalid-or-duplicate",
+      "recoveredDate": null,
+      "sessions": 12,
+      "observed": 12,
+      "confirmedBy": null
+    },
+    "completeMeanPct": {
+      "status": "unknown",
+      "reason": "dimension-row-invalid-or-duplicate",
+      "recoveredDate": null,
+      "sessions": 12,
+      "observed": 9,
+      "confirmedBy": null
+    }
+  },
+  "canTrade": false
+}

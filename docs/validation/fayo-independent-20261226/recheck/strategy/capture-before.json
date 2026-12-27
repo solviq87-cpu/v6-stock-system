@@ -1,0 +1,553 @@
+{
+  "owner": "synthetic SYS46 integration only. No natural observations, trades, messages, approvals or trials.",
+  "source": {
+    "src/core/factor-forward-progress.js": "91c7a639bc1467074b23d43df83418b050935fa986fea3966931629553cbe470",
+    "src/core/factor-research-agent.js": "3a0cb61d19f1d1c5947995615599278c3e1668b4b81cb75f334561e8a1ff156d",
+    "src/core/factor-maturity-manifest.js": "43c9f8ca204125a6270a7712963a3fcfeb34accf934fbf533114fe1c00b6efab",
+    "src/core/learning-runtime-preflight.js": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0",
+    "scripts/factor-research-agent.js": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e",
+    "scripts/factor-eod-capture.js": "10c23d5bfa48f93af04f139468391278af01e55b1ab7f577e3b371e22f1f52eb",
+    "src/core/factor-evidence-capture.js": "34de258e841f23e9349ef7352ce0d4e2807b76743e92572a00799138368fd228",
+    "src/core/quant-picks-eod-freeze.js": "6813893af62d66fa3f9c565bec92d378fa5ad685c6c3a3fc996adcf1fe75af0e",
+    "src/core/factor-authorized-market-bridge.js": "3c789262bbcc99e8a02b617440ced0f5510c2b729a5ac159b44cc920582d2f57",
+    "tests/helpers/fayo-forward-fixture.cjs": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e"
+  },
+  "events": [
+    {
+      "k": 0,
+      "day": "2026-11-16",
+      "receipts": 1,
+      "status": "recorded",
+      "recorded": 0,
+      "exactReplay": "already-frozen-identical",
+      "originalBound": true
+    },
+    {
+      "k": 1,
+      "day": "2026-11-17",
+      "receipts": 2,
+      "status": "recorded",
+      "recorded": 1,
+      "exactReplay": "already-frozen-identical",
+      "originalBound": true
+    },
+    {
+      "k": 5,
+      "day": "2026-11-23",
+      "receipts": 3,
+      "status": "recorded",
+      "recorded": 2,
+      "exactReplay": "already-frozen-identical",
+      "originalBound": true
+    }
+  ],
+  "reads": [
+    {
+      "title": "unchanged",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "ready-for-research",
+      "readback": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "untouched": true
+    },
+    {
+      "title": "unreadable-0-receipt",
+      "direct": {
+        "status": "unverified",
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "blocked",
+      "readback": null,
+      "untouched": true
+    },
+    {
+      "title": "unreadable-1-receipt",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "blocked",
+      "readback": null,
+      "untouched": true
+    },
+    {
+      "title": "unreadable-5-receipt",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "blocked",
+      "readback": null,
+      "untouched": true
+    },
+    {
+      "title": "unreadable-1-cohort",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "blocked",
+      "readback": null,
+      "untouched": true
+    },
+    {
+      "title": "unreadable-5-features",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "blocked",
+      "readback": null,
+      "untouched": true
+    },
+    {
+      "title": "unrelated-input-same-frozen-values",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "ready-for-research",
+      "readback": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "untouched": true,
+      "directWriterChangedInput": "refused",
+      "cohortEqual": true,
+      "featuresEqual": true,
+      "inputEqual": false
+    },
+    {
+      "title": "restored-exact-original",
+      "direct": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": "ready-for-research",
+      "readback": {
+        "status": "recorded",
+        "signals": 6,
+        "recorded": 2,
+        "frozenDays": 3,
+        "prospectiveCertified": false,
+        "eligibleForPromotion": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "untouched": true
+    }
+  ],
+  "sources": [
+    {
+      "kind": "picksFile",
+      "field": "items.0.symbol",
+      "value": "600002",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.code",
+      "value": "600002",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.status",
+      "value": "revoked",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.stale",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.knownAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.firstObservedAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.availableAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "observedAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.timestamp",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.canTrade",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.symbol",
+      "value": "600002",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.symbol",
+      "value": "600002",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.datasetId",
+      "value": "another",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.firstObservedAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.status",
+      "value": "withdrawn",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.stale",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.industryEvidence.availableAt",
+      "value": 1794816065000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.industryEvidence.firstKnownAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.industryEvidence.sourceConflict",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "blocked-research-provenance",
+      "agentFrozen": false,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.factorEvidence.sectorHeatScore.firstObservedAt",
+      "value": 1794816065000,
+      "positive": false,
+      "direct": "refused",
+      "cli": "needs-data",
+      "agentFrozen": false,
+      "directFrozen": false
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.factorEvidence.sectorHeatScore.stale",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.factorEvidence.sectorHeatScore.canNotify",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.feedStatus",
+      "value": "revoked",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "needs-data",
+      "agentFrozen": false,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.stale",
+      "value": true,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.code",
+      "value": "600002",
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.availableAt",
+      "value": 1794816241000,
+      "positive": false,
+      "direct": "new-frozen-evidence",
+      "cli": "needs-data",
+      "agentFrozen": false,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.code",
+      "value": "600001",
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.firstObservedAt",
+      "value": 1794812401000,
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.industryEvidence.availableAt",
+      "value": 1794812401000,
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.stale",
+      "value": false,
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.code",
+      "value": "600001",
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    },
+    {
+      "kind": "marketFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": 1794812401000,
+      "positive": true,
+      "direct": "new-frozen-evidence",
+      "cli": "research-cycle-completed-not-certified",
+      "agentFrozen": true,
+      "directFrozen": true
+    }
+  ],
+  "counts": {
+    "bad": 27,
+    "ok": 6,
+    "okdirectFrozen": 6,
+    "baddirectFrozen": 26,
+    "okagentFrozen": 6,
+    "badagentFrozen": 23
+  }
+}

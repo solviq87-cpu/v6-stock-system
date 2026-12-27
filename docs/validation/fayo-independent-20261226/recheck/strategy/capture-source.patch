@@ -1,0 +1,104 @@
+--- a/V6_BO/src/core/factor-evidence-capture.js
++++ b/V6_BO/src/core/factor-evidence-capture.js
+@@ -8,6 +8,30 @@
+ const {freezeCurrentPicks}=require('./quant-picks-eod-freeze');
+ const {freezeFeatureEpisode,normalizeFactorObservation}=require('./factor-shadow-evolution');
+ const {normalizeSizeEvidence}=require('./factor-size-style-evidence');
++
++const {marketEvidenceAdverse}=require('./market-evidence-quality');
++const {observedTime}=require('./research-calendar-source');
++// Check optional upstream claims before the capture strips individual fields.
++// Missing declarations do not create evidence or change the existing contract.
++const clocks=['knownAt','firstKnownAt','firstObservedAt','receivedAt','availableAt',
++ 'observedAt','recordedAt','retrievedAt','timestamp','publishedAt'];
++function checkCaptureSource(row,cutoff,symbol,bar=false){
++ if(!row||typeof row!=='object')return;
++ if(marketEvidenceAdverse(row)||['stale','isMock','canTrade','canNotify','autoPromotion',
++    'eligibleForPromotion','productionWeightsChanged'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
++   [row.status,row.feedStatus].some(s=>typeof s==='string'&&
++    /^(?:stale|withdrawn|revoked|retracted|invalidated|superseded|expired|conflict(?:ing)?|simulation|simulated|synthetic|fixture|mock)$/i.test(s.trim()))||
++   [row.source,row.mode].some(s=>typeof s==='string'&&
++    /^(?:simulation|simulated|synthetic|fixture|mock|demo)$/i.test(s.trim()))||
++   symbol&&['code','symbol'].some(k=>Object.hasOwn(row,k)&&String(row[k])!==symbol))
++  throw Error('冻结输入的证券、权限或来源声明冲突');
++ for(const k of clocks){
++  if(!Object.hasOwn(row,k))continue;
++  const at=observedTime(row[k]);
++  if(!Number.isFinite(at)||at>cutoff||bar&&k==='firstObservedAt'&&at<Date.parse(row.date+'T15:00:00+08:00'))
++   throw Error('冻结证据超出各自来源的已知时点');
++ }
++}
+ 
+ const DAY=86400000;
+ const chinaDay=time=>new Date(time+8*3600000).toISOString().slice(0,10);
+@@ -73,11 +97,29 @@
+  const stocks=validateFactorFeed(factorSnapshot,cohort,now);
+  const selected=chooseFactorIds(factorSnapshot,cohort,stocks);
+  const selectedDefs=selected.ids.map(id=>pack.factors.find(f=>f.id===id));
++ checkCaptureSource(candidates,candidates.asOf);
++ for(const item of candidates.items){
++  checkCaptureSource(item,candidates.asOf,item.code);
++  for(const hit of item.hit)checkCaptureSource(hit,candidates.asOf,item.code);
++ }
++ checkCaptureSource(market,market.observedAt);
++ checkCaptureSource(market.feed,market.observedAt);
++ for(const item of market.stocks){
++  checkCaptureSource(item,market.observedAt,item.symbol);
++  for(const b of item.bars)checkCaptureSource(b,market.observedAt,item.symbol,true);
++ }
++ checkCaptureSource(factorSnapshot,factorSnapshot.asOf);
++ checkCaptureSource(factorSnapshot.feed,factorSnapshot.asOf);
+  const sizeStatus=new Map();
+  const rows=cohort.signals.map(signal=>{
+   const stock=stocks.get(signal.symbol),values={},evidence={};
++  for(const row of [stock,stock.feed])
++   checkCaptureSource(row,factorSnapshot.asOf,signal.symbol);
++  if(stock.feed.datasetId!==undefined&&stock.feed.datasetId!==factorSnapshot.feed.datasetId)
++   throw Error('冻结因子逐股来源的数据集不符');
+   for(const f of selectedDefs){
+    const proof=stock.factorEvidence[f.field];
++   checkCaptureSource(proof,factorSnapshot.asOf,signal.symbol);
+    values[f.id]=stock[f.field];
+    evidence[f.id]=normalizeFactorObservation(proof,{feed:factorSnapshot.feed,symbol:signal.symbol,
+     cutoff:factorSnapshot.asOf,observedAt:proof.timestamp});
+@@ -100,6 +142,7 @@
+       proof.code!==undefined&&String(proof.code)!==signal.symbol||
+       proof.symbol!==undefined&&String(proof.symbol)!==signal.symbol)
+     throw Error('行业归属必须来自当时已取得的同票来源和分类版本');
++   checkCaptureSource(proof,factorSnapshot.asOf,signal.symbol);
+    industry={code:stock.industryCode,source:proof.source,
+     observedAt:proof.timestamp,classificationVersion:proof.classificationVersion};
+   }
+@@ -120,4 +163,4 @@
+  for(const status of sizeStatus.values())coverage[status]++;
+  return {cohort,features,...selected,sizeCoverage:coverage};
+ }
+-module.exports={captureFactorEpisode,validateFactorFeed,chooseFactorIds};
++module.exports={captureFactorEpisode,validateFactorFeed,chooseFactorIds,checkCaptureSource};
+--- a/V6_BO/src/core/factor-authorized-market-bridge.js
++++ b/V6_BO/src/core/factor-authorized-market-bridge.js
+@@ -36,6 +36,8 @@
+  const calendar=history.stocks[0].bars.map(b=>b.date);
+  if(!calendar.length||calendar.at(-1)!==history.asOf)
+   throw Error('行情未提供截至日真实交易日历');
++ const {checkCaptureSource}=require('./factor-evidence-capture');
++ checkCaptureSource(history,history.observedAt);
+  const symbols=new Set(),stocks=[];
+  for(const row of history.stocks){
+   const symbol=String(row.symbol??row.code??'');
+@@ -43,6 +45,7 @@
+      row.symbol!==undefined&&row.code!==undefined&&row.symbol!==row.code||
+      !Array.isArray(row.corporateActions))
+    throw Error('股票代码、公司行为清单或重复来源无效');
++  checkCaptureSource(row,history.observedAt,symbol);
+   symbols.add(symbol);
+   const actions=new Set();
+   for(const date of row.corporateActions){
+@@ -59,6 +62,7 @@
+     throw Error('源K线权益变动未在股票公司行为日期清单中披露');
+    if(!finite(b.close)||b.close<=0)
+     throw Error('收盘价缺失，不得根据其他K线或选股分数补造');
++   checkCaptureSource(b,history.observedAt,symbol,true);
+    return {date:b.date,close:b.close,volume:b.volume,suspended:b.suspended};
+   });
+   stocks.push({symbol,bars,corporateActions:row.corporateActions.slice()});

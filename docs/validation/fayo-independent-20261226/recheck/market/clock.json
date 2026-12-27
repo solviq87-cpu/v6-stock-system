@@ -1,0 +1,491 @@
+{
+  "ids": [
+    "SYS01",
+    "SYS02",
+    "MD30",
+    "MD13",
+    "MD36",
+    "C12",
+    "MD06"
+  ],
+  "serverFragments": [
+    "5ed718d44b2ee90dba9bfd4c638f683f4416e9e8424fd030d307cb5d79d5a72c",
+    "a0a17c08a11c00be726d2c9d13dd9f45183adc83b226bdbf40e7f77d878d36cf",
+    "5494fc73310d46097272d543632909af8714d6b088a4c87da2c0f20ce6229545"
+  ],
+  "calendar": {
+    "2026": {
+      "open": 242,
+      "closed": 123,
+      "probes": 6935,
+      "next": 365,
+      "prev": 360,
+      "review": 6840,
+      "mayExamples": []
+    },
+    "2027": {
+      "open": 243,
+      "closed": 122,
+      "probes": 6935,
+      "next": 364,
+      "prev": 365,
+      "review": 6935,
+      "mayExamples": [
+        {
+          "date": "2027-05-03",
+          "open": false,
+          "cont": false,
+          "broad": false,
+          "capture": false,
+          "review": "20270430",
+          "next": "2027-05-06"
+        },
+        {
+          "date": "2027-05-04",
+          "open": false,
+          "cont": false,
+          "broad": false,
+          "capture": false,
+          "review": "20270430",
+          "next": "2027-05-06"
+        },
+        {
+          "date": "2027-05-05",
+          "open": false,
+          "cont": false,
+          "broad": false,
+          "capture": false,
+          "review": "20270430",
+          "next": "2027-05-06"
+        },
+        {
+          "date": "2027-05-06",
+          "open": true,
+          "cont": true,
+          "broad": true,
+          "capture": true,
+          "review": "20270430",
+          "next": "2027-05-07"
+        }
+      ]
+    }
+  },
+  "base": [
+    {
+      "code": "603926",
+      "quoteAt": 1798162828000,
+      "observed": 1798162829439,
+      "until": 1798163428000,
+      "publication": 1798162829818,
+      "reason": "base-window-expired",
+      "controlPriceOnly": true
+    },
+    {
+      "code": "000026",
+      "quoteAt": 1798168821000,
+      "observed": 1798168823979,
+      "until": 1798169399999,
+      "publication": 1798168830992,
+      "reason": "outside-base-session",
+      "controlPriceOnly": true
+    },
+    {
+      "code": "603580",
+      "quoteAt": 1798174837000,
+      "observed": 1798174840240,
+      "until": 1798175437000,
+      "publication": 1798174844395,
+      "reason": "base-window-expired",
+      "controlPriceOnly": true
+    },
+    {
+      "code": "000026",
+      "quoteAt": 1798181445000,
+      "observed": 1798181447254,
+      "until": 1798181819999,
+      "publication": 1798181452801,
+      "reason": "outside-base-session",
+      "controlPriceOnly": true
+    }
+  ],
+  "instant": [
+    {
+      "window": "am",
+      "width": 1440,
+      "asOf": 1798169370877,
+      "readAt": 1798169377878,
+      "latest": {
+        "requested": 11,
+        "auditable": 11,
+        "eligible15s": 11
+      },
+      "sameSourceAdjacent": {
+        "count": 2351,
+        "min": 1883,
+        "max": 8825
+      },
+      "advanced": {
+        "count": 2213,
+        "min": 3000,
+        "max": 15000
+      },
+      "received5To10": 1337,
+      "advancedReceived5To10": 1281,
+      "repeatedSource": 138,
+      "receivedOver10": 0,
+      "notPaired": 89,
+      "abnormalOrder": 1
+    },
+    {
+      "window": "am",
+      "width": 390,
+      "asOf": 1798169382481,
+      "readAt": 1798169383877,
+      "latest": {
+        "requested": 11,
+        "auditable": 11,
+        "eligible15s": 11
+      },
+      "sameSourceAdjacent": {
+        "count": 2354,
+        "min": 1883,
+        "max": 8825
+      },
+      "advanced": {
+        "count": 2218,
+        "min": 3000,
+        "max": 15000
+      },
+      "received5To10": 1339,
+      "advancedReceived5To10": 1283,
+      "repeatedSource": 136,
+      "receivedOver10": 0,
+      "notPaired": 89,
+      "abnormalOrder": 1
+    },
+    {
+      "window": "pm",
+      "width": 1440,
+      "asOf": 1798181791429,
+      "readAt": 1798181794746,
+      "latest": {
+        "requested": 9,
+        "auditable": 9,
+        "eligible15s": 9
+      },
+      "sameSourceAdjacent": {
+        "count": 1939,
+        "min": 1605,
+        "max": 9141
+      },
+      "advanced": {
+        "count": 1892,
+        "min": 3000,
+        "max": 12000
+      },
+      "received5To10": 1043,
+      "advancedReceived5To10": 1032,
+      "repeatedSource": 47,
+      "receivedOver10": 0,
+      "notPaired": 70,
+      "abnormalOrder": 0
+    },
+    {
+      "window": "pm",
+      "width": 390,
+      "asOf": 1798181796462,
+      "readAt": 1798181801354,
+      "latest": {
+        "requested": 9,
+        "auditable": 9,
+        "eligible15s": 9
+      },
+      "sameSourceAdjacent": {
+        "count": 1939,
+        "min": 1605,
+        "max": 9141
+      },
+      "advanced": {
+        "count": 1893,
+        "min": 3000,
+        "max": 12000
+      },
+      "received5To10": 1052,
+      "advancedReceived5To10": 1041,
+      "repeatedSource": 46,
+      "receivedOver10": 0,
+      "notPaired": 70,
+      "abnormalOrder": 0
+    }
+  ],
+  "sourceComparisons": [
+    {
+      "id": "上证函〔2026〕4229号",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+      "knownAt": "2026-12-26T12:59:07.360+00:00",
+      "sha": "90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c",
+      "covers": 7
+    },
+    {
+      "id": "深证会〔2026〕492号",
+      "url": "https://www.stcn.com/xinpi/jg-detail.html?id=10140063",
+      "knownAt": "2026-12-26T12:59:12.011+00:00",
+      "sha": "545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7",
+      "covers": 7
+    }
+  ],
+  "inputs": {
+    "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "V6_BO/config/research-calendar-2027.json": "77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b",
+    "sse_2027.html": "90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c",
+    "szse_2027.html": "545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7",
+    "docs/validation/fayo-1151-browser/review-79330c88/quotes/checks.json": "5a7ad6d839f200a8b72da43c79b3550608e7b0a78101340c42ae2da00a7f2a5b",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/observed.json": "12ac245c639790f99a541493e07494f2f404c2cbfabd09797a4436898abed28e",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/live.json": "e4060885b63b65d630a8701e972dfdecca3cf61c02aa7d55c222e579668d2df9",
+    "V6_BO/analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "V6_BO/src/core/monitor-capacity.js": "2bbe1014ea8a5213322b593f143d93c20f1399ee88dd687d75badd34fccd47a3",
+    "V6_BO/src/core/a-share-calendar.js": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+    "V6_BO/src/core/refresh-cadence.js": "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8",
+    "V6_BO/src/core/production-signal-journal.js": "9c64fb9e981504b8de0ce62dd46ca46c62f5dae90d10935d001f388eb2a685dc",
+    "V6_BO/src/core/intraday-discoveries.js": "ea0fd820ac8ee6c228d20972005f6a710c444176781e6141a557f0c0180fc7f2",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/market-snapshot-quote-time.js": "82e567bb876ca3da973cd10739164a3023ca379ae9ddeb460b979e0fb6a3c279",
+    "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+    "V6_BO/src/core/signal-evidence-chain.js": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327",
+    "V6_BO/src/server/market-snapshot-runtime.js": "a9363f0728c611fd8b6e7a3893c44c05261f2c828898eef9eb1f6f6d2b041f4e",
+    "docs/validation/fayo-1149-rank197.json": "f3f9a3db951d9df09e7483d6195d738fd24460423f8278b9573c76d1103965c6"
+  },
+  "before2027Known": 242,
+  "after2027Known": 485,
+  "equalSourceHashes": [
+    {
+      "p": "analysis.js",
+      "equal": false
+    },
+    {
+      "p": "src/core/monitor-capacity.js",
+      "equal": false
+    },
+    {
+      "p": "src/core/a-share-calendar.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/refresh-cadence.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/production-signal-journal.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/intraday-discoveries.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/quote-observation-view.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/market-snapshot-quote-time.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/candidate-scan-coverage.js",
+      "equal": true
+    },
+    {
+      "p": "src/core/signal-evidence-chain.js",
+      "equal": true
+    },
+    {
+      "p": "src/server/market-snapshot-runtime.js",
+      "equal": true
+    }
+  ],
+  "rankSource": true,
+  "batches": [
+    {
+      "window": "am",
+      "distinct": 11,
+      "omitted": 2,
+      "rankRows": 61424,
+      "publicationGapsMs": [
+        609995,
+        596591,
+        600661,
+        612232,
+        578378,
+        597343,
+        607179,
+        592038,
+        597702,
+        609055
+      ],
+      "startGapsMs": [
+        600026,
+        600084,
+        600007,
+        599996,
+        600001,
+        600001,
+        600003,
+        599999,
+        600006,
+        600026
+      ],
+      "processingMs": [
+        28905,
+        38874,
+        35381,
+        36035,
+        48271,
+        26648,
+        23990,
+        31166,
+        23205,
+        20901,
+        29930
+      ],
+      "collectionToSnapshotMs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gapsOver10Minutes": 5,
+      "fromSourceAggregate": {
+        "triggerCount": 73,
+        "tickers": [
+          "002212",
+          "002235",
+          "002439",
+          "600293",
+          "603138",
+          "603906"
+        ],
+        "source": "tencent",
+        "linkedToRadar": 73,
+        "maxQuoteToTriggerMs": 9424,
+        "maxQuoteToRadarArchiveMs": 9628,
+        "advancedBeyondEarlierSnapshot": 73,
+        "positiveAt15000ms": 73,
+        "rejectedAt15001ms": 73,
+        "changedVersionExcluded": 0,
+        "sameVersionRead": 4
+      }
+    },
+    {
+      "window": "pm",
+      "distinct": 12,
+      "omitted": 0,
+      "rankRows": 67008,
+      "publicationGapsMs": [
+        595508,
+        586950,
+        611083,
+        606057,
+        590493,
+        590199,
+        615388,
+        591638,
+        602614,
+        615245,
+        603231
+      ],
+      "startGapsMs": [
+        593516,
+        600072,
+        600387,
+        600004,
+        600004,
+        600007,
+        600000,
+        600289,
+        600358,
+        600003,
+        600008
+      ],
+      "processingMs": [
+        37904,
+        39896,
+        26774,
+        37470,
+        43523,
+        34012,
+        24204,
+        39592,
+        30941,
+        33197,
+        48439,
+        51662
+      ],
+      "collectionToSnapshotMs": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gapsOver10Minutes": 6,
+      "fromSourceAggregate": {
+        "triggerCount": 68,
+        "tickers": [
+          "002212",
+          "002235",
+          "600152",
+          "603906"
+        ],
+        "source": "tencent",
+        "linkedToRadar": 68,
+        "maxQuoteToTriggerMs": 8619,
+        "maxQuoteToRadarArchiveMs": 8778,
+        "advancedBeyondEarlierSnapshot": 68,
+        "positiveAt15000ms": 68,
+        "rejectedAt15001ms": 68,
+        "changedVersionExcluded": 2,
+        "sameVersionRead": 6
+      }
+    }
+  ],
+  "focus": [
+    {
+      "name": "am",
+      "code": "002235",
+      "signalId": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+      "price": 7.26,
+      "quoteToTriggerMs": 6553,
+      "quoteToRadarMs": 6741,
+      "quoteToReadMs": 7496,
+      "age15sec": "recent-unverified",
+      "age15secPlus1": "stale"
+    },
+    {
+      "name": "pm",
+      "code": "002212",
+      "signalId": "6a0732b851d93b1fb093e1a1c98a67da7343d93538d1f2a521d6eac4af6d7419",
+      "price": 8.47,
+      "quoteToTriggerMs": 5083,
+      "quoteToRadarMs": 5340,
+      "quoteToReadMs": 6393,
+      "age15sec": "recent-unverified",
+      "age15secPlus1": "stale"
+    }
+  ],
+  "scope": "23 versioned public summaries, 4 base clock samples and 2 signal-level original time chains. 141 links and 10 matching state reads are prior aggregates only. No production, SSE or device read inference. Overlapping windows kept separate."
+}

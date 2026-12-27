@@ -1,0 +1,170 @@
+{
+  "files": {
+    "docs/validation/fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "docs/validation/fayo-1149-focus-single.json": "122605b7e64f31ebeee125c0c816c5e1163e65053861e48ace532ce7210ad53a",
+    "docs/validation/fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "V6_BO/src/core/multi-source-price-consensus.js": "abf3774ed0a2dc2d56080a848f7ea6c759b077b36bfb69263fa70a16f98b6042",
+    "V6_BO/src/core/data-source-lineage.js": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+    "V6_BO/src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/market-batch-evidence.js": "4791ab05db8c3a24b5974d2a2cc2351808fd63c0b715f64f124effe67313a859"
+  },
+  "original": {
+    "code": "600519",
+    "checkedAt": "2026-12-22T01:40:50.440Z",
+    "independentCheck": [
+      {
+        "source": "tencent",
+        "group": "tencent",
+        "sourceAt": 1797903645000,
+        "receivedAt": 1797903649373,
+        "priceCents": 150000,
+        "toArrivalMs": 4373,
+        "toCheckMs": 5440
+      },
+      {
+        "source": "sina",
+        "group": "sina",
+        "sourceAt": 1797903645000,
+        "receivedAt": 1797903649753,
+        "priceCents": 150000,
+        "toArrivalMs": 4753,
+        "toCheckMs": 5440
+      }
+    ],
+    "failed": [
+      {
+        "provider": "eastmoney",
+        "quoteAt": null,
+        "status": "unavailable",
+        "upstreamGroup": "eastmoney",
+        "publisherCandidate": true,
+        "failureKind": "redirect-refused",
+        "httpStatus": 302,
+        "observedPrice": null,
+        "receivedAt": null
+      }
+    ],
+    "status": "sources-agree-unverified",
+    "canNotify": false,
+    "certifiedLive": false,
+    "singleEarlier": {
+      "status": "insufficient-comparable-sources",
+      "at": "2026-12-22T01:39:42.943Z"
+    }
+  },
+  "controlled": {
+    "proxy": {
+      "value": 1500.93,
+      "day": "2026-12-21",
+      "origin": "sina-kline-unadjusted"
+    },
+    "votes": {
+      "withPriorCloseControl": {
+        "status": "sources-agree-unverified",
+        "reference": 1500,
+        "licensed": false,
+        "candidates": 2,
+        "support": [
+          "sina",
+          "tencent"
+        ],
+        "canTrade": false,
+        "certifiedLive": false
+      },
+      "missingPreviousControl": {
+        "status": "insufficient-comparable-sources",
+        "reference": null,
+        "licensed": false,
+        "candidates": 0,
+        "support": [],
+        "canTrade": false,
+        "certifiedLive": false
+      },
+      "sameUpstream": {
+        "status": "duplicate-upstream-evidence",
+        "reference": null,
+        "licensed": false,
+        "candidates": 2,
+        "support": [],
+        "canTrade": false,
+        "certifiedLive": false
+      },
+      "relabelledSameUpstream": {
+        "status": "rejected",
+        "reason": "登记包装源的上游身份与目录不一致: easyquotation-tencent"
+      },
+      "disputed": {
+        "status": "source-price-or-time-conflict",
+        "reference": null,
+        "licensed": false,
+        "candidates": 2,
+        "support": [],
+        "canTrade": false,
+        "certifiedLive": false
+      },
+      "at15s": {
+        "status": "sources-agree-unverified",
+        "reference": 1500,
+        "licensed": false,
+        "candidates": 2,
+        "support": [
+          "sina",
+          "tencent"
+        ],
+        "canTrade": false,
+        "certifiedLive": false
+      },
+      "at15sPlus1": {
+        "status": "insufficient-comparable-sources",
+        "reference": null,
+        "licensed": false,
+        "candidates": 0,
+        "support": [],
+        "canTrade": false,
+        "certifiedLive": false
+      }
+    },
+    "ticker": "605318",
+    "txOrder": [
+      {
+        "i": 1,
+        "forwardBlocked": false,
+        "reverseBlocked": true,
+        "sourceGapMs": 6000
+      },
+      {
+        "i": 2,
+        "forwardBlocked": false,
+        "reverseBlocked": true,
+        "sourceGapMs": 3000
+      },
+      {
+        "i": 3,
+        "forwardBlocked": false,
+        "reverseBlocked": true,
+        "sourceGapMs": 9000
+      }
+    ],
+    "bothDirections": [
+      {
+        "from": "tencent",
+        "to": "sina",
+        "asRecorded": false,
+        "olderBlocked": true,
+        "newerBlocked": false,
+        "centMismatchBlocked": true
+      },
+      {
+        "from": "sina",
+        "to": "tencent",
+        "asRecorded": false,
+        "olderBlocked": true,
+        "newerBlocked": false,
+        "centMismatchBlocked": true
+      }
+    ]
+  },
+  "limitations": "Original 600519 pair is same-second and same-cent. The dual-source diagnostic does not certify upstream independence, licensing, execution or account receipt. The original comparison omitted previous closes. The replay uses the separately supplied prior unadjusted daily close only as a control, never as original provider reference. Aliases, price changes and +/-1s are controlled. 605318 reversal reorders real original rows only. No natural primary recovery observed."
+}

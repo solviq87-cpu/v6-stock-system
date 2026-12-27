@@ -1,0 +1,100 @@
+{
+  "id": "ACT14",
+  "decision": "建议通过",
+  "formalDelta": 0,
+  "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "source": "docs/validation/fayo-1151-browser/weekend-57721583.json",
+  "receiptSHA256": "337bff395cb2b190bb37b035a79998ee942f5346b07ac051334a031f70c0b204",
+  "capturedCommit": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "committedAt": "2026-12-26T12:27:43+08:00",
+  "executionSHA": "5772158356d591292396e4a06db95ac7338f9374",
+  "indexedBy": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "rawIndexSHA256": "4153e4f92f3d8f241a66e66b6d6b0e6f909e6ed9403f465053f2da2540d71a1a",
+  "originalsReported": 439,
+  "rawRowsReconstructed": false,
+  "scope": "按实际周六复验旧信号清除。最近自然窗口 2026-12-26，前置为保留真实周五信号。豁免实机。",
+  "nextCondition": "仅按真实跨日、休市或周末窗口取证，保留原验证起点，不用模拟时钟替代。",
+  "rawPhoneEmulated": true,
+  "continuousFridaySession": false,
+  "livePushCalls": 0,
+  "oldIdentitiesReplayed": false,
+  "paths": [
+    {
+      "width": 1440,
+      "before": {
+        "day": "2026-12-26",
+        "trading": false,
+        "active": 0,
+        "archived": 19,
+        "archiveDay": "2026-12-25",
+        "at": "2026-12-26T12:05:52.814025+08:00"
+      },
+      "archive": "2026-12-25",
+      "http": 200,
+      "returned": "2026-12-26T12:05:57.824983+08:00",
+      "archivedVisible": 19,
+      "livePrices": 0,
+      "after": {
+        "day": "2026-12-26",
+        "trading": false,
+        "active": 0,
+        "archived": 19,
+        "archiveDay": "2026-12-25",
+        "at": "2026-12-26T12:05:57.867036+08:00"
+      },
+      "historicalOnly": true,
+      "codesSHA256": "a12dddbf6b40e160998e9335ffc289288dbce595bed9613765a9847ba9936539"
+    },
+    {
+      "width": 390,
+      "before": {
+        "day": "2026-12-26",
+        "trading": false,
+        "active": 0,
+        "archived": 19,
+        "archiveDay": "2026-12-25",
+        "at": "2026-12-26T12:05:57.909270+08:00"
+      },
+      "archive": "2026-12-25",
+      "http": 200,
+      "returned": "2026-12-26T12:06:01.770564+08:00",
+      "archivedVisible": 19,
+      "livePrices": 0,
+      "after": {
+        "day": "2026-12-26",
+        "trading": false,
+        "active": 0,
+        "archived": 19,
+        "archiveDay": "2026-12-25",
+        "at": "2026-12-26T12:06:01.813538+08:00"
+      },
+      "historicalOnly": true,
+      "codesSHA256": "a12dddbf6b40e160998e9335ffc289288dbce595bed9613765a9847ba9936539"
+    }
+  ],
+  "identicalSHA256": {
+    "V6_BO/public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "V6_BO/public/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+    "V6_BO/public/nova/pool-receipt.mjs": "6ceb051c151f4b033c50a99878d6ecae17fe5d8d8bccfcc53c2e466ec38fe8ab",
+    "V6_BO/src/core/market-response-snapshot.js": "afdc4f3030433a5770b68be19d23049d0ed0c6c184ba6d0acdd80042d70a1a93",
+    "V6_BO/tests/fayo-client.test.js": "dc249d20b605f4fbed4461856678241af63214ca3d2fa28a4dc5e56c14c61a1b",
+    "V6_BO/tests/market-display-session-evidence.test.js": "b0c401b1c2d923f1464722faeff085b309f6b858985ba401d971eea4b0cef4bf",
+    "V6_BO/tests/market-response-snapshot.test.js": "6f83684e52d9f785638511ba34d9e9d7366ecb07ca4c9c8af9f1d7768ecdbe88"
+  },
+  "identicalMarketSlices": {
+    "historicalPoolStockCard": "d7fe8a4b4c12ef782c15ea78abe8f70b7418ecfbb952d2e175e8a87cbc0355c2",
+    "archiveDay": "31805e6efac213da53add71d1edb9f54ccec011206f69c9da59005a6ed7d0b18"
+  },
+  "otherChanges": [
+    "market.js",
+    "market-display-snapshot.js"
+  ],
+  "controls": {
+    "sourceSHA": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+    "startedAt": "2026-12-26T14:14:14Z",
+    "file": "controls.txt",
+    "sha256": "a8c09aeafa88e0b9e0510b025e78559cc3383cc625c29fdf6d5c16b27766c8d4",
+    "selected": 10,
+    "allPassedClaimed": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "sourceSHA": {
+    "strategy/sector-relations.js": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+    "core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6"
+  },
+  "checked": 91,
+  "calculation": "Direct Pearson sums and partial correlation compared with Python sample covariance and residuals",
+  "maxDrift9Places": 4.93704271908868e-10,
+  "nativeIndexOnly": {
+    "pairs": 91,
+    "completeReturnsButMembershipUnknown": 91,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "lateMembers": {
+    "industryLabels": 19,
+    "reportedEdges": 120,
+    "usable": 0
+  },
+  "bridge": {
+    "status": "unknown",
+    "reason": "latest-session-evidence-missing",
+    "rejectedEntries": [
+      {
+        "tradeDate": "2026-12-25",
+        "reason": "invalid-capture-contract"
+      }
+    ],
+    "missingSessions": 84
+  },
+  "scope": "Public historical evidence is deliberately not recast as a same-session Baostock capture."
+}

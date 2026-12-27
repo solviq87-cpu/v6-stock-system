@@ -1,0 +1,72 @@
+{
+  "rawFeatures": 329105,
+  "reportRows": 65821,
+  "allTrueValuesMatched": true,
+  "absoluteDifference": {
+    "qlib_cord20": 4.218847493575595e-15,
+    "qlib_vsumd20": 0.0,
+    "qlib_wvma20": 8.659739592076221e-15,
+    "amihud_illiq20_rmb": 2.0679515313825692e-24,
+    "qlib_sumd20": 1.6653345369377348e-16
+  },
+  "maxAmihudRelativeDifference": 4.7128932696896875e-15,
+  "dailyIcsRecalculated": 1305,
+  "dailyIcsMissing": 195,
+  "datedIcsRecorded": 1500,
+  "fittedFromTrainingOnly": {
+    "1": {
+      "purgeSessions": 1,
+      "trainingSignals": 29,
+      "lastSignal": "2026-11-12",
+      "lastLabel": "2026-11-13",
+      "firstValidation": "2026-11-16",
+      "verified": true
+    },
+    "3": {
+      "purgeSessions": 3,
+      "trainingSignals": 27,
+      "lastSignal": "2026-11-10",
+      "lastLabel": "2026-11-13",
+      "firstValidation": "2026-11-16",
+      "verified": true
+    },
+    "5": {
+      "purgeSessions": 5,
+      "trainingSignals": 25,
+      "lastSignal": "2026-11-06",
+      "lastLabel": "2026-11-13",
+      "firstValidation": "2026-11-16",
+      "verified": true
+    },
+    "10": {
+      "purgeSessions": 10,
+      "trainingSignals": 20,
+      "lastSignal": "2026-10-30",
+      "lastLabel": "2026-11-13",
+      "firstValidation": "2026-11-16",
+      "verified": true
+    },
+    "20": {
+      "purgeSessions": 20,
+      "trainingSignals": 10,
+      "lastSignal": "2026-10-16",
+      "lastLabel": "2026-11-13",
+      "firstValidation": "2026-11-16",
+      "verified": true
+    }
+  },
+  "pathReasonsH5": {
+    "conditional": 58833,
+    "closing_limit_down": 453,
+    "ex_memo": 669,
+    "suspended_or_no_amount": 42,
+    "opening_limit_up": 196,
+    "unmatured": 5628
+  },
+  "allScoreGroupDays": 3132,
+  "rows": 210,
+  "clock": "2026-12-26T13:39:43.223Z",
+  "firstDay": "2026-09-28",
+  "lastDay": "2026-12-25",
+  "bounds": "Raw price changes only. Conditional no-action adjustments use a local identity map on dual-screened windows. Unknown price paths remain missing. Scores fixed before availability checks. Top 3 weights sum to three, ties share slots. Any unobservable weighted member invalidates the day. All pairs compared on common days. Phase boundaries purge labels. Fitted model training performance is descriptive. Gross labels are not returns to a trader. Costs only on T+1 open to T+5 close price availability, no capacity claim. No algorithm promotion."
+}

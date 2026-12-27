@@ -1,0 +1,365 @@
+{
+  "source": "打板客连板复盘",
+  "sourceLabelCorrection": "Driver makeRow hardcoded breadth source for all derived dimensions. Theme/core derived point source labels are incorrect; original supplied archives, record bytes, breadth/hypothesis results and raw index source are unchanged.",
+  "days": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "themeSlots": 108,
+  "observedSlots": 17,
+  "fullSameThemeSeries": 0,
+  "oldThemePlan": {
+    "eligibilityOnly": "first read all first-day original theme exact names and any original stable IDs; freeze that entire cohort automatically, no best-theme pick. Track exact original source identity across all12 archives; no alias or after-the-fact membership replacement.",
+    "measurementIfSupported": "source-declared active/total percentage or its exact numerator/denominator, each with original changing-membership disclosure; target is returning to first-day declared activity level after first observed below-baseline day with original two-session confirmation",
+    "noSubstitution": "a theme absent from a complete displayed list is not activity0; missing same-identity/value or conflict makes dimensionunknown. Exact name alone is only declared provider-name identity, not independent stable taxonomy certification. If no coherent fixed-identity series exists, do not run recovery or claim30.d.",
+    "consumer": "projectRecoveryOrder sector dimension, separate series per original first-day identity; only actually supported original data"
+  },
+  "themes": [
+    {
+      "name": "猪肉",
+      "providerID": null,
+      "days": [
+        "2026-11-20"
+      ],
+      "ratios": [
+        "3/32"
+      ],
+      "observed": 1,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "CPO",
+      "providerID": null,
+      "days": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-02"
+      ],
+      "ratios": [
+        "10/224",
+        "88/224",
+        "27/224",
+        "222/224",
+        "145/225",
+        "50/227"
+      ],
+      "observed": 6,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-25",
+        "2026-11-26",
+        "2026-12-01",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "在线教育",
+      "providerID": null,
+      "days": [
+        "2026-11-20",
+        "2026-12-07"
+      ],
+      "ratios": [
+        "5/104",
+        "7/104"
+      ],
+      "observed": 2,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "首发经济",
+      "providerID": null,
+      "days": [
+        "2026-11-20"
+      ],
+      "ratios": [
+        "4/40"
+      ],
+      "observed": 1,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "IP经济",
+      "providerID": null,
+      "days": [
+        "2026-11-20",
+        "2026-11-25"
+      ],
+      "ratios": [
+        "8/191",
+        "10/190"
+      ],
+      "observed": 2,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "杭州亚运会",
+      "providerID": null,
+      "days": [
+        "2026-11-20"
+      ],
+      "ratios": [
+        "6/103"
+      ],
+      "observed": 1,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "文心一言",
+      "providerID": null,
+      "days": [
+        "2026-11-20"
+      ],
+      "ratios": [
+        "4/90"
+      ],
+      "observed": 1,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "空间计算",
+      "providerID": null,
+      "days": [
+        "2026-11-20"
+      ],
+      "ratios": [
+        "3/59"
+      ],
+      "observed": 1,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "status": "unknown"
+    },
+    {
+      "name": "NFT",
+      "providerID": null,
+      "days": [
+        "2026-11-20",
+        "2026-12-07"
+      ],
+      "ratios": [
+        "3/69",
+        "7/69"
+      ],
+      "observed": 2,
+      "belowBaseline": [],
+      "missing": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04"
+      ],
+      "status": "unknown"
+    }
+  ],
+  "oldCorePlan": {
+    "eligibilityOnly": "first-day original tier roles first, no hindsight winners. If coherent tier levels exist, take every security tied at first-day highest declared progression tier and preserve its original code/name/role; this is an explicit high-tier cohort proxy, not independent certification that each is a core stock.",
+    "measurementIfSupported": "same original securities across subsequent source records, valid unconflicted original daily change; complete fixed-cohort equal-weight quoted change can be described with zero sign reference and original next-session confirmation. No new prices, no using newly strong stocks as replacements.",
+    "noSubstitution": "source omission is missingnot0. If first-day core role meaning or same-code observations cannot support this limited proxy, retain unresolved30.f rather than rename generic stocks as core.",
+    "consumer": "projectRecoveryOrder coreStocks dimension, only after fixed identity and complete same-code observations actually pass"
+  },
+  "originalHighest": 4,
+  "frozenProxy": [
+    {
+      "code": "002771",
+      "name": "真视通",
+      "originalTier": "3进4",
+      "originalStatus": "封住"
+    },
+    {
+      "code": "603324",
+      "name": "盛剑科技",
+      "originalTier": "3进4",
+      "originalStatus": "封住"
+    },
+    {
+      "code": "603030",
+      "name": "全筑股份",
+      "originalTier": "3进4",
+      "originalStatus": "未晋级"
+    }
+  ],
+  "completeOldCohortDays": 3,
+  "coreObserved": [
+    {
+      "day": "2026-11-20",
+      "code": "002771",
+      "archived": 10.01,
+      "independent": 10.013908,
+      "deltaPp": 0.003908
+    },
+    {
+      "day": "2026-11-20",
+      "code": "603324",
+      "archived": 10,
+      "independent": 10.00397,
+      "deltaPp": 0.00397
+    },
+    {
+      "day": "2026-11-20",
+      "code": "603030",
+      "archived": -9.83,
+      "independent": -9.82906,
+      "deltaPp": 0.00094
+    },
+    {
+      "day": "2026-11-24",
+      "code": "002771",
+      "archived": -0.4,
+      "independent": -0.402299,
+      "deltaPp": -0.002299
+    },
+    {
+      "day": "2026-11-24",
+      "code": "603324",
+      "archived": -3.74,
+      "independent": -3.740157,
+      "deltaPp": -0.000157
+    },
+    {
+      "day": "2026-11-24",
+      "code": "603030",
+      "archived": 10.23,
+      "independent": 10.232558,
+      "deltaPp": 0.002558
+    },
+    {
+      "day": "2026-11-27",
+      "code": "002771",
+      "archived": 7.65,
+      "independent": 7.653061,
+      "deltaPp": 0.003061
+    },
+    {
+      "day": "2026-11-27",
+      "code": "603324",
+      "archived": 5.35,
+      "independent": 5.352113,
+      "deltaPp": 0.002113
+    },
+    {
+      "day": "2026-11-27",
+      "code": "603030",
+      "archived": 10.1,
+      "independent": 10.10453,
+      "deltaPp": 0.00453
+    }
+  ],
+  "scope": "Original Daban Ke aggregate only. Corrected label from its erratum. No absent member ranked as zero and no substitutions. The newly acquired original quotes constitute a separate study of the same fixed proxy."
+}

@@ -1,0 +1,15 @@
+{
+  "writtenAt": "2026-12-27T04:27:08.447866+00:00",
+  "prior": "A post-hoc shadow sensitivity comparison on already-seen archives, after the original factor ablation. No new test assignment, weight decision or parameter search.",
+  "inputs": {
+    "private/extended.json.gz": "63e4754b6fbcdfb979b80cb241db6c5f368f24f314d5b0ffaa3cce94e0cb2112",
+    "private/public-factors.json.gz": "ecc052f46490db7e101c50b15a6d46ae83a03eb4421f064653ea903026230816",
+    "out/marginal.json": "e12781225150b84d6829195a66e1437b81d8f5a6941015a19761b3980179c344",
+    "out/ablation-plan.json": "ba36d5f86b293b38d4bd642195a7bfc1df30b7505917460471adefb13504896c",
+    "logs/memo84.json": "e7d6f8b1d5ef37bc442e6e2ad44324028bb770250f593226d3cca9806fe213ba"
+  },
+  "primary": "H5, syntheticScores. Same training-only orientation and five features in both arms. Equal weights versus original archived five weights fitted on first 30 days with purge. Score all available names before masking any subsequent event. Use pairwise daily rankIC, not fills, returns, performance fees or ownership.",
+  "secondary": "All H1/3/5/10/20. Also show diagnostic unsigned equal weights versus fitted orientation and weight (original ablation plan) in every row. Do not select a winner. No weight proposals to either production or research registry.",
+  "days": "Validation and holdout separated, exclude signals whose label reaches next fold. Include each period and a chained diagnostic with the same purged days. Include daily observations and strict stride h+1 starting at each fold boundary. Report nonoverlap separately, never treat overlapping horizons as independent.",
+  "alert": "Use original assessShadowDecay on chronological matched prefixes, earliest day with >=5 pairs and native joint thresholds. Seek recovery on strictly new evidence after an alert and require two qualifying blocks of five. Treat later 5 additional unseen days separately. Require historical-only labels. No live preregistration, prospectivity, trial, promotion, actual approved shadow model or on-disk execution implied."
+}

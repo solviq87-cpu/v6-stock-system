@@ -1,0 +1,460 @@
+TAP version 13
+# Subtest: authorized history schema adapts exact source dates, price, provenance and closed timestamps
+ok 1 - authorized history schema adapts exact source dates, price, provenance and closed timestamps
+  ---
+  duration_ms: 64.947301
+  type: 'test'
+  ...
+# Subtest: missing source clock, before-close bar, unknown adjustments, or absent halt flags fail closed
+ok 2 - missing source clock, before-close bar, unknown adjustments, or absent halt flags fail closed
+  ---
+  duration_ms: 27.610889
+  type: 'test'
+  ...
+# Subtest: same-day changed imported prices cannot overwrite previously bridged history
+ok 3 - same-day changed imported prices cannot overwrite previously bridged history
+  ---
+  duration_ms: 43.923853
+  type: 'test'
+  ...
+# Subtest: bridge sync publishes private 0600 dataset and safely appends later trading dates
+ok 4 - bridge sync publishes private 0600 dataset and safely appends later trading dates
+  ---
+  duration_ms: 118.016785
+  type: 'test'
+  ...
+# Subtest: preflight reports readiness without writing, even when a source or signal is invalid
+ok 5 - preflight reports readiness without writing, even when a source or signal is invalid
+  ---
+  duration_ms: 38.309527
+  type: 'test'
+  ...
+# Subtest: bridge does not allow public paths, self-overwrite or symlink aliases
+ok 6 - bridge does not allow public paths, self-overwrite or symlink aliases
+  ---
+  duration_ms: 39.176318
+  type: 'test'
+  ...
+# Subtest: default preview is completely zero-write, no network or factor state
+ok 7 - default preview is completely zero-write, no network or factor state
+  ---
+  duration_ms: 141.570041
+  type: 'test'
+  ...
+# Subtest: operator apply: closed same-day data -> immutable cohort -> H5 pending -> H5 matured -> stable report
+ok 8 - operator apply: closed same-day data -> immutable cohort -> H5 pending -> H5 matured -> stable report
+  ---
+  duration_ms: 403.944799
+  type: 'test'
+  ...
+# Subtest: daily cycle requires prospective research even with 36 real matured cohorts; waits survive retry
+ok 9 - daily cycle requires prospective research even with 36 real matured cohorts; waits survive retry
+  ---
+  duration_ms: 7413.722433
+  type: 'test'
+  ...
+# Subtest: canonical registration seals pending captures without opening H5 and waits until true post-registration signals
+ok 10 - canonical registration seals pending captures without opening H5 and waits until true post-registration signals
+  ---
+  duration_ms: 8250.410186
+  type: 'test'
+  ...
+# Subtest: daily shadow handoff rejects a legacy manifest before opening any frozen or H5 input
+ok 11 - daily shadow handoff rejects a legacy manifest before opening any frozen or H5 input
+  ---
+  duration_ms: 4.391044
+  type: 'test'
+  ...
+# Subtest: old EOD data on next calendar day is never presented as today, nor permitted to freeze
+ok 12 - old EOD data on next calendar day is never presented as today, nor permitted to freeze
+  ---
+  duration_ms: 12.987025
+  type: 'test'
+  ...
+# Subtest: stale same-day source and expired factor/pick snapshot block capture, attempt recorded
+ok 13 - stale same-day source and expired factor/pick snapshot block capture, attempt recorded
+  ---
+  duration_ms: 21.271302
+  type: 'test'
+  ...
+# Subtest: old valid price rewrite is blocked at sync; prior cohort and market are not damaged
+ok 14 - old valid price rewrite is blocked at sync; prior cohort and market are not damaged
+  ---
+  duration_ms: 161.177882
+  type: 'test'
+  ...
+# Subtest: concurrent runner lock and unsafe config paths fail closed
+ok 15 - concurrent runner lock and unsafe config paths fail closed
+  ---
+  duration_ms: 11.687974
+  type: 'test'
+  ...
+# Subtest: CLI only accepts explicit mode and absolute private config and opt-in apply
+ok 16 - CLI only accepts explicit mode and absolute private config and opt-in apply
+  ---
+  duration_ms: 0.676011
+  type: 'test'
+  ...
+# Subtest: async shadow proposal holds cycle lock and failure stays a failed stage
+ok 17 - async shadow proposal holds cycle lock and failure stays a failed stage
+  ---
+  duration_ms: 2755.621992
+  type: 'test'
+  ...
+# Subtest: capture stage failure preserves gap with attempt trace, rerun decision stays
+ok 18 - capture stage failure preserves gap with attempt trace, rerun decision stays
+  ---
+  duration_ms: 87.212653
+  type: 'test'
+  ...
+# Subtest: quality4: runDailyCycle consumes DTL rerun plan only on apply with admission
+ok 19 - quality4: runDailyCycle consumes DTL rerun plan only on apply with admission
+  ---
+  duration_ms: 162.182755
+  type: 'test'
+  ...
+# Subtest: SYS39 a contradictory raw sync receipt cannot be projected to success or enter cohort capture
+ok 20 - SYS39 a contradictory raw sync receipt cannot be projected to success or enter cohort capture
+  ---
+  duration_ms: 40.198648
+  type: 'test'
+  ...
+# Subtest: SYS39 shadow handoff admits only known research states and rejects permission claims
+ok 21 - SYS39 shadow handoff admits only known research states and rejects permission claims
+  ---
+  duration_ms: 0.733466
+  type: 'test'
+  ...
+# Subtest: existing per-stock timestamps and factor scores freeze into a coherent cohort and feature episode
+ok 22 - existing per-stock timestamps and factor scores freeze into a coherent cohort and feature episode
+  ---
+  duration_ms: 11.173724
+  type: 'test'
+  ...
+# Subtest: source-mismatch, simulated, future and stale factors never become neutral scores
+ok 23 - source-mismatch, simulated, future and stale factors never become neutral scores
+  ---
+  duration_ms: 5.111853
+  type: 'test'
+  ...
+# Subtest: explicit factor list cannot add unavailable factors or mix symbols
+ok 24 - explicit factor list cannot add unavailable factors or mix symbols
+  ---
+  duration_ms: 1.795202
+  type: 'test'
+  ...
+# Subtest: CLI captures an immutable private receipt and repeated watch retries do not retroactively freeze
+ok 25 - CLI captures an immutable private receipt and repeated watch retries do not retroactively freeze
+  ---
+  duration_ms: 25.419442
+  type: 'test'
+  ...
+# Subtest: operator must repair partial/corrupt archive, no overwrite or public/symlink output
+ok 26 - operator must repair partial/corrupt archive, no overwrite or public/symlink output
+  ---
+  duration_ms: 24.474768
+  type: 'test'
+  ...
+# Subtest: industry membership freezes only from the same stock and signal-time source/version
+ok 27 - industry membership freezes only from the same stock and signal-time source/version
+  ---
+  duration_ms: 6.014804
+  type: 'test'
+  ...
+# Subtest: F29 capture retains explicit same-source size evidence known at snapshot cutoff
+ok 28 - F29 capture retains explicit same-source size evidence known at snapshot cutoff
+  ---
+  duration_ms: 3.904765
+  type: 'test'
+  ...
+# Subtest: declared late availability, wrong dataset or retracted evidence cannot enter the actual frozen learning cohort
+ok 29 - declared late availability, wrong dataset or retracted evidence cannot enter the actual frozen learning cohort
+  ---
+  duration_ms: 22.053715
+  type: 'test'
+  ...
+# Subtest: eligible per-factor clocks survive freezing and the normal forward observation join
+ok 30 - eligible per-factor clocks survive freezing and the normal forward observation join
+  ---
+  duration_ms: 2.45747
+  type: 'test'
+  ...
+# Subtest: capture receipt is individually verified and cannot be substituted for a different day
+ok 31 - capture receipt is individually verified and cannot be substituted for a different day
+  ---
+  duration_ms: 67.122288
+  type: 'test'
+  ...
+# Subtest: pending H5 is never trained; first sealed mature history is pinned despite later prices
+ok 32 - pending H5 is never trained; first sealed mature history is pinned despite later prices
+  ---
+  duration_ms: 349.216249
+  type: 'test'
+  ...
+# Subtest: missing authorized symbol or source mismatch blocks manifest refresh and preserves previous version
+ok 33 - missing authorized symbol or source mismatch blocks manifest refresh and preserves previous version
+  ---
+  duration_ms: 236.108688
+  type: 'test'
+  ...
+# Subtest: corrupt sealed immutable archive and tampered manifest cannot silently enter shadow training
+ok 34 - corrupt sealed immutable archive and tampered manifest cannot silently enter shadow training
+  ---
+  duration_ms: 149.819148
+  type: 'test'
+  ...
+# Subtest: manifest contract rejects duplicate days and output cannot be public/symlink or concurrently locked
+ok 35 - manifest contract rejects duplicate days and output cannot be public/symlink or concurrently locked
+  ---
+  duration_ms: 35.481622
+  type: 'test'
+  ...
+# Subtest: SIGKILL releases the agent kernel guard and reconciles the original pending failure before exact acknowledgment
+ok 36 - SIGKILL releases the agent kernel guard and reconciles the original pending failure before exact acknowledgment
+  ---
+  duration_ms: 730.579642
+  type: 'test'
+  ...
+# Subtest: SIGKILL releases the cycle kernel guard without losing its already completed immutable capture
+ok 37 - SIGKILL releases the cycle kernel guard without losing its already completed immutable capture
+  ---
+  duration_ms: 285.461017
+  type: 'test'
+  ...
+# Subtest: kernel guards reject aliased, nonempty and nonprivate files without dispatching research
+ok 38 - kernel guards reject aliased, nonempty and nonprivate files without dispatching research
+  ---
+  duration_ms: 79.271938
+  type: 'test'
+  ...
+# Subtest: default agent and CLI preview use real causal source, choose capture and write zero bytes
+ok 39 - default agent and CLI preview use real causal source, choose capture and write zero bytes
+  ---
+  duration_ms: 39.466309
+  type: 'test'
+  ...
+# Subtest: perceive, execute, reflect and immutable memory remain idempotent across restart
+ok 40 - perceive, execute, reflect and immutable memory remain idempotent across restart
+  ---
+  duration_ms: 223.26936
+  type: 'test'
+  ...
+# Subtest: changed sealed preregistration lineage revisits even when source is unchanged
+ok 41 - changed sealed preregistration lineage revisits even when source is unchanged
+  ---
+  duration_ms: 296.782848
+  type: 'test'
+  ...
+# Subtest: H5 payloads are never opened by perception or preview
+ok 42 - H5 payloads are never opened by perception or preview
+  ---
+  duration_ms: 166.817573
+  type: 'test'
+  ...
+# Subtest: agent recognizes independently validated empty-prefix seed without opening outcomes or altering failure policy
+ok 43 - agent recognizes independently validated empty-prefix seed without opening outcomes or altering failure policy
+  ---
+  duration_ms: 26.331025
+  type: 'test'
+  ...
+# Subtest: missing current-day data gives actionable needs-data status with no provider/path leakage
+ok 44 - missing current-day data gives actionable needs-data status with no provider/path leakage
+  ---
+  duration_ms: 29.392054
+  type: 'test'
+  ...
+# Subtest: journal tampering, conflicting lineage, locks, overlap and aliases fail closed
+ok 45 - journal tampering, conflicting lineage, locks, overlap and aliases fail closed
+  ---
+  duration_ms: 146.281678
+  type: 'test'
+  ...
+# Subtest: lock and sealed model tampering are rejected before worker execution
+ok 46 - lock and sealed model tampering are rejected before worker execution
+  ---
+  duration_ms: 10.304545
+  type: 'test'
+  ...
+# Subtest: execution failure is reflected without raw errors and never becomes a cached success
+ok 47 - execution failure is reflected without raw errors and never becomes a cached success
+  ---
+  duration_ms: 63.132436
+  type: 'test'
+  ...
+# Subtest: partial writes latch a failure across evidence changes and restart until exact manual acknowledgment
+ok 48 - partial writes latch a failure across evidence changes and restart until exact manual acknowledgment
+  ---
+  duration_ms: 297.938417
+  type: 'test'
+  ...
+# Subtest: watch stops immediately when execution returns a failed reflection
+ok 49 - watch stops immediately when execution returns a failed reflection
+  ---
+  duration_ms: 84.87699
+  type: 'test'
+  ...
+# Subtest: watch requires opt-in and bounded interval; aborted watch starts no execution
+ok 50 - watch requires opt-in and bounded interval; aborted watch starts no execution
+  ---
+  duration_ms: 21.426592
+  type: 'test'
+  ...
+# Subtest: watch rejects timer-overflow intervals instead of polling every millisecond
+ok 51 - watch rejects timer-overflow intervals instead of polling every millisecond
+  ---
+  duration_ms: 1.569865
+  type: 'test'
+  ...
+# Subtest: async cycle keeps agent lock until settled and records failure rather than false success
+ok 52 - async cycle keeps agent lock until settled and records failure rather than false success
+  ---
+  duration_ms: 51.192288
+  type: 'test'
+  ...
+# Subtest: agent reflection exposes model identity only, excluding private hypothesis
+ok 53 - agent reflection exposes model identity only, excluding private hypothesis
+  ---
+  duration_ms: 34.723036
+  type: 'test'
+  ...
+# Subtest: model configuration changes invalidate agent idle memory without exposing config
+ok 54 - model configuration changes invalidate agent idle memory without exposing config
+  ---
+  duration_ms: 73.39397
+  type: 'test'
+  ...
+# Subtest: late history needs a timely source before asking for frozen picks
+ok 55 - late history needs a timely source before asking for frozen picks
+  ---
+  duration_ms: 21.527359
+  type: 'test'
+  ...
+# Subtest: sealed shadow evidence cannot claim production authority or change the agent journal
+ok 56 - sealed shadow evidence cannot claim production authority or change the agent journal
+  ---
+  duration_ms: 191.936634
+  type: 'test'
+  ...
+# Subtest: SYS46 原命令跨年冻结、观察、日历到期、去重和两张卡的权限声明
+ok 57 - SYS46 原命令跨年冻结、观察、日历到期、去重和两张卡的权限声明
+  ---
+  duration_ms: 2032.147743
+  type: 'test'
+  ...
+# Subtest: SYS46 持久回执必须对应原学习记录，损坏或未来数据不能冒充已核验
+ok 58 - SYS46 持久回执必须对应原学习记录，损坏或未来数据不能冒充已核验
+  ---
+  duration_ms: 251.676857
+  type: 'test'
+  ...
+# Subtest: SYS46 缺交易日日线不能靠顺延成熟，研究原件留存
+ok 59 - SYS46 缺交易日日线不能靠顺延成熟，研究原件留存
+  ---
+  duration_ms: 255.35735
+  type: 'test'
+  ...
+# Subtest: SYS46 六股共同多出元旦或少一个开市日时，两个原命令均在归档前停止
+ok 60 - SYS46 六股共同多出元旦或少一个开市日时，两个原命令均在归档前停止
+  ---
+  duration_ms: 3319.900418
+  type: 'test'
+  ...
+# Subtest: SYS46 切换研究源、归档丢失或自洽错误计数都不能冒用旧进度
+ok 61 - SYS46 切换研究源、归档丢失或自洽错误计数都不能冒用旧进度
+  ---
+  duration_ms: 921.11685
+  type: 'test'
+  ...
+# Subtest: SYS46 私有配置权限与预检一致，不能在拒绝后执行采样
+ok 62 - SYS46 私有配置权限与预检一致，不能在拒绝后执行采样
+  ---
+  duration_ms: 41.176152
+  type: 'test'
+  ...
+# Subtest: SYS46 停牌和公司行动分别计数，不用零收益代填
+ok 63 - SYS46 停牌和公司行动分别计数，不用零收益代填
+  ---
+  duration_ms: 459.410835
+  type: 'test'
+  ...
+# Subtest: SYS46 模拟和撤回标志不能因投影丢失，历史行、选股、因子和来源均须核对
+ok 64 - SYS46 模拟和撤回标志不能因投影丢失，历史行、选股、因子和来源均须核对
+  ---
+  duration_ms: 413.738786
+  type: 'test'
+  ...
+# Subtest: SYS46 重命名首个观察日为冻结日后，回执不得继续计数
+ok 65 - SYS46 重命名首个观察日为冻结日后，回执不得继续计数
+  ---
+  duration_ms: 876.876907
+  type: 'test'
+  ...
+# Subtest: unconfigured has no side effects and no network by default
+ok 66 - unconfigured has no side effects and no network by default
+  ---
+  duration_ms: 2.8125
+  type: 'test'
+  ...
+# Subtest: private configuration, matching memory, missing data and journal corruption
+ok 67 - private configuration, matching memory, missing data and journal corruption
+  ---
+  duration_ms: 67.411486
+  type: 'test'
+  ...
+# Subtest: model probe is opt-in, strict, bounded and never sends chat
+ok 68 - model probe is opt-in, strict, bounded and never sends chat
+  ---
+  duration_ms: 45.538624
+  type: 'test'
+  ...
+# Subtest: untrusted environment cannot forge actual agent preview
+ok 69 - untrusted environment cannot forge actual agent preview
+  ---
+  duration_ms: 3.738491
+  type: 'test'
+  ...
+# Subtest: historical completion cannot hide missing current inputs and a failed journal remains latched
+ok 70 - historical completion cannot hide missing current inputs and a failed journal remains latched
+  ---
+  duration_ms: 45.422433
+  type: 'test'
+  ...
+# Subtest: probe has a five second total timeout
+ok 71 - probe has a five second total timeout
+  ---
+  duration_ms: 5009.681041
+  type: 'test'
+  ...
+# Subtest: ready preview and an unchanged plan with stale source checks are distinguished
+ok 72 - ready preview and an unchanged plan with stale source checks are distinguished
+  ---
+  duration_ms: 400.103995
+  type: 'test'
+  ...
+# Subtest: a frozen day cannot use capture readiness to conceal incompatible observation evidence
+ok 73 - a frozen day cannot use capture readiness to conceal incompatible observation evidence
+  ---
+  duration_ms: 176.476102
+  type: 'test'
+  ...
+# Subtest: CLI uses exit codes for ready, waiting and blocked
+ok 74 - CLI uses exit codes for ready, waiting and blocked
+  ---
+  duration_ms: 554.293159
+  type: 'test'
+  ...
+# Subtest: F29 portfolio reads only original private dated capture and never falls back on corruption
+ok 75 - F29 portfolio reads only original private dated capture and never falls back on corruption
+  ---
+  duration_ms: 33.48904
+  type: 'test'
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40618.505104

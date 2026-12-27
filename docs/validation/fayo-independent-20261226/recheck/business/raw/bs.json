@@ -1,0 +1,591 @@
+{
+  "scope": "Source tree named in historical V6_full_20261107_bs_e8541a8.zip. Its main-project changes agree in count with the earlier report. No raw BS ZIP or authenticated full manifest; file-by-file archive equality and extra-package paths remain unverified. No current code changed. Unit tests use only disposable sources and artificial records.",
+  "manifestSHA256": "33704df0f4d1e090e8b70df2fea46a7e2ec3e8db695bb03197c5b63df1a0f789",
+  "sourceInventoryDigest": "d7c6d8324f102da2bb639bdb9eaa5e8dddccaa616da278fe198d69d9a40ab340",
+  "files": 1714,
+  "common": 1702,
+  "same": 1691,
+  "newExcludingEmbeddedBOManifest": 11,
+  "mainChanges": 11,
+  "newByArea": {
+    "docs": 5,
+    "root": 2,
+    "tests": 3,
+    "scripts": 1
+  },
+  "changesByArea": {
+    "public": 5,
+    "root": 2,
+    "tests": 2,
+    "src": 2
+  },
+  "anchorSHA": "e8541a86e9d4cd17f1cf3e4271ab127c218f8078",
+  "historicalUnrepresentedAdditions": 10,
+  "comparisons": [
+    {
+      "sha": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "all": {
+        "changed": 309,
+        "same": 1373,
+        "missing": 32
+      },
+      "bsAdded": {
+        "same": 9,
+        "changed": 2
+      },
+      "bsChanged": {
+        "changed": 9,
+        "same": 2
+      },
+      "missingVersionScripts": 26,
+      "missingHtmlScripts": 6,
+      "allRowsSHA256": "58d684fd3b3ab60d930366f16a5ce3af8e30ab45150f5bc6d4cbb30d384f7131"
+    },
+    {
+      "sha": "13873c389f90d13e7ab67083d0ef541dcb32ab2f",
+      "all": {
+        "changed": 326,
+        "same": 1356,
+        "missing": 32
+      },
+      "bsAdded": {
+        "same": 9,
+        "changed": 2
+      },
+      "bsChanged": {
+        "changed": 10,
+        "same": 1
+      },
+      "missingVersionScripts": 26,
+      "missingHtmlScripts": 6,
+      "allRowsSHA256": "df44ac85a98524ca3e9acb4c71e2380b18b337c5fd246ddd07abc4243d4dfa0c"
+    },
+    {
+      "sha": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "all": {
+        "changed": 309,
+        "same": 1373,
+        "missing": 32
+      },
+      "bsAdded": {
+        "same": 9,
+        "changed": 2
+      },
+      "bsChanged": {
+        "changed": 9,
+        "same": 2
+      },
+      "missingVersionScripts": 26,
+      "missingHtmlScripts": 6,
+      "allRowsSHA256": "58d684fd3b3ab60d930366f16a5ce3af8e30ab45150f5bc6d4cbb30d384f7131"
+    },
+    {
+      "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "all": {
+        "changed": 360,
+        "same": 1322,
+        "missing": 32
+      },
+      "bsAdded": {
+        "same": 8,
+        "changed": 3
+      },
+      "bsChanged": {
+        "changed": 10,
+        "same": 1
+      },
+      "missingVersionScripts": 26,
+      "missingHtmlScripts": 6,
+      "allRowsSHA256": "8b41d8970067d302b6cfd0dc20bf44fcbc639af1308dac5ded817b86e51d03ac"
+    }
+  ],
+  "research": [
+    {
+      "sha": "e8541a86e9d4cd17f1cf3e4271ab127c218f8078",
+      "tests": [
+        {
+          "test": "legacy-ladder-consistency",
+          "variant": "original",
+          "bodySHA256": "bbd415730d537a9e5abf34de88c2d838935de7edbfb8ece4f20b4ba108fd114d",
+          "exit": 0,
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "ea2a7d752c2a1e8e3c608f7a2d3fa3a18c0f5c7a4bfa48a6b18aec78348a8df8",
+          "stderrBytes": 0
+        },
+        {
+          "test": "limit-ladder-reference-price",
+          "variant": "original",
+          "bodySHA256": "c70d3302f64c7e1d3a2ccd866f7a2300452717d3b43349dbe29479e06e2cb6ec",
+          "exit": 0,
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "efafc4ddb638978f71afffeebbb53e70dccfa0a54520e4524c95d473a771c3b3",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-application-service",
+          "variant": "original",
+          "bodySHA256": "63f8afcd5e1e2a7c8955160e68157fc944c3fb8fa528e1f50bb47f21eae1083b",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "a32ecfcfaa5b687316ba86233fc89e3f0cd6d2df3dd43d2f53ac10713bc132a0",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "original",
+          "bodySHA256": "9b8e4e51d2569c14e661b6eeba515ba6bd8e1ece3ae6075fbff6d2d20a0dbd74",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "f8e97dd22413b00edd88d09c366ae80a6fce2fcd10d7db1934ce06413096e1b9",
+          "stderrBytes": 0
+        },
+        {
+          "test": "repository-entrypoints",
+          "variant": "original",
+          "bodySHA256": "16fb0934b8a10404ee011700eac4f36842422d119548b9f209be00588383c0d1",
+          "exit": 0,
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "4b9fd0ee0430de4b01f3414b91e7dbc29853b0eb08ba4f6c50cc86d419b2cb8a",
+          "stderrBytes": 0
+        }
+      ],
+      "catalog": {
+        "exit": 0,
+        "bodySHA256": "57fb80928a4bfe81e3826d573609609a2af6e3f94402b8443dbdbd6afb612a46",
+        "noTransport": true,
+        "ok": true,
+        "registered": 14,
+        "verifiedLiveFeeds": null
+      }
+    },
+    {
+      "sha": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "tests": [
+        {
+          "test": "legacy-ladder-consistency",
+          "variant": "original",
+          "bodySHA256": "bbd415730d537a9e5abf34de88c2d838935de7edbfb8ece4f20b4ba108fd114d",
+          "exit": 0,
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "1d4d07c0467a872399484d3c6983774aa91019aef96bad46fc98849915af6f1a",
+          "stderrBytes": 0
+        },
+        {
+          "test": "legacy-ladder-consistency",
+          "variant": "current",
+          "bodySHA256": "90d7940cb5633a4e486e618e8d46488ab16b861f9ace97f0035d39880d60ab76",
+          "exit": 0,
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "00069b90d5de130183b526b6896c29ac16f923536fa545f3ccec78f848d09f03",
+          "stderrBytes": 0
+        },
+        {
+          "test": "limit-ladder-reference-price",
+          "variant": "original",
+          "bodySHA256": "c70d3302f64c7e1d3a2ccd866f7a2300452717d3b43349dbe29479e06e2cb6ec",
+          "exit": 0,
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "6c3be51bac3b7ac76590bcaba4c58b911650a80e435c7d2841bcc99a84b66fd5",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-application-service",
+          "variant": "original",
+          "bodySHA256": "63f8afcd5e1e2a7c8955160e68157fc944c3fb8fa528e1f50bb47f21eae1083b",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "cb87237713f337dcd8df936497bf93cc99b18cf01cdb67ae318dd2ebd0e839ca",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "original",
+          "bodySHA256": "9b8e4e51d2569c14e661b6eeba515ba6bd8e1ece3ae6075fbff6d2d20a0dbd74",
+          "exit": 1,
+          "tests": 5,
+          "pass": 1,
+          "fail": 4,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {
+            "ERR_ASSERTION": 4
+          },
+          "diagnostics": {
+            "ERR_ASSERTION": 4
+          },
+          "failedIndexes": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "receipt": "366d7d9854e3743277a019953bfc2f111555f9433df10491ff010aaa8038e06f",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "legacyWithLoaderOnly",
+          "bodySHA256": "3053ffa5628d202964356726b0206184c559c044557549e08635f496237d58d2",
+          "exit": 1,
+          "tests": 5,
+          "pass": 1,
+          "fail": 4,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {
+            "ERR_ASSERTION": 4
+          },
+          "diagnostics": {
+            "ERR_ASSERTION": 4
+          },
+          "failedIndexes": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "receipt": "494bb02d098df2c19cdcc6e39329c2b198bcdd4e2d006221d83a06d3c44e2169",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "current",
+          "bodySHA256": "98e3b5e22b2c7c1dd662d70832ed1d616318b25adc74eee3e1515562d4780125",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "7f863a4d99445830f0c54da95274525828eb689759d1018d6241273c89ef94fc",
+          "stderrBytes": 0
+        },
+        {
+          "test": "repository-entrypoints",
+          "variant": "original",
+          "bodySHA256": "16fb0934b8a10404ee011700eac4f36842422d119548b9f209be00588383c0d1",
+          "exit": 0,
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "6492a8e0e6a08ce4a85a9bbfccf2895d92e443eb605e8645ed1ed5d44ca5f865",
+          "stderrBytes": 0
+        }
+      ],
+      "catalog": {
+        "exit": 0,
+        "bodySHA256": "57fb80928a4bfe81e3826d573609609a2af6e3f94402b8443dbdbd6afb612a46",
+        "noTransport": true,
+        "ok": true,
+        "registered": 14,
+        "verifiedLiveFeeds": null
+      },
+      "isolatedFixtureControl": {
+        "manifestSHA": "e9fbb3051adaa25f3acea6e257923fad2a98b3ad49eb3d373fbbcb792719727d",
+        "omittedGuardRejected": true,
+        "fullGuardAccepted": true
+      }
+    },
+    {
+      "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "tests": [
+        {
+          "test": "legacy-ladder-consistency",
+          "variant": "original",
+          "bodySHA256": "bbd415730d537a9e5abf34de88c2d838935de7edbfb8ece4f20b4ba108fd114d",
+          "exit": 0,
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "7d9ac94350ae033603c8b43180cf62cca4222cfa124232a6238f23dfb25a1d84",
+          "stderrBytes": 0
+        },
+        {
+          "test": "legacy-ladder-consistency",
+          "variant": "current",
+          "bodySHA256": "90d7940cb5633a4e486e618e8d46488ab16b861f9ace97f0035d39880d60ab76",
+          "exit": 0,
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "a9e37d24e3be5d263865335ae3228af699de72230f2672521e1582207f3a1a95",
+          "stderrBytes": 0
+        },
+        {
+          "test": "limit-ladder-reference-price",
+          "variant": "original",
+          "bodySHA256": "c70d3302f64c7e1d3a2ccd866f7a2300452717d3b43349dbe29479e06e2cb6ec",
+          "exit": 0,
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "22ae7441b3470e8376a9b6c2c934383aee0b4c4e2b2d0c131e22ce0e95d85510",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-application-service",
+          "variant": "original",
+          "bodySHA256": "63f8afcd5e1e2a7c8955160e68157fc944c3fb8fa528e1f50bb47f21eae1083b",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "671c03b8f680d4228455ed2bcff43fb4ab52de3bf055146d8741a6660d13775b",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-application-service",
+          "variant": "current",
+          "bodySHA256": "87d20eeb48a9f7b5afcbd1315d5e8cb5d8039ae5c2d727f3366ef07aaac33968",
+          "exit": 0,
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "30f69e09661ad778be9d70f47334a7e9c13eccbd112a7f72ea73eb741fbdbc77",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "original",
+          "bodySHA256": "9b8e4e51d2569c14e661b6eeba515ba6bd8e1ece3ae6075fbff6d2d20a0dbd74",
+          "exit": 1,
+          "tests": 5,
+          "pass": 0,
+          "fail": 5,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {
+            "ERR_TEST_FAILURE": 4,
+            "ERR_ASSERTION": 1
+          },
+          "diagnostics": {
+            "is not defined": 4,
+            "require is not defined": 4,
+            "ERR_ASSERTION": 1
+          },
+          "failedIndexes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "receipt": "370b9873ad969da304357bd9be88aea3073d27d544fbed558f64f5622dc15215",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "legacyWithLoaderOnly",
+          "bodySHA256": "3053ffa5628d202964356726b0206184c559c044557549e08635f496237d58d2",
+          "exit": 1,
+          "tests": 5,
+          "pass": 1,
+          "fail": 4,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {
+            "ERR_ASSERTION": 4
+          },
+          "diagnostics": {
+            "ERR_ASSERTION": 4
+          },
+          "failedIndexes": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "receipt": "6a4ab1650731000cb0c358d075628eed652174447253149ad812fc18362bf087",
+          "stderrBytes": 0
+        },
+        {
+          "test": "paper-original-quote-time",
+          "variant": "current",
+          "bodySHA256": "0c35d8c36e196c41fc4872983bfb556fdbe11e21623168bd0c016b364af0ee98",
+          "exit": 0,
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "96658aa21b3275011fe8574fbe21d93f9573b2ee48a8e4c50a2118e27f03ac44",
+          "stderrBytes": 0
+        },
+        {
+          "test": "repository-entrypoints",
+          "variant": "original",
+          "bodySHA256": "16fb0934b8a10404ee011700eac4f36842422d119548b9f209be00588383c0d1",
+          "exit": 0,
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "40667441eeda4cc04b4ea3dc79fb8baacbaa849b957b21f28e68238a8fb3284d",
+          "stderrBytes": 0
+        },
+        {
+          "test": "repository-entrypoints",
+          "variant": "current",
+          "bodySHA256": "31237d9ea380c686dcea1d2e9b0d3d5235a8a5a1b88380568b92eab7589c0134",
+          "exit": 0,
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "problemTypes": {},
+          "diagnostics": {},
+          "failedIndexes": [],
+          "receipt": "ab2805684cc83671cf2cef6417ab6571474ccb9e30d6709f47fbb10197b2f72f",
+          "stderrBytes": 0
+        }
+      ],
+      "catalog": {
+        "exit": 0,
+        "bodySHA256": "57fb80928a4bfe81e3826d573609609a2af6e3f94402b8443dbdbd6afb612a46",
+        "noTransport": true,
+        "ok": true,
+        "registered": 14,
+        "verifiedLiveFeeds": null
+      },
+      "isolatedFixtureControl": {
+        "manifestSHA": "32e0b31f280afad52a1e301ac3cc6328aeba87b856502d3a2c09086c3a86a6ee",
+        "omittedGuardRejected": true,
+        "fullGuardAccepted": true
+      }
+    }
+  ],
+  "originalTests": {
+    "legacy-ladder-consistency": "bbd415730d537a9e5abf34de88c2d838935de7edbfb8ece4f20b4ba108fd114d",
+    "limit-ladder-reference-price": "c70d3302f64c7e1d3a2ccd866f7a2300452717d3b43349dbe29479e06e2cb6ec",
+    "paper-application-service": "63f8afcd5e1e2a7c8955160e68157fc944c3fb8fa528e1f50bb47f21eae1083b",
+    "paper-original-quote-time": "9b8e4e51d2569c14e661b6eeba515ba6bd8e1ece3ae6075fbff6d2d20a0dbd74",
+    "repository-entrypoints": "16fb0934b8a10404ee011700eac4f36842422d119548b9f209be00588383c0d1"
+  }
+}

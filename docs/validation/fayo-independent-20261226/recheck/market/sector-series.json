@@ -1,0 +1,980 @@
+{
+  "planHash": "d5400b5a1269d29812334023cd9647c3683c2634dd5a6351d0cc231e5f5b442e",
+  "hashes": {
+    "indices2026-08-242026-08-28.xlsx": "17c6d8e120489c99829aee1f0ebb6e82b928ac01b2fbff51e90a804bf2f42088",
+    "indices2026-08-312026-09-04.xlsx": "5b72c790271a3f05d5b2524b3bf46d8644e2c144acf095c3b2e708fe14fd3cc8",
+    "indices2026-09-072026-09-11.xlsx": "cfa83c8b2e503fcbab18618527f4b7e112a4153a8a552f2462ec656bbfa732fd",
+    "indices2026-09-142026-09-18.xlsx": "c12cbb665875b71d0ee3f4b150fcdf00941a4ee2389fce1a1ad4e4bca42463b7",
+    "indices2026-09-212026-09-24.xlsx": "c82474610a4a62ba1255234bb4215559069800b8339975984ed7f046b922c0a0",
+    "indices2026-09-282026-09-30.xlsx": "c4ae0605fba3f7dcb739fae14fe7c17246b75d37603d90e9e12850d5539ea25a",
+    "indices2026-10-082026-10-09.xlsx": "5a246abea5a8054b274aeb4ef67645e899d3cbc09811291003684b868c662d39",
+    "indices2026-10-122026-10-16.xlsx": "e5f5e3cd080b48eb02ed0472dd9b26c3ce910eb2a10a1c76aa742f9086f195f0",
+    "indices2026-10-192026-10-23.xlsx": "2be9d7d635f81a2eeedfb9002193315df60f1a3522f5bc09276ae0b4b65564e1",
+    "indices2026-10-262026-10-30.xlsx": "b9cfe92db03bd413b40d2f10ebbba59d171602a401e524e2d02c07e50527850b",
+    "indices2026-11-022026-11-06.xlsx": "0735e9fee66f97b9945e90cf2083b82dca4b24731bb2a74406e6a229a42bcf5c",
+    "indices2026-11-092026-11-13.xlsx": "de0274290e3c2d9ec4130bb44b018aaab89e91e29fba08cd20b23dd9015a67a7",
+    "indices2026-11-162026-11-20.xlsx": "af18b156d8469e156c741d0e6a189548f70875f2c816296728a2f80d74b01a67",
+    "indices2026-11-232026-11-27.xlsx": "4e98eb4c4802b9bbea7d8edd97cfaf02f86b39aba0bedd8f5a343dad9fe59712",
+    "indices2026-11-302026-12-04.xlsx": "05abe76312334c8112e697cf48b1a4fcd4b064545b566d613c4602113bac2076",
+    "indices2026-12-072026-12-11.xlsx": "28d3fc1384dda4cf6787a76fac1882c8444121e18ada9c660f4da45416b8502c",
+    "indices2026-12-142026-12-18.xlsx": "d254714f267445dc76c6d52b59e7497771bab6186c922987e5f4088734d46b6e",
+    "indices2026-12-212026-12-25.xlsx": "ed36843329d4feaf41a876be4247eeee13906993fc148a9ae7ccc882f26d541b",
+    "study-2026-11-20.xlsx": "ba9aa200be16a9f8fa6c678665d219dc868a58325103b61b26f33f50236f3200",
+    "study-2026-11-23.xlsx": "f704da82a3f50faf46b7d7aa06507b39cbc62fcd06a20f8738f857f543687547",
+    "study-2026-11-24.xlsx": "300303fcce3ec3e800a3a2cd88fe25186d3c24786bd296a31b963733d09f5cc4",
+    "study-2026-11-25.xlsx": "e8870204794e28a7781d7e1ab4544eabadeb5b8586d30042a4de21de7fd44fe6",
+    "study-2026-11-26.xlsx": "2745227506ffd2aaf84935a26338a7dc8250c53c1b31f96c7db9ba98293d9026",
+    "study-2026-11-27.xlsx": "1947446b72456c8467529baefb8de6c3d49f7deec4dff69fe9e7804c6459f271",
+    "study-2026-11-30.xlsx": "c53ff13076a2548879d016ae68749123668e15d01f1f12af6647d75b60832b4a",
+    "study-2026-12-01.xlsx": "c52264ffab32068ea3731d8524631911067357bcf32358ac67de469771fc1a7a",
+    "study-2026-12-02.xlsx": "9fd555c3c188842b8e460d7c7b7f08339a123967194f55f5e7c1e09fb961e8a6",
+    "study-2026-12-03.xlsx": "6c26882b4e93357d550cb1f8596c3bf966b30490799e1dd01c0961d873ecda02",
+    "study-2026-12-04.xlsx": "22412d0dbafda4516bbe9fa52745c3dd681091315bf8e6ac907112e2e9893a80",
+    "study-2026-12-07.xlsx": "cfaac1710397997b9e91d6840f2c5a2d2f6c2c6c834921eead16d6b7d50b12d5",
+    "industry2026-12-14.xlsx": "650ca6c3c567fba921082b2f05f6a781d0818ad6d861ff175d4191cea93ad10a",
+    "industry2026-12-15.xlsx": "f457209c2bcf1cb5d59290fea55e3c33fe53f2dde6f6f8a060cade05be705bf9",
+    "industry2026-12-16.xlsx": "0d784f1284600386b6867ab03f1781e047ae237384b4101399299fb002cd6eb6",
+    "industry2026-12-17.xlsx": "8959d1307dd21777bb59225bf877a4cb238c3fc07e2eb6e82fef4fcb6ce09321",
+    "industry2026-12-18.xlsx": "ca17d5e4e4d4ef8209893ed9d8e3bc346b709aba4556fcf9faeb068e6905bf65",
+    "industry2026-12-21.xlsx": "d8aeb9f52c7bf95d850995e4fd82637a5d5a4206d71c3a1a74117746b4415336",
+    "industry2026-12-22.xlsx": "223abec788fc10a4e5321975b8842a85d48e8a125f5e1b912b38c3a2d0a7ee52",
+    "industry2026-12-23.xlsx": "f9bd256198f3a34722a5207da0b7ce5905d260c4bd31765c58baec33af7c2070",
+    "industry2026-12-24.xlsx": "d82dbd7286b69a22d67dc3bcb9b86f52195be2255bf37d35b9dd081369fd375b",
+    "industry2026-12-25.xlsx": "7f62cdaa5878196f17b65b022c12b774bed06dedd9b4ca249d44e545f9ca7b6e"
+  },
+  "indicators": {
+    "399231": "农林指数",
+    "399232": "采矿指数",
+    "399233": "制造指数",
+    "399234": "水电指数",
+    "399235": "建筑指数",
+    "399236": "批零指数",
+    "399237": "运输指数",
+    "399239": "IT指数",
+    "399240": "金融指数",
+    "399241": "地产指数",
+    "399242": "商务指数",
+    "399243": "科研指数",
+    "399244": "公共指数",
+    "399248": "文化指数"
+  },
+  "firstDayAbsent": [
+    "399238",
+    "399245",
+    "399246",
+    "399247",
+    "399249"
+  ],
+  "laterOrEarlierAdditions": [],
+  "identityChanged": [],
+  "missingObservations": [],
+  "universeDays": 84,
+  "observations": 1176,
+  "originalDays": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "extendedDays": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+  ],
+  "reportedCSV": "closeMinusFirst and turnoverYiMinusFirst in sector-indices.csv are differences from first-day close and turnover, not absolute values. changePct is the reported day change on and after 12/04. amountCnyMinusFirst in sector-market.csv is the difference from first-day venue industry turnover.",
+  "marketTotals": {
+    "2026-11-20": {
+      "stocks": 2941,
+      "amountCny": 720715014771,
+      "amountMinusStockRowsCny": 145771,
+      "volumeMinusStockRowsShares": 114713,
+      "index399106AmountDifferenceCny": 14771,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-11-20",
+      "onlyMatchingStockSession": "2026-11-20"
+    },
+    "2026-11-23": {
+      "stocks": 2941,
+      "amountCny": 815243582834,
+      "amountMinusStockRowsCny": 148734,
+      "volumeMinusStockRowsShares": 118885,
+      "index399106AmountDifferenceCny": 582834,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-11-23",
+      "onlyMatchingStockSession": "2026-11-23"
+    },
+    "2026-11-24": {
+      "stocks": 2941,
+      "amountCny": 883979787525,
+      "amountMinusStockRowsCny": 146925,
+      "volumeMinusStockRowsShares": 106968,
+      "index399106AmountDifferenceCny": 787525,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-11-24",
+      "onlyMatchingStockSession": "2026-11-24"
+    },
+    "2026-11-25": {
+      "stocks": 2941,
+      "amountCny": 731444620347,
+      "amountMinusStockRowsCny": 146347,
+      "volumeMinusStockRowsShares": 104451,
+      "index399106AmountDifferenceCny": 620347,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-11-25",
+      "onlyMatchingStockSession": "2026-11-25"
+    },
+    "2026-11-26": {
+      "stocks": 2941,
+      "amountCny": 704800867278,
+      "amountMinusStockRowsCny": 143878,
+      "volumeMinusStockRowsShares": 105114,
+      "index399106AmountDifferenceCny": 867278,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-11-26",
+      "onlyMatchingStockSession": "2026-11-26"
+    },
+    "2026-11-27": {
+      "stocks": 2941,
+      "amountCny": 1071287179288,
+      "amountMinusStockRowsCny": 147488,
+      "volumeMinusStockRowsShares": 117286,
+      "index399106AmountDifferenceCny": 179288,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-11-27",
+      "onlyMatchingStockSession": "2026-11-27"
+    },
+    "2026-11-30": {
+      "stocks": 2941,
+      "amountCny": 1230785396737,
+      "amountMinusStockRowsCny": 146937,
+      "volumeMinusStockRowsShares": 113495,
+      "index399106AmountDifferenceCny": 396737,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-11-30",
+      "onlyMatchingStockSession": "2026-11-30"
+    },
+    "2026-12-01": {
+      "stocks": 2941,
+      "amountCny": 1013942484895,
+      "amountMinusStockRowsCny": 147895,
+      "volumeMinusStockRowsShares": 104871,
+      "index399106AmountDifferenceCny": 484895,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-12-01",
+      "onlyMatchingStockSession": "2026-12-01"
+    },
+    "2026-12-02": {
+      "stocks": 2941,
+      "amountCny": 983720770837,
+      "amountMinusStockRowsCny": 144637,
+      "volumeMinusStockRowsShares": 107392,
+      "index399106AmountDifferenceCny": 770837,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-02",
+      "onlyMatchingStockSession": "2026-12-02"
+    },
+    "2026-12-03": {
+      "stocks": 2941,
+      "amountCny": 901173326324,
+      "amountMinusStockRowsCny": 145724,
+      "volumeMinusStockRowsShares": 105633,
+      "index399106AmountDifferenceCny": 326324,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-12-03",
+      "onlyMatchingStockSession": "2026-12-03"
+    },
+    "2026-12-04": {
+      "stocks": 2941,
+      "amountCny": 1090288285154,
+      "amountMinusStockRowsCny": 148754,
+      "volumeMinusStockRowsShares": 102159,
+      "index399106AmountDifferenceCny": 285154,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-12-04",
+      "onlyMatchingStockSession": "2026-12-04"
+    },
+    "2026-12-07": {
+      "stocks": 2941,
+      "amountCny": 841797336881,
+      "amountMinusStockRowsCny": 146881,
+      "volumeMinusStockRowsShares": 109398,
+      "index399106AmountDifferenceCny": 336881,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-12-07",
+      "onlyMatchingStockSession": "2026-12-07"
+    },
+    "2026-12-14": {
+      "stocks": 2941,
+      "amountCny": 776161390771,
+      "amountMinusStockRowsCny": 145771,
+      "volumeMinusStockRowsShares": 107452,
+      "index399106AmountDifferenceCny": 1390771,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-14",
+      "onlyMatchingStockSession": "2026-12-14"
+    },
+    "2026-12-15": {
+      "stocks": 2941,
+      "amountCny": 702841864445,
+      "amountMinusStockRowsCny": 145645,
+      "volumeMinusStockRowsShares": 101061,
+      "index399106AmountDifferenceCny": 864445,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-15",
+      "onlyMatchingStockSession": "2026-12-15"
+    },
+    "2026-12-16": {
+      "stocks": 2941,
+      "amountCny": 740585574736,
+      "amountMinusStockRowsCny": 145236,
+      "volumeMinusStockRowsShares": 97018,
+      "index399106AmountDifferenceCny": 1574736,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-16",
+      "onlyMatchingStockSession": "2026-12-16"
+    },
+    "2026-12-17": {
+      "stocks": 2941,
+      "amountCny": 727965953198,
+      "amountMinusStockRowsCny": 145998,
+      "volumeMinusStockRowsShares": 98454,
+      "index399106AmountDifferenceCny": 953198,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-17",
+      "onlyMatchingStockSession": "2026-12-17"
+    },
+    "2026-12-18": {
+      "stocks": 2941,
+      "amountCny": 727059538147,
+      "amountMinusStockRowsCny": 142247,
+      "volumeMinusStockRowsShares": 101738,
+      "index399106AmountDifferenceCny": 2538147,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-18",
+      "onlyMatchingStockSession": "2026-12-18"
+    },
+    "2026-12-21": {
+      "stocks": 2941,
+      "amountCny": 744352653751,
+      "amountMinusStockRowsCny": 142451,
+      "volumeMinusStockRowsShares": 110466,
+      "index399106AmountDifferenceCny": 653751,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-21",
+      "onlyMatchingStockSession": "2026-12-21"
+    },
+    "2026-12-22": {
+      "stocks": 2941,
+      "amountCny": 790964078713,
+      "amountMinusStockRowsCny": 146613,
+      "volumeMinusStockRowsShares": 92486,
+      "index399106AmountDifferenceCny": 78713,
+      "withinHalfDisplayUnit": true,
+      "nearestIndexDay": "2026-12-22",
+      "onlyMatchingStockSession": "2026-12-22"
+    },
+    "2026-12-23": {
+      "stocks": 2942,
+      "amountCny": 720382535612,
+      "amountMinusStockRowsCny": 144712,
+      "volumeMinusStockRowsShares": 98547,
+      "index399106AmountDifferenceCny": 1535612,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-23",
+      "onlyMatchingStockSession": "2026-12-23"
+    },
+    "2026-12-24": {
+      "stocks": 2942,
+      "amountCny": 659121898225,
+      "amountMinusStockRowsCny": 144925,
+      "volumeMinusStockRowsShares": 99287,
+      "index399106AmountDifferenceCny": 1898225,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-24",
+      "onlyMatchingStockSession": "2026-12-24"
+    },
+    "2026-12-25": {
+      "stocks": 2942,
+      "amountCny": 671370133089,
+      "amountMinusStockRowsCny": 148189,
+      "volumeMinusStockRowsShares": 103753,
+      "index399106AmountDifferenceCny": 1133089,
+      "withinHalfDisplayUnit": false,
+      "nearestIndexDay": "2026-12-25",
+      "onlyMatchingStockSession": "2026-12-25"
+    }
+  },
+  "venueIndustryNames": {
+    "A": "农林牧渔",
+    "B": "采矿业",
+    "C": "制造业",
+    "D": "水电煤气",
+    "E": "建筑业",
+    "F": "批发零售",
+    "G": "运输仓储",
+    "H": "住宿餐饮",
+    "I": "信息技术",
+    "J": "金融业",
+    "K": "房地产",
+    "L": "商务服务",
+    "M": "科研服务",
+    "N": "公共环保",
+    "O": "居民服务",
+    "P": "教育",
+    "Q": "卫生",
+    "R": "文化传播",
+    "S": "综合"
+  },
+  "expected": {
+    "original|399231|close": [
+      "2026-11-25",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399231|turnoverYi": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "original|399231|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399232|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399232|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "original|399232|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399233|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399233|turnoverYi": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "original|399233|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399234|close": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399234|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399234|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399235|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399235|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "original|399235|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399236|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399236|turnoverYi": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399236|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399237|close": [
+      "2026-11-23",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399237|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399237|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399239|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399239|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399239|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399240|close": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399240|turnoverYi": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399240|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399241|close": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399241|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-12-01",
+      "2026-12-02"
+    ],
+    "original|399241|changePct": [
+      "2026-12-04",
+      "crossing-unconfirmed",
+      null,
+      null
+    ],
+    "original|399242|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399242|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399242|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399243|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399243|turnoverYi": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399243|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399244|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399244|turnoverYi": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399244|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "original|399248|close": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "original|399248|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|399248|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "extension|399231|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-12-08",
+      "2026-12-09"
+    ],
+    "extension|399231|turnoverYi": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "extension|399231|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399232|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399232|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "extension|399232|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399233|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399233|turnoverYi": [
+      "2026-12-09",
+      "recovered-observed",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "extension|399233|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    "extension|399234|close": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399234|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399234|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399235|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399235|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "extension|399235|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "extension|399236|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399236|turnoverYi": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399236|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399237|close": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "extension|399237|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399237|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399239|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399239|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399239|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-16",
+      "2026-12-17"
+    ],
+    "extension|399240|close": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399240|turnoverYi": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399240|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399241|close": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399241|turnoverYi": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-12-01",
+      "2026-12-02"
+    ],
+    "extension|399241|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    "extension|399242|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399242|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399242|changePct": [
+      "2026-12-04",
+      "not-recovered-in-window",
+      null,
+      null
+    ],
+    "extension|399243|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399243|turnoverYi": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399243|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-16",
+      "2026-12-17"
+    ],
+    "extension|399244|close": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399244|turnoverYi": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399244|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "extension|399248|close": [
+      "2026-12-25",
+      "no-session-after-trough",
+      null,
+      null
+    ],
+    "extension|399248|turnoverYi": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "extension|399248|changePct": [
+      "2026-12-04",
+      "recovered-observed",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "original|A|amountCny": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "original|B|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "original|C|amountCny": [
+      null,
+      "no-dip",
+      null,
+      null
+    ],
+    "original|D|amountCny": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|E|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "original|F|amountCny": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|G|amountCny": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|H|amountCny": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "original|I|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|J|amountCny": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|K|amountCny": [
+      "2026-11-23",
+      "recovered-observed",
+      "2026-11-30",
+      "2026-12-01"
+    ],
+    "original|L|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|M|amountCny": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|N|amountCny": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|O|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "original|P|amountCny": [
+      "2026-12-02",
+      "recovered-observed",
+      "2026-12-03",
+      "2026-12-04"
+    ],
+    "original|Q|amountCny": [
+      "2026-11-26",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|R|amountCny": [
+      "2026-11-25",
+      "recovered-observed",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "original|S|amountCny": [
+      "2026-11-24",
+      "recovered-observed",
+      "2026-11-26",
+      "2026-11-27"
+    ]
+  },
+  "note": "Close/day turnover use different metrics. The two turnover panels cover different universes. Requested date of each 19-row XLSX is supported by one and only one individual A+B stock worksheet among 84 sessions with the stated number of issues and totals within one displayed unit per issue (100 shares and 100 CNY). The 399106 index amount is additional context only. Its difference can exceed the initially tested half display unit and is not treated as an exact match. No unobserved dates are inserted."
+}

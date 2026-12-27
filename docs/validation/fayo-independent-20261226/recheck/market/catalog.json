@@ -1,0 +1,234 @@
+{
+  "ledgerSHA256": "0665e7c218c27d174221850e116e087e2b252aed763dc1ce601e1e290c9891d9",
+  "registrySHA256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+  "registryUniqueAndMatched": 126,
+  "matchedNonKeyFields": [
+    "market",
+    "dataClass",
+    "upstreamGroup",
+    "access",
+    "evidenceUrl"
+  ],
+  "gates": {
+    "productionEntitlementGranted": false,
+    "autoEnableNewProviders": false,
+    "defaultCanTrade": false
+  },
+  "configSHA256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+  "rows": 126,
+  "groups": 81,
+  "access": {
+    "permission-review": 45,
+    "guarded-research": 2,
+    "registered-only": 50,
+    "credentials-required": 27,
+    "client-required": 2
+  },
+  "stage": {
+    "named-adapter-code-reviewed": 26,
+    "candidate-registration-only": 96,
+    "manual-import-contract": 3,
+    "generic-gateway-contract": 1
+  },
+  "scope": {
+    "CN": 57,
+    "GLOBAL": 50,
+    "US": 11,
+    "HK": 2,
+    "KR": 1,
+    "JP": 5
+  },
+  "catalogEntries": 14,
+  "idIntersection": [
+    "ashare",
+    "baostock",
+    "choice",
+    "cninfo",
+    "eastmoney",
+    "efinance",
+    "ifind",
+    "itick",
+    "joinquant",
+    "mootdx",
+    "openbb",
+    "sina",
+    "tencent",
+    "tushare"
+  ],
+  "files": 40,
+  "referencedEntries": 27,
+  "hashes": {
+    "V6_BO/src/core/public-stock-financials.js": "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a",
+    "V6_BO/src/core/decision-evidence.js": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+    "V6_BO/src/strategy/research36-observation.js": "d9b7322a8bf6c8f28d583f4ee15d9a1f6ace54d204cbc3b613fefcbe576aa7a6",
+    "V6_BO/src/core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "V6_BO/src/core/stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "V6_BO/em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "V6_BO/holdings.js": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f",
+    "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "V6_BO/scripts/optional-research-sources.py": "c70d9bf8221837fbe9060276160700f8d348e2b71e4a0f69279b3a39a2dc0b70",
+    "V6_BO/scripts/research-cross-source-history.js": "951b6776a396d6ed1018e6810e972984a586c37e936e22a0b54cb30ee9c44732",
+    "V6_BO/src/core/optional-research-view.js": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+    "V6_BO/scripts/six-photo-sources.py": "a953e0511647a4dab51d95825930aed872a0143d625c0c524694b59e27b29244",
+    "V6_BO/src/core/six-photo-backups.js": "c5c236ea4503e0faa8518c5028cb56128f85753e915bcb5a30a086c97cc742d0",
+    "V6_BO/src/core/dashboard-view.js": "51d84d7580285c5a604043dec8bc74e15dd239ef91a8f938df67710b64e21848",
+    "V6_BO/src/core/eastmoney-historical-feed.js": "b7f32c5290af47efe2eb9a1e0665fac059deb646cbe9d9030cb61b2b2de7737b",
+    "V6_BO/scripts/eastmoney-historical-import.js": "f7ebff793480e4719c67bc1fe8e07d4185a93ca6e2f51a28ba1edd84ca2660fc",
+    "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+    "V6_BO/src/strategy/research-v2-universe-scanner.js": "845c31dc5a1a37437e32aadd4117d4ba9b19a8f1a707f7e2d878e3b7541cb0bc",
+    "V6_BO/src/core/quote-cross-check.js": "85e6e9e0fe55c9e1b63235468236ed7f8c75f85bc0392ca03ad98e0fe6d85503",
+    "V6_BO/src/core/ifind-stock-quote.js": "2cd3dbaf335d819f34810ac54526677d2cdf4739335ae1248e8527948baf7ac2",
+    "V6_BO/src/core/ifind-free-budget.js": "5fc940686e33b3607662120d9233c088ec17b5cfa57f81ce9293a3f3dc78bf2a",
+    "V6_BO/scripts/multi-source-quote.js": "cd944bb8a5ce9809b6c6381e2464e17498c71f17b037c9de5c6d2b15a4a88931",
+    "V6_BO/src/core/parallel-market.js": "7d6aa2969f34e5d2d550ad6a5e7cec0d72afe7b89abae72e8872f190ab9cbecb",
+    "V6_BO/scripts/parallel-market.js": "de22f91253400ff0182eaa4dac2a31971e357e50d79d8313046dfdddb0ce4ef5",
+    "V6_BO/src/core/sec-companyfacts.js": "4d88be0366e81f2829338aa69f7931ca045ed0ffe6f1f8ef974db9da1b26a179",
+    "V6_BO/scripts/collect-sec-companyfact.js": "6d7df0e05e329d5e17a904232b88f7a18faf9ae5aec0c871efec17a21ced1fdd",
+    "V6_BO/src/core/market-data-evidence.js": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+    "V6_BO/src/core/itick-stock-quote.js": "358c5516a5342fcb758af7192bf96a5167451a6ce982275b612242f70a5e245b",
+    "V6_BO/src/core/multi-source-price-consensus.js": "abf3774ed0a2dc2d56080a848f7ea6c759b077b36bfb69263fa70a16f98b6042",
+    "V6_BO/src/core/worldbank-indicators.js": "b4f2fcacf3d5e2c5752e65387797a6d66d63a63ef88ba10ae2722f6b3ea65ca2",
+    "V6_BO/scripts/collect-worldbank-indicator.js": "1d80dda25a31ce4aedbefb4cdf4aee2a5ab43c7fa12dc540b5378584ce6d3cb4",
+    "V6_BO/src/core/ecb-fx-daily.js": "02fe8e06f2ebb7555de16d84d0878dfea194b232730c0b2249279f2872160cbf",
+    "V6_BO/scripts/collect-ecb-fx.js": "1605743ba83b720e4d46e4f523245a2a865f79d92b4dafcfa2a21cd6e86cde5f",
+    "V6_BO/src/core/ecb-cross-reference.js": "d77130b8486a288969fb28ee3eb4ebb90f6759f3a80c5d8af3c28cd51ea32303",
+    "V6_BO/src/core/szse-etf-monthly.js": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494",
+    "V6_BO/scripts/szse-etf-monthly.js": "ed3cb954e8fed6889913658d3017e43b15df674a3d11c928e7961ab4ff91905e",
+    "V6_BO/src/core/eia-spot-daily.js": "e2106f1bf42ed9adec67c7b32e736dc2d7bc1806a0a1768cd1f439331186824c",
+    "V6_BO/scripts/collect-eia-spot.js": "19e8ad727b2b7f286366868e8fc5cfc78d1c541905dc450c50168af94645f39c",
+    "V6_BO/scripts/collect-treasury-yields.js": "0d88d48b00383de80f015e461c5bd567e83567cab42a722818adab43f1d1be96",
+    "V6_BO/src/core/treasury-yield-curve.js": "6440aa71e1b7a3aafd8e794e044b24c0f0d3ac1d9e00ca20bb35d697dd473e36"
+  },
+  "byID": {
+    "eastmoney-financials": [
+      "V6_BO/src/core/public-stock-financials.js",
+      "V6_BO/src/core/decision-evidence.js",
+      "V6_BO/src/strategy/research36-observation.js"
+    ],
+    "eastmoney-stock-flow": [
+      "V6_BO/src/core/public-market-context.js",
+      "V6_BO/src/core/stock-observation-research.js"
+    ],
+    "eastmoney": [
+      "V6_BO/em.js",
+      "V6_BO/holdings.js"
+    ],
+    "tencent": [
+      "V6_BO/em.js",
+      "V6_BO/holdings.js"
+    ],
+    "sina": [
+      "V6_BO/em.js"
+    ],
+    "tencent-global": [
+      "V6_BO/em.js",
+      "V6_BO/server.js"
+    ],
+    "sina-global": [
+      "V6_BO/em.js",
+      "V6_BO/server.js"
+    ],
+    "baostock": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/scripts/research-cross-source-history.js"
+    ],
+    "mootdx": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/src/core/optional-research-view.js"
+    ],
+    "ashare": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/src/core/optional-research-view.js"
+    ],
+    "efinance": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/optional-research-view.js"
+    ],
+    "akshare-em-daily": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/six-photo-backups.js",
+      "V6_BO/src/core/dashboard-view.js"
+    ],
+    "akshare-em-minute": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/six-photo-backups.js",
+      "V6_BO/src/core/dashboard-view.js"
+    ],
+    "akshare-sina-minute": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/six-photo-backups.js",
+      "V6_BO/src/core/dashboard-view.js"
+    ],
+    "easyquotation-sina": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/six-photo-backups.js",
+      "V6_BO/em.js"
+    ],
+    "eastmoney-public-history": [
+      "V6_BO/src/core/eastmoney-historical-feed.js",
+      "V6_BO/scripts/eastmoney-historical-import.js",
+      "V6_BO/scripts/research-cross-source-history.js"
+    ],
+    "cninfo": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/src/strategy/universe-scanner.js",
+      "V6_BO/src/strategy/research-v2-universe-scanner.js"
+    ],
+    "ifind": [
+      "V6_BO/server.js",
+      "V6_BO/src/core/quote-cross-check.js",
+      "V6_BO/src/core/ifind-stock-quote.js",
+      "V6_BO/src/core/ifind-free-budget.js",
+      "V6_BO/scripts/multi-source-quote.js",
+      "V6_BO/src/core/parallel-market.js",
+      "V6_BO/scripts/parallel-market.js"
+    ],
+    "choice": [
+      "V6_BO/src/core/parallel-market.js",
+      "V6_BO/scripts/parallel-market.js"
+    ],
+    "sec-edgar": [
+      "V6_BO/src/core/sec-companyfacts.js",
+      "V6_BO/scripts/collect-sec-companyfact.js",
+      "V6_BO/src/core/market-data-evidence.js"
+    ],
+    "itick": [
+      "V6_BO/src/core/itick-stock-quote.js",
+      "V6_BO/src/core/multi-source-price-consensus.js",
+      "V6_BO/scripts/multi-source-quote.js"
+    ],
+    "worldbank": [
+      "V6_BO/src/core/worldbank-indicators.js",
+      "V6_BO/scripts/collect-worldbank-indicator.js",
+      "V6_BO/src/core/market-data-evidence.js"
+    ],
+    "ecb": [
+      "V6_BO/src/core/ecb-fx-daily.js",
+      "V6_BO/scripts/collect-ecb-fx.js",
+      "V6_BO/src/core/market-data-evidence.js",
+      "V6_BO/src/core/ecb-cross-reference.js"
+    ],
+    "szse-fund": [
+      "V6_BO/src/core/szse-etf-monthly.js",
+      "V6_BO/scripts/szse-etf-monthly.js",
+      "V6_BO/src/core/market-data-evidence.js"
+    ],
+    "efinance-fund": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/src/core/six-photo-backups.js",
+      "V6_BO/src/core/dashboard-view.js"
+    ],
+    "us-eia": [
+      "V6_BO/src/core/eia-spot-daily.js",
+      "V6_BO/scripts/collect-eia-spot.js",
+      "V6_BO/src/core/market-data-evidence.js"
+    ],
+    "us-treasury-yield-curve": [
+      "V6_BO/scripts/collect-treasury-yields.js",
+      "V6_BO/src/core/treasury-yield-curve.js",
+      "V6_BO/src/core/market-data-evidence.js"
+    ]
+  },
+  "note": "Static source references checked at candidate. Different registries, route, upstream independence and private use rights evaluated separately. Public retrieval is not ongoing use approval. No private credential or paid service tested."
+}

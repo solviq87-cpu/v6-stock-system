@@ -1,0 +1,14 @@
+tests/factor-candidate-prereg.test.js
+tests/factor-prereg-window-integrity.test.js
+tests/factor-global-trial-budget.test.js
+tests/factor-shadow-evolution.test.js
+tests/factor-daily-research-cycle.test.js
+tests/forward-daily-integration.test.js
+tests/forward-signal-observer.test.js
+tests/forward-tracking-store.test.js
+tests/overnight-gap-risk-evaluation.test.js
+tests/overnight-gap-final-acceptance.test.js
+tests/wb129-factor-learning-verification.test.mjs
+tests/wb129-learning-ledger.test.mjs
+tests/fayo-forward-session-horizon.test.js
+tests/launch-gap-holdout-validation.test.mjs

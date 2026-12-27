@@ -1,0 +1,63 @@
+{
+  "archive": {
+    "panel": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+    "panel-extra": "35f78e2846103f133f09a06fe5b27a435cb89fe87723cc7ab1b7a5d95ca2a189",
+    "extended": "63e4754b6fbcdfb979b80cb241db6c5f368f24f314d5b0ffaa3cce94e0cb2112",
+    "exchange": "611e21d9caeb975341bcb479bd83ccf7bb24879ba3df718216f418ed50125678",
+    "panel-trend": "76f39f4024c42eaf1bbf607f41e4392e56ef0fd9a761bc3b08f7103be4e6622f",
+    "panel-fixed": "99897e2b6b8b11729b8ac96c3e425037b2411cf60db90b8cadaa9df15f910b03"
+  },
+  "plan": "03ef9bb51bcd241f6b40d3c7df4a780832e613ec277ffb26dfb605ba23ce61e0",
+  "styleFile": "505bd8036a50a3c9efc926599ecb7795397ab10e0b7f80b7dc4cb18348de7ab7",
+  "indexChecks": 924,
+  "denominator": 70020,
+  "labels": {
+    "observed": 62514,
+    "closing_limit_down": 473,
+    "unmatured": 5826,
+    "ex_memo": 674,
+    "bad_signal_day": 287,
+    "opening_limit_up": 204,
+    "suspended_or_no_amount": 42
+  },
+  "environmentDays": {
+    "all": 60,
+    "large": 26,
+    "small": 33,
+    "sizeTie": 1,
+    "growth": 24,
+    "value": 36,
+    "growthTie": 0,
+    "declineMajority": 36,
+    "otherBreadth": 24,
+    "first30": 30,
+    "last30": 30,
+    "beforeDec": 41,
+    "December": 19
+  },
+  "matchedFamilies": {
+    "0": 52284,
+    "1": 14608,
+    "3": 451,
+    "2": 2677
+  },
+  "registryLeaves": 54,
+  "registryCells": 702,
+  "registrySupplied": 130,
+  "allPeriodWithPrice": 11,
+  "technicalRows": 741,
+  "scope": "Late SZSE 1815 stocks. Conditional arithmetic event returns, signal-day equal weighting, complete-source controls, no portfolio or queue simulation. Paired uncertainty uses a five-day moving block bootstrap over all 60 trading dates, never over compressed nonempty dates. No variable selection or multiple-comparison significance. No early signal or approval.",
+  "eligibility": "Original rule check status on continuous clean prefixes. For the two fixed common-coverage family tests only, pass means at least two families, fail exactly one, outside includes no hits and incomplete inputs. None of the descriptive matrix cells certifies a native full strategy.",
+  "versionScope": "Original 54 declared keys. Native leaves lack qualifying timestamps or required side inputs. One late, auditable evaluation of each eligible research and playbook leaf. Supplied if at least one dated priced hit was observed, zero-hit controls remain explicit.",
+  "dimensionScope": "Large/small and growth/value use signs of the observed same-day index pair difference. No terminal constituents assigned historically. Ties explicit. Families are source-defined, not statistically independent.",
+  "bootstrap": {
+    "seed": 168,
+    "repetitions": 1000,
+    "startsSHA256": "6a37633e7686d4008d83a30828796ff963aa83308cbb219f05b141cf6bcda184",
+    "note": "Daily deltas for paired dates only. Do not report a percentile interval if <2 paired dates or <800 nonempty block samples. This reporting rule is a constraint on the statistical display, not an acceptance condition."
+  },
+  "csv": {
+    "panel-matrix.csv": "18649b2fd44f25cfea1c71f65b1e8b8429c90a77d1898515bb8d2051e43a4484",
+    "panel-technical.csv": "3b88b21f263b7693932c16b5bf8a3f1e4e1a4524b2dd1618ac4818a5bae82897"
+  }
+}

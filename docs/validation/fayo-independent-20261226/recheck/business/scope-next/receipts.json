@@ -1,0 +1,147 @@
+{
+  "asOf": "2026-12-27 04:37:27 UTC",
+  "repo": "solviq87-cpu/v6-stock-system",
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "access": "仅 GitHub 原脱敏记录。未读取生产、私有配置或通知原文。未实施发送、重发或路由调用。",
+  "current": {
+    "title": "绯曜系统测试",
+    "sender": "WorkBuddy",
+    "historicalAuthorizationReusable": false,
+    "triggeredByThisAudit": 0,
+    "generated": null,
+    "dispatched": null,
+    "gatewayAccepted": null,
+    "ownerReceived": null,
+    "verifiedCurrentDeliveryIds": 0,
+    "reason": "本标题只见于交接说明，历史回执无本次单号。未证实发出，不能归因为发送失败。"
+  },
+  "search": {
+    "bodyAndComments": true,
+    "ledger": {
+      "number": 168,
+      "comments": 443,
+      "at": "2026-12-27 04:34:04 UTC",
+      "exact": 0
+    },
+    "candidate": {
+      "number": 1151,
+      "comments": 19,
+      "at": "2026-12-27 04:34:05 UTC",
+      "exact": 0
+    },
+    "queries": [
+      {
+        "query": "\"绯曜系统测试\"",
+        "issue": [],
+        "pr": []
+      },
+      {
+        "query": "\"FAYO-966\"",
+        "issue": [
+          168
+        ],
+        "pr": [
+          966
+        ]
+      },
+      {
+        "query": "\"用户确认收到\"",
+        "issue": [
+          168
+        ],
+        "pr": [
+          929
+        ]
+      },
+      {
+        "query": "\"实际收到\" \"飞书\"",
+        "issue": [
+          168
+        ],
+        "pr": [
+          966
+        ]
+      }
+    ],
+    "note": "GitHub 搜索是索引筛查。另逐笔核原编号及前后评论，未将未命中当成未发。"
+  },
+  "history": [
+    {
+      "key": "E05-earlier",
+      "source": [
+        "#840/7544502419"
+      ],
+      "recordedAt": "2026-12-09T08:02:03Z",
+      "status": "早一批两路，用户均明确未收到，原网关受理未知。未记录接收时点。未按之后的不同批次倒填。"
+    },
+    {
+      "key": "historic-ordinary",
+      "source": [
+        "#840/7544788298"
+      ],
+      "recordedAt": "2026-12-09T08:14:59Z",
+      "status": "历史普通推送流水摘要，502 条中私密受理 95、公共受理 0。无逐条独立收件确认，非测试单据。"
+    },
+    {
+      "key": "E05-WB-reported",
+      "source": [
+        "#840/7545339488"
+      ],
+      "recordedAt": "2026-12-09T08:39:13Z",
+      "status": "转交的 WorkBuddy 历史受理报告，16:30:16 和 16:31 北京时间各一轮，两路各 1，合报 4 次受理，HTTP 200、code=0。第二轮原记录注明超过各一次范围。缺逐条编号、完整请求及收件确认，不能绑定前一批。",
+      "ownerReceived": null
+    },
+    {
+      "key": "E05-linked",
+      "source": [
+        "#840/7546548161",
+        "#840/7546595340",
+        "#929/7550055791"
+      ],
+      "recordedAt": "2026-12-09T09:31:14Z",
+      "sender": "ChatGPT",
+      "privateSentAt": "2026-12-09T17:28:37+08:00",
+      "oldPublicSentAt": "2026-12-09T17:30:17+08:00",
+      "status": "不同发送方的独立测试。原文按测试号、发送时点、HTTP 200、code=0 和记载的用户逐条收件确认对应。私密单笔在汇总内，#929 为同笔复核。缺接收时点与已读。",
+      "ownerReceived": true,
+      "receiptTime": null,
+      "read": null
+    },
+    {
+      "key": "risk-workbench",
+      "source": [
+        "#929/body"
+      ],
+      "recordedAt": "2026-12-09T11:48:18Z",
+      "status": "另有 4 条风险工作台原网关受理的审查摘要，缺本批计划、雷达和终端同号证据。"
+    },
+    {
+      "key": "FAYO-966",
+      "source": [
+        "#966/body",
+        "#168/7600305422"
+      ],
+      "recordedAt": "2026-12-10T21:01:01Z",
+      "status": "两处同记技术测试公私各一条用户确认收到。旧授权已用。未把两处记载重复相加，未当作自动行情提醒或现版本正式记录。",
+      "ownerReceived": true,
+      "gatewayReceiptAttached": null,
+      "receiptTime": null,
+      "read": null
+    },
+    {
+      "key": "historic-six",
+      "source": [
+        "#168/7622345814",
+        "#168/7779907914"
+      ],
+      "recordedAt": "2026-12-16T17:35:43Z",
+      "status": "历史 6 次 HTTP 200/code=0 仅报告受理。无同笔映射，不与其他汇总相加。",
+      "ownerReceived": null
+    }
+  ],
+  "scope": {
+    "withdrawnPublic": "仅保留历史，取消公共路径与补发条件。",
+    "private": "历史证明私密旧批技术收件。未覆盖当前私密绑定及目标消息，更未覆盖计划、雷达、找回、风险业务。"
+  },
+  "formalDelta": 0
+}

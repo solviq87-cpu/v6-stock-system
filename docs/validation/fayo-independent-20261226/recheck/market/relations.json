@@ -1,0 +1,85 @@
+{
+  "first": "2026-08-24",
+  "last": "2026-12-25",
+  "benchmark": "399106",
+  "industryIndexCount": 14,
+  "n": 84,
+  "pairs": 91,
+  "maximum": {
+    "left": "399233",
+    "right": "399236",
+    "n": 84,
+    "pearson": 0.919639278,
+    "netOf399106": -0.393810911,
+    "stressDays": 13,
+    "bothNegativeInStress": 13,
+    "method": "published-index-only"
+  },
+  "minimum": {
+    "left": "399231",
+    "right": "399233",
+    "n": 84,
+    "pearson": 0.021898234,
+    "netOf399106": -0.536588881,
+    "stressDays": 13,
+    "bothNegativeInStress": 6,
+    "method": "published-index-only"
+  },
+  "role": "temporary-local-owner",
+  "route": "/api/research/sector-capture-relations",
+  "cases": [
+    {
+      "name": "directory",
+      "code": 200,
+      "sha": "d08d0c5c14d4959743b10c1d79d40dc0498576362f4b334e9f679fd5d3669ac3",
+      "size": 243,
+      "ok": true,
+      "status": "unconfigured",
+      "reason": "尚未配置同时冻结的板块成员和行情档案",
+      "error": "",
+      "canTrade": false
+    },
+    {
+      "name": "specified",
+      "code": 200,
+      "sha": "d08d0c5c14d4959743b10c1d79d40dc0498576362f4b334e9f679fd5d3669ac3",
+      "size": 243,
+      "ok": true,
+      "status": "unconfigured",
+      "reason": "尚未配置同时冻结的板块成员和行情档案",
+      "error": "",
+      "canTrade": false
+    },
+    {
+      "name": "duplicate",
+      "code": 422,
+      "sha": "48daf9094e1242993e517b4342a1b08fe533712d2f764648fce76bdd8763ac54",
+      "size": 74,
+      "ok": false,
+      "status": null,
+      "reason": null,
+      "error": "须指定一至三十个不同的冻结板块身份",
+      "canTrade": null
+    },
+    {
+      "name": "mix",
+      "code": 400,
+      "sha": "e09e7ed9c3bf1b366d92670d0dc176c1310df9b68499ef30407c175d168da6e0",
+      "size": 56,
+      "ok": false,
+      "status": null,
+      "reason": null,
+      "error": "须明确指定冻结板块范围",
+      "canTrade": null
+    }
+  ],
+  "separateClassification": {
+    "date": "2026-12-25",
+    "knownAt": "2026-12-26T13:11:51.276+00:00",
+    "issues": 2942,
+    "pairs": 171,
+    "maxOverlap": 0,
+    "scope": "19 disjoint industry labels on all 399106 issues as of 12/25. No claim about 399231-249 member rosters."
+  },
+  "context": "14 daily published index series only. Pearson on published percentages, and independently after removing the same-market 399106 linear projection. The 399106 classification is another population. No same-day constituent archive implied, no official sector assignment inferred for trades."
+}

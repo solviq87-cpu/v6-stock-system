@@ -32,8 +32,9 @@ def native(source):
     access=page.request.post(base+'/api/lock/unlock',data={'role':'edit','password':pwd,'fp':'FAYO_QA_OWNER'},headers={'Origin':base}).json()
     key=access['token']
     page.close()
-    def get(path):
-     request=Request(base+path,headers={'Origin':base,'Authorization':'Bearer '+key})
+    def get(path,*,payload=None):
+     data=None if payload is None else json.dumps(payload,separators=(',',':')).encode()
+     request=Request(base+path,data=data,headers={'Origin':base,'Authorization':'Bearer '+key,'Content-Type':'application/json'})
      try:r=urlopen(request,timeout=15)
      except HTTPError as e:r=e
      body=r.read()

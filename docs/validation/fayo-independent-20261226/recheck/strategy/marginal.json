@@ -1,0 +1,763 @@
+{
+  "source": {
+    "plan": "ba36d5f86b293b38d4bd642195a7bfc1df30b7505917460471adefb13504896c",
+    "source": "SZSE1815 plus late ex-date memo and prior-reference screen. Local no-event identity scenario only.",
+    "adjustmentScope": "Identity multiplied by one over local 21-session no-event windows only, not certified or vendor-adjusted. Original receipts not modified.",
+    "method": "SZSE all-transaction CNY and shares, public report granularity. Original public-factor-features, includeTrend=true, retrospective",
+    "native": "812d1305a0da6b07bc05ba76c236cd7cf418f508284a14d61307872f47131bae",
+    "archive": "63e4754b6fbcdfb979b80cb241db6c5f368f24f314d5b0ffaa3cce94e0cb2112",
+    "memo": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+    "windowCount": 70020,
+    "identities": 65821,
+    "state": {
+      "available": 65821,
+      "short_or_flagged": 4199
+    },
+    "cells": {
+      "qlib_cord20": {
+        "finite": 65821
+      },
+      "qlib_vsumd20": {
+        "finite": 65821
+      },
+      "qlib_wvma20": {
+        "finite": 65821
+      },
+      "amihud_illiq20_rmb": {
+        "finite": 65821
+      },
+      "qlib_sumd20": {
+        "finite": 65821
+      }
+    },
+    "ids": [
+      "qlib_cord20",
+      "qlib_vsumd20",
+      "qlib_wvma20",
+      "amihud_illiq20_rmb",
+      "qlib_sumd20"
+    ],
+    "vintage": "2026-12-26T13:39:43.223Z",
+    "controls": {
+      "noAmountUnit": {
+        "status": "partial",
+        "reasons": [
+          "ACTUAL_CNY_AMOUNT_REQUIRED"
+        ],
+        "amountPresent": false
+      },
+      "amountEstimated": {
+        "status": "partial",
+        "reasons": [
+          "ACTUAL_CNY_AMOUNT_REQUIRED"
+        ],
+        "amountPresent": false
+      },
+      "amountWrongUnit": {
+        "status": "partial",
+        "reasons": [
+          "MIXED_AMOUNT_METADATA"
+        ],
+        "amountPresent": false
+      },
+      "amountMissing": {
+        "status": "partial",
+        "reasons": [
+          "MISSING_OR_INVALID_AMOUNT"
+        ],
+        "amountPresent": false
+      },
+      "noAdjustment": {
+        "status": "unavailable",
+        "reasons": [
+          "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+        ],
+        "amountPresent": false
+      },
+      "early": {
+        "status": "unavailable",
+        "reasons": [
+          "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+        ],
+        "amountPresent": false
+      },
+      "clockAfterCutoff": {
+        "status": "unavailable",
+        "reasons": [
+          "BAR_NOT_AVAILABLE_AT_CUTOFF"
+        ],
+        "amountPresent": false
+      },
+      "conflictingSymbol": {
+        "status": "unavailable",
+        "reasons": [
+          "SECURITY_IDENTITY_CONFLICT"
+        ],
+        "amountPresent": false
+      },
+      "missingDay": {
+        "status": "unavailable",
+        "reasons": [
+          "INSUFFICIENT_BAR_HISTORY"
+        ],
+        "amountPresent": false
+      },
+      "priceRevision": {
+        "changed": [
+          "qlib_cord20",
+          "qlib_wvma20",
+          "amihud_illiq20_rmb",
+          "qlib_sumd20"
+        ],
+        "hashChanged": true
+      },
+      "volumeRevision": {
+        "changed": [
+          "qlib_cord20",
+          "qlib_vsumd20",
+          "qlib_wvma20"
+        ],
+        "hashChanged": true
+      },
+      "futureSame": true,
+      "earlyReceiptVenue": {
+        "symbol": "003018",
+        "asOf": "2026-09-28",
+        "actual": "2026-12-26T13:39:43.223Z",
+        "historical": {
+          "status": "unavailable",
+          "reasons": [
+            "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+          ],
+          "amountPresent": false
+        }
+      }
+    },
+    "canTrade": false,
+    "promoted": false
+  },
+  "case": "Original five public formulae, retrospective and declared-unverified. Each available row is computed over a full 21-session no-event slice using official SZSE reported all-transaction CNY. Not a WB122 rewrite or time-valid historical delivery.",
+  "ids": [
+    "qlib_cord20",
+    "qlib_vsumd20",
+    "qlib_wvma20",
+    "amihud_illiq20_rmb",
+    "qlib_sumd20"
+  ],
+  "controls": [
+    {
+      "id": "duplicate",
+      "reason": "因子反事实成熟截面证据缺失或无效"
+    },
+    {
+      "id": "overlap",
+      "reason": "因子反事实截面收益标签重叠"
+    },
+    {
+      "id": "cross",
+      "reason": "因子反事实收益标签跨越研究阶段"
+    },
+    {
+      "id": "empty",
+      "reason": "因子反事实成熟截面证据缺失或无效"
+    },
+    {
+      "id": "nonfinite",
+      "reason": "因子反事实成熟截面证据缺失或无效"
+    }
+  ],
+  "counts": {
+    "1": {
+      "ok": 64534,
+      "unmatured": 1131,
+      "ex_memo": 145,
+      "suspended_or_no_amount": 11
+    },
+    "3": {
+      "ok": 61991,
+      "unmatured": 3382,
+      "ex_memo": 416,
+      "suspended_or_no_amount": 32
+    },
+    "5": {
+      "ok": 59482,
+      "unmatured": 5628,
+      "ex_memo": 669,
+      "suspended_or_no_amount": 42
+    },
+    "10": {
+      "ok": 53311,
+      "unmatured": 11236,
+      "ex_memo": 1207,
+      "suspended_or_no_amount": 67
+    },
+    "20": {
+      "ok": 41517,
+      "unmatured": 22414,
+      "ex_memo": 1778,
+      "suspended_or_no_amount": 112
+    }
+  },
+  "fitNoPeek": "Changing all IC beginning at the purged training edge to 55 left all five fit receipts unchanged. No target reached the start of the next phase.",
+  "fits": {
+    "1": {
+      "mode": "training-fold-only-fit",
+      "horizonSessions": 1,
+      "trainCutoffIndex": 30,
+      "purgedFromIndex": 29,
+      "purgedTrainingDays": 1,
+      "retainedFactorIds": [
+        "qlib_cord20",
+        "qlib_vsumd20",
+        "qlib_wvma20",
+        "amihud_illiq20_rmb",
+        "qlib_sumd20"
+      ],
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "amihud_illiq20_rmb": 1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 0.8216184745151248,
+        "qlib_vsumd20": 0.8728487060735541,
+        "qlib_wvma20": 0.9407564274065108,
+        "amihud_illiq20_rmb": 1.0762707968703946,
+        "qlib_sumd20": 1.2885055951344155
+      },
+      "trainingMeanIC": {
+        "qlib_cord20": -0.021533,
+        "qlib_vsumd20": -0.022876,
+        "qlib_wvma20": -0.024656,
+        "amihud_illiq20_rmb": 0.028208,
+        "qlib_sumd20": -0.03377
+      },
+      "fitDayCounts": {
+        "qlib_cord20": 29,
+        "qlib_vsumd20": 29,
+        "qlib_wvma20": 29,
+        "amihud_illiq20_rmb": 29,
+        "qlib_sumd20": 29
+      },
+      "fingerprint": "4767569328825239951cb268c076e6ce9333223cf364d43feb243dc8cb2c8869",
+      "algorithmFingerprint": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+      "fittedOnlyOnTrainingFold": true,
+      "holdoutInspected": false,
+      "declaration": "方向/权重仅由训练折真实逐日 RankIC 拟合；未使用第三方固定窗口数或演示默认阈值；正式策略权重/阈值不变"
+    },
+    "3": {
+      "mode": "training-fold-only-fit",
+      "horizonSessions": 3,
+      "trainCutoffIndex": 30,
+      "purgedFromIndex": 27,
+      "purgedTrainingDays": 3,
+      "retainedFactorIds": [
+        "qlib_cord20",
+        "qlib_vsumd20",
+        "qlib_wvma20",
+        "amihud_illiq20_rmb",
+        "qlib_sumd20"
+      ],
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "amihud_illiq20_rmb": 1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 0.7449448516923773,
+        "qlib_vsumd20": 0.7131565774171555,
+        "qlib_wvma20": 1.4134551658961094,
+        "amihud_illiq20_rmb": 0.7788007195477077,
+        "qlib_sumd20": 1.34964268544665
+      },
+      "trainingMeanIC": {
+        "qlib_cord20": -0.022258,
+        "qlib_vsumd20": -0.021308,
+        "qlib_wvma20": -0.042232,
+        "amihud_illiq20_rmb": 0.023269,
+        "qlib_sumd20": -0.040325
+      },
+      "fitDayCounts": {
+        "qlib_cord20": 27,
+        "qlib_vsumd20": 27,
+        "qlib_wvma20": 27,
+        "amihud_illiq20_rmb": 27,
+        "qlib_sumd20": 27
+      },
+      "fingerprint": "b91bbf7b0e51daa9c2fa4ef8f48cea39e99f8d720502412ea83151d93570995a",
+      "algorithmFingerprint": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+      "fittedOnlyOnTrainingFold": true,
+      "holdoutInspected": false,
+      "declaration": "方向/权重仅由训练折真实逐日 RankIC 拟合；未使用第三方固定窗口数或演示默认阈值；正式策略权重/阈值不变"
+    },
+    "5": {
+      "mode": "training-fold-only-fit",
+      "horizonSessions": 5,
+      "trainCutoffIndex": 30,
+      "purgedFromIndex": 25,
+      "purgedTrainingDays": 5,
+      "retainedFactorIds": [
+        "qlib_cord20",
+        "qlib_vsumd20",
+        "qlib_wvma20",
+        "amihud_illiq20_rmb",
+        "qlib_sumd20"
+      ],
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "amihud_illiq20_rmb": 1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 0.7733493742206778,
+        "qlib_vsumd20": 0.7749025274531609,
+        "qlib_wvma20": 1.5940875527566805,
+        "amihud_illiq20_rmb": 0.22848197887102395,
+        "qlib_sumd20": 1.629178566698457
+      },
+      "trainingMeanIC": {
+        "qlib_cord20": -0.023169,
+        "qlib_vsumd20": -0.023216,
+        "qlib_wvma20": -0.047758,
+        "amihud_illiq20_rmb": 0.006845,
+        "qlib_sumd20": -0.048809
+      },
+      "fitDayCounts": {
+        "qlib_cord20": 25,
+        "qlib_vsumd20": 25,
+        "qlib_wvma20": 25,
+        "amihud_illiq20_rmb": 25,
+        "qlib_sumd20": 25
+      },
+      "fingerprint": "b39a2120eb62337a5aeef8acd902d6f4afb32f55b24da0bfc76c71b0e3e18a3b",
+      "algorithmFingerprint": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+      "fittedOnlyOnTrainingFold": true,
+      "holdoutInspected": false,
+      "declaration": "方向/权重仅由训练折真实逐日 RankIC 拟合；未使用第三方固定窗口数或演示默认阈值；正式策略权重/阈值不变"
+    },
+    "10": {
+      "mode": "training-fold-only-fit",
+      "horizonSessions": 10,
+      "trainCutoffIndex": 30,
+      "purgedFromIndex": 20,
+      "purgedTrainingDays": 10,
+      "retainedFactorIds": [
+        "qlib_cord20",
+        "qlib_vsumd20",
+        "qlib_wvma20",
+        "amihud_illiq20_rmb",
+        "qlib_sumd20"
+      ],
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "amihud_illiq20_rmb": -1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 1.0452180856959021,
+        "qlib_vsumd20": 0.6741803336042745,
+        "qlib_wvma20": 1.257161910328203,
+        "amihud_illiq20_rmb": 0.7538170748595077,
+        "qlib_sumd20": 1.2696225955121132
+      },
+      "trainingMeanIC": {
+        "qlib_cord20": -0.037691,
+        "qlib_vsumd20": -0.024311,
+        "qlib_wvma20": -0.045334,
+        "amihud_illiq20_rmb": -0.027183,
+        "qlib_sumd20": -0.045783
+      },
+      "fitDayCounts": {
+        "qlib_cord20": 20,
+        "qlib_vsumd20": 20,
+        "qlib_wvma20": 20,
+        "amihud_illiq20_rmb": 20,
+        "qlib_sumd20": 20
+      },
+      "fingerprint": "4de25d9a411735223aee6d1c4b1e59f02a5b6b0d7c62617aa8574df30021730e",
+      "algorithmFingerprint": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+      "fittedOnlyOnTrainingFold": true,
+      "holdoutInspected": false,
+      "declaration": "方向/权重仅由训练折真实逐日 RankIC 拟合；未使用第三方固定窗口数或演示默认阈值；正式策略权重/阈值不变"
+    },
+    "20": {
+      "mode": "training-fold-only-fit",
+      "horizonSessions": 20,
+      "trainCutoffIndex": 30,
+      "purgedFromIndex": 10,
+      "purgedTrainingDays": 20,
+      "retainedFactorIds": [
+        "qlib_cord20",
+        "qlib_vsumd20",
+        "qlib_wvma20",
+        "amihud_illiq20_rmb",
+        "qlib_sumd20"
+      ],
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "amihud_illiq20_rmb": -1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 0.622844967601669,
+        "qlib_vsumd20": 1.0610459008584827,
+        "qlib_wvma20": 1.0327463941119785,
+        "amihud_illiq20_rmb": 0.5076823919716279,
+        "qlib_sumd20": 1.775680345456242
+      },
+      "trainingMeanIC": {
+        "qlib_cord20": -0.041923,
+        "qlib_vsumd20": -0.071418,
+        "qlib_wvma20": -0.069513,
+        "amihud_illiq20_rmb": -0.034172,
+        "qlib_sumd20": -0.119519
+      },
+      "fitDayCounts": {
+        "qlib_cord20": 10,
+        "qlib_vsumd20": 10,
+        "qlib_wvma20": 10,
+        "amihud_illiq20_rmb": 10,
+        "qlib_sumd20": 10
+      },
+      "fingerprint": "45f4dd6cf575fb141429fc0892daf1ffd757163bb2b66c604d2dde3db76e70c7",
+      "algorithmFingerprint": "9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c",
+      "fittedOnlyOnTrainingFold": true,
+      "holdoutInspected": false,
+      "declaration": "方向/权重仅由训练折真实逐日 RankIC 拟合；未使用第三方固定窗口数或演示默认阈值；正式策略权重/阈值不变"
+    }
+  },
+  "marginal": {
+    "1": {
+      "limits": [
+        {
+          "days": 15,
+          "rows": 6905,
+          "start": "2026-09-28",
+          "end": "2026-11-13"
+        },
+        {
+          "days": 7,
+          "rows": 3296,
+          "start": "2026-11-16",
+          "end": "2026-12-03"
+        },
+        {
+          "days": 7,
+          "rows": 3339,
+          "start": "2026-12-07",
+          "end": "2026-12-24"
+        }
+      ],
+      "individual": [
+        {
+          "id": "qlib_cord20",
+          "status": "increment-unconfirmed",
+          "change": "decrease",
+          "training": 0.000179,
+          "validation": -0.000323,
+          "holdout": 0.000278
+        },
+        {
+          "id": "qlib_vsumd20",
+          "status": "increment-unconfirmed",
+          "change": "decrease",
+          "training": 0.000888,
+          "validation": -0.001035,
+          "holdout": -0.000429
+        },
+        {
+          "id": "qlib_wvma20",
+          "status": "increment-unconfirmed",
+          "change": "decrease",
+          "training": -0.000343,
+          "validation": 0.000283,
+          "holdout": -0.000331
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "status": "increment-unconfirmed",
+          "change": "increase",
+          "training": 0.000908,
+          "validation": -0.001393,
+          "holdout": 0.00089
+        },
+        {
+          "id": "qlib_sumd20",
+          "status": "increment-unconfirmed",
+          "change": "increase",
+          "training": -0.00218,
+          "validation": 0.003409,
+          "holdout": -0.002374
+        }
+      ]
+    },
+    "3": {
+      "limits": [
+        {
+          "days": 7,
+          "rows": 3195,
+          "start": "2026-09-28",
+          "end": "2026-11-11"
+        },
+        {
+          "days": 3,
+          "rows": 1404,
+          "start": "2026-11-16",
+          "end": "2026-12-01"
+        },
+        {
+          "days": 3,
+          "rows": 1425,
+          "start": "2026-12-07",
+          "end": "2026-12-22"
+        }
+      ],
+      "individual": [
+        {
+          "id": "qlib_cord20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_vsumd20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_wvma20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_sumd20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        }
+      ]
+    },
+    "5": {
+      "limits": [
+        {
+          "days": 5,
+          "rows": 2274,
+          "start": "2026-09-28",
+          "end": "2026-11-13"
+        },
+        {
+          "days": 2,
+          "rows": 932,
+          "start": "2026-11-16",
+          "end": "2026-12-01"
+        },
+        {
+          "days": 2,
+          "rows": 948,
+          "start": "2026-12-07",
+          "end": "2026-12-22"
+        }
+      ],
+      "individual": [
+        {
+          "id": "qlib_cord20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_vsumd20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_wvma20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_sumd20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        }
+      ]
+    },
+    "10": {
+      "limits": [
+        {
+          "days": 2,
+          "rows": 892,
+          "start": "2026-09-28",
+          "end": "2026-11-03"
+        },
+        {
+          "days": 1,
+          "rows": 455,
+          "start": "2026-11-16",
+          "end": "2026-11-30"
+        },
+        {
+          "days": 1,
+          "rows": 468,
+          "start": "2026-12-07",
+          "end": "2026-12-21"
+        }
+      ],
+      "individual": [
+        {
+          "id": "qlib_cord20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_vsumd20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_wvma20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_sumd20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        }
+      ]
+    },
+    "20": {
+      "limits": [
+        {
+          "days": 1,
+          "rows": 431,
+          "start": "2026-09-28",
+          "end": "2026-11-02"
+        },
+        {
+          "days": 0,
+          "rows": 0
+        },
+        {
+          "days": 0,
+          "rows": 0
+        }
+      ],
+      "individual": [
+        {
+          "id": "qlib_cord20",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_vsumd20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_wvma20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "status": "incomparable",
+          "change": "decrease",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        },
+        {
+          "id": "qlib_sumd20",
+          "status": "incomparable",
+          "change": "increase",
+          "training": null,
+          "validation": null,
+          "holdout": null
+        }
+      ]
+    }
+  },
+  "marginalScope": "Original 500-name input bound. First 500 extension names in original hash order, only eligible observations from each day. Counterfactual on proposed positive weights versus one original weight restored to one. Range h+1 between signal days includes strict separation. No retuning or promotion.",
+  "hashOrder500": "ebf7b9e5f46ee5560dda502b8e59c7cd3948baece4dfb6dbbabe5b4633c6de7b",
+  "automaticPromotion": false,
+  "productionWeightChange": false,
+  "canTrade": false,
+  "realForwardDays": 0
+}

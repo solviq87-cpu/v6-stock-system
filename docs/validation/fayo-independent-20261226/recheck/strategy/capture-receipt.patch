@@ -1,0 +1,47 @@
+--- a/V6_BO/src/core/factor-maturity-manifest.js
++++ b/V6_BO/src/core/factor-maturity-manifest.js
+@@ -22,7 +22,7 @@
+  const date=match[1],receipt=readJson(receiptFile);
+  const {integrity,...body}=receipt;
+  if(receipt?.schemaVersion!==1||
+-    receipt.mode!=='causal-factor-eod-capture-receipt'||
++    receipt.mode!=='causal-factor-eod-capture-receipt'||receipt.canTrade!==false||
+     receipt.signalDay!==date||integrity!==hash(body)||
+     !Number.isSafeInteger(receipt.createdAt)||receipt.createdAt>now||
+     !/^[a-f0-9]{64}$/.test(receipt.inputFingerprint))
+@@ -48,7 +48,7 @@
+   feed:cohort.feed,signals:cohort.signals},{now:cohort.frozenAt});
+  if(hash(reconstructed)!==hash(cohort))
+   throw Error('原信号冻结协议未通过重算审计');
+- return {date,cohort,features,cohortFile,featuresFile,receiptFile};
++ return {date,cohort,features,cohortFile,featuresFile,receiptFile,receiptFingerprint:integrity};
+ }
+ function discoverCaptures(captureDir,{now=Date.now()}={}){
+  if(typeof captureDir!=='string'||!path.isAbsolute(captureDir)||
+--- a/V6_BO/src/core/factor-forward-progress.js
++++ b/V6_BO/src/core/factor-forward-progress.js
+@@ -140,7 +140,14 @@
+  const {cycle}=config,asOf=event.sourceDay;
+  const receipts=fs.readdirSync(localPath(cycle.captureDir)).filter(n=>/^receipt-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
+  need(receipts.length===event.captureDays);
+- const first=verifyDailyCapture(path.join(cycle.captureDir,receipts[0]),{now:event.checkTime});
++ // Bind every counted capture, including its original input fingerprint.
++ // Daily signal and feature receipts are separate from held-out outcomes.
++ let first;
++ const frozen=receipts.map(name=>{
++  const entry=verifyDailyCapture(path.join(cycle.captureDir,name),{now:event.checkTime});
++  first??=entry;
++  return [name,entry.receiptFingerprint];
++ });
+  const days=tradingDays(first.cohort,asOf,event.checkTime);
+  const dir=localPath(path.join(cycle.trackingDir,first.date));
+  const history=localPath(path.join(dir,'forward-tracking-history'));
+@@ -157,7 +164,7 @@
+   return [name,...describe(path.join(history,name))];
+  });
+  const due=days.slice(1,61),sessions=new Set(files.map(n=>n.slice(9,-5)));
+- const inventoryHash=hash({cycle:hash(cycle),receipts,cohort:first.cohort.fingerprint,
++ const inventoryHash=hash({cycle:hash(cycle),frozen,cohort:first.cohort.fingerprint,
+   factors:first.features.fingerprint,days,slots,current:describe(path.join(dir,'current.json'))});
+  return {first,days,dir,inventoryHash,recorded:due.filter(d=>sessions.has(d)).length};
+ }

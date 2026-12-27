@@ -1,0 +1,20 @@
+{
+  "plan": "2da503e81f02c000e299e7349777a1bffdf0d1c4834ec015e350719a4ecee784",
+  "source": "5aded96e15db159b5c6aa402f53fba72ab1ac6103a70cb4b8131704db10ebf0b",
+  "decisions": "89921bda12c63cb53d9dfa91bf5ad1de0b5cff8cea7ff1a82dba2701ac50b31a",
+  "registry": 54,
+  "scope": "Descriptive conditional positions among fully supplied research leaves only. No other leaf is assigned an identity or rank. Day-balanced same dates and benchmark, same archived OHLC, lot, price, fee, status and slippage tests. Daily baskets contain priced hits only. Show the all-hits-priced sensitivity separately. Benchmark every price-eligible security-day with the same 61-bar prefix. Slippage is a two-sided sensitivity in bp per side. All late receipts. Positive or negative estimates are not tuning recommendations.",
+  "days": 60,
+  "denominator": 70020,
+  "complete": 57777,
+  "priceEligible": 51602,
+  "available": 11,
+  "unsupported": 43,
+  "pricedAnyDays": 55,
+  "pricedAllDays": 50,
+  "allBasketsPricedDays": 0,
+  "uniqueEligibleSymbols": 1086,
+  "eligibleNoMatchingDay": 4691,
+  "csv": "4aa24b02ac6fdb86ccd47b554475e4bd8d5e067b6eec3a530fea6d173f881038",
+  "daysCsv": "7533a2ac61fb9cc80bbe11314f1515fbca543997a475afe5aa6a97b295c31939"
+}

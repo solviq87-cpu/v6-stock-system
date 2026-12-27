@@ -1,0 +1,507 @@
+{
+  "ids": "C12 MD02 MD07 MD13 MD14 MD15 MD21 MD23 MD30 MD36 FN082 FN111 SYS11",
+  "inputs": {
+    "V6_BO/scripts/verify-1149-next-session.py": "2c9d2352ec02eb92e3246608cae974b103e67f4e90af27eccd69ddf979413dc8",
+    "V6_BO/scripts/verify-1149-intraday.py": "7cbad055586888163e7811ab10660dc4a53ad1eaebc7af938e385996183c5287",
+    "V6_BO/scripts/verify-sys11-detached.py": "6ca96a616e36d6a6a9459cf9fb0f9675888c7a4511e8c3b3669c38083b2a194f",
+    "V6_BO/scripts/check-close-workbench.py": "079499249b0af42a6cd3d8b7f58e58597ff9b1a365734b541e2ed68069c7a006",
+    "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/checks.json": "eded5d5db71f81553effc3b676a675bba648eb5c53d82bc4c7a18a146c4aa78c",
+    "docs/validation/fayo-1149-diag-fields.json": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+    "docs/validation/fayo-1149-diag-financial-page.json": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a",
+    "docs/validation/fayo-1149-diag-financial-source.json": "18051f697a7e7d648db4c438bd7e42997eb937d45d66147d1dd8acf405c92d3a",
+    "docs/validation/fayo-1149-diagnostics-batch.json": "f6bde4f3381f24b48e9512d6213597c3ab9904302b34649cd2ba4e04f1fa0c81",
+    "docs/validation/fayo-1149-focus-afternoon.json": "b43208e1676cf3953556e4f204a6d8a5561683fbe4e56e718bbae8dad75d93f6",
+    "docs/validation/fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "docs/validation/fayo-1149-pool-session.json": "e7db90d7ef2ccdff92f57a9faddb9db06e5bfd42f5b20c4da49f5ce95b025af1",
+    "docs/validation/fayo-1149-transport-clocks.json": "ed8cba44d7f00d956050d1aafcb666229859c6e28cfe5a52fb39c241409e227b",
+    "docs/validation/fayo-wb123-per-item-acceptance-20261225.json": "0bb1b7dbbced4465435a4be4898d726879989c8bdf8fa379146582540ea358c3",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/live.json": "e4060885b63b65d630a8701e972dfdecca3cf61c02aa7d55c222e579668d2df9",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/isolated.json": "ca5c41690826056f9d7934558c9f885a414c49f401161b3ffc0f86f561260fe4",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/boot.json": "e9809be534303821f94b201456f14778c599c826033171e3047207395fb2b3b8",
+    "docs/validation/fayo-1151-browser/review-79330c88/schedule/observed.json": "12ac245c639790f99a541493e07494f2f404c2cbfabd09797a4436898abed28e",
+    "docs/validation/fayo-1151-browser/10584ca5/exchange-batches.json": "c814a2e0ec7cae8cffd9d18cf50a8daf21be1eab3e5b95341b0234d6e95c4dea",
+    "docs/validation/fayo-1151-browser/10584ca5/radar-checks.json": "c105238d007e5e796d56eb3acfc373ca6158abd8710ef1431e18e1feec87c8a6",
+    "docs/validation/fayo-1151-browser/review-79330c88/quotes/checks.json": "5a7ad6d839f200a8b72da43c79b3550608e7b0a78101340c42ae2da00a7f2a5b",
+    "docs/validation/fayo-1151-browser/focus-gaps.json": "3155d22a64185e94521ec0491134c75b42b74c64e2bdc55a723326832a074496",
+    "docs/validation/fayo-1151-browser/review-79330c88/closing/comparison.json": "7d029d02c9b83357c81139122500380be0cc55959708704daa875b999d2d7d5a",
+    "docs/validation/fayo-1151-browser/matches-25.json": "f443346cf1a3b40e4cb633a46b5c102d855989aa75cac098b60befad24633cd2",
+    "docs/validation/fayo-1151-browser/pools-25.json": "cacab3601fea0f42b169b5499b95df249c0127644b664bdf215c7ba3457f5e18",
+    "docs/validation/fayo-1151-browser/wash-deadline.json": "a4cd6c1c163eee4072988b68fd5d504130d97ca9dda80bca57db0a8a01ade863",
+    "docs/validation/fayo-1151-browser/10584ca5/stock-lookup.json": "942078ffa5f1c895a5e29d4b60f60dd29c5efa9da81d94984057b4dd1ee13ce5",
+    "docs/validation/fayo-1149-market-publication.json": "62be27e70dba86c669f25bef3f5ab5dc2e787b9bd29964a5ae0991231c62da84",
+    "docs/validation/fayo-1149-live-pressure.json": "64709ac656ed028d82e43abaa4672d4ad9066f39307b9b161742906413e476f0",
+    "docs/validation/fayo-1151-browser/10584ca5/sector-readback.json": "a2b29c145690b39bd1eb558aa6646f1f2bf2e67d00a31657b1884006ce12973b"
+  },
+  "collector": {
+    "files": {
+      "verify-1149-next-session": {
+        "retain_roster": [
+          36,
+          67
+        ],
+        "retain_journals": [
+          70,
+          130
+        ],
+        "service_start": [
+          157,
+          160
+        ],
+        "run": [
+          163,
+          224
+        ],
+        "main": [
+          227,
+          273
+        ]
+      },
+      "verify-1149-intraday": {
+        "c12_readout": [
+          355,
+          375
+        ],
+        "focus_screen": [
+          378,
+          439
+        ],
+        "collect": [
+          1140,
+          1433
+        ],
+        "main": [
+          1436,
+          1490
+        ]
+      },
+      "verify-sys11-detached": {
+        "snapshot": [
+          22,
+          41
+        ],
+        "tracking": [
+          44,
+          58
+        ],
+        "review_file": [
+          61,
+          69
+        ],
+        "read_pair": [
+          72,
+          128
+        ],
+        "observe": [
+          131,
+          180
+        ],
+        "gaps": [
+          183,
+          200
+        ]
+      },
+      "check-close-workbench": {
+        "launch": [
+          22,
+          138
+        ],
+        "main": [
+          1084,
+          1166
+        ]
+      },
+      "exchange-roster": {
+        "collect": [
+          94,
+          162
+        ]
+      }
+    },
+    "retains": [
+      "signal-evidence",
+      "news-evidence",
+      "daily-pick-research",
+      "auction-observations",
+      "fund-batch-archive"
+    ],
+    "captured": "Code locations only. No process, schedule, order, message or login. A per-directory lock protects only that working directory on that filesystem. Another machine or another working root cannot be ruled out by a local check.",
+    "settings": "The existing script separates 09:13 auction start from 09:30–11:30 validation and 13:00–14:57 validation, Asia/Shanghai. In its explicit SYS11 mode an early enough PM start can detach by 14:44 and observe the same process up to 16:00. Window planning or an existing folder is not evidence of collection.",
+    "sources": "The ordinary focus readout now extracts notification archive status and a digest from the same diagnostic response. The first retained Dec 25 collector had no such fields. Do not infer recipient delivery or apply the newer collector retroactively."
+  },
+  "observedSessions": [
+    {
+      "session": "am",
+      "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+      "serviceStart": "2026-12-25T09:13:00.259+08:00",
+      "reportHash": "9e9be4a2d3a3a53a4de737bf275df2ab3dd7ab97c97c6d5ace25e301a5a7ce25",
+      "rows": 61424,
+      "reportedBatches": 13,
+      "publishedRecordsObserved": 11,
+      "omitted": [
+        "c0aa43f076efd7584ea8791c06a6325633d4468e9d1994640539f6f0f110c55f",
+        {
+          "snapshotVersion": "02c49f40d743445897a60abf47dcae6a1d21545e67aa5d96a47ab209fcfbb2b7",
+          "missing": "snapshot-file"
+        }
+      ],
+      "checkedIntervals": 10,
+      "startMinMaxMs": [
+        599996,
+        600084
+      ],
+      "collectionMinMaxMs": [
+        20814,
+        48187
+      ],
+      "savedToPublishedMs": [
+        15,
+        154
+      ],
+      "publishedOver600s": 5,
+      "publishedMaxMs": 612232,
+      "elapsedOver600sMs": 39122,
+      "journalRecords": 450,
+      "f22": {
+        "widths": [
+          390,
+          1440
+        ],
+        "distinctVersionChecks": 16,
+        "pendingStockChecks": 729,
+        "admitted": 0,
+        "missingDispatch": 0
+      },
+      "focus": {
+        "triggerCount": 73,
+        "tickers": [
+          "002212",
+          "002235",
+          "002439",
+          "600293",
+          "603138",
+          "603906"
+        ],
+        "source": "tencent",
+        "linkedToRadar": 73,
+        "maxQuoteToTriggerMs": 9424,
+        "maxQuoteToRadarArchiveMs": 9628,
+        "advancedBeyondEarlierSnapshot": 73,
+        "positiveAt15000ms": 73,
+        "rejectedAt15001ms": 73,
+        "changedVersionExcluded": 0,
+        "sameVersionRead": 4
+      },
+      "focusRollingWindows": 208,
+      "maxEmpty": {
+        "count": 2,
+        "batches": 128,
+        "asOf": 1798165352203
+      },
+      "overruns": {
+        "tencent": {
+          "maxMs": 12454,
+          "asOf": 1798168287205,
+          "pairs": 3948
+        }
+      }
+    },
+    {
+      "session": "pm",
+      "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+      "serviceStart": "2026-12-25T13:00:00.102+08:00",
+      "reportHash": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+      "rows": 67008,
+      "reportedBatches": 12,
+      "publishedRecordsObserved": 12,
+      "omitted": [],
+      "checkedIntervals": 11,
+      "startMinMaxMs": [
+        593516,
+        600387
+      ],
+      "collectionMinMaxMs": [
+        24030,
+        51554
+      ],
+      "savedToPublishedMs": [
+        10,
+        151
+      ],
+      "publishedOver600s": 6,
+      "publishedMaxMs": 615388,
+      "elapsedOver600sMs": 53618,
+      "journalRecords": 364,
+      "f22": {
+        "widths": [
+          390,
+          1440
+        ],
+        "distinctVersionChecks": 23,
+        "pendingStockChecks": 1091,
+        "admitted": 0,
+        "missingDispatch": 0
+      },
+      "focus": {
+        "triggerCount": 68,
+        "tickers": [
+          "002212",
+          "002235",
+          "600152",
+          "603906"
+        ],
+        "source": "tencent",
+        "linkedToRadar": 68,
+        "maxQuoteToTriggerMs": 8619,
+        "maxQuoteToRadarArchiveMs": 8778,
+        "advancedBeyondEarlierSnapshot": 68,
+        "positiveAt15000ms": 68,
+        "rejectedAt15001ms": 68,
+        "changedVersionExcluded": 2,
+        "sameVersionRead": 6
+      },
+      "focusRollingWindows": 202,
+      "maxEmpty": {
+        "count": 3,
+        "batches": 128,
+        "asOf": 1798180812655
+      },
+      "overruns": {}
+    }
+  ],
+  "verifiedC12": {
+    "pinnedCoreEvidence": 9,
+    "availableArtifacts": [
+      "live.json",
+      "isolated.json",
+      "boot.json"
+    ],
+    "notInThisTree": [
+      "check.py",
+      "run.sh",
+      "boot.sh",
+      "diag.py",
+      "boot.py",
+      "c12.patch"
+    ],
+    "missing": "12月25日四份盘中原诊断摘录未留同批 notificationArchive.lastSuccessAt 及归档就绪读屏；不能拼接次日隔离时点。按原守候在下一连续交易时段复用 --focus-page，核对 readout 与 providers 同一 diag.at，保留实值。未记录时点不能作成功正例。"
+  },
+  "tencentAfternoon": {
+    "reportHash": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+    "rosterHash": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+    "matchingVersions": 12,
+    "aggregatedRows": 67008,
+    "orderedWithin600sAtPublication": 67008,
+    "nativeSpeed": 0,
+    "transitions": {
+      "advanced": 61424
+    },
+    "priorRadar": {
+      "source": {
+        "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+        "day": "2026-12-25",
+        "window": "pm",
+        "serviceStart": 1798174800102,
+        "validationStart": "2026-12-25T13:00:00+08:00"
+      },
+      "versions": 12,
+      "prefinal": 9,
+      "terminals": 12,
+      "superseded": 51,
+      "older": 23,
+      "readouts": 21,
+      "reusedRange": [
+        5575,
+        5584
+      ],
+      "evaluated": 0,
+      "roster": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+      "listed": 5584,
+      "windows": 111,
+      "codeRevisions": 1092,
+      "matched": 1092,
+      "unlinked": []
+    },
+    "turnover": {
+      "SZSE": {
+        "checked": 34872,
+        "serviceReconciled": 34848,
+        "equalAt2dp": 31315,
+        "smallDifference": 2319,
+        "beyondReference": 1238,
+        "notEligible": 24
+      },
+      "BSE": {
+        "checked": 4320,
+        "serviceReconciled": 4320,
+        "equalAt2dp": 4131,
+        "smallDifference": 105,
+        "beyondReference": 84
+      }
+    },
+    "discrepancies": 1322,
+    "consumerChecks": [
+      {
+        "file": "docs/validation/fayo-1151-browser/matches-25.json",
+        "snapshot": "stocks-1798181452693.json",
+        "delayFromPublicationMs": 157199,
+        "scope": "archive replay only"
+      },
+      {
+        "file": "docs/validation/fayo-1151-browser/pools-25.json",
+        "snapshot": "stocks-1798181452693.json",
+        "delayFromPublicationMs": 157199,
+        "scope": "archive replay only"
+      },
+      {
+        "file": "docs/validation/fayo-1151-browser/wash-deadline.json",
+        "snapshot": "stocks-1798181452693.json",
+        "delayFromPublicationMs": 157199,
+        "scope": "archive replay only"
+      },
+      {
+        "file": "docs/validation/fayo-1151-browser/10584ca5/stock-lookup.json",
+        "snapshot": "stocks-1798175439615.json",
+        "delayFromPublicationMs": 0,
+        "scope": "archive replay only"
+      }
+    ]
+  },
+  "historical22": {
+    "publicationMode": "isolated Date.now replay at original publication, no live certification",
+    "marketReceipt": {
+      "snapshotVersion": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "publishedAt": 1797903611710
+    },
+    "coverage": 0.4149,
+    "denominator": 5582,
+    "observed": 2316,
+    "matched": 2400,
+    "missing": 3182,
+    "excluded": {
+      "duplicate": 0,
+      "identity": 0,
+      "invalidChange": 0,
+      "untraded": 2,
+      "stale": 0,
+      "conflict": 0,
+      "unqualified": 82
+    },
+    "decisionUsable": false,
+    "widths": [
+      1440,
+      390
+    ],
+    "pairedCheckpoint": {
+      "eastmoney": {
+        "day": "2026-12-22",
+        "window": "morning-continuous-window",
+        "asOf": 1797908302227,
+        "readAt": 1797908304716,
+        "batches": 16,
+        "requested": 1069,
+        "inWindow": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "receivedOver10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        },
+        "pairedBatches": 16,
+        "pairedEmpty": 7,
+        "consecutiveEmpty": 16
+      },
+      "tencent": {
+        "day": "2026-12-22",
+        "window": "morning-continuous-window",
+        "asOf": 1797908302227,
+        "readAt": 1797908304716,
+        "batches": 16,
+        "requested": 1069,
+        "inWindow": 635,
+        "timing": {
+          "eligible": 635,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 279,
+          "receivedOver10": 144,
+          "sourceRepeated": 36,
+          "advancedReceived5To10": 275,
+          "receivedGapMs": {
+            "count": 563,
+            "min": 2941,
+            "max": 10596
+          },
+          "sourceAdvanceMs": {
+            "count": 527,
+            "min": 3000,
+            "max": 18000
+          },
+          "receiveDelayMs": {
+            "count": 527,
+            "min": 1896,
+            "max": 10984
+          },
+          "withoutPrevious": 72
+        },
+        "pairedBatches": 16,
+        "pairedEmpty": 7,
+        "consecutiveEmpty": 7
+      }
+    },
+    "maxEmpty": {
+      "count": 19,
+      "batches": 66,
+      "asOf": 1797908563883
+    },
+    "overruns": {
+      "tencent": {
+        "maxMs": 12850,
+        "asOf": 1797908458042,
+        "pairs": 992
+      }
+    }
+  },
+  "sectorPost": {
+    "httpStatus": 200,
+    "complete": false,
+    "records": 0,
+    "failures": [
+      {
+        "category": "industry",
+        "httpStatus": 503,
+        "reason": "http-error"
+      },
+      {
+        "category": "concept",
+        "httpStatus": 503,
+        "reason": "http-error"
+      }
+    ]
+  },
+  "scope": "Raw market rows and original capture root were not available. The December snapshots are historical measurements, not a deployment or new live observation. The 12 PM market publication aggregates with 67,008 observations are matched by SHA and time. Per-row source timestamps cannot be reconstructed from those counts. Publication timing does not certify scan completion, source quality or strategy opportunity. Snapshot hash, report hash and batch version retain their distinct meanings."
+}
