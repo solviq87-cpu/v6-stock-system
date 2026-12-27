@@ -130,7 +130,7 @@ function publicContextView(context,asOf){
    scopeStatus:!sameScope?'conflicting-scope':scopeKeys.some(k=>sealed.scope[k]!==null)?'same-declared-scope-unverified':'scope-not-declared',
    exactSimultaneousSnapshotVerified:false,
    sealRate:complete&&total>0?sealed.fetchedCount/total:null,breakRate:complete&&total>0?broken.fetchedCount/total:null,
-   reason:complete?'封板率和炸板率只反映来源所列封板池与炸板池的截面占比，不是赚钱概率。盘口封单和盘中开板次数尚未核实。':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
+   reason:complete?'封板率和炸板率只反映来源所列封板池与炸板池的截面占比，不是赚钱概率。未核盘口封单和盘中开板次数。':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
  }
  return out;
 }
