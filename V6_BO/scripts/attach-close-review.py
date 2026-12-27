@@ -5,7 +5,7 @@ import hashlib,json,sys,zipfile
 def attach(bundle,directory,output):
     prefix='tian-shu-windows-host/'
     with zipfile.ZipFile(bundle) as source:
-        records=json.loads(source.read(prefix+'payload/src/core/close-membership-receipts.json'))
+        records=json.loads(source.read(prefix+'payload/config/close-membership-receipts.json'))
         added={}
         for day,record in records.items():
             files={'close/'+day+'.json':record['archiveSha256'],**{'kline/'+symbol+'.json':sha for symbol,sha in record['history'].items()}}

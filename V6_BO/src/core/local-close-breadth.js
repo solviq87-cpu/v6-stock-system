@@ -62,7 +62,7 @@ function localCloseBreadth(state, directory) {
     const exchange=roster.source==='exchange-roster';
     if(pinned && !exchange)return null;
     if(exchange){
-      const receipt=require('./close-membership-receipts.json')[day];
+      const receipt=require('../../config/close-membership-receipts.json')[day];
       if(!receipt||roster.observedAfterSession!==true||roster.canTrade!==false||roster.canNotify!==false||
          roster.securitiesSha256!==receipt.membershipSha256||receipt.originalReceiptAt>roster.fetchedAt||
          summary.rosterSource!==roster.source||summary.rosterAt!==roster.fetchedAt||

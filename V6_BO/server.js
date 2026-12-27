@@ -15650,6 +15650,10 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
         const {bytesRead}=await file.read(raw,0,raw.length,0);
         const after=await file.stat();
         if(bytesRead!==st.size||after.size!==st.size||after.mtimeMs!==st.mtimeMs||after.ctimeMs!==st.ctimeMs)return invalid;
+        if(archive&&process.env?.V6_LOCAL_READONLY_MARKET==='1'){
+          const pinned=require('./config/close-membership-receipts.json')[priorSession]?.history?.[code];
+          if(!pinned||require('node:crypto').createHash('sha256').update(raw.subarray(0,bytesRead)).digest('hex')!==pinned)return invalid;
+        }
         k=JSON.parse(raw.toString('utf8',0,bytesRead));
       } catch {return invalid;}
       finally {if(file)await file.close().catch(()=>{});}

@@ -191,7 +191,7 @@ function selectHistory(dirs,q,day,now){
 function readBars(dir,code,quote,day,now){
  const {raw,data:file}=readBoundedJsonEvidence(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
  if(process.env.V6_LOCAL_READONLY_MARKET==='1'){
-  const receipt=require('./close-membership-receipts.json')[day];
+  const receipt=require('../../config/close-membership-receipts.json')[day];
   if(!receipt||receipt.history[code]!==createHash('sha256').update(raw).digest('hex'))
    throw Error('独立复盘日线与安装时核验原件不符');
  }

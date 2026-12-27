@@ -180,7 +180,7 @@ function reviewFiles(bundle,payload){
  const base=path.join(bundle,'review');
  try{requireThat(fs.lstatSync(base).isDirectory(),'invalid-payload');}
  catch(e){if(e.code==='ENOENT')return [];throw e;}
- const records=json(path.join(payload,'src/core/close-membership-receipts.json'),1024*1024);
+ const records=json(path.join(payload,'config/close-membership-receipts.json'),1024*1024);
  const files=new Map();
  for(const [day,record] of Object.entries(records)){
   requireThat(/^\d{4}-\d{2}-\d{2}$/.test(day),'invalid-manifest');
