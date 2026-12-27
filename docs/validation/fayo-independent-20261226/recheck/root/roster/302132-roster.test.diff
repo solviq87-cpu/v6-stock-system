@@ -1,0 +1,25 @@
+--- a/V6_BO/tests/source-coverage-audit.test.js
++++ b/V6_BO/tests/source-coverage-audit.test.js
+@@ -281,3 +281,22 @@
+   }
+  }
+ });
++
++test('MD02/MD08 retained 302132 does not invalidate the denominator or erase its peer',()=>{
++ const both=['000001','302132'];
++ const peer={...base,sourceId:'sina'};
++ const vacant=auditQuoteCoverage({roster:both,denominator:2,rows:[base,peer]});
++ assert.equal(vacant.rosterBound,true);
++ assert.equal(vacant.reason,'INCOMPLETE_COVERAGE');
++ assert.equal(vacant.covered,1);
++ assert.equal(vacant.missing,1);
++ assert.equal(vacant.crossSourceAgreements,1);
++ const actual=auditQuoteCoverage({roster:both,denominator:2,rows:[base,peer,{...base,symbol:'302132'}]});
++ assert.equal(actual.covered,2);assert.equal(actual.missing,0);
++ assert.equal(actual.canTrade,false);
++ for(const symbol of ['302133','3021321','399106','689009']){
++  const invalid=auditQuoteCoverage({roster:['000001',symbol],denominator:2,rows:[base,peer]});
++  assert.equal(invalid.reason,'INVALID_ROSTER');
++  assert.equal(invalid.crossSourceAgreements,0);
++ }
++});

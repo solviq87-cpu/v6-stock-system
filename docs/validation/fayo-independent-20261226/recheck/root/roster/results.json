@@ -1,0 +1,34 @@
+{
+  "candidate": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "onlyChangedPath": "V6_BO/src/core/public-stock-history.js",
+  "runs": {
+    "before": {
+      "tap": {
+        "tests": 23,
+        "pass": 22,
+        "fail": 1,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "errors": [
+        "not ok 23 - MD02/MD08 retained 302132 does not invalidate the denominator or erase its peer"
+      ],
+      "sha256": "dd5df7b9afa2aa582c9583e68a802798c7a14015aa6e6e1399e628e4dfe852b6",
+      "resultSha256": "da311da95de80cc08118158a9802fa295024379022be9c06896d29518208bd66"
+    },
+    "after": {
+      "tap": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "errors": [],
+      "sha256": "2fe83e2ab3bf9b8891989cf820b6cef447f9cf9f0247d11b51c86aeed1be1158",
+      "resultSha256": "afd5d30b1d0725a7103c77ff77bf2385e7eec9c329a3d368a2db58c535cd1105"
+    }
+  }
+}
