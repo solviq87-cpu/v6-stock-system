@@ -21,9 +21,9 @@ test('watch prices and conditions stay private in the original journal, and equa
  const c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+60000};
  const event=watchConditionAlert({code:q.code,condition:c},q,{now:base});assert.equal(event.watchCondition.state,'near');
  const s={...signal(base),...event,signalId:'b'.repeat(64)};r.observe({signals:[s],quotes:[q]});
- assert.equal(r.view({day,quotes:[q]}).items.length,0);assert.equal(r.view({day,publicOnly:false,quotes:[q]}).items.length,1);
+ assert.equal(r.view({day,quotes:[q]}).items.length,0);assert.equal(r.view({day,publicOnly:false,actor:'edit',quotes:[q]}).items.length,1);
  assert.equal(watchConditionAlert({code:q.code,condition:c},q,{now:base,previous:r.watchState(q.code)}),null);
- r.observe({signals:[s],quotes:[q]});assert.equal(r.view({day,publicOnly:false,quotes:[q]}).items[0].history.length,1);
+ r.observe({signals:[s],quotes:[q]});assert.equal(r.view({day,publicOnly:false,actor:'edit',quotes:[q]}).items[0].history.length,1);
  const restarted=createOpportunityRadar({...f,canWrite:()=>true});assert.equal(restarted.watchState(q.code).state,'near');
  f.advance(2000);assert.equal(watchConditionAlert({code:q.code,condition:c},{...quote(f.clock()),price:10.2},{now:f.clock(),previous:restarted.watchState(q.code)}).watchCondition.state,'confirmed');
 });
@@ -54,9 +54,9 @@ test('the journal records score changes only across confirmed, comparable signal
 test('same-state quotes update the displayed condition gap without rewriting the frozen event, and expiry invalidates a fresh quote',t=>{
  const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true}),q=quote(base),c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+1000};
  const event=watchConditionAlert({code:q.code,condition:c},q,{now:base});r.observe({signals:[{...signal(base),...event}],quotes:[q]});
- f.advance(500);let row=r.view({day,publicOnly:false,quotes:[{...quote(f.clock()),price:10.05}]}).items[0];
+ f.advance(500);let row=r.view({day,publicOnly:false,actor:'edit',quotes:[{...quote(f.clock()),price:10.05}]}).items[0];
  assert.equal(row.conditions[0].value,10.05);assert.equal(row.conditions[0].gap,-.05);assert.equal(row.history.length,1);assert.equal(row.firstPrice,10);
- f.advance(501);row=r.view({day,publicOnly:false,quotes:[{...quote(f.clock()),price:10.2}]}).items[0];
+ f.advance(501);row=r.view({day,publicOnly:false,actor:'edit',quotes:[{...quote(f.clock()),price:10.2}]}).items[0];
  assert.equal(row.kind,'invalid');assert.equal(row.stage,'失效');assert.equal(row.currentValid,false);
 });
 
@@ -162,17 +162,17 @@ test('a failed private watch update cannot certify its newer quote or leak the f
  const watch={key:'original-private-watch',state:'confirmed',direction:'above',price:9,expiresAt:base+60000};
  const first={...signal(base),watchCondition:watch,publicMarketDiscovery:false};
  r.observe({signals:[first],quotes:[quote(base)]});
- assert.equal(r.view({day,publicOnly:false}).items[0].currentValid,true);
+ assert.equal(r.view({day,publicOnly:false,actor:'edit'}).items[0].currentValid,true);
  f.advance(1000);
  const dir=path.join(f.root,day,'600001'),backup=dir+'.backup';
  fs.renameSync(dir,backup);fs.writeFileSync(dir,'unavailable');
  const changed={...first,...quote(f.clock()),ts:f.clock(),signalId:'f'.repeat(64)};
  r.observe({signals:[changed],quotes:[quote(f.clock())]});
- assert.equal(r.view({day,publicOnly:false}).items[0].currentValid,false);
+ assert.equal(r.view({day,publicOnly:false,actor:'edit'}).items[0].currentValid,false);
  assert.equal(r.view({day}).error,null);
  fs.unlinkSync(dir);fs.renameSync(backup,dir);
  r.observe({signals:[changed],quotes:[quote(f.clock())]});
- const restored=r.view({day,publicOnly:false});assert.equal(restored.error,null);
+ const restored=r.view({day,publicOnly:false,actor:'edit'});assert.equal(restored.error,null);
  assert.equal(restored.items[0].currentValid,true);
 });
 
@@ -218,7 +218,9 @@ test('merged source conclusions retain their own first quote, scope, strategy an
  assert.equal(w.rootSignalId,privateSignal.signalId);assert.equal(w.strategyVersion,'private-B');
  assert.equal(visible.sourceConclusions.length,1);
  for(const secret of [privateSignal.signalId,'private-B','私密条件'])assert.ok(!JSON.stringify(visible).includes(secret));
- assert.equal(visible.sinceRead.status,'first');
+ assert.equal(visible.sinceRead,undefined);
+ assert.equal(visible.readVersion,undefined);
+ assert.equal(visible.unread,null);
  r.updateReceiver('edit',{revision:1,action:'read',items:[{id:member.rootSignalId,version:member.readVersion}]});
  f.advance(1000);
  r.observe({signals:[pub,privateSignal],quotes:[quote(f.clock())],newsReview:()=>({status:'blocked'})});
@@ -276,7 +278,7 @@ test('same-state archive additions persist once, retain exact receipts across re
  assert.equal(r.observe(batch),true);
  assert.equal(r.observe(batch),false);
  const push={id:'added',ts:base,channel:'飞书',status:'queued',signalRefs:[{signalId:added.signalId,ts:base,code:added.code}]};
- const view={publicOnly:false,day,pushes:[push],quotes:batch.quotes};
+ const view={actor:'edit',publicOnly:false,day,pushes:[push],quotes:batch.quotes};
  const reopened=createOpportunityRadar(opts),row=reopened.view(view).items[0];
  assert.deepEqual(row.signalIds,[first.signalId,added.signalId]);
  assert.equal(row.rootSignalId,first.signalId);
@@ -302,7 +304,7 @@ test('older same-day archives retain independent identities without borrowing ne
  const pushes=[push('old',early,base+10),push('latest',latest,now),push('wrong-time',latest,now,base),
   push('premature',latest,base+1,null),push('hidden',hidden,now),push('unverified',invalid,now)];
  const check=radar=>{
-  const row=radar.view({day,publicOnly:false,pushes,quotes:batch.quotes}).items[0];
+  const row=radar.view({day,publicOnly:false,actor:'edit',pushes,quotes:batch.quotes}).items[0];
   assert.deepEqual(row.signalIds,[early.signalId,latest.signalId]);
   assert.deepEqual(row.notifications.map(n=>n.id),['old','latest']);
   assert.deepEqual(row.strategies,[latest.type]);
@@ -523,9 +525,9 @@ test('public ingestion ignores private signals and a viewing role cannot request
  const s={...signal(base),watchCondition:watch,publicMarketDiscovery:false};
  const batch={signals:[s],quotes:[quote(base)]};
  r.observe({...batch,publicOnly:true});
- assert.equal(r.view({day,publicOnly:false}).items.length,0);
+ assert.equal(r.view({day,publicOnly:false,actor:'edit'}).items.length,0);
  r.observe(batch);
- assert.equal(r.view({day,publicOnly:false}).items.length,1);
+ assert.equal(r.view({day,publicOnly:false,actor:'edit'}).items.length,1);
  const viewer=r.view({day,publicOnly:false,actor:'view',queue:{pendingSignals:1}});
  assert.equal(viewer.items.length,0);
  assert.equal(viewer.system.queue,null);
@@ -535,7 +537,7 @@ test('a blocked original strategy review does not reject the archive or allow a 
  const {checkedRadarResult}=await import('../public/nova/radar-card-check.mjs');
  const r=createOpportunityRadar({...fixture(t),canWrite:()=>true});
  r.observe({signals:[signal(base)],quotes:[quote(base),quote(base)]});
- const result=r.view({day});
+ const result=r.view({day,actor:'edit'});
  const check=()=>checkedRadarResult({ok:true,result},day);
  assert.equal(result.items[0].publicStrategyReview.confluence.status,'blocked');
  assert.equal(check(),result);

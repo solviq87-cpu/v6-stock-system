@@ -28,7 +28,7 @@ test('A38 the same saved condition has one identity across JSON field order and 
  now+=1000;
  const restored=createOpportunityRadar(options),saved=createFastStockWatch(file).read()[0];
  assert.equal(watchConditionAlert(saved,quote(now),{now,previous:restored.watchState(saved.code)}),null);
- assert.equal(restored.view({day,publicOnly:false,quotes:[quote(now)]}).items[0].history.length,1);
+ assert.equal(restored.view({day,publicOnly:false,actor:'edit',quotes:[quote(now)]}).items[0].history.length,1);
  assert.equal(restored.view({day,quotes:[quote(now)]}).items.length,0);
  const confirmed=watchConditionAlert(saved,quote(now,10.2),{now,previous:restored.watchState(saved.code)});
  assert.equal(confirmed.watchCondition.state,'confirmed');

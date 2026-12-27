@@ -5,7 +5,8 @@ from verify_brief58 import local_pair,main
 from playwright.sync_api import expect
 
 def verify(browser,base,password,root):
-    page,viewer,token,visitor,origin,headers=local_pair(browser,base,password)
+    devices={}
+    page,phone,token,retired,origin,headers=local_pair(browser,base,password,devices=devices)
     events=root/'wash-events'
     events.write_text('')
     quotes=json.loads(Path(os.environ['FAYO_DELAYED_QUOTES']).read_text())
@@ -22,7 +23,7 @@ def verify(browser,base,password,root):
       signalId:require('crypto').createHash('sha256').update('private-control-'+c.code).digest('hex'),
       watchCondition:{key:'private-control',state:'near',direction:'above',price:c.price,expiresAt:now+60000}};
     radar.observe({quotes:[a,b,b,c],candidates,signals:[watch]});
-    const view=radar.view({day,publicOnly:false});
+    const view=radar.view({day,publicOnly:false,actor:'edit'});
     if(view.error||view.items.length!==3||view.scanReceipt.qualified!==0)throw Error(JSON.stringify([view.error,view.items.length,view.scanReceipt]));
     console.log(JSON.stringify({day,received:view.scanReceipt.received,qualified:view.scanReceipt.qualified}));
     """],input=json.dumps(quotes),text=True,cwd=root,capture_output=True)
@@ -31,8 +32,11 @@ def verify(browser,base,password,root):
     day=receipt['day']
     endpoint=base+'/api/opportunity-radar/receiver?day='+day
     rows=[]
-    for actor,p,key in [('edit',page,token),('view',viewer,visitor)]:
-        width=1440 if actor=='edit' else 390
+    denied=phone.request.get(endpoint,headers=dict(origin,Authorization='Bearer '+retired),max_redirects=0)
+    assert denied.status in (401,403) and denied.json().get('locked') is True
+    assert 'result' not in denied.json() and quotes[2]['name'] not in denied.text()
+    for width,p,key in [(1440,page,token),(390,phone,devices['mobile'])]:
+        actor='edit'
         p.set_viewport_size(dict(width=width,height=900))
         p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role','"+actor+"')")
         p.goto(base+'/nova/index.html#/opportunities/intraday',wait_until='domcontentloaded')
@@ -43,17 +47,13 @@ def verify(browser,base,password,root):
         result=response.value.json()['result']
         assert result['day']==day and not result['error']
         items={r['code']:r for r in result['items']}
-        assert set(items)=={q['code'] for q in quotes[:3 if actor=='edit' else 2]},list(items)
+        assert set(items)=={q['code'] for q in quotes[:3]},list(items)
         assert all(not r['currentValid'] and r['currentPrice'] is None and not r['canTrade'] for r in items.values())
         assert items[quotes[1]['code']]['kind']=='conflict'
         expect(panel).to_contain_text('来源冲突')
         expect(panel).to_contain_text('当前有效价格 待核验')
         expect(panel).to_contain_text('历史查档，不作实时判断')
-        if actor=='view':
-            assert all(x not in json.dumps(result,ensure_ascii=False) for x in ['private-control',quotes[2]['name']])
-            expect(panel).not_to_contain_text(quotes[2]['name'])
-        else:
-            expect(panel).to_contain_text(quotes[2]['name'])
+        expect(panel).to_contain_text(quotes[2]['name'])
         # The original dated server projection must stay silent when read
         # after a current snapshot. Only an in-memory popup callback is bound.
         audit=p.evaluate('''async stored=>{
@@ -76,7 +76,7 @@ def verify(browser,base,password,root):
         assert audit['alerts']==0
         rows.append(dict(actor=actor,width=width,replay=audit,visible=len(items),conflict=quotes[1]['code'],currentPrices=0))
     assert not events.read_text()
-    return dict(scope='controlled-archive-only',conditions='test-only',live=False,receipt=receipt,rows=rows,
+    return dict(scope='controlled-archive-only',conditions='test-only',live=False,receipt=receipt,rows=rows,retiredStatus=denied.status,
                 quotes=[{k:q[k] for k in ['code','price','quoteAt','receivedAt','quoteSource']} for q in quotes],pushCalls=0)
 
 if __name__=='__main__':

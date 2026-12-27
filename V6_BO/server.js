@@ -7578,7 +7578,7 @@ function opportunityRadar() {
   return _opportunityRadar??=createRadarReader(()=>!isReplica());
 }
 function dashboardRadar(day,today,edit,listing) {
-  const scope={day,publicOnly:!edit,listing:listing?.day===day?listing:null,pushes:edit?PUSH_LOG:[]};
+  const scope={day,publicOnly:!edit,actor:edit?'edit':null,listing:listing?.day===day?listing:null,pushes:edit?PUSH_LOG:[]};
   // A previous close can still be on screen while today's producer is running.
   // Keep the writer's quote cache, confirmations and failed writes untouched.
   if(day!==today){
@@ -30225,8 +30225,10 @@ function handle(req, res, u, body) {
     }
   }
   if(p==='/api/opportunity-radar/receiver'){
-    res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
-    if(actor!=='edit')return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    res.setHeader('Cache-Control','private, no-store');
+    const edit=isEditorReq(req,'');
+    if(!edit)return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    const actor='edit';
     // Bind compressed receipts as well as reads to the originally admitted session.
     bindReadRole(req.__tok);
     try{

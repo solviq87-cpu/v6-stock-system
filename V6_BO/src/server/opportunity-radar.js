@@ -103,7 +103,11 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
     return {status:'changed',complete,kinds:[...kinds]};
   }
   function receiverProjection(items,actor){
-    try{const data=receiverRead(),a=data.actors[actor]||{read:{},focus:[],preferences:defaultPreferences()};
+    // The market scope never selects an identity. Keep historical records
+    // intact on disk without projecting their focus, preferences or revisions.
+    const unavailable=()=>({items:items.map(row=>({...row,unread:null,focused:null})),receiver:{status:'unavailable',revision:null,preferences:null,focus:null}});
+    if(actor!=='edit')return unavailable();
+    try{const data=receiverRead(),a=data.actors.edit||{read:{},focus:[],preferences:defaultPreferences()};
       const projected=items.map(row=>{
         const parts=row.sourceConclusions;
         const readVersion=parts.map(v=>v.rootSignalId+':'+v.revision).sort().join('|');
@@ -124,14 +128,14 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
       });
       return {items:projected,receiver:{status:'available',revision:data.revision,preferences:{...a.preferences},focus:[...a.focus]}};
 
-    }catch{return {items:items.map(row=>({...row,unread:null,focused:null})),receiver:{status:'unavailable',revision:null,preferences:null,focus:null}};}
+    }catch{return unavailable();}
   }
   function updateReceiver(actor,payload,visible){
     if(!canWrite()||actor!=='edit'||!payload||Object.keys(payload).some(k=>!['revision','action','items','preferences','focus'].includes(k)))throw Error('接收状态权限或格式无效');
     require('../core/research-workspace-store').privateRoot(root,true);
     return require('../core/account-process-lock').withAccountLock(receiverFile,()=>{const data=structuredClone(receiverRead());
       if(payload.revision!==data.revision)throw Object.assign(Error('接收状态已变化，请重新读取'),{statusCode:409});
-      const a=data.actors[actor]||={read:{},focus:[],preferences:defaultPreferences()};
+      const a=data.actors.edit||={read:{},focus:[],preferences:defaultPreferences()};
       if(payload.action==='read'){const current=Array.isArray(visible)?visible:view({day:dayOf(clock()),publicOnly:false,actor}).items;
         if(payload.focus!==undefined||payload.preferences!==undefined||!Array.isArray(payload.items)||!payload.items.length||payload.items.length>100)throw Error('已读范围无效');
         for(const mark of payload.items){const row=current.find(r=>r.rootSignalId===mark?.id);if(!row||mark.version!==row.readVersion)throw Object.assign(Error('观察状态已变化'),{statusCode:409});a.read[row.rootSignalId]=row.readVersion;}
@@ -457,7 +461,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
     }
     return byStock;
   }
-  function view({day,quotes=[],publicOnly=true,now=clock(),monitor=null,listing=null,pushes=[],queue=null,actor=publicOnly?'view':'edit'}={}) {
+  function view({day,quotes=[],publicOnly=true,now=clock(),monitor=null,listing=null,pushes=[],queue=null,actor=null}={}) {
     if(actor!=='edit')publicOnly=true;
     if(publicOnly)queue=null;
     restore(day);
