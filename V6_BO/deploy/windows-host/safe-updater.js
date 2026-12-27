@@ -293,15 +293,35 @@ async function installedAssets(root, candidate, deps = {}) {
     requireThat(response.ok && hash(Buffer.from(await response.arrayBuffer())) === hash(expected), 'candidate-home-wrong-content');
   }
   const resources = [...documents.join('\n').matchAll(/(?:src|href)="(\/(?:assets|nova)\/[^"?#]+)(?:\?[^"#]*)?"/g)].map(match => match[1]);
+  const linked = new Set(resources);
   if (native) {
     // Include lazy modules and transitive imports, even before their view opens.
     for (const file of manifest.files) if (/^public\/nova\/[a-z0-9.-]+$/.test(file.path)) resources.push('/' + file.path.slice('public/'.length));
     resources.push('/sw.js', '/manifest.json', '/assets/model-library-catalog.json');
   }
+  const hashes = new Map(manifest.files.map(file => [file.path, file.sha256]));
   for (const resource of [...new Set(resources)]) {
     const expected = bytes(path.join(root, 'app/public', resource));
     const result = await fetch('http://127.0.0.1:' + processFile.port + resource + '?local_sha=' + candidate.sha, { signal: AbortSignal.timeout(5000), redirect: 'error' });
-    requireThat(result.ok && hash(Buffer.from(await result.arrayBuffer())) === hash(expected), 'candidate-served-resource-mismatch');
+    const served = Buffer.from(await result.arrayBuffer());
+    // These files are shipped for recovery and module resolution only. Verify
+    // both their original bytes on disk and their *denial* on the public route.
+    if (native && (resource === '/nova/muse-wiring-preview.html' || resource === '/nova/package.json')) {
+      requireThat(hashes.get('public' + resource) === hash(expected), 'candidate-package-hash-mismatch');
+      requireThat(!linked.has(resource), 'candidate-links-private-resource');
+      if (resource === '/nova/muse-wiring-preview.html') {
+        requireThat(result.status === 404 && result.headers.get('cache-control') === 'no-store' && !served.length,
+          'candidate-retired-preview-exposed');
+      } else {
+        let denial;
+        try { denial = JSON.parse(served); } catch { fail('candidate-module-metadata-exposed'); }
+        requireThat(result.status === 200 && denial?.ok === false && denial.locked === true &&
+          denial.needPassword === true && denial.reason === 'none' && typeof denial.msg === 'string' &&
+          Object.keys(denial).length === 5, 'candidate-module-metadata-exposed');
+      }
+    } else {
+      requireThat(result.ok && hash(served) === hash(expected), 'candidate-served-resource-mismatch');
+    }
   }
   return resources.length;
 }
