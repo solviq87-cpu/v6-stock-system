@@ -35,12 +35,13 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
  const devicesForOwner={[digest(desktop)]:{role:'edit',fp:'isolated-http-test'},[digest(mobile)]:{role:'edit',fp:'phone-http-test'}};
  const view={salt,hash:crypto.scryptSync('isolated-view-password',salt,32).toString('hex'),devices:{[digest(viewToken)]:{role:'view'}}};
  fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:devicesForOwner,view}));
- const calendarDate=new Date(Date.now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
+ const {preload,now}=require('./helpers/isolated-trading-clock')(tmp);
+ const calendarDate=new Date(now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
  const monitorRoot=path.join(tmp,'adaptive-runs'),monitorInput=path.join(tmp,'adaptive-input.json');
  fs.writeFileSync(monitorInput,JSON.stringify(require('./helpers/adaptive-fixture').fixture(65)));
  const monitor= require('../src/core/adaptive-research-monitor').createAdaptiveMonitor({inputFile:monitorInput,outputRoot:monitorRoot});
  const savedReport=await monitor.runOnce();
- const child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,V6_ADAPTIVE_RUNS_DIR:monitorRoot,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json'),V6_RESEARCH_CACHE_DIR:path.join(tmp,'empty-cache')},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['--require',preload,'server.js'],{cwd:tmp,env:{...process.env,V6_ADAPTIVE_RUNS_DIR:monitorRoot,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json'),V6_RESEARCH_CACHE_DIR:path.join(tmp,'empty-cache')},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
  try{
   let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server exited '+logs.slice(-1000));try{const r=await request(p,'/api/lock/status');if(r.status===200){ready=true;break;}}catch{}await delay(100);}assert.ok(ready,'server not ready '+logs.slice(-1000));
@@ -52,18 +53,23 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const login=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'isolated-http-test'},desktop);assert.equal(login.body?.ok,true,JSON.stringify(login.body));checks++;
   const token=login.body.token;assert.ok(token);checks++;
   const orderAccount=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'initialize',initialCash:100000},token);assert.equal(orderAccount.body?.ok,true,JSON.stringify(orderAccount.body));checks++;
-  const submitOrder=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'submit',order:{orderId:'httporder',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:'2026-11-05'}},token);assert.equal(submitOrder.body?.ok,true,JSON.stringify(submitOrder.body));checks++;
+  const submitOrder=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'submit',order:{orderId:'httporder',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:calendarDate}},token);assert.equal(submitOrder.body?.ok,true,JSON.stringify(submitOrder.body));checks++;
   const persistedOrder=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'read'},token);assert.equal(persistedOrder.body?.result?.orders?.httporder?.state.status,'pending');checks++;
-  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:Date.now(),volumeUnit:'shares',volume:100000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
+  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:now(),volumeUnit:'shares',volume:100000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
   const fillPayload={accountId:'unified',action:'fill',orderId:'httporder',eventId:'httpfill',quote};
+  // Fresh, same-day, but just before continuous trading. No mutation allowed.
+  const preOpen=await request(p,'/api/research/order-account','POST',{...fillPayload,quote:{...quote,timestamp:Date.parse(calendarDate+'T09:29:59+08:00')}},token);
+  assert.equal(preOpen.body.ok,false);assert.match(preOpen.body.error,/连续竞价/);checks+=2;
+  const unfilled=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'read'},token);
+  assert.deepEqual(unfilled.body.result,persistedOrder.body.result);checks++;
   const fill=await request(p,'/api/research/order-account','POST',fillPayload,token);assert.equal(fill.body?.ok,true,JSON.stringify(fill.body));assert.equal(fill.body.result.orders.httporder.state.status,'filled');assert.equal(fill.body.result.account.cash,98995);checks+=3;
   const repeatFill=await request(p,'/api/research/order-account','POST',fillPayload,token);assert.equal(repeatFill.body.result.revision,fill.body.result.revision);checks++;
   const configure=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'configure',configuration:{expectedRevision:repeatFill.body.result.revision,feeSchedules:[{version:'http-fee-v1',effectiveFrom:calendarDate,feeBps:3,minFee:5,sellTaxBps:5,transferBps:1}],riskPolicy:{version:'http-risk-v1',maxPositionPct:.5}}},token);assert.equal(configure.body.ok,true,JSON.stringify(configure.body));checks++;
   assert.equal(configure.body.result.account.events[0].fee,5);checks++;
-  const riskDenied=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'submit',order:{orderId:'risk-denied',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:calendarDate},riskContext:{observedAt:Date.now(),marks:{'600000':10}}},token);assert.equal(riskDenied.body.ok,false);assert.match(riskDenied.body.error,/SINGLE_POSITION_LIMIT/);checks+=2;
+  const riskDenied=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'submit',order:{orderId:'risk-denied',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:calendarDate},riskContext:{observedAt:now(),marks:{'600000':10}}},token);assert.equal(riskDenied.body.ok,false);assert.match(riskDenied.body.error,/SINGLE_POSITION_LIMIT/);checks+=2;
 
   const auditView=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'audit'},token);assert.equal(auditView.body.ok,true);assert.ok(auditView.body.result.events.some(e=>e.reasonCodes.includes('SINGLE_POSITION_LIMIT')));checks+=2;
-  const settlement={eventId:'http-dividend',actionId:'provider-action',sourceRecordId:'provider-row',source:'imported',provider:'test-fixture-not-official',kind:'cash-dividend',symbol:'600000',effectiveDate:calendarDate,publishedAt:new Date(Date.now()-60000).toISOString(),expectedQuantity:100,expectedCostBasis:1005,cashDelta:10,shareDelta:0,basisDelta:0};
+  const settlement={eventId:'http-dividend',actionId:'provider-action',sourceRecordId:'provider-row',source:'imported',provider:'test-fixture-not-official',kind:'cash-dividend',symbol:'600000',effectiveDate:calendarDate,publishedAt:new Date(now()-60000).toISOString(),expectedQuantity:100,expectedCostBasis:1005,cashDelta:10,shareDelta:0,basisDelta:0};
   const rights=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'settle',settlement,expectedRevision:configure.body.result.revision},token);assert.equal(rights.body.ok,true,JSON.stringify(rights.body));assert.equal(rights.body.result.account.cash,99005);assert.equal(rights.body.result.corporateEvents.length,1);checks+=3;
 
   // Explicit operator workflow: status is read-only and importing uses revision guards.
@@ -72,7 +78,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const evidenceConfig=await evidenceCall({action:'configure',configuration:{expectedRevision:1,riskPolicy:{version:'http-sector',maxSectorPct:50}}});assert.equal(evidenceConfig.body.ok,true);checks++;
   const evidenceQuery={tradeDate:calendarDate,symbol:'600000'};
   const evidenceMissing=await evidenceCall({action:'risk-evidence-status',query:evidenceQuery});assert.equal(evidenceMissing.body.result.evidenceReady,false);assert.deepEqual(evidenceMissing.body.result.checks[0].reasonCodes,['MISSING_IMPORTED_SECTOR']);checks+=2;
-  const evidenceAt=new Date(Date.now()-1000).toISOString();
+  const evidenceAt=new Date(now()-1000).toISOString();
   const evidence={schemaVersion:1,source:'imported',kind:'sector',version:'http-sector-data',provider:'test-fixture',sourceRecordId:'http-sector-row',tradeDate:calendarDate,publishedAt:evidenceAt,knownAt:evidenceAt,classificationAsOf:calendarDate,sectors:{600000:'fixture-sector'}};
   const evidencePreview=await evidenceCall({action:'preview-risk-evidence-import',expectedRevision:evidenceConfig.body.result.revision,evidenceList:[evidence]});assert.equal(evidencePreview.body.ok,true);assert.equal(evidencePreview.body.result.previewOnly,true);assert.equal(evidencePreview.body.result.imported,1);checks+=3;
   const evidenceBatchInvalid=await evidenceCall({action:'import-risk-evidence-batch',expectedRevision:evidenceConfig.body.result.revision,evidenceList:[evidence,{...evidence,version:''}]});assert.equal(evidenceBatchInvalid.body.ok,false);checks++;
@@ -94,7 +100,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
 
   const sharedOrder={orderId:'sharedpool',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:calendarDate};
   const sharedSubmit=await request(p,'/api/research/order-account','POST',{accountId:'pool',action:'submit',order:sharedOrder},token);assert.equal(sharedSubmit.body.ok,true);checks++;
-  const sharedFill=await request(p,'/api/research/order-account','POST',{accountId:'pool',action:'fill',orderId:'sharedpool',eventId:'sharedfill',quote:{...quote,timestamp:Date.now()}},token);assert.equal(sharedFill.body.ok,true,JSON.stringify(sharedFill.body));checks++;
+  const sharedFill=await request(p,'/api/research/order-account','POST',{accountId:'pool',action:'fill',orderId:'sharedpool',eventId:'sharedfill',quote:{...quote,timestamp:now()}},token);assert.equal(sharedFill.body.ok,true,JSON.stringify(sharedFill.body));checks++;
   const legacyView=await request(p,'/api/paper','GET',null,token);assert.equal(legacyView.body.paper.pool.cash,98995);assert.equal(legacyView.body.paper.pool.positions[0].shares,100);assert.equal(legacyView.body.paper.pool.trades[0].eventId,'sharedfill');checks+=3;
   const resetShared=await request(p,'/api/paper','POST',{action:'reset',account:'pool'},token);assert.equal(resetShared.body.ok,true,JSON.stringify(resetShared.body));checks++;
   const resetBook=await request(p,'/api/research/order-account','POST',{accountId:'pool',action:'read'},token);assert.equal(resetBook.body.result.account.cash,100000);assert.equal(resetBook.body.result.archives[0].orders.sharedpool.state.status,'filled');checks+=2;
@@ -105,7 +111,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const devices=await request(p,'/api/lock/devices','GET',null,token);assert.equal(devices.body?.ok,true,'Bearer developer should list devices: '+JSON.stringify(devices.body));checks++;
   const cap=await request(p,'/api/research/capabilities','GET',null,token);assert.equal(cap.body?.ok,true,JSON.stringify(cap.body));checks++;
   const bars=Array.from({length:46},(_,i)=>{const close=10+i*.04;return {open:close,high:close+.1,low:close-.1,close,volume:1e6};});
-  const payload={stocks:[{symbol:'000001',market:'main',feed:{source:'imported',timestamp:Date.now()},bars}],start:27,end:39};
+  const payload={stocks:[{symbol:'000001',market:'main',feed:{source:'imported',timestamp:now()},bars}],start:27,end:39};
   for(const url of ['/api/research/scan','/api/research/ledger']){
    const r=await request(p,url,'POST',payload,token);assert.equal(r.body?.ok,true,url+': '+JSON.stringify(r.body).slice(0,500));checks++;
    assert.equal(r.body.verifiedLive,false);checks++;
@@ -152,7 +158,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const afterRevoke=await request(p,'/api/research/scan','POST',payload,mobile);assert.notEqual(afterRevoke.body?.ok,true,'revoked phone should be blocked');checks++;
   const refreshDenied=await request(p,'/api/research/history-refresh','POST',{codes:['000001']});assert.notEqual(refreshDenied.body?.ok,true,'historical refresh requires developer');checks++;
   const refreshInvalid=await request(p,'/api/research/history-refresh','POST',{codes:['bad-code']},token);assert.equal(refreshInvalid.body?.ok,false,'historical refresh rejects bad codes');checks++;
-  const spoof=await request(p,'/api/research/scan','POST',{stocks:[{...payload.stocks[0],feed:{source:'eastmoney',timestamp:Date.now()}}]},token);
+  const spoof=await request(p,'/api/research/scan','POST',{stocks:[{...payload.stocks[0],feed:{source:'eastmoney',timestamp:now()}}]},token);
   assert.equal(spoof.body?.ok,false);checks++;
   const huge=await request(p,'/api/research/scan','POST',{stocks:[],padding:'x'.repeat(2*1024*1024)},token);
   assert.equal(huge.body?.ok,false);checks++;
