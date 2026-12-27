@@ -7,7 +7,7 @@
 // 扫描/账本/保存/历史刷新为 POST-only，本投影只给说明态，不触发任何写动作。
 
 import { isSensitiveKey, scrubSensitiveString } from "./phoenix-sensitive.mjs";
-import { receiptOk } from './muse-wiring-state.mjs';
+import { receiptOk, readableSection } from './muse-wiring-state.mjs';
 import { dailyEmptyReceipt, poolArchiveDate } from "./pool-receipt.mjs";
 
 const UNJUDGED = "未判定";
@@ -86,12 +86,12 @@ function newsItem(row) {
 
 // A bare journal projection has no ok flag. If a receipt carries a flag,
 // check it at both levels before treating an empty page as a valid archive.
-function c19Result(reply) {
-  const valid = value => value && typeof value === "object" && !Array.isArray(value) &&
-    (!("ok" in value) || receiptOk(value) === true);
-  if (!valid(reply)) return null;
-  const result = Object.hasOwn(reply, "result") ? reply.result : reply;
-  return valid(result) ? result : null;
+function c19Result(reply, requireReceipt = false) {
+  if (!readableSection(reply)) return null;
+  if (!("result" in reply)) return reply;
+  if (requireReceipt && receiptOk(reply) !== true) return null;
+  const result = Object.getOwnPropertyDescriptor(reply, "result")?.value;
+  return readableSection(result) ? result : null;
 }
 
 // C19 新闻证据结构化投影。reply 为 news-evidence 原始回包 {ok,result} 或 result 本身。
@@ -99,7 +99,7 @@ function c19Result(reply) {
 // issues 为 partialErrors（回包形状/权限旗不符时不假绿）。
 export function newsCardReadout(reply, { maxItems = 8 } = {}) {
   const issues = [];
-  const result = c19Result(reply);
+  const result = c19Result(reply, true);
   if (!result || result.mode !== "news-evidence-readonly" || result.readonly !== true ||
       result.canTrade !== false || result.canNotify !== false || result.canTrain !== false) {
     return { rows: [["新闻证据", UNJUDGED + " · 回包模式/只读/权限旗未核平，不展示"]],
@@ -435,7 +435,7 @@ export function scanStatusRows(state) {
     const row = (result, status) => [label, result + " · 状态 " + status + " · 依据日/时点 " + basisText];
     const unknown = "结果 " + UNJUDGED + (shown ? " · 保留列表 " + shown + " 只" : "");
     if (run === "computing" || prog?.running === true) return row(unknown, "扫描中");
-    if (task?.ok === false || task?.done === "fail" || prog?.ok === false && (prog.t || prog.error)) {
+    if (receiptOk(task) === false || task?.done === "fail" || receiptOk(prog) === false && (prog.t || prog.error)) {
       return row(unknown, "上轮失败");
     }
     if (run === "not-run" && !basis && shown === 0 && !task?.t) return row(unknown, "未运行");
@@ -443,10 +443,10 @@ export function scanStatusRows(state) {
     if (basis?.stale || day && target && day !== target) return row(unknown, "依据日不符");
     if (!day || day !== target || basis.stale !== false || poolArchiveDate(basis.expect) !== day ||
         s.freezeUnavailable || !isTime(p?.scannedAt) || !isTime(task?.t) ||
-        p.scannedAt > task.t || task.t > now || task.ok !== true || task.error || prog?.error || !isCount(task.n) ||
+        p.scannedAt > task.t || task.t > now || receiptOk(task) !== true || task.error || prog?.error || !isCount(task.n) ||
         task.n !== out?.n || task.n !== p.screened || shown === null ||
         !isCount(out.shown) || out.shown < shown || out.shown > task.n ||
-        (key !== "steadyUp" && (prog?.ok !== true || prog.total !== task.n || prog.scanned !== p.scanned)))
+        (key !== "steadyUp" && (receiptOk(prog) !== true || prog.total !== task.n || prog.scanned !== p.scanned)))
       return row(unknown, UNJUDGED);
     if (task.n === 0)
       return task.done === "empty" && dailyEmptyReceipt(s, key, now)?.count === 0

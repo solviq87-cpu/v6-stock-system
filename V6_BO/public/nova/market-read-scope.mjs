@@ -1,7 +1,7 @@
 import {batchCoverage,coverageKey} from './market-batch-timing.mjs';
 import {radarItemReceipt} from './radar-card-check.mjs';
 import {assertAuthoritySnapshot} from './client.js';
-import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,readableSection} from './muse-wiring-state.mjs';
 
 // Native state is a composite of independently refreshed feeds. A stale
 // feed must not hide the session clock or become evidence for another feed.
@@ -16,7 +16,7 @@ export function projectStateRead(raw){
  delete state.acquisitionBinding;
  const receipt=raw.marketAcquisition;
  if(receipt?.canTrade===false&&receipt.canNotify===false&&receipt.fullMarketCertified===false&&
-    !receipt.error&&!receipt.locked&&!receipt.stale&&!receipt.conflict&&receipt.ok!==false&&!simulatedMarker(receipt)){
+    readableSection(receipt)&&!receipt.error&&!receipt.stale&&!receipt.conflict&&!simulatedMarker(receipt)){
   const {startedAt,stockSnapshotAt,publishedAt,snapshotVersion,batchTimings}=receipt;
   // Retain only the matching process identity if a separate business
   // section later vetoes the dashboard. Never restore its quote rows.

@@ -58,7 +58,7 @@ function failedRead(path,error,code,date,received){
  const {status,body}=error;
  const prefix=status===200?'业务条件未满足':status?'HTTP '+Number(status):
   received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时';
- if(body?.ok!==false)return prefix;
+ if(receiptOk(body)!==false)return prefix;
  if(status===200&&path==='/api/auction-review'&&date&&body.status==='archive-unavailable'&&
     body.code===code&&body.date===date.replaceAll('-',''))
   return prefix+' · '+code+' 在 '+date+' 缺少竞价信号留档，不能判定是否入选';

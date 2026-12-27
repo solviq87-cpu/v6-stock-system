@@ -1,3 +1,4 @@
+import {readableSection,receiptOk} from './muse-wiring-state.mjs';
 // Derived view over the same editor-only journal. No storage, ingestion, signal or polling.
 import {newsCardReadout,beijingTime} from './phoenix-card-readouts.mjs';
 import {scrubSensitiveString as scrub} from './phoenix-sensitive.mjs';
@@ -37,8 +38,11 @@ function lastRetrieval(c,cut){
   (Object.hasOwn(result,last.status)?result[last.status]:'状态待核')+'，不代表公告覆盖完整';
 }
 function readPage(reply,asOf,offset,prior){
- const r=reply?.result??reply;
- if(r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
+ if(!readableSection(reply))return null;
+ const wrapped='result' in reply;
+ if(wrapped&&receiptOk(reply)!==true)return null;
+ const r=wrapped?Object.getOwnPropertyDescriptor(reply,'result')?.value:reply;
+ if(!readableSection(r)||r.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
     r.total<r.rows.length||!Number.isSafeInteger(asOf)||asOf>Date.now())return null;
  // The existing route returns a frozen prefix when offset is explicit.
  const cut=r.asOf;

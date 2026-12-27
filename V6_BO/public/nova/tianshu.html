@@ -2474,7 +2474,7 @@ window.TIANSHU_CLUES = [
       if(status===401||body?.needPassword||body?.needAuth||body?.invalid||body?.locked&&body?.readOnly!==true)
         return failure("LOCKED","会话已失效，请重新登录");
       // The two paper readers predate the hidden and readOnly fields.
-      if(status===403||body?.hidden===true||body?.readOnly===true||
+      if(status===403||body?.denied===true||body?.hidden===true||body?.readOnly===true||
         status===200&&(path===CFG.endpoints.paperLedger&&body?.error==="模拟盘账务数据需要编辑权限"||
           path===CFG.endpoints.paper&&body?.error==="模拟盘账户属私密数据，只读（观看）权限不可查看"))
         return failure("READ_ONLY","当前身份无权读取这项数据，其他页面仍可使用");
@@ -2485,7 +2485,7 @@ window.TIANSHU_CLUES = [
         return failure("CONFLICT","数据批次已变化，请重新读取",false,
           body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
       // Preserve only the documented research refusal fields after access checks.
-      if(path===CFG.endpoints.learningRuntime&&body?.ok===false&&
+      if(path===CFG.endpoints.learningRuntime&&receiptOk?.(body)===false&&
         (body.httpStatus==null||body.httpStatus===status)&&
         (status===422&&body.reason==="invalid-evidence"||
          status===503&&["busy","paused","capacity-unavailable","worker-error","worker-exit","timeout","start-failed"].includes(body.reason))){
@@ -2502,7 +2502,7 @@ window.TIANSHU_CLUES = [
       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
       // The matches store has no scan counters until its first publication.
       // Its two negative receipts must not be confused with an empty page.
-      if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&body?.ok===false&&
+      if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&receiptOk?.(body)===false&&
         body.status==="not-ready"&&body.scope==="quant-picks-six-rules"){
         if(body.archiveStatus==="read-failed")
           return failure("ARCHIVE_INVALID","命中原档未通过校验，已停止展示。请核对原档后重读");
@@ -2531,7 +2531,7 @@ window.TIANSHU_CLUES = [
       if(err?.name==="AbortError")return failure("CANCELLED","本次读取已取消");
       if(transport===true&&err?.name==="TypeError"&&status==null)
         return failure("UNREACHABLE","无法连接服务，请检查网络",true);
-      if(status>=400||body?.ok===false)return failure("REJECTED","服务未接受本次读取，请核对查询条件");
+      if(status>=400||receiptOk?.(body)===false)return failure("REJECTED","服务未接受本次读取，请核对查询条件");
       return failure("INVALID_RESPONSE","未取得可识别的数据，本次不显示结果");
     }
     var readOnly=body&&body.readOnly===true&&err.status!==401;
@@ -3704,6 +3704,7 @@ window.TIANSHU_CLUES = [
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
     prepareMarket: prepareMarket,
+    receiptOk: function(value){return receiptOk?.(value)??null},
     stockNewsFacts:function(news,code){
       try{return stockNewsFacts(news,code)}catch{return []}
     },
@@ -5879,6 +5880,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
 var bootView = document.getElementById("identityName");
 var timeText=TianShuAPI.timeText;
 await TianShuAPI.prepareMarket();
+const receiptOk=TianShuAPI.receiptOk;
 var boot = await TianShuAPI.bootstrap();
 // A locked/expired bootstrap can clear the view before navigation commits.
 if(!bootView || !bootView.isConnected)return;
@@ -8211,8 +8213,9 @@ function showDiagnosticReceipt(d){
     if(![before,after].every(n=>Number.isSafeInteger(n)&&n>=0)||before+after===0)return [];
     return [s.provider+" 启动以来失败 "+(before+after)+" 次"];
   }):[];
+  const verified=receiptOk(d);
   var fields=[
-    ["ok","自检结果",d?.ok,d?.ok===true?"通过":d?.ok===false?"存在异常":"待核验"],
+    ["ok","自检结果",verified,verified===true?"通过":verified===false?"存在异常":"待核验"],
     ["at","检测时点（毫秒）",d?.at],
     ["ts","检测时间（UTC）",d?.ts,aligned?"与检测时点一致":"时点待核验"],
     ["backoff","行情源退避",d?.backoff,Array.isArray(sources)?sources.length+" 个来源，冷却中 "+sources.filter(x=>x?.cooldownLeftMs>0).length+" 个"+(failureHistory.length?" · "+failureHistory.join("，"):""):""],
@@ -10119,7 +10122,7 @@ async function renderScanRows(){
       // A pending POST is not evidence of a new result. Do not relabel
       // the last read as its outcome, even after another identical GET.
       if(Number.isSafeInteger(task?.t)&&task.t>entry.before&&task.t<=Date.now()&&
-        (task.ok===true||task.ok===false)){scanAwaiting.delete(key);continue}
+        receiptOk(task)!==null){scanAwaiting.delete(key);continue}
       if(state?.dailyPoolRuns?.[entry.pool]!=="computing")
         rows[entry.index][1]=state?"请求已受理 · 新结果待核对":"状态读取失败 · 新结果待核对";
     }
@@ -10158,7 +10161,7 @@ document.addEventListener("click",async function(e){
     if(!b.isConnected||!editorMenu())return;
     if(env.status==="error"){toast(env.error.message);return}
     var pending=env.data?.pending===true&&kind!=="ztpre";
-    var finished=kind==="ztpre"&&env.data?.scan?.ok===true&&env.data?.ingest?.ok!==false;
+    var finished=kind==="ztpre"&&receiptOk(env.data?.scan)===true&&receiptOk(env.data?.ingest)===true;
     if(!pending&&!finished){toast("扫描回执未确认，请先读取状态");return}
     scanAwaiting.set(key,{index:index,pool:index===2?"ztPre":key,before:Number.isSafeInteger(before)?before:0});
     var message=pending?"请求已受理，尚未确认扫描结果":"形态扫描已返回，列表待核对";

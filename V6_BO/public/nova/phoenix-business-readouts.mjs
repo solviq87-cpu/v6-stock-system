@@ -1,3 +1,4 @@
+import {readableSection,receiptOk} from './muse-wiring-state.mjs';
 // 凤凰业务展示投影：只读现有接口字段，缺失标未判定/待后台补齐，不编数值。
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const txt = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -188,8 +189,8 @@ export function selectionContextRows(reply) {
   if (!d) return [];
   const rows = [];
   const push = (label, value) => { if (value != null && value !== '') rows.push([label, String(value)]); };
-  if (d.ok === false) {
-    push('选股上下文', txt(d.error) || txt(d.status) || '未取得');
+  if (!readableSection(d)) {
+    push('选股上下文', receiptOk(d)===false ? txt(d.error) || txt(d.status) || '未取得' : '未取得');
     return rows;
   }
   push('选股上下文 · 交易日', txt(d.day));

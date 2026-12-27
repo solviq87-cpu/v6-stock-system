@@ -1,3 +1,4 @@
+import {receiptOk,readableSection} from './muse-wiring-state.mjs';
 import {corporateActionDatesText} from './producer-review-contract.mjs';
 import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
@@ -421,8 +422,15 @@ export const REVIEW_READONLY_TEXT='只读呈现：本卡只读取决策与复盘
 const reviewTime=value=>Number.isSafeInteger(value)&&value>0&&value<=Date.now()?dateTime(value):null;
 const reviewCount=value=>Number.isSafeInteger(value)&&value>=0?value:null;
 const reviewText=value=>typeof value==='string'&&value.trim()?value.trim():null;
+function visibleSummary(input){
+ if(!readableSection(input))return null;
+ if(!('summary' in input))return input;
+ if(receiptOk(input)!==true)return null;
+ const summary=Object.getOwnPropertyDescriptor(input,'summary')?.value;
+ return readableSection(summary)?summary:null;
+}
 function decisionCenterRows(input){
- const board=input&&typeof input==='object'&&input.ok!==false?input:null;
+ const board=readableSection(input)?input:null;
  if(!board)return [['决策中心','本次未取得（未知，不等于零入选）']];
  const rows=[['决策中心',(reviewText(board.day)||'日期未知')+' · 计算 '+(reviewTime(board.calculatedAt)||'时点待核验')+
   ' · '+(board.sessionOpen===true?'交易时段':board.sessionOpen===false?'非交易时段':'时段待核验')]];
@@ -451,8 +459,7 @@ function decisionCenterRows(input){
  return rows;
 }
 function accountSummaryRows(input){
- const summary=input&&typeof input==='object'?(input.summary&&typeof input.summary==='object'?input.summary:
-  input.ok===false?null:input):null;
+ const summary=visibleSummary(input);
  if(!summary)return [['账户摘要','本次未取得（未知，不等于空仓或零流水）']];
  if(summary.schemaVersion!==1||!reviewTime(summary.asOf))
   return [['账户摘要','口径或读时待核验，数量未知（不标 0）']];
@@ -508,11 +515,9 @@ export function decisionAccountReviewRows({decisionCenter=null,accountSummary=nu
 // sibling read failed), never an empty card hiding that data.
 export function reviewEnvelopeState({selectedCount=null,decisionCenter=null,accountSummary=null,
  cases=null,partialErrors=null,acquired=false}={}){
- const summary=accountSummary&&typeof accountSummary==='object'?
-  (accountSummary.summary&&typeof accountSummary.summary==='object'?accountSummary.summary:
-   accountSummary.ok===false?null:accountSummary):null;
+ const summary=visibleSummary(accountSummary);
  const has=acquired===true||reviewCount(selectedCount)>0||
-  !!(decisionCenter&&typeof decisionCenter==='object'&&decisionCenter.ok!==false&&
+  !!(readableSection(decisionCenter)&&
    (reviewText(decisionCenter.day)||reviewTime(decisionCenter.calculatedAt)||
     (Array.isArray(decisionCenter.cards)&&decisionCenter.cards.some(card=>/^\d{6}$/.test(card?.code||'')))||
     (decisionCenter.weather&&typeof decisionCenter.weather==='object'&&
@@ -522,7 +527,8 @@ export function reviewEnvelopeState({selectedCount=null,decisionCenter=null,acco
     part&&typeof part==='object'&&reviewText(part.state)))||
   !!(cases&&typeof cases==='object'&&(cases.empty===true||cases.identity?.length||cases.lines?.length||cases.independent));
  if(!has)return 'empty';
- return Array.isArray(partialErrors)&&partialErrors.length?'stale':'ok';
+ const rejected=(accountSummary!=null&&!summary)||(decisionCenter!=null&&!readableSection(decisionCenter));
+ return rejected||Array.isArray(partialErrors)&&partialErrors.length?'stale':'ok';
 }
 
 function appendOriginalEvaluation(ctx,data,body){

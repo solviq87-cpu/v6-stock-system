@@ -71,6 +71,8 @@ test('F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活',
   assert.equal(el('inCode').value, '');
   assert.match(el('metaMarket').textContent, /401/);
   assert.match(el('globalMeta').textContent, /身份失效/);
+  assert.equal(el('chartFocus').hidden, true);
+  assert.deepEqual(el('chartFocusDate').children, []);
 });
 
 test('F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发', async () => {
@@ -87,6 +89,10 @@ test('F1:深链成功时刷新后按记录选择取个股,不在初始化末尾�
     '/api/kline': { code: '600000', rows: [] },
   }, '#code=600000');
   assert.equal(el('inCode').value, '600000');
+  assert.equal(fetchCalls.filter(x => x === '/api/devices').length, 1);
+  assert.ok(!fetchCalls.some(x => x.startsWith('/api/lock/pending-status')));
+  assert.ok(fetchCalls.some(x => x.startsWith('/api/v6/matches')));
+  assert.ok(fetchCalls.indexOf('/api/devices') > fetchCalls.findIndex(x => x.startsWith('/api/v6/matches')));
   assert.equal(fetchCalls.filter((r) => r.startsWith('/api/analyze')).length, 1);
   assert.equal(fetchCalls.filter((r) => r.startsWith('/api/kline')).length, 1);
   assert.ok(fetchCalls.indexOf('/api/state') <

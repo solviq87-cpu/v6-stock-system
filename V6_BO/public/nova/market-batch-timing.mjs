@@ -1,3 +1,4 @@
+import {readableSection} from './muse-wiring-state.mjs';
 // One market generation only. Snapshot capture precedes publication and
 // neither timestamp is a security's source clock.
 const count=n=>Number.isSafeInteger(n)&&n>=0;
@@ -35,7 +36,7 @@ export function batchCoverage(a,day){
 export function batchPanel(state,now=Date.now()){
  const a=state?.marketAcquisition,d=state?.dashboard??state?.acquisitionBinding;
  if(!a||!d||a.canTrade!==false||a.canNotify!==false||a.fullMarketCertified!==false||
-    a.stale||a.locked||a.error||a.conflict||a.ok===false||!Array.isArray(a.batchTimings)||!a.batchTimings.length||
+    a.stale||a.error||a.conflict||!readableSection(a)||!Array.isArray(a.batchTimings)||!a.batchTimings.length||
     !/^[a-f0-9]{64}$/.test(a.snapshotVersion)||a.snapshotVersion!==d.snapshotVersion||
     ![a.startedAt,a.stockSnapshotAt,a.publishedAt].every(count)||a.startedAt<=0||
     a.startedAt>a.stockSnapshotAt||a.stockSnapshotAt!==d.observedAt||

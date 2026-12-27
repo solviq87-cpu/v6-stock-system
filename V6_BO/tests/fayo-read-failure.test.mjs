@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {receiptOk} from '../public/nova/muse-wiring-state.mjs';
 import {matchScopeText,reconciledQuantStages} from '../public/nova/close-scan-panel.mjs';
 
 const page=fs.readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
@@ -10,7 +11,7 @@ assert.ok(start>0&&end>start);
 const path='/api/quant-picks?board=all&max=50';
 const read=vm.runInNewContext(page.slice(start,end)+';requestFailure',{
   CFG:{endpoints:{opportunities:'/api/quant-picks',matches:'/api/v6/matches',paperLedger:'/api/paper/ledger',paper:'/api/paper',workspace:'/api/research/workspace'}},
-  envelope:(data,status,error)=>({data,status,error}),matchScopeText,reconciledQuantStages
+  envelope:(data,status,error)=>({data,status,error}),matchScopeText,reconciledQuantStages,receiptOk
 });
 const result=(status,body,p=path)=>read({status,body},'测试读取',false,p,true);
 test('C03 已评估为零不能把未判定显示成零命中，排除项仅在合计相符时解释',()=>{

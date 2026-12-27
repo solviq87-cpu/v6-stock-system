@@ -3,7 +3,7 @@
 // 失败投递/通道业务子对象是合法业务内容，故剥离业务键后只核
 // 信封层（嵌套 meta 拒绝/键名变体/模拟标记不得绕过，getter
 // 访问器 fail-closed 不触发）。
-import { payloadRejection, simulatedMarker }
+import { payloadRejection, simulatedMarker, receiptOk }
   from './muse-wiring-state.mjs';
 function envelopeRejected(data,businessKeys){
  try{
@@ -60,7 +60,7 @@ export function privateProbeReadout(data,completed){
  const result=(msg,tone='info',label='')=>({msg,tone,line:label+msg});
  const unknown='送达结果未知，请先核对飞书和投递记录，勿重复发送。';
  if(!data||typeof data!=='object'||Array.isArray(data))return result(unknown);
- if(!completed&&data.ok===false&&!Object.hasOwn(data,'gatewayStatus')){
+ if(!completed&&receiptOk(data)===false&&!Object.hasOwn(data,'gatewayStatus')){
   if(data.code==='PROBE_IN_PROGRESS')return result('已有私密自检进行中，请先核对原回执，勿重复发送。');
   if(data.error==='私密通道尚未配置，无法自检。')
     return result('私密通道尚未配置，本次未发送。','error');
@@ -73,9 +73,9 @@ export function privateProbeReadout(data,completed){
  const [,year,month,day,hour,minute,second]=parts.map(s=>s.padStart(2,'0'));
  if(pushLogTimestamp(year+'-'+month+'-'+day+'T'+hour+':'+minute+':'+second+'Z')===null)return result(unknown);
  const prefix=[data.time,data.channel,data.mask].join(' · ')+' · ';
- if(completed===true&&data.ok===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
+ if(completed===true&&receiptOk(data)===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
   return result('私密网关已受理，设备接收待确认。','success',prefix);
- if(completed===false&&data.ok===false&&data.gatewayStatus==='rejected'){
+ if(completed===false&&receiptOk(data)===false&&data.gatewayStatus==='rejected'){
   const tip=typeof data.tip==='string'?data.tip:'';
   const hint=tip.startsWith('飞书拒绝了请求参数')?'请检查消息格式。':
    tip.startsWith('飞书限流了')?'请等待限流解除。':tip.startsWith('签名校验没过')?'请核对签名和服务器时间。':

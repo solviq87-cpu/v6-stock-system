@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {declarationValuation} from '../public/nova/account-readout.mjs';
 import createHoldings from '../holdings.js';
 import path from 'node:path';
+import {receiptOk} from '../public/nova/muse-wiring-state.mjs';
 
 const page=readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
 function section(a,b) {
@@ -15,8 +16,8 @@ const now=Date.parse('2026-12-23T14:05:00+08:00');
 
 test('C21/C32 report only the authorised refusal, and never infer success from a future clock',()=>{
   const cfg={mode:'live',endpoints:{learningRuntime:'/api/research/learning-runtime'}};
-  const fail=new Function('CFG','nowISO','Date',section('function envelope(','function delay(')+
-    section('function requestFailure(','var pendingReads=')+';return requestFailure;')(cfg,()=>new Date(now).toISOString(),{now:()=>now});
+  const fail=new Function('CFG','nowISO','Date','receiptOk',section('function envelope(','function delay(')+
+    section('function requestFailure(','var pendingReads=')+';return requestFailure;')(cfg,()=>new Date(now).toISOString(),{now:()=>now},receiptOk);
   const exec=(status,body,path=cfg.endpoints.learningRuntime)=>fail({status,body},'probe',false,path,true);
   const base={ok:false,reason:'paused',error:'internal-marker',httpStatus:503,
     lastSuccessfulCheck:{kind:'model-digest',checkedAt:now,extra:'internal-marker'},
@@ -33,6 +34,13 @@ test('C21/C32 report only the authorised refusal, and never infer success from a
   assert.equal(exec(503,{...base,reason:'unknown'}).data,null);
   assert.equal(exec(503,{...base,httpStatus:422}).data,null);
   assert.equal(exec(503,base,'/another').data,null);
+  for(const key of ['denied','hidden','needAuth','needPassword','locked','readOnly'])
+    assert.equal(exec(503,{...base,[key]:true}).data,null,key);
+  const {ok,...unflagged}=base;
+  for(const body of [unflagged,{...base,ok:0},{...base,ok:'false'},
+    Object.assign(Object.create({ok:false}),unflagged),
+    Object.defineProperty({...unflagged},'ok',{get(){assert.fail('ok accessor invoked');}})])
+    assert.equal(exec(503,body).data,null);
   for(const status of [401,403,409,429])assert.equal(exec(status,base).data,null);
 });
 

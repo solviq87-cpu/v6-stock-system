@@ -137,7 +137,8 @@ test('H7 basis/checklist: code+date labels, stale downgraded, cross-day prompt',
   // analyze/K线传期望日 + 末根/新鲜度标签
   assert.match(html, /analyzeView\(aRes\.d, \{ code, date: day10\(tradeDay\)/);
   assert.match(html, /klineFieldView\(kRes\.d, \{ code, date: day10\(tradeDay\)/);
-  assert.match(html, /klineFresh = freshness\(klineLastDay\)/);
+  assert.match(html, /klineFresh = snapshot \? '收盘复盘' : freshness\(klineLastDay\)/);
+  assert.match(html, /klineFresh !== 'fresh' \? '（降级，不计当日依据）'/);
   assert.match(html, /末根=' \+ fmt\(klineLastDay\)|末根=\$\{fmt\(klineLastDay\)\}/);
   // 跨日回前台:清派生区 + 明示过期
   const vis = seg("document.addEventListener('visibilitychange'", 'async function refreshAll');

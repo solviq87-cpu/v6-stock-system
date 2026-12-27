@@ -31,6 +31,8 @@ test('页面接线：edit 新鲜取数喂 fetched，view 不发，身份清残�
   assert.doesNotMatch(live, /\/api\/lock\/pending-status/);
   assert.match(live, /const path = '\/api\/devices'/);
   assert.match(live, /sessionRole \? loadAuthRoutes\(\) : null/);
+  const auth = live.slice(live.indexOf('async function loadAuthRoutes()'), live.indexOf('async function loadPools()'));
+  assert.match(auth, /await apiGet\(path\);\s+if \(identity !== gen\.identity \|\| market !== gen\.market \|\| sessionRole !== 'edit'\) return;\s+authPayloadAll\[path\] = stripSensitive\(data\)/);
   assert.match(live, /Object\.entries\(authPayloadAll/);
   assert.match(live, /authPayloadAll = \{\}; \/\/ 身份变化/);
 });
