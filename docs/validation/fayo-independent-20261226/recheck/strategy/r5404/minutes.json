@@ -1,0 +1,279 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "source": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+  "manifest": {
+    "target": "2026-12-21",
+    "names": [
+      "603109",
+      "603069",
+      "002617",
+      "600259",
+      "600123",
+      "600271",
+      "600784",
+      "600868",
+      "600160",
+      "600895",
+      "603383",
+      "002660",
+      "002119",
+      "002163",
+      "002320",
+      "002682"
+    ],
+    "base": "6cda112d8f7563ed25df742833c197677128edc62b43b2da2faacd11d798e834",
+    "priorMetadata": "5914d7784093abf4c092a2ac2ab1711a4aa4caa34cd74ad87156356988205cfa",
+    "trigger": "3d37e84b8f76fe0f9cb41c91991f3a70809d44ccdcf2fbc0ff8b85ba3752a31d",
+    "archive": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "boundSource": "7cd00b5c479135ffb000e49b54ad901d89f7c582f180f4d77d2b517a40a82cb5",
+    "governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49"
+  },
+  "receipts": [
+    {
+      "symbol": "sh603109",
+      "requestAt": "2026-12-27T06:07:45.224+00:00",
+      "receivedAt": "2026-12-27T06:07:48.979+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "aca82f5319f0a0b57845de613afffef8cd28e848b5626c95820c771af68fc8d2",
+      "bytes": 32647
+    },
+    {
+      "symbol": "sh603069",
+      "requestAt": "2026-12-27T06:08:08.990+00:00",
+      "receivedAt": "2026-12-27T06:08:13.288+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "05284a75d5c19210b49dc8d672a3b57a46e92498ccd1079185e0a0f196cec369",
+      "bytes": 32689
+    },
+    {
+      "symbol": "sz002617",
+      "requestAt": "2026-12-27T06:08:33.296+00:00",
+      "receivedAt": "2026-12-27T06:08:36.111+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "3a4bdb63df1d043df3701f090dc3125264ef5d8d586f03e1c0bde46b1e7f5b15",
+      "bytes": 32073
+    },
+    {
+      "symbol": "sh600259",
+      "requestAt": "2026-12-27T06:08:56.115+00:00",
+      "receivedAt": "2026-12-27T06:08:57.945+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "d5ffa3ba80ff824db7b60da497b0b39432e716a2fc0e7810734aa3e165776b27",
+      "bytes": 32795
+    },
+    {
+      "symbol": "sh600123",
+      "requestAt": "2026-12-27T06:09:17.947+00:00",
+      "receivedAt": "2026-12-27T06:09:21.702+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "e7216b54e242ebec651d58248b19bc7d23e39707ea3463f59eb951a86de346e6",
+      "bytes": 31733
+    },
+    {
+      "symbol": "sh600271",
+      "requestAt": "2026-12-27T06:09:41.706+00:00",
+      "receivedAt": "2026-12-27T06:09:44.742+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "e8a87e5f65c992e5dab5ab5c0daed3fb81699ef8eb31726ecb0fef3f401e38ad",
+      "bytes": 31773
+    },
+    {
+      "symbol": "sh600784",
+      "requestAt": "2026-12-27T06:10:04.751+00:00",
+      "receivedAt": "2026-12-27T06:10:07.032+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "5a51a6f4ff2e70d8edde682afc012d7d7a4d237a7b1104ca3c21fac31653e297",
+      "bytes": 31205
+    },
+    {
+      "symbol": "sh600868",
+      "requestAt": "2026-12-27T06:10:27.045+00:00",
+      "receivedAt": "2026-12-27T06:10:28.506+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "9b22f2d8bf6d4509d66098c6788bb93ee759f4af64500389166236100bb1e9a9",
+      "bytes": 31864
+    },
+    {
+      "symbol": "sh600160",
+      "requestAt": "2026-12-27T06:10:48.514+00:00",
+      "receivedAt": "2026-12-27T06:10:50.331+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "a51806e4dc124fac4654c2d125a14c3e20a3fda559931e7f9be2949d1a4db978",
+      "bytes": 32766
+    },
+    {
+      "symbol": "sh600895",
+      "requestAt": "2026-12-27T06:11:10.336+00:00",
+      "receivedAt": "2026-12-27T06:11:12.902+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "c1b7084ad6f78482764abb9759d9a7ea8a39ec9aaec59dc85801a291907e8138",
+      "bytes": 32979
+    },
+    {
+      "symbol": "sh603383",
+      "requestAt": "2026-12-27T06:11:32.903+00:00",
+      "receivedAt": "2026-12-27T06:11:35.012+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "9ce9d7f3221d998ea82c9523a3cc8f380fd2bcd2ec0cb3228dff4b82c352816b",
+      "bytes": 32583
+    },
+    {
+      "symbol": "sz002660",
+      "requestAt": "2026-12-27T06:11:55.020+00:00",
+      "receivedAt": "2026-12-27T06:11:57.170+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "ae3523472f7c49356fd1e1548b1f9b8cb1f124e7cbbb8451628631b7e8813589",
+      "bytes": 31776
+    },
+    {
+      "symbol": "sz002119",
+      "requestAt": "2026-12-27T06:12:17.176+00:00",
+      "receivedAt": "2026-12-27T06:12:19.347+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "66fff60ed58db3cf95b3a126cd91e91e73cdcd6c2901b86128f3b7f45f7733c3",
+      "bytes": 33073
+    },
+    {
+      "symbol": "sz002163",
+      "requestAt": "2026-12-27T06:12:39.354+00:00",
+      "receivedAt": "2026-12-27T06:12:43.458+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "6aa8abfdcfbf5f9f2a2876dd916f7239a34ef19354f47e9127fe91343712e664",
+      "bytes": 31962
+    },
+    {
+      "symbol": "sz002320",
+      "requestAt": "2026-12-27T06:13:03.463+00:00",
+      "receivedAt": "2026-12-27T06:13:07.907+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "3e96b2b2f9340b386bb5fd94b7018e4d87ccb57c9fd4991c096ab21b4770a843",
+      "bytes": 31865
+    },
+    {
+      "symbol": "sz002682",
+      "requestAt": "2026-12-27T06:13:27.912+00:00",
+      "receivedAt": "2026-12-27T06:13:30.266+00:00",
+      "rows": 240,
+      "targetRows": 48,
+      "sha256": "ab44bc58fc909a924edf87b30526af9b4ec796dffab6f3a957c9fedf7831b314",
+      "bytes": 31833
+    }
+  ],
+  "quality": {
+    "matched": 16
+  },
+  "archivedTotal": 43,
+  "rowsAvailable": 11,
+  "unavailable": 32,
+  "groups": {
+    "native": {
+      "observations": 11,
+      "matched": 11,
+      "unusable": 0,
+      "atUpper": 1,
+      "belowAt0935": 4,
+      "belowAt1000": 4,
+      "belowAtClose": 4,
+      "openingAbove3": 1,
+      "gap3CloseBelow": 1
+    },
+    "trap": {
+      "observations": 3,
+      "matched": 3,
+      "unusable": 0,
+      "atUpper": 0,
+      "belowAt0935": 1,
+      "belowAt1000": 1,
+      "belowAtClose": 1,
+      "openingAbove3": 0,
+      "gap3CloseBelow": 0
+    },
+    "noTrap": {
+      "observations": 8,
+      "matched": 8,
+      "unusable": 0,
+      "atUpper": 1,
+      "belowAt0935": 3,
+      "belowAt1000": 3,
+      "belowAtClose": 3,
+      "openingAbove3": 1,
+      "gap3CloseBelow": 1
+    },
+    "markedFive": {
+      "observations": 5,
+      "matched": 5,
+      "unusable": 0,
+      "atUpper": 2,
+      "belowAt0935": 4,
+      "belowAt1000": 5,
+      "belowAtClose": 5,
+      "openingAbove3": 5,
+      "gap3CloseBelow": 5
+    },
+    "poolDisagreement": {
+      "observations": 1,
+      "matched": 1,
+      "unusable": 0,
+      "atUpper": 0,
+      "belowAt0935": 0,
+      "belowAt1000": 0,
+      "belowAtClose": 0,
+      "openingAbove3": 1,
+      "gap3CloseBelow": 0
+    },
+    "phase1": {
+      "observations": 1,
+      "matched": 1,
+      "unusable": 0,
+      "atUpper": 0,
+      "belowAt0935": 1,
+      "belowAt1000": 1,
+      "belowAtClose": 0,
+      "openingAbove3": 0,
+      "gap3CloseBelow": 0
+    },
+    "phase2": {
+      "observations": 2,
+      "matched": 2,
+      "unusable": 0,
+      "atUpper": 1,
+      "belowAt0935": 1,
+      "belowAt1000": 1,
+      "belowAtClose": 1,
+      "openingAbove3": 1,
+      "gap3CloseBelow": 1
+    },
+    "phase3": {
+      "observations": 8,
+      "matched": 8,
+      "unusable": 0,
+      "atUpper": 0,
+      "belowAt0935": 2,
+      "belowAt1000": 2,
+      "belowAtClose": 3,
+      "openingAbove3": 0,
+      "gap3CloseBelow": 0
+    }
+  },
+  "bias": "The 11 archived decisions are a partial sample. The extra high-open and miss cases are outcome-selected checks. Neither group estimates a market-wide rate. Signals at phases 1 and 2 are indicative. Late receipt times are never moved to the original clock.",
+  "derived": "39b7ceccebef85799b4b7f434021b83c49c35a6107e53888899209b7d501abac",
+  "indicativeBars": 106,
+  "observedWithin15s": 9,
+  "recordedWithin15s": 1,
+  "sameAsOpen": 9
+}

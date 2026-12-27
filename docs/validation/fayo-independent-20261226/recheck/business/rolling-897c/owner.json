@@ -1,0 +1,45 @@
+{
+  "base": {
+    "at": "2026-12-27 06:15:40 UTC",
+    "base": "897c017768298a331107ed202c4399db5ee67882",
+    "head": "integration/fayo-wb129-phoenix-20261226",
+    "status": "identical",
+    "ahead": 0,
+    "behind": 0,
+    "changed": 0,
+    "ownerLike": 0
+  },
+  "observedAt": "2026-12-27 06:17:58 UTC",
+  "branchQueries": {
+    "20261227": {
+      "total": 0,
+      "complete": true,
+      "related": 0
+    },
+    "owner": {
+      "total": 0,
+      "complete": true,
+      "related": 0
+    }
+  },
+  "scope": "GitHub project metadata only. No delivery inference outside the visible records.",
+  "comments": {
+    "n": 23,
+    "withBody": 23,
+    "last": 8113519801,
+    "exact": [],
+    "scopeMatches": [
+      8085091676,
+      8112805255
+    ],
+    "relatedCount": 2
+  },
+  "endAt": "2026-12-27 06:18:01 UTC",
+  "pull": {
+    "number": 1151,
+    "state": "open",
+    "updated": "2026-12-27T06:08:30Z",
+    "sha": "897c017768298a331107ed202c4399db5ee67882"
+  },
+  "queryNotes": "Direct PR and branch comparison agree. The dated open pull search omitted #1151, so no conclusion about other unindexed work. Exact authorized title matches counted in visible #1151 comments only. Scope mentions do not establish integration."
+}

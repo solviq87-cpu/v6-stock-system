@@ -1,0 +1,332 @@
+{
+  "originalPin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "candidate": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "source": "src/core/taskbook-real-verification-runtime.cjs",
+  "consumer": "src/core/factor-learning-reliability.js",
+  "earlierProposal": "65ca1f9d4508417d8786f37f548d37c398a779f4d626f847cab6367a1d4bf34c",
+  "wb122": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "rows": 545,
+  "csv": "ad56c6a118a4c76a18f1a99eb6ee4003d71f83c86a3d00d058036226929c3db8",
+  "n": {
+    "icReversed": 27,
+    "effectChanged": 16,
+    "stateChanged": 23,
+    "warningChanged": 129,
+    "alertOnlyBefore": 9,
+    "alertOnlyAfter": 2
+  },
+  "date": {
+    "qlib_sumd20": [
+      {
+        "day": "2026-09-10",
+        "alertOnly": "after"
+      }
+    ],
+    "qlib_wvma20": [
+      {
+        "day": "2026-09-14",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-15",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-16",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-18",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-21",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-22",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-09-23",
+        "alertOnly": "before"
+      }
+    ],
+    "qlib_vsumd20": [
+      {
+        "day": "2026-09-15",
+        "alertOnly": "after"
+      }
+    ],
+    "qlib_cord20": [
+      {
+        "day": "2026-10-08",
+        "alertOnly": "before"
+      },
+      {
+        "day": "2026-10-09",
+        "alertOnly": "before"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "day": "2026-09-10",
+      "monitorBefore": "paused-shadow-cooldown",
+      "monitorAfter": "paused-shadow-decay"
+    }
+  ],
+  "original": {
+    "fileSha": "06db70230bca58c276672f081ea9bf7d34b0787169c8ea59ac2551cfa9451dd2",
+    "consumerSha": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81",
+    "ledger": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2",
+    "head": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+    "monitor": {
+      "paused-shadow-cooldown": 39,
+      "paused-shadow-decay": 70
+    },
+    "charged": [
+      "2026-08-17",
+      "2026-09-10",
+      "2026-10-14",
+      "2026-11-09",
+      "2026-12-03"
+    ],
+    "inspectedAlongsideDecay": [
+      "2026-10-14",
+      "2026-11-09",
+      "2026-12-03"
+    ],
+    "episodes": {
+      "qlib_cord20": [
+        {
+          "trigger": "2026-10-08",
+          "end": "2026-12-25",
+          "days": 57,
+          "exit": null,
+          "onset": {
+            "early": -0.2559292307692308,
+            "recent": -0.04422881481481479,
+            "mean": -0.14808184905660374
+          }
+        }
+      ],
+      "qlib_vsumd20": [
+        {
+          "trigger": "2026-09-16",
+          "end": "2026-12-25",
+          "days": 67,
+          "exit": null,
+          "onset": {
+            "early": -0.10300890476190475,
+            "recent": -0.04814209090909092,
+            "mean": -0.07493751162790697
+          }
+        }
+      ],
+      "qlib_wvma20": [
+        {
+          "trigger": "2026-09-14",
+          "end": "2026-09-23",
+          "days": 8,
+          "exit": "2026-09-24",
+          "onset": {
+            "early": -0.12813875000000002,
+            "recent": -0.04795585714285714,
+            "mean": -0.08706946341463416
+          },
+          "onExit": {
+            "state": "观察",
+            "early": -0.11832745833333334,
+            "recent": -0.054104559999999996,
+            "mean": -0.08556067346938778
+          }
+        }
+      ],
+      "amihud_illiq20_rmb": [],
+      "qlib_sumd20": [
+        {
+          "trigger": "2026-09-11",
+          "end": "2026-12-25",
+          "days": 70,
+          "exit": null,
+          "onset": {
+            "early": -0.31290694999999996,
+            "recent": -0.034681099999999986,
+            "mean": -0.17379402500000002
+          }
+        }
+      ]
+    },
+    "validObservations": {
+      "qlib_cord20": 109,
+      "qlib_vsumd20": 109,
+      "qlib_wvma20": 109,
+      "amihud_illiq20_rmb": 0,
+      "qlib_sumd20": 109
+    },
+    "promotions": 0,
+    "productionWeightsChanged": false,
+    "recovery": {
+      "mode": "isolated-real-restore-drill",
+      "restoredTo": "2026-10-27",
+      "isolatedScope": "in-run-immutable-ledger-replay-no-disk-write",
+      "restoredLedgerRecords": 69,
+      "expectedLedgerRecords": 69,
+      "dataPreserved": true,
+      "budgetPreserved": true,
+      "chainPreserved": true,
+      "restoredBudget": {
+        "usedTrials": 3,
+        "remainingTrials": 3,
+        "allTimeTrialCount": 3,
+        "status": "budget-available"
+      },
+      "checkpointBudget": {
+        "usedTrials": 3,
+        "remainingTrials": 3,
+        "allTimeTrialCount": 3,
+        "status": "budget-available",
+        "manifestDayCount": 346
+      },
+      "consumer": "factor-global-trial-budget.assessGlobalTrialBudget",
+      "declaration": "真实隔离回放到检查点并逐项核对试验留账指纹、版本链指针与预算未丢，不以指针存在冒充可回滚"
+    },
+    "budget": {
+      "maxTrials": 6,
+      "windowDays": 90,
+      "usedTrials": 5,
+      "remainingTrials": 1,
+      "status": "budget-available",
+      "forcedToExhaust": false
+    }
+  },
+  "unique": {
+    "fileSha": "5ca9ff5cf3c3f3dc4dc75c946fe8d9f608eb68c4eca6b1604cefafaa68d84695",
+    "consumerSha": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81",
+    "ledger": "02eda09f6b80844d9cae2f202aad9332c43958ae9590a40e0334941cd91292a2",
+    "head": "7534864a0d87cda8fa0817fdd15e72793bb242f996a3209a14776b6f352f6b2c",
+    "monitor": {
+      "paused-shadow-cooldown": 38,
+      "paused-shadow-decay": 71
+    },
+    "charged": [
+      "2026-08-17",
+      "2026-09-10",
+      "2026-10-14",
+      "2026-11-09",
+      "2026-12-03"
+    ],
+    "inspectedAlongsideDecay": [
+      "2026-09-10",
+      "2026-10-14",
+      "2026-11-09",
+      "2026-12-03"
+    ],
+    "episodes": {
+      "qlib_cord20": [
+        {
+          "trigger": "2026-10-12",
+          "end": "2026-12-25",
+          "days": 55,
+          "exit": null,
+          "onset": {
+            "early": -0.236405037037037,
+            "recent": -0.048652464285714285,
+            "mean": -0.14082190909090905
+          }
+        }
+      ],
+      "qlib_vsumd20": [
+        {
+          "trigger": "2026-09-15",
+          "end": "2026-12-25",
+          "days": 68,
+          "exit": null,
+          "onset": {
+            "early": -0.10677642857142858,
+            "recent": -0.036842476190476176,
+            "mean": -0.07180945238095238
+          }
+        }
+      ],
+      "qlib_wvma20": [
+        {
+          "trigger": "2026-09-17",
+          "end": "2026-09-17",
+          "days": 1,
+          "exit": "2026-09-18",
+          "onset": {
+            "early": -0.12241,
+            "recent": -0.04831095454545453,
+            "mean": -0.08536047727272728
+          },
+          "onExit": {
+            "state": "观察",
+            "early": -0.12241,
+            "recent": -0.05134643478260869,
+            "mean": -0.08608862222222223
+          }
+        }
+      ],
+      "amihud_illiq20_rmb": [],
+      "qlib_sumd20": [
+        {
+          "trigger": "2026-09-10",
+          "end": "2026-12-25",
+          "days": 71,
+          "exit": null,
+          "onset": {
+            "early": -0.26687557894736846,
+            "recent": -0.039459600000000004,
+            "mean": -0.15025200000000008
+          }
+        }
+      ]
+    },
+    "validObservations": {
+      "qlib_cord20": 109,
+      "qlib_vsumd20": 109,
+      "qlib_wvma20": 109,
+      "amihud_illiq20_rmb": 0,
+      "qlib_sumd20": 109
+    },
+    "promotions": 0,
+    "productionWeightsChanged": false,
+    "recovery": {
+      "mode": "isolated-real-restore-drill",
+      "restoredTo": "2026-10-27",
+      "isolatedScope": "in-run-immutable-ledger-replay-no-disk-write",
+      "restoredLedgerRecords": 69,
+      "expectedLedgerRecords": 69,
+      "dataPreserved": true,
+      "budgetPreserved": true,
+      "chainPreserved": true,
+      "restoredBudget": {
+        "usedTrials": 3,
+        "remainingTrials": 3,
+        "allTimeTrialCount": 3,
+        "status": "budget-available"
+      },
+      "checkpointBudget": {
+        "usedTrials": 3,
+        "remainingTrials": 3,
+        "allTimeTrialCount": 3,
+        "status": "budget-available",
+        "manifestDayCount": 346
+      },
+      "consumer": "factor-global-trial-budget.assessGlobalTrialBudget",
+      "declaration": "真实隔离回放到检查点并逐项核对试验留账指纹、版本链指针与预算未丢，不以指针存在冒充可回滚"
+    },
+    "budget": {
+      "maxTrials": 6,
+      "windowDays": 90,
+      "usedTrials": 5,
+      "remainingTrials": 1,
+      "status": "budget-available",
+      "forcedToExhaust": false
+    }
+  },
+  "basis": "WB122 fixed 24, 109 reporting days, paired historical diagnostics. Input availability, corporate actions and duplicated forward receipt identity are separate questions. Per-factor threshold crossing is not model recovery, an inspection approval, an executed rollback or a prospective claim.",
+  "csvEqualPreviouslyRecovered": true
+}

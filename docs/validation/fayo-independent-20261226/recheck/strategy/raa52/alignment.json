@@ -1,0 +1,2185 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "source": {
+    "wb129-research-evidence.cjs": "709b94a13af91f94dd994dd89e6e1228dc6eebd5a4d04b2d2581ae15abc973d5",
+    "total-taskbook-closure-runtime.cjs": "25117571375e41782c9c87f48f229ae06bddd982d1d0fb00fb148f88b1a39f23",
+    "taskbook-real-verification-runtime.cjs": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673",
+    "evolution-research-statistics.js": "3383c27d0b4654ea7ed5455aa02079abb48e610bb533e31a0eb22d2e954c780a",
+    "factor-redundancy.js": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b"
+  },
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "runAt": "2026-12-27T05:41:34.399Z",
+  "training": {
+    "idList": [
+      "qlib_cord20",
+      "qlib_vsumd20",
+      "qlib_wvma20",
+      "qlib_sumd20"
+    ],
+    "excluded": [
+      "amihud_illiq20_rmb"
+    ],
+    "counts": {
+      "qlib_cord20": 259,
+      "qlib_vsumd20": 259,
+      "qlib_wvma20": 259,
+      "qlib_sumd20": 259
+    },
+    "lastTrainingSignal": "2026-07-16",
+    "lastTrainingTarget": "2026-07-17",
+    "firstEvaluation": "2026-07-20",
+    "lastDate": "2026-12-25",
+    "method": "training-fold-only-fit",
+    "fingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+    "weights": {
+      "qlib_cord20": 0.04118052100098002,
+      "qlib_vsumd20": 1.968409445392335,
+      "qlib_wvma20": 1.2066472618878963,
+      "qlib_sumd20": 0.7837627717187885
+    },
+    "orientation": {
+      "qlib_cord20": -1,
+      "qlib_vsumd20": -1,
+      "qlib_wvma20": -1,
+      "qlib_sumd20": 1
+    }
+  },
+  "membership": {
+    "withCandidateFactor": {
+      "n": 109,
+      "daysWithTies": 0,
+      "sha": "48c366412a0c13ea811c0471d01335e6a2e31372cb07a7102238d307dec148d6",
+      "first": [
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600030",
+          "w": 1
+        },
+        {
+          "symbol": "002594",
+          "w": 1
+        }
+      ]
+    },
+    "withoutCandidateFactor": {
+      "n": 109,
+      "daysWithTies": 0,
+      "sha": "465ded39fecf57db38aa4e42342eb2a78dd68e832cf3ae63dddcc8a9dc57309d",
+      "first": [
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600030",
+          "w": 1
+        },
+        {
+          "symbol": "300750",
+          "w": 1
+        }
+      ]
+    }
+  },
+  "outcomes": [
+    {
+      "h": 1,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 108,
+          "first": "2026-07-20",
+          "last": "2026-12-24",
+          "arithmeticGrossPct": -0.6905,
+          "arithmeticNetPct": -23.3705,
+          "skipped": []
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 108,
+          "first": "2026-07-20",
+          "last": "2026-12-24",
+          "arithmeticGrossPct": 4.86,
+          "arithmeticNetPct": -17.82,
+          "skipped": []
+        }
+      ],
+      "marginal": "paired-evaluated"
+    },
+    {
+      "h": 3,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 106,
+          "first": "2026-07-20",
+          "last": "2026-12-22",
+          "arithmeticGrossPct": -3.4399,
+          "arithmeticNetPct": -25.6999,
+          "skipped": []
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 106,
+          "first": "2026-07-20",
+          "last": "2026-12-22",
+          "arithmeticGrossPct": 12.7879,
+          "arithmeticNetPct": -9.4721,
+          "skipped": []
+        }
+      ],
+      "marginal": "paired-evaluated"
+    },
+    {
+      "h": 5,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 104,
+          "first": "2026-07-20",
+          "last": "2026-12-18",
+          "arithmeticGrossPct": 5.5568,
+          "arithmeticNetPct": -16.2832,
+          "skipped": []
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 104,
+          "first": "2026-07-20",
+          "last": "2026-12-18",
+          "arithmeticGrossPct": 17.9428,
+          "arithmeticNetPct": -3.8972,
+          "skipped": []
+        }
+      ],
+      "marginal": "harmful-factor-change-detected"
+    },
+    {
+      "h": 10,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 99,
+          "first": "2026-07-20",
+          "last": "2026-12-11",
+          "arithmeticGrossPct": 13.2995,
+          "arithmeticNetPct": -7.4905,
+          "skipped": []
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 99,
+          "first": "2026-07-20",
+          "last": "2026-12-11",
+          "arithmeticGrossPct": -10.5803,
+          "arithmeticNetPct": -31.3703,
+          "skipped": []
+        }
+      ],
+      "marginal": "incomparable-evidence"
+    },
+    {
+      "h": 20,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 89,
+          "first": "2026-07-20",
+          "last": "2026-11-27",
+          "arithmeticGrossPct": -71.2094,
+          "arithmeticNetPct": -89.8994,
+          "skipped": []
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 89,
+          "first": "2026-07-20",
+          "last": "2026-11-27",
+          "arithmeticGrossPct": -81.6157,
+          "arithmeticNetPct": -100.3057,
+          "skipped": []
+        }
+      ],
+      "marginal": "incomparable-evidence"
+    }
+  ],
+  "controls": {
+    "missing": {
+      "n": 31,
+      "excluded": 5,
+      "firstMissing": {
+        "from": "2026-07-31",
+        "to": "2026-08-05"
+      },
+      "invalid": 1,
+      "pbo": "not-evaluated",
+      "dsr": "not-evaluated",
+      "complete": false
+    },
+    "duplicated": {
+      "n": 31,
+      "excluded": 5,
+      "firstMissing": {
+        "from": "2026-08-10",
+        "to": "2026-08-13"
+      },
+      "invalid": 1,
+      "pbo": "not-evaluated",
+      "dsr": "not-evaluated",
+      "complete": false
+    },
+    "clipped": {
+      "n": 31,
+      "excluded": 5,
+      "firstMissing": {
+        "from": "2026-07-20",
+        "to": "2026-07-23"
+      },
+      "invalid": 1,
+      "pbo": "not-evaluated",
+      "dsr": "not-evaluated",
+      "complete": false
+    },
+    "negativeCost": {
+      "n": 0,
+      "excluded": 36,
+      "firstMissing": {
+        "from": "2026-07-20",
+        "to": "2026-07-23"
+      },
+      "invalid": 32,
+      "pbo": "not-evaluated",
+      "dsr": "not-evaluated",
+      "complete": false
+    },
+    "tailOnly": {
+      "n": 32,
+      "excluded": 4,
+      "firstMissing": null,
+      "invalid": 0,
+      "pbo": "evaluated",
+      "dsr": "evaluated",
+      "complete": true
+    },
+    "noValues": {
+      "n": 0,
+      "excluded": 36,
+      "firstMissing": {
+        "from": "2026-07-20",
+        "to": "2026-07-23"
+      },
+      "invalid": 32,
+      "pbo": "not-evaluated",
+      "dsr": "not-evaluated",
+      "complete": false
+    }
+  },
+  "masked": [
+    {
+      "h": 1,
+      "flags": 11,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 103,
+          "first": "2026-07-20",
+          "last": "2026-12-24",
+          "arithmeticGrossPct": -0.2055,
+          "arithmeticNetPct": -21.8355,
+          "skipped": [
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-15",
+            "2026-12-10",
+            "2026-12-17"
+          ]
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 105,
+          "first": "2026-07-20",
+          "last": "2026-12-24",
+          "arithmeticGrossPct": 4.8744,
+          "arithmeticNetPct": -17.1756,
+          "skipped": [
+            "2026-08-07",
+            "2026-12-10",
+            "2026-12-17"
+          ]
+        }
+      ],
+      "pairedDays": 103,
+      "matchedMeanDifferenceBP": -2.2133941747572807
+    },
+    {
+      "h": 3,
+      "flags": 33,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 99,
+          "first": "2026-07-20",
+          "last": "2026-12-22",
+          "arithmeticGrossPct": 0.0694,
+          "arithmeticNetPct": -20.7206,
+          "skipped": [
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-28",
+            "2026-12-10",
+            "2026-12-17"
+          ]
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 101,
+          "first": "2026-07-20",
+          "last": "2026-12-22",
+          "arithmeticGrossPct": 9.4223,
+          "arithmeticNetPct": -11.7877,
+          "skipped": [
+            "2026-08-07",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-12-10",
+            "2026-12-17"
+          ]
+        }
+      ],
+      "pairedDays": 99,
+      "matchedMeanDifferenceBP": -6.024552525252525
+    },
+    {
+      "h": 5,
+      "flags": 54,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 89,
+          "first": "2026-07-20",
+          "last": "2026-12-18",
+          "arithmeticGrossPct": 13.8862,
+          "arithmeticNetPct": -4.8038,
+          "skipped": [
+            "2026-07-24",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-14",
+            "2026-12-17"
+          ]
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 93,
+          "first": "2026-07-20",
+          "last": "2026-12-18",
+          "arithmeticGrossPct": 15.0789,
+          "arithmeticNetPct": -4.4511,
+          "skipped": [
+            "2026-08-07",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-10",
+            "2026-12-14",
+            "2026-12-17"
+          ]
+        }
+      ],
+      "pairedDays": 89,
+      "matchedMeanDifferenceBP": 9.53918426966292
+    },
+    {
+      "h": 10,
+      "flags": 99,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 77,
+          "first": "2026-07-21",
+          "last": "2026-12-08",
+          "arithmeticGrossPct": 0.3842,
+          "arithmeticNetPct": -15.7858,
+          "skipped": [
+            "2026-07-20",
+            "2026-07-24",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-16",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11"
+          ]
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 83,
+          "first": "2026-07-20",
+          "last": "2026-12-11",
+          "arithmeticGrossPct": -22.8218,
+          "arithmeticNetPct": -40.2518,
+          "skipped": [
+            "2026-08-07",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-21",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-09",
+            "2026-12-10"
+          ]
+        }
+      ],
+      "pairedDays": 76,
+      "matchedMeanDifferenceBP": 58.91955263157895
+    },
+    {
+      "h": 20,
+      "flags": 165,
+      "arms": [
+        {
+          "arm": "withCandidateFactor",
+          "tradingDays": 58,
+          "first": "2026-07-21",
+          "last": "2026-11-25",
+          "arithmeticGrossPct": -59.146,
+          "arithmeticNetPct": -71.326,
+          "skipped": [
+            "2026-07-20",
+            "2026-07-24",
+            "2026-07-29",
+            "2026-07-30",
+            "2026-07-31",
+            "2026-08-03",
+            "2026-08-07",
+            "2026-08-17",
+            "2026-08-21",
+            "2026-08-24",
+            "2026-08-25",
+            "2026-08-27",
+            "2026-08-31",
+            "2026-09-01",
+            "2026-09-02",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-16",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-11-13",
+            "2026-11-16",
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-26",
+            "2026-11-27"
+          ]
+        },
+        {
+          "arm": "withoutCandidateFactor",
+          "tradingDays": 63,
+          "first": "2026-07-21",
+          "last": "2026-11-25",
+          "arithmeticGrossPct": -56.4308,
+          "arithmeticNetPct": -69.6608,
+          "skipped": [
+            "2026-07-20",
+            "2026-07-30",
+            "2026-07-31",
+            "2026-08-07",
+            "2026-08-17",
+            "2026-08-21",
+            "2026-08-24",
+            "2026-08-25",
+            "2026-08-27",
+            "2026-08-28",
+            "2026-08-31",
+            "2026-09-01",
+            "2026-09-02",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-21",
+            "2026-11-13",
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-26",
+            "2026-11-27"
+          ]
+        }
+      ],
+      "pairedDays": 56,
+      "matchedMeanDifferenceBP": 38.686867857142836
+    }
+  ],
+  "eligibility": "Historical replay. Not a witnessed holdout, executable P&L, calibrated probability or approval.",
+  "native": {
+    "columns": [
+      "original-strategy",
+      "simple-baseline",
+      "with-candidate-factor",
+      "without-candidate-factor"
+    ],
+    "blocks": 8,
+    "rows": 32,
+    "censored": 4,
+    "clock": 3,
+    "stepFeeRate": 0.0021,
+    "sharpes": [
+      -0.013612105674576217,
+      -0.3967225665589737,
+      -0.28495842251947107,
+      -0.21865658720492162
+    ],
+    "dsr": {
+      "schemaVersion": 1,
+      "status": "evaluated",
+      "probability": 0.1538853040745336,
+      "z": -1.0199111909813523,
+      "observedSharpe": -0.013612105674576217,
+      "expectedMaximumSharpe": 0.16938861929991164,
+      "observations": 32,
+      "independentTrials": 4,
+      "disclosedTrials": 4,
+      "trialSharpeVariance": 0.025920028214389313,
+      "skewness": -0.14897188056539357,
+      "kurtosis": 2.1988213710961046,
+      "momentEstimator": "population-central-moments; sample-standard-deviation Sharpe",
+      "units": "Sharpe per observation; returns may be decimals or percentage points consistently",
+      "reference": "https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf",
+      "limitations": [
+        "有效独立试验数是显式研究假设，不由保留下来的赢家推断",
+        "期望最大值使用论文极值近似；小试验数近似误差更大",
+        "此概率不是实盘成功概率或交易许可"
+      ],
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "pbo": {
+      "schemaVersion": 1,
+      "status": "evaluated",
+      "probability": 0.12857142857142856,
+      "blocks": 8,
+      "observations": 32,
+      "candidates": 4,
+      "totalSplits": 70,
+      "splits": [
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            2,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            2,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            3,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            3,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            3,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            1,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            3,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            3,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 2,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.4,
+              "logit": -0.4054651081081643
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            2,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            3,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            4,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            0,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.4,
+              "logit": -0.4054651081081643
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            3,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            3,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            2,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            3,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            4,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            4,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            1,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "winners": [
+            {
+              "candidate": 1,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            4,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 3,
+              "relativeRank": 0.4,
+              "logit": -0.4054651081081643
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 1,
+              "relativeRank": 0.2,
+              "logit": -1.3862943611198906
+            }
+          ],
+          "failureFraction": 1
+        },
+        {
+          "trainingBlocks": [
+            2,
+            4,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            2,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            3,
+            4,
+            5,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            3,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.6,
+              "logit": 0.4054651081081642
+            }
+          ],
+          "failureFraction": 0
+        },
+        {
+          "trainingBlocks": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            {
+              "candidate": 0,
+              "relativeRank": 0.8,
+              "logit": 1.3862943611198908
+            }
+          ],
+          "failureFraction": 0
+        }
+      ],
+      "method": "CSCV-all-combinations-Sharpe-midrank",
+      "reference": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+      "limitations": [
+        "条件概率针对所披露的搜索空间；缺少被淘汰试验会低估选择风险",
+        "输入必须是不重叠同期收益，不接受重叠标签冒充独立日收益"
+      ],
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "bootstrap": {
+      "schemaVersion": 1,
+      "status": "evaluated",
+      "estimate": -0.00010375460557867852,
+      "interval": [
+        -0.0022196837533646537,
+        0.0018132108723375548
+      ],
+      "confidence": 0.95,
+      "seed": 20261126,
+      "blockLength": 5,
+      "replications": 500,
+      "observations": 32,
+      "method": "circular-moving-block-percentile",
+      "limitations": [
+        "保留区块内依赖；区块长度为预先指定假设，置信区间不校正搜索选择",
+        "结构变化、共同冲击与极少数尾部事件可能未被充分覆盖"
+      ],
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "scenarioOnly": true,
+    "independenceVerified": false,
+    "certified": false
+  },
+  "intervals": [
+    {
+      "from": "2026-07-20",
+      "to": "2026-07-23",
+      "used": true,
+      "values": [
+        0.010068710062639319,
+        -0.003760539683221209,
+        0.02995074040960799,
+        0.013767407924046404
+      ]
+    },
+    {
+      "from": "2026-07-23",
+      "to": "2026-07-28",
+      "used": true,
+      "values": [
+        0.0031823314290000404,
+        -0.0025830245361954107,
+        -0.00019763919344806258,
+        0.002512294713821417
+      ]
+    },
+    {
+      "from": "2026-07-28",
+      "to": "2026-07-31",
+      "used": true,
+      "values": [
+        0.004687383904287357,
+        0.0022414402435078085,
+        0.009042686845045722,
+        -0.0038939788370165873
+      ]
+    },
+    {
+      "from": "2026-07-31",
+      "to": "2026-08-05",
+      "used": true,
+      "values": [
+        -0.006503889335311097,
+        -0.00912001675106755,
+        -0.03166385128820215,
+        0.009278247790373229
+      ]
+    },
+    {
+      "from": "2026-08-05",
+      "to": "2026-08-10",
+      "used": true,
+      "values": [
+        0.008884124176519625,
+        0.0003627364977762948,
+        0.0074234728939370775,
+        0.005482229583218645
+      ]
+    },
+    {
+      "from": "2026-08-10",
+      "to": "2026-08-13",
+      "used": true,
+      "values": [
+        -0.007431988537911716,
+        -0.007892682642439364,
+        -0.022577051890389055,
+        -0.011537893603742355
+      ]
+    },
+    {
+      "from": "2026-08-13",
+      "to": "2026-08-18",
+      "used": true,
+      "values": [
+        0.00678438464795561,
+        0.0009996338395659166,
+        0.0038017493640591926,
+        0.0027511567861724373
+      ]
+    },
+    {
+      "from": "2026-08-18",
+      "to": "2026-08-21",
+      "used": true,
+      "values": [
+        0.0008141439553692731,
+        -0.0075053212742760556,
+        -0.008594349365581455,
+        0.014202921707870075
+      ]
+    },
+    {
+      "from": "2026-08-21",
+      "to": "2026-08-26",
+      "used": true,
+      "values": [
+        0.004996652309192218,
+        0.008062725823241745,
+        0.011399693555510071,
+        0.01038226333156711
+      ]
+    },
+    {
+      "from": "2026-08-26",
+      "to": "2026-08-31",
+      "used": true,
+      "values": [
+        0.007113178280727217,
+        -0.0035154286436129834,
+        0.018051885464657635,
+        -0.012509076049057377
+      ]
+    },
+    {
+      "from": "2026-08-31",
+      "to": "2026-09-03",
+      "used": true,
+      "values": [
+        -0.009574521558064153,
+        0.0014982955684943455,
+        -0.007959269077597808,
+        -0.007959269077597808
+      ]
+    },
+    {
+      "from": "2026-09-03",
+      "to": "2026-09-08",
+      "used": true,
+      "values": [
+        -0.002651527484729521,
+        -0.004054054768603654,
+        -0.005427069029981468,
+        0.014959649566646638
+      ]
+    },
+    {
+      "from": "2026-09-08",
+      "to": "2026-09-11",
+      "used": true,
+      "values": [
+        0.00422976200169578,
+        -0.011855873587009791,
+        -0.030988552124684654,
+        -0.038065410376142195
+      ]
+    },
+    {
+      "from": "2026-09-11",
+      "to": "2026-09-16",
+      "used": true,
+      "values": [
+        -0.012001357735353713,
+        -0.010779343314430201,
+        -0.015779149320966024,
+        -0.0017115999228854983
+      ]
+    },
+    {
+      "from": "2026-09-16",
+      "to": "2026-09-21",
+      "used": true,
+      "values": [
+        0.000414550205470432,
+        -0.00447838861737504,
+        -0.006555273178126986,
+        -0.0014100281776071588
+      ]
+    },
+    {
+      "from": "2026-09-21",
+      "to": "2026-09-24",
+      "used": true,
+      "values": [
+        -0.007636107593283481,
+        0.0018427314515441218,
+        -0.024757282460787233,
+        -0.021526470173521606
+      ]
+    },
+    {
+      "from": "2026-09-24",
+      "to": "2026-09-30",
+      "used": true,
+      "values": [
+        0.014984503693891371,
+        0.01124123462369142,
+        -0.007204804793326081,
+        0.0073172171283557574
+      ]
+    },
+    {
+      "from": "2026-09-30",
+      "to": "2026-10-12",
+      "used": true,
+      "values": [
+        -0.01024660162953639,
+        0.002351408364155816,
+        0.023411587431641623,
+        0.027322658993480076
+      ]
+    },
+    {
+      "from": "2026-10-12",
+      "to": "2026-10-15",
+      "used": true,
+      "values": [
+        -0.01645607192097287,
+        -0.011389639905596827,
+        -0.014964983394259002,
+        -0.01436481378109511
+      ]
+    },
+    {
+      "from": "2026-10-15",
+      "to": "2026-10-20",
+      "used": true,
+      "values": [
+        0.0008096541231823462,
+        0.0009212422623952055,
+        0.004406775446401445,
+        -0.004049412153343646
+      ]
+    },
+    {
+      "from": "2026-10-20",
+      "to": "2026-10-23",
+      "used": true,
+      "values": [
+        -0.008339852034292439,
+        -0.009180512912172811,
+        -0.024068879520480202,
+        -0.027779819584834775
+      ]
+    },
+    {
+      "from": "2026-10-23",
+      "to": "2026-10-28",
+      "used": true,
+      "values": [
+        0.00800849633830869,
+        0.00019567352639304758,
+        0.01520964517564627,
+        -0.0168983160410916
+      ]
+    },
+    {
+      "from": "2026-10-28",
+      "to": "2026-11-02",
+      "used": true,
+      "values": [
+        0.006741452195739406,
+        0.010218359299448476,
+        -0.018790262117804324,
+        -0.021365595674213478
+      ]
+    },
+    {
+      "from": "2026-11-02",
+      "to": "2026-11-05",
+      "used": true,
+      "values": [
+        -0.008378823048299955,
+        0.00017731324717695784,
+        -0.011985565080769534,
+        0.006229692962717026
+      ]
+    },
+    {
+      "from": "2026-11-05",
+      "to": "2026-11-10",
+      "used": true,
+      "values": [
+        -0.005752532216766859,
+        0.0016741509602655746,
+        0.0005145938713244647,
+        -0.002780037155008741
+      ]
+    },
+    {
+      "from": "2026-11-10",
+      "to": "2026-11-13",
+      "used": true,
+      "values": [
+        0.005798208193311227,
+        -0.0031760368216479096,
+        -0.0029167384115067474,
+        -0.01303882077836871
+      ]
+    },
+    {
+      "from": "2026-11-13",
+      "to": "2026-11-18",
+      "used": true,
+      "values": [
+        0.010107658678662812,
+        -0.007702977382871734,
+        0.019720279082403147,
+        0.016918301206714448
+      ]
+    },
+    {
+      "from": "2026-11-18",
+      "to": "2026-11-23",
+      "used": true,
+      "values": [
+        -0.0036864068711482956,
+        0.003311893583942016,
+        -0.025966517498861807,
+        -0.04330277435758523
+      ]
+    },
+    {
+      "from": "2026-11-23",
+      "to": "2026-11-26",
+      "used": true,
+      "values": [
+        -0.0016276153989656095,
+        -0.008152356429830254,
+        -0.01527103295294574,
+        -0.03656891847744004
+      ]
+    },
+    {
+      "from": "2026-11-26",
+      "to": "2026-12-01",
+      "used": true,
+      "values": [
+        0.000057151534599508835,
+        -0.003485062205332956,
+        -0.03448178211074637,
+        -0.012960586282823483
+      ]
+    },
+    {
+      "from": "2026-12-01",
+      "to": "2026-12-04",
+      "used": true,
+      "values": [
+        0.0023249260286157813,
+        -0.008917481596837806,
+        0.005052629062523906,
+        0.019014854507393153
+      ]
+    },
+    {
+      "from": "2026-12-04",
+      "to": "2026-12-09",
+      "used": true,
+      "values": [
+        -0.00304012377304963,
+        -0.00425930485167858,
+        0.006716767962694936,
+        0.017522497236601042
+      ]
+    },
+    {
+      "from": "2026-12-09",
+      "to": "2026-12-14",
+      "used": false,
+      "values": [
+        -0.016790336904034753,
+        0.009320109397504828,
+        -0.029255669146532437,
+        -0.026769773587236978
+      ]
+    },
+    {
+      "from": "2026-12-14",
+      "to": "2026-12-17",
+      "used": false,
+      "values": [
+        -0.007114385613666285,
+        -0.0045366741978676295,
+        -0.02143527723931915,
+        -0.009147050402427248
+      ]
+    },
+    {
+      "from": "2026-12-17",
+      "to": "2026-12-22",
+      "used": false,
+      "values": [
+        -0.011277919293608774,
+        -0.007331272299387237,
+        -0.0157135737021179,
+        -0.010427320423511133
+      ]
+    },
+    {
+      "from": "2026-12-22",
+      "to": "2026-12-25",
+      "used": false,
+      "values": [
+        -0.034643297112684435,
+        -0.0013911287357364355,
+        -0.012223139076055545,
+        -0.007893453014015894
+      ]
+    }
+  ],
+  "fixedHorizonIndependentOfLegacy": true,
+  "reviewScopes": {
+    "legacy": 14114.27,
+    "fixedRealized": 19425.39,
+    "fixedMarkToMarket": 1734.48,
+    "h1FitUsedAllLabelHorizons": true,
+    "fullHistoricalTrialInventoryProven": false
+  }
+}

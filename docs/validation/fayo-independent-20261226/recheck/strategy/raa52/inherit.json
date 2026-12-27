@@ -1,0 +1,89 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "inputs": [
+    {
+      "name": "rollback-before.json",
+      "sha256": "0426ddece66c19a1cab3b9c177ecb8809dc76f3c56bd31aa0219fecb361fe37d",
+      "group": "filesSha",
+      "original": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "files": {
+        "V6_BO/src/core/factor-shadow-evolution.js": "9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18",
+        "V6_BO/src/core/shadow-rollback-executor.js": "1486f00466fb5bad874dd8efc5eedc8bee666214fe7c800ec6348d2489afd32e",
+        "V6_BO/src/core/learning-profile-registry.js": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/tests/factor-shadow-evolution.test.js": "92212c41f88e4616ed0cb1066a64ca132b559de7a31b0dc69e4433e121f9fd00",
+        "V6_BO/tests/shadow-rollback-executor.test.js": "f29cd736a8668408c36e50330826470a61a7059bd724049754d8d5d2bf522d56",
+        "V6_BO/tests/helpers/adaptive-fixture.js": "299c99497626c40d9273968dbd3f412dcee92428a539334c6190925e52f6e35e"
+      }
+    },
+    {
+      "name": "r1973/restore.json",
+      "sha256": "22a05b776ee7c6d8a98ae3fcde01ecde0a418a6987bcbdcb07cf030c7c070df1",
+      "group": "sourceFiles",
+      "original": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "files": {
+        "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+        "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+        "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+        "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+        "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+        "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+        "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+      }
+    },
+    {
+      "name": "r1973/financial-reader.json",
+      "sha256": "5eeb33b6e5634f7f2a1ef0eae0ffd4fcb6c2ae7d232396b07ad8b9a32fbb6204",
+      "group": "sourceHashes",
+      "original": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "files": {
+        "V6_BO/src/core/decision-evidence.js": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+        "V6_BO/src/core/public-stock-financials.js": "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a",
+        "V6_BO/src/core/research-evidence-bundle.js": "a633b5f91f1c8224bd2d99ba783ae3ed313f9582792d4f393c5f2cf9fb2831b6",
+        "V6_BO/src/core/stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+        "V6_BO/src/core/evolution-market-evidence.js": "b64678a3d23b1e239e352e9c6d930de0c5b5c48b7cc326d195ed734487ada797"
+      }
+    },
+    {
+      "name": "r1973/flow-before.json",
+      "sha256": "08f2bca0e864a45b7a82620dcaad627ae2f7bbf22e233720c9d70543389e3a0b",
+      "group": "sourceHashes",
+      "original": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "files": {
+        "V6_BO/src/research/close-stock-details.js": "95056fc916948047d116c19840ac2aea5f6fc52878c7a62543d700416f53412d",
+        "V6_BO/public/nova/muse-source-sina-extra.mjs": "37dfd5012f968eff3a8799286677b0a954b61e5b96a88cc9715b1f5b8ce71c14",
+        "V6_BO/public/nova/muse-source-supply.mjs": "65ad7df22d120297007e3614fd4e008fd798c525a7ed9649b6f4fb95047a7887",
+        "V6_BO/public/nova/muse-core-chain.mjs": "44c9771998154b0b8e8b7f16c9d363d6982abcb65bf22ea09525056529b1a13b",
+        "V6_BO/public/nova/muse-pipeline.mjs": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3",
+        "V6_BO/public/nova/muse-fund-flow.mjs": "bb505e715940f01c64fa8dcf15697e203f0b875b68301498efa57e3cfdad3440",
+        "V6_BO/public/nova/muse-source-mainflow.mjs": "415abb614c020b047a3bab71d801c1d75a94bf90d3df39fe0544565c61307421"
+      }
+    },
+    {
+      "name": "r1973/fn093.json",
+      "sha256": "bf2fcf6eea38b2f95c50bfdd00d3e0f1269fb54fa2d0a5ab0e29fb76bf6f1f06",
+      "group": "sourceHashes",
+      "original": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "files": {
+        "V6_BO/public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+        "V6_BO/src/strategy/public-factor-features.js": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b",
+        "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+        "V6_BO/src/server/public-factor-job.js": "ed51ef4a3cb632c8c0bdfcb8795392eb7e12543e2b90a4f6d704341621a8a18c",
+        "V6_BO/public/nova/research.js": "132f950fdbf25abc7b754d4138f7a0a391819f07da9607f64e991166edf31c2f",
+        "V6_BO/public/nova/phoenix-business-readouts.mjs": "40e1ea5eba4a7fb24f259bfef4089b4d311b04ae8bcfc163cd298097d629a274",
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+      }
+    }
+  ],
+  "checked": 33,
+  "equal": 32,
+  "changes": [
+    {
+      "file": "V6_BO/public/nova/tianshu.html",
+      "current": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+      "old": "6c96bd41de1c2c54386f254a3775bd1f69cb196f27cdaafb2bc14971a958942c"
+    }
+  ],
+  "scope": "Source-hash continuity only. No browser or original trial registry re-execution.",
+  "boundReceipt": "0cc0cf2ad3067c04c17f65d957b1e726838b563b8c934c5fd2b1c4231384cf46"
+}

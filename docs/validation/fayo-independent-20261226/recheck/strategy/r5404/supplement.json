@@ -1,0 +1,36 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "at": "2026-12-27T06:01:51.872134+00:00",
+  "files": {
+    "fayo-1149-pool-review.json": "b98e696f77be259faefb223784ffa524b5f71924ce24ee08e2073b8764384b22",
+    "fayo-1149-pool-recovered.json": "559a00640467277d81678391ff425b81d42b5e11284210c2200a99ad991a5271",
+    "fayo-1149-opening180.json": "5cff5c7454152c1d0d9b17a731c7cf1b9e42653c2ca29784b26186169661e2b6",
+    "fayo-1149-auction199.json": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "fayo-1149-opening-receipts.json": "2b7e20efa3e3535c6a172f570226aaa9130e553c38765f4723322311eab4ee69"
+  },
+  "shanghaiBatches": [
+    [
+      "600123",
+      "600160",
+      "600259",
+      "600271",
+      "600784",
+      "600895",
+      "603383"
+    ],
+    [
+      "600376",
+      "600785",
+      "603051",
+      "603080",
+      "603169",
+      "603266",
+      "603357",
+      "688210"
+    ]
+  ],
+  "scope": [
+    "Supplementary, not matched to the original ranking arms. Keep original 17 unsealed names and all 11 native auction decisions, four overlapping original ranked/excluded set.",
+    "Do not treat an indicative tick as a final open, cash seal as a queue, the daily high before the low as observed, or a missing day as a suspension. Compare native gate receipts, T+1 open <= -3%, <= -5%, open >=3% and close below open, intraday low and close. Record existing 09:25 signals and actual 12/21 target when available."
+  ]
+}

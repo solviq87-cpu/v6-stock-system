@@ -1,0 +1,324 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "script": "004651323662a8e7bdc57b7fcd9551211083a37a8828b512bd20894bab7a1392",
+  "sourceHashes": {
+    "decision-evidence": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+    "public-stock-financials": "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a",
+    "research-evidence-bundle": "a633b5f91f1c8224bd2d99ba783ae3ed313f9582792d4f393c5f2cf9fb2831b6",
+    "stock-observation-research": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "evolution-market-evidence": "b64678a3d23b1e239e352e9c6d930de0c5b5c48b7cc326d195ed734487ada797"
+  },
+  "crossCheck": "e0f95f712a90d52a9b0d508b4e5f735a0c62036c438e1005597e7113cc09b2c9",
+  "measurements": {
+    "reportDate": "2026-09-30",
+    "day": "2026-12-27",
+    "knownAt": 1798348328672,
+    "nPeriod": 12,
+    "nQuarter": 12,
+    "sourceInputs": [
+      {
+        "field": "roePct",
+        "kind": "period",
+        "period": "2026-09-30",
+        "date": "2026-10-30",
+        "update": "2026-10-30",
+        "value": 1.4,
+        "unit": "percent",
+        "knownAt": 1798348315304
+      },
+      {
+        "field": "roePriorYearPct",
+        "kind": "period",
+        "period": "2025-09-30",
+        "date": "2025-10-23",
+        "update": "2026-10-30",
+        "value": 0.98,
+        "unit": "percent",
+        "knownAt": 1798348315304
+      },
+      {
+        "field": "earningsGrowthPct",
+        "kind": "quarter",
+        "period": "2026-09-30",
+        "date": "2026-10-30",
+        "update": "2026-10-30",
+        "value": 593.5469763523,
+        "unit": "percent",
+        "knownAt": 1798348328672
+      },
+      {
+        "field": "revenueGrowthPct",
+        "kind": "quarter",
+        "period": "2026-09-30",
+        "date": "2026-10-30",
+        "update": "2026-10-30",
+        "value": 8.4255095059,
+        "unit": "percent",
+        "knownAt": 1798348328672
+      }
+    ],
+    "score": 100,
+    "tests": [
+      {
+        "id": "positive-roe",
+        "label": "累计 ROE 为正",
+        "value": 1.4,
+        "operator": ">",
+        "threshold": 0,
+        "pass": true
+      },
+      {
+        "id": "roe-not-lower",
+        "label": "ROE 不低于上年同期",
+        "value": 1.4,
+        "operator": ">=",
+        "threshold": 0.98,
+        "pass": true
+      },
+      {
+        "id": "profit-growth",
+        "label": "单季净利润同比非负",
+        "value": 593.5469763523,
+        "operator": ">=",
+        "threshold": 0,
+        "pass": true
+      },
+      {
+        "id": "revenue-growth",
+        "label": "单季营收同比非负",
+        "value": 8.4255095059,
+        "operator": ">=",
+        "threshold": 0,
+        "pass": true
+      }
+    ],
+    "certified": false,
+    "health": {
+      "status": "evidence-incomplete",
+      "requiresReview": true,
+      "coverage": {
+        "observed": 13,
+        "total": 16
+      },
+      "disclosures": {
+        "observed": 0,
+        "total": 4
+      },
+      "valuation": {
+        "observed": 0,
+        "total": 3
+      },
+      "risks": [],
+      "missingCount": 13,
+      "canTrade": false,
+      "canNotify": false
+    }
+  },
+  "timing": {
+    "eventDayClose": {
+      "now": 1797922801000,
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "day25Close": {
+      "now": 1798182001000,
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "prePeriod": {
+      "now": 1798348315303,
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "period": {
+      "now": 1798348315304,
+      "score": null,
+      "knownAt": 1798348315304,
+      "nInputs": 2,
+      "nRules": 0,
+      "missing": [
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "preQuarter": {
+      "now": 1798348328671,
+      "score": null,
+      "knownAt": 1798348315304,
+      "nInputs": 2,
+      "nRules": 0,
+      "missing": [
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "both": {
+      "now": 1798348328672,
+      "score": 100,
+      "knownAt": 1798348328672,
+      "nInputs": 4,
+      "nRules": 4,
+      "missing": []
+    },
+    "stalePeriod": {
+      "now": 1809921600000,
+      "score": null,
+      "knownAt": 1798348328672,
+      "nInputs": 4,
+      "nRules": 0,
+      "missing": [
+        "220日内的报告期"
+      ]
+    }
+  },
+  "faults": {
+    "quarterAnchor": {
+      "score": null,
+      "knownAt": 1798348315304,
+      "nInputs": 2,
+      "nRules": 0,
+      "missing": [
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "missingQuarter": {
+      "score": null,
+      "knownAt": 1798348315304,
+      "nInputs": 2,
+      "nRules": 0,
+      "missing": [
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "sourceConflict": {
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "withdrawn": {
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "foreign": {
+      "score": null,
+      "knownAt": null,
+      "nInputs": 0,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE",
+        "上年同报告期 ROE",
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "staleAnchor": {
+      "score": null,
+      "knownAt": 1798348315304,
+      "nInputs": 2,
+      "nRules": 0,
+      "missing": [
+        "单季度净利润同比",
+        "单季度营收同比"
+      ]
+    },
+    "missingRoe": {
+      "score": null,
+      "knownAt": 1798348328672,
+      "nInputs": 3,
+      "nRules": 0,
+      "missing": [
+        "累计 ROE"
+      ]
+    }
+  },
+  "invalidRaw": {
+    "wrongCode": "财务证券或币种不一致",
+    "currency": "财务证券或币种不一致",
+    "publication": "单季数据缺少同报告期或修订日期证据",
+    "future": "单季数据缺少同报告期或修订日期证据",
+    "conflict": "财务证券或币种不一致"
+  },
+  "offlineArchive": {
+    "start": 1798349804082,
+    "actualDecisionAt": 1798349804413,
+    "recordedAt": 1798349804475,
+    "hash": "4e03a8178c276da4a28bdd5e3fe1f37f9876a6dae56fee3314d3a7db25fb166c",
+    "firstRevision": 1,
+    "repeatReused": true,
+    "laterBundleWithoutFinancials": 2,
+    "original": {
+      "score": 100,
+      "has": true,
+      "why": null,
+      "knownAt": 1798348328672
+    },
+    "noFinancialOverride": {
+      "score": 100,
+      "has": true,
+      "why": null,
+      "knownAt": 1798348328672
+    },
+    "corruptFile": {
+      "score": null,
+      "has": false,
+      "why": "原始财报响应内容与封存 SHA256 不一致",
+      "knownAt": null
+    },
+    "restored": {
+      "score": 100,
+      "has": true,
+      "why": null,
+      "knownAt": 1798348328672
+    },
+    "fieldMutation": {
+      "score": null,
+      "has": false,
+      "why": "财报解析字段与原始字节校验未通过",
+      "knownAt": null
+    },
+    "mutationRevision": 3,
+    "preReceiptVisible": false
+  },
+  "limits": "Real receipts from 27 Dec, new temporary archive only. No backfill, no live knowledge and no qualifying paired model output. Directory dates were never treated as local observation times."
+}

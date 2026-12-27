@@ -1,0 +1,339 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "isolatedPatch": false,
+  "inputs": "d665c834a8e4d11534afa8ef405e41fb0cb9559148af60f075a85cc9964ccac4",
+  "runAt": "2026-12-27T05:30:04.206Z",
+  "sourceHashes": {
+    "src/research/close-stock-details.js": "95056fc916948047d116c19840ac2aea5f6fc52878c7a62543d700416f53412d",
+    "public/nova/muse-source-sina-extra.mjs": "37dfd5012f968eff3a8799286677b0a954b61e5b96a88cc9715b1f5b8ce71c14",
+    "public/nova/muse-source-supply.mjs": "65ad7df22d120297007e3614fd4e008fd798c525a7ed9649b6f4fb95047a7887",
+    "public/nova/muse-core-chain.mjs": "44c9771998154b0b8e8b7f16c9d363d6982abcb65bf22ea09525056529b1a13b",
+    "public/nova/muse-pipeline.mjs": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3",
+    "public/nova/muse-fund-flow.mjs": "bb505e715940f01c64fa8dcf15697e203f0b875b68301498efa57e3cfdad3440",
+    "public/nova/muse-source-mainflow.mjs": "415abb614c020b047a3bab71d801c1d75a94bf90d3df39fe0544565c61307421"
+  },
+  "symbols": {
+    "000837": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": false,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": false,
+          "supplyUsesR0": null,
+          "supplyUsesAll": null,
+          "cacheRead": false,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "ok",
+          "unpricedSupply": true,
+          "supplyUsesR0": false,
+          "supplyUsesAll": true,
+          "cacheRead": true,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": false,
+        "ratioMisreadsCompass": true,
+        "turnoverUnit": null
+      },
+      "history": {}
+    },
+    "000586": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": false,
+          "supplyUsesR0": null,
+          "supplyUsesAll": null,
+          "cacheRead": false,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": false,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": false,
+          "supplyUsesR0": null,
+          "supplyUsesAll": null,
+          "cacheRead": false,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": false,
+        "ratioMisreadsCompass": true,
+        "turnoverUnit": null
+      },
+      "history": {}
+    },
+    "002045": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": false,
+          "supplyUsesR0": null,
+          "supplyUsesAll": null,
+          "cacheRead": false,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": false,
+          "supplyUsesR0": null,
+          "supplyUsesAll": null,
+          "cacheRead": false,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": false,
+        "ratioMisreadsCompass": true,
+        "turnoverUnit": null
+      },
+      "history": {}
+    }
+  },
+  "negatives": [
+    [
+      "ratio",
+      "invalid"
+    ],
+    [
+      "cross",
+      "invalid"
+    ],
+    [
+      "malformed",
+      "invalid"
+    ],
+    [
+      "negative",
+      "invalid"
+    ],
+    [
+      "impossible",
+      "invalid"
+    ],
+    [
+      "noTurnover",
+      "ok"
+    ],
+    [
+      "wrongClose",
+      "invalid"
+    ],
+    [
+      "zero",
+      "invalid"
+    ]
+  ],
+  "pairs": {
+    "allNativeResponsesAsReceived": {
+      "n": 156,
+      "changed": 43,
+      "meanFundChange": 2.371795,
+      "movement": {
+        "回避→回避": {
+          "up": 39,
+          "down": 41,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "action": 1,
+          "up": 7,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 14,
+          "down": 17,
+          "unmatured": 1
+        },
+        "观察→回避": {
+          "down": 15,
+          "up": 14,
+          "flat": 1,
+          "unmatured": 1
+        }
+      }
+    },
+    "confirmedScaleNotTime": {
+      "n": 119,
+      "changed": 35,
+      "meanFundChange": 3.142857,
+      "movement": {
+        "回避→回避": {
+          "up": 26,
+          "down": 32,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "action": 1,
+          "up": 5,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 10,
+          "down": 15
+        },
+        "观察→回避": {
+          "down": 13,
+          "up": 11,
+          "flat": 1
+        }
+      }
+    },
+    "matchedTargetNoExDate": {
+      "n": 118,
+      "changed": 34,
+      "meanFundChange": 3.033898,
+      "movement": {
+        "回避→回避": {
+          "up": 26,
+          "down": 32,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "up": 5,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 10,
+          "down": 15
+        },
+        "观察→回避": {
+          "down": 13,
+          "up": 11,
+          "flat": 1
+        }
+      }
+    },
+    "oppositeSign": 34,
+    "legacyVerdictDiffered": 9
+  },
+  "fn115": [
+    {
+      "code": "000586",
+      "day": "2026-12-18",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "invalid",
+      "supplyR0": null,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": false,
+      "before": "观察",
+      "after": "可介入",
+      "delta": 16,
+      "baseFund": 78,
+      "withR0": 94
+    },
+    {
+      "code": "000586",
+      "day": "2026-12-17",
+      "price": "exact",
+      "overshoot": true,
+      "muse": "invalid",
+      "supplyR0": null,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": false,
+      "before": "观察",
+      "after": "观察",
+      "delta": -18,
+      "baseFund": 70,
+      "withR0": 52
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-18",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "invalid",
+      "supplyR0": null,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": false,
+      "before": "回避",
+      "after": "回避",
+      "delta": 16,
+      "baseFund": 70,
+      "withR0": 86
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-17",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "ok",
+      "supplyR0": false,
+      "falseLarge": true,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": true,
+      "before": "回避",
+      "after": "回避",
+      "delta": 16,
+      "baseFund": 62,
+      "withR0": 78,
+      "wrongSourceVerdict": "回避"
+    }
+  ],
+  "replay": {
+    "rows": 180,
+    "apiCases": 156,
+    "priceMismatch": 24,
+    "ratioAnomalyExcluded": 0,
+    "frontend": {
+      "invalid": 31,
+      "ok": 149
+    },
+    "frontend1FenTolerance": 14,
+    "bridgeUsesR0": 0,
+    "bridgeMisnamedResidual": 149,
+    "calendarBars": {
+      "total": 357,
+      "missingReceipt": 0,
+      "visibleWithReceipt": 0,
+      "unavailable": 357
+    },
+    "nativeLateRejections": 156,
+    "eligiblePairs": 0,
+    "approvedChanges": 0,
+    "canTrade": false
+  },
+  "rowsSha256": "2bd6ee3a31b712b47456b8e7a5ed95cddb14d349f6a937f6c752957f440792d8"
+}

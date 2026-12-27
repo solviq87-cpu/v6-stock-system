@@ -1,0 +1,380 @@
+{
+  "sha": "897c017768298a331107ed202c4399db5ee67882",
+  "strategy": {
+    "radar-clock-check.cjs": "cfcc4eb67e3fa34c48d7ba386f57f71c047eedaa8041c30190e215b7a9ab30b2",
+    "radar-layer.cjs": "f805abbe1f446a34749478ebb41f7cfd8fa262a4aec8dbb28263ae897aaed526",
+    "radar-clock-6493.json": "9259a5b437a34ece1700ce2f37fd90e57021907e28d4073e938b66d86f28c3d6",
+    "radar-layer-6493.json": "f54d4807385ebef8e2e0c086187174aa903aa137379a7ad4cb8b81ec04ace478",
+    "radar-timing.patch": "0ed42a2eb396c9d87a7f4d57bf3956cc9f7891584030435c32ab176faf73cc25"
+  },
+  "scope": "Temporary owner, Beijing simulated dates, no account or market traffic, no notification, no natural sample added.",
+  "original": {
+    "sources": {
+      "public/nova/radar-card-check.mjs": "80390524469c05e5c37abd492f0f2da3393ded1aad596dec2566c8e6d35a60ce",
+      "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+      "public/nova/opportunity-radar.js": "532d3d8241da1b877850ec2652be00ff0a483e189271cc0fd7dfd38be1d52a5c",
+      "tests/fayo-quant-radar-clock.test.mjs": "5850eb0a85e7604d1d2c6ae76c12f86945fea3edffd8a4409e0d09393ec308af",
+      "src/server/opportunity-radar.js": "30fa3b353c2f9bdd06a3745a49e740af94fe9df3a54f1a9f9c2bfd4e514daee6",
+      "src/core/radar-public-strategy-review.js": "c4f81de4cbdc79d5b73567df6d3d0e8a23b183e402dec753c46b0cc4f81106e3",
+      "public/nova/radar-receipt-view.mjs": "087c89664e1809ef44df7cadd8852c224682c31c7ef2d3ffddd45e8807a8a25f",
+      "public/nova/radar-cohort-view.mjs": "64127f3fd0adfda8f744ad6b6b0d8feccf69a4cae1dfeda08d58ca64ba4d9bbe",
+      "src/core/radar-next-session-review.js": "6b250e3ef77e1681b83f36ee33597f6503e3a14d72c2bd5690e67f28eba38a53",
+      "src/core/radar-strategy-cohort.js": "d2a887671c487030e9d282b4978149a87c01da93ae335e4d1102c6e1de1b45d3",
+      "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    "changedFrom6493": [
+      "public/nova/radar-cohort-view.mjs",
+      "public/nova/radar-receipt-view.mjs",
+      "public/nova/tianshu.html",
+      "src/core/radar-public-strategy-review.js"
+    ],
+    "responseHashes": [
+      "037d32285e30458151649c03bccf44612d0a69c1c4d7b239d35edd82e62ecc78",
+      "5770741a94b3b27028ffc6099a82a3ff86ae298e41402d5b5c307f9c9da99c47"
+    ],
+    "offsetsMs": [
+      -201,
+      -200,
+      -1,
+      0,
+      14500,
+      14501,
+      86400000
+    ],
+    "serviceConfirmed": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "cardGreen": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "cachedAlignedThen": [
+      "revisionBeforeQuote",
+      "ruleSeenAfterRevision",
+      "firstQuoteAfterDiscovery",
+      "hitTomorrow",
+      "hitPriceConflict",
+      "hitVersionConflict",
+      "sourceCodeConflict",
+      "noHitPrice",
+      "noRevisionTime",
+      "topQuoteChanged",
+      "topSourceChanged",
+      "staleTopPrice"
+    ],
+    "cachedAlignedNow": [
+      "noRevisionTime"
+    ],
+    "cachedCount": 16,
+    "serviceBeforeReceipt": [
+      {
+        "asOf": 1796351410000,
+        "observed": 0,
+        "firstState": "pending-close",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796627399999,
+        "observed": 0,
+        "firstState": "pending-close",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796627400000,
+        "observed": 0,
+        "firstState": "missing-bar",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796630399999,
+        "observed": 0,
+        "firstState": "missing-bar",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796630400000,
+        "observed": 1,
+        "firstState": "observed-price-change",
+        "cohortCount": 1
+      }
+    ],
+    "alteredAsOf": [
+      {
+        "at": 1796351410000,
+        "visible": false
+      },
+      {
+        "at": 1796627399999,
+        "visible": false
+      },
+      {
+        "at": 1796627400000,
+        "visible": true
+      },
+      {
+        "at": 1796630399999,
+        "visible": true
+      },
+      {
+        "at": 1796630400000,
+        "visible": true
+      }
+    ],
+    "selected": {
+      "scope": "synthetic owner selected root, no external requests",
+      "calls": [
+        {
+          "id": "selected",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        },
+        {
+          "id": "provider",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "firstQuote",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "firstDiscovery",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "weekend",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "lateClose",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "differentRule",
+          "ok": true,
+          "price": true,
+          "statistics": false
+        },
+        {
+          "id": "legacyRules",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        },
+        {
+          "id": "originalAgain",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        }
+      ],
+      "stopped": true
+    }
+  },
+  "isolated": {
+    "sources": {
+      "public/nova/radar-card-check.mjs": "80390524469c05e5c37abd492f0f2da3393ded1aad596dec2566c8e6d35a60ce",
+      "public/nova/tianshu.html": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4",
+      "public/nova/opportunity-radar.js": "532d3d8241da1b877850ec2652be00ff0a483e189271cc0fd7dfd38be1d52a5c",
+      "tests/fayo-quant-radar-clock.test.mjs": "5850eb0a85e7604d1d2c6ae76c12f86945fea3edffd8a4409e0d09393ec308af",
+      "src/server/opportunity-radar.js": "837814b9b32185aa69d8736c964be6f71454f29a157ad74e41d7c193a8a4131a",
+      "src/core/radar-public-strategy-review.js": "c4f81de4cbdc79d5b73567df6d3d0e8a23b183e402dec753c46b0cc4f81106e3",
+      "public/nova/radar-receipt-view.mjs": "087c89664e1809ef44df7cadd8852c224682c31c7ef2d3ffddd45e8807a8a25f",
+      "public/nova/radar-cohort-view.mjs": "64127f3fd0adfda8f744ad6b6b0d8feccf69a4cae1dfeda08d58ca64ba4d9bbe",
+      "src/core/radar-next-session-review.js": "6b250e3ef77e1681b83f36ee33597f6503e3a14d72c2bd5690e67f28eba38a53",
+      "src/core/radar-strategy-cohort.js": "d2a887671c487030e9d282b4978149a87c01da93ae335e4d1102c6e1de1b45d3",
+      "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    "changedFrom6493": [
+      "public/nova/radar-cohort-view.mjs",
+      "public/nova/radar-receipt-view.mjs",
+      "public/nova/tianshu.html",
+      "src/core/radar-public-strategy-review.js",
+      "src/server/opportunity-radar.js"
+    ],
+    "responseHashes": [
+      "6c3df58e8333804a4cc21bc1e95a2d71a84e7b2779b22f50263e6bd3e7ef292f",
+      "80751f561e76c227dcef5edfea060d8ede3ca501dee7e558e4eec001dfab82af"
+    ],
+    "offsetsMs": [
+      -201,
+      -200,
+      -1,
+      0,
+      14500,
+      14501,
+      86400000
+    ],
+    "serviceConfirmed": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "cardGreen": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "cachedAlignedThen": [
+      "revisionBeforeQuote",
+      "ruleSeenAfterRevision",
+      "firstQuoteAfterDiscovery",
+      "hitTomorrow",
+      "hitPriceConflict",
+      "hitVersionConflict",
+      "sourceCodeConflict",
+      "noHitPrice",
+      "noRevisionTime",
+      "topQuoteChanged",
+      "topSourceChanged",
+      "staleTopPrice"
+    ],
+    "cachedAlignedNow": [
+      "noRevisionTime"
+    ],
+    "cachedCount": 16,
+    "serviceBeforeReceipt": [
+      {
+        "asOf": 1796351410000,
+        "observed": 0,
+        "firstState": "pending-close",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796627399999,
+        "observed": 0,
+        "firstState": "pending-close",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796627400000,
+        "observed": 0,
+        "firstState": "missing-bar",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796630399999,
+        "observed": 0,
+        "firstState": "missing-bar",
+        "cohortCount": 0
+      },
+      {
+        "asOf": 1796630400000,
+        "observed": 1,
+        "firstState": "observed-price-change",
+        "cohortCount": 1
+      }
+    ],
+    "alteredAsOf": [
+      {
+        "at": 1796351410000,
+        "visible": false
+      },
+      {
+        "at": 1796627399999,
+        "visible": false
+      },
+      {
+        "at": 1796627400000,
+        "visible": true
+      },
+      {
+        "at": 1796630399999,
+        "visible": true
+      },
+      {
+        "at": 1796630400000,
+        "visible": true
+      }
+    ],
+    "selected": {
+      "scope": "synthetic owner selected root, no external requests",
+      "calls": [
+        {
+          "id": "selected",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        },
+        {
+          "id": "provider",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "firstQuote",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "firstDiscovery",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "weekend",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "lateClose",
+          "ok": false,
+          "price": false,
+          "statistics": false
+        },
+        {
+          "id": "differentRule",
+          "ok": true,
+          "price": true,
+          "statistics": false
+        },
+        {
+          "id": "legacyRules",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        },
+        {
+          "id": "originalAgain",
+          "ok": true,
+          "price": true,
+          "statistics": true
+        }
+      ],
+      "stopped": true
+    }
+  }
+}

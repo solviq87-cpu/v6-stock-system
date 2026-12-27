@@ -1,0 +1,1202 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": "3d37e84b8f76fe0f9cb41c91991f3a70809d44ccdcf2fbc0ff8b85ba3752a31d",
+  "scope": "Nominal CNY 100,000 for each security separately. Charge both legs and add no interest on residual cash. Slippage rounded away from trader to cents. Upper-open or lower-close and beyond-band prices unfilled. A subsequent ST designation is tagged, not removed before the decision. No validated intraday queue, fill, auction allocation, split adjustment or realized P&L.",
+  "fees": {
+    "commissionEachBp": 8,
+    "floorCNY": 5,
+    "transferEachBp": 0.1,
+    "stampSellBp": 5,
+    "rounding": "each fee to nearest cent half up",
+    "lot": 100
+  },
+  "analysis": [
+    {
+      "h": 3,
+      "slippageEachBp": 0,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 39,
+            "exitLower": 6,
+            "entryUpper": 5
+          },
+          "n": 39,
+          "positive": 20,
+          "zero": 0,
+          "negative": 19,
+          "mean": 9.838154,
+          "median": 18.124,
+          "fees": 21.105436
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 7,
+            "exitLower": 1,
+            "entryUpper": 1
+          },
+          "n": 7,
+          "positive": 3,
+          "zero": 0,
+          "negative": 4,
+          "mean": -62.955857,
+          "median": -195.844,
+          "fees": 21.027286
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 2,
+          "zero": 0,
+          "negative": 3,
+          "mean": -205.0514,
+          "median": -195.844,
+          "fees": 20.8714
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "exitLower": 1,
+            "scenario": 2,
+            "entryUpper": 1
+          },
+          "n": 2,
+          "positive": 1,
+          "zero": 0,
+          "negative": 1,
+          "mean": 292.283,
+          "median": 292.2829999999999,
+          "fees": 21.417
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "exitLower": 5,
+            "entryUpper": 4,
+            "scenario": 32
+          },
+          "n": 32,
+          "positive": 17,
+          "zero": 0,
+          "negative": 15,
+          "mean": 25.761844,
+          "median": 30.348999999999997,
+          "fees": 21.122531
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "exitLower": 4,
+            "scenario": 28,
+            "entryUpper": 3
+          },
+          "n": 28,
+          "positive": 13,
+          "zero": 0,
+          "negative": 15,
+          "mean": -69.840643,
+          "median": -292.4625,
+          "fees": 21.004929
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "exitLower": 1,
+            "scenario": 4
+          },
+          "n": 4,
+          "positive": 4,
+          "zero": 0,
+          "negative": 0,
+          "mean": 694.97925,
+          "median": 619.991,
+          "fees": 21.94575
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "exitLower": 1,
+            "scenario": 6
+          },
+          "n": 6,
+          "positive": 2,
+          "zero": 0,
+          "negative": 4,
+          "mean": -342.745333,
+          "median": -593.3679999999999,
+          "fees": 20.678667
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "exitLower": 4,
+            "entryUpper": 4,
+            "scenario": 26
+          },
+          "n": 26,
+          "positive": 15,
+          "zero": 0,
+          "negative": 11,
+          "mean": 110.801962,
+          "median": 60.0505,
+          "fees": 21.224962
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": -88.717701,
+        "first-": -135.210757,
+        "relay-": -402.69625
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 5,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 39,
+            "exitLower": 6,
+            "entryUpper": 5
+          },
+          "n": 39,
+          "positive": 19,
+          "zero": 0,
+          "negative": 20,
+          "mean": -18.375077,
+          "median": -1.472,
+          "fees": 21.069949
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 7,
+            "exitLower": 1,
+            "entryUpper": 1
+          },
+          "n": 7,
+          "positive": 3,
+          "zero": 0,
+          "negative": 4,
+          "mean": -98.548714,
+          "median": -230.835,
+          "fees": 20.991571
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 2,
+          "zero": 0,
+          "negative": 3,
+          "mean": -247.2834,
+          "median": -230.835,
+          "fees": 20.8234
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "exitLower": 1,
+            "scenario": 2,
+            "entryUpper": 1
+          },
+          "n": 2,
+          "positive": 1,
+          "zero": 0,
+          "negative": 1,
+          "mean": 273.288,
+          "median": 273.288,
+          "fees": 21.412
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "exitLower": 5,
+            "entryUpper": 4,
+            "scenario": 32
+          },
+          "n": 32,
+          "positive": 16,
+          "zero": 0,
+          "negative": 16,
+          "mean": -0.837094,
+          "median": 15.2515,
+          "fees": 21.087094
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "exitLower": 4,
+            "scenario": 28,
+            "entryUpper": 3
+          },
+          "n": 28,
+          "positive": 12,
+          "zero": 0,
+          "negative": 16,
+          "mean": -97.282929,
+          "median": -312.511,
+          "fees": 20.965071
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "exitLower": 1,
+            "scenario": 4
+          },
+          "n": 4,
+          "positive": 4,
+          "zero": 0,
+          "negative": 0,
+          "mean": 674.28375,
+          "median": 604.995,
+          "fees": 21.94125
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "exitLower": 1,
+            "scenario": 6
+          },
+          "n": 6,
+          "positive": 2,
+          "zero": 0,
+          "negative": 4,
+          "mean": -373.494833,
+          "median": -648.5264999999999,
+          "fees": 20.6615
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "exitLower": 4,
+            "entryUpper": 4,
+            "scenario": 26
+          },
+          "n": 26,
+          "positive": 14,
+          "zero": 0,
+          "negative": 12,
+          "mean": 85.160846,
+          "median": 40.6545,
+          "fees": 21.185308
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": -97.71162,
+        "first-": -150.000471,
+        "relay-": -400.99575
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 25,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 37,
+            "exitLower": 6,
+            "entryUpper": 5,
+            "entrySlippageBeyondLimit": 1,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 37,
+          "positive": 16,
+          "zero": 0,
+          "negative": 21,
+          "mean": -41.345,
+          "median": -40.662,
+          "fees": 21.047703
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 7,
+            "exitLower": 1,
+            "entryUpper": 1
+          },
+          "n": 7,
+          "positive": 2,
+          "zero": 0,
+          "negative": 5,
+          "mean": -123.245429,
+          "median": -265.826,
+          "fees": 20.959714
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -267.8638,
+          "median": -265.826,
+          "fees": 20.7838
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "exitLower": 1,
+            "scenario": 2,
+            "entryUpper": 1
+          },
+          "n": 2,
+          "positive": 1,
+          "zero": 0,
+          "negative": 1,
+          "mean": 238.3005,
+          "median": 238.30049999999994,
+          "fees": 21.3995
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "exitLower": 5,
+            "entryUpper": 4,
+            "scenario": 30,
+            "entrySlippageBeyondLimit": 1,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 30,
+          "positive": 14,
+          "zero": 0,
+          "negative": 16,
+          "mean": -22.2349,
+          "median": -25.538,
+          "fees": 21.068233
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "exitLower": 4,
+            "scenario": 26,
+            "entryUpper": 3,
+            "entrySlippageBeyondLimit": 1,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 26,
+          "positive": 10,
+          "zero": 0,
+          "negative": 16,
+          "mean": -123.385808,
+          "median": -345.002,
+          "fees": 20.935808
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "exitLower": 1,
+            "scenario": 4
+          },
+          "n": 4,
+          "positive": 4,
+          "zero": 0,
+          "negative": 0,
+          "mean": 635.246,
+          "median": 564.2095,
+          "fees": 21.929
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "exitLower": 1,
+            "scenario": 5,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 5,
+          "positive": 2,
+          "zero": 0,
+          "negative": 3,
+          "mean": -200.2468,
+          "median": -625.164,
+          "fees": 20.8468
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "exitLower": 4,
+            "entryUpper": 4,
+            "scenario": 25,
+            "entrySlippageBeyondLimit": 1
+          },
+          "n": 25,
+          "positive": 12,
+          "zero": 0,
+          "negative": 13,
+          "mean": 13.36748,
+          "median": -10.414,
+          "fees": 21.11252
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": -101.010529,
+        "first-": -144.477992,
+        "relay-": -396.9455
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 50,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 36,
+            "exitLower": 6,
+            "entryUpper": 5,
+            "entrySlippageBeyondLimit": 2,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 36,
+          "positive": 15,
+          "zero": 0,
+          "negative": 21,
+          "mean": -73.188861,
+          "median": -91.251,
+          "fees": 21.005528
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 7,
+            "exitLower": 1,
+            "entryUpper": 1
+          },
+          "n": 7,
+          "positive": 2,
+          "zero": 0,
+          "negative": 5,
+          "mean": -175.521286,
+          "median": -299.099,
+          "fees": 20.921286
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -319.4564,
+          "median": -299.099,
+          "fees": 20.7364
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "exitLower": 1,
+            "scenario": 2,
+            "entryUpper": 1
+          },
+          "n": 2,
+          "positive": 1,
+          "zero": 0,
+          "negative": 1,
+          "mean": 184.3165,
+          "median": 184.31650000000002,
+          "fees": 21.3835
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "exitLower": 5,
+            "entryUpper": 4,
+            "scenario": 29,
+            "entrySlippageBeyondLimit": 2,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 29,
+          "positive": 13,
+          "zero": 0,
+          "negative": 16,
+          "mean": -48.487931,
+          "median": -63.401,
+          "fees": 21.025862
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "exitLower": 4,
+            "scenario": 25,
+            "entryUpper": 3,
+            "entrySlippageBeyondLimit": 2,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 25,
+          "positive": 9,
+          "zero": 0,
+          "negative": 16,
+          "mean": -149.16564,
+          "median": -264.31,
+          "fees": 20.88964
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "exitLower": 1,
+            "scenario": 4
+          },
+          "n": 4,
+          "positive": 4,
+          "zero": 0,
+          "negative": 0,
+          "mean": 580.74775,
+          "median": 513.7235000000001,
+          "fees": 21.87725
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "exitLower": 1,
+            "scenario": 5,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 5,
+          "positive": 2,
+          "zero": 0,
+          "negative": 3,
+          "mean": -252.88,
+          "median": -698.891,
+          "fees": 20.8
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "exitLower": 4,
+            "entryUpper": 4,
+            "scenario": 24,
+            "entrySlippageBeyondLimit": 2
+          },
+          "n": 24,
+          "positive": 11,
+          "zero": 0,
+          "negative": 13,
+          "mean": -5.90625,
+          "median": -49.323,
+          "fees": 21.072917
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": -127.033355,
+        "first-": -170.29076,
+        "relay-": -396.43125
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 0,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 36,
+            "entryUpper": 5,
+            "exitLower": 8,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 37,
+          "positive": 9,
+          "zero": 0,
+          "negative": 28,
+          "mean": -780.96973,
+          "median": -746.186,
+          "fees": 20.048108
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 8,
+            "entryUpper": 1
+          },
+          "n": 8,
+          "positive": 2,
+          "zero": 0,
+          "negative": 6,
+          "mean": -535.53,
+          "median": -721.9705,
+          "fees": 20.405
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -344.5682,
+          "median": -697.755,
+          "fees": 20.6882
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "scenario": 3,
+            "entryUpper": 1
+          },
+          "n": 3,
+          "positive": 1,
+          "zero": 0,
+          "negative": 2,
+          "mean": -853.799667,
+          "median": -1909.187,
+          "fees": 19.933
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "scenario": 28,
+            "entryUpper": 4,
+            "exitLower": 8,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 29,
+          "positive": 7,
+          "zero": 0,
+          "negative": 22,
+          "mean": -848.677241,
+          "median": -889.848,
+          "fees": 19.949655
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "scenario": 24,
+            "entryUpper": 3,
+            "exitLower": 7,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 25,
+          "positive": 5,
+          "zero": 0,
+          "negative": 20,
+          "mean": -898.71344,
+          "median": -1308.044,
+          "fees": 19.88544
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "scenario": 4,
+            "exitLower": 1
+          },
+          "n": 4,
+          "positive": 2,
+          "zero": 0,
+          "negative": 2,
+          "mean": -535.951,
+          "median": -14.254000000000005,
+          "fees": 20.351
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "scenario": 5,
+            "exitLower": 2
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -1264.6614,
+          "median": -1557.589,
+          "fees": 19.4614
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "scenario": 23,
+            "entryUpper": 4,
+            "exitLower": 6,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 24,
+          "positive": 6,
+          "zero": 0,
+          "negative": 18,
+          "mean": -762.013875,
+          "median": -674.346,
+          "fees": 20.051375
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": 313.147241,
+        "first-": 554.14524,
+        "relay-": -317.848667
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 5,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 36,
+            "entryUpper": 5,
+            "exitLower": 8,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 37,
+          "positive": 9,
+          "zero": 0,
+          "negative": 28,
+          "mean": -807.681135,
+          "median": -770.38,
+          "fees": 20.010865
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 8,
+            "entryUpper": 1
+          },
+          "n": 8,
+          "positive": 2,
+          "zero": 0,
+          "negative": 6,
+          "mean": -568.236,
+          "median": -759.773,
+          "fees": 20.3735
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -386.5404,
+          "median": -749.166,
+          "fees": 20.6404
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "scenario": 3,
+            "entryUpper": 1
+          },
+          "n": 3,
+          "positive": 1,
+          "zero": 0,
+          "negative": 2,
+          "mean": -871.062,
+          "median": -1922.983,
+          "fees": 19.928667
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "scenario": 28,
+            "entryUpper": 4,
+            "exitLower": 8,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 29,
+          "positive": 7,
+          "zero": 0,
+          "negative": 22,
+          "mean": -873.734966,
+          "median": -907.245,
+          "fees": 19.910828
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "scenario": 24,
+            "entryUpper": 3,
+            "exitLower": 7,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 25,
+          "positive": 5,
+          "zero": 0,
+          "negative": 20,
+          "mean": -924.3492,
+          "median": -1380.173,
+          "fees": 19.8412
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "scenario": 4,
+            "exitLower": 1
+          },
+          "n": 4,
+          "positive": 2,
+          "zero": 0,
+          "negative": 2,
+          "mean": -557.396,
+          "median": -40.649000000000015,
+          "fees": 20.346
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "scenario": 5,
+            "exitLower": 2
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -1296.8418,
+          "median": -1593.78,
+          "fees": 19.4418
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "scenario": 23,
+            "entryUpper": 4,
+            "exitLower": 6,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 24,
+          "positive": 6,
+          "zero": 0,
+          "negative": 18,
+          "mean": -785.587708,
+          "median": -696.441,
+          "fees": 20.008542
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": 305.498966,
+        "first-": 537.8088,
+        "relay-": -313.666
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 25,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 34,
+            "entryUpper": 5,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 8,
+            "exitSlippageBeyondLimit": 1,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 35,
+          "positive": 7,
+          "zero": 0,
+          "negative": 28,
+          "mean": -878.613057,
+          "median": -800.016,
+          "fees": 19.924486
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 8,
+            "entryUpper": 1
+          },
+          "n": 8,
+          "positive": 2,
+          "zero": 0,
+          "negative": 6,
+          "mean": -594.02075,
+          "median": -774.591,
+          "fees": 20.34575
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -406.9012,
+          "median": -749.166,
+          "fees": 20.6012
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "scenario": 3,
+            "entryUpper": 1
+          },
+          "n": 3,
+          "positive": 1,
+          "zero": 0,
+          "negative": 2,
+          "mean": -905.886667,
+          "median": -1957.483,
+          "fees": 19.92
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "scenario": 26,
+            "entryUpper": 4,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 8,
+            "exitSlippageBeyondLimit": 1,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 27,
+          "positive": 5,
+          "zero": 0,
+          "negative": 22,
+          "mean": -962.936704,
+          "median": -942.036,
+          "fees": 19.799667
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "scenario": 22,
+            "entryUpper": 3,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 7,
+            "exitSlippageBeyondLimit": 1,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 23,
+          "positive": 3,
+          "zero": 0,
+          "negative": 20,
+          "mean": -1026.636913,
+          "median": -1380.173,
+          "fees": 19.706478
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "scenario": 4,
+            "exitLower": 1
+          },
+          "n": 4,
+          "positive": 2,
+          "zero": 0,
+          "negative": 2,
+          "mean": -596.6605,
+          "median": -77.9385,
+          "fees": 20.3355
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "scenario": 5,
+            "exitLower": 2
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -1331.613,
+          "median": -1629.971,
+          "fees": 19.353
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "scenario": 21,
+            "entryUpper": 4,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 6,
+            "exitSlippageBeyondLimit": 1,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 22,
+          "positive": 4,
+          "zero": 0,
+          "negative": 18,
+          "mean": -879.146636,
+          "median": -730.537,
+          "fees": 19.901182
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": 368.915954,
+        "first-": 619.735713,
+        "relay-": -309.226167
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 50,
+      "groups": {
+        "all": {
+          "claimed": 50,
+          "status": {
+            "scenario": 32,
+            "entryUpper": 5,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 8,
+            "exitSlippageBeyondLimit": 3,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 33,
+          "positive": 6,
+          "zero": 0,
+          "negative": 27,
+          "mean": -933.89303,
+          "median": -848.004,
+          "fees": 19.853636
+        },
+        "ranked": {
+          "claimed": 9,
+          "status": {
+            "scenario": 8,
+            "entryUpper": 1
+          },
+          "n": 8,
+          "positive": 2,
+          "zero": 0,
+          "negative": 6,
+          "mean": -644.688,
+          "median": -825.579,
+          "fees": 20.313
+        },
+        "first-ranked": {
+          "claimed": 5,
+          "status": {
+            "scenario": 5
+          },
+          "n": 5,
+          "positive": 1,
+          "zero": 0,
+          "negative": 4,
+          "mean": -457.9946,
+          "median": -803.154,
+          "fees": 20.5546
+        },
+        "relay-ranked": {
+          "claimed": 4,
+          "status": {
+            "scenario": 3,
+            "entryUpper": 1
+          },
+          "n": 3,
+          "positive": 1,
+          "zero": 0,
+          "negative": 2,
+          "mean": -955.843667,
+          "median": -2005.778,
+          "fees": 19.910333
+        },
+        "excluded": {
+          "claimed": 41,
+          "status": {
+            "scenario": 24,
+            "entryUpper": 4,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 8,
+            "exitSlippageBeyondLimit": 3,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 25,
+          "positive": 4,
+          "zero": 0,
+          "negative": 21,
+          "mean": -1026.43864,
+          "median": -994.224,
+          "fees": 19.70664
+        },
+        "first-excluded": {
+          "claimed": 35,
+          "status": {
+            "scenario": 21,
+            "entryUpper": 3,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 7,
+            "exitSlippageBeyondLimit": 2,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 22,
+          "positive": 3,
+          "zero": 0,
+          "negative": 19,
+          "mean": -1027.189864,
+          "median": -1223.0635,
+          "fees": 19.694409
+        },
+        "relay-excluded": {
+          "claimed": 6,
+          "status": {
+            "entryUpper": 1,
+            "scenario": 3,
+            "exitLower": 1,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 3,
+          "positive": 1,
+          "zero": 0,
+          "negative": 2,
+          "mean": -1020.929667,
+          "median": -390.174,
+          "fees": 19.796333
+        },
+        "score": {
+          "claimed": 7,
+          "status": {
+            "scenario": 4,
+            "exitLower": 2,
+            "exitSlippageBeyondLimit": 1
+          },
+          "n": 4,
+          "positive": 1,
+          "zero": 0,
+          "negative": 3,
+          "mean": -1177.72775,
+          "median": -1554.43,
+          "fees": 19.55275
+        },
+        "weak-mainline": {
+          "claimed": 34,
+          "status": {
+            "scenario": 20,
+            "entryUpper": 4,
+            "entrySlippageBeyondLimit": 1,
+            "exitLower": 6,
+            "exitSlippageBeyondLimit": 2,
+            "scenarioAfterRiskChange": 1
+          },
+          "n": 21,
+          "positive": 3,
+          "zero": 0,
+          "negative": 18,
+          "mean": -997.621667,
+          "median": -812.044,
+          "fees": 19.735952
+        }
+      },
+      "acceptedLessExcludedBP": {
+        "all": 381.75064,
+        "first-": 569.195264,
+        "relay-": 65.086
+      }
+    }
+  ],
+  "rowsSha256": "cefb231394b95ca9e51d2edfc170d8e0470f9a56679e5d490dbd67e9030dcf69"
+}

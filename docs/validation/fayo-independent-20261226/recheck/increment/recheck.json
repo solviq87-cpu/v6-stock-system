@@ -1,0 +1,318 @@
+{
+  "head": "897c017768298a331107ed202c4399db5ee67882",
+  "base": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "changed": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/public/nova/muse-p1a-closeout.mjs",
+    "V6_BO/public/nova/muse-p1a43-extract.mjs",
+    "V6_BO/src/core/wb129-research-evidence.cjs",
+    "V6_BO/test/muse-p1a43-extract.test.mjs",
+    "V6_BO/tests/fayo-ledger-window-events.test.js",
+    "V6_BO/tests/fayo-recheck-selection.test.js",
+    "docs/validation/fayo-unified-20261226/proof/recheck-5404/README.md",
+    "docs/validation/fayo-unified-20261226/proof/recheck-aa52/README.md"
+  ],
+  "node": "v22.23.4",
+  "MD21": {
+    "original": "97e6504cfd563257bfa25a2a8edd9b5e6b43ced7d621d7a2559f340ed8afdb6d",
+    "replayed": "97e6504cfd563257bfa25a2a8edd9b5e6b43ced7d621d7a2559f340ed8afdb6d",
+    "sameBytes": true
+  },
+  "FN086": {
+    "sameParser": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "differentProviderRejections": {
+      "000837": "different provider schema rejected",
+      "000586": "different provider schema rejected",
+      "002045": "different provider schema rejected"
+    }
+  },
+  "C18Direct": {
+    "oldRecord": "d0276154ecf6e714fabec0a5955dcf9ac793cdcf4a6a2fd2436c5ba849f19f5b",
+    "sourceHashes": {
+      "public/nova/muse-p1a43-extract.mjs": "d70ca595d19198b3ffed0d0e7dc06e28a9b187374cfc105c9f0b7e0bef939719",
+      "src/core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+      "src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189",
+      "rank.json": "b1a74f33c728aa8b1dd120459235a960fdf47c8fad4e689dce376938abecaaf1",
+      "flow000837.json": "bdef20ec9d67f54dcfbc8fe5bc005ea4ea644cb3e17f1efb812d0d1ddb64c16b",
+      "full000837.json": "9c37b90734b7bfb87c620d680d5155c44a52b8a80fad11bc16ea78067da64ed8",
+      "flow000586.json": "87d410b78507cd82456486e83adf08a968c9957505791caaac7f808ced7f4a17",
+      "full000586.json": "213cfd8b0ed8e67d1e6103b7accc24ffb17ae271b2ac843b3492e51fb1707ded",
+      "flow002045.json": "7f84a2d5d2db4771b25a8e75aa525e68bde824acc86a571542102d2096312a93",
+      "full002045.json": "6a47fad17932aa6d9f772863fb5b2bf6007e13b9b513a59f5a27a4127f66545c"
+    },
+    "changed": [
+      "public/nova/muse-p1a43-extract.mjs"
+    ],
+    "sameResultsAsPriorIsolatedCorrection": true
+  },
+  "ETF": {
+    "sources": {
+      "szETF.xlsx": {
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=scsj_fund_jjgm&TABKEY=tab1&txtStart=2026-12-14&txtEnd=2026-12-25&jjlb=ETF",
+        "knownAt": "2026-12-26T13:01:10.119+00:00",
+        "sha256": "d5b74eab3c14e44ee687e3c5095b14dc50ddcee4c630edcc0f336ad2743e19e4"
+      },
+      "szfund_week.xlsx": {
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab2&txtBeginDate=2026-12-21&txtEndDate=2026-12-25&radioClass=15,16,18,38,55,56,58,65,MF&txtSite=all",
+        "knownAt": "2026-12-26T13:04:14.818+00:00",
+        "sha256": "efc0a1f03bc0e9ad5ed116990edc920243ff7bb5eb1159fa049ab04a76d18871"
+      }
+    },
+    "unitDateRows": 7839,
+    "fundDayQuotes": 5502,
+    "pairs": 3921,
+    "commonReceiptMs": 1798290254818,
+    "matchedPreviouslyRecheckedRows": 25,
+    "zero": [
+      {
+        "code": "159653",
+        "day": "2026-12-24",
+        "volumeAlsoReportedZero": true,
+        "quoteLine": 1637,
+        "sizeLine": 1321
+      }
+    ],
+    "measure": "SZSE published ETF day amount in ten thousand CNY times 10,000. Share percent uses only the same-date matched ETF amount as denominator. No inference of subscription, net flow, five-minute turnover or individual prints."
+  },
+  "liveBuild": {
+    "sha": {
+      "public/nova/muse-integration-hub.mjs": "69b55d6e6614e8bed3882d7636bed00b3dad3ea7aae7eb2a94a06c2c46f71af1",
+      "public/nova/muse-p1a-closeout.mjs": "b74a9ed367a6565773daefc09a2d31f034de27a0f13f0542431bcc22f84b93b6",
+      "public/nova/muse-p1a43-extract.mjs": "d70ca595d19198b3ffed0d0e7dc06e28a9b187374cfc105c9f0b7e0bef939719",
+      "public/nova/muse-backend-producers.mjs": "bd472b87b6341888eec709c54cf97730dbcb7891d4c0bea8ee10beebb908976d",
+      "src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189"
+    },
+    "counts": {
+      "2026-12-21": {
+        "admitted": 783,
+        "rejectedOneMsEarly": 783,
+        "retainedReportedZero": 0,
+        "reconstructedCny": 109929636600,
+        "reconstructedPct": 99.99999999999996
+      },
+      "2026-12-22": {
+        "admitted": 783,
+        "rejectedOneMsEarly": 783,
+        "retainedReportedZero": 0,
+        "reconstructedCny": 133552886700,
+        "reconstructedPct": 100.00000000000007
+      },
+      "2026-12-23": {
+        "admitted": 783,
+        "rejectedOneMsEarly": 783,
+        "retainedReportedZero": 0,
+        "reconstructedCny": 135011744200,
+        "reconstructedPct": 100.00000000000003
+      },
+      "2026-12-24": {
+        "admitted": 786,
+        "rejectedOneMsEarly": 786,
+        "retainedReportedZero": 1,
+        "reconstructedCny": 128593567100,
+        "reconstructedPct": 99.9999999999998
+      },
+      "2026-12-25": {
+        "admitted": 786,
+        "rejectedOneMsEarly": 786,
+        "retainedReportedZero": 0,
+        "reconstructedCny": 133572031600,
+        "reconstructedPct": 99.9999999999999
+      }
+    },
+    "assets": [
+      {
+        "code": "000837",
+        "day": "2026-12-25",
+        "readAt": 1798348039642,
+        "admittedAsStockEstimate": "ready",
+        "claim": false,
+        "matchedAmountAndRatio": true,
+        "negativeControlsRejected": 8,
+        "isolatedProducerReal": false,
+        "isolatedProducerForwardsRatio": false
+      },
+      {
+        "code": "000586",
+        "day": "2026-12-25",
+        "readAt": 1798348055716,
+        "admittedAsStockEstimate": "ready",
+        "claim": false,
+        "matchedAmountAndRatio": true,
+        "negativeControlsRejected": 8,
+        "isolatedProducerReal": false,
+        "isolatedProducerForwardsRatio": false
+      },
+      {
+        "code": "002045",
+        "day": "2026-12-25",
+        "readAt": 1798348072116,
+        "admittedAsStockEstimate": "ready",
+        "claim": false,
+        "matchedAmountAndRatio": true,
+        "negativeControlsRejected": 8,
+        "isolatedProducerReal": false,
+        "isolatedProducerForwardsRatio": false
+      }
+    ],
+    "altered": [
+      {
+        "code": "000837",
+        "type": "zoneMissing",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000837",
+        "type": "impossibleDate",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000837",
+        "type": "nextDayRollover",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000837",
+        "type": "explicitNull",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000837",
+        "type": "explicitNaN",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000586",
+        "type": "zoneMissing",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000586",
+        "type": "impossibleDate",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000586",
+        "type": "nextDayRollover",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000586",
+        "type": "explicitNull",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "000586",
+        "type": "explicitNaN",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "002045",
+        "type": "zoneMissing",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "002045",
+        "type": "impossibleDate",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "002045",
+        "type": "nextDayRollover",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "002045",
+        "type": "explicitNull",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      },
+      {
+        "code": "002045",
+        "type": "explicitNaN",
+        "direct": "conflict",
+        "shared": "ready",
+        "sharedTradeLabel": true
+      }
+    ],
+    "negativeCases": [
+      "tooEarly",
+      "emptySource",
+      "claimedETF",
+      "estimateAsTrade",
+      "missingETFType",
+      "emptyUnit",
+      "conflictingOpts",
+      "tooEarlyAlias"
+    ],
+    "scope": "No provider bytes sent anywhere. Inputs are isolated mappings using the latest receipt of the required files, not a captured endpoint payload. Counterfactual flags are clock controls, not real trade claims."
+  },
+  "patches": {
+    "C18-read-clock.test.diff": "3f3f34cafe5bd43ecd7095e86b3bb0de928f9de2836c58b2ffc5ce1b346e4136",
+    "C18-read-clock.diff": "66b00a6c4152715c43a4f4d7b1c7c2a32358900ab5bceea2e05a04d2730c4969"
+  },
+  "isolated": {
+    "tests": [
+      {
+        "tz": "UTC",
+        "tests": 19,
+        "passed": 14,
+        "failures": [
+          "C18 reads the original cutoff consistently, missing timezone",
+          "C18 reads the original cutoff consistently, impossible date",
+          "C18 reads the original cutoff consistently, rollover to next day",
+          "C18 reads the original cutoff consistently, null plus valid fallback",
+          "C18 reads the original cutoff consistently, non-finite plus valid fallback"
+        ]
+      },
+      {
+        "tz": "UTC",
+        "tests": 19,
+        "passed": 19,
+        "failures": []
+      },
+      {
+        "tz": "Asia/Shanghai",
+        "tests": 19,
+        "passed": 19,
+        "failures": []
+      }
+    ],
+    "sha": {
+      "public/nova/muse-integration-hub.mjs": "69b55d6e6614e8bed3882d7636bed00b3dad3ea7aae7eb2a94a06c2c46f71af1",
+      "public/nova/muse-p1a-closeout.mjs": "959f90ba83d46a8c1d1fddecb1c62edf941a042a279eee36817556aa82edec5a",
+      "public/nova/muse-p1a43-extract.mjs": "d70ca595d19198b3ffed0d0e7dc06e28a9b187374cfc105c9f0b7e0bef939719",
+      "public/nova/muse-backend-producers.mjs": "bd472b87b6341888eec709c54cf97730dbcb7891d4c0bea8ee10beebb908976d",
+      "src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189"
+    },
+    "samePositiveAndNegativeReplays": true,
+    "invalidCutoffsSuppressed": 15
+  }
+}

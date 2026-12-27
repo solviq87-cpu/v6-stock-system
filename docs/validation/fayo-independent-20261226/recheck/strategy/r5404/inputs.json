@@ -1,0 +1,173 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "plan": "c9cb4c1e235c837570d1f0905ab460b29120a4da05926e9ff3f47cbdabda3fc9",
+  "supplement": "18730f6fced07c135a3ba283386e587bd5916c2a1f666d6492b85e798fb31715",
+  "sourceBytes": {
+    "fayo-1149-daily-themes.json": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+    "fayo-1149-relay-ranking.json": "829f0ef0c6c8d1b28298d14014c9070c33d2156eab4ecb640af6da286edc5845",
+    "fayo-1149-theme-turnover.json": "49caec93c130d931e507f53e5de61360e6218ba65e9fe054217a99e74b39f638",
+    "fayo-1149-relay-receipts.json": "2f1e9bac0e6109e334ba809f628d886e57cf885289a29e4658c5ab06578a996c",
+    "fayo-1149-pool-review.json": "b98e696f77be259faefb223784ffa524b5f71924ce24ee08e2073b8764384b22",
+    "fayo-1149-pool-recovered.json": "559a00640467277d81678391ff425b81d42b5e11284210c2200a99ad991a5271",
+    "fayo-1149-opening180.json": "5cff5c7454152c1d0d9b17a731c7cf1b9e42653c2ca29784b26186169661e2b6",
+    "fayo-1149-auction199.json": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "fayo-1149-opening-receipts.json": "2b7e20efa3e3535c6a172f570226aaa9130e553c38765f4723322311eab4ee69"
+  },
+  "upstreamGitReceipts": "ea01c51967c8452bfcb5b5244e3b259f09ac5320cf9aa0b52311fccff48a2d30",
+  "remoteUpper": {
+    "daily-themes": 1797796436000,
+    "relay-ranking": 1797792218000,
+    "pool-review": 1797795561000,
+    "opening180": 1797816475000,
+    "auction199": 1797824830000,
+    "pool-recovered": 1797866876000
+  },
+  "receipts": {
+    "sh1.raw": {
+      "requestAt": "2026-12-27T06:00:21.948597+00:00",
+      "receivedAt": "2026-12-27T06:00:24.158171+00:00",
+      "sha256": "30a23812faafb39f3233eab413511b38658ef9ad73f572ee5748c3160f5ca600",
+      "status": 200,
+      "size": 7850
+    },
+    "sh2.raw": {
+      "requestAt": "2026-12-27T06:00:49.761319+00:00",
+      "receivedAt": "2026-12-27T06:00:51.551864+00:00",
+      "sha256": "596f844f8b867996022092c25b0e14689dc68dba9293371e5e33278a1734d203",
+      "status": 200,
+      "size": 7791
+    },
+    "sh3.raw": {
+      "requestAt": "2026-12-27T06:01:52.261073+00:00",
+      "receivedAt": "2026-12-27T06:01:53.871837+00:00",
+      "sha256": "bcd449353180de42055cbf6b408309aa481f6611112791d5cd1f005efb6428c1",
+      "status": 200,
+      "size": 7781
+    },
+    "sh4.raw": {
+      "requestAt": "2026-12-27T06:02:18.009912+00:00",
+      "receivedAt": "2026-12-27T06:02:19.948630+00:00",
+      "sha256": "b8521fbb155a3eecd3b0e3d39b3479786ea770bfd899c6ea76517ea941ca0653",
+      "status": 200,
+      "size": 9024
+    },
+    "original-sohu1.json": {
+      "requestAt": "2026-12-26T13:28:22.512+00:00",
+      "receivedAt": "2026-12-26T13:28:24.100+00:00",
+      "sha256": "5ceaaf46def287a0fe6f8d9be678c3583de948211667598e0d1dfe14ad26493b",
+      "status": 200,
+      "size": 5033
+    },
+    "original-sohu2.json": {
+      "requestAt": "2026-12-26T13:28:27.101+00:00",
+      "receivedAt": "2026-12-26T13:28:28.624+00:00",
+      "sha256": "262ad2c5bb64a0387d68ba4c8a8122823cde5add4d6f6f3c4fa99bd8fdf474a5",
+      "status": 200,
+      "size": 5050
+    },
+    "original-sohu3.json": {
+      "requestAt": "2026-12-26T13:28:31.625+00:00",
+      "receivedAt": "2026-12-26T13:28:33.220+00:00",
+      "sha256": "b614cc782270056a6d171deb57e2acaeb35e4cf1b26f660bae415ae5bb0ba575",
+      "status": 200,
+      "size": 5092
+    },
+    "original-603069": {
+      "requestAt": "2026-12-26T13:34:29.355+00:00",
+      "receivedAt": "2026-12-26T13:34:30.572+00:00",
+      "sha256": "13e4ddae9730c821b8d786c4c8a71f76480f4783954b9bdc6d16abc694e531bd",
+      "status": 200,
+      "size": 12957
+    },
+    "issuerDirectory": {
+      "requestAt": "2026-12-27T06:03:06.485589+00:00",
+      "receivedAt": "2026-12-27T06:03:08.994762+00:00",
+      "sha256": "c9e4a053e55df4e73779a94d7ff3ac0e03e890d41967f1dddb8c9485650d9d1c",
+      "status": 200,
+      "size": 3281
+    },
+    "issuerNotice": {
+      "requestAt": "2026-12-27T06:03:33.985630+00:00",
+      "receivedAt": "2026-12-27T06:03:36.821844+00:00",
+      "sha256": "ea78de403df06e1171e3cfb2f32bfc5c368a632871f1a4c17f46da8316eacce5",
+      "status": 200,
+      "size": 105693
+    }
+  },
+  "sourceIndex": {
+    "venue": "56de013d508f7305413a1ea1b3c58b3be7484d97686a53831bd4589fff19f43d",
+    "notices": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+    "overnight": "d6d77ac218d4303115dadfa0adad6f0c29437e3c5dadd07f8041b5e0810b6529",
+    "calendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "coverage": {
+    "symbols": 74,
+    "sessions": 10,
+    "received": 739,
+    "absences": [
+      [
+        "603360",
+        "2026-12-22"
+      ]
+    ],
+    "shanghai": [
+      29,
+      289
+    ],
+    "shenzhen": [
+      45,
+      450
+    ],
+    "priorBreaks": [],
+    "shenzhenActionMentions": [],
+    "outsideOrdinaryBands": []
+  },
+  "overlap": {
+    "sohuSelectedAndPreviousBatches": 30,
+    "independentTencentPriceRows": 10,
+    "perRowOhlcFields": 4
+  },
+  "notice": {
+    "code": "603360",
+    "id": "1225737099",
+    "publicationDay": "2026-12-22",
+    "number": "2026-109",
+    "dayOfHalt": "2026-12-22",
+    "resumedAs": "ST百傲",
+    "resumedOn": "2026-12-23",
+    "dailyBandPct": 10,
+    "observedAtLimitAllDay": true,
+    "knownAtUTC": "2026-12-27T06:03:36.821844+00:00",
+    "heldAsPredictor": false
+  },
+  "priorPool": {
+    "full": 67,
+    "reproduced": 67,
+    "mismatch": [],
+    "auctionRows": 50,
+    "openingPriceChecks": 150
+  },
+  "mainOverlap": {
+    "sealed": {
+      "original": 32,
+      "szse": 32,
+      "originalOnly": [],
+      "venueOnly": []
+    },
+    "broken": {
+      "original": 7,
+      "szse": 9,
+      "originalOnly": [],
+      "venueOnly": [
+        "000818",
+        "000859"
+      ]
+    }
+  },
+  "scope": [
+    "14 Shanghai original sealed names via 2 public 7-name batches. Separate 7 auction names and 8 unsealed Shanghai names in two further calls. Four batches only, each spanning ten scheduled days. No other network use by this script.",
+    "Shenzhen uses SZSE daily reports and venue prices in cents, checked against the independent memo index. Shanghai uses late unadjusted prices, reported reference inferred from daily close minus reported absolute change, checked against adjacent closes and original timestamped receipts. No comprehensive Shanghai no-corporate-action assertion.",
+    "Price windows and exclusions describe this original historical ranking only. A provider seal amount or time is not independent queue evidence. Only aggregate or derived results leave the private directory."
+  ],
+  "privateBars": "193fbdd7ce02ffe9bf4c421f7402b8cd12cf7b931745e0d63c0595bfb6fa1c51"
+}

@@ -1,0 +1,1771 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+  "original": "d16ddebc0da9cd5a4400d9cf",
+  "membership": "64ec73d5c902c28f0350dc76585d0f5520b1981f48c2bc50e74f75ed2a11a2fa",
+  "selectionDay": "2026-12-18",
+  "firstOutcome": "2026-12-21",
+  "declaredAt": 1797792034274,
+  "noLiveDecision": true,
+  "originalFloor": 55,
+  "byReason": {
+    "ranked": 9,
+    "weak-mainline": 34,
+    "score": 7
+  },
+  "levels": {
+    "3": 2,
+    "2": 8,
+    "1": 40
+  },
+  "rawRanked": 9,
+  "themes": {
+    "names": 148,
+    "membershipLinks": 165,
+    "multipleMemberNames": 10,
+    "stocksWithMultipleTags": 50,
+    "uniqueCodes": 50,
+    "newNames": 106,
+    "namesWithPrior": 42,
+    "priorLinksOnlyForListedNames": 65,
+    "priorOnlyUnknown": true,
+    "previousPoolSize": 47,
+    "continuedLinks": 33,
+    "continuedStocks": 10,
+    "roles": 10,
+    "sectorCountReportedSeparately": 31
+  },
+  "poolMismatches": [
+    {
+      "code": "603109",
+      "price": "broken",
+      "pool": "neither",
+      "level": null
+    }
+  ],
+  "groups": {
+    "all": {
+      "n": 50,
+      "gap3": 6,
+      "gap5": 1,
+      "openPlus3": 14,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 5,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 38,
+      "sealed": 9,
+      "broken": 4,
+      "neither": 37,
+      "sameAsNextPool": 49,
+      "meanOpeningBp": 166.036159,
+      "meanLowFromOpenBp": -297.469884,
+      "targets": {
+        "1": {
+          "observed": 50,
+          "up": 37,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 301.251989
+        },
+        "3": {
+          "observed": 50,
+          "up": 24,
+          "flat": 0,
+          "down": 26,
+          "meanBp": 73.522783
+        },
+        "5": {
+          "observed": 50,
+          "up": 16,
+          "flat": 0,
+          "down": 34,
+          "meanBp": -616.495542
+        }
+      },
+      "notYetObservable": {
+        "10": 50,
+        "20": 50,
+        "60": 50
+      }
+    },
+    "ranked": {
+      "n": 9,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 1,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 6,
+      "sealed": 3,
+      "broken": 0,
+      "neither": 6,
+      "sameAsNextPool": 9,
+      "meanOpeningBp": 238.831725,
+      "meanLowFromOpenBp": -280.739722,
+      "targets": {
+        "1": {
+          "observed": 9,
+          "up": 5,
+          "flat": 1,
+          "down": 3,
+          "meanBp": 357.779794
+        },
+        "3": {
+          "observed": 9,
+          "up": 3,
+          "flat": 0,
+          "down": 6,
+          "meanBp": 47.296626
+        },
+        "5": {
+          "observed": 9,
+          "up": 3,
+          "flat": 0,
+          "down": 6,
+          "meanBp": -350.096706
+        }
+      },
+      "notYetObservable": {
+        "10": 9,
+        "20": 9,
+        "60": 9
+      }
+    },
+    "excluded": {
+      "n": 41,
+      "gap3": 6,
+      "gap5": 1,
+      "openPlus3": 11,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 4,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 32,
+      "sealed": 6,
+      "broken": 4,
+      "neither": 31,
+      "sameAsNextPool": 40,
+      "meanOpeningBp": 150.056645,
+      "meanLowFromOpenBp": -301.142358,
+      "targets": {
+        "1": {
+          "observed": 41,
+          "up": 32,
+          "flat": 0,
+          "down": 9,
+          "meanBp": 288.843446
+        },
+        "3": {
+          "observed": 41,
+          "up": 21,
+          "flat": 0,
+          "down": 20,
+          "meanBp": 79.279744
+        },
+        "5": {
+          "observed": 41,
+          "up": 13,
+          "flat": 0,
+          "down": 28,
+          "meanBp": -674.973336
+        }
+      },
+      "notYetObservable": {
+        "10": 41,
+        "20": 41,
+        "60": 41
+      }
+    },
+    "brokenOutsideOriginalRanking": {
+      "n": 17,
+      "gap3": 8,
+      "gap5": 2,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 10,
+      "sealed": 2,
+      "broken": 1,
+      "neither": 14,
+      "sameAsNextPool": 17,
+      "meanOpeningBp": -221.150534,
+      "meanLowFromOpenBp": -168.62106,
+      "targets": {
+        "1": {
+          "observed": 17,
+          "up": 10,
+          "flat": 0,
+          "down": 7,
+          "meanBp": 146.884336
+        },
+        "3": {
+          "observed": 17,
+          "up": 4,
+          "flat": 0,
+          "down": 13,
+          "meanBp": -424.084949
+        },
+        "5": {
+          "observed": 17,
+          "up": 1,
+          "flat": 0,
+          "down": 16,
+          "meanBp": -1162.317615
+        }
+      },
+      "notYetObservable": {
+        "10": 17,
+        "20": 17,
+        "60": 17
+      }
+    },
+    "first-ranked": {
+      "n": 5,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 2,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 5,
+      "sameAsNextPool": 5,
+      "meanOpeningBp": -33.959652,
+      "meanLowFromOpenBp": -222.151853,
+      "targets": {
+        "1": {
+          "observed": 5,
+          "up": 1,
+          "flat": 1,
+          "down": 3,
+          "meanBp": 40.219229
+        },
+        "3": {
+          "observed": 5,
+          "up": 1,
+          "flat": 0,
+          "down": 4,
+          "meanBp": -222.871059
+        },
+        "5": {
+          "observed": 5,
+          "up": 2,
+          "flat": 0,
+          "down": 3,
+          "meanBp": -356.90281
+        }
+      },
+      "notYetObservable": {
+        "10": 5,
+        "20": 5,
+        "60": 5
+      }
+    },
+    "first-excluded": {
+      "n": 35,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 26,
+      "sealed": 3,
+      "broken": 4,
+      "neither": 28,
+      "sameAsNextPool": 34,
+      "meanOpeningBp": 160.918136,
+      "meanLowFromOpenBp": -328.082007,
+      "targets": {
+        "1": {
+          "observed": 35,
+          "up": 26,
+          "flat": 0,
+          "down": 9,
+          "meanBp": 230.973851
+        },
+        "3": {
+          "observed": 35,
+          "up": 17,
+          "flat": 0,
+          "down": 18,
+          "meanBp": -24.777434
+        },
+        "5": {
+          "observed": 35,
+          "up": 10,
+          "flat": 0,
+          "down": 25,
+          "meanBp": -813.618729
+        }
+      },
+      "notYetObservable": {
+        "10": 35,
+        "20": 35,
+        "60": 35
+      }
+    },
+    "relay-ranked": {
+      "n": 4,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 1,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 4,
+      "sealed": 3,
+      "broken": 0,
+      "neither": 1,
+      "sameAsNextPool": 4,
+      "meanOpeningBp": 579.820946,
+      "meanLowFromOpenBp": -353.974559,
+      "targets": {
+        "1": {
+          "observed": 4,
+          "up": 4,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 754.730499
+        },
+        "3": {
+          "observed": 4,
+          "up": 2,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 385.006232
+        },
+        "5": {
+          "observed": 4,
+          "up": 1,
+          "flat": 0,
+          "down": 3,
+          "meanBp": -341.589075
+        }
+      },
+      "notYetObservable": {
+        "10": 4,
+        "20": 4,
+        "60": 4
+      }
+    },
+    "relay-excluded": {
+      "n": 6,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 1,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 1,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 6,
+      "sealed": 3,
+      "broken": 0,
+      "neither": 3,
+      "sameAsNextPool": 6,
+      "meanOpeningBp": 86.697947,
+      "meanLowFromOpenBp": -143.99441,
+      "targets": {
+        "1": {
+          "observed": 6,
+          "up": 6,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 626.416087
+        },
+        "3": {
+          "observed": 6,
+          "up": 4,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 686.279949
+        },
+        "5": {
+          "observed": 6,
+          "up": 3,
+          "flat": 0,
+          "down": 3,
+          "meanBp": 133.791456
+        }
+      },
+      "notYetObservable": {
+        "10": 6,
+        "20": 6,
+        "60": 6
+      }
+    },
+    "excluded-weak-mainline": {
+      "n": 34,
+      "gap3": 4,
+      "gap5": 1,
+      "openPlus3": 11,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 4,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 27,
+      "sealed": 6,
+      "broken": 4,
+      "neither": 24,
+      "sameAsNextPool": 33,
+      "meanOpeningBp": 207.783466,
+      "meanLowFromOpenBp": -323.700357,
+      "targets": {
+        "1": {
+          "observed": 34,
+          "up": 27,
+          "flat": 0,
+          "down": 7,
+          "meanBp": 315.889108
+        },
+        "3": {
+          "observed": 34,
+          "up": 19,
+          "flat": 0,
+          "down": 15,
+          "meanBp": 225.68017
+        },
+        "5": {
+          "observed": 34,
+          "up": 11,
+          "flat": 0,
+          "down": 23,
+          "meanBp": -572.633772
+        }
+      },
+      "notYetObservable": {
+        "10": 34,
+        "20": 34,
+        "60": 34
+      }
+    },
+    "excluded-score": {
+      "n": 7,
+      "gap3": 2,
+      "gap5": 0,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 5,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 7,
+      "sameAsNextPool": 7,
+      "meanOpeningBp": -130.330774,
+      "meanLowFromOpenBp": -191.574934,
+      "targets": {
+        "1": {
+          "observed": 7,
+          "up": 5,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 157.478805
+        },
+        "3": {
+          "observed": 7,
+          "up": 2,
+          "flat": 0,
+          "down": 5,
+          "meanBp": -631.80804
+        },
+        "5": {
+          "observed": 7,
+          "up": 2,
+          "flat": 0,
+          "down": 5,
+          "meanBp": -1172.051217
+        }
+      },
+      "notYetObservable": {
+        "10": 7,
+        "20": 7,
+        "60": 7
+      }
+    },
+    "excluded-other": {
+      "n": 0,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 0,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 0,
+      "sameAsNextPool": 0,
+      "meanOpeningBp": null,
+      "meanLowFromOpenBp": null,
+      "targets": {
+        "1": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        },
+        "3": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        },
+        "5": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        }
+      },
+      "notYetObservable": {
+        "10": 0,
+        "20": 0,
+        "60": 0
+      }
+    },
+    "firstSealAtAuction-1": {
+      "n": 2,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 2,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 1,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 2,
+      "sealed": 2,
+      "broken": 0,
+      "neither": 0,
+      "sameAsNextPool": 2,
+      "meanOpeningBp": 851.621788,
+      "meanLowFromOpenBp": -152.777778,
+      "targets": {
+        "1": {
+          "observed": 2,
+          "up": 2,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 1003.924909
+        },
+        "3": {
+          "observed": 2,
+          "up": 1,
+          "flat": 0,
+          "down": 1,
+          "meanBp": 57.652303
+        },
+        "5": {
+          "observed": 2,
+          "up": 0,
+          "flat": 0,
+          "down": 2,
+          "meanBp": -771.08687
+        }
+      },
+      "notYetObservable": {
+        "10": 2,
+        "20": 2,
+        "60": 2
+      }
+    },
+    "firstSealAtAuction-0": {
+      "n": 48,
+      "gap3": 6,
+      "gap5": 1,
+      "openPlus3": 12,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 4,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 36,
+      "sealed": 7,
+      "broken": 4,
+      "neither": 37,
+      "sameAsNextPool": 47,
+      "meanOpeningBp": 137.470091,
+      "meanLowFromOpenBp": -303.498722,
+      "targets": {
+        "1": {
+          "observed": 48,
+          "up": 35,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 271.97395
+        },
+        "3": {
+          "observed": 48,
+          "up": 23,
+          "flat": 0,
+          "down": 25,
+          "meanBp": 74.184053
+        },
+        "5": {
+          "observed": 48,
+          "up": 16,
+          "flat": 0,
+          "down": 32,
+          "meanBp": -610.054237
+        }
+      },
+      "notYetObservable": {
+        "10": 48,
+        "20": 48,
+        "60": 48
+      }
+    },
+    "reopened-1": {
+      "n": 30,
+      "gap3": 5,
+      "gap5": 1,
+      "openPlus3": 7,
+      "openPlus3CloseBelow": 2,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 21,
+      "sealed": 4,
+      "broken": 3,
+      "neither": 23,
+      "sameAsNextPool": 29,
+      "meanOpeningBp": 95.212818,
+      "meanLowFromOpenBp": -251.760429,
+      "targets": {
+        "1": {
+          "observed": 30,
+          "up": 21,
+          "flat": 0,
+          "down": 9,
+          "meanBp": 284.73811
+        },
+        "3": {
+          "observed": 30,
+          "up": 15,
+          "flat": 0,
+          "down": 15,
+          "meanBp": 206.362265
+        },
+        "5": {
+          "observed": 30,
+          "up": 11,
+          "flat": 0,
+          "down": 19,
+          "meanBp": -490.692256
+        }
+      },
+      "notYetObservable": {
+        "10": 30,
+        "20": 30,
+        "60": 30
+      }
+    },
+    "reopened-0": {
+      "n": 20,
+      "gap3": 1,
+      "gap5": 0,
+      "openPlus3": 7,
+      "openPlus3CloseBelow": 3,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 17,
+      "sealed": 5,
+      "broken": 1,
+      "neither": 14,
+      "sameAsNextPool": 20,
+      "meanOpeningBp": 272.271171,
+      "meanLowFromOpenBp": -366.034066,
+      "targets": {
+        "1": {
+          "observed": 20,
+          "up": 16,
+          "flat": 1,
+          "down": 3,
+          "meanBp": 326.022807
+        },
+        "3": {
+          "observed": 20,
+          "up": 9,
+          "flat": 0,
+          "down": 11,
+          "meanBp": -125.73644
+        },
+        "5": {
+          "observed": 20,
+          "up": 5,
+          "flat": 0,
+          "down": 15,
+          "meanBp": -805.200473
+        }
+      },
+      "notYetObservable": {
+        "10": 20,
+        "20": 20,
+        "60": 20
+      }
+    },
+    "sameNameContinued-1": {
+      "n": 10,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 4,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 10,
+      "sealed": 6,
+      "broken": 0,
+      "neither": 4,
+      "sameAsNextPool": 10,
+      "meanOpeningBp": 283.947146,
+      "meanLowFromOpenBp": -227.98647,
+      "targets": {
+        "1": {
+          "observed": 10,
+          "up": 10,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 677.741852
+        },
+        "3": {
+          "observed": 10,
+          "up": 6,
+          "flat": 0,
+          "down": 4,
+          "meanBp": 565.770462
+        },
+        "5": {
+          "observed": 10,
+          "up": 4,
+          "flat": 0,
+          "down": 6,
+          "meanBp": -56.360756
+        }
+      },
+      "notYetObservable": {
+        "10": 10,
+        "20": 10,
+        "60": 10
+      }
+    },
+    "sameNameContinued-0": {
+      "n": 40,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 28,
+      "sealed": 3,
+      "broken": 4,
+      "neither": 33,
+      "sameAsNextPool": 39,
+      "meanOpeningBp": 136.558412,
+      "meanLowFromOpenBp": -314.840737,
+      "targets": {
+        "1": {
+          "observed": 40,
+          "up": 27,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 207.129523
+        },
+        "3": {
+          "observed": 40,
+          "up": 18,
+          "flat": 0,
+          "down": 22,
+          "meanBp": -49.539137
+        },
+        "5": {
+          "observed": 40,
+          "up": 12,
+          "flat": 0,
+          "down": 28,
+          "meanBp": -756.529239
+        }
+      },
+      "notYetObservable": {
+        "10": 40,
+        "20": 40,
+        "60": 40
+      }
+    },
+    "themesWithMultipleStocks-1": {
+      "n": 24,
+      "gap3": 4,
+      "gap5": 1,
+      "openPlus3": 6,
+      "openPlus3CloseBelow": 2,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 19,
+      "sealed": 5,
+      "broken": 0,
+      "neither": 19,
+      "sameAsNextPool": 24,
+      "meanOpeningBp": 119.314361,
+      "meanLowFromOpenBp": -200.799397,
+      "targets": {
+        "1": {
+          "observed": 24,
+          "up": 19,
+          "flat": 0,
+          "down": 5,
+          "meanBp": 314.43988
+        },
+        "3": {
+          "observed": 24,
+          "up": 10,
+          "flat": 0,
+          "down": 14,
+          "meanBp": 18.287268
+        },
+        "5": {
+          "observed": 24,
+          "up": 7,
+          "flat": 0,
+          "down": 17,
+          "meanBp": -652.058356
+        }
+      },
+      "notYetObservable": {
+        "10": 24,
+        "20": 24,
+        "60": 24
+      }
+    },
+    "themesWithMultipleStocks-0": {
+      "n": 26,
+      "gap3": 2,
+      "gap5": 0,
+      "openPlus3": 8,
+      "openPlus3CloseBelow": 3,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 19,
+      "sealed": 4,
+      "broken": 4,
+      "neither": 18,
+      "sameAsNextPool": 25,
+      "meanOpeningBp": 209.163973,
+      "meanLowFromOpenBp": -386.70418,
+      "targets": {
+        "1": {
+          "observed": 26,
+          "up": 18,
+          "flat": 1,
+          "down": 7,
+          "meanBp": 289.078551
+        },
+        "3": {
+          "observed": 26,
+          "up": 14,
+          "flat": 0,
+          "down": 12,
+          "meanBp": 124.509411
+        },
+        "5": {
+          "observed": 26,
+          "up": 9,
+          "flat": 0,
+          "down": 17,
+          "meanBp": -583.66833
+        }
+      },
+      "notYetObservable": {
+        "10": 26,
+        "20": 26,
+        "60": 26
+      }
+    },
+    "leaderRoles-1": {
+      "n": 4,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 2,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 4,
+      "sealed": 3,
+      "broken": 0,
+      "neither": 1,
+      "sameAsNextPool": 4,
+      "meanOpeningBp": 377.211589,
+      "meanLowFromOpenBp": -37.798461,
+      "targets": {
+        "1": {
+          "observed": 4,
+          "up": 4,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 818.321482
+        },
+        "3": {
+          "observed": 4,
+          "up": 3,
+          "flat": 0,
+          "down": 1,
+          "meanBp": 1229.983521
+        },
+        "5": {
+          "observed": 4,
+          "up": 2,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 972.912928
+        }
+      },
+      "notYetObservable": {
+        "10": 4,
+        "20": 4,
+        "60": 4
+      }
+    },
+    "leaderRoles-0": {
+      "n": 46,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 12,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 34,
+      "sealed": 6,
+      "broken": 4,
+      "neither": 36,
+      "sameAsNextPool": 45,
+      "meanOpeningBp": 147.673078,
+      "meanLowFromOpenBp": -320.050007,
+      "targets": {
+        "1": {
+          "observed": 46,
+          "up": 33,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 256.289424
+        },
+        "3": {
+          "observed": 46,
+          "up": 21,
+          "flat": 0,
+          "down": 25,
+          "meanBp": -27.039021
+        },
+        "5": {
+          "observed": 46,
+          "up": 14,
+          "flat": 0,
+          "down": 32,
+          "meanBp": -754.704975
+        }
+      },
+      "notYetObservable": {
+        "10": 46,
+        "20": 46,
+        "60": 46
+      }
+    },
+    "helperRoles-1": {
+      "n": 6,
+      "gap3": 1,
+      "gap5": 0,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 6,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 6,
+      "sameAsNextPool": 6,
+      "meanOpeningBp": -91.604944,
+      "meanLowFromOpenBp": -196.47149,
+      "targets": {
+        "1": {
+          "observed": 6,
+          "up": 6,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 261.574153
+        },
+        "3": {
+          "observed": 6,
+          "up": 3,
+          "flat": 0,
+          "down": 3,
+          "meanBp": 3.87236
+        },
+        "5": {
+          "observed": 6,
+          "up": 2,
+          "flat": 0,
+          "down": 4,
+          "meanBp": -565.554613
+        }
+      },
+      "notYetObservable": {
+        "10": 6,
+        "20": 6,
+        "60": 6
+      }
+    },
+    "helperRoles-0": {
+      "n": 44,
+      "gap3": 5,
+      "gap5": 1,
+      "openPlus3": 14,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 5,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 32,
+      "sealed": 9,
+      "broken": 4,
+      "neither": 31,
+      "sameAsNextPool": 43,
+      "meanOpeningBp": 201.169037,
+      "meanLowFromOpenBp": -311.242392,
+      "targets": {
+        "1": {
+          "observed": 44,
+          "up": 31,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 306.662603
+        },
+        "3": {
+          "observed": 44,
+          "up": 21,
+          "flat": 0,
+          "down": 23,
+          "meanBp": 83.020568
+        },
+        "5": {
+          "observed": 44,
+          "up": 14,
+          "flat": 0,
+          "down": 30,
+          "meanBp": -623.442033
+        }
+      },
+      "notYetObservable": {
+        "10": 44,
+        "20": 44,
+        "60": 44
+      }
+    },
+    "themesNewlyPresent-1": {
+      "n": 43,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 11,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 31,
+      "sealed": 4,
+      "broken": 4,
+      "neither": 35,
+      "sameAsNextPool": 42,
+      "meanOpeningBp": 135.919377,
+      "meanLowFromOpenBp": -330.787902,
+      "targets": {
+        "1": {
+          "observed": 43,
+          "up": 30,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 220.422885
+        },
+        "3": {
+          "observed": 43,
+          "up": 18,
+          "flat": 0,
+          "down": 25,
+          "meanBp": -144.515861
+        },
+        "5": {
+          "observed": 43,
+          "up": 12,
+          "flat": 0,
+          "down": 31,
+          "meanBp": -855.841789
+        }
+      },
+      "notYetObservable": {
+        "10": 43,
+        "20": 43,
+        "60": 43
+      }
+    },
+    "themesNewlyPresent-0": {
+      "n": 7,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 7,
+      "sealed": 5,
+      "broken": 0,
+      "neither": 2,
+      "sameAsNextPool": 7,
+      "meanOpeningBp": 351.039251,
+      "meanLowFromOpenBp": -92.802059,
+      "targets": {
+        "1": {
+          "observed": 7,
+          "up": 7,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 797.773625
+        },
+        "3": {
+          "observed": 7,
+          "up": 6,
+          "flat": 0,
+          "down": 1,
+          "meanBp": 1412.903024
+        },
+        "5": {
+          "observed": 7,
+          "up": 4,
+          "flat": 0,
+          "down": 3,
+          "meanBp": 853.774257
+        }
+      },
+      "notYetObservable": {
+        "10": 7,
+        "20": 7,
+        "60": 7
+      }
+    },
+    "SZ-main": {
+      "n": 32,
+      "gap3": 4,
+      "gap5": 1,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 4,
+      "openingAtUpper": 4,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 25,
+      "sealed": 7,
+      "broken": 2,
+      "neither": 23,
+      "sameAsNextPool": 32,
+      "meanOpeningBp": 195.893841,
+      "meanLowFromOpenBp": -293.447018,
+      "targets": {
+        "1": {
+          "observed": 32,
+          "up": 25,
+          "flat": 0,
+          "down": 7,
+          "meanBp": 330.076803
+        },
+        "3": {
+          "observed": 32,
+          "up": 18,
+          "flat": 0,
+          "down": 14,
+          "meanBp": 217.665801
+        },
+        "5": {
+          "observed": 32,
+          "up": 12,
+          "flat": 0,
+          "down": 20,
+          "meanBp": -269.050124
+        }
+      },
+      "notYetObservable": {
+        "10": 32,
+        "20": 32,
+        "60": 32
+      }
+    },
+    "SH-main": {
+      "n": 14,
+      "gap3": 1,
+      "gap5": 0,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 1,
+      "openingAtUpper": 1,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 11,
+      "sealed": 2,
+      "broken": 2,
+      "neither": 10,
+      "sameAsNextPool": 13,
+      "meanOpeningBp": 170.242757,
+      "meanLowFromOpenBp": -307.972381,
+      "targets": {
+        "1": {
+          "observed": 14,
+          "up": 10,
+          "flat": 1,
+          "down": 3,
+          "meanBp": 294.413727
+        },
+        "3": {
+          "observed": 14,
+          "up": 5,
+          "flat": 0,
+          "down": 9,
+          "meanBp": -174.838218
+        },
+        "5": {
+          "observed": 14,
+          "up": 4,
+          "flat": 0,
+          "down": 10,
+          "meanBp": -993.773874
+        }
+      },
+      "notYetObservable": {
+        "10": 14,
+        "20": 14,
+        "60": 14
+      }
+    },
+    "SZ-GEM": {
+      "n": 4,
+      "gap3": 1,
+      "gap5": 0,
+      "openPlus3": 1,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 2,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 4,
+      "sameAsNextPool": 4,
+      "meanOpeningBp": -87.548387,
+      "meanLowFromOpenBp": -292.894068,
+      "targets": {
+        "1": {
+          "observed": 4,
+          "up": 2,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 94.587394
+        },
+        "3": {
+          "observed": 4,
+          "up": 1,
+          "flat": 0,
+          "down": 3,
+          "meanBp": -210.357858
+        },
+        "5": {
+          "observed": 4,
+          "up": 0,
+          "flat": 0,
+          "down": 4,
+          "meanBp": -2075.584727
+        }
+      },
+      "notYetObservable": {
+        "10": 4,
+        "20": 4,
+        "60": 4
+      }
+    },
+    "SH-STAR": {
+      "n": 0,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 0,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 0,
+      "sealed": 0,
+      "broken": 0,
+      "neither": 0,
+      "sameAsNextPool": 0,
+      "meanOpeningBp": null,
+      "meanLowFromOpenBp": null,
+      "targets": {
+        "1": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        },
+        "3": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        },
+        "5": {
+          "observed": 0,
+          "up": 0,
+          "flat": 0,
+          "down": 0,
+          "meanBp": null
+        }
+      },
+      "notYetObservable": {
+        "10": 0,
+        "20": 0,
+        "60": 0
+      }
+    },
+    "ranked-main": {
+      "n": 9,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 1,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 6,
+      "sealed": 3,
+      "broken": 0,
+      "neither": 6,
+      "sameAsNextPool": 9,
+      "meanOpeningBp": 238.831725,
+      "meanLowFromOpenBp": -280.739722,
+      "targets": {
+        "1": {
+          "observed": 9,
+          "up": 5,
+          "flat": 1,
+          "down": 3,
+          "meanBp": 357.779794
+        },
+        "3": {
+          "observed": 9,
+          "up": 3,
+          "flat": 0,
+          "down": 6,
+          "meanBp": 47.296626
+        },
+        "5": {
+          "observed": 9,
+          "up": 3,
+          "flat": 0,
+          "down": 6,
+          "meanBp": -350.096706
+        }
+      },
+      "notYetObservable": {
+        "10": 9,
+        "20": 9,
+        "60": 9
+      }
+    },
+    "excluded-main": {
+      "n": 37,
+      "gap3": 5,
+      "gap5": 1,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 4,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 30,
+      "sealed": 6,
+      "broken": 4,
+      "neither": 27,
+      "sameAsNextPool": 36,
+      "meanOpeningBp": 175.743675,
+      "meanLowFromOpenBp": -302.034065,
+      "targets": {
+        "1": {
+          "observed": 37,
+          "up": 30,
+          "flat": 0,
+          "down": 7,
+          "meanBp": 309.844101
+        },
+        "3": {
+          "observed": 37,
+          "up": 20,
+          "flat": 0,
+          "down": 17,
+          "meanBp": 110.591917
+        },
+        "5": {
+          "observed": 37,
+          "up": 13,
+          "flat": 0,
+          "down": 24,
+          "meanBp": -523.555888
+        }
+      },
+      "notYetObservable": {
+        "10": 37,
+        "20": 37,
+        "60": 37
+      }
+    },
+    "all-main": {
+      "n": 46,
+      "gap3": 5,
+      "gap5": 1,
+      "openPlus3": 13,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 5,
+      "gap3Recovered": 4,
+      "recoveredAtClose": 36,
+      "sealed": 9,
+      "broken": 4,
+      "neither": 33,
+      "sameAsNextPool": 45,
+      "meanOpeningBp": 188.086989,
+      "meanLowFromOpenBp": -297.867781,
+      "targets": {
+        "1": {
+          "observed": 46,
+          "up": 35,
+          "flat": 1,
+          "down": 10,
+          "meanBp": 319.222823
+        },
+        "3": {
+          "observed": 46,
+          "up": 23,
+          "flat": 0,
+          "down": 23,
+          "meanBp": 98.208056
+        },
+        "5": {
+          "observed": 46,
+          "up": 16,
+          "flat": 0,
+          "down": 30,
+          "meanBp": -489.618222
+        }
+      },
+      "notYetObservable": {
+        "10": 46,
+        "20": 46,
+        "60": 46
+      }
+    },
+    "level1": {
+      "n": 40,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 28,
+      "sealed": 3,
+      "broken": 4,
+      "neither": 33,
+      "sameAsNextPool": 39,
+      "meanOpeningBp": 136.558412,
+      "meanLowFromOpenBp": -314.840737,
+      "targets": {
+        "1": {
+          "observed": 40,
+          "up": 27,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 207.129523
+        },
+        "3": {
+          "observed": 40,
+          "up": 18,
+          "flat": 0,
+          "down": 22,
+          "meanBp": -49.539137
+        },
+        "5": {
+          "observed": 40,
+          "up": 12,
+          "flat": 0,
+          "down": 28,
+          "meanBp": -756.529239
+        }
+      },
+      "notYetObservable": {
+        "10": 40,
+        "20": 40,
+        "60": 40
+      }
+    },
+    "level2": {
+      "n": 8,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 8,
+      "sealed": 5,
+      "broken": 0,
+      "neither": 3,
+      "sameAsNextPool": 8,
+      "meanOpeningBp": 283.780292,
+      "meanLowFromOpenBp": -184.441954,
+      "targets": {
+        "1": {
+          "observed": 8,
+          "up": 8,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 699.610525
+        },
+        "3": {
+          "observed": 8,
+          "up": 6,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 1061.726555
+        },
+        "5": {
+          "observed": 8,
+          "up": 4,
+          "flat": 0,
+          "down": 4,
+          "meanBp": 447.800604
+        }
+      },
+      "notYetObservable": {
+        "10": 8,
+        "20": 8,
+        "60": 8
+      }
+    },
+    "level3": {
+      "n": 2,
+      "gap3": 0,
+      "gap5": 0,
+      "openPlus3": 1,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 0,
+      "gap3Recovered": 0,
+      "recoveredAtClose": 2,
+      "sealed": 1,
+      "broken": 0,
+      "neither": 1,
+      "sameAsNextPool": 2,
+      "meanOpeningBp": 284.614564,
+      "meanLowFromOpenBp": -402.164532,
+      "targets": {
+        "1": {
+          "observed": 2,
+          "up": 2,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 590.267159
+        },
+        "3": {
+          "observed": 2,
+          "up": 0,
+          "flat": 0,
+          "down": 2,
+          "meanBp": -1418.053912
+        },
+        "5": {
+          "observed": 2,
+          "up": 0,
+          "flat": 0,
+          "down": 2,
+          "meanBp": -2073.006199
+        }
+      },
+      "notYetObservable": {
+        "10": 2,
+        "20": 2,
+        "60": 2
+      }
+    },
+    "POOL05": {
+      "n": 40,
+      "gap3": 5,
+      "gap5": 0,
+      "openPlus3": 10,
+      "openPlus3CloseBelow": 5,
+      "openingAtUpper": 3,
+      "gap3Recovered": 3,
+      "recoveredAtClose": 28,
+      "sealed": 3,
+      "broken": 4,
+      "neither": 33,
+      "sameAsNextPool": 39,
+      "meanOpeningBp": 136.558412,
+      "meanLowFromOpenBp": -314.840737,
+      "targets": {
+        "1": {
+          "observed": 40,
+          "up": 27,
+          "flat": 1,
+          "down": 12,
+          "meanBp": 207.129523
+        },
+        "3": {
+          "observed": 40,
+          "up": 18,
+          "flat": 0,
+          "down": 22,
+          "meanBp": -49.539137
+        },
+        "5": {
+          "observed": 40,
+          "up": 12,
+          "flat": 0,
+          "down": 28,
+          "meanBp": -756.529239
+        }
+      },
+      "notYetObservable": {
+        "10": 40,
+        "20": 40,
+        "60": 40
+      }
+    },
+    "POOL06": {
+      "n": 8,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 3,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 8,
+      "sealed": 5,
+      "broken": 0,
+      "neither": 3,
+      "sameAsNextPool": 8,
+      "meanOpeningBp": 283.780292,
+      "meanLowFromOpenBp": -184.441954,
+      "targets": {
+        "1": {
+          "observed": 8,
+          "up": 8,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 699.610525
+        },
+        "3": {
+          "observed": 8,
+          "up": 6,
+          "flat": 0,
+          "down": 2,
+          "meanBp": 1061.726555
+        },
+        "5": {
+          "observed": 8,
+          "up": 4,
+          "flat": 0,
+          "down": 4,
+          "meanBp": 447.800604
+        }
+      },
+      "notYetObservable": {
+        "10": 8,
+        "20": 8,
+        "60": 8
+      }
+    },
+    "POOL07": {
+      "n": 10,
+      "gap3": 1,
+      "gap5": 1,
+      "openPlus3": 4,
+      "openPlus3CloseBelow": 0,
+      "openingAtUpper": 2,
+      "gap3Recovered": 1,
+      "recoveredAtClose": 10,
+      "sealed": 6,
+      "broken": 0,
+      "neither": 4,
+      "sameAsNextPool": 10,
+      "meanOpeningBp": 283.947146,
+      "meanLowFromOpenBp": -227.98647,
+      "targets": {
+        "1": {
+          "observed": 10,
+          "up": 10,
+          "flat": 0,
+          "down": 0,
+          "meanBp": 677.741852
+        },
+        "3": {
+          "observed": 10,
+          "up": 6,
+          "flat": 0,
+          "down": 4,
+          "meanBp": 565.770462
+        },
+        "5": {
+          "observed": 10,
+          "up": 4,
+          "flat": 0,
+          "down": 6,
+          "meanBp": -56.360756
+        }
+      },
+      "notYetObservable": {
+        "10": 10,
+        "20": 10,
+        "60": 10
+      }
+    }
+  },
+  "linkWeightedCrossCheck": {
+    "n": 165,
+    "gap3": 19,
+    "gap5": 4,
+    "openPlus3": 49,
+    "openPlus3CloseBelow": 16,
+    "openingAtUpper": 19,
+    "gap3Recovered": 14,
+    "recoveredAtClose": 128,
+    "sealed": 34,
+    "broken": 13,
+    "neither": 118,
+    "sameAsNextPool": 162,
+    "meanOpeningBp": 178.494874,
+    "meanLowFromOpenBp": -295.468581,
+    "targets": {
+      "1": {
+        "observed": 165,
+        "up": 125,
+        "flat": 3,
+        "down": 37,
+        "meanBp": 328.291747
+      },
+      "3": {
+        "observed": 165,
+        "up": 81,
+        "flat": 0,
+        "down": 84,
+        "meanBp": 138.290122
+      },
+      "5": {
+        "observed": 165,
+        "up": 56,
+        "flat": 0,
+        "down": 109,
+        "meanBp": -533.400125
+      }
+    },
+    "notYetObservable": {
+      "10": 165,
+      "20": 165,
+      "60": 165
+    }
+  },
+  "scope": [
+    "Only 50 sealed names are original strategy decisions. Broken-only list is separate. POOL07 includes POOL06. Same-name continuation needs a familiar security, not merely a previously listed theme. Name strength is the number of associated codes. Multiple theme links for one security are not independent observations.",
+    "Raw price changes use the 12/18 close through the 12/21 opening/close, 12/23 and 12/25 closes. No substitution of trading sessions for a suspended security. Do not remove the later ST decision retroactively. One cross-section, no independent effectiveness conclusion.",
+    "A price touching a limit does not prove execution. Candidate risk, trade authorization and formal weights unchanged."
+  ],
+  "details": "3d37e84b8f76fe0f9cb41c91991f3a70809d44ccdcf2fbc0ff8b85ba3752a31d",
+  "themeRows": "c6ccb77015da3549027aa13afe3c3a617535e89bd1f474d63119a34c745acc29"
+}

@@ -1,0 +1,74 @@
+﻿id,decision,evidence,next
+FD007,建议通过,FAYO.xlsx 页面字段第 10 行类型为 false。raw/permissions.json#diag 两笔原接口均为 false，raw/archive.json 未标记终端实收。,只认可未认证字段，实收另见 SYS24。
+RT065,建议通过,raw/permissions.json#routes.RT065。匿名锁定、旧受限访问拒绝、错方法 405、非法参数 400，决策源离线 503 明确未判。,仅路由权限及异常。唯一所有者改造后的关联检查列于 scope.csv。
+RT071,建议通过,raw/permissions.json#routes.RT071。匿名锁定，旧受限访问 403，错方法 405、越界 400，源断开 HTTP 200 且 ok=false。,仅原路由边界。200 未冒充宽度成功，身份改版另跟踪。
+RT082,建议通过,raw/permissions.json#routes.RT082。匿名与旧受限访问锁定、错方法 405、非法参数 400，仅目录请求 200 未冒充行情关联。,仅原路由边界。唯一所有者改版另跟踪。
+SYS14,建议通过,独立 scope-25/README.md#SYS14 的 900.162 秒持锁报警、60.675 秒压力后恢复。raw/runtime-plan.json 五类破损不推进成功时间，raw/archive.json 容量不足在传送前拦截。,故障报警自愈工程范围。实际受理与本人收到另列。
+SYS16,建议通过,独立 storage-SYS16/README.md、scope-25/README.md#SYS16。九类文件库，混合并发 71 读中 6 次拒绝变更，237 版及 320 批计划剖析。raw/archive.json 与 runtime-plan.json 核回原容量及丢清单问题。,仅结构、索引及慢读剖析范围。
+STATE02,建议通过,raw/3e29ad44/state.json 验历史 before/after。600884 报价撤回后三接口为空，原 9.76 和量均撤下，tianshu.html:3845 已有撤价分支。raw/runtime-plan.json 缺清单、缺首件均拒绝。,限本号工程范围，由台账授权人裁定。
+STATE03,建议通过,raw/3e29ad44/state.json 历史 600884 三接口均 stale，报价保留历史标识，交易和通知均假。raw/7e33433a/state.tap 复核时钟清旧。,只核行情过期传播。手动委托期限错误另归 ACT15、STR06。
+STATE04,建议通过,raw/3e29ad44/state.json 600884 同刻异价，分析与图表均报冲突，单边重放仍屏蔽，更新原档后恢复。raw/7e33433a/matches.json 旧代游标被拒。,限本号工程范围，由台账授权人裁定。
+STATE05,建议通过,raw/3e29ad44/state.json 回算原 66 路径断开，18 卡 205 个字段位置均标缺失，零写入和通知。两宽只读 offline 不泄露私有回包。,限本号工程范围，由台账授权人裁定。
+STATE06,建议通过,raw/3e29ad44/state.json 双宽业务失败、伪成功、403、405、429、503、坏包、断网各一轮，只有 503 和断网回退。raw/7e33433a/c20.json 原 200 后渲染错误已消失。,限本号工程范围，由台账授权人裁定。
+STATE07,建议通过,head-aa52/owner.json、late-list.json、recovery.json 复测临时所有者双端。持仓或设备列表响应迟到均未复活私有数据，冷开需登录，原端保留双盘。双迟到仍有设备卡异步空节点，第二轮再等 1652 毫秒恢复登录框。,按本人设备失效后的私有值清除建议通过。tianshu.html 第 8481、8486、8539 行异步回写交单人专项。实体设备另核。
+STATE08,建议通过,raw/3e29ad44/state.json 600884 更新后双端读回 9.75 和 15200700 股。205 位置恢复 79 有值、6 可空、120 仍缺。raw/runtime-plan.json 对照重入、坏档无成功推进。,限恢复行为。120 处缺失仍保持未知，未当作有值。
+ACT14,建议通过,scope-next/act14.json 核 fayo-1151-browser/weekend-57721583.json#sat。12/26 自然周六两宽查档前后均 0 当前、19 同批周五历史、0 实时价。原号开发清单、外部复核与 WB129 修正单均写明豁免实机。,按本号自有豁免及周六原凭据提请技术裁定。390 为触控模拟，未持续跨周五至周六，不借 ACT12。
+C07,保留,raw/7e33433a/readout.json 原页取消后实发请求为 0。raw/3e29ad44/owner.json 本人两宽再次见核验按钮，未触发。历史偏好版本不能担保旧公共目的地已停用。continuity/minimum.csv#C07 核实时告知已修。仍缺新单人规则和有效绑定。rolling-897c/owner.json 未见可核的新专项候选。,新候选核本人私密偏好、版本冲突重读、取消零发和缺绑定停发。原通道实际结果只核既有凭据。
+C11,保留,raw/7e33433a/readout.json 两宽模拟受理、拒绝、未知后流水均 1→2→3。scope-next/receipts.json 旧私密确认单独保留。rolling-897c/owner.json 12/27 06:18 UTC，#1151 可见 23 条评论未见本次准确标题，传送状态未定。,仅核 WorkBuddy 原「绯曜系统测试」同一笔脱敏凭据。同号日志、状态、时间和终端结果分列。
+C25,保留,raw/7e33433a/readout.json 取消无写，拒绝及未知能刷新。server.js:14851 已核 feishuPrivateOwnerBinding 读取，未证明去除旧公共路由。continuity/minimum.csv#C25。649386b7 server.js:27005 缺绑定时仍指向旧公共配置。rolling-897c/lineage.json 确认上述 server.js 至 897c 未变。,新候选只核本人私密绑定、版本失效与无换路重发。只读原通道凭据，不补测已取消通道。
+EV05,保留,trigger/replay.json 002235 原号 a0e0de0f 两个精确秒价与后取明细符合，报价到收件 6542 毫秒，至触发另 11 毫秒。head-1973/impact.json 重算无变。ev06/search.json 10137 件未见两展示正文的同摘要原字节。,另查 2764d715 配对原包及当时板块、资讯和治理依据。早前 10 时 20 分 39 秒报价独立于该配对号，不以事后明细补冻结。
+EV06,保留,ev06/cross-base.json 核 12/21 同批两宽 82 标记，晚取三股腾讯未复权行情与旧图 246 个值逐项同。compare-base.json 82 对 81 报 2 处，反向 1。隔离错配的 98 个未达 4% 标记均可误显。两份建议差异复核后全修，原服务正常生成未见误标。,同批原前复权历史、闭市头、时钟、冻结与后效回查，核每项复盘结论、缺值、更正及撤回。后取价无法替代当时原件。
+FD008,保留,fayo-1149-external-conditions.json#FD008 与 raw/7e33433a/readout.json。ok 隔离原值核验，受理真，拒绝及未知假。无本次真实原包。,同笔允许复用的原接口脱敏 ok 布尔值及对应显示。不为该字段单独要求终端接收或另发一条。
+FD009,保留,fayo-1149-external-conditions.json#FD009 与 raw/7e33433a/readout.json。gatewayStatus 隔离原值核验，三分支 accepted、rejected、unknown，受理未算终端收到。无本次真实原包。,同一回包 gatewayStatus 与流水、提示核对。原超时时间若存在应保留，不能推断拒绝或成功。无需为形成全部实发结果再触发发送。
+FD010,保留,fayo-1149-external-conditions.json#FD010 与 raw/7e33433a/readout.json。channel 隔离原值核验，三分支均在隔离私密路径，无本人真实绑定回执。无本次真实原包。,同一原包获准私密 channel 及相应只读绑定依据，无串路。无需实测旧公共通道。
+FD011,保留,fayo-1149-external-conditions.json#FD011 与 raw/7e33433a/readout.json。mask 隔离原值核验，隔离遮罩 xx****，无明文。无本次真实原包。,只核同笔原脱敏返回与对应显示一致、有遮罩、未暴露收件人。不取真实地址、密钥、收件人明文。
+FD012,保留,fayo-1149-external-conditions.json#FD012 与 raw/7e33433a/readout.json。tip 隔离原值核验，受理提示空串，拒绝和未知有说明，流水刷新恢复。无本次真实原包。,同笔 tip 与实际状态及界面一致，空串、缺失和未知分列。不额外要求成功时非空或再次触发。
+FD017,保留,FAYO.xlsx 页面字段第 20 行限定 plan notice detail only。server.js:27569 仅计划详情返回 result。fayo-1149-log-scope.json 保留 32 条、1897 次但无计划。raw/7e33433a/plan-read.tap 同号时钟等 7 项通过。,沿现存获准私密计划 deliveryId、signalRefs 追同笔原触发、观测及投递结果，核详情与流水。普通测试消息没有计划语义，不能取代。也不要求新试发。
+FD067,保留,FAYO.xlsx 页面字段第 70 行、open.csv#FD067。forgot.expiresIn 原用途各 300 秒，过期拒绝。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定真实找回签发回执及秒数显示。核所有者路径初始秒数与过期显示。只查旧凭据，不发码。
+FD068,保留,FAYO.xlsx 页面字段第 71 行、open.csv#FD068。forgot.resendAfter 原 60 秒后复用票据，未延长有效期。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定真实找回界面重发倒计时及限流回执。核所有者路径冷却前后与原票据到期。只查旧凭据，不发码。
+FD069,保留,FAYO.xlsx 页面字段第 72 行、open.csv#FD069。forgot.deliveryStatus 历史 pending、本地受理、拒绝与未知可读。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定真实私密投递原回执和设备确认。核唯一私密通道签发状态，未知不显示已收到。只查旧凭据，不发码。
+FD070,保留,FAYO.xlsx 页面字段第 73 行、open.csv#FD070。forgot.deliveryChannel 临时身份原值 private-feishu。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定实际账户私密验证码通道显示。核本人绑定与原字段一致，缺绑定没有备用公共通道。只查旧凭据，不发码。
+FD073,保留,FAYO.xlsx 页面字段第 76 行、open.csv#FD073。verify-code.expiresIn 原并发仅一份通过，剩余秒数未超初值。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定实际设备验证结果和有效期。核唯一所有者剩余秒数与一次性使用。只查旧凭据，不发码。
+FD074,保留,FAYO.xlsx 页面字段第 77 行、open.csv#FD074。bind-phone.bound 旧保存失败保留原值，重试并发仅一笔成功。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定实际设备合法绑定与回读。以原身份设备凭据核绑定生效和回读。只查旧凭据，不发码。
+FD075,保留,FAYO.xlsx 页面字段第 78 行、open.csv#FD075。bind-phone.masked 旧临时身份脱敏保存与回读一致。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定实际设备合法绑定的脱敏回读。核原身份设备回读与遮罩，不采集号码。只查旧凭据，不发码。
+FD076,保留,FAYO.xlsx 页面字段第 79 行、open.csv#FD076。bind-phone.ownershipVerified 旧临时身份为 false，重启未误升为已验证。原工程隔离范围已证，#168 的 C16 不涵盖现场。,106 修正清单限定实际操作仍明确未证明归属。工作簿固定 false，绑定成功亦不得推断已验主。只查旧凭据，不发码。
+FLOW07,保留,raw/runtime-plan.json 与 raw/recovery/notifications.json 证坏档拦截、重启键保留，各为隔离记录，未绑定原风险触发。trigger/replay.json 补足原风险价，仍无同一风险号向本人发送的原回执。,只读关联同一真实风险号、本人私密路由和原结果。普通测试消息不能替代风险。
+FLOW08,保留,open.csv#FLOW08 既有受理记录、raw/venue.json 两个原锚点之间缺同一通知与首次冻结身份。trigger/linkage.json 已定位 000795 公开发现根号，不能按证券代码拼接通知。,关联真实信号、原通知、本人实收与持续跟踪首个冻结号，不按代码日期拼接。
+FLOW09,保留,trigger/linkage.json 核 000837 原独立候选 965063c8 归属冻结 06fd41bd。review-chain/chain.json 用独立临时号和原价复核 15 组情形，三个工作线程轮次的 5 期任务号不变。head-1973/impact.json 原 35 版本 54 到期仍未见自然同号回读。,补同一原跟踪号实际登记与自动复盘回执。跟踪 1/5/20/60 与复盘 1/3/5/10/20 分列，不把隔离号当原号。
+FLOW10,保留,head-1973/impact.json 保留两日独立 175 窗，54 到日、43 未到、78 当时未定期。review-chain/chain.json 000837 隔离两期后取原价变动 −2.670112%、+14.470284%，归因与净值均空。更正对照的有效观察 0→2→1。,按 FLOW09 原件核正式结果、公司行动、规则、基准、分母及成本，保留未知与未到期。
+FN043,保留,settlement/legacy-http.json、fixed-http.json 重放 267 和 261 腿，合计 1132 次本地 POST 含读及对账。分次权益、防重、版本与换号拒绝通过。authority.json 用 601857 公告在两宽原界面复读唯一模拟结算。未获外部认证。,工程建议通过。附件 B 第 006 项另需获准脱敏原导入和同笔结算在本人原入口读回。无须动用资金或操作券商。
+FN061,保留,fayo-1149-external-conditions.json#FN061、open.csv#FN061 历史临时绑定可脱敏，未证明当前本人设备所有权。,同 SITE02 用现存本人绑定设备凭据校对，保留所属未证状态。
+FN063,保留,raw/7e33433a/readout.json 取消零 POST，模拟结果仅核界面。362a0802 的 owner-handoff/README.md 旧尝试为 0、旧标题不符。rolling-897c/owner.json 未见本次同号生命周期凭据。,仅核 WorkBuddy 原「绯曜系统测试」同一笔脱敏凭据。核生成、发送、回包和重启记录。旧文案不构成任何额外授权。
+FN065,保留,continuity/release-before.json 及 batches-before.json。649386b7 同一请求同根 4 启，取消零写、确认后去重均正常。复核和重启后同一已复核请求仍以 pending 待领，混合批次亦然。无执行。,指定非生产请求及原受权凭据，核对目标、版本和领取前状态。continuity/release-observe.patch 已在隔离环境对照，无需部署。
+FN066,保留,continuity/release-before.json 两端确认复核后本地 verified 与旧同步冲突可辨。旧同步及重启不抹除冲突，新同步一致后消除，领取接口仍待办。release-after.json 隔离差异后 10 次均阻止旧批。,沿同一获准非生产请求核旧版本拒绝及复核后不再提供原指令。副本实测不代替指定授权，不要求发布。
+FN073,保留,open.csv#FN073、fayo-1149-external-conditions.json#FN073 旧临时身份仅隔离签发。raw/3e29ad44/owner.json 两宽找回表单有手机号、挑战和两次新口令，开合均无发码，未验原签发结果。,以既有本人脱敏签发记录核原动作及冷却，不另发验证码。
+R18,保留,strategy/radar-recovery.json 694 条共 17 股，7 股首价已追回、10 股等待。raw/362a0802/daily.json 同源 T+1 七股 3 正 4 负、均 −1.674871%。000795 原根 5c8ed6b4 距报价 13.623 秒，次日原价 +10.032715%。rolling-897c/radar.json 服务倒钟提前 200 和 1 毫秒仍称确认，首页和详情均挡住。isolated 仅用 revision-known.patch 消除两处。,补另 6 股首见号和接收时点、版本归属及公司行动，按 17 股完整日分母单列未判。
+R19,保留,raw/362a0802/daily.json 公开原腾讯 180 日实际返回 200，解除旧 501 数据阻断。strategy/radar-recovery.json 七股 T+1、T+3 已核，另 000837 为独立锚点，16 个窗口均 corporate-action-unknown。five.json 为隔离中央卡，radar.tap 仅原机制。rolling-897c/radar.json 原同根读取在收盘前及收件前均无观测，周末、错来源、错首见拒绝。时钟为受控值。,核全口径公司行动和同根自然次日任务回执。深交所除权表可佐证未列除权，不能替代全部事件及原任务。
+R20,保留,raw/362a0802/daily.json 七雷达股同源终值可取，strategy/radar-recovery.json 七股 T+3 原价 2 正 5 负、均 −6.880132%。另一路 000837 不并。原同批 7 个回放仅 6 个与同批首见相同。radar.tap 定向复验，仍不足连续发现日与版本分母。rolling-897c/radar.json 人工改早至首日的汇总现拒绝，原服务在末笔收件前仍按零观测处理。,同源每版每期分别按原 8 个观察、3 个发现日和 80% 覆盖复核。单列低覆盖及无法归属。
+R21,保留,open.csv#R21 215 条雷达历史无同号收件。raw/recovery/notifications.json 隔离 4 事件重启无新增，不是该批真实投递。,本人私密原单贯通真实雷达首见、去重和接收结果。无需公共通道。
+R24,保留,open.csv#R24 独立入口已核，未读取线上运行实例。raw/7e33433a/operator390.json 仅本地页面。,有授权的在用版本及身份与同轮原行情、页面、回执只读对照。
+REPORT07,保留,raw/362a0802/daily.json 两个真实锚点可查。review456.json 与 late456.json 研究号五期重算可复验，未贯通同号正式入池、通知、跟踪及绩效。trigger/linkage.json 核 12/22 生产者级关联和 12/25 八号的复盘登记，未证个人同号结果。,共用 FLOW07–10 的同一自然业务事件，区分未知、未发和未成熟。
+REPORT09,保留,raw/recovery/devices.json 与 notifications.json 加密恢复、拒绝覆盖并重启防重。raw/7e33433a/recovery.tap 46 项通过。原本人权限和私密实收仍缺。,共用 SITE02、SITE03、SYS23 原件。故障恢复、权限和通知按新范围合并复查。
+REVIEW04,保留,review-1973/closing.json 原三日 12、10、66 条，24 个错配全拒。review-extra/verify.json 补齐 7 个区间，三期原 88 条终价与展开 136 个连续跌停日价全符。87 条起算前未跌停，1 条前日停牌。原档无成因。,仅余逐股同日有据成因。行业、跌停收盘、开板与公告本身不作为成因。
+REVIEW09,保留,review-1973/lineage.json 核 12/04、07 共四次不可用，12/18、21 无冻结。12/22、25 中央 5、18 次均覆盖不足。旧档四处各一条入选来自合成回放。独立 27、8 版本分列。raw/3e29ad44/c37-owner.json 双宽临时本人对 C23、C37 一入选、两对照同号。,同日正式冻结原入选与对照，按批次和期限在 C23、C37 核后效。
+REVIEW10,保留,review-1973/windows.json 以另一原来源 900 根未复权日线重算五期 4110 窗，50 组摘要及尾行全符，104 个持平。lineage.json 独立 35 版本的 175 窗中原已知日期 97 个。价格运算与原号存续分列。review-chain/chain.json 5 期临时任务同号重启，首价口径缺失或迟到均未冒充原观察。head-aa52/boundaries.json 存串股与重复行误计。,同日正式冻结后按首见号贯通各期在池、退出及到期记录。
+REVIEW11,保留,review-1973/lineage.json 核两宽 C23、C37 的 40 日汇总 48 个独立样本，38 日无发布冻结。12/22 四来源分别 8、2、10、7 个。000837 只属独立候选，未并入中央分母。head-aa52/boundaries.json 隔离替换异股后原价变动由 +10.344828% 误作 +802.068966%，归因值仍空。window-owner.patch 隔离后已拒。,核原策略版本下正式冻结及后效与分母，保留缺失和不可归因项。
+REVIEW12,保留,review-1973/lineage.json 配合 trigger/linkage.json 核 12/25 八个原独立号，已知日期 16 窗，24 个跨年窗当时未知。12/22 另有 54 个未知。原观察登记有据。raw/3e29ad44/producer-calendar.json 以后可定日期仍未补原登记。,同日正式计划逐号核次日执行或退出与原归档，按日期、批次、期限在两卡核对。
+REVIEW13,保留,review-1973/archive.json 在两证据树及本地可见近期历史按 32 个标识或摘要定位。lineage.json 核 12/22 的 9 个冻结摘要含 5 个不可用与 4 个独立发布，未见匹配完整正式事件。raw/3e29ad44/c37-owner.json 临时本人四日切换 24 次读取对齐且原日志不变。,补原正式历史批次和后效，按原号跨日回查两卡，独立发布、空结果、合成样例分别保留。
+SITE01,保留,scope-next/dual.json 同临时所有者桌面与 390 触控各刷新、断网、恢复 200 和重载。7 次双账本核心字段一致。手机底部 6 控件中心可达，顶部两处分别裁切 49、51 像素。三份原清单本号均豁免手机实机，未测实体 iOS。,修复后同状态核顶部完整可读，汇总双端实操与私有 HTTPS 可达、费用边界。实体 iOS 缺测单列，不作唯一门槛。
+SITE02,保留,raw/3e29ad44/owner.json 同一临时本人真实 UI 登录两次，设备 1→2，双盘切换，注销单端不影响另一端。仍见旧授权选项，非本人真实设备。另见 continuity/owner-bound.json，本人主动撤销第二临时端，确认原端持续有效。旧字段仍存在。head-aa52/recovery.json 的失效后清除和原端保留均合格，仍仅为受控临时端。,仅本人合法设备与失效／拒绝的原记录，取消对外查看要求，不采集证密。
+SITE03,保留,scope-next/receipts.json 历史 E05 及 FAYO-966 有私密受理和本人确认，未归作本次凭据。rolling-897c/owner.json 复核 #1151 可见 23 条评论，本次四阶段仍待证。,仅核 WorkBuddy 原「绯曜系统测试」同一笔脱敏凭据。生成、发送、网关受理、本人实收分别核对。新范围取消公共通道，不实发、不重发。
+SITE04,保留,raw/7e33433a/release.json 隔离无发布执行者且上线记录为零。候选、CI 和队列均无生产身份含义。,实际授权投放后读取在用 SHA、本人身份和回退凭据。此审计不部署。
+STATE01,保留,raw/7e33433a/c20.json 正常页旧异常消失，operator390.json 与 operator1440.json 只读入口可选 600519。open.csv#STATE01 的 150 报价无同号端到端业务档。,同号真实正常事件贯通风控、模拟、学习和复盘。无须等 60 个前向交易日。
+STR06,保留,head-aa52/summary.json 原 132 对中 4 对提前平仓已在首选满期口径清零，现 128 对净额 −56939.45 元。head-5404/readout.json 核固定期三档费用压力。settlement/manual-before.json 23 例中手动到期等 11 例误收，另两处除息基准误取。,已核满期费用、T+1、估值与停牌控制。保留手动入口、适用前收、复盘归属、原时点资格、开盘容量与滑点。建议见 patches/manual-fill.patch、head-aa52/limit-reference.patch 及 window-owner.patch。
+SYS06,保留,10584ca5/radar-checks.json、open.csv#SYS06 保留 17 股 694 行和另批 1184 行。raw/venue.json 有价两根，未贯通同号排除、风险和发送判断。rolling-897c/radar.json 16 组变体中旧 11 处错配共振均不再显示，缺内层时钟的原兼容项仍保留。,原冻结版本下逐次回查真实命中、排除、风险与本人私密发送或不发原因。
+SYS10,建议通过,raw/7e33433a/crash.json 同次强停原观察队列、账本事务与行情间隔。写前、写中、提交后各从 1 完成 1 待办恢复为 2 完成，账本单笔，再启 0 重入。raw/runtime-plan.json 缺档不推进。,断点续跑与一致性工程范围。真实断电另列 SYS22。
+SYS22,保留,raw/7e33433a/recovery.tap 崩溃、截断和回读 46 项定向测试通过。raw/recovery/ 两组加密还原一致；未操作实际电源。,仅从已有专用副本安全断电的原件或授权设备证据核对写入阶段与恢复。不得给使用中设备断电。
+SYS23,保留,raw/recovery/notifications.json 4 事件恢复后键不变，新键 0，恢复调用 0。raw/archive.json 及 concurrent.jsonl 核容量与并发，缺本人绑定下的同一原始风险回执。,仅本人绑定，核原事件重启后不串收件人、未知不自动重发及允许的补偿。无需公共通道。
+SYS24,保留,raw/archive.json 合成历史 4093 可受理归档，4094 于传送前拒绝。raw/7e33433a/readout.json 受理、拒绝、未知分开，均无本人实收证据。rolling-897c/owner.json 可见评论未补本次同笔原件。,仅核 WorkBuddy 原「绯曜系统测试」同一笔脱敏凭据。核网关和设备时间，无法证实收到保持未认证。
+SYS32,建议通过,raw/b530f8bf/upgrade.json 与 updater.tap。safe-updater.js 第 229–235 行打包前强制 check、全量入口、HTTP smoke 与源码一致。原 50 项均过，隔离 7 类故障阻断。raw/adjacent.json 7e33433a 至 3e29ad44 四版各两宽 40 卡和读错均核，各 WB 22 文件 203 项通过。,只建议通过自动机制。原负例探针定位失配，patches/dtl-scan-probe.patch 隔离后能报警 100→99。旧 CI 取消及现版发布资格独立记录。
+SYS41,保留,head-522f/news.json 真实 603228 公告与 200 股模拟正持仓匹配。head-aa52/weight.json 已修异股、清仓或文本权重等 7 处，10 对照保持。权重缺失不补零。,仅余当时已批准的风险规避权重及正持仓同号估值、公告与该权重的实际消费。未改变正式策略或上限。
+SYS42,保留,raw/adjacent.json 同号前端 19 行未变。raw/362a0802/matches109.json 历史 24 股 109 日，四条件 476 股次、488 命中。两套分页各 275 页，74 次跨日、75 次同日换代和重启拒绝旧游标。附件 B 原六条件 370 只 37 页。server.js 第 16375、31628 行与 v6-matches-snapshot.js 第 161 行仅六条件。,分页工程已证，原全策略未接入。以全策略同号原结果核两个交易日锁页、跨代拒绝。联合 matches/published.json 的双宽 51 股仅为隔离翻页。
+SYS43,保留,open.csv#SYS43 与 scripts/run-full-regression.sh 现有隔离 Linux 或 CI 无指定本人 Ubuntu、WSL 环境凭据。,只读本人机器已有全量回归、自启与 WSL 更新记录，不重装。
+SYS45,保留,open.csv#SYS45 原 RESTORE 镜像匿名 HTTPS 403，Git 只读需身份。未使用其他凭据。,获准镜像的只读 HEAD、上游对象一致及国内联网实测，不新建镜像或付费。
+SYS47,保留,scope-next/dual.json 两宽重连与刷新均成功，仅隔离本地 HTTP、未增费用。三份原清单本号均豁免手机实机，未测实体 iOS。,核既有获准环境的脱敏私有远程 HTTPS 实际连通、重连和免费运行凭据。无需新开服务。

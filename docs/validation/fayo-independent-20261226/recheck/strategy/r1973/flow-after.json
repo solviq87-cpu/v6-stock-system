@@ -1,0 +1,337 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "isolatedPatch": true,
+  "inputs": "d665c834a8e4d11534afa8ef405e41fb0cb9559148af60f075a85cc9964ccac4",
+  "runAt": "2026-12-27T05:31:24.397Z",
+  "sourceHashes": {
+    "src/research/close-stock-details.js": "b43a7f096687eeaa90be646130655655cd7ea337d4c8a31fb5161d72850d640c",
+    "public/nova/muse-source-sina-extra.mjs": "4d6b5b869ebb8ed1aa4ea2c36f750619150eef27c5f687e2509c2131748e3a81",
+    "public/nova/muse-source-supply.mjs": "27ccb5a17317f1e8b8c245377274090e7a5d5b3c6c7efef47aa877857ece437f",
+    "public/nova/muse-core-chain.mjs": "ee8269f21cc1d0b841970205710e9bac0e2c8d57455377912feb5d6bee935c5a",
+    "public/nova/muse-pipeline.mjs": "04e096c0eb1ad9c4a5a4324ea53acec7fe7901accfbc8d1d5ced95cf69c99056",
+    "public/nova/muse-fund-flow.mjs": "35b1c22f42e32a67dc79a4fe37bed84de4fc2984241abea84d81946314562a31",
+    "public/nova/muse-source-mainflow.mjs": "36383368c19d1f208c6d548294e3d6e846e675d8ec5ca6fb155b7c09dcc707b8"
+  },
+  "symbols": {
+    "000837": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": false,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "ok",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": true,
+        "ratioMisreadsCompass": false,
+        "turnoverUnit": "basis-points"
+      },
+      "history": {}
+    },
+    "000586": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "ok",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": false,
+          "usingExchangePriceAndAmount": "invalid",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": true,
+        "ratioMisreadsCompass": false,
+        "turnoverUnit": "basis-points"
+      },
+      "history": {}
+    },
+    "002045": {
+      "replayedSuppliedBytes": true,
+      "latestRealEndpoint": [
+        {
+          "day": "2026-12-25",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "ok",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        },
+        {
+          "day": "2026-12-24",
+          "priceExact": true,
+          "usingExchangePriceAndAmount": "ok",
+          "unpricedSupply": true,
+          "supplyUsesR0": true,
+          "supplyUsesAll": false,
+          "cacheRead": true,
+          "hasSourceTime": false
+        }
+      ],
+      "snapshot": {
+        "dated": null,
+        "sourceTime": null,
+        "allTierNetAccepted": true,
+        "ratioMisreadsCompass": false,
+        "turnoverUnit": "basis-points"
+      },
+      "history": {}
+    }
+  },
+  "negatives": [
+    [
+      "ratio",
+      "invalid"
+    ],
+    [
+      "cross",
+      "invalid"
+    ],
+    [
+      "malformed",
+      "invalid"
+    ],
+    [
+      "negative",
+      "invalid"
+    ],
+    [
+      "impossible",
+      "invalid"
+    ],
+    [
+      "noTurnover",
+      "ok"
+    ],
+    [
+      "wrongClose",
+      "invalid"
+    ],
+    [
+      "zero",
+      "ok"
+    ]
+  ],
+  "pairs": {
+    "allNativeResponsesAsReceived": {
+      "n": 155,
+      "changed": 43,
+      "meanFundChange": 2.503226,
+      "movement": {
+        "回避→回避": {
+          "up": 39,
+          "down": 41,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "action": 1,
+          "up": 7,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 13,
+          "down": 17,
+          "unmatured": 1
+        },
+        "观察→回避": {
+          "down": 15,
+          "up": 14,
+          "flat": 1,
+          "unmatured": 1
+        }
+      }
+    },
+    "confirmedScaleNotTime": {
+      "n": 138,
+      "changed": 43,
+      "meanFundChange": 2.695652,
+      "movement": {
+        "回避→回避": {
+          "up": 28,
+          "down": 35,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "action": 1,
+          "up": 7,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 13,
+          "down": 17,
+          "unmatured": 1
+        },
+        "观察→回避": {
+          "down": 15,
+          "up": 14,
+          "flat": 1,
+          "unmatured": 1
+        }
+      }
+    },
+    "matchedTargetNoExDate": {
+      "n": 135,
+      "changed": 41,
+      "meanFundChange": 2.903704,
+      "movement": {
+        "回避→回避": {
+          "up": 28,
+          "down": 35,
+          "flat": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "up": 7,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 13,
+          "down": 17
+        },
+        "观察→回避": {
+          "down": 15,
+          "up": 14,
+          "flat": 1
+        }
+      }
+    },
+    "oppositeSign": 36,
+    "legacyVerdictDiffered": 10
+  },
+  "fn115": [
+    {
+      "code": "000586",
+      "day": "2026-12-18",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "ok",
+      "supplyR0": true,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": true,
+      "before": "观察",
+      "after": "可介入",
+      "delta": 16,
+      "baseFund": 78,
+      "withR0": 94,
+      "wrongSourceVerdict": "可介入"
+    },
+    {
+      "code": "000586",
+      "day": "2026-12-17",
+      "price": "exact",
+      "overshoot": true,
+      "muse": "invalid",
+      "supplyR0": null,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": false,
+      "remaining": "ok",
+      "target": "up"
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-18",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "ok",
+      "supplyR0": true,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": true,
+      "before": "回避",
+      "after": "回避",
+      "delta": 16,
+      "baseFund": 70,
+      "withR0": 86,
+      "wrongSourceVerdict": "回避"
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-17",
+      "price": "exact",
+      "overshoot": false,
+      "muse": "ok",
+      "supplyR0": true,
+      "falseLarge": false,
+      "scopeSign": false,
+      "source": true,
+      "remaining": "ok",
+      "target": "up",
+      "corroboratedScale": true,
+      "before": "回避",
+      "after": "回避",
+      "delta": 16,
+      "baseFund": 62,
+      "withR0": 78,
+      "wrongSourceVerdict": "回避"
+    }
+  ],
+  "replay": {
+    "rows": 180,
+    "apiCases": 155,
+    "priceMismatch": 24,
+    "ratioAnomalyExcluded": 1,
+    "frontend": {
+      "invalid": 12,
+      "ok": 168
+    },
+    "frontend1FenTolerance": 14,
+    "bridgeUsesR0": 168,
+    "bridgeMisnamedResidual": 0,
+    "calendarBars": {
+      "total": 357,
+      "missingReceipt": 0,
+      "visibleWithReceipt": 0,
+      "unavailable": 357
+    },
+    "nativeLateRejections": 155,
+    "eligiblePairs": 0,
+    "approvedChanges": 0,
+    "canTrade": false
+  },
+  "rowsSha256": "b719b76aff68e40e1520f6155a53082104c478c1575ddb641d355ec8949f50b2"
+}

@@ -1,0 +1,114 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "node": "v24.22.3",
+  "timezone": "Asia/Shanghai",
+  "command": "node --test --test-reporter=tap test/muse-batch77-offline-groups.test.mjs test/muse-batch86-offline-defects.test.mjs test/muse-batch96-offline-defects.test.mjs test/muse-core-chain.test.mjs test/muse-source-mainflow.test.mjs test/muse-source-sina-extra.test.mjs test/muse-source-supply.test.mjs tests/automatic-research-and-close.test.js",
+  "cases": [
+    {
+      "patches": {},
+      "files": {
+        "test/muse-batch77-offline-groups.test.mjs": "57cb377206de08c82ff9f8ddfb521ff71258b98fa0329d449d25efa56c96794e",
+        "test/muse-batch86-offline-defects.test.mjs": "70893c55b230e76189d16315932fa7449162171f119591cffdc50cf16cfce89a",
+        "test/muse-batch96-offline-defects.test.mjs": "1aee52864d9ed5d5baac4a0302023456632d7ec9e8320d61d62fc06ded1c779b",
+        "test/muse-core-chain.test.mjs": "a7b7130d56274d33d2620865fd80f47e30b528d4dff614d7acb9392c54f1ed34",
+        "test/muse-source-mainflow.test.mjs": "da34fd39bbe3ac9ae77856b2e7fa8ab0ae8417a26e54dc896ac656508001a78c",
+        "test/muse-source-sina-extra.test.mjs": "4751834395d5ee184a5e91d9b7618d1d3a910d4ef9b7fbea0976af2b65ef54cf",
+        "test/muse-source-supply.test.mjs": "21041b9e4834cbb90184e3c0cda84f5e2c992a227d86fd53f883f725a32bb467",
+        "tests/automatic-research-and-close.test.js": "bcdc0fecb27ee4d2d703219a28918ae78f5669c8a3278413f1fedf531db35156"
+      },
+      "changedFiles": {},
+      "counts": {
+        "tests": 162,
+        "pass": 162,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [],
+      "tapSha256": "841c9d4aa29224391a9783114106d264dfa4b0978473081292fd351566ae52e6",
+      "finished": "2026-12-27T05:23:13.292577+00:00"
+    },
+    {
+      "patches": {
+        "flow-fields.patch": "30286eb21b51435df178e5a6fb15a51442d547303bed78cb1140c44c8909f9e5"
+      },
+      "files": {
+        "test/muse-batch77-offline-groups.test.mjs": "57cb377206de08c82ff9f8ddfb521ff71258b98fa0329d449d25efa56c96794e",
+        "test/muse-batch86-offline-defects.test.mjs": "70893c55b230e76189d16315932fa7449162171f119591cffdc50cf16cfce89a",
+        "test/muse-batch96-offline-defects.test.mjs": "1aee52864d9ed5d5baac4a0302023456632d7ec9e8320d61d62fc06ded1c779b",
+        "test/muse-core-chain.test.mjs": "a7b7130d56274d33d2620865fd80f47e30b528d4dff614d7acb9392c54f1ed34",
+        "test/muse-source-mainflow.test.mjs": "da34fd39bbe3ac9ae77856b2e7fa8ab0ae8417a26e54dc896ac656508001a78c",
+        "test/muse-source-sina-extra.test.mjs": "4751834395d5ee184a5e91d9b7618d1d3a910d4ef9b7fbea0976af2b65ef54cf",
+        "test/muse-source-supply.test.mjs": "21041b9e4834cbb90184e3c0cda84f5e2c992a227d86fd53f883f725a32bb467",
+        "tests/automatic-research-and-close.test.js": "bcdc0fecb27ee4d2d703219a28918ae78f5669c8a3278413f1fedf531db35156"
+      },
+      "changedFiles": {
+        "V6_BO/public/nova/muse-core-chain.mjs": "ee8269f21cc1d0b841970205710e9bac0e2c8d57455377912feb5d6bee935c5a",
+        "V6_BO/public/nova/muse-fund-flow.mjs": "35b1c22f42e32a67dc79a4fe37bed84de4fc2984241abea84d81946314562a31",
+        "V6_BO/public/nova/muse-pipeline.mjs": "04e096c0eb1ad9c4a5a4324ea53acec7fe7901accfbc8d1d5ced95cf69c99056",
+        "V6_BO/public/nova/muse-source-mainflow.mjs": "36383368c19d1f208c6d548294e3d6e846e675d8ec5ca6fb155b7c09dcc707b8",
+        "V6_BO/public/nova/muse-source-sina-extra.mjs": "4d6b5b869ebb8ed1aa4ea2c36f750619150eef27c5f687e2509c2131748e3a81",
+        "V6_BO/public/nova/muse-source-supply.mjs": "27ccb5a17317f1e8b8c245377274090e7a5d5b3c6c7efef47aa877857ece437f",
+        "V6_BO/src/research/close-stock-details.js": "b43a7f096687eeaa90be646130655655cd7ea337d4c8a31fb5161d72850d640c"
+      },
+      "counts": {
+        "tests": 162,
+        "pass": 156,
+        "fail": 6,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [
+        "not ok 78 - fundFlow: 无注入missing不假执行,核心链接入wired",
+        "not ok 84 - fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL",
+        "not ok 111 - 新浪型: 仅超大+主力,大单派生标注,中/小 missing 不填零,partial",
+        "not ok 117 - 桥接既有解析器: 新浪日级与东财分钟输出可直接归一且粒度不混",
+        "not ok 126 - 三源同日: 日级东财/新浪只比方向,腾讯实时不与日级互证",
+        "not ok 133 - moneyflow快照: 无时点、changeratio小数->百分点、净额勾稽、滞后检出"
+      ],
+      "tapSha256": "e6c4558b71462fc10928840016c3d2860b532fc7b9371fa2c0c33f14a58d3641",
+      "finished": "2026-12-27T05:31:42.434748+00:00"
+    },
+    {
+      "patches": {
+        "flow-fields.patch": "30286eb21b51435df178e5a6fb15a51442d547303bed78cb1140c44c8909f9e5",
+        "flow-tests.patch": "51cc6fdbfc1e1ca4138cc0e22f471bf93b0419543898b17c9cbcfccd01b887d5"
+      },
+      "files": {
+        "test/muse-batch77-offline-groups.test.mjs": "57cb377206de08c82ff9f8ddfb521ff71258b98fa0329d449d25efa56c96794e",
+        "test/muse-batch86-offline-defects.test.mjs": "70893c55b230e76189d16315932fa7449162171f119591cffdc50cf16cfce89a",
+        "test/muse-batch96-offline-defects.test.mjs": "1aee52864d9ed5d5baac4a0302023456632d7ec9e8320d61d62fc06ded1c779b",
+        "test/muse-core-chain.test.mjs": "2724636092e796ff0f22c7528a2e00625e2c5c56ca0572f46d575a388a57fbdc",
+        "test/muse-source-mainflow.test.mjs": "0f09c932baab4deb22a375d6402626d0742630a15044ae796cb60856dd62eadd",
+        "test/muse-source-sina-extra.test.mjs": "5f0e451813dcd02d6ceafbb51f976efde895610893b3be2b3d85b89f42ee06a8",
+        "test/muse-source-supply.test.mjs": "21041b9e4834cbb90184e3c0cda84f5e2c992a227d86fd53f883f725a32bb467",
+        "tests/automatic-research-and-close.test.js": "bcdc0fecb27ee4d2d703219a28918ae78f5669c8a3278413f1fedf531db35156"
+      },
+      "changedFiles": {
+        "V6_BO/public/nova/muse-core-chain.mjs": "ee8269f21cc1d0b841970205710e9bac0e2c8d57455377912feb5d6bee935c5a",
+        "V6_BO/public/nova/muse-fund-flow.mjs": "35b1c22f42e32a67dc79a4fe37bed84de4fc2984241abea84d81946314562a31",
+        "V6_BO/public/nova/muse-pipeline.mjs": "04e096c0eb1ad9c4a5a4324ea53acec7fe7901accfbc8d1d5ced95cf69c99056",
+        "V6_BO/public/nova/muse-source-mainflow.mjs": "36383368c19d1f208c6d548294e3d6e846e675d8ec5ca6fb155b7c09dcc707b8",
+        "V6_BO/public/nova/muse-source-sina-extra.mjs": "4d6b5b869ebb8ed1aa4ea2c36f750619150eef27c5f687e2509c2131748e3a81",
+        "V6_BO/public/nova/muse-source-supply.mjs": "27ccb5a17317f1e8b8c245377274090e7a5d5b3c6c7efef47aa877857ece437f",
+        "V6_BO/src/research/close-stock-details.js": "b43a7f096687eeaa90be646130655655cd7ea337d4c8a31fb5161d72850d640c",
+        "V6_BO/test/muse-core-chain.test.mjs": "2724636092e796ff0f22c7528a2e00625e2c5c56ca0572f46d575a388a57fbdc",
+        "V6_BO/test/muse-source-mainflow.test.mjs": "0f09c932baab4deb22a375d6402626d0742630a15044ae796cb60856dd62eadd",
+        "V6_BO/test/muse-source-sina-extra.test.mjs": "5f0e451813dcd02d6ceafbb51f976efde895610893b3be2b3d85b89f42ee06a8"
+      },
+      "counts": {
+        "tests": 162,
+        "pass": 162,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [],
+      "tapSha256": "1163544cf606ff7a82fe709f65f80913c81b0cc22452b94549d44b8da67d1eeb",
+      "finished": "2026-12-27T05:31:58.989913+00:00"
+    }
+  ]
+}

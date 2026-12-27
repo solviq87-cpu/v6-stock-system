@@ -1,0 +1,71 @@
+--- a/V6_BO/src/core/wb129-research-evidence.cjs
++++ b/V6_BO/src/core/wb129-research-evidence.cjs
+@@ -97,18 +97,23 @@
+   const minBars = Math.max(...defs.definitions.map(d => d.minBars));
+   const horizons = REVIEW_HORIZONS;
+   const panels = [];
++  // Apply the same close/receipt checks to outcomes and the proxy as to features.
++  const admitted = new Map(syms.map(sym => [sym, new Map(dates.map(d => {
++    const bar = bySym.get(sym).get(d);
++    return [d, VERIFY.replayBarUsable(bar, d) ? bar : null];
++  }))]));
+   for (let i = 0; i < dates.length; i++) {
+     const day = dates[i];
+     const panel = VERIFY.factorPanel(bySym, dates, syms, i, minBars);
+     const rows = panel.rows.map(r => {
+-      const bar = bySym.get(r.symbol).get(day);
+-      const prev = i > 0 ? bySym.get(r.symbol).get(dates[i - 1]) : null;
++      const bar = admitted.get(r.symbol).get(day);
++      const prev = i > 0 ? admitted.get(r.symbol).get(dates[i - 1]) : null;
+       const limit = prev && validDay(day) ? LIMIT.exactLimitPrices({ code: r.symbol, preClose: prev.close, st: false, asOf: day }) : null;
+       const openCents = bar ? LIMIT.priceToTickCents(bar.open) : null;
+       const labels = {}, targetDates = {};
+       for (const h of horizons) {
+         const ti = i + h, targetDate = dates[ti] ?? null;
+-        const a = bar?.close, b = targetDate ? bySym.get(r.symbol).get(targetDate)?.close : null;
++        const a = bar?.close, b = targetDate ? admitted.get(r.symbol).get(targetDate)?.close : null;
+         labels[h] = finite(a) && finite(b) && a > 0 && targetDate ? b / a - 1 : null;
+         targetDates[h] = labels[h] === null ? null : targetDate;
+       }
+@@ -121,10 +126,11 @@
+         openCents, noChase: limit?.status === 'ok' && openCents !== null ? !LIMIT.isLimitUp(openCents, limit.limitUpCents) : null,
+         labels, targetDates };
+     });
+-    const proxy = mean(syms.map(s => {
+-      const a = i > 0 ? bySym.get(s).get(dates[i - 1])?.close : null, b = bySym.get(s).get(day)?.close;
++    const validReturns = syms.map(s => {
++      const a = i > 0 ? admitted.get(s).get(dates[i - 1])?.close : null, b = admitted.get(s).get(day)?.close;
+       return finite(a) && finite(b) && a > 0 ? b / a - 1 : null;
+-    }).filter(finite));
++    }).filter(finite);
++    const proxy = validReturns.length === syms.length ? mean(validReturns) : null;
+     panels.push({ day, rows, targetDates: Object.fromEntries(horizons.map(h => [h, dates[i + h] ?? null])),
+       marketProxyReturn: finite(proxy) ? proxy : null, regime: null, regimeScore: null });
+   }
+@@ -172,10 +178,13 @@
+           status: 'insufficient-cross-section', ic: null, rows: pairs.length, regime: p.regime };
+         const ic = RED.spearman(pairs.map(r => r.values[id]), pairs.map(r => r.labels[h]));
+         // 标签真实可知时点取目标交易日原档 knownAt，不用当日因子可知时点冒充。
+-        const targetBar = frame.bySym.get(pairs[0].symbol)?.get(p.targetDates[h]);
++        // A complete cross-section cannot be known before its last constituent.
++        const stamps = pairs.map(r => frame.bySym.get(r.symbol)?.get(p.targetDates[h])?.knownAt);
++        const labelKnownAt = stamps.every(t => Number.isFinite(Date.parse(t)))
++          ? stamps.reduce((a,b) => Date.parse(b) > Date.parse(a) ? b : a) : null;
+         return { day: p.day, targetDate: p.targetDates[h], status: finite(ic) ? 'evaluated' : 'undefined-correlation',
+           ic: finite(ic) ? ic : null, rows: pairs.length, regime: p.regime,
+-          labelBasis: '真实收盘价成熟标签（非模拟成交）', labelKnownAt: targetBar?.knownAt ?? null };
++          labelBasis: '真实收盘价成熟标签（非模拟成交）', labelKnownAt };
+       });
+       const evaluated = days.filter(d => d.status === 'evaluated');
+       const ics = evaluated.map(d => d.ic);
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -1262,7 +1262,7 @@
+   };
+ }
+ 
+-module.exports = { PHASES_8, CHECKPOINT_SPECS, factorDefinitions, independentFactorValues,
++module.exports = { replayBarUsable, PHASES_8, CHECKPOINT_SPECS, factorDefinitions, independentFactorValues,
+   factorPanel, verifyFactors, nextSessionReview, dailyLearning, costVerification, riskVerification,
+   phoenixFieldLinkage, buildVerification, factorRegistration, archiveDeclarationAudit,
+   recomputationFixture, recomputationConsistency, consumerFormalGate, businessFieldsUnavailable,

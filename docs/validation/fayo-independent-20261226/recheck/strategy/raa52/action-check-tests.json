@@ -1,0 +1,28 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "testCommand": "node --test --test-reporter=tap tests/fayo-replay-session-integrity.test.js tests/wb129-factor-learning-verification.test.mjs",
+  "node": "v24.22.3",
+  "timezone": "Asia/Shanghai",
+  "productionFilesChanged": false,
+  "isolatedPatch": "76143d2eac172790f2dd763dbbf308337cd3bf45c6fd761b77f839c657ceb7ca",
+  "testHashes": {
+    "tests/fayo-replay-session-integrity.test.js": "72af4286d6d0b1c4bbaabc8c23b542ca8896094bade5bb4d7769ce89bd33f01d",
+    "tests/wb129-factor-learning-verification.test.mjs": "620f0be8656ebe5ced658e748c30eb914affe55bf62babaf187dc2e4235123d5"
+  },
+  "changedInCopy": {
+    "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "c620ca418e54c9fdab775cc665b82f7514e76713ad4f09863cc2d5bdee91b2bc"
+  },
+  "tapSha256": "fc9a0d83f28494492a495b244209252ffe451a89a6bff9a67a1b7c762b5ce4ac",
+  "finished": "2026-12-27T05:47:42.366158+00:00",
+  "counts": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "firstStageMissing": "docs/validation/fayo-dated-rules-20261127/native.json",
+  "firstIncompleteTap": "90e513c1d414ab14f620d46b450baf45e1fdfa9d921c45d0794d7c45f518e882",
+  "resolution": "Restored all docs/validation entries from the same revision to private copy before retry."
+}

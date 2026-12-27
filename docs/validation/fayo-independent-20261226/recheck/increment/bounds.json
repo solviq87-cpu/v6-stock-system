@@ -1,0 +1,111 @@
+{
+  "baseFileSha256": "1a289fc9a14ddbe92cb53c95c0c5541ea1ac59ae80c6a528b32a5347185f8fb8",
+  "originalInputsHashes": {
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.meta.json": "1556b3c57ee463495e9876caa9ea94418bb485fb2a8369b0406f30954147e115",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.raw.gz": "d78657a4c0e2f8520a7bd774fdd168724617b7f995d100840646a5b13f32280e",
+    "docs/validation/fayo-1149-turnover222.json": "8c4f88b39ad6e9a6b0a355ce3b3f4aefc2fafb8ec102988c700f2734dc7a4bea",
+    "docs/validation/fayo-1149-pm-20261223.json": "f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf",
+    "V6_BO/scripts/verify-exchange-turnover.py": "e16cacb0a974a53e89dcd4a798042c940acbca3b22348c623a64a3cec74d2fd3",
+    "docs/validation/fayo-1149-bse-turnover.json": "db0b61ca207554bdedfca97d3b6f180b36ee45e986da36e177e29e668578b32f",
+    "docs/validation/fayo-1149-turnover-rollover.json": "b178be4de8ff636e8eb3430080f09d88c85f7512c1ee71f911336d1298fdfa5b",
+    "docs/validation/fayo-1149-closing-window.json": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a"
+  },
+  "brokerComparisons": 40,
+  "tickers": 13,
+  "bothEndpointFloatsEqual": 10,
+  "transitions": 3,
+  "evaluations": {
+    "002139": {
+      "observations": 1,
+      "totalA12and25": [
+        1240568388,
+        1240568388
+      ],
+      "tests": {
+        "preDec7": {
+          "shares": 1071089847,
+          "feasibleAssumingEnd": 0,
+          "feasibleAssumingOld": 0
+        },
+        "postDec7": {
+          "shares": 1064823247,
+          "feasibleAssumingEnd": 1,
+          "feasibleAssumingOld": 0
+        },
+        "proposedUpperBuyback": {
+          "shares": 1050537533,
+          "feasibleAssumingEnd": 0,
+          "feasibleAssumingOld": 0
+        },
+        "proposedLowerBuyback": {
+          "shares": 1057680390,
+          "feasibleAssumingEnd": 0,
+          "feasibleAssumingOld": 0
+        }
+      }
+    },
+    "002888": {
+      "observations": 7,
+      "totalA12and25": [
+        147643412,
+        147643412
+      ],
+      "tests": {
+        "2026H1Reported": {
+          "shares": 74923020,
+          "feasibleAssumingEnd": 7,
+          "feasibleAssumingOld": 7
+        },
+        "proposedOnly": {
+          "shares": 72128920,
+          "feasibleAssumingEnd": 0,
+          "feasibleAssumingOld": 0
+        }
+      }
+    },
+    "003004": {
+      "observations": 5,
+      "totalA12and25": [
+        81865014,
+        81865116
+      ],
+      "tests": {
+        "Dec12": {
+          "shares": 76517814,
+          "feasibleAssumingEnd": 0,
+          "feasibleAssumingOld": 0
+        }
+      }
+    },
+    "300659": {
+      "observations": 7,
+      "totalA12and25": [
+        260392378,
+        260392378
+      ],
+      "tests": {
+        "2026H1Reported": {
+          "shares": 182362010,
+          "feasibleAssumingEnd": 7,
+          "feasibleAssumingOld": 7
+        }
+      }
+    },
+    "301072": {
+      "observations": 3,
+      "totalA12and25": [
+        104863518,
+        104863518
+      ],
+      "tests": {
+        "Dec12": {
+          "shares": 67922173,
+          "feasibleAssumingEnd": 3,
+          "feasibleAssumingOld": 0
+        }
+      }
+    }
+  },
+  "conditionalFullyCompatibleObservations": 18,
+  "scope": "Upper and lower bounds on a constant reported float only under integer cumulative lots, half-up hundredths, same numerator and a specified snapshot denominator for recalculation. Exact feasibility checks require one nondecreasing sequence across versions. No actual missing lots are supplied. Endpoint agreement does not prove the intervening effective date. A compatible old number does not identify the provider method or prove stale data."
+}

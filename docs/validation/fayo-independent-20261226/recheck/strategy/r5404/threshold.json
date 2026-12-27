@@ -1,0 +1,63 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+  "basis": "100*open<=97*prior and <=95*prior in integer cents. Target official reference must match T close. No fabricated auction claims.",
+  "events": 2569,
+  "statuses": {
+    "sealed-observed": 1563,
+    "broken-observed": 781,
+    "sealed-noVolume": 3,
+    "broken-noVolume": 2,
+    "sealed-corporateOrPriceChange": 2,
+    "broken-corporateOrPriceChange": 1,
+    "sealed-crossBoundary": 166,
+    "broken-crossBoundary": 26,
+    "broken-unmatured": 13,
+    "sealed-unmatured": 12
+  },
+  "groups": {
+    "sealed": {
+      "n": 1563,
+      "gap3": 160,
+      "gap5": 68,
+      "exact3": 0,
+      "exact5": 0
+    },
+    "broken": {
+      "n": 781,
+      "gap3": 230,
+      "gap5": 90,
+      "exact3": 0,
+      "exact5": 0
+    }
+  },
+  "examples": {
+    "eligible": 84846,
+    "exact5": 2,
+    "exact3": 2
+  },
+  "exactCases": [
+    {
+      "code": "002550",
+      "day": "2026-10-27",
+      "threshold": -5
+    },
+    {
+      "code": "002273",
+      "day": "2026-11-06",
+      "threshold": -5
+    },
+    {
+      "code": "002980",
+      "day": "2026-11-23",
+      "threshold": -3
+    },
+    {
+      "code": "000656",
+      "day": "2026-11-25",
+      "threshold": -3
+    }
+  ],
+  "privateCases": "580f7f249c083e06673f34ea06ca4da990fb584b0aff44dc9229c1bfc0cc7ac4",
+  "scope": "Exact price controls selected separately from a wider historical deep-market ordinary 00-name panel for scheduled days. No threshold case is used as a genuine time-eligible live price or as a forecast for the frozen sample."
+}

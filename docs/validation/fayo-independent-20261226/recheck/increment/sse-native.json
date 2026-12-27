@@ -1,0 +1,44 @@
+{
+  "node": "v22.23.4",
+  "sha256": {
+    "em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+    "src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097",
+    "src/server/exchange-roster.js": "faf779ab7487e9b7c4593d694e69809f429ac51714d2d43ddf109c641ba3a553"
+  },
+  "comparatorSha": "dd77675185e757711a5ecc98a365f65182e0f36f4742c0d89c2e825fdd5549fe",
+  "results": [
+    {
+      "code": "601988",
+      "sourceAt": 1798186492000,
+      "receivedAt": 1798291812772,
+      "pairedAvailableAt": 1798350404857,
+      "computedPct": 0.13,
+      "wrongIssuePct": 0.12,
+      "excludedFromRealTime": true,
+      "identityConflictRejected": true
+    },
+    {
+      "code": "601857",
+      "sourceAt": 1798186477000,
+      "receivedAt": 1798291815812,
+      "pairedAvailableAt": 1798350404857,
+      "computedPct": 0.04,
+      "wrongIssuePct": 0.04,
+      "excludedFromRealTime": true,
+      "identityConflictRejected": true
+    },
+    {
+      "code": "600028",
+      "sourceAt": 1798186499000,
+      "receivedAt": 1798291814164,
+      "pairedAvailableAt": 1798350404857,
+      "computedPct": 0.13,
+      "wrongIssuePct": 0.13,
+      "excludedFromRealTime": true,
+      "identityConflictRejected": true
+    }
+  ],
+  "scope": "Actual held Tencent qt array re-encoded for the quote parser, not a direct transport capture. Pure native comparator and real late, unregistered roster rejection. No Shanghai capital integration is implied."
+}

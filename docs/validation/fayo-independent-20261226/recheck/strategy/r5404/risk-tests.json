@@ -1,0 +1,41 @@
+{
+  "patch": "b001490da0b076932c3d1f00613096d9dba64d971aec7124be1eb8946424749b",
+  "isolated": true,
+  "command": "node --test --test-concurrency=1 --test-reporter=tap tests/overnight-gap-risk-evaluation.test.js tests/overnight-gap-final-acceptance.test.js tests/fayo-auction-metadata.test.js",
+  "groups": [
+    {
+      "trace": "stages.json",
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sha256": "b7d7b2b49a29b5f2afc7438909c4e2ce99aa229f5e8db9d42d8234058600f362",
+      "tests": {
+        "tests/overnight-gap-risk-evaluation.test.js": "6f376dd786f7a30f31c558639dbc57778180cd733a861fc52abb05316af2bc7b",
+        "tests/overnight-gap-final-acceptance.test.js": "17b09967ea26163209be5fccf11cc7da6aa05683d984821e3ed979394864ef40",
+        "tests/fayo-auction-metadata.test.js": "3276f04d586d3562d5e3eeef2e50778a08396d53efef8bda9da3c1a7dcbb151c"
+      }
+    },
+    {
+      "trace": "stages-patched.json",
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sha256": "ba5187ddf8ef22289d266e4bf7e6a8499ae2346072006c8cc050f1cd194edf9b",
+      "tests": {
+        "tests/overnight-gap-risk-evaluation.test.js": "6f376dd786f7a30f31c558639dbc57778180cd733a861fc52abb05316af2bc7b",
+        "tests/overnight-gap-final-acceptance.test.js": "17b09967ea26163209be5fccf11cc7da6aa05683d984821e3ed979394864ef40",
+        "tests/fayo-auction-metadata.test.js": "3276f04d586d3562d5e3eeef2e50778a08396d53efef8bda9da3c1a7dcbb151c"
+      }
+    }
+  ]
+}

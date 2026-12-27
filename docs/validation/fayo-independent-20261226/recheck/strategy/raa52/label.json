@@ -1,0 +1,215 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "clockRunAt": "2026-12-27T05:40:31.285Z",
+  "sourceHashes": {
+    "src/core/wb129-research-evidence.cjs": "709b94a13af91f94dd994dd89e6e1228dc6eebd5a4d04b2d2581ae15abc973d5",
+    "src/core/taskbook-real-verification-runtime.cjs": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673"
+  },
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "day": "2026-07-20",
+  "symbol": "600030",
+  "target": "2026-07-21",
+  "sameFields": 5,
+  "receipt": {
+    "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600030&scale=240&ma=no&datalen=180",
+    "sha256": "035ca048aec20bfbedf62196e9cdf356b6101190092557e4a8b4935fc90d7000",
+    "receivedAt": "2026-12-26T13:35:33.093+00:00"
+  },
+  "original": {
+    "knownAt": "2026-07-21T15:00:00+08:00",
+    "observedAt": "2026-07-21T15:00:00+08:00"
+  },
+  "cases": {
+    "baseline": {
+      "proxyConstituents": 24,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008880978843549683,
+      "targetFeatureRejected": false,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": true,
+      "reportedTargetDate": "2026-07-21",
+      "pairs": 24,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": {
+        "visible": true,
+        "selectedLabelMissing": false,
+        "returnPct": -0.024297
+      }
+    },
+    "laterReceipt": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": {
+        "visible": false,
+        "selectedLabelMissing": true,
+        "returnPct": null
+      }
+    },
+    "partial": {
+      "proxyConstituents": 24,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008880978843549683,
+      "targetFeatureRejected": false,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": true,
+      "reportedTargetDate": "2026-07-21",
+      "pairs": 24,
+      "labelKnownAt": "2026-07-21T15:00:00.500+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "boundary": {
+      "proxyConstituents": 24,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008880978843549683,
+      "targetFeatureRejected": false,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": true,
+      "reportedTargetDate": "2026-07-21",
+      "pairs": 24,
+      "labelKnownAt": "2026-07-21T07:10:01.000Z",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "tooLate": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "wrongOwner": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "missing": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "notFinal": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "halted": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "adjusted": {
+      "proxyConstituents": 23,
+      "proxyDeclared": "equal-weight-24-symbol-close-return",
+      "proxyReturn": 0.0008344655864790093,
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    }
+  },
+  "purge": [
+    {
+      "h": 1,
+      "forcedCrossBoundaryOrFuture": 550,
+      "trainingSignalDays": 259,
+      "last": "2026-07-16",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 3,
+      "forcedCrossBoundaryOrFuture": 560,
+      "trainingSignalDays": 257,
+      "last": "2026-07-14",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 5,
+      "forcedCrossBoundaryOrFuture": 570,
+      "trainingSignalDays": 255,
+      "last": "2026-07-10",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 10,
+      "forcedCrossBoundaryOrFuture": 595,
+      "trainingSignalDays": 250,
+      "last": "2026-07-03",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 20,
+      "forcedCrossBoundaryOrFuture": 645,
+      "trainingSignalDays": 240,
+      "last": "2026-06-18",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    }
+  ],
+  "run": "candidate"
+}

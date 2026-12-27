@@ -1,0 +1,110 @@
+--- a/V6_BO/test/muse-core-chain.test.mjs
++++ b/V6_BO/test/muse-core-chain.test.mjs
+@@ -429,9 +429,11 @@
+   assert.equal((await fetchSinaFundFlow('sh600000',{expectedDate:'2026-12-19'})).status,'missing');
+   const ff=async()=>({ok:true,text:async()=>JSON.stringify([ffRow('2026-12-19','10.1000','1000000.0000','0.0100000')])});
+   const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),fundFetchImpl:ff});
+-  assert.equal(r.fundFlow.status,'ok');assert.ok(r.wired.some(w=>w.startsWith('fundFlow:主力净1000000元')));
++  assert.equal(r.fundFlow.status,'ok');assert.ok(r.wired.some(w=>w.startsWith('fundFlow:主力净42711126元') && w.includes('全部四档净1000000元')));
+   assert.ok(!r.missingInputs.includes('fundFlow'));
+   assert.equal(r.stages.market.detail.fundNative.netAmountYuan,1000000);
++  assert.equal(r.stages.market.detail.fundNative.r0NetYuan,42711126);
++  assert.equal(r.stages.market.detail.fundNative.r1NetYuan,null);
+ });
+ test('fundFlow: 成交额复算不一致invalid不报ok',()=>{
+   const t=JSON.stringify([ffRow('2026-12-18','10.4100','25520048.0000','0.0493744')]);
+@@ -478,12 +480,14 @@
+   assert.notEqual(r.status,'candidate');
+ });
+ 
+-test('fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL',async()=>{
++test('fundFlow口径: vendor-calculated/其他三档合计/raw保留/分页URL',async()=>{
+   const row={opendate:'2026-12-18',trade:'10.4100',changeratio:'-0.00951475',turnover:'14.8552',netamount:'25520048.0000',ratioamount:'0.0493744',r0_net:'42711126.0000',r0_ratio:'0.08263452',r0x_ratio:'96.5683',cnt_r0x_ratio:'2',cate_ra:'0.10641',cate_na:'2953513178.3900'};
+   const r=parseSinaFundFlow(JSON.stringify([row]),{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41,expectedAmountYuan:516870000});
+   assert.equal(r.kind,'vendor-calculated');assert.equal(r.timePrecision,'date');
+-  assert.equal(r.r1NetYuan,25520048-42711126);assert.equal(r.r1Kind,'calculated');
+-  assert.equal(r.raw.netamount,'25520048.0000');assert.match(r.definition,/超大单净流入\+大单净流入/);
++  assert.equal(r.remainingTiersNetYuan,25520048-42711126);
++  assert.equal(r.r1NetYuan,null);assert.equal(r.r1Kind,'unknown');
++  assert.equal(r.turnoverPct,14.8552/100);assert.equal(r.compassDegrees,96.5683);
++  assert.equal(r.raw.netamount,'25520048.0000');assert.match(r.definition,/全部四档，主力净流入为 r0 超大单/);
+   let seen='';const f=async(u)=>{seen=u;return{ok:true,text:async()=>JSON.stringify([row])};};
+   const r2=await fetchSinaFundFlow('sh600000',{fetchImpl:f,expectedDate:'2026-12-18',expectedClose:10.41});
+   assert.match(seen,/page=1&num=2/);assert.ok(r2.fetchedAt>0);
+--- a/V6_BO/test/muse-source-sina-extra.test.mjs
++++ b/V6_BO/test/muse-source-sina-extra.test.mjs
+@@ -83,9 +83,13 @@
+   const r = normalizeMoneyFlowSnapshot(MF, { quote });
+   assert.equal(r.asOf, null); assert.equal(r.granularity, 'snapshot-unknown-time');
+   assert.ok(Math.abs(r.changePct - 2.32643) < 1e-9);
+-  assert.equal(r.netCheckOk, true); // netamount = r0+r1+r2 净额
++  assert.equal(r.netCheckOk, true); // netamount = r0+r1+r2+r3 净额
+   assert.equal(r.floatShares, 1250080000);
+-  assert.equal(r.turnoverUnit, null);
++  assert.equal(r.turnoverUnit, 'basis-points');
++  assert.equal(r.turnoverPct, 24.9481/100);assert.equal(r.compassDegrees,82.3143);
++  assert.equal(r.mainRatioPct,null);
++  assert.equal(normalizeMoneyFlowSnapshot({...MF,r3_in:'375',r3:'375',netamount:String(+MF.netamount+375)}).netCheckOk,true);
++  assert.equal(normalizeMoneyFlowSnapshot({...MF,r3_in:'375',r3:'375'}).netCheckOk,false);
+   assert.equal(r.staleSuspected, true); // 1520.98/3118721 vs 报价 1516.44/3347004
+   assert.equal(SINA_META.minuteMoneyFlow, false);
+   assert.equal(normalizeMoneyFlowSnapshot({ __ERROR: 3, __ERRORMSG: 'Service not found' }).error,
+--- a/V6_BO/test/muse-source-mainflow.test.mjs
++++ b/V6_BO/test/muse-source-mainflow.test.mjs
+@@ -73,21 +73,20 @@
+   assert.equal(r.status, 'undecided');
+ });
+ 
+-test('新浪型: 仅超大+主力,大单派生标注,中/小 missing 不填零,partial', () => {
++test('新浪型: 主力与 r0 矛盾时隔离，不由同类字段反推大单', () => {
+   const r = normalizeMainFlow({source: 'sina', code: '600000', granularity: 'daily',
+     date: '2026-12-18', time: null, unit: 'yuan',
+     mainNet: 30_000_000, mainRatio: 0.06,
+     tiers: {xlarge: {net: 20_000_000, ratio: 0.04}}});
+-  assert.equal(r.status, 'partial'); assert.equal(r.usable, true);
+-  assert.equal(r.tiers.large.netYuan, 10_000_000);
+-  // 余项是否纯大单未证实（net=r0+r1+r2 并存），标残差不贴大单
+-  assert.equal(r.tiers.large.kind, 'derived-main-minus-r0-residual');
++  assert.equal(r.status, 'undecided'); assert.equal(r.usable, false);
++  assert.equal(r.checks.mainSumOk, false); assert.equal(r.main.netYuan, null);
++  assert.equal(r.tiers.large.netYuan, null); assert.equal(r.tiers.large.missing, true);
+   assert.equal(r.caliber, 'sina-moneyflow-daily'); assert.equal(r.market, 'sh');
+   assert.equal(r.tiers.medium.netYuan, null);
+   assert.equal(r.tiers.small.missing, true);
+-  assert.deepEqual(r.missingTiers, ['medium', 'small']);
++  assert.deepEqual(r.missingTiers, ['large','medium','small']);
+   assert.equal(r.checks.balanceOk, null); // 档不全不冒充平衡已核
+-  assert.equal(r.denominator.source, 'implied-from-ratios');
++  assert.equal(r.denominator.source, 'implied-single-unverified');
+ });
+ 
+ test('富途 in/out: net 派生标注 derived-in-minus-out', () => {
+@@ -149,7 +148,9 @@
+   assert.equal(sina.status, 'ok');
+   const rs = normalizeMainFlow(fromSinaFundFlow(sina));
+   assert.equal(rs.granularity, 'daily'); assert.equal(rs.status, 'partial');
+-  assert.equal(rs.main.netYuan, 30_000_000);
++  assert.equal(rs.main.netYuan, 20_000_000);assert.equal(rs.main.ratio,0.04);
++  assert.equal(sina.netAmountYuan,30_000_000);assert.equal(rs.tiers.large.netYuan,null);
++  assert.equal(rs.denominator.source,'implied-single-unverified');
+ 
+   const minute = parseMinuteFundFlow({data: {code: '600000', klines: [
+     '2026-12-18 14:30,30000000,-18000000,-12000000,10000000,20000000']}},
+@@ -320,7 +321,7 @@
+ test('三源同日: 日级东财/新浪只比方向,腾讯实时不与日级互证', () => {
+   const sinaDaily = {source: 'sina', code: '600000', granularity: 'daily',
+     date: '2026-12-18', time: null, unit: 'yuan', mainNet: 55_000_000,
+-    mainRatio: 0.11, tiers: {xlarge: {net: 40_000_000, ratio: 0.08}}};
++    mainRatio: 0.11, tiers: {xlarge: {net: 55_000_000, ratio: 0.11}}};
+   // 量级差近一倍但方向同：跨口径登记差异，不判冲突
+   const batch = normalizeMainFlowBatch([emDaily(), sinaDaily, txRow()],
+     {code: '600000', date: '2026-12-18'});
+@@ -330,7 +331,7 @@
+   assert.equal(batch.status, 'ok');
+   // 跨口径方向相反仍冲突未判定
+   const flipped = {...sinaDaily, mainNet: -55_000_000, mainRatio: -0.11,
+-    tiers: {xlarge: {net: -40_000_000, ratio: -0.08}}};
++    tiers: {xlarge: {net: -55_000_000, ratio: -0.11}}};
+   const bad = normalizeMainFlowBatch([emDaily(), flipped],
+     {code: '600000', date: '2026-12-18'});
+   assert.equal(bad.status, 'undecided');

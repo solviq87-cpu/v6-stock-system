@@ -1,0 +1,141 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "clockRunAt": "2026-12-27T05:26:14.161Z",
+  "sourceHashes": {
+    "src/core/wb129-research-evidence.cjs": "cb9cbc780eb5035d5ade31556505e9f57340f439c861c9d886aca14edf889aab",
+    "src/core/taskbook-real-verification-runtime.cjs": "71abc6e827abd8f553a9d4f878d1d9f0c39e9f49f4ea8744de1e942795b5f506"
+  },
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "day": "2026-07-20",
+  "symbol": "600030",
+  "target": "2026-07-21",
+  "sameFields": 5,
+  "receipt": {
+    "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600030&scale=240&ma=no&datalen=180",
+    "sha256": "035ca048aec20bfbedf62196e9cdf356b6101190092557e4a8b4935fc90d7000",
+    "receivedAt": "2026-12-26T13:35:33.093+00:00"
+  },
+  "original": {
+    "knownAt": "2026-07-21T15:00:00+08:00",
+    "observedAt": "2026-07-21T15:00:00+08:00"
+  },
+  "cases": {
+    "baseline": {
+      "targetFeatureRejected": false,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": true,
+      "reportedTargetDate": "2026-07-21",
+      "pairs": 24,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": {
+        "visible": true,
+        "selectedLabelMissing": false,
+        "returnPct": -0.024297
+      }
+    },
+    "laterReceipt": {
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": false,
+      "targetRegime": "unknown",
+      "variant": {
+        "visible": false,
+        "selectedLabelMissing": true,
+        "returnPct": null
+      }
+    },
+    "partial": {
+      "targetFeatureRejected": false,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": true,
+      "reportedTargetDate": "2026-07-21",
+      "pairs": 24,
+      "labelKnownAt": "2026-07-21T15:00:00.500+08:00",
+      "proxyUsed": true,
+      "targetRegime": "up",
+      "variant": null
+    },
+    "notFinal": {
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": false,
+      "targetRegime": "unknown",
+      "variant": null
+    },
+    "halted": {
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": false,
+      "targetRegime": "unknown",
+      "variant": null
+    },
+    "adjusted": {
+      "targetFeatureRejected": true,
+      "trainingFingerprint": "bd049c35d31ea7969fd90ce1e31e4457cc6d854c88396d98209a091dc97d41d5",
+      "labelUsed": false,
+      "reportedTargetDate": null,
+      "pairs": 23,
+      "labelKnownAt": "2026-07-21T15:00:00+08:00",
+      "proxyUsed": false,
+      "targetRegime": "unknown",
+      "variant": null
+    }
+  },
+  "purge": [
+    {
+      "h": 1,
+      "forcedCrossBoundaryOrFuture": 550,
+      "trainingSignalDays": 259,
+      "last": "2026-07-16",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 3,
+      "forcedCrossBoundaryOrFuture": 560,
+      "trainingSignalDays": 257,
+      "last": "2026-07-14",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 5,
+      "forcedCrossBoundaryOrFuture": 570,
+      "trainingSignalDays": 255,
+      "last": "2026-07-10",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 10,
+      "forcedCrossBoundaryOrFuture": 595,
+      "trainingSignalDays": 250,
+      "last": "2026-07-03",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    },
+    {
+      "h": 20,
+      "forcedCrossBoundaryOrFuture": 645,
+      "trainingSignalDays": 240,
+      "last": "2026-06-18",
+      "lastTarget": "2026-07-17",
+      "hadNoEffect": true
+    }
+  ],
+  "run": "isolated-proposal"
+}

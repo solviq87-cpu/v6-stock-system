@@ -1,0 +1,55 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "node": "v24.22.3",
+  "timezone": "Asia/Shanghai",
+  "command": "node --test --test-reporter=tap tests/wb129-research-evidence.test.mjs",
+  "cases": [
+    {
+      "patches": {
+        "label-clock.patch": "4717e0fafc9416e5334877856784556f97f186f725e96c9bcbe791a87378a818"
+      },
+      "files": {
+        "tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d"
+      },
+      "changedFiles": {
+        "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "71abc6e827abd8f553a9d4f878d1d9f0c39e9f49f4ea8744de1e942795b5f506",
+        "V6_BO/src/core/wb129-research-evidence.cjs": "cb9cbc780eb5035d5ade31556505e9f57340f439c861c9d886aca14edf889aab"
+      },
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [],
+      "tapSha256": "fd1a2c85138f7eb01f1a0bde3f62d20e706542d3503c5fd893d72408bd301a0e",
+      "finished": "2026-12-27T05:30:27.674537+00:00"
+    },
+    {
+      "patches": {
+        "label-clock.patch": "4717e0fafc9416e5334877856784556f97f186f725e96c9bcbe791a87378a818",
+        "../transfer-ties.patch": "7a113c9f7a7c1b524f58720b1298b3e245b71750cfa77713bdcc0707eedcf614"
+      },
+      "files": {
+        "tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d"
+      },
+      "changedFiles": {
+        "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "71abc6e827abd8f553a9d4f878d1d9f0c39e9f49f4ea8744de1e942795b5f506",
+        "V6_BO/src/core/wb129-research-evidence.cjs": "871753c6671e9a551719e98c3270750dddd47e8abda3cd856b729fadabd3bb5c"
+      },
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [],
+      "tapSha256": "07c8211ff03f9f6df529b4471aed6b5253ba4ca58f7febacc49c888e3bab23a9",
+      "finished": "2026-12-27T05:31:33.388726+00:00"
+    }
+  ]
+}

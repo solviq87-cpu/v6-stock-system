@@ -1,0 +1,40 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "testCommand": "node --test --test-reporter=tap tests/dtl-original-data-kind-pairs.test.js tests/dtl-nextbatch3-consumers.test.js",
+  "node": "v24.22.3",
+  "timezone": "Asia/Shanghai",
+  "productionFilesChanged": false,
+  "isolatedPatch": "9856959802367bbbb148de72add4558b0d0d08853de4020520625aaa011c51fe",
+  "original": {
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapSha256": "50944a1cb4807e517f65cb87d8b251f28c06eebc9e6475ff2ff06f2e123514a6",
+    "finished": "2026-12-27T05:48:49.782514+00:00",
+    "tests": {
+      "tests/dtl-original-data-kind-pairs.test.js": "95ec5228029350a545586aedb017ef9e5631a0abc2091ad80bd0454ed62a7a07",
+      "tests/dtl-nextbatch3-consumers.test.js": "cff82cfb87b8293bfb7b57ba2a35848516f1e284772e877569100789b649a2b7"
+    }
+  },
+  "proposal": {
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapSha256": "44b5e735c65014cee586453f0de3405c0ec999135367ba1482e734b09f8205ff",
+    "finished": "2026-12-27T05:50:48.112886+00:00",
+    "tests": {
+      "tests/dtl-original-data-kind-pairs.test.js": "95ec5228029350a545586aedb017ef9e5631a0abc2091ad80bd0454ed62a7a07",
+      "tests/dtl-nextbatch3-consumers.test.js": "cff82cfb87b8293bfb7b57ba2a35848516f1e284772e877569100789b649a2b7"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "testCommand": "node --test --test-reporter=tap tests/fayo-wb129-label-clock.test.js tests/wb129-research-evidence.test.mjs",
+  "node": "v24.22.3",
+  "timezone": "Asia/Shanghai",
+  "productionFilesChanged": false,
+  "isolatedPatch": "185542e68a77adf3c488852a58323c1f1292249cb9d1dc8562e1c32e4b446900",
+  "testHashes": {
+    "tests/fayo-wb129-label-clock.test.js": "ff94f1d555ddbf82adc623438a792c382c3f35d7552069c4736aa61845112ec4",
+    "tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d"
+  },
+  "changedInCopy": {
+    "V6_BO/src/core/wb129-research-evidence.cjs": "32ecc96fd857950c4339166d599d6b9783a994cb11c5a8be1c01eb54b8050883"
+  },
+  "tapSha256": "91787f15298868c377e5b27c5fb0ac0ac7d96e47921c942cec97b77427933135",
+  "finished": "2026-12-27T05:43:35.258778+00:00",
+  "counts": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

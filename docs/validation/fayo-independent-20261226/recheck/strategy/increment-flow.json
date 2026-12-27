@@ -1,0 +1,794 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "plan": "c960ed63be9540ebfd59a6fdac2d9317104afc8f7bc72754f90072eadadba9d4",
+  "cellSha256": "5e911420c28fd772f1bfd831dcc37fc0327ec836ca4ce4e9f77845a8d3be3480",
+  "runAt": "2026-12-27T05:15:06.386Z",
+  "retrospectiveOnly": true,
+  "strictAdmission": {
+    "native": {
+      "total": 357,
+      "missingReceipt": 0,
+      "visibleWithReceipt": 0,
+      "unavailable": 357
+    },
+    "lateSnapshotCount": 156,
+    "nativeRejected": 156,
+    "bazi": {
+      "evaluated": 0,
+      "unknown": 357
+    },
+    "decisionFundingAccepted": 0,
+    "fundSourceMinute": null,
+    "canTrade": false,
+    "verifiedLive": false
+  },
+  "total": {
+    "N": 180,
+    "closeExact": {
+      "true": 156,
+      "false": 24
+    },
+    "muse": {
+      "ok": 149,
+      "invalid": 31
+    },
+    "scopeOppositeSign": 40,
+    "amountXl": {
+      "2%": 154,
+      "zero": 22,
+      "5%": 4
+    },
+    "amountMain": {
+      "2%": 176,
+      "5%": 4
+    },
+    "r0Only": {
+      "count": 156,
+      "complete": 0,
+      "deltaFund": 2.371795,
+      "deltaTotal": 0.185897,
+      "changed": 43,
+      "knownCritical": 156,
+      "pairedMatrixByNextClose": {
+        "回避→回避": {
+          "up": 39,
+          "down": 41,
+          "flat": 1
+        },
+        "观察→回避": {
+          "flat": 1,
+          "up": 14,
+          "down": 15,
+          "unmatured": 1
+        },
+        "观察→可介入": {
+          "down": 3,
+          "up": 7,
+          "action": 1,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 14,
+          "down": 17,
+          "unmatured": 1
+        }
+      },
+      "pairedTargets": {
+        "up": 74,
+        "down": 76,
+        "flat": 3,
+        "action": 1,
+        "unmatured": 2
+      }
+    },
+    "main": {
+      "count": 135,
+      "complete": 0,
+      "deltaFund": -0.622222,
+      "deltaTotal": -0.477037,
+      "changed": 38,
+      "knownCritical": 135,
+      "pairedMatrixByNextClose": {
+        "回避→回避": {
+          "up": 37,
+          "down": 37,
+          "flat": 1
+        },
+        "观察→回避": {
+          "flat": 1,
+          "up": 11,
+          "down": 17
+        },
+        "观察→可介入": {
+          "down": 3,
+          "up": 5,
+          "flat": 1
+        },
+        "观察→观察": {
+          "up": 10,
+          "down": 11,
+          "action": 1
+        }
+      },
+      "pairedTargets": {
+        "up": 63,
+        "down": 68,
+        "flat": 3,
+        "action": 1
+      }
+    },
+    "jointConfirmed": {
+      "r0": {
+        "count": 119,
+        "complete": 0,
+        "deltaFund": 3.142857,
+        "deltaTotal": 0.490756,
+        "changed": 35,
+        "knownCritical": 119,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 26,
+            "down": 32,
+            "flat": 1
+          },
+          "观察→回避": {
+            "flat": 1,
+            "up": 11,
+            "down": 13
+          },
+          "观察→可介入": {
+            "down": 3,
+            "up": 5,
+            "action": 1,
+            "flat": 1
+          },
+          "观察→观察": {
+            "up": 10,
+            "down": 15
+          }
+        },
+        "pairedTargets": {
+          "up": 52,
+          "down": 63,
+          "flat": 3,
+          "action": 1
+        }
+      },
+      "main": {
+        "count": 119,
+        "complete": 0,
+        "deltaFund": 0.285714,
+        "deltaTotal": -0.243697,
+        "changed": 38,
+        "knownCritical": 119,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 26,
+            "down": 32,
+            "flat": 1
+          },
+          "观察→回避": {
+            "flat": 1,
+            "up": 11,
+            "down": 17
+          },
+          "观察→可介入": {
+            "down": 3,
+            "up": 5,
+            "flat": 1
+          },
+          "观察→观察": {
+            "up": 10,
+            "down": 11,
+            "action": 1
+          }
+        },
+        "pairedTargets": {
+          "up": 52,
+          "down": 63,
+          "flat": 3,
+          "action": 1
+        }
+      },
+      "signOpposite": 34,
+      "verdictNotEqual": 9
+    },
+    "matureConfirmedTargetNoReferenceBreak": 118
+  },
+  "bySymbol": {
+    "000837": {
+      "N": 60,
+      "closeExact": {
+        "true": 53,
+        "false": 7
+      },
+      "muse": {
+        "ok": 56,
+        "invalid": 4
+      },
+      "scopeOppositeSign": 16,
+      "amountXl": {
+        "2%": 60
+      },
+      "amountMain": {
+        "2%": 60
+      },
+      "r0Only": {
+        "count": 53,
+        "complete": 0,
+        "deltaFund": 7.018868,
+        "deltaTotal": 1.873585,
+        "changed": 16,
+        "knownCritical": 53,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 10,
+            "down": 8,
+            "flat": 1
+          },
+          "观察→回避": {
+            "flat": 1,
+            "up": 3,
+            "down": 5
+          },
+          "观察→可介入": {
+            "down": 2,
+            "up": 4,
+            "action": 1
+          },
+          "观察→观察": {
+            "up": 9,
+            "down": 9
+          }
+        },
+        "pairedTargets": {
+          "up": 26,
+          "down": 24,
+          "flat": 2,
+          "action": 1
+        }
+      },
+      "main": {
+        "count": 53,
+        "complete": 0,
+        "deltaFund": -0.037736,
+        "deltaTotal": -0.166038,
+        "changed": 20,
+        "knownCritical": 53,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 10,
+            "down": 8,
+            "flat": 1
+          },
+          "观察→回避": {
+            "flat": 1,
+            "up": 4,
+            "down": 9
+          },
+          "观察→可介入": {
+            "down": 2,
+            "up": 4
+          },
+          "观察→观察": {
+            "up": 8,
+            "down": 5,
+            "action": 1
+          }
+        },
+        "pairedTargets": {
+          "up": 26,
+          "down": 24,
+          "flat": 2,
+          "action": 1
+        }
+      },
+      "jointConfirmed": {
+        "r0": {
+          "count": 53,
+          "complete": 0,
+          "deltaFund": 7.018868,
+          "deltaTotal": 1.873585,
+          "changed": 16,
+          "knownCritical": 53,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 10,
+              "down": 8,
+              "flat": 1
+            },
+            "观察→回避": {
+              "flat": 1,
+              "up": 3,
+              "down": 5
+            },
+            "观察→可介入": {
+              "down": 2,
+              "up": 4,
+              "action": 1
+            },
+            "观察→观察": {
+              "up": 9,
+              "down": 9
+            }
+          },
+          "pairedTargets": {
+            "up": 26,
+            "down": 24,
+            "flat": 2,
+            "action": 1
+          }
+        },
+        "main": {
+          "count": 53,
+          "complete": 0,
+          "deltaFund": -0.037736,
+          "deltaTotal": -0.166038,
+          "changed": 20,
+          "knownCritical": 53,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 10,
+              "down": 8,
+              "flat": 1
+            },
+            "观察→回避": {
+              "flat": 1,
+              "up": 4,
+              "down": 9
+            },
+            "观察→可介入": {
+              "down": 2,
+              "up": 4
+            },
+            "观察→观察": {
+              "up": 8,
+              "down": 5,
+              "action": 1
+            }
+          },
+          "pairedTargets": {
+            "up": 26,
+            "down": 24,
+            "flat": 2,
+            "action": 1
+          }
+        },
+        "signOpposite": 15,
+        "verdictNotEqual": 6
+      },
+      "matureConfirmedTargetNoReferenceBreak": 52
+    },
+    "000586": {
+      "N": 60,
+      "closeExact": {
+        "true": 47,
+        "false": 13
+      },
+      "muse": {
+        "ok": 50,
+        "invalid": 10
+      },
+      "scopeOppositeSign": 12,
+      "amountXl": {
+        "2%": 37,
+        "zero": 21,
+        "5%": 2
+      },
+      "amountMain": {
+        "2%": 58,
+        "5%": 2
+      },
+      "r0Only": {
+        "count": 47,
+        "complete": 0,
+        "deltaFund": -4.297872,
+        "deltaTotal": -1.289362,
+        "changed": 9,
+        "knownCritical": 47,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 17,
+            "down": 17
+          },
+          "观察→回避": {
+            "down": 4,
+            "up": 2,
+            "unmatured": 1
+          },
+          "观察→可介入": {
+            "up": 2
+          },
+          "观察→观察": {
+            "up": 1,
+            "down": 3
+          }
+        },
+        "pairedTargets": {
+          "up": 22,
+          "down": 24,
+          "unmatured": 1
+        }
+      },
+      "main": {
+        "count": 42,
+        "complete": 0,
+        "deltaFund": -1.809524,
+        "deltaTotal": -0.588095,
+        "changed": 7,
+        "knownCritical": 42,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 17,
+            "down": 17
+          },
+          "观察→回避": {
+            "down": 4,
+            "up": 2
+          },
+          "观察→可介入": {
+            "up": 1
+          },
+          "观察→观察": {
+            "down": 1
+          }
+        },
+        "pairedTargets": {
+          "up": 20,
+          "down": 22
+        }
+      },
+      "jointConfirmed": {
+        "r0": {
+          "count": 27,
+          "complete": 0,
+          "deltaFund": -5.407407,
+          "deltaTotal": -1.622222,
+          "changed": 7,
+          "knownCritical": 27,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 7,
+              "down": 12
+            },
+            "观察→回避": {
+              "down": 4,
+              "up": 2
+            },
+            "观察→可介入": {
+              "up": 1
+            },
+            "观察→观察": {
+              "down": 1
+            }
+          },
+          "pairedTargets": {
+            "up": 10,
+            "down": 17
+          }
+        },
+        "main": {
+          "count": 27,
+          "complete": 0,
+          "deltaFund": 0.888889,
+          "deltaTotal": 0.196296,
+          "changed": 7,
+          "knownCritical": 27,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 7,
+              "down": 12
+            },
+            "观察→回避": {
+              "down": 4,
+              "up": 2
+            },
+            "观察→可介入": {
+              "up": 1
+            },
+            "观察→观察": {
+              "down": 1
+            }
+          },
+          "pairedTargets": {
+            "up": 10,
+            "down": 17
+          }
+        },
+        "signOpposite": 9,
+        "verdictNotEqual": 0
+      },
+      "matureConfirmedTargetNoReferenceBreak": 27
+    },
+    "002045": {
+      "N": 60,
+      "closeExact": {
+        "true": 56,
+        "false": 4
+      },
+      "muse": {
+        "ok": 43,
+        "invalid": 17
+      },
+      "scopeOppositeSign": 12,
+      "amountXl": {
+        "2%": 57,
+        "zero": 1,
+        "5%": 2
+      },
+      "amountMain": {
+        "2%": 58,
+        "5%": 2
+      },
+      "r0Only": {
+        "count": 56,
+        "complete": 0,
+        "deltaFund": 3.571429,
+        "deltaTotal": -0.173214,
+        "changed": 18,
+        "knownCritical": 56,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 12,
+            "down": 16
+          },
+          "观察→观察": {
+            "down": 5,
+            "up": 4,
+            "unmatured": 1
+          },
+          "观察→回避": {
+            "up": 9,
+            "down": 6
+          },
+          "观察→可介入": {
+            "down": 1,
+            "flat": 1,
+            "up": 1
+          }
+        },
+        "pairedTargets": {
+          "up": 26,
+          "down": 28,
+          "flat": 1,
+          "unmatured": 1
+        }
+      },
+      "main": {
+        "count": 40,
+        "complete": 0,
+        "deltaFund": -0.15,
+        "deltaTotal": -0.7725,
+        "changed": 11,
+        "knownCritical": 40,
+        "pairedMatrixByNextClose": {
+          "回避→回避": {
+            "up": 10,
+            "down": 12
+          },
+          "观察→观察": {
+            "down": 5,
+            "up": 2
+          },
+          "观察→回避": {
+            "up": 5,
+            "down": 4
+          },
+          "观察→可介入": {
+            "down": 1,
+            "flat": 1
+          }
+        },
+        "pairedTargets": {
+          "up": 17,
+          "down": 22,
+          "flat": 1
+        }
+      },
+      "jointConfirmed": {
+        "r0": {
+          "count": 39,
+          "complete": 0,
+          "deltaFund": 3.794872,
+          "deltaTotal": 0.074359,
+          "changed": 12,
+          "knownCritical": 39,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 9,
+              "down": 12
+            },
+            "观察→观察": {
+              "down": 5,
+              "up": 1
+            },
+            "观察→回避": {
+              "up": 6,
+              "down": 4
+            },
+            "观察→可介入": {
+              "down": 1,
+              "flat": 1
+            }
+          },
+          "pairedTargets": {
+            "up": 16,
+            "down": 22,
+            "flat": 1
+          }
+        },
+        "main": {
+          "count": 39,
+          "complete": 0,
+          "deltaFund": 0.307692,
+          "deltaTotal": -0.653846,
+          "changed": 11,
+          "knownCritical": 39,
+          "pairedMatrixByNextClose": {
+            "回避→回避": {
+              "up": 9,
+              "down": 12
+            },
+            "观察→观察": {
+              "down": 5,
+              "up": 2
+            },
+            "观察→回避": {
+              "up": 5,
+              "down": 4
+            },
+            "观察→可介入": {
+              "down": 1,
+              "flat": 1
+            }
+          },
+          "pairedTargets": {
+            "up": 16,
+            "down": 22,
+            "flat": 1
+          }
+        },
+        "signOpposite": 10,
+        "verdictNotEqual": 3
+      },
+      "matureConfirmedTargetNoReferenceBreak": 39
+    }
+  },
+  "fn115": [
+    {
+      "code": "000586",
+      "day": "2026-12-17",
+      "priceExact": true,
+      "muse": "invalid",
+      "amtMain": "2%",
+      "amtXl": "2%",
+      "turnoverOutside": false,
+      "opposite": false,
+      "target": "up",
+      "base": {
+        "fund": 70,
+        "partialTotal": 73.4,
+        "verdict": "观察",
+        "stage": "启动位",
+        "criticalMissing": 1,
+        "complete": false,
+        "deltaFund": 0,
+        "deltaTotal": 0
+      },
+      "r0": {
+        "fund": 52,
+        "partialTotal": 68,
+        "verdict": "观察",
+        "stage": "启动位",
+        "criticalMissing": 0,
+        "complete": false,
+        "deltaFund": -18,
+        "deltaTotal": -5.4
+      }
+    },
+    {
+      "code": "000586",
+      "day": "2026-12-18",
+      "priceExact": true,
+      "muse": "invalid",
+      "amtMain": "2%",
+      "amtXl": "2%",
+      "turnoverOutside": true,
+      "opposite": false,
+      "target": "up",
+      "base": {
+        "fund": 78,
+        "partialTotal": 77.8,
+        "verdict": "观察",
+        "stage": "启动位",
+        "criticalMissing": 1,
+        "complete": false,
+        "deltaFund": 0,
+        "deltaTotal": 0
+      },
+      "r0": {
+        "fund": 94,
+        "partialTotal": 82.6,
+        "verdict": "可介入",
+        "stage": "启动位",
+        "criticalMissing": 0,
+        "complete": false,
+        "deltaFund": 16,
+        "deltaTotal": 4.8
+      }
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-17",
+      "priceExact": true,
+      "muse": "ok",
+      "amtMain": "2%",
+      "amtXl": "2%",
+      "turnoverOutside": false,
+      "opposite": false,
+      "target": "up",
+      "base": {
+        "fund": 62,
+        "partialTotal": 52,
+        "verdict": "回避",
+        "stage": "高位加速",
+        "criticalMissing": 1,
+        "complete": false,
+        "deltaFund": 0,
+        "deltaTotal": 0
+      },
+      "r0": {
+        "fund": 78,
+        "partialTotal": 52,
+        "verdict": "回避",
+        "stage": "高位加速",
+        "criticalMissing": 0,
+        "complete": false,
+        "deltaFund": 16,
+        "deltaTotal": 0
+      },
+      "main": {
+        "fund": 78,
+        "partialTotal": 52,
+        "verdict": "回避",
+        "stage": "高位加速",
+        "criticalMissing": 0,
+        "complete": false,
+        "deltaFund": 16,
+        "deltaTotal": 0
+      },
+      "bothAmounts": true
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-18",
+      "priceExact": true,
+      "muse": "invalid",
+      "amtMain": "2%",
+      "amtXl": "2%",
+      "turnoverOutside": true,
+      "opposite": false,
+      "target": "up",
+      "base": {
+        "fund": 70,
+        "partialTotal": 52,
+        "verdict": "回避",
+        "stage": "高位加速",
+        "criticalMissing": 1,
+        "complete": false,
+        "deltaFund": 0,
+        "deltaTotal": 0
+      },
+      "r0": {
+        "fund": 86,
+        "partialTotal": 52,
+        "verdict": "回避",
+        "stage": "高位加速",
+        "criticalMissing": 0,
+        "complete": false,
+        "deltaFund": 16,
+        "deltaTotal": 0
+      }
+    }
+  ]
+}

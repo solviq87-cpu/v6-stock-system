@@ -1,0 +1,241 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "flowSource": "d665c834a8e4d11534afa8ef405e41fb0cb9559148af60f075a85cc9964ccac4",
+  "scope": "Isolate previous turnover scaling with no change to the three raw source files. All mutated controls kept apart.",
+  "rows": 180,
+  "relieved": [
+    [
+      "000586",
+      "2026-12-25",
+      0
+    ],
+    [
+      "000586",
+      "2026-12-23",
+      2
+    ],
+    [
+      "000586",
+      "2026-12-21",
+      4
+    ],
+    [
+      "000586",
+      "2026-12-18",
+      5
+    ],
+    [
+      "002045",
+      "2026-12-25",
+      0
+    ],
+    [
+      "002045",
+      "2026-12-24",
+      1
+    ],
+    [
+      "002045",
+      "2026-12-23",
+      2
+    ],
+    [
+      "002045",
+      "2026-12-22",
+      3
+    ],
+    [
+      "002045",
+      "2026-12-21",
+      4
+    ],
+    [
+      "002045",
+      "2026-12-18",
+      5
+    ],
+    [
+      "002045",
+      "2026-12-15",
+      8
+    ],
+    [
+      "002045",
+      "2026-12-14",
+      9
+    ],
+    [
+      "002045",
+      "2026-11-23",
+      24
+    ],
+    [
+      "002045",
+      "2026-11-13",
+      30
+    ],
+    [
+      "002045",
+      "2026-11-12",
+      31
+    ],
+    [
+      "002045",
+      "2026-11-11",
+      32
+    ],
+    [
+      "002045",
+      "2026-11-10",
+      33
+    ],
+    [
+      "002045",
+      "2026-11-09",
+      34
+    ],
+    [
+      "002045",
+      "2026-11-06",
+      35
+    ]
+  ],
+  "unpriced": [
+    {
+      "code": "000837",
+      "day": "2026-12-25",
+      "exchangeReferenced": [
+        "invalid",
+        "invalid"
+      ],
+      "withoutPriceOrAmount": [
+        "invalid",
+        "ok"
+      ]
+    },
+    {
+      "code": "000837",
+      "day": "2026-12-24",
+      "exchangeReferenced": [
+        "ok",
+        "ok"
+      ],
+      "withoutPriceOrAmount": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "code": "000586",
+      "day": "2026-12-25",
+      "exchangeReferenced": [
+        "invalid",
+        "ok"
+      ],
+      "withoutPriceOrAmount": [
+        "invalid",
+        "ok"
+      ]
+    },
+    {
+      "code": "000586",
+      "day": "2026-12-24",
+      "exchangeReferenced": [
+        "invalid",
+        "invalid"
+      ],
+      "withoutPriceOrAmount": [
+        "invalid",
+        "ok"
+      ]
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-25",
+      "exchangeReferenced": [
+        "invalid",
+        "ok"
+      ],
+      "withoutPriceOrAmount": [
+        "invalid",
+        "ok"
+      ]
+    },
+    {
+      "code": "002045",
+      "day": "2026-12-24",
+      "exchangeReferenced": [
+        "invalid",
+        "ok"
+      ],
+      "withoutPriceOrAmount": [
+        "invalid",
+        "ok"
+      ]
+    }
+  ],
+  "edge": {
+    "positive": [
+      "ok",
+      "ok"
+    ],
+    "crossIdentity": [
+      "ok",
+      "invalid"
+    ],
+    "anomaly": [
+      "invalid",
+      "invalid"
+    ],
+    "negative": [
+      "invalid",
+      "invalid"
+    ],
+    "tooHigh": [
+      "invalid",
+      "invalid"
+    ],
+    "malformed": [
+      "invalid",
+      "invalid"
+    ],
+    "zero": [
+      "ok",
+      "ok"
+    ],
+    "zeroWithConflictingAmount": [
+      "ok",
+      "invalid"
+    ],
+    "scopeSign": [
+      "invalid",
+      "invalid"
+    ],
+    "badDate": [
+      "invalid",
+      "invalid"
+    ],
+    "wrongPrice": [
+      "invalid",
+      "invalid"
+    ]
+  },
+  "comparison": {
+    "sameDecisionBasis": {
+      "n": 119,
+      "equalPrice": 119,
+      "changedExcludingFund": 35,
+      "oppositeSignedNet": 34,
+      "changedIfAllUsed": 9,
+      "eligiblePairedPredictions": 0
+    },
+    "additionalDiagnosticOnly": {
+      "n": 19,
+      "equalPrice": 19,
+      "changedExcludingFund": 8,
+      "oppositeSignedNet": 2,
+      "changedIfAllUsed": 1,
+      "eligiblePairedPredictions": 0
+    }
+  }
+}

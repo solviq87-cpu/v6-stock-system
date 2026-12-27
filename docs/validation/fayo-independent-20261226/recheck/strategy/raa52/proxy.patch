@@ -1,0 +1,35 @@
+--- a/V6_BO/src/core/wb129-research-evidence.cjs
++++ b/V6_BO/src/core/wb129-research-evidence.cjs
+@@ -94,6 +94,8 @@
+ function buildFrozenPanels(archives, defs) {
+   const input = archives.wb122;
+   const dates = input.tradeDates, stocks = input.stocks, syms = stocks.map(s => s.symbol);
++  if (new Set(syms).size !== syms.length) throw Error('研究样本池证券重复');
++  if (dates.some((v,i) => !validDay(v) || i > 0 && v <= dates[i-1])) throw Error('研究样本池交易日期无效、重复或倒序');
+   // Each day must be usable at its own archived receipt. A later correction
+   // cannot make a previously unusable target a mature observation.
+   const bySym = new Map(stocks.map(stock => {
+@@ -136,10 +138,12 @@
+         openCents, noChase: limit?.status === 'ok' && openCents !== null ? !LIMIT.isLimitUp(openCents, limit.limitUpCents) : null,
+         labels, targetDates };
+     });
+-    const proxy = mean(syms.map(s => {
++    const proxyReturns = syms.map(s => {
+       const a = i > 0 ? bySym.get(s).get(dates[i - 1])?.close : null, b = bySym.get(s).get(day)?.close;
+       return finite(a) && finite(b) && a > 0 ? b / a - 1 : null;
+-    }).filter(finite));
++    });
++    // Preserve the declared universe. Never silently change the denominator.
++    const proxy = proxyReturns.every(finite) ? mean(proxyReturns) : null;
+     panels.push({ day, rows, targetDates: Object.fromEntries(horizons.map(h => [h, dates[i + h] ?? null])),
+       marketProxyReturn: finite(proxy) ? proxy : null, regime: null, regimeScore: null });
+   }
+@@ -159,7 +163,7 @@
+     p.regime = scores[i] === null ? 'unknown' : (low === null || high === null ? 'unknown' : scores[i] < low ? 'down' : scores[i] > high ? 'up' : 'flat');
+   });
+   return { panels, dates, syms, bySym, split, minBars, horizons,
+-    regimeBasis: { proxy: 'equal-weight-24-symbol-close-return', windowSessions: foldWindow,
++    regimeBasis: { proxy: `equal-weight-${syms.length}-symbol-close-return`, windowSessions: foldWindow,
+       thresholdsFittedOn: 'training-fold-only', low, high,
+       declaration: '阶段阈值由训练折真实数据分位拟合；24 只样本池代理不是真实指数、不是全市场阶段' } };
+ }

@@ -1,0 +1,1141 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "readAt": "2026-12-27T06:10:30.962Z",
+  "source": {
+    "V6_BO/src/core/overnight-gap-risk-evaluation.js": "c5900a4ac7651f6154c3acd4c5fc59e25791edc58fecda43c60468970f6e6ab2",
+    "V6_BO/src/core/auction-source-rows.js": "1a77e6f6b20862775b8e80a266b18cbcb279be9d06f85b5178d1686c93281ed6",
+    "V6_BO/src/core/learning-outcome-integrity.js": "bbc8cd0a4fd637393d7a7c9a550fbdc17d8d8369446143b1ba6829b5a9977c80",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/market-mechanism-risk.js": "67d624b52b1a6c596aec081499e4735fb369489803ed1bb58c79499b96d1099f"
+  },
+  "input": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+  "thresholds": "d218a182cf70906db40f89bbd513893935b0ffbb0382e75458a5ec701006665c",
+  "tapeStatus": {
+    "scope": "observed-securities-only",
+    "observed": 16,
+    "finalAtCutoff": 0,
+    "originallyQualified": null,
+    "probe": [
+      {
+        "code": "002660",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815893289,
+        "visible": 1,
+        "originalDelayMs": 13289
+      },
+      {
+        "code": "000573",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815894646,
+        "visible": 1,
+        "originalDelayMs": 14646
+      },
+      {
+        "code": "000586",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815920062,
+        "visible": 1,
+        "originalDelayMs": 40062
+      },
+      {
+        "code": "000881",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815922088,
+        "visible": 1,
+        "originalDelayMs": 42088
+      },
+      {
+        "code": "603069",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815953125,
+        "visible": 1,
+        "originalDelayMs": 13125
+      },
+      {
+        "code": "000796",
+        "phase": 1,
+        "inSealed": true,
+        "registeredAt": 1797815954736,
+        "visible": 1,
+        "originalDelayMs": 14736
+      },
+      {
+        "code": "300078",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816014078,
+        "visible": 1,
+        "originalDelayMs": 14078
+      },
+      {
+        "code": "002045",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816043998,
+        "visible": 1,
+        "originalDelayMs": 43998
+      },
+      {
+        "code": "002583",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816045501,
+        "visible": 1,
+        "originalDelayMs": 45501
+      },
+      {
+        "code": "603069",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816132708,
+        "visible": 1,
+        "originalDelayMs": 12708
+      },
+      {
+        "code": "002617",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816163860,
+        "visible": 1,
+        "originalDelayMs": 43860
+      },
+      {
+        "code": "300078",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816192888,
+        "visible": 1,
+        "originalDelayMs": 12888
+      },
+      {
+        "code": "000888",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816194466,
+        "visible": 1,
+        "originalDelayMs": 14466
+      },
+      {
+        "code": "002660",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816252717,
+        "visible": 1,
+        "originalDelayMs": 12717
+      },
+      {
+        "code": "000573",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816254517,
+        "visible": 1,
+        "originalDelayMs": 14517
+      },
+      {
+        "code": "000881",
+        "phase": 2,
+        "inSealed": true,
+        "registeredAt": 1797816284028,
+        "visible": 1,
+        "originalDelayMs": 44028
+      }
+    ],
+    "shown": 16,
+    "overlap": 16
+  },
+  "receipts": {
+    "testedAt": 1797816315663,
+    "observed": 13,
+    "unknown": 37,
+    "observedRisk": {
+      "low": 12,
+      "elevated": 1
+    },
+    "excludedRetrospective": {
+      "low": 32,
+      "high": 1,
+      "elevated": 4
+    },
+    "rawBasisDeclarations": 0,
+    "declaredAccountPathUnderControl": {
+      "withoutBasis": 0,
+      "withBasis": 13,
+      "assumedHeldUniverseOnly": true
+    },
+    "lateSample": {
+      "start": 1797816427554,
+      "rows": 60,
+      "sameStocks": 0
+    },
+    "actual": [
+      {
+        "code": "002045",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002583",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002660",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000573",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000586",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000881",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "high",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603069",
+        "scope": "excluded",
+        "quoteAt": 1797816301000,
+        "receivedAt": 1797816315594,
+        "latency": 14594,
+        "atEvaluation": 14663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000796",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002617",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002163",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "300078",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "elevated",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000888",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "605188",
+        "scope": "excluded",
+        "quoteAt": 1797816308000,
+        "receivedAt": 1797816315594,
+        "latency": 7594,
+        "atEvaluation": 7663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002255",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000721",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002724",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603668",
+        "scope": "excluded",
+        "quoteAt": 1797816308000,
+        "receivedAt": 1797816315594,
+        "latency": 7594,
+        "atEvaluation": 7663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603163",
+        "scope": "excluded",
+        "quoteAt": 1797816313000,
+        "receivedAt": 1797816315594,
+        "latency": 2594,
+        "atEvaluation": 2663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002031",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "elevated",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603109",
+        "scope": "excluded",
+        "quoteAt": 1797816301000,
+        "receivedAt": 1797816315594,
+        "latency": 14594,
+        "atEvaluation": 14663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603578",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002248",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002696",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002320",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "300086",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603360",
+        "scope": "excluded",
+        "quoteAt": 1797816311000,
+        "receivedAt": 1797816315594,
+        "latency": 4594,
+        "atEvaluation": 4663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000566",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000572",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002682",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603307",
+        "scope": "excluded",
+        "quoteAt": 1797816302000,
+        "receivedAt": 1797816315594,
+        "latency": 13594,
+        "atEvaluation": 13663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000955",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "elevated",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002693",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002119",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "001317",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002258",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002609",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002017",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002368",
+        "scope": "ranked",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002565",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "elevated",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "600868",
+        "scope": "ranked",
+        "quoteAt": 1797816302000,
+        "receivedAt": 1797816315594,
+        "latency": 13594,
+        "atEvaluation": 13663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "600396",
+        "scope": "excluded",
+        "quoteAt": 1797816305000,
+        "receivedAt": 1797816315594,
+        "latency": 10594,
+        "atEvaluation": 10663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "600719",
+        "scope": "excluded",
+        "quoteAt": 1797816312000,
+        "receivedAt": 1797816315594,
+        "latency": 3594,
+        "atEvaluation": 3663,
+        "historyOnlyLabel": "elevated",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "elevated",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002642",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "600658",
+        "scope": "excluded",
+        "quoteAt": 1797816302000,
+        "receivedAt": 1797816315594,
+        "latency": 13594,
+        "atEvaluation": 13663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "300056",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603316",
+        "scope": "excluded",
+        "quoteAt": 1797816302000,
+        "receivedAt": 1797816315594,
+        "latency": 13594,
+        "atEvaluation": 13663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "603690",
+        "scope": "excluded",
+        "quoteAt": 1797816309000,
+        "receivedAt": 1797816315594,
+        "latency": 6594,
+        "atEvaluation": 6663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "recent-unverified",
+        "observed": true,
+        "native": "low",
+        "admission": true,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "300518",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "000635",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      },
+      {
+        "code": "002005",
+        "scope": "excluded",
+        "quoteAt": 1797816300000,
+        "receivedAt": 1797816315594,
+        "latency": 15594,
+        "atEvaluation": 15663,
+        "historyOnlyLabel": "low",
+        "originalStatus": "stale",
+        "observed": false,
+        "native": "unknown",
+        "admission": false,
+        "scoreUnchanged": true
+      }
+    ]
+  },
+  "controls": {
+    "allActiveClocksAndAmountsSyntheticExceptNativeReceipts": true,
+    "preCloseUnknown": 50,
+    "priorUnchangedWithFutureGap": 50,
+    "syntheticClockComparisons": 2348,
+    "percentageAndFractionIdentical": 2348,
+    "summary": {
+      "sealed-low": 1403,
+      "broken-low": 551,
+      "broken-high": 90,
+      "sealed-elevated": 92,
+      "broken-elevated": 140,
+      "sealed-high": 68,
+      "boundary-only-high": 2,
+      "boundary-only-elevated": 2
+    },
+    "highRiskBlocksUpgrade": 160,
+    "exact": [
+      {
+        "code": "002550",
+        "day": "2026-10-27",
+        "percent": -5,
+        "cases": [
+          {
+            "fen": -1,
+            "level": "high",
+            "gapPct": -5.1613
+          },
+          {
+            "fen": 0,
+            "level": "high",
+            "gapPct": -5
+          },
+          {
+            "fen": 1,
+            "level": "elevated",
+            "gapPct": -4.8387
+          }
+        ]
+      },
+      {
+        "code": "002273",
+        "day": "2026-11-06",
+        "percent": -5,
+        "cases": [
+          {
+            "fen": -1,
+            "level": "high",
+            "gapPct": -5.0413
+          },
+          {
+            "fen": 0,
+            "level": "high",
+            "gapPct": -5
+          },
+          {
+            "fen": 1,
+            "level": "elevated",
+            "gapPct": -4.9587
+          }
+        ]
+      },
+      {
+        "code": "002980",
+        "day": "2026-11-23",
+        "percent": -3,
+        "cases": [
+          {
+            "fen": -1,
+            "level": "elevated",
+            "gapPct": -3.0172
+          },
+          {
+            "fen": 0,
+            "level": "elevated",
+            "gapPct": -3
+          },
+          {
+            "fen": 1,
+            "level": "low",
+            "gapPct": -2.9828
+          }
+        ]
+      },
+      {
+        "code": "000656",
+        "day": "2026-11-25",
+        "percent": -3,
+        "cases": [
+          {
+            "fen": -1,
+            "level": "elevated",
+            "gapPct": -4
+          },
+          {
+            "fen": 0,
+            "level": "elevated",
+            "gapPct": -3
+          },
+          {
+            "fen": 1,
+            "level": "low",
+            "gapPct": -2
+          }
+        ]
+      }
+    ],
+    "source": [
+      {
+        "name": "validAtOriginalClock",
+        "selector": 1,
+        "level": "elevated",
+        "reason": null
+      },
+      {
+        "name": "at15s",
+        "selector": 1,
+        "level": "elevated",
+        "reason": null
+      },
+      {
+        "name": "past15s",
+        "selector": 1,
+        "level": "unknown",
+        "reason": "原始报价已过即时使用期"
+      },
+      {
+        "name": "wrongSymbol",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "wrongObservationDay",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "wrongDeclaredDay",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "differentMarket",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "futureSourceAt",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "knownInFuture",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "conflict",
+        "selector": 1,
+        "level": "unknown",
+        "reason": "同一报价的涨跌幅或高低价与开盘、现价和前收不一致"
+      },
+      {
+        "name": "futureReceipt",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "previousWeek",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "inconsistentOpen",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "开盘撮合价与原始开盘价冲突"
+      },
+      {
+        "name": "afterWindow",
+        "selector": 1,
+        "level": "unknown",
+        "reason": "评估不在本阶段时段内"
+      },
+      {
+        "name": "postWithOldInput",
+        "selector": 0,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      }
+    ],
+    "post": [
+      {
+        "name": "same",
+        "status": "evaluated",
+        "category": "intraday-adverse",
+        "level": "elevated",
+        "reason": null
+      },
+      {
+        "name": "auctionReused",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "竞价原始时点/采集时点不可信"
+      },
+      {
+        "name": "wrongStock",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "证券或阶段交易日不一致"
+      },
+      {
+        "name": "changedOpening",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "竞价与开盘后证据的开盘价或前收不一致"
+      },
+      {
+        "name": "reversed",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "阶段不得回退或重复迁移"
+      },
+      {
+        "name": "receiptFuture",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "缺同股、同阶段原始报价和接收证据"
+      },
+      {
+        "name": "postCutoff",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "评估不在本阶段时段内"
+      },
+      {
+        "name": "incorrectFade",
+        "status": "insufficient-data",
+        "category": null,
+        "level": "unknown",
+        "reason": "承接原始价格或分钟窗口不足以核实波动因子"
+      }
+    ]
+  },
+  "scope": [
+    "13 genuine contemporaneous opening observations are re-evaluated using their old timestamps. They are observations, not forecasts or private account positions. All other quotes stay unknown at that cutoff. The separate 09:27 sample has no overlapping stock.",
+    "Direct application of the V6_BO selector, evaluator and score gate only. The original account reader requires explicit basis and an owner declaration, unavailable in these compact rows. Its count is shown only under hypothetical holdings and a controlled price-basis toggle.",
+    "Exact price boundaries from separate historical controls. All synthetic receipt clocks, small price perturbations and synthetic post-open ticks remain segregated. No genuine 09:45 observation is inferred."
+  ]
+}

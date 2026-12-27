@@ -1,0 +1,287 @@
+--- a/V6_BO/src/research/close-stock-details.js
++++ b/V6_BO/src/research/close-stock-details.js
+@@ -38,6 +38,11 @@
+     // the fixed request identity AND an independently held closing price.
+     if(row.daima==null?expectedClose===undefined:row.daima!==(exchange==='1'?'sh':'sz')+code)continue;
+     amount=numeric(row.r0_net);price=numeric(row.trade);
++    // A declared r0 ratio is signed and fractional. Keep inconsistent rows in the raw archive only.
++    if(Object.hasOwn(row,'r0_ratio')){
++     const ratio=numeric(row.r0_ratio);
++     if(ratio===null||Math.abs(ratio)>1||amount===null||Math.sign(amount)!==Math.sign(ratio))continue;
++    }
+    }
+    if(amount===null||expectedClose!==undefined&&price!==expectedClose)continue;
+    const flowKnownAt=clock();
+--- a/V6_BO/public/nova/muse-fund-flow.mjs
++++ b/V6_BO/public/nova/muse-fund-flow.mjs
+@@ -11,7 +11,7 @@
+   code: typeof code === 'string' ? code.slice(0, 16) : null, date: null, // batch96:对象code不回显
+   close: null, netAmountYuan: null, netRatio: null, r0NetYuan: null, r0Ratio: null,
+   kind: 'vendor-calculated', source: 'sina-moneyflow',
+-  definition: '主力净流入=超大单净流入+大单净流入(新浪厂商按成交单大小分档计算,非交易所原生/非账户身份)',
++  definition: '新浪净流入为全部四档，主力净流入为 r0 超大单。其余三档仅能合计，来源无日内终态证明。',
+   timePrecision: 'date', fetchedAt: null, raw: null, r1NetYuan: null, checks: { closeOk: null, amountOk: null }, ...extra });
+ 
+ const dateOk = s => typeof s === 'string' &&
+@@ -22,7 +22,7 @@
+   // batch96: opts=null 解构抛错。
+   const { code, expectedDate, expectedClose, expectedAmountYuan } =
+     opts && typeof opts === 'object' ? opts : {};
+-  if (!/^\d{6}$/.test(code ?? '')) return base('invalid', code);
++  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return base('invalid', code);
+   // batch77: 非法日历日期(2026-02-30)此前行与期望同错即报 ok。
+   if (expectedDate !== undefined && !dateOk(expectedDate))
+     return base('invalid', code);
+@@ -48,6 +48,8 @@
+       dates.some((d, i) => i > 0 && d >= dates[i - 1])) return base('invalid', code);
+   const row = rows.find(r => r.opendate === expectedDate);
+   if (!row) return base('stale', code, { date: dates[0] });
++  if (row.daima != null && row.daima !== ((code.startsWith('6') ? 'sh' : /^(4|8|92)/.test(code) ? 'bj' : 'sz') + code))
++    return base('invalid', code);
+   const close = num(row.trade), net = num(row.netamount), ratio = num(row.ratioamount);
+   const r0Net = num(row.r0_net), r0Ratio = num(row.r0_ratio);
+   if ([close, net, ratio, r0Net, r0Ratio].some(v => v === null) || close <= 0 ||
+@@ -56,18 +58,18 @@
+       Math.sign(net) !== Math.sign(ratio) || Math.sign(r0Net) !== Math.sign(r0Ratio))
+     return base('invalid', code, { date: expectedDate });
+   // batch86: raw 涨跌幅/换手存在却畸形或超域此前原样进证据;
+-  // changeratio 为小数(实测 -0.0095),turnover 为百分数。
++  // changeratio 为小数(实测 -0.0095),新浪页面以 turnover / 100 显示换手率百分点。
+   for (const [v, lo, hi] of [[row.changeratio, -0.35, 0.35],
+-                             [row.turnover, 0, 1000]]) {
++                             [row.turnover, 0, 1000 * 100]]) {
+     if (v != null && v !== '') {
+       const n = num(v);
+       if (n === null || n < lo || n > hi)
+         return base('invalid', code, { date: expectedDate });
+     }
+   }
+-  // batch86: 主力与超大单两路反推成交额须一致;此前 r0 字段
++  // batch86: 全部与主力两路反推成交额须一致;此前 r0 字段
+   // 错位/拼包时只要主力一路自洽仍报 ok。
+-  if (ratio !== 0 && r0Ratio !== 0 && expectedAmountYuan != null) {
++  if (r0Ratio !== 0 && expectedAmountYuan != null) {
+     const b = r0Net / r0Ratio;
+     if (!(b > 0) || b > 1e14 ||
+         Math.abs(b - expectedAmountYuan) / expectedAmountYuan > 0.05)
+@@ -83,7 +85,7 @@
+   // 红方成立：成交额复算不一致不得仍报 ok（同价串股靠此拦截）；
+   // 无成交额证据时 amountOk=null 如实未复算，不冒充已核。
+   if (Object.is(amountOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
+-  // r1(大单)为派生计算值 net-r0,单独标注不冒充原生字段。
++  // 新浪按 r0 到 r3 四档汇总，全部减主力只能得到其余三档合计。
+   // raw 保留原始字符串字段供主工程复核口径/单位。
+   // batch96: raw 附加字段对象/巨型字符串此前原样进证据回显。
+   const rawStr = v => typeof v === 'string' && v.length <= 64 ? v
+@@ -93,7 +95,9 @@
+     r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: rawStr(row.r0x_ratio),
+     cnt_r0x_ratio: rawStr(row.cnt_r0x_ratio), cate_ra: rawStr(row.cate_ra), cate_na: rawStr(row.cate_na) };
+   return base('ok', code, { date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
+-    r0NetYuan: r0Net, r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated', raw,
++    r0NetYuan: r0Net, r0Ratio, r1NetYuan: null, r1Kind: 'unknown',
++    remainingTiersNetYuan: net - r0Net, turnoverPct: num(row.turnover) == null ? null : num(row.turnover) / 100,
++    compassDegrees: num(row.r0x_ratio), sourceTime: null, closeConfirmed: false, raw,
+     checks: { closeOk, amountOk } });
+ }
+ 
+--- a/V6_BO/public/nova/muse-source-sina-extra.mjs
++++ b/V6_BO/public/nova/muse-source-sina-extra.mjs
+@@ -30,11 +30,11 @@
+ //    ssl_qsfx_zjlrqs?daima= 返回全历史日级序列（单股 1.1MB，无分页参数已证），
+ //      调用方须本地截取并注意带宽；ssl_qsfx_lscjfb 为历史日级按 netamount 排序的
+ //      分布榜（非当日、非分钟）。板块资金 bkzjlr 两种前缀均 Service not found。
+-//    口径：r0/r1/r2 为分档（厂商未公开阈值，不臆测超大/大/中/小标签），r3 样本恒 0；
+-//      netamount=r0_net+r1_net+r2_net（样本勾稽成立）；changeratio 为小数
++//    口径：新浪分类净流入表 r0、r1、r2、r3 依次为超大、大、小、散，阈值未证。
++//      netamount 等于四档净额之和。changeratio 为小数
+ //      （0.0233=2.33%），与 Market_Center.changepercent 百分点不同，归一时分开；
+ //      curr_capital=流通股本万股（600519 样本 125008 万股勾稽成立）；
+-//      turnover 字段单位未明（样本 24.9481 与成交额/量均不勾稽），只留 raw。
++//      新浪资金页换手率按 turnover / 100 显示百分点。
+ //  异动：所探公开端点无异动字段/榜单（证伪范围限于此）；只能本地双快照派生
+ //    涨速/异动，派生值必须标 derived，不得冒充源字段。
+ //  K线（背景已知，未复测）：money.finance.sina.com.cn .../CN_MarketData.getKLineData
+@@ -223,10 +223,10 @@
+ export function normalizeMoneyFlowSnapshot(obj, { quote = null } = {}) {
+   if (!obj || obj.__ERROR || payloadRejection(obj)) return { error: obj?.__ERRORMSG ?? 'empty-or-rejected', missing: ['payload'] };
+   const tier = (k) => ({ inYuan: num(obj[`${k}_in`]), outYuan: num(obj[`${k}_out`]), totalYuan: num(obj[k]) });
+-  const r0 = tier('r0'); const r1 = tier('r1'); const r2 = tier('r2');
++  const r0 = tier('r0'); const r1 = tier('r1'); const r2 = tier('r2'); const r3 = tier('r3');
+   const net = (t) => (t.inYuan === null || t.outYuan === null ? null : t.inYuan - t.outYuan);
+   const netAmountYuan = num(obj.netamount);
+-  const sumNet = [r0, r1, r2].map(net).reduce((a, b) => (a === null || b === null ? null : a + b), 0);
++  const sumNet = [r0, r1, r2, r3].map(net).reduce((a, b) => (a === null || b === null ? null : a + b), 0);
+   const staleSuspected = quote
+     ? (posOrNull(obj.trade) !== null && quote.price !== null && Math.abs(posOrNull(obj.trade) - quote.price) > 0.005) ||
+       (num(obj.volume) !== null && quote.volumeShares !== null && num(obj.volume) !== quote.volumeShares)
+@@ -236,13 +236,14 @@
+     changePct: num(obj.changeratio) === null ? null : num(obj.changeratio) * 100, // 小数->百分点
+     volumeShares: num(obj.volume),
+     floatShares: num(obj.curr_capital) === null ? null : num(obj.curr_capital) * 1e4, // 万股->股
+-    tiers: { r0, r1, r2, r3: tier('r3') }, // 分档阈值厂商未公开，不贴超大/大/中/小标签
+-    tierNetYuan: { r0: net(r0), r1: net(r1), r2: net(r2) },
++    tiers: { r0, r1, r2, r3 }, // 分档阈值未证，仅保留厂商档号
++    tierNetYuan: { r0: net(r0), r1: net(r1), r2: net(r2), r3: net(r3) },
+     netAmountYuan,
+     netCheckOk: sumNet !== null && netAmountYuan !== null
+       ? Math.abs(sumNet - netAmountYuan) < 1 : null,
+-    mainRatioPct: num(obj.r0x_ratio),
+-    turnoverRaw: num(obj.turnover), turnoverUnit: null, // 单位未明，禁止换算
++    mainRatioPct: null, compassDegrees: num(obj.r0x_ratio),
++    turnoverRaw: num(obj.turnover), turnoverUnit: 'basis-points',
++    turnoverPct: num(obj.turnover) == null ? null : num(obj.turnover) / 100,
+     date: null, time: null, asOf: null, granularity: 'snapshot-unknown-time',
+     staleSuspected, missing: ['date', 'time'],
+   };
+@@ -258,8 +259,10 @@
+     netAmountYuan: num(r?.netamount),
+     netRatio: num(r?.ratioamount),
+     tierNetYuan: { r0: num(r?.r0_net), r1: num(r?.r1_net), r2: num(r?.r2_net), r3: num(r?.r3_net) },
+-    mainRatioPct: num(r?.r0x_ratio),
+-    turnoverRaw: num(r?.turnover), turnoverUnit: null,
++    mainRatioPct: num(r?.r0_ratio) == null || Math.abs(num(r?.r0_ratio)) > 1 ? null : 100 * num(r?.r0_ratio),
++    mainRatioRaw: num(r?.r0_ratio), compassDegrees: num(r?.r0x_ratio),
++    turnoverRaw: num(r?.turnover), turnoverUnit: 'basis-points',
++    turnoverPct: num(r?.turnover) == null ? null : num(r?.turnover) / 100,
+     granularity: 'daily',
+   }));
+ }
+--- a/V6_BO/public/nova/muse-core-chain.mjs
++++ b/V6_BO/public/nova/muse-core-chain.mjs
+@@ -926,7 +926,7 @@
+         expectedDate: raw.date, expectedClose: raw.price,
+         expectedAmountYuan: staleBackup?.metrics?.amountWan != null ? staleBackup.metrics.amountWan * 10000 : null });
+       if (staleFund.status === 'ok' && staleFund.code === code)
+-        wired = [...(wired || []), `fundFlow:主力净${staleFund.netAmountYuan}元/占比${(staleFund.netRatio*100).toFixed(2)}%(新浪厂商计算=超大+大,stale不进信号)`];
++        wired = [...(wired || []), `fundFlow:主力净${staleFund.r0NetYuan}元/占比${(staleFund.r0Ratio*100).toFixed(2)}%(新浪口径为超大单,stale不进信号)`];
+       else missingInputs.push('fundFlow');
+     } else missingInputs.push('fundFlow');
+     // 第二十六轮：板块异动随 stale 暴露供核对（回包无日期，不冒充当日）
+@@ -1185,7 +1185,7 @@
+       expectedDate: raw.date, expectedClose: raw.price,
+       expectedAmountYuan: metrics?.amountWan != null ? metrics.amountWan * 10000 : null });
+     if (fundFlow.status === 'ok' && fundFlow.code === code)
+-      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元/大单净(派生)${fundFlow.r1NetYuan}元/${fundFlow.date}日级无时刻(新浪厂商计算=超大+大${Object.is(fundFlow.checks.amountOk, false) ? ',成交额复算不一致' : ''})`];
++      wired = [...(wired || []), `fundFlow:主力净${fundFlow.r0NetYuan}元/占比${(fundFlow.r0Ratio*100).toFixed(2)}%/全部四档净${fundFlow.netAmountYuan}元/${fundFlow.date}日级无时刻(新浪口径为超大单，缺收盘终态凭据${Object.is(fundFlow.checks.amountOk, false) ? ',成交额复算不一致' : ''})`];
+     else missingInputs.push('fundFlow');
+   } else missingInputs.push('fundFlow');
+   // 第二十六轮：板块异动接新浪行业原生（此前零真实来源）。回包无
+--- a/V6_BO/public/nova/muse-pipeline.mjs
++++ b/V6_BO/public/nova/muse-pipeline.mjs
+@@ -189,7 +189,7 @@
+       // 异股/异日不进证据，不升级裁决。
+       const ff=input.fundFlowNative;
+       const fundNative=(ff&&ff.code===code&&ff.date===(input.targetDay??ff.date)&&fin(ff.netAmountYuan))
+-        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,r1NetYuan:ff.r1NetYuan??null,date:ff.date,timePrecision:ff.timePrecision??'date',definition:ff.definition??null,kind:ff.kind??'vendor-calculated',source:ff.source??null,checks:ff.checks??null,raw:ff.raw??null}:null;
++        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,r0Ratio:ff.r0Ratio??null,r1NetYuan:ff.r1NetYuan??null,remainingTiersNetYuan:ff.remainingTiersNetYuan??null,date:ff.date,timePrecision:ff.timePrecision??'date',definition:ff.definition??null,kind:ff.kind??'vendor-calculated',source:ff.source??null,checks:ff.checks??null,raw:ff.raw??null}:null;
+       if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:厂商计算主力资金异股或异日已隔离');
+       if(fundNative)trace.push('sina-moneyflow:fundFlowNative');
+       // 第二十六轮：板块异动原生证据（新浪行业，回包无日期）。只认
+--- a/V6_BO/public/nova/muse-source-mainflow.mjs
++++ b/V6_BO/public/nova/muse-source-mainflow.mjs
+@@ -6,7 +6,7 @@
+ // - 腾讯 zljlr：getBoardRankList 当日累计主力合计（万元），只有
+ //   合计一档、无四档，阈值仅第三方假设未证实，经
+ //   fromTencentZljlrRow 桥接；北交所恒填 0 必须置空；
+-// - 新浪 MoneyFlow 日级：muse-fund-flow.mjs 已解析（主力+r0，
++// - 新浪 MoneyFlow 日级：muse-fund-flow.mjs 已解析（四档合计与 r0，
+ //   余项派生，见 sina 口径注）；北交所旧码仅 stale 证据、新码未验；
+ // - muse-minute-fund-flow.mjs 已解析东财分钟候选（授权未定）。
+ // 三源口径不同（caliber 字段区分）：跨口径只比方向，量级差登记
+@@ -57,7 +57,7 @@
+ note: 'getBoardRankList 当日累计主力合计（万元），只有合计无四档；阈值（单笔>=20万元或>=6万股）仅第三方假设未证实；北交所恒填0必须置空；分页非同刻须逐行时刻'},
+ sina: {label: '新浪 MoneyFlow', caliber: 'sina-moneyflow-daily',
+ tiers: ['xlarge'], coverage: 'sh-sz-only-verified',
+-note: '日级仅主力(netamount)+r0，余项=主力-r0 派生残差（仓内另有 netamount=r0+r1+r2 勾稽，余项是否纯大单未证实，不贴大单标签）；中/小单无此源；北交所旧码 stale、新码未验'},
++note: '新浪日级主力为 r0，netamount 为全部四档，不认定收盘终态；北交所旧码 stale、新码未验'},
+ futu: {label: '富途', caliber: 'futu-4tier',
+ tiers: ['xlarge', 'large', 'medium', 'small'], coverage: 'sh-sz-only-verified',
+ note: '资金分布四档流入/流出，净额多为 in-out 派生，阈值与东财不同'},
+@@ -193,17 +193,19 @@
+ Math.sign(vendorMain)!== Math.sign(mainRatio)) issues.push('main-ratio-sign-mismatch');
+ 
+ const xl = out.tiers.xlarge.netYuan, lg = out.tiers.large.netYuan;
+-// 新浪型缺口：有主力+r0、无大单时余项派生。新浪余项是否纯
+-// 大单未证实（netamount=r0+r1+r2 勾稽并存），标残差不贴大单
+-// 标签；其余源标 derived-main-minus-xlarge。均不冒充厂商档。
+-if (lg === null && vendorMain!== null && xl!== null) {
++// 新浪资金页的主力就是 r0，不能据此推断大单金额。
++const sina = rec.source === 'sina';
++if (sina && vendorMain!== null && xl!== null && !close(vendorMain, xl))
++  out.checks.mainSumOk = false;
++if (sina && mainRatio!== null && out.tiers.xlarge.ratio!== null &&
++    Math.abs(mainRatio - out.tiers.xlarge.ratio) > 1e-6) out.checks.ratioSumOk = false;
++if (!sina && lg === null && vendorMain!== null && xl!== null) {
+ out.tiers.large = {netYuan: vendorMain - xl, ratio: null,
+-kind: rec.source === 'sina'? 'derived-main-minus-r0-residual'
+-: 'derived-main-minus-xlarge', missing: false};
++kind: 'derived-main-minus-xlarge', missing: false};
+ }
+ // 大单若由主力反推则 xl+lg 恒等循环,不可作复算证据;其余
+ // (厂商净额、富途 in-out 派生)均可求和。
+-const derivedMain = (xl!== null && out.tiers.large.netYuan!== null &&
++const derivedMain = (!sina && xl!== null && out.tiers.large.netYuan!== null &&
+ !String(out.tiers.large.kind).startsWith('derived-main-minus-'))
+ ? xl + out.tiers.large.netYuan: null;
+ 
+@@ -221,7 +223,9 @@
+ const turnover = fin(rec.turnoverYuan) && rec.turnoverYuan > 0? rec.turnoverYuan: null;
+ if (rec.turnoverYuan!== undefined && rec.turnoverYuan!== null && turnover === null)
+ issues.push('turnover-invalid');
+-const ratioPairs = [...TIER_KEYS.map(k => [out.tiers[k].netYuan, out.tiers[k].ratio]),
++// r0 and the Sina main flow are the same observation. Do not cross-verify it against itself.
++const denominatorTiers = sina && vendorMain !== null && mainRatio !== null ? [] : TIER_KEYS;
++const ratioPairs = [...denominatorTiers.map(k => [out.tiers[k].netYuan, out.tiers[k].ratio]),
+ [vendorMain, mainRatio]].filter(([n, r]) => n!== null && r!== null && r!== 0);
+ if (turnover!== null) {
+ out.denominator = {turnoverYuan: turnover, source: 'declared', impliedYuan: null};
+@@ -241,7 +245,7 @@
+ }
+ // 占比合计：四档占比≈0 且主力占比≈超大+大占比（齐全时）
+ const ratios = TIER_KEYS.map(k => out.tiers[k].ratio);
+-if (ratios.every(v => v!== null)) {
++if (!sina && ratios.every(v => v!== null)) {
+ let ok = Math.abs(ratios.reduce((s, v) => s + v, 0)) <= 0.005;
+ if (mainRatio!== null)
+ ok = ok && Math.abs(mainRatio - ratios[0] - ratios[1]) <= 0.005;
+@@ -269,7 +273,7 @@
+ } else if (derivedMain!== null) {
+ out.main.netYuan = derivedMain; out.main.kind = 'derived-xlarge-plus-large';
+ }
+-if (out.main.netYuan!== null && out.main.ratio === null &&
++if (!sina && out.main.netYuan!== null && out.main.ratio === null &&
+ out.tiers.xlarge.ratio!== null && out.tiers.large.ratio!== null)
+ out.main.ratio = out.tiers.xlarge.ratio + out.tiers.large.ratio;
+ }
+@@ -309,7 +313,7 @@
+ if (!parsed || parsed.status!== 'ok') return null;
+ return {source: 'sina', code: parsed.code, granularity: 'daily',
+ date: parsed.date, time: null, unit: 'yuan', semantics: 'daily-total',
+-mainNet: parsed.netAmountYuan, mainRatio: parsed.netRatio,
++mainNet: parsed.r0NetYuan, mainRatio: parsed.r0Ratio,
+ tiers: {xlarge: {net: parsed.r0NetYuan, ratio: parsed.r0Ratio}},
+ fetchedAt: parsed.fetchedAt?? null};
+ }
+--- a/V6_BO/public/nova/muse-source-supply.mjs
++++ b/V6_BO/public/nova/muse-source-supply.mjs
+@@ -411,16 +411,16 @@
+       if (r.status !== 'ok') return null;
+       return envelope('sina', 'mainForce', { source: 'sina', code,
+         granularity: 'daily', date: r.date, time: null, unit: 'yuan',
+-        semantics: 'daily-total', mainNet: r.netAmountYuan,
+-        mainRatio: r.netRatio,
++        semantics: 'daily-total', mainNet: r.r0NetYuan,
++        mainRatio: r.r0Ratio,
+         tiers: { xlarge: { net: r.r0NetYuan, ratio: r.r0Ratio } },
+         at: null, kind: 'vendor-calculated',
+-        note: '新浪日级主力，仅盘后/日级场景，禁止冒充分钟主力' });
++        note: '新浪主力为 r0，日级缺分钟和收盘终态凭据' });
+     });
+     // 仅历史目标日缓存（当日日级累计盘中仍变，不缓存冒充定版）
+     return targetDay < shanghaiDay()
+       ? cachedDaily('sina-mainflow-daily', targetDay,
+-          {code, market: market ?? null}, 7 * 24 * 3600000, produce)
++          {code, market: market ?? null, mainField: 'r0_net'}, 7 * 24 * 3600000, produce)
+       : produce();
+   }
+   const emCall = (field, fn, shape) => async (ctx = {}) =>

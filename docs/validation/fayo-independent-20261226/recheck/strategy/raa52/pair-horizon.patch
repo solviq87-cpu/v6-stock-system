@@ -1,0 +1,45 @@
+--- a/V6_BO/src/core/data-kind-paired-evidence.js
++++ b/V6_BO/src/core/data-kind-paired-evidence.js
+@@ -45,7 +45,21 @@
+  seen.set(id,value);
+  return true;
+ }
+-function validSourcePair(arm,pair,seen){
++// Use the outcome review clock only for checking actual sessions, never as
++// the predictor cutoff. The cache applies to one arm in one projection.
++function matchesHorizon(arm,pair,seen,asOf){
++ const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
++ const exchange=symbolExchange(pair.symbol);
++ if(!exchange||!date(pair.signalDate)||!date(pair.targetDate))return false;
++ const key=JSON.stringify(['calendar',exchange,asOf]);
++ if(!seen.has(key)){
++  const schedule=readResearchCalendar({symbol:pair.symbol,asOf});
++  seen.set(key,schedule?.status==='available'?new Map(schedule.tradeDates.map((day,i)=>[day,i])):null);
++ }
++ const index=seen.get(key),start=index?.get(pair.signalDate);
++ return Number.isInteger(start)&&index.get(pair.targetDate)===start+arm.horizonDays;
++}
++function validSourcePair(arm,pair,seen,asOf=pair.outcomeKnownAt){
+  const {evidence:e,quality:q,cutoff}=pair;
+  if(!q||!code(pair.symbol)||!stamp(cutoff)||cutoff<at(pair.signalDate,'00:00')
+   ||cutoff>=at(pair.targetDate,'15:00')||cutoff>=pair.outcomeKnownAt)return false;
+@@ -71,7 +85,7 @@
+   ||![q.withPct,q.withoutPct].every(x=>Number.isFinite(x)&&x>=0&&x<=100)
+   ||pair.withValuePct!==qualityPct(q.withPct,q.observed)||pair.withoutValuePct!==qualityPct(q.withoutPct,q.observed))return false;
+  try{
+-  if(pair.receiptHash!==pairedReceipt(arm,pair))return false;
++  if(pair.receiptHash!==pairedReceipt(arm,pair)||!matchesHorizon(arm,pair,seen,asOf))return false;
+   if(!commonBasis(seen,'model',q.modelHash)
+    ||!commonBasis(seen,['day',pair.signalDate],digest([cutoff,pair.targetDate])))return false;
+   if(arm.dataKind==='sector')return commonBasis(seen,['version',pair.signalDate],e.classificationVersion)
+--- a/V6_BO/src/core/factor-shadow-evolution.js
++++ b/V6_BO/src/core/factor-shadow-evolution.js
+@@ -872,7 +872,7 @@
+     &&(pair.claimedDifferencePct==null
+       ||(fin(pair.claimedDifferencePct)
+         &&Math.abs(pair.claimedDifferencePct-(pair.withValuePct-pair.withoutValuePct))<=1e-9));
+-   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases)){invalid++;continue;}
++   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases,asOf)){invalid++;continue;}
+    pairIds.add(pair.pairId);sampleIds.add(sampleKey);
+    diffs.push(pair.withValuePct-pair.withoutValuePct);}
+   if(invalid||!diffs.length)

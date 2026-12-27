@@ -1,0 +1,515 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "marketIndexSha256": "c0a4413b7558deebd67c8432c8cec72c0d9f8f0969476b517c6d7995b1013cad",
+  "raw": {
+    "info000586.html": {
+      "url": "https://finance.sina.com.cn/realstock/company/sz000586/nc.shtml",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:16:28.463378+00:00",
+      "knownAt": "2026-12-27T05:16:30.510056+00:00",
+      "http": "200",
+      "bytes": 157640,
+      "sha256": "2f08af2d8be629df49dffd0950a89c76936258900f9df073bf9340165811ece7"
+    },
+    "definition.html": {
+      "url": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:16:56.032086+00:00",
+      "knownAt": "2026-12-27T05:17:00.595406+00:00",
+      "http": "200",
+      "bytes": 11056,
+      "sha256": "046d9d4f456f33e3a6755a10c254310de1766a9a6ab41bee2c93516db2e60bcd"
+    },
+    "legend.raw": {
+      "url": "https://n.sinaimg.cn/finance/cnstock/pc/zjlx.z.js?ver=1.1",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:17:10.399916+00:00",
+      "knownAt": "2026-12-27T05:17:12.315856+00:00",
+      "http": "200",
+      "bytes": 125774,
+      "sha256": "2f992f42ff7b8835d29c8684f02ae1fc3be2874a56e69480e3614f20a87b40a5"
+    },
+    "rank.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_ssggzj?page=1&num=20&sort=r0_net&asc=0&bankuai=&shichang=",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:18:30.320339+00:00",
+      "knownAt": "2026-12-27T05:18:31.810705+00:00",
+      "http": "200",
+      "bytes": 9607,
+      "sha256": "b1a74f33c728aa8b1dd120459235a960fdf47c8fad4e689dce376938abecaaf1"
+    },
+    "session000837.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssx_ggzj_fszs?page=1&num=20&daima=sz000837&sort=time",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:18:49.126237+00:00",
+      "knownAt": "2026-12-27T05:18:49.989611+00:00",
+      "http": "200",
+      "bytes": 5008,
+      "sha256": "774d9125a26ba242ef9ae55ae81dc6aa0536f6d02d4a9400597636f5af826cae"
+    },
+    "flow000837.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?daima=sz000837&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:07:17.979924+00:00",
+      "knownAt": "2026-12-27T05:07:19.642030+00:00",
+      "http": "200",
+      "bytes": 17167,
+      "sha256": "bdef20ec9d67f54dcfbc8fe5bc005ea4ea644cb3e17f1efb812d0d1ddb64c16b"
+    },
+    "detail000837.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_lscjfb?daima=sz000837&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:17:37.548812+00:00",
+      "knownAt": "2026-12-27T05:17:39.041843+00:00",
+      "http": "200",
+      "bytes": 19622,
+      "sha256": "af4406a8348f75470f975d9729d4e472fdf861098ec803041c944acebe4417cf"
+    },
+    "snap000837.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssi_ssfx_flzjtj?daima=sz000837",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:16:09.426772+00:00",
+      "knownAt": "2026-12-27T05:16:10.777596+00:00",
+      "http": "200",
+      "bytes": 492,
+      "sha256": "51d81fa2fad6ad79ce9063711f4f14fc653a002198ccecd7470d02a7f6fc17d5"
+    },
+    "muse000837.json": {
+      "url": "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=2&sort=opendate&asc=0&daima=sz000837",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:14:16.337810+00:00",
+      "knownAt": "2026-12-27T05:14:18.829190+00:00",
+      "http": "200",
+      "bytes": 570,
+      "sha256": "2968feacbbe35d038e40bb8b44eb32591b0c801f5cdea1243f2b713ebbc3cc84"
+    },
+    "full000837.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssx_ggzj_fszs?page=1&num=240&daima=sz000837&sort=time",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:19:57.202963+00:00",
+      "knownAt": "2026-12-27T05:19:59.818900+00:00",
+      "http": "200",
+      "bytes": 59488,
+      "sha256": "9c37b90734b7bfb87c620d680d5155c44a52b8a80fad11bc16ea78067da64ed8"
+    },
+    "flow000586.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?daima=sz000586&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:07:34.648449+00:00",
+      "knownAt": "2026-12-27T05:07:35.716348+00:00",
+      "http": "200",
+      "bytes": 17030,
+      "sha256": "87d410b78507cd82456486e83adf08a968c9957505791caaac7f808ced7f4a17"
+    },
+    "detail000586.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_lscjfb?daima=sz000586&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:17:20.749758+00:00",
+      "knownAt": "2026-12-27T05:17:23.604013+00:00",
+      "http": "200",
+      "bytes": 19257,
+      "sha256": "ebe9f8c5010184b4af517fb55767042ba1de1b76aea640e8edc157432b7f3e1b"
+    },
+    "snap000586.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssi_ssfx_flzjtj?daima=sz000586",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:16:25.780137+00:00",
+      "knownAt": "2026-12-27T05:16:27.290964+00:00",
+      "http": "200",
+      "bytes": 472,
+      "sha256": "6e38dd9977efd18d691b063035c84be728383f867004557f5538bc92f9e3c415"
+    },
+    "muse000586.json": {
+      "url": "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=2&sort=opendate&asc=0&daima=sz000586",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:14:33.838207+00:00",
+      "knownAt": "2026-12-27T05:14:35.488951+00:00",
+      "http": "200",
+      "bytes": 581,
+      "sha256": "bb1a2d6766ff57901666bff7d3b08f80d84cf02bf86bfafd060eab895ebf146b"
+    },
+    "full000586.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssx_ggzj_fszs?page=1&num=240&daima=sz000586&sort=time",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:19:15.614335+00:00",
+      "knownAt": "2026-12-27T05:19:18.239332+00:00",
+      "http": "200",
+      "bytes": 59529,
+      "sha256": "213cfd8b0ed8e67d1e6103b7accc24ffb17ae271b2ac843b3492e51fb1707ded"
+    },
+    "flow002045.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?daima=sz002045&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:07:50.726592+00:00",
+      "knownAt": "2026-12-27T05:07:52.116348+00:00",
+      "http": "200",
+      "bytes": 17314,
+      "sha256": "7f84a2d5d2db4771b25a8e75aa525e68bde824acc86a571542102d2096312a93"
+    },
+    "detail002045.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_lscjfb?daima=sz002045&page=1&num=60&sort=opendate&asc=0",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:17:55.114485+00:00",
+      "knownAt": "2026-12-27T05:17:56.503569+00:00",
+      "http": "200",
+      "bytes": 19753,
+      "sha256": "0b396fb95cf26d13c53b5385c3b3532febf73cb73f55072943785667889d4257"
+    },
+    "snap002045.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssi_ssfx_flzjtj?daima=sz002045",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:16:42.296887+00:00",
+      "knownAt": "2026-12-27T05:16:43.066513+00:00",
+      "http": "200",
+      "bytes": 489,
+      "sha256": "9c412f7ecf71e7cbb33c7091817a6d012112dea1dfc750086ccd307d490570c2"
+    },
+    "muse002045.json": {
+      "url": "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=2&sort=opendate&asc=0&daima=sz002045",
+      "ref": "https://finance.sina.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:14:50.490271+00:00",
+      "knownAt": "2026-12-27T05:14:52.448774+00:00",
+      "http": "200",
+      "bytes": 583,
+      "sha256": "f3678948372e777a3fb1f417e792f0b3f2c3cf831f72d95a987f62f46be90145"
+    },
+    "full002045.json": {
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssx_ggzj_fszs?page=1&num=240&daima=sz002045&sort=time",
+      "ref": "https://vip.stock.finance.sina.com.cn/moneyflow/",
+      "form": null,
+      "start": "2026-12-27T05:19:36.510419+00:00",
+      "knownAt": "2026-12-27T05:19:38.955405+00:00",
+      "http": "200",
+      "bytes": 60026,
+      "sha256": "6a47fad17932aa6d9f772863fb5b2bf6007e13b9b513a59f5a27a4127f66545c"
+    }
+  },
+  "symbols": {
+    "000837": {
+      "matchedRows": 60,
+      "equalFourTierSum": 60,
+      "residualNotLarge": 60,
+      "oppositeSign": [
+        "2026-12-18",
+        "2026-12-17",
+        "2026-12-10",
+        "2026-12-07",
+        "2026-12-02",
+        "2026-11-25",
+        "2026-11-18",
+        "2026-11-17",
+        "2026-11-13",
+        "2026-11-06",
+        "2026-11-05",
+        "2026-10-29",
+        "2026-10-19",
+        "2026-10-14",
+        "2026-10-13",
+        "2026-10-12"
+      ],
+      "netRatioException": [],
+      "absTierNetOverReportedTier": [],
+      "estimatedDenominatorVsSumTiersOutside2pct": [],
+      "nonzeroR0WithOverlappingEstimatesWithin10bp": 60,
+      "terminalCloseMismatch": [
+        "2026-12-25",
+        "2026-12-23",
+        "2026-12-16",
+        "2026-11-27",
+        "2026-11-19",
+        "2026-11-05",
+        "2026-10-22"
+      ],
+      "intraday": {
+        "day": "2026-12-25",
+        "first": "09:30:00",
+        "last": "14:57:00",
+        "count": 238,
+        "historyIndexOffset": 1,
+        "dailyMatchesMinute": true,
+        "allMinuteInOutNetEqual": true,
+        "turnPctVendor": "18.9347",
+        "turnoverOverFloatRecomputedApproxPct": "18.934619",
+        "vendorVolumeShares": 190747348,
+        "allMethodMinusSnapshotShares": 2366952,
+        "tradeVsCloseFen": 6,
+        "netVsR0SignEqual": true,
+        "impliedAmountMinusAllMethodCNY": "-31455721.289509",
+        "minuteR0NetReported": false,
+        "minuteR0RatioReported": true,
+        "eligibleAsClose": false
+      },
+      "rankLink": {
+        "vendorYuan": "2582128358.0000",
+        "allMethodYuan": 2613585700,
+        "sumOfReportedTiersYuan": "2580346651.5200",
+        "grossClassifiedInOutYuan": "2498243853.8700",
+        "r0RatioErrorInDaily": "1.0427470159095785741E-9"
+      }
+    },
+    "000586": {
+      "matchedRows": 60,
+      "equalFourTierSum": 60,
+      "residualNotLarge": 60,
+      "oppositeSign": [
+        "2026-12-24",
+        "2026-12-14",
+        "2026-12-10",
+        "2026-11-24",
+        "2026-11-18",
+        "2026-11-11",
+        "2026-11-02",
+        "2026-10-27",
+        "2026-10-21",
+        "2026-10-20",
+        "2026-09-29",
+        "2026-09-28"
+      ],
+      "netRatioException": [
+        {
+          "day": "2026-12-17",
+          "r0NetYuan": "-107823508.0000",
+          "r0ReportedGrossYuan": "137590444.0000",
+          "r0Ratio": "-1.15455937",
+          "allMethodAmountYuan": 93396000,
+          "r0VsReportedR0": "-0.783655",
+          "r0OverAllMethods": "-1.154477",
+          "impliedVendorAmount": "93389314.401389"
+        }
+      ],
+      "absTierNetOverReportedTier": [],
+      "estimatedDenominatorVsSumTiersOutside2pct": [
+        "2026-12-18",
+        "2026-12-17",
+        "2026-12-08"
+      ],
+      "nonzeroR0WithOverlappingEstimatesWithin10bp": 39,
+      "terminalCloseMismatch": [
+        "2026-12-24",
+        "2026-12-10",
+        "2026-12-09",
+        "2026-12-07",
+        "2026-11-30",
+        "2026-11-27",
+        "2026-11-25",
+        "2026-11-17",
+        "2026-11-05",
+        "2026-10-27",
+        "2026-10-26",
+        "2026-10-22",
+        "2026-10-08"
+      ],
+      "intraday": {
+        "day": "2026-12-25",
+        "first": "09:30:00",
+        "last": "14:57:00",
+        "count": 238,
+        "historyIndexOffset": 1,
+        "dailyMatchesMinute": true,
+        "allMinuteInOutNetEqual": true,
+        "turnPctVendor": "13.5985",
+        "turnoverOverFloatRecomputedApproxPct": "13.598546",
+        "vendorVolumeShares": 25999060,
+        "allMethodMinusSnapshotShares": 529640,
+        "tradeVsCloseFen": 0,
+        "netVsR0SignEqual": true,
+        "impliedAmountMinusAllMethodCNY": "-4719490.359959",
+        "minuteR0NetReported": false,
+        "minuteR0RatioReported": true,
+        "eligibleAsClose": false
+      }
+    },
+    "002045": {
+      "matchedRows": 60,
+      "equalFourTierSum": 60,
+      "residualNotLarge": 60,
+      "oppositeSign": [
+        "2026-12-15",
+        "2026-12-07",
+        "2026-12-02",
+        "2026-11-30",
+        "2026-11-26",
+        "2026-11-18",
+        "2026-11-12",
+        "2026-11-03",
+        "2026-10-30",
+        "2026-10-29",
+        "2026-10-19",
+        "2026-10-12"
+      ],
+      "netRatioException": [],
+      "absTierNetOverReportedTier": [],
+      "estimatedDenominatorVsSumTiersOutside2pct": [
+        "2026-12-23",
+        "2026-12-18",
+        "2026-12-17",
+        "2026-12-14",
+        "2026-11-06",
+        "2026-10-21"
+      ],
+      "nonzeroR0WithOverlappingEstimatesWithin10bp": 59,
+      "terminalCloseMismatch": [
+        "2026-12-10",
+        "2026-12-01",
+        "2026-10-27",
+        "2026-10-26"
+      ],
+      "intraday": {
+        "day": "2026-12-25",
+        "first": "09:30:00",
+        "last": "14:57:00",
+        "count": 238,
+        "historyIndexOffset": 1,
+        "dailyMatchesMinute": true,
+        "allMinuteInOutNetEqual": true,
+        "turnPctVendor": "34.6235",
+        "turnoverOverFloatRecomputedApproxPct": "34.623717",
+        "vendorVolumeShares": 194526431,
+        "allMethodMinusSnapshotShares": 3477469,
+        "tradeVsCloseFen": 0,
+        "netVsR0SignEqual": true,
+        "impliedAmountMinusAllMethodCNY": "-40549181.310186",
+        "minuteR0NetReported": false,
+        "minuteR0RatioReported": true,
+        "eligibleAsClose": false
+      }
+    }
+  },
+  "definitions": [
+    {
+      "service": "ssl_qsfx_zjlrqs",
+      "decodedPositions": [
+        82565,
+        83194
+      ],
+      "fieldsAndDecimalScale": {
+        "netamount": [
+          "净流入/万",
+          -4
+        ],
+        "r0_net": [
+          "主力净流入/万",
+          -4
+        ],
+        "ratioamount": [
+          "净流入率",
+          2
+        ],
+        "r0_ratio": [
+          "主力净流入率",
+          2
+        ],
+        "turnover": [
+          "换手率",
+          -2
+        ],
+        "r0x_ratio": [
+          "主力罗盘",
+          0
+        ]
+      }
+    },
+    {
+      "service": "ssl_qsfx_lscjfb",
+      "decodedPositions": [
+        87508,
+        88130
+      ],
+      "fieldsAndDecimalScale": {
+        "netamount": [
+          "全部",
+          -4
+        ],
+        "r0_net": [
+          "超大单",
+          -4
+        ],
+        "r1_net": [
+          "大单",
+          -4
+        ],
+        "r2_net": [
+          "小单",
+          -4
+        ],
+        "r3_net": [
+          "散单",
+          -4
+        ]
+      }
+    },
+    {
+      "service": "ssl_bkzj_ssggzj",
+      "decodedPositions": [
+        65736,
+        66906
+      ],
+      "fieldsAndDecimalScale": {
+        "amount": [
+          "成交额/万",
+          -4
+        ],
+        "inamount": [
+          "流入资金/万",
+          -4
+        ],
+        "outamount": [
+          "流出资金/万",
+          -4
+        ],
+        "r0_in": [
+          "主力流入/万",
+          -4
+        ],
+        "r0_out": [
+          "主力流出/万",
+          -4
+        ]
+      }
+    }
+  ],
+  "topTable": {
+    "rows": 20,
+    "equalNet": 20,
+    "equalR0Net": 20,
+    "denominator": "reported amount, CNY",
+    "maxNetRatioDifference": "4.964560332445611865763E-7",
+    "maxR0RatioDifference": "4.760272165588970973596E-7",
+    "hasTime": false
+  },
+  "total": {
+    "paired": 180,
+    "tierIdentity": 180,
+    "residualNotLarge": 180,
+    "mainSignConflict": 40,
+    "netRatioOverOne": 1,
+    "vendorPriceMismatch": 24,
+    "directMinuteIdentity": 714,
+    "directNondecreasingInAndOut": 711,
+    "eligiblePointInTime": 0
+  },
+  "notes": [
+    "Only ssx_ggzj_fszs includes both date and minute. Other times are linked by agreement, never invented first-known times.",
+    "Historical r0 denominators are inferred except explicit same-record amounts. A sum of reported order bins is not treated as turnover.",
+    "Late originals, vendor-linked cumulative observations only. No proof of full exchange scope, close auction inclusion, counterparty identity or trade execution."
+  ]
+}

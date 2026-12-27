@@ -1,0 +1,97 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "cohort": "3d37e84b8f76fe0f9cb41c91991f3a70809d44ccdcf2fbc0ff8b85ba3752a31d",
+  "lineage": "d45447b7b23e0fd973b9122a67159757dd66a19220e22115c24080d8e064e299",
+  "combinations": 138181680,
+  "assumption": "After observing labels. Compare every 5-of-40 and 4-of-10 selection. Exchangeability within the two lists is only a hypothetical reference. No sector, exposure or common day adjustment. No causal or forward claim. Returns in basis points on 12/18 close. Binary endpoints as fractions. Absolute deviation from the composition-adjusted mean with ties included.",
+  "tests": {
+    "gap3": {
+      "selectedMean": 0.0,
+      "rejectedMean": 0.146341,
+      "meanUnderFixedCounts": 0.113889,
+      "asLow": 40903632,
+      "asHigh": 138181680,
+      "same": 40903632,
+      "twoSidedAtLeastAsFar": 47687892,
+      "twoSidedFraction": 0.34511009,
+      "bonferroni8": 1
+    },
+    "gap5": {
+      "selectedMean": 0.0,
+      "rejectedMean": 0.02439,
+      "meanUnderFixedCounts": 0.044444,
+      "asLow": 82909008,
+      "asHigh": 138181680,
+      "same": 82909008,
+      "twoSidedAtLeastAsFar": 138181680,
+      "twoSidedFraction": 1.0,
+      "bonferroni8": 1
+    },
+    "sealed": {
+      "selectedMean": 0.333333,
+      "rejectedMean": 0.146341,
+      "meanUnderFixedCounts": 0.308333,
+      "asLow": 108368856,
+      "asHigh": 83076840,
+      "same": 53264016,
+      "twoSidedAtLeastAsFar": 138181680,
+      "twoSidedFraction": 1.0,
+      "bonferroni8": 1
+    },
+    "belowOpen": {
+      "selectedMean": 0.222222,
+      "rejectedMean": 0.292683,
+      "meanUnderFixedCounts": 0.194444,
+      "asLow": 107452800,
+      "asHigh": 80414880,
+      "same": 49686000,
+      "twoSidedAtLeastAsFar": 138181680,
+      "twoSidedFraction": 1.0,
+      "bonferroni8": 1
+    },
+    "highFails": {
+      "selectedMean": 0.0,
+      "rejectedMean": 0.121951,
+      "meanUnderFixedCounts": 0.069444,
+      "asLow": 68172720,
+      "asHigh": 138181680,
+      "same": 68172720,
+      "twoSidedAtLeastAsFar": 83203680,
+      "twoSidedFraction": 0.602132497,
+      "bonferroni8": 1
+    },
+    "t1Bp": {
+      "selectedMean": 357.779794,
+      "rejectedMean": 288.843446,
+      "meanUnderFixedCounts": 416.290558,
+      "asLow": 41769241,
+      "asHigh": 96412440,
+      "same": 1,
+      "twoSidedAtLeastAsFar": 82534791,
+      "twoSidedFraction": 0.597291848,
+      "bonferroni8": 1
+    },
+    "t3Bp": {
+      "selectedMean": 47.296626,
+      "rejectedMean": 79.279744,
+      "meanUnderFixedCounts": 223.931796,
+      "asLow": 46268016,
+      "asHigh": 91913665,
+      "same": 1,
+      "twoSidedAtLeastAsFar": 91597554,
+      "twoSidedFraction": 0.662877698,
+      "bonferroni8": 1
+    },
+    "t5Bp": {
+      "selectedMean": -350.096706,
+      "rejectedMean": -674.973336,
+      "meanUnderFixedCounts": -445.343247,
+      "asLow": 80466652,
+      "asHigh": 57715029,
+      "same": 1,
+      "twoSidedAtLeastAsFar": 117651043,
+      "twoSidedFraction": 0.851422873,
+      "bonferroni8": 1
+    }
+  }
+}

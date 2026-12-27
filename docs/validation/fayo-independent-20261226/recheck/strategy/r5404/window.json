@@ -1,0 +1,757 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": {
+    "minutes": "ff2574ffdf04d3eea92616cc86fb86fd9b38e56f21846959d935b580ca12b936",
+    "lineage": "d45447b7b23e0fd973b9122a67159757dd66a19220e22115c24080d8e064e299"
+  },
+  "declared": 43,
+  "missing": 32,
+  "retained": 11,
+  "coverage": {
+    "603069": {
+      "phase": 2,
+      "bars": 9,
+      "clockAtQuote": "09:22:00.000",
+      "last": "09:23",
+      "firstTrap": null,
+      "afterQuoteMinute": true,
+      "observed": "09:23:13.178",
+      "archived": "09:23:22.446",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": false,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "002617": {
+      "phase": 2,
+      "bars": 9,
+      "clockAtQuote": "09:22:00.000",
+      "last": "09:23",
+      "firstTrap": "09:22",
+      "afterQuoteMinute": true,
+      "observed": "09:23:13.178",
+      "archived": "09:23:22.446",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": false,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600259": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:31.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600123": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:26.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600271": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:34.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600784": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:31.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600868": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:29.000",
+      "last": "09:25",
+      "firstTrap": "09:20",
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600160": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:35.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "600895": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:25:34.000",
+      "last": "09:25",
+      "firstTrap": "09:20",
+      "afterQuoteMinute": false,
+      "observed": "09:25:40.780",
+      "archived": "09:27:13.551",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "603383": {
+      "phase": 3,
+      "bars": 11,
+      "clockAtQuote": "09:28:47.000",
+      "last": "09:25",
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:28:54.830",
+      "archived": "09:30:47.997",
+      "archivedBeforeOpen": false,
+      "observedWithin15s": true,
+      "archivedWithin15s": false,
+      "eligible": true
+    },
+    "002660": {
+      "phase": 1,
+      "bars": 0,
+      "clockAtQuote": "09:18:00.000",
+      "last": null,
+      "firstTrap": null,
+      "afterQuoteMinute": false,
+      "observed": "09:18:14.369",
+      "archived": "09:18:14.462",
+      "archivedBeforeOpen": true,
+      "observedWithin15s": true,
+      "archivedWithin15s": true,
+      "eligible": false
+    }
+  },
+  "byPrefix": {
+    "09:20": {
+      "n": 10,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 6,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 6,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 4
+        }
+      }
+    },
+    "09:21": {
+      "n": 10,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 6,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 6,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 4
+        }
+      }
+    },
+    "09:22": {
+      "n": 10,
+      "flag": 3,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 4,
+          "actual": 4
+        }
+      }
+    },
+    "09:23": {
+      "n": 10,
+      "flag": 3,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 4,
+          "actual": 4
+        }
+      }
+    },
+    "09:24": {
+      "n": 8,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160"
+          ],
+          "other": 4,
+          "actual": 3
+        }
+      }
+    },
+    "09:25": {
+      "n": 8,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160"
+          ],
+          "other": 4,
+          "actual": 3
+        }
+      }
+    }
+  },
+  "subsets": {
+    "across0920": {
+      "n": 10,
+      "flag": 3,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 5,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 4,
+          "actual": 4
+        }
+      }
+    },
+    "archivedBeforeOpen": {
+      "n": 9,
+      "flag": 3,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 4,
+          "actual": 3
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600259",
+            "603069"
+          ],
+          "other": 4,
+          "actual": 3
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "002617",
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160",
+            "603069"
+          ],
+          "other": 3,
+          "actual": 4
+        }
+      }
+    },
+    "observedWithin15s": {
+      "n": 8,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160"
+          ],
+          "other": 4,
+          "actual": 3
+        }
+      }
+    },
+    "archivedWithin15s": {
+      "n": 0,
+      "flag": 0,
+      "outcome": {
+        "0935": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        },
+        "1000": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        },
+        "Close": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        }
+      }
+    },
+    "phase1": {
+      "n": 0,
+      "flag": 0,
+      "outcome": {
+        "0935": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        },
+        "1000": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        },
+        "Close": {
+          "hit": [],
+          "false": [],
+          "miss": [],
+          "other": 0,
+          "actual": 0
+        }
+      }
+    },
+    "phase2": {
+      "n": 2,
+      "flag": 1,
+      "outcome": {
+        "0935": {
+          "hit": [],
+          "false": [
+            "002617"
+          ],
+          "miss": [
+            "603069"
+          ],
+          "other": 0,
+          "actual": 1
+        },
+        "1000": {
+          "hit": [],
+          "false": [
+            "002617"
+          ],
+          "miss": [
+            "603069"
+          ],
+          "other": 0,
+          "actual": 1
+        },
+        "Close": {
+          "hit": [],
+          "false": [
+            "002617"
+          ],
+          "miss": [
+            "603069"
+          ],
+          "other": 0,
+          "actual": 1
+        }
+      }
+    },
+    "phase3": {
+      "n": 8,
+      "flag": 2,
+      "outcome": {
+        "0935": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "1000": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600259"
+          ],
+          "other": 5,
+          "actual": 2
+        },
+        "Close": {
+          "hit": [
+            "600868"
+          ],
+          "false": [
+            "600895"
+          ],
+          "miss": [
+            "600123",
+            "600160"
+          ],
+          "other": 4,
+          "actual": 3
+        }
+      }
+    }
+  },
+  "untestable": [
+    "002660"
+  ],
+  "caveat": "Conditional associations, no parameter search. A trap is an indicative price drop, not a prediction. The outcome for this check is a strictly lower price than the opening price at each endpoint. Tick prefixes are reconstructed and were not necessarily known at that minute. The archive time and observed time refer to the top-level quote only, not a receipt for each tick. The 15 second partitions are diagnostics, not additional business conditions."
+}

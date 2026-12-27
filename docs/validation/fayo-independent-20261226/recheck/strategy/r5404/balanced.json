@@ -1,0 +1,1068 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "whole": "cefb231394b95ca9e51d2edfc170d8e0470f9a56679e5d490dbd67e9030dcf69",
+  "intersection": [
+    "000566",
+    "000635",
+    "000721",
+    "000881",
+    "000955",
+    "002005",
+    "002017",
+    "002119",
+    "002248",
+    "002255",
+    "002258",
+    "002320",
+    "002368",
+    "002609",
+    "002617",
+    "002660",
+    "002693",
+    "300078",
+    "300086",
+    "300518",
+    "600868",
+    "603109",
+    "603307",
+    "603316",
+    "603578",
+    "603690",
+    "605188"
+  ],
+  "rows": [
+    {
+      "h": 3,
+      "slippageEachBp": 0,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -62.955857,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -104.4864,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -205.0514,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -201.647944,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": 292.283,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": 769.9675,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 41.530543,
+        "first": -3.403456,
+        "relay": -477.6845
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 0,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -233.859889,
+            "components": {
+              "hypothetical-sale": 7,
+              "unsold-mark": 1,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -133.264683,
+            "components": {
+              "unsold-mark": 5,
+              "cash": 4,
+              "hypothetical-sale": 32
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -205.0514,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -188.789857,
+            "components": {
+              "unsold-mark": 4,
+              "hypothetical-sale": 28,
+              "cash": 3
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -269.8705,
+            "components": {
+              "unsold-mark": 1,
+              "hypothetical-sale": 2,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": 190.632167,
+            "components": {
+              "cash": 1,
+              "unsold-mark": 1,
+              "hypothetical-sale": 4
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": -100.595206,
+        "first": -16.261543,
+        "relay": -460.502667
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 5,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -98.548714,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -132.74825,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -247.2834,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -230.117222,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": 273.288,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": 743.5725,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 34.199536,
+        "first": -17.166178,
+        "relay": -470.2845
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 5,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -262.310444,
+            "components": {
+              "hypothetical-sale": 7,
+              "unsold-mark": 1,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -155.627951,
+            "components": {
+              "unsold-mark": 5,
+              "cash": 4,
+              "hypothetical-sale": 32
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -247.2834,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -212.39,
+            "components": {
+              "unsold-mark": 4,
+              "hypothetical-sale": 28,
+              "cash": 3
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -281.09425,
+            "components": {
+              "unsold-mark": 1,
+              "hypothetical-sale": 2,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": 175.484,
+            "components": {
+              "cash": 1,
+              "unsold-mark": 1,
+              "hypothetical-sale": 4
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": -106.682493,
+        "first": -34.8934,
+        "relay": -456.57825
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 25,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -123.245429,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -165.18055,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -267.8638,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -262.009778,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": 238.3005,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": 706.2825,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 41.935121,
+        "first": -5.854022,
+        "relay": -467.982
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 25,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -283.821,
+            "components": {
+              "hypothetical-sale": 7,
+              "unsold-mark": 1,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -207.044098,
+            "components": {
+              "unsold-mark": 6,
+              "cash": 5,
+              "hypothetical-sale": 30
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -267.8638,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -267.464057,
+            "components": {
+              "unsold-mark": 5,
+              "hypothetical-sale": 26,
+              "cash": 4
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -303.7675,
+            "components": {
+              "unsold-mark": 1,
+              "hypothetical-sale": 2,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": 145.405667,
+            "components": {
+              "cash": 1,
+              "unsold-mark": 1,
+              "hypothetical-sale": 4
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": -76.776902,
+        "first": -0.399743,
+        "relay": -449.173167
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 50,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -175.521286,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -220.46855,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -319.4564,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -316.939722,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": 184.3165,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": 647.772,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 44.947264,
+        "first": -2.516678,
+        "relay": -463.4555
+      }
+    },
+    {
+      "h": 3,
+      "slippageEachBp": 50,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -327.549111,
+            "components": {
+              "hypothetical-sale": 7,
+              "unsold-mark": 1,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -228.38522,
+            "components": {
+              "unsold-mark": 6,
+              "cash": 6,
+              "hypothetical-sale": 29
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -319.4564,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -285.540429,
+            "components": {
+              "unsold-mark": 5,
+              "hypothetical-sale": 25,
+              "cash": 5
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -337.665,
+            "components": {
+              "unsold-mark": 1,
+              "hypothetical-sale": 2,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": 105.020167,
+            "components": {
+              "cash": 1,
+              "unsold-mark": 1,
+              "hypothetical-sale": 4
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": -99.163891,
+        "first": -33.915971,
+        "relay": -442.685167
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 0,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -339.293286,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -649.62135,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -344.5682,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -720.217722,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": -326.106,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": -14.254,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 310.328064,
+        "first": 375.649522,
+        "relay": -311.852
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 0,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -476.026667,
+            "components": {
+              "hypothetical-sale": 8,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -788.997512,
+            "components": {
+              "hypothetical-sale": 29,
+              "cash": 4,
+              "unsold-mark": 8
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -344.5682,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -837.38,
+            "components": {
+              "hypothetical-sale": 25,
+              "cash": 3,
+              "unsold-mark": 7
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -640.34975,
+            "components": {
+              "hypothetical-sale": 3,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": -506.766333,
+            "components": {
+              "cash": 1,
+              "hypothetical-sale": 4,
+              "unsold-mark": 1
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 312.970845,
+        "first": 492.8118,
+        "relay": -133.583417
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 5,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -374.700714,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -676.02575,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -386.5404,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -746.623167,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": -345.1015,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": -40.649,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 301.325036,
+        "first": 360.082767,
+        "relay": -304.4525
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 5,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -505.098667,
+            "components": {
+              "hypothetical-sale": 8,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -809.360024,
+            "components": {
+              "hypothetical-sale": 29,
+              "cash": 4,
+              "unsold-mark": 8
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -386.5404,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -858.593629,
+            "components": {
+              "hypothetical-sale": 25,
+              "cash": 3,
+              "unsold-mark": 7
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -653.2965,
+            "components": {
+              "hypothetical-sale": 3,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": -522.164,
+            "components": {
+              "cash": 1,
+              "hypothetical-sale": 4,
+              "unsold-mark": 1
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 304.261357,
+        "first": 472.053229,
+        "relay": -131.1325
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 25,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -399.240429,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -708.61285,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -406.9012,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -778.687778,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": -380.0885,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": -77.9385,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 309.372421,
+        "first": 371.786578,
+        "relay": -302.15
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 25,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -528.018444,
+            "components": {
+              "hypothetical-sale": 8,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -881.745366,
+            "components": {
+              "hypothetical-sale": 27,
+              "cash": 5,
+              "unsold-mark": 9
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -406.9012,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -938.334371,
+            "components": {
+              "hypothetical-sale": 23,
+              "cash": 4,
+              "unsold-mark": 8
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -679.415,
+            "components": {
+              "hypothetical-sale": 3,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": -551.642833,
+            "components": {
+              "cash": 1,
+              "hypothetical-sale": 4,
+              "unsold-mark": 1
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 353.726922,
+        "first": 531.433171,
+        "relay": -127.772167
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 50,
+      "scope": "stable",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 7,
+            "meanBP": -450.246571,
+            "components": {
+              "hypothetical-sale": 7
+            }
+          },
+          "excluded": {
+            "n": 20,
+            "meanBP": -761.1594,
+            "components": {
+              "hypothetical-sale": 20
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -457.9946,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 18,
+            "meanBP": -831.348333,
+            "components": {
+              "hypothetical-sale": 18
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 2,
+            "meanBP": -430.8765,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          },
+          "excluded": {
+            "n": 2,
+            "meanBP": -129.459,
+            "components": {
+              "hypothetical-sale": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 310.912829,
+        "first": 373.353733,
+        "relay": -301.4175
+      }
+    },
+    {
+      "h": 5,
+      "slippageEachBp": 50,
+      "scope": "all",
+      "arms": {
+        "both": {
+          "ranked": {
+            "n": 9,
+            "meanBP": -573.056,
+            "components": {
+              "hypothetical-sale": 8,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 41,
+            "meanBP": -916.766683,
+            "components": {
+              "hypothetical-sale": 25,
+              "cash": 5,
+              "unsold-mark": 11
+            }
+          }
+        },
+        "first": {
+          "ranked": {
+            "n": 5,
+            "meanBP": -457.9946,
+            "components": {
+              "hypothetical-sale": 5
+            }
+          },
+          "excluded": {
+            "n": 35,
+            "meanBP": -975.198286,
+            "components": {
+              "hypothetical-sale": 22,
+              "cash": 4,
+              "unsold-mark": 9
+            }
+          }
+        },
+        "relay": {
+          "ranked": {
+            "n": 4,
+            "meanBP": -716.88275,
+            "components": {
+              "hypothetical-sale": 3,
+              "cash": 1
+            }
+          },
+          "excluded": {
+            "n": 6,
+            "meanBP": -575.915667,
+            "components": {
+              "cash": 1,
+              "hypothetical-sale": 3,
+              "unsold-mark": 2
+            }
+          }
+        }
+      },
+      "differenceBP": {
+        "both": 343.710683,
+        "first": 517.203686,
+        "relay": -140.967083
+      }
+    }
+  ],
+  "caveat": "Additional sensitivity on already-seen outcomes. Stable intersection excludes any non-fill in all eight scenarios, conditioning on future availability. All-name mark-to-close keeps rejected entries in cash and unfilled sales held at the historical close without a sell fee. No queue, actual order, change in weights or cash transfer. Price impact, later unwinds and corporate actions remain uncertified."
+}

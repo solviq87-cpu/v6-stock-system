@@ -1,0 +1,82 @@
+{
+  "sse_stock.js": {
+    "received": "2026-12-26T12:58:58.079+00:00",
+    "hash": "3673d3f8b1cd3d98227af6adbbd0add4b37fb652bdeaeb362325a46d803c5eb8",
+    "url": "https://www.sse.com.cn/xhtml/home/2021public/querySearch/search_stockData_2021.js"
+  },
+  "rank22.json": {
+    "received": "2026-12-27T05:47:17.656+00:00",
+    "hash": "f2ff4782a51c5277f8253b37f9f5fd7630d1da88cc8697cdccc40d25fd61cabe",
+    "url": "https://query.sse.com.cn/commonQuery.do?sqlId=COMMON_SSE_SJ_GPSJ_GBJG_L&SEARCH_DATE=2026-12-22&NEGO_VOL=1&TOP_TEN=1"
+  },
+  "tencent601988.json": {
+    "received": "2026-12-26T13:30:12.772395+00:00",
+    "hash": "ac59c8173dbc61c16929809511606a35d000935503488e70c204e2b37bcf5e92",
+    "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601988,day,,,180,"
+  },
+  "sohu601988.json": {
+    "received": "2026-12-26T13:31:03.957512+00:00",
+    "hash": "40ce43094e8b18226f318add101925ec7a439d971d8d9dfd3b9dc1e6325a9af4",
+    "url": "https://q.stock.sohu.com/hisHq?code=cn_601988&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json"
+  },
+  "review-601988.raw": {
+    "received": "2026-12-26T13:35:21.132+00:00",
+    "hash": "34f0ebd73e5aeeee248e160ecb4c3459129ce9a2e38547c3d8b0f136eb76d9eb",
+    "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601988&scale=240&ma=no&datalen=180"
+  },
+  "tencent601857.json": {
+    "received": "2026-12-26T13:30:15.812224+00:00",
+    "hash": "c3569ebedc643506c615c6cee384539396ba9cb385b887619e5e2239e89dc47a",
+    "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601857,day,,,180,"
+  },
+  "sohu601857.json": {
+    "received": "2026-12-26T13:31:07.160899+00:00",
+    "hash": "c92243aca16521bedac0110ef59d64113c3518149e9ff8efc5b1a5f5d9afed10",
+    "url": "https://q.stock.sohu.com/hisHq?code=cn_601857&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json"
+  },
+  "review-601857.raw": {
+    "received": "2026-12-26T13:35:29.549+00:00",
+    "hash": "7370f2261f1ec16cceb6a93882d8d76e6764dfe37f7fe8a1bc29f0f400e749fb",
+    "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601857&scale=240&ma=no&datalen=180"
+  },
+  "tencent600028.json": {
+    "received": "2026-12-26T13:30:14.164300+00:00",
+    "hash": "ed5ec0ba2bd4ed3998097b758acc83a118acc3a0e8a79cd9eb3fe40b19b990a7",
+    "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600028,day,,,180,"
+  },
+  "sohu600028.json": {
+    "received": "2026-12-26T13:31:05.510293+00:00",
+    "hash": "799c870fb3b58def1a91bed9b220b4071977a7a0e32122a39b2bbcb3eede9008",
+    "url": "https://q.stock.sohu.com/hisHq?code=cn_600028&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json"
+  },
+  "review-600028.raw": {
+    "received": "2026-12-26T13:35:25.611+00:00",
+    "hash": "4144b24e10e7a635c74fe4e17133752609b833a98c315d24b5c2fccec62884da",
+    "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600028&scale=240&ma=no&datalen=180"
+  },
+  "rank25.json": {
+    "received": "2026-12-27T05:46:44.857+00:00",
+    "hash": "1a2298c7dd2c36f1e813d00cc6449ebd944fbc9d3e758ce9c1f8a6b904681065",
+    "url": "https://query.sse.com.cn/commonQuery.do?sqlId=COMMON_SSE_SJ_GPSJ_GBJG_L&SEARCH_DATE=2026-12-25&NEGO_VOL=1&TOP_TEN=1"
+  },
+  "szroster.xlsx": {
+    "received": "2026-12-26T12:59:59.506+00:00",
+    "hash": "191ef388fc770e8d08716c5cc63d5a7ed6907a5941cd48fb0292774ca14a687e",
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1110&TABKEY=tab1"
+  },
+  "index399106.xlsx": {
+    "received": "2026-12-26T13:11:51.276+00:00",
+    "hash": "19a778406b87bb72c79baf7e342b4890ddcc0f995c38e926b71b64397a575548",
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1747_zs&TABKEY=tab1&ZSDM=399106"
+  },
+  "quotes2026-12-212026-12-25.xlsx": {
+    "received": "2026-12-26T13:00:10.891+00:00",
+    "hash": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25"
+  },
+  "index399106.json": {
+    "received": "2026-12-26T13:11:30.577+00:00",
+    "hash": "27f3cf06ca10a3a6f5c504cdfb13ff7c25e6f6be3b3151422549b4c281b8117d",
+    "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1747_zs&TABKEY=tab1&ZSDM=399106"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "head": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "runtime": "v22.23.4",
+  "files": {
+    "obs-only": [
+      "stock-observation-research",
+      "fayo-observation-302132"
+    ],
+    "link-fixed": [
+      "market-sector-stock-linkage",
+      "stock-observation-research",
+      "market-linkage-history",
+      "fayo-same-day-board"
+    ]
+  },
+  "runs": {
+    "obs-only": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "tap": "60a0f39884251f626f2a23fcc0c32b8c5b298aff11a4c3cd5ca52df8ef285b29",
+      "failures": [],
+      "scope": "302132 isolated patch. 9 original tests plus 2 added tests."
+    },
+    "link-before": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "tap": "568b69dd19450d244dbecd223f22192c81e6144644d004adf4190160b437bd14",
+      "failures": [
+        "current membership cannot backfill yesterday\u2019s sector return and flow"
+      ],
+      "scope": "New date-conflict test on the unchanged candidate."
+    },
+    "link-after": {
+      "tests": 47,
+      "pass": 46,
+      "fail": 1,
+      "tap": "bc464135d995e80183af9062823ecc15ae305d3693763d7aa5aafb4ff14df68a",
+      "failures": [
+        "automatic history worker cannot publish under revoked authority, including rapid re-promotion"
+      ],
+      "scope": "First isolated copy lacked tests/helpers/stock-observation-authority-wire.cjs. Fixture assembly failure."
+    },
+    "link-dependency": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "tap": "fac576d652450ba7f87c97d70e6520f2ab5fc8449d3db8a238cdfc7f510fe49c",
+      "failures": [],
+      "scope": "Restored original helpers in the isolated copy. Reran stock tests plus one new."
+    },
+    "link-fixed": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "tap": "d3f201d51e584630d4688e75db408e716744c65bc64c1d37ced002f63b911fb4",
+      "failures": [],
+      "scope": "Same application patch after restoring original helpers. Final rerun including the added test."
+    }
+  },
+  "scope": "Private TAP hashes include absolute temporary paths and per-test times. Reproduction compares assertions and counts, not elapsed times. Runs overlap and must not be summed."
+}

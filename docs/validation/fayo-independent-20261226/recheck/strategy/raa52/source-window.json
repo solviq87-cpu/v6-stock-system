@@ -1,0 +1,426 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "runAt": "2026-12-27T05:51:33.185Z",
+  "asOf": "2026-12-27T05:40:00.000Z",
+  "code": {
+    "src/core/research-workspace-store.js": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+    "src/core/research-knowledge-index.js": "65a20e4224d153ded6256ce0e2e0d3504b6a64af907c07b66ad295a298368946",
+    "src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "config/research-calendar-2027.json": "77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b"
+  },
+  "knowledge": {
+    "inputs": [
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "compressedSha": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+        "file": "000001.json",
+        "rawSha": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+        "rawBytes": 220957
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "compressedSha": "acf2e4b42358c2c1ce6ec132e358c48ba25512a184691eeecedd75dd0c3b05f1",
+        "file": "000002.json",
+        "rawSha": "2a7dffbb95872280241f6f536799fe4fa5c57509638c423bda1d5952971c7f9e",
+        "rawBytes": 8171
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "compressedSha": "063aecd6031a19da1feaa70165dbc04c4c0d462e9f258c7eb3bcb6208103138a",
+        "file": "000003.json",
+        "rawSha": "801e0534d820457535b97065fbd492febfce9991838882953dbafc61308d68b1",
+        "rawBytes": 977
+      }
+    ],
+    "anchor": {
+      "symbol": "600000",
+      "provider": "tencent",
+      "priceBasis": "unadjusted",
+      "originalTradeDate": "2026-11-30",
+      "sourceRecordedAt": 1796043950980,
+      "registered": 1796986708049,
+      "expires": 1796986711049,
+      "withdrawn": 1796986711083,
+      "recordId": "399351b6572d1aadcb2c4147c618310a07d9fbaebcdfc6d0146b85765799b577",
+      "originalHash": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "snapshotHash": "421b04a167a45160bbac1a3a7bdab4e6e573faf8d2ea3b92e9e10e11da38701a",
+      "withdrawalHash": "68639f893612ed6c430280abe84241afaa6bed0feb0baddbc5fab0c58de31b83",
+      "version": 1,
+      "sourceAssessment": "insufficient-evidence",
+      "unknownSystems": [
+        "fourteen",
+        "bazi",
+        "gpt",
+        "python"
+      ],
+      "researchOnly": true,
+      "canTrain": false,
+      "canTrade": false
+    },
+    "timeChecks": [
+      {
+        "id": "close11",
+        "decisionAt": 1796973000000,
+        "asOf": 1796973000000,
+        "state": null,
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "a32afa1bc62a84ad2bf5af963c4af3dde5f3d46cfa6f3be9c4541723b6e0022b"
+      },
+      {
+        "id": "postClose11",
+        "decisionAt": 1796976000000,
+        "asOf": 1796976000000,
+        "state": null,
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "79b4a862dc8d6364d4039d79f9a674b04fc6c0f21f24f2fa3bb2b8bb9463308d"
+      },
+      {
+        "id": "prior",
+        "decisionAt": 1796986708048,
+        "asOf": 1796986708048,
+        "state": null,
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "cc05fdd5ea74b6045aa3e9cc99026cc11aec353cf29ceb80dda17f155f8c0992"
+      },
+      {
+        "id": "start",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986708049,
+        "state": "current-research",
+        "available": 1,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "e24c1e82c4cbd3a1332de3d146ac04843664c626e0555ff2594b6ea4f0024fe9"
+      },
+      {
+        "id": "lastMs",
+        "decisionAt": 1796986711048,
+        "asOf": 1796986711048,
+        "state": "current-research",
+        "available": 1,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "cbe47f669b3a1481c1fc6671e48a6e7620f5d58bb03b1e70f409c7f399863c32"
+      },
+      {
+        "id": "expired",
+        "decisionAt": 1796986711049,
+        "asOf": 1796986711049,
+        "state": "expired",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "d0b5ddc79b8e1cb7e2447b1bb6d9820254665d306f13c6fb2d89a6427c76dc50"
+      },
+      {
+        "id": "preWithdrawal",
+        "decisionAt": 1796986711082,
+        "asOf": 1796986711082,
+        "state": "expired",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "feb15bae6e2be23a597311ed581fdabdc2b7fc389c219b611615f598055584b6"
+      },
+      {
+        "id": "withdrawal",
+        "decisionAt": 1796986711083,
+        "asOf": 1796986711083,
+        "state": "withdrawn",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "6370c17c8bcb00810181db85a793c0ab2a8bb3662b2ed2cbaeadb6991ae8c9f2"
+      },
+      {
+        "id": "lateRegistration",
+        "decisionAt": 1796986708048,
+        "asOf": 1796986708049,
+        "state": "current-research",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 1,
+        "fingerprint": "33d70f8fe069ae563b37036f4b4b519e357d872fd5294ece774952364e451b3a"
+      },
+      {
+        "id": "expiredSince",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986711049,
+        "state": "expired",
+        "available": 0,
+        "invalidated": 1,
+        "excludedLate": 0,
+        "fingerprint": "dc8a9ad08bffb8ef910dad6a4dcbae563665514e2b624de7f4bc73a1e44439ef"
+      },
+      {
+        "id": "withdrawnSince",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986711083,
+        "state": "withdrawn",
+        "available": 0,
+        "invalidated": 1,
+        "excludedLate": 0,
+        "fingerprint": "8d04cf31db7bf5bfd8d6e78d1de845dcd7e36e241b20f940cbca9b23d8467480"
+      },
+      {
+        "id": "reviewToday",
+        "decisionAt": 1796986708049,
+        "asOf": 1798350000000,
+        "state": "withdrawn",
+        "available": 0,
+        "invalidated": 1,
+        "excludedLate": 0,
+        "fingerprint": "88b850d08faea51441db2ad14ced235499e2c451febd66413ff08e5632eefb3c"
+      },
+      {
+        "id": "close14",
+        "decisionAt": 1797232200000,
+        "asOf": 1797232200000,
+        "state": "withdrawn",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "2edae2a2b315131e80e1f727f06696e65e7bb5fbf685b045899d3ed4ecf19f75"
+      },
+      {
+        "id": "wrongSymbol",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986708049,
+        "state": "current-research",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "5c3e5a5fe249aa6d62ffc81fde7bb95c60e469ca6c4a3f5887e12fe8dee3b1ae"
+      },
+      {
+        "id": "wrongProvider",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986708049,
+        "state": "current-research",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "00f2f91b4328bf9498e5ebe9f7e24d76dbd0fae5728fe464ef05bb4bf99dcf3c"
+      },
+      {
+        "id": "wrongAdjustment",
+        "decisionAt": 1796986708049,
+        "asOf": 1796986708049,
+        "state": "current-research",
+        "available": 0,
+        "invalidated": 0,
+        "excludedLate": 0,
+        "fingerprint": "09df1bcdb57abc7455f8fb7a546d2f6d7340e07d0a9e8408aca2634b5191c621"
+      }
+    ],
+    "diagnostics": {
+      "from": "2026-11-30",
+      "to": "2026-12-25",
+      "sessions": 20,
+      "queries": 40,
+      "observedAtDecision": 0,
+      "stillAvailableAtReview": 0
+    },
+    "bytesUnchanged": true
+  },
+  "news": {
+    "path": "docs/validation/fayo-1151-browser/review-82203c67/ev15.json",
+    "sha256": "1f94f5dc5b3547f84cc94f781d84a35122a16ec3af0f338c7795f103f4e1a325",
+    "isVersionMetadataOnly": true,
+    "versions": [
+      {
+        "seq": 6,
+        "kind": "original",
+        "hash": "a7109d43d49f4299c721854ba1d2f4d70d0841d0ddc995b3cacc6d7b79658c32",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 8048348,
+        "symbols": [
+          "601398"
+        ],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 19,
+        "kind": "original",
+        "hash": "55954a4d85b00c944a713ae0718b6b14e63c3934e1a5ebddc9371c8952c501c5",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 22222348,
+        "symbols": [
+          "000002",
+          "600048"
+        ],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 114,
+        "kind": "original",
+        "hash": "88e2816ba4a845de7870b862e7ad7f7d4158a11944a2573c65eb497128a2882c",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 3487348,
+        "symbols": [],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 118,
+        "kind": "original",
+        "hash": "ec9dda10c69ca8631e854bb2bebb6ab4494249b1f7d868263583eb58cb48170a",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 3661348,
+        "symbols": [],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 144,
+        "kind": "original",
+        "hash": "5d557f2d23bc493639f42cfae90825679507df887efa6f8079e9a523eb6a094e",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 38315348,
+        "symbols": [
+          "000573"
+        ],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 160,
+        "kind": "original",
+        "hash": "0e2a4fbedf2926b7ef75712429e18c0201d99b08b7847e86555c7659e0a0ee39",
+        "recordedAt": 1798161307348,
+        "receivedAt": 1798161307348,
+        "publicationLeadMs": 49378348,
+        "symbols": [
+          "002104"
+        ],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 210,
+        "kind": "revised",
+        "hash": "d9df4e5124c40d8dccb5dbd94ea8d1a0e2c24dbf41fb8a7499e69beb4e095f11",
+        "recordedAt": 1798162994433,
+        "receivedAt": 1798162994433,
+        "publicationLeadMs": 9735433,
+        "symbols": [
+          "601288",
+          "601398"
+        ],
+        "added": [
+          "601288"
+        ],
+        "removed": []
+      },
+      {
+        "seq": 211,
+        "kind": "revised",
+        "hash": "c1ad9f7fd545071fe43b3bb624b5ab28a5c4ead2b4b1edd92bc4d8b6c5704da9",
+        "recordedAt": 1798162994433,
+        "receivedAt": 1798162994433,
+        "publicationLeadMs": 23909433,
+        "symbols": [
+          "600048"
+        ],
+        "added": [],
+        "removed": [
+          "000002"
+        ]
+      },
+      {
+        "seq": 215,
+        "kind": "revised",
+        "hash": "4f3b3d9b539745eee58d359c11cef19ca40d7f2c996e350a77ee17a1959a5294",
+        "recordedAt": 1798162994433,
+        "receivedAt": 1798162994433,
+        "publicationLeadMs": 5174433,
+        "symbols": [
+          "002212",
+          "688225"
+        ],
+        "added": [
+          "002212",
+          "688225"
+        ],
+        "removed": []
+      },
+      {
+        "seq": 221,
+        "kind": "original",
+        "hash": "0d16765d822990a5ba357c4f44434db4d16482792fc2f237dd52c1e1de6217b5",
+        "recordedAt": 1798165162543,
+        "receivedAt": 1798165162543,
+        "publicationLeadMs": 113543,
+        "symbols": [
+          "603906"
+        ],
+        "added": [],
+        "removed": []
+      },
+      {
+        "seq": 247,
+        "kind": "revised",
+        "hash": "f449af6f53b95d6c452ba64deb4143cab2e93dce85edcd134ed9d536a7987410",
+        "recordedAt": 1798165162543,
+        "receivedAt": 1798165162543,
+        "publicationLeadMs": 7516543,
+        "symbols": [
+          "002017",
+          "002104"
+        ],
+        "added": [
+          "002017",
+          "002104"
+        ],
+        "removed": []
+      },
+      {
+        "seq": 264,
+        "kind": "revised",
+        "hash": "dcae5edb12b2fbdb75e4adf74248b12c6933fdf7bd8b2b80d621fb7f604a7ec3",
+        "recordedAt": 1798168165134,
+        "receivedAt": 1798168165134,
+        "publicationLeadMs": 3116134,
+        "symbols": [],
+        "added": [],
+        "removed": [
+          "603906"
+        ]
+      }
+    ],
+    "summary": {
+      "versionCount": 12,
+      "uniqueIds": 7,
+      "reportedRevisions": 5,
+      "links": 13,
+      "latestLinks": 9,
+      "uniqueSymbols": 10,
+      "deletedLinks": 2,
+      "addedLinks": 5,
+      "firstTarget": [
+        "2026-12-28"
+      ],
+      "observedTargetCount": 0,
+      "explicitSourceRevisionClocks": 0
+    }
+  },
+  "genuinePredictionPairs": 0,
+  "bounds": [
+    "One original 3-entry journal only. Registration lasted 3000 ms. Native retrieval during its validity is not a prediction. Fixed close times are coverage probes, not newly imposed decision times.",
+    "Seven news IDs are provider summaries with 12 version hashes. Source revision instants, complete bodies, frozen score pairs and later outcomes are absent. No forecast was generated, and no next-session activity was initiated."
+  ]
+}

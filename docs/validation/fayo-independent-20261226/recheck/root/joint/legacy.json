@@ -1,0 +1,77 @@
+{
+ "head": "aa526144453b477752f72deb06c00f3418e3e3d7",
+ "scope": "Unmodified four original test files, isolated proposed code. Separate run from the revised fixture checks.",
+ "node": "v22.23.4",
+ "tapSha256": "917be7e0e657bb6aee36795ecd3f5dbf5d0f1a3838d1e69d6e576d4a6885d8c1",
+ "exit": 1,
+ "status": {
+  "tests": 101,
+  "pass": 91,
+  "fail": 10,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0
+ },
+ "failed": {
+  "36": {
+   "location": "test/muse-core-chain.test.mjs:428:1",
+   "title": "fundFlow: 无注入missing不假执行,核心链接入wired",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "42": {
+   "location": "test/muse-core-chain.test.mjs:481:1",
+   "title": "fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "69": {
+   "location": "test/muse-source-mainflow.test.mjs:76:1",
+   "title": "新浪型: 仅超大+主力,大单派生标注,中/小 missing 不填零,partial",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "75": {
+   "location": "test/muse-source-mainflow.test.mjs:143:1",
+   "title": "桥接既有解析器: 新浪日级与东财分钟输出可直接归一且粒度不混",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "84": {
+   "location": "test/muse-source-mainflow.test.mjs:320:1",
+   "title": "三源同日: 日级东财/新浪只比方向,腾讯实时不与日级互证",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "91": {
+   "location": "test/muse-source-sina-extra.test.mjs:81:1",
+   "title": "moneyflow快照: 无时点、changeratio小数->百分点、净额勾稽、滞后检出",
+   "group": "fund-flow",
+   "errorCode": "ERR_ASSERTION"
+  },
+  "93": {
+   "location": "tests/shadow-rollback-executor.test.js:53:1",
+   "title": "the strict review gate mirrors the original factorPromotionReview receipt verbatim",
+   "group": "receipt-clock",
+   "errorCode": "ERR_TEST_FAILURE"
+  },
+  "94": {
+   "location": "tests/shadow-rollback-executor.test.js:60:1",
+   "title": "shadow environment applies the original atomic rollback and writes an append-only receipt",
+   "group": "receipt-clock",
+   "errorCode": "ERR_TEST_FAILURE"
+  },
+  "95": {
+   "location": "tests/shadow-rollback-executor.test.js:89:1",
+   "title": "an existing receipt is never overwritten or removed",
+   "group": "receipt-clock",
+   "errorCode": "ERR_TEST_FAILURE"
+  },
+  "101": {
+   "location": "tests/shadow-rollback-executor.test.js:141:1",
+   "title": "a registry that never promoted cannot yield a vacuous rollback receipt",
+   "group": "receipt-clock",
+   "errorCode": "ERR_ASSERTION"
+  }
+ }
+}

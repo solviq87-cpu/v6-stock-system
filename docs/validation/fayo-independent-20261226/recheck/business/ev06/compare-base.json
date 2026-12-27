@@ -1,0 +1,224 @@
+{
+  "archiveHash": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf",
+  "day": "2026-12-21",
+  "snapshot": "fdd46116e962bd20b5267714",
+  "mode": "base",
+  "entry": [
+    "extractEV06",
+    "dispatchP1a",
+    "dispatchIntegrated"
+  ],
+  "checks": [
+    {
+      "name": "amps",
+      "chartLength": 82,
+      "rawLength": 82,
+      "expected": 0,
+      "state": "ready",
+      "compared": 82,
+      "mismatches": 0,
+      "missing": [],
+      "conflicts": []
+    },
+    {
+      "name": "all",
+      "chartLength": 246,
+      "rawLength": 246,
+      "expected": 0,
+      "state": "ready",
+      "compared": 246,
+      "mismatches": 0,
+      "missing": [],
+      "conflicts": []
+    },
+    {
+      "name": "missing-tail",
+      "chartLength": 82,
+      "rawLength": 81,
+      "expected": 1,
+      "state": "conflict",
+      "compared": 81,
+      "mismatches": 2,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致2处"
+      ]
+    },
+    {
+      "name": "mirror-tail",
+      "chartLength": 81,
+      "rawLength": 82,
+      "expected": 1,
+      "state": "conflict",
+      "compared": 81,
+      "mismatches": 1,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致1处"
+      ]
+    },
+    {
+      "name": "missing-last-mark",
+      "chartLength": 246,
+      "rawLength": 243,
+      "expected": 3,
+      "state": "conflict",
+      "compared": 243,
+      "mismatches": 6,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致6处"
+      ]
+    },
+    {
+      "name": "mirror-mark",
+      "chartLength": 243,
+      "rawLength": 246,
+      "expected": 3,
+      "state": "conflict",
+      "compared": 243,
+      "mismatches": 3,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致3处"
+      ]
+    },
+    {
+      "name": "one-value",
+      "chartLength": 82,
+      "rawLength": 82,
+      "expected": 1,
+      "state": "conflict",
+      "compared": 82,
+      "mismatches": 1,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致1处"
+      ]
+    },
+    {
+      "name": "one-value-and-tail",
+      "chartLength": 82,
+      "rawLength": 81,
+      "expected": 2,
+      "state": "conflict",
+      "compared": 81,
+      "mismatches": 3,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致3处"
+      ]
+    },
+    {
+      "name": "one-value-and-tail-reverse",
+      "chartLength": 81,
+      "rawLength": 82,
+      "expected": 2,
+      "state": "conflict",
+      "compared": 81,
+      "mismatches": 2,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致2处"
+      ]
+    },
+    {
+      "name": "no-raw",
+      "chartLength": 82,
+      "rawLength": 0,
+      "expected": 82,
+      "state": "conflict",
+      "compared": 0,
+      "mismatches": 164,
+      "missing": [],
+      "conflicts": [
+        "图表与原始逐值不一致164处"
+      ]
+    },
+    {
+      "name": "no-chart",
+      "chartLength": 0,
+      "rawLength": 82,
+      "expected": 82,
+      "state": "conflict",
+      "compared": 0,
+      "mismatches": 82,
+      "missing": [
+        "chartValues"
+      ],
+      "conflicts": [
+        "图表与原始逐值不一致82处"
+      ]
+    },
+    {
+      "name": "both-empty",
+      "chartLength": 0,
+      "rawLength": 0,
+      "expected": 0,
+      "state": "missing",
+      "compared": 0,
+      "mismatches": 0,
+      "missing": [
+        "chartValues"
+      ],
+      "conflicts": []
+    },
+    {
+      "name": "missing-raw",
+      "chartLength": 82,
+      "state": "missing",
+      "compared": null,
+      "mismatches": null,
+      "missing": [
+        "chartValues",
+        "rawValues"
+      ],
+      "conflicts": []
+    },
+    {
+      "name": "invalid",
+      "chartLength": 82,
+      "rawLength": 82,
+      "expected": 1,
+      "state": "conflict",
+      "compared": 82,
+      "mismatches": 1,
+      "missing": [],
+      "conflicts": [
+        "逐值数组含非数值",
+        "图表与原始逐值不一致1处"
+      ]
+    },
+    {
+      "name": "wrong-day",
+      "chartLength": 82,
+      "rawLength": 82,
+      "expected": 0,
+      "state": "conflict",
+      "compared": 82,
+      "mismatches": 0,
+      "missing": [],
+      "conflicts": [
+        "conclusionDay与目标日不一致"
+      ]
+    },
+    {
+      "name": "rejected",
+      "chartLength": 82,
+      "rawLength": 82,
+      "state": "error",
+      "compared": null,
+      "mismatches": null,
+      "missing": [
+        "payloadRejected"
+      ],
+      "conflicts": []
+    }
+  ],
+  "refusalStates": [
+    "error",
+    "error",
+    "rejected"
+  ],
+  "wrongCounts": 4
+}

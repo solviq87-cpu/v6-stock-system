@@ -1,0 +1,640 @@
+{
+  "candidate": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "retained": {
+    "catalog.json": "f4b5db56605c13ab269df661aa54546fa556a385049818a9410a5607001d2e87",
+    "gov.json": "e938590648bbfddf72e81e7c71310f6c31a58e1bdd2bca25cedbc8097ebce2f2",
+    "focus-route.json": "14dc5a5d1e5466cbcd5ceabccff51b7237a67b240a30feb2d8116a70cf3f7cbc",
+    "scope.csv": "eaa2523be1efa5081e2bc1e10d0049fba36e3879d0562ffba3617e8a67154b96",
+    "rights.json": "a663909e4bf8d38ba4ffbe6bed44fde229894d0c615750d7c5fa3b441160f3a2",
+    "legal.json": "0c87043cd1e03c41517764d80a144b91c6edd80316ba8d2615145a72b103fc88",
+    "contract.json": "4ddc0ac832824c8e9866a2dc92c3482aee2b220006a94a548a9e49c77f567ad8",
+    "route.json": "d413f93527ca48758feee90023a8613f167a85f8d9806aa87283a4c72d7a5768",
+    "starts.json": "d3ec9f3fd9d40d243835c3fe1eca67d471a882e4c4ea69b06862bf88c17a5f5a",
+    "rights.py": "5a7057129770fe3f8da73d5a331294d161ca2ffaea27c99de146de5c7a418e40"
+  },
+  "permissionChecks": {
+    "routeCount": 126,
+    "registryRowsUnchanged": 126,
+    "configured": 14,
+    "reviewCodeUnchanged": 40,
+    "primary": {
+      "eastmoney": {
+        "upstream": "eastmoney",
+        "review": "书面授权受限",
+        "configAccess": "permission-pending",
+        "legalReceiptIDs": "emlaws emservice",
+        "publisherApiQuota": "未核定",
+        "publisherApiSLAMs": "未核定"
+      },
+      "tencent": {
+        "upstream": "tencent",
+        "review": "未得条款",
+        "configAccess": "permission-pending",
+        "legalReceiptIDs": "tencent qq financeqq",
+        "publisherApiQuota": "未核定",
+        "publisherApiSLAMs": "未核定"
+      },
+      "sina": {
+        "upstream": "sina",
+        "review": "网页取阅",
+        "configAccess": "permission-pending",
+        "legalReceiptIDs": "sina sinalaws",
+        "publisherApiQuota": "未核定",
+        "publisherApiSLAMs": "未核定"
+      }
+    },
+    "registeredGroups": 81,
+    "usageExclusions": "Registry and configuration matched to the held ledger. Static roles are not runtime activation. Website conditions do not grant API quotas or redistribution. Unexamined publishers remain unverified, not denied. Status of active calls is supported only by the original receipts."
+  },
+  "localState": {
+    "governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+    "baselineCommit": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+    "requests": 0,
+    "status429": "simulated",
+    "locksObservedHeld": 2,
+    "oldAndNewOtherProviderResumedAfterPublication": true,
+    "unpublishedCrashStillBlocked": true,
+    "oldProcessRecoveredAfterMsPastResume": 406
+  },
+  "historical": {
+    "path": "docs/validation/fayo-1149-history-circuit.json",
+    "sha256": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "sample": [
+      "完成毫秒",
+      "供应商",
+      "请求类别",
+      "HTTP状态或空",
+      "传输任务完成，非行情有效",
+      "半开试读",
+      "含排队毫秒"
+    ],
+    "date": "2026-12-22",
+    "base": "1f21469b22a47f28bfa935ace6e4c11fdcdaed34",
+    "originalSources": {
+      "src/core/market-request-governor.js": "6f43b2aa587c1d87fb77276975b346a1eb9fa074220f5df1f013203805f28c3f",
+      "public/nova/focus-receipt.mjs": "81ad4e57e631ae5c3dcbd56cc493d79f143d2f8dce4febb8017ff4af73aba541",
+      "scripts/verify-1149-intraday.py": "9ffaeef7ccc36f308d314d558fbd978d53328ed632ffa4c99afc112c9e9fdd53",
+      "scripts/verify-focus-publication.cjs": "a2c6d459235ef6abcfa4c89c6c23e024c0a61852751aee871464b5ff3ee0032f"
+    },
+    "currentEM": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "session": [
+      "2026-12-22",
+      "afternoon-continuous-window"
+    ],
+    "start": 1797919356141,
+    "end": 1797919973813,
+    "providers": {
+      "eastmoney": {
+        "triple": [
+          [
+            1797919357941,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            false,
+            3338
+          ],
+          [
+            1797919362606,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            false,
+            7999
+          ],
+          [
+            1797919365052,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            false,
+            10445
+          ]
+        ],
+        "firstReadAt": 1797919386623,
+        "firstCounter": {
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 6,
+          "failures": 3,
+          "lastFailureStatus": 503,
+          "resumeAt": 1797919395052
+        },
+        "following30s": {
+          "tasks": 13,
+          "types": {
+            "other": 10,
+            "list": 3
+          },
+          "transportComplete": 9,
+          "status200": 4,
+          "localRefusedByType": {
+            "history": 6
+          }
+        },
+        "historyProbes": [
+          [
+            1797919693359,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            true,
+            1712
+          ],
+          [
+            1797919733410,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            true,
+            4434
+          ]
+        ],
+        "firstProbeDelayToCompletionMs": 328307,
+        "firstReadAfterProbe": 1797919719127,
+        "counterAfterProbe": {
+          "openings": 2,
+          "recoveries": 0,
+          "refused": 6,
+          "failures": 4,
+          "lastFailureStatus": 503,
+          "resumeAt": 1797919723359
+        },
+        "startsAsReported": {
+          "count": 87,
+          "minGapMs": 1004,
+          "maxPer60s": 44,
+          "first": 1797919354603,
+          "last": 1797919878060
+        },
+        "totalTransportResults": 104,
+        "screens": [
+          {
+            "width": 1440,
+            "screenAt": 1797919968134,
+            "asOf": 1797919965659,
+            "batches": 115,
+            "eligible": 0,
+            "advanced5to10": 0,
+            "gapPairs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceRepeated": 0,
+            "abnormalOrder": 0,
+            "sourceAdvanced": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "history": {
+              "openings": 3,
+              "refused": 13,
+              "recoveries": 0,
+              "resumeAt": 1797919793410,
+              "probing": false
+            }
+          },
+          {
+            "width": 390,
+            "screenAt": 1797919972308,
+            "asOf": 1797919970667,
+            "batches": 116,
+            "eligible": 0,
+            "advanced5to10": 0,
+            "gapPairs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "sourceRepeated": 0,
+            "abnormalOrder": 0,
+            "sourceAdvanced": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "history": {
+              "openings": 3,
+              "refused": 13,
+              "recoveries": 0,
+              "resumeAt": 1797919793410,
+              "probing": false
+            }
+          }
+        ]
+      },
+      "tencent": {
+        "triple": [
+          [
+            1797919358890,
+            "tencent",
+            "history",
+            501,
+            false,
+            false,
+            930
+          ],
+          [
+            1797919363342,
+            "tencent",
+            "history",
+            501,
+            false,
+            false,
+            715
+          ],
+          [
+            1797919365446,
+            "tencent",
+            "history",
+            501,
+            false,
+            false,
+            384
+          ]
+        ],
+        "firstReadAt": 1797919386623,
+        "firstCounter": {
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 25,
+          "failures": 3,
+          "lastFailureStatus": 501,
+          "resumeAt": 1797919395446
+        },
+        "following30s": {
+          "tasks": 22,
+          "types": {
+            "quotes": 21,
+            "focus": 1
+          },
+          "transportComplete": 22,
+          "status200": 20,
+          "localRefusedByType": {
+            "history": 25
+          }
+        },
+        "historyProbes": [
+          [
+            1797919479632,
+            "tencent",
+            "history",
+            200,
+            true,
+            true,
+            3942
+          ],
+          [
+            1797919955826,
+            "tencent",
+            "history",
+            501,
+            false,
+            true,
+            1203
+          ]
+        ],
+        "firstProbeDelayToCompletionMs": 114186,
+        "firstReadAfterProbe": 1797919488512,
+        "counterAfterProbe": {
+          "openings": 1,
+          "recoveries": 1,
+          "refused": 25,
+          "failures": 0,
+          "lastFailureStatus": null,
+          "resumeAt": null
+        },
+        "startsAsReported": {
+          "count": 368,
+          "minGapMs": 1006,
+          "maxPer60s": 58,
+          "first": 1797919354595,
+          "last": 1797919971602
+        },
+        "totalTransportResults": 385,
+        "screens": [
+          {
+            "width": 1440,
+            "screenAt": 1797919968134,
+            "asOf": 1797919965659,
+            "batches": 115,
+            "eligible": 6897,
+            "advanced5to10": 3777,
+            "gapPairs": {
+              "count": 6722,
+              "min": 3330,
+              "max": 6958
+            },
+            "sourceRepeated": 156,
+            "abnormalOrder": 4,
+            "sourceAdvanced": {
+              "count": 6566,
+              "min": 3000,
+              "max": 18000
+            },
+            "delay": {
+              "count": 6566,
+              "min": 1184,
+              "max": 9775
+            },
+            "history": {
+              "openings": 3,
+              "refused": 2998,
+              "recoveries": 1,
+              "resumeAt": 1797919985827,
+              "probing": false
+            }
+          },
+          {
+            "width": 390,
+            "screenAt": 1797919972308,
+            "asOf": 1797919970667,
+            "batches": 116,
+            "eligible": 6964,
+            "advanced5to10": 3843,
+            "gapPairs": {
+              "count": 6789,
+              "min": 3330,
+              "max": 6958
+            },
+            "sourceRepeated": 157,
+            "abnormalOrder": 4,
+            "sourceAdvanced": {
+              "count": 6632,
+              "min": 3000,
+              "max": 18000
+            },
+            "delay": {
+              "count": 6632,
+              "min": 1184,
+              "max": 9775
+            },
+            "history": {
+              "openings": 3,
+              "refused": 2998,
+              "recoveries": 1,
+              "resumeAt": 1797919985827,
+              "probing": false
+            }
+          }
+        ]
+      }
+    },
+    "telemetryReferencesOnly": {
+      "wires": "a20f70bee00340823e6098a5f94a24dc69f66fffe35d4dbcf2218921923b8334",
+      "refused": "2958c5fc48606835aefa8df0d6bfbf938e16b69cab6cf939c53f9d6982429bfe",
+      "starts": "f00f16e8c596640994cd13694fff818fe88bd27b4a5a7a4d4bbb9f93c98c68a4"
+    }
+  },
+  "pairedFocus": {
+    "intervals": [
+      {
+        "asOf": 1797919419467,
+        "batches": 6,
+        "requested": 546,
+        "notDispatched": 546,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919452783,
+        "batches": 7,
+        "requested": 637,
+        "notDispatched": 637,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919488399,
+        "batches": 7,
+        "requested": 620,
+        "notDispatched": 529,
+        "unavailable": 91
+      },
+      {
+        "asOf": 1797919518427,
+        "batches": 6,
+        "requested": 468,
+        "notDispatched": 468,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919553341,
+        "batches": 7,
+        "requested": 503,
+        "notDispatched": 503,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919583792,
+        "batches": 6,
+        "requested": 407,
+        "notDispatched": 340,
+        "unavailable": 67
+      },
+      {
+        "asOf": 1797919618190,
+        "batches": 7,
+        "requested": 448,
+        "notDispatched": 448,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919649071,
+        "batches": 6,
+        "requested": 366,
+        "notDispatched": 366,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919684641,
+        "batches": 7,
+        "requested": 427,
+        "notDispatched": 427,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919715779,
+        "batches": 6,
+        "requested": 149,
+        "notDispatched": 67,
+        "unavailable": 82
+      },
+      {
+        "asOf": 1797919750518,
+        "batches": 7,
+        "requested": 37,
+        "notDispatched": 37,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919779319,
+        "batches": 6,
+        "requested": 30,
+        "notDispatched": 30,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919814943,
+        "batches": 7,
+        "requested": 35,
+        "notDispatched": 30,
+        "unavailable": 5
+      },
+      {
+        "asOf": 1797919844937,
+        "batches": 6,
+        "requested": 460,
+        "notDispatched": 460,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919880324,
+        "batches": 7,
+        "requested": 539,
+        "notDispatched": 539,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919915425,
+        "batches": 7,
+        "requested": 535,
+        "notDispatched": 535,
+        "unavailable": 0
+      },
+      {
+        "asOf": 1797919945693,
+        "batches": 6,
+        "requested": 427,
+        "notDispatched": 427,
+        "unavailable": 0
+      }
+    ],
+    "last": {
+      "eastmoney": {
+        "day": "2026-12-22",
+        "window": "afternoon-continuous-window",
+        "asOf": 1797919945693,
+        "readAt": 1797919950118,
+        "batches": 111,
+        "requested": 6634,
+        "inWindow": 0,
+        "notDispatched": 6389,
+        "unavailable": 245,
+        "noRow": 0,
+        "staleAtReceipt": 0,
+        "expiredWaiting": 0,
+        "pairedBatches": 111,
+        "pairedEmpty": 0,
+        "consecutiveEmpty": 111,
+        "gap": {
+          "count": 0,
+          "min": null,
+          "max": null
+        },
+        "advanced": 0,
+        "over10": 0,
+        "sourceRepeated": 0,
+        "delay": {
+          "count": 0,
+          "min": null,
+          "max": null
+        }
+      },
+      "tencent": {
+        "day": "2026-12-22",
+        "window": "afternoon-continuous-window",
+        "asOf": 1797919945693,
+        "readAt": 1797919950118,
+        "batches": 111,
+        "requested": 6634,
+        "inWindow": 6627,
+        "notDispatched": 0,
+        "unavailable": 0,
+        "noRow": 0,
+        "staleAtReceipt": 7,
+        "expiredWaiting": 0,
+        "pairedBatches": 111,
+        "pairedEmpty": 0,
+        "consecutiveEmpty": 0,
+        "gap": {
+          "count": 6453,
+          "min": 3330,
+          "max": 6958
+        },
+        "advanced": 3711,
+        "over10": 0,
+        "sourceRepeated": 151,
+        "delay": {
+          "count": 6302,
+          "min": 1184,
+          "max": 9775
+        }
+      }
+    },
+    "observedRoute": null,
+    "scope": "Paired cumulative counters are not the provider pair tokens or per-batch receipts. Undispatched observations cannot prove primary failure. Widths captured at different times. No natural switch asserted."
+  },
+  "scan": {
+    "plainJSONFiles": {
+      "docs/validation": 3013,
+      "V6_BO/docs/validation": 986,
+      "V6_BO/integration": 71
+    },
+    "statusLikeKeys429": {
+      "docs/validation/fayo-intelligence-skills-1.2/B18-B34-B48-local-acceptance.json": {
+        "matches": 1,
+        "sha256": "1c0c0b0fb193f9e06454c99c0e2ae04380d8c4092ef7920c463587cef2774b5b"
+      },
+      "docs/validation/fayo-unified-20261226/proof/second/governor.json": {
+        "matches": 4,
+        "sha256": "c8e5415a546edfc5f1cbff1bb4a9ec163c4352ab0615adc0c5010da13f5d6bf1"
+      },
+      "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json": {
+        "matches": 7,
+        "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+      },
+      "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json": {
+        "matches": 22,
+        "sha256": "d94beee45dbe409c021d82fe0614cff829c749fee434c58536a6f5ca76025405"
+      }
+    },
+    "literal429Counters": 160,
+    "positive429Evidence": {
+      "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json": {
+        "positiveCounters": 1,
+        "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+      },
+      "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json": {
+        "positiveCounters": 14,
+        "sha256": "d94beee45dbe409c021d82fe0614cff829c749fee434c58536a6f5ca76025405"
+      }
+    },
+    "lastRoute": [
+      "docs/validation/fayo-1149-focus-page.json"
+    ],
+    "explicitPreferenceReason": [],
+    "scope": "Positive counts in the two named digital twin cases were injected faults. Additional code-like keys matched only loopback B34 or the offline governor. Absence from these plaintext summaries does not prove no other 429 occurred."
+  },
+  "limits": [
+    "Observed before this build. Original and current governor digests differ.",
+    "The history transport hold is independent of a provider-wide 429. Status 200 alone does not prove a usable quote.",
+    "Start minima are summary values. Start arrays were only referenced by digest. Transport result counts include a different number of records.",
+    "Static terms recheck does not grant a new usage right, quota or service guarantee."
+  ]
+}

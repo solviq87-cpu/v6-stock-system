@@ -1,0 +1,362 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "patch": "b001490da0b076932c3d1f00613096d9dba64d971aec7124be1eb8946424749b",
+  "stageBefore": "3f415fe9f631a1775a8cf875f7dd8d70b17d9608a5030180a7ffdd2304c42b94",
+  "stageAfter": "b5a9b80e4a9b1a147e8bb93745d0fcdf3af572b632e17aa1f3d83a9f61023847",
+  "quoteCasesChanged": [
+    "wrongObservationDay",
+    "differentMarket",
+    "futureSourceAt"
+  ],
+  "noticeControls": [
+    {
+      "name": "noNotice",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 0,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 0,
+        "why": null,
+        "upgrade": false
+      }
+    },
+    {
+      "name": "realLaterReceipt",
+      "before": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "onlyMoveClaimedKnownTime",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "hypotheticalTimelySameIssuer",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      }
+    },
+    {
+      "name": "hypotheticalGeneralNotice",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      }
+    },
+    {
+      "name": "futureWithdrawal",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      }
+    },
+    {
+      "name": "anotherCode",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "anotherSymbol",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "anotherIssuer",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "wrongList",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "filedLate",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "receivedLate",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "knownSinceLater",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "availableLater",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "noIdentifier",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "voided",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "retracted",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "superseded",
+      "before": {
+        "status": "evaluated",
+        "level": "high",
+        "notices": 1,
+        "why": null,
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "realOtherIssuerAfterClock",
+      "before": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    },
+    {
+      "name": "otherIssuerSameClockControl",
+      "before": {
+        "status": "evaluated",
+        "level": "elevated",
+        "notices": 1,
+        "why": null,
+        "upgrade": true
+      },
+      "after": {
+        "status": "insufficient-data",
+        "level": "unknown",
+        "notices": 0,
+        "why": "公告时点或来源不可信",
+        "upgrade": false
+      }
+    }
+  ],
+  "changed": 14,
+  "legacyClockRejectedBoth": 2,
+  "actualNotice": {
+    "id": "1225737099",
+    "sourceHash": "ea78de403df06e1171e3cfb2f32bfc5c368a632871f1a4c17f46da8316eacce5",
+    "metadataDay": "2026-12-22",
+    "actualSeen": "2026-12-27T06:03:36.821844+00:00"
+  },
+  "manualClaimScope": "Real notice, real opening/previous prices. The 12/23 auction clock and turnover are controls, not an original observation. Actual receipt always too late. Wrong identifiers, tampered times, withdrawals and market-wide notices are separate controls. 600719 uses a real 12/21 09:25 receipt. The direct announcement path does not assert that production supplied any notice."
+}

@@ -1,0 +1,111 @@
+{
+  "pin": "aa526144453b477752f72deb06c00f3418e3e3d7",
+  "source": "a8044c49bb2623c237b0c85a13bc6751a7fd3e8ed7488c3ee8fafa762c379673",
+  "proposal": "c620ca418e54c9fdab775cc665b82f7514e76713ad4f09863cc2d5bdee91b2bc",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "signalSecurities": [
+    "600000",
+    "600004",
+    "600006"
+  ],
+  "days": 109,
+  "grossReceiptCount": 23544,
+  "receiptHash": "518132f0a0a8900cb6f118498ba684fd32ddaec221aea9103572cea627ccc155",
+  "receiptsUnchanged": true,
+  "checks": 1635,
+  "beforeDeclaredNone": 1635,
+  "afterUnknown": 1635,
+  "afterRawValuesVerified": 1635,
+  "confirmedImpacted": 69,
+  "examples": [
+    {
+      "s": "600000",
+      "h": 3,
+      "from": "2026-07-15",
+      "target": "2026-07-20",
+      "action": "2026-07-16"
+    },
+    {
+      "s": "600000",
+      "h": 5,
+      "from": "2026-07-13",
+      "target": "2026-07-20",
+      "action": "2026-07-16"
+    },
+    {
+      "s": "600000",
+      "h": 10,
+      "from": "2026-07-06",
+      "target": "2026-07-20",
+      "action": "2026-07-16"
+    },
+    {
+      "s": "600000",
+      "h": 20,
+      "from": "2026-06-22",
+      "target": "2026-07-20",
+      "action": "2026-07-16"
+    },
+    {
+      "s": "600000",
+      "h": 5,
+      "from": "2026-07-14",
+      "target": "2026-07-21",
+      "action": "2026-07-16"
+    },
+    {
+      "s": "600000",
+      "h": 10,
+      "from": "2026-07-07",
+      "target": "2026-07-21",
+      "action": "2026-07-16"
+    }
+  ],
+  "controls": [
+    {
+      "name": "missing",
+      "before": "observed",
+      "after": "corporate-action-unknown",
+      "beforeScope": "declared-no-action",
+      "afterScope": "unknown",
+      "rawCompared": true
+    },
+    {
+      "name": "late",
+      "before": "observed",
+      "after": "corporate-action-unknown",
+      "beforeScope": "declared-no-action",
+      "afterScope": "unknown",
+      "rawCompared": true
+    },
+    {
+      "name": "absentTime",
+      "before": "observed",
+      "after": "corporate-action-unknown",
+      "beforeScope": "declared-no-action",
+      "afterScope": "unknown",
+      "rawCompared": true
+    },
+    {
+      "name": "safeNegative",
+      "before": "observed",
+      "after": "observed",
+      "beforeScope": "declared-no-action",
+      "afterScope": "declared-no-action",
+      "rawCompared": true
+    },
+    {
+      "name": "knownAction",
+      "before": "unavailable-archive-window",
+      "after": "unavailable-archive-window",
+      "rawCompared": null
+    },
+    {
+      "name": "suspended",
+      "before": "unavailable-archive-window",
+      "after": "unavailable-archive-window",
+      "rawCompared": null
+    }
+  ],
+  "scope": "Only the original first-three-symbol engine arithmetic checks. Conditional controls modify an event in memory. No declared no-action received for these original sessions; no backfill or economic return certification."
+}

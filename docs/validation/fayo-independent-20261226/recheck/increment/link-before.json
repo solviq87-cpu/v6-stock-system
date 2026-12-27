@@ -1,0 +1,110 @@
+{
+  "scope": "First three cases use native temporary write and readback with local protocol fixtures and controlled clocks. Other cases deliberately modify individual downstream fields. No provider capture, market observation or historical fill is claimed.",
+  "sourceHashes": {
+    "market-sector-stock-linkage.js": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+    "research-interaction-workbench.js": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+    "stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "eastmoney-current-board-members.js": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+    "public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4"
+  },
+  "cases": {
+    "sameDay": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798182060000,
+      "providerEligible": true,
+      "localAdmitted": true,
+      "fallbackCount": 1,
+      "fallbackReturn": 0.015,
+      "fallbackRank": 1,
+      "dailyPct": 1.5,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    },
+    "nextSessionMembership": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798268460000,
+      "providerEligible": false,
+      "localAdmitted": false,
+      "fallbackCount": 1,
+      "fallbackReturn": 0.015,
+      "fallbackRank": 1,
+      "dailyPct": 1.5,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    },
+    "staleQuote": {
+      "providerSourceDay": "2026-12-24",
+      "membersObservedAt": 1798182060000,
+      "providerEligible": false,
+      "localAdmitted": false,
+      "fallbackCount": 0,
+      "fallbackReturn": null,
+      "fallbackRank": null,
+      "dailyPct": null,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": null,
+      "observedFlow": null
+    },
+    "priorMemberMutation": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798095600000,
+      "providerEligible": true,
+      "localAdmitted": true,
+      "fallbackCount": 1,
+      "fallbackReturn": 0.015,
+      "fallbackRank": 1,
+      "dailyPct": 1.5,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    },
+    "futureMemberMutation": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798182060001,
+      "providerEligible": true,
+      "localAdmitted": true,
+      "fallbackCount": 0,
+      "fallbackReturn": null,
+      "fallbackRank": null,
+      "dailyPct": null,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    },
+    "otherVersionMutation": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798182060000,
+      "providerEligible": true,
+      "localAdmitted": true,
+      "fallbackCount": 1,
+      "fallbackReturn": 0.015,
+      "fallbackRank": 1,
+      "dailyPct": 1.5,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    },
+    "rejectedMutation": {
+      "providerSourceDay": "2026-12-25",
+      "membersObservedAt": 1798182060000,
+      "providerEligible": true,
+      "localAdmitted": false,
+      "fallbackCount": 1,
+      "fallbackReturn": 0.015,
+      "fallbackRank": 1,
+      "dailyPct": 1.5,
+      "dailyScope": "unknown",
+      "observedMembership": "current-observation-only",
+      "observedPct": 1.5,
+      "observedFlow": 1287
+    }
+  }
+}

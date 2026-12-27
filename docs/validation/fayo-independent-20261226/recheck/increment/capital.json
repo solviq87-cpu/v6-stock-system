@@ -1,0 +1,28 @@
+{
+  "day": "2026-12-25",
+  "rosterA": 2906,
+  "sameAInIndex": 2906,
+  "withB": 33,
+  "correspondingBRows": 33,
+  "standaloneB": [
+    "200468",
+    "200512",
+    "200992"
+  ],
+  "positive": 33,
+  "wrongMixedChanges": 33,
+  "largestDifferencePP": {
+    "code": "000530",
+    "b": "200530",
+    "rosterRow": 111,
+    "aIndexRow": 111,
+    "bIndexRow": 1516,
+    "quoteRow": 111,
+    "positive": true,
+    "AOnlyPct2": "17.89",
+    "incorrectMixedPct2": "12.76",
+    "changedPct2": true,
+    "understatementPP": "5.134227"
+  },
+  "description": "Independent instrument matching on SZSE roster and SZSE 399106 components. Same exchange, no independent upstream claim. Negative control only, denominator A float plus B float incorrectly for an A quantity. Volumes are all-method daily amounts in 10,000 shares, not intraday provider volumes."
+}

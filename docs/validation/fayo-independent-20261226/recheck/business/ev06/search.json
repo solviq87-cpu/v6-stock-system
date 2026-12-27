@@ -1,0 +1,97 @@
+{
+  "sha": "897c017768298a331107ed202c4399db5ee67882",
+  "starts": "2026-12-18T00:00:00+08:00",
+  "shallow": true,
+  "scope": "Candidate validation trees and reachable local history after cutoff. Raw JSON and gzip/zip members checked by exact bytes. Text mentions do not supply raw market archives. No external accounts or endpoints.",
+  "sources": {
+    "docs/validation/fayo-1149-chart-marks.json": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf",
+    "docs/validation/fayo-1149-daily-reference.json": "24cac9679f86d8a08d40f2b662e445242ea42132d66a40c0c66f8797359eb61d",
+    "docs/validation/fayo-1149-close-order.json": "593b4a1fe6c31e4fa906bb04e7489b8fba2284a4a24da712f8233e630187ec4d",
+    "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/dom.json": "f249a4c279d66128f7dd8af0de2606b0df924dfa7783d366be7657236fb101d6"
+  },
+  "targets": {
+    "qfq-tx-600276": "1c2d9a870cf029f56bc19693647212953abb2a142f8fd0f2c9f31b82a5bc8ee3",
+    "qfq-ths-600276": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12",
+    "qfq-tx-600410": "3a24aec6f2c040978bb549dd915155aa669ba5feea1a092ed1ee4b177fe21bd8",
+    "qfq-ths-600410": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89",
+    "qfq-tx-600797": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+    "qfq-ths-600797": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a",
+    "recovered-600797": "ae2037107352271699ffeaef2356232da5de29ecbbb8301ce7b5f0dc4698a109",
+    "EV05-body-first": "e692f2be7fe31e51dc0f6c81dca24bb9d14402a16cf16d47cecd8e8c071b13e9",
+    "EV05-body-paired": "237bdd7c65859b2d5583ae38a0d5bcf127e136595e79c469ca015dddbcfcc98b"
+  },
+  "scanned": {
+    "head": 8341,
+    "gzip": 1094,
+    "unpacked": 10137,
+    "zip": 20,
+    "members": 788,
+    "older": 1028
+  },
+  "matches": [],
+  "mentions": {
+    "EV05-body-first": [
+      "9e8e2661e3f13f2f06d67e559d28701f46c3ef27",
+      "a0c3df2e09d09601cc42c3337e57f230afaa50c4"
+    ],
+    "EV05-body-paired": [
+      "9e8e2661e3f13f2f06d67e559d28701f46c3ef27",
+      "a0c3df2e09d09601cc42c3337e57f230afaa50c4"
+    ],
+    "qfq-ths-600276": [
+      "46fca10bd9fcd0efa1da74b6bcddaa11d87b75dc",
+      "5a07299837af3286cc568a82689144b50f23f60f",
+      "6f88d6feebac9e72f9e411cea12bfab8226c76eb",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "d47ee2f14ade0e73dea9380a447132348fdfe7f0",
+      "d6d1577493c906e32f1d80df8f995fb345999207",
+      "fb9efe0a0088488c79f4ed13a0513fb26da0eb66"
+    ],
+    "qfq-ths-600410": [
+      "171cf4db2672ceb67d5bc7171437d5c493d9bd31",
+      "46fca10bd9fcd0efa1da74b6bcddaa11d87b75dc",
+      "5a07299837af3286cc568a82689144b50f23f60f",
+      "6cd4e697e789043a8f04c9fb212f44295e1b0263",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "d47ee2f14ade0e73dea9380a447132348fdfe7f0",
+      "d6d1577493c906e32f1d80df8f995fb345999207",
+      "fb9efe0a0088488c79f4ed13a0513fb26da0eb66"
+    ],
+    "qfq-ths-600797": [
+      "1adebf0788356d1c81c4535514e4e6a7faf8bcc0",
+      "46fca10bd9fcd0efa1da74b6bcddaa11d87b75dc",
+      "5a07299837af3286cc568a82689144b50f23f60f",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "a7263a30299861b29149915aa499b1ef7af3b84e",
+      "cf1648fbc98c962039ff286eb5d40e4986ac8dec",
+      "d6d1577493c906e32f1d80df8f995fb345999207",
+      "fb9efe0a0088488c79f4ed13a0513fb26da0eb66"
+    ],
+    "qfq-tx-600276": [
+      "12a4b87223bd13af5660445df347e3068ffa3911",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "b7ce8c3ae66fd05be6748e3c7485da6ac274db38",
+      "ce3b077f139d8b3a8a7f76cff08b80011caa8fda",
+      "dbd9458b8afd1fed9ac5939f1aab765e6dc04be8"
+    ],
+    "qfq-tx-600410": [
+      "12a4b87223bd13af5660445df347e3068ffa3911",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "b7ce8c3ae66fd05be6748e3c7485da6ac274db38",
+      "ce3b077f139d8b3a8a7f76cff08b80011caa8fda",
+      "dbd9458b8afd1fed9ac5939f1aab765e6dc04be8"
+    ],
+    "qfq-tx-600797": [
+      "12a4b87223bd13af5660445df347e3068ffa3911",
+      "1adebf0788356d1c81c4535514e4e6a7faf8bcc0",
+      "88b242f2d06007df1435ef648fb5a2160f8362a7",
+      "b7ce8c3ae66fd05be6748e3c7485da6ac274db38",
+      "ce3b077f139d8b3a8a7f76cff08b80011caa8fda",
+      "dbd9458b8afd1fed9ac5939f1aab765e6dc04be8"
+    ],
+    "recovered-600797": [
+      "d47ee2f14ade0e73dea9380a447132348fdfe7f0"
+    ]
+  },
+  "skipped": []
+}

@@ -1,0 +1,271 @@
+{
+  "pin": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "code": "000837",
+  "marketIndex": "c0a4413b7558deebd67c8432c8cec72c0d9f8f0969476b517c6d7995b1013cad",
+  "raw": {
+    "000837-directory.json": {
+      "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": {
+        "pageNum": 1,
+        "pageSize": 30,
+        "tabName": "fulltext",
+        "column": "szse",
+        "searchkey": "000837",
+        "seDate": "2026-10-01~2026-12-25",
+        "sortName": "time",
+        "sortType": "desc",
+        "isHLtitle": "false"
+      },
+      "start": "2026-12-27T05:07:17.982693+00:00",
+      "knownAt": "2026-12-27T05:07:22.060955+00:00",
+      "http": "200",
+      "bytes": 9335,
+      "sha256": "85cd676d7154c4e2834d105daeba9e092dbf2ad1d7959912340d6adcf16f0f09"
+    },
+    "000837-prior-directory.json": {
+      "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": {
+        "pageNum": 1,
+        "pageSize": 30,
+        "tabName": "fulltext",
+        "column": "szse",
+        "stock": "000837,gssz0000837",
+        "seDate": "2025-10-01~2025-11-05",
+        "sortName": "time",
+        "sortType": "desc",
+        "isHLtitle": "false"
+      },
+      "start": "2026-12-27T05:12:25.788888+00:00",
+      "knownAt": "2026-12-27T05:12:29.280568+00:00",
+      "http": "200",
+      "bytes": 4387,
+      "sha256": "a531669f69e9915560db43ddf02ba725eb12b3773a7139d6cf37c29b92079bce"
+    },
+    "000837-q3.pdf": {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225644443.PDF",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:07:37.300921+00:00",
+      "knownAt": "2026-12-27T05:07:39.464045+00:00",
+      "http": "200",
+      "bytes": 408125,
+      "sha256": "d9402665cedd25d3018ceea28837d328d4429f91559b3ac5dfcf9c9332e92599"
+    },
+    "000837-q3prior.pdf": {
+      "url": "https://static.cninfo.com.cn/finalpage/2025-10-23/1224724860.PDF",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:12:34.282797+00:00",
+      "knownAt": "2026-12-27T05:12:37.787328+00:00",
+      "http": "200",
+      "bytes": 492332,
+      "sha256": "ad5befea6db3b5e9d797cb6b7d96818e27efa8e7e7b7694b0cb5f9eb4e7bc345"
+    },
+    "000837-ex-again.pdf": {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225718470.PDF",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:08:49.518386+00:00",
+      "knownAt": "2026-12-27T05:08:53.821948+00:00",
+      "http": "200",
+      "bytes": 111722,
+      "sha256": "5d2608ae61408b842697ec85900f492c395ed36928f60c89abc10abd57197e1d"
+    },
+    "000837-period.json": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/get?type=RPT_F10_FINANCE_MAINFINADATA&sty=APP_F10_MAINFINADATA&quoteColumns=&filter=%28SECUCODE%3D%22000837.SZ%22%29&p=1&ps=12&sr=-1&st=REPORT_DATE&source=HSF10&client=PC",
+      "started": 1798348314504,
+      "kind": "period",
+      "code": "000837",
+      "receivedAt": 1798348315304,
+      "http": 200,
+      "bytes": 42504,
+      "sha256": "d84b611341485d47c8f44060748b676181eb9757965550dc04dacdb6bfce64cd"
+    },
+    "000837-quarter.json": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get?reportName=RPT_F10_QTR_MAINFINADATA&columns=ALL&quoteColumns=&filter=%28SECUCODE%3D%22000837.SZ%22%29&pageNumber=1&pageSize=12&sortTypes=-1&sortColumns=REPORT_DATE&source=HSF10&client=PC",
+      "started": 1798348327813,
+      "kind": "quarter",
+      "code": "000837",
+      "receivedAt": 1798348328672,
+      "http": 200,
+      "bytes": 9413,
+      "sha256": "47064489b1ca99534642c45a945e2e0bf3fbfca62b2610e05b306111b11f7d5b"
+    }
+  },
+  "firstFailures": {
+    "000837-period.transport.meta": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/get?type=RPT_F10_FINANCE_MAINFINADATA&sty=APP_F10_MAINFINADATA&quoteColumns=&filter=%28SECUCODE%3D%22000837.SZ%22%29&p=1&ps=12&sr=-1&st=REPORT_DATE&source=HSF10&client=PC",
+      "started": 1798348305363,
+      "kind": "period",
+      "code": "000837",
+      "receivedAt": 1798348305490,
+      "http": null,
+      "error": 7
+    },
+    "000837-ex.pdf.meta": {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225718470.PDF",
+      "ref": "https://www.cninfo.com.cn/",
+      "form": null,
+      "start": "2026-12-27T05:07:45.471342+00:00",
+      "knownAt": "2026-12-27T05:07:49.755497+00:00",
+      "http": "000",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "notices": {
+    "q3.pdf": {
+      "index": 9,
+      "notice": "1225644443",
+      "no": "2026-47",
+      "title": "2026年三季度报告",
+      "publicationDay": "2026-10-30",
+      "receiptTime": "2026-12-27T05:07:39.464045+00:00"
+    },
+    "q3prior.pdf": {
+      "index": 1,
+      "notice": "1224724860",
+      "no": "2025-60",
+      "title": "2025年三季度报告",
+      "publicationDay": "2025-10-23",
+      "receiptTime": "2026-12-27T05:12:37.787328+00:00"
+    },
+    "ex-again.pdf": {
+      "index": 0,
+      "notice": "1225718470",
+      "no": "2026-55",
+      "title": "2026年前三季度分红派息实施公告",
+      "publicationDay": "2026-12-11",
+      "receiptTime": "2026-12-27T05:08:53.821948+00:00"
+    }
+  },
+  "reports": {
+    "2026-09-30": {
+      "issuer": "q3.pdf",
+      "periodUpdateDay": "2026-10-30",
+      "restatementFlag": "no",
+      "fields": {
+        "TOTALOPERATEREVE": {
+          "issuerTextLine": 46,
+          "issuerPage": 2,
+          "unit": "CNY",
+          "issuerQuarter": "1094245141.81",
+          "issuerPeriod": "3434195843.87",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": true
+        },
+        "PARENTNETPROFIT": {
+          "issuerTextLine": 47,
+          "issuerPage": 2,
+          "unit": "CNY",
+          "issuerQuarter": "22955217.01",
+          "issuerPeriod": "69348067.75",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": true
+        },
+        "ROEJQ": {
+          "issuerTextLine": 54,
+          "issuerPage": 2,
+          "unit": "percentage points",
+          "issuerQuarter": "0.46",
+          "issuerPeriod": "1.40",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": null
+        }
+      }
+    },
+    "2025-09-30": {
+      "issuer": "q3prior.pdf",
+      "periodUpdateDay": "2026-10-30",
+      "restatementFlag": "no",
+      "fields": {
+        "TOTALOPERATEREVE": {
+          "issuerTextLine": 37,
+          "issuerPage": 1,
+          "unit": "CNY",
+          "issuerQuarter": "1009213742.04",
+          "issuerPeriod": "3120686644.29",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": true
+        },
+        "PARENTNETPROFIT": {
+          "issuerTextLine": 39,
+          "issuerPage": 1,
+          "unit": "CNY",
+          "issuerQuarter": "3309828.72",
+          "issuerPeriod": "47563460.73",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": true
+        },
+        "ROEJQ": {
+          "issuerTextLine": 49,
+          "issuerPage": 1,
+          "unit": "percentage points",
+          "issuerQuarter": "0.06",
+          "issuerPeriod": "0.98",
+          "sameReportedPeriod": true,
+          "sameReportedQuarter": null
+        }
+      }
+    }
+  },
+  "growth": {
+    "quarter-TOTALOPERATEREVE": {
+      "method": "YoY percent",
+      "published": "8.43",
+      "unrounded": "8.425509505857461480905698508",
+      "supplierDelta": "4.2538519094301492E-11"
+    },
+    "period-TOTALOPERATEREVE": {
+      "method": "YoY percent",
+      "published": "10.05",
+      "unrounded": "10.04616083943050751127102040",
+      "supplierDelta": "4.9248872897960E-13"
+    },
+    "quarter-PARENTNETPROFIT": {
+      "method": "YoY percent",
+      "published": "593.55",
+      "unrounded": "593.5469763522989793864620282",
+      "supplierDelta": "1.0206135379718E-12"
+    },
+    "period-PARENTNETPROFIT": {
+      "method": "YoY percent",
+      "published": "45.80",
+      "unrounded": "45.80113954210160771032692684",
+      "supplierDelta": "3.9228967307316E-13"
+    },
+    "quarter-ROEJQ": {
+      "method": "percentage point change",
+      "published": "0.40",
+      "unrounded": "0.40",
+      "supplierDelta": null
+    },
+    "period-ROEJQ": {
+      "method": "percentage point change",
+      "published": "0.42",
+      "unrounded": "0.42",
+      "supplierDelta": null
+    }
+  },
+  "cashEvent": {
+    "issuer": "ex-again.pdf",
+    "register": "2026-12-17",
+    "ex": "2026-12-18",
+    "grossCashPerShareCNY": "0.036",
+    "priorCloseCNY": "10.46",
+    "exchangeReferenceCNY": "10.42",
+    "match": true,
+    "sourceLines": [
+      62,
+      84,
+      86
+    ]
+  },
+  "limits": [
+    "Report dates are not initial timestamps. Both provider receipts are late.",
+    "Monthly and annual revisions outside these three notices are not certified.",
+    "The compared quarter and cumulative amounts, ROE and changes do not certify other fields, valuations, peers or forecasts."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "nativeSource": "709b94a13af91f94dd994dd89e6e1228dc6eebd5a4d04b2d2581ae15abc973d5",
+  "labelsRead": false,
+  "nativeVersusCorrected": 2700,
+  "legacyMatched": 2645,
+  "checks": 2700,
+  "exactMatches": 2700,
+  "weightedRanks": 465125,
+  "examples": [],
+  "nativeDisagreements": {},
+  "initialDifferences": {},
+  "distinctDayArms": 0
+}

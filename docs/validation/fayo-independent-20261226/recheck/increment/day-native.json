@@ -1,0 +1,382 @@
+{
+  "node": "v22.23.4",
+  "sha": {
+    "core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "core/market-sector-stock-linkage.js": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+    "strategy/sector-relations.js": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6"
+  },
+  "poolCases": {
+    "original": {
+      "day": "2026-12-25",
+      "complete": true,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": 0.6153846153846154,
+      "breakRate": 0.38461538461538464,
+      "brokenPartial": false,
+      "brokenDateMatched": true
+    },
+    "bothWrongDay": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": false
+    },
+    "brokenWrongDay": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": false
+    },
+    "brokenMissingDay": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": false
+    },
+    "brokenMissingLast": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 14,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": true
+    },
+    "brokenDuplicates": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 14,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": true
+    },
+    "crossPoolConflict": {
+      "day": null,
+      "complete": false,
+      "overlap": true,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": false,
+      "brokenDateMatched": true
+    },
+    "wrongTotal": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 15,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": true
+    },
+    "rc205": {
+      "day": null,
+      "complete": false,
+      "overlap": false,
+      "sealedRows": 24,
+      "brokenRows": 0,
+      "sealRate": null,
+      "breakRate": null,
+      "brokenPartial": true,
+      "brokenDateMatched": null
+    }
+  },
+  "research": {
+    "indexOverlapAtActualReceipt": {
+      "datedPrices": 84,
+      "latestMembersReceiptAfterSession": true,
+      "pairs": 15,
+      "admittedOverlap": 0,
+      "admittedCorrelation": 0,
+      "reason": "membership-unknown"
+    },
+    "fixedGroups": {
+      "C": {
+        "bytes": 158735,
+        "selected": 18,
+        "retainedMembers": 2040,
+        "stockRows": 2040,
+        "admitted": false,
+        "rowsNeeded": 1632,
+        "minBytesForMembersAndStocks": 108120,
+        "reason": "original-100000-byte-bound",
+        "onlySelectedRank": null,
+        "onlySelectedCoverage": 0.0088235294
+      },
+      "E": {
+        "bytes": 4333,
+        "selected": 1,
+        "retainedMembers": 48,
+        "stockRows": 48,
+        "admitted": true,
+        "negativeRejections": [
+          "lateDirectory",
+          "lateClassification",
+          "lateIndex",
+          "stockBeforeWindowEnd",
+          "wrongSession",
+          "otherProvider",
+          "partialIdentity"
+        ]
+      },
+      "I": {
+        "bytes": 20435,
+        "selected": 3,
+        "retainedMembers": 256,
+        "stockRows": 256,
+        "admitted": true,
+        "negativeRejections": [
+          "lateDirectory",
+          "lateClassification",
+          "lateIndex",
+          "stockBeforeWindowEnd",
+          "wrongSession",
+          "otherProvider",
+          "partialIdentity"
+        ]
+      },
+      "L": {
+        "bytes": 4359,
+        "selected": 1,
+        "retainedMembers": 49,
+        "stockRows": 48,
+        "admitted": true,
+        "negativeRejections": [
+          "lateDirectory",
+          "lateClassification",
+          "lateIndex",
+          "stockBeforeWindowEnd",
+          "wrongSession",
+          "otherProvider",
+          "partialIdentity"
+        ]
+      },
+      "N": {
+        "bytes": 4785,
+        "selected": 1,
+        "retainedMembers": 55,
+        "stockRows": 54,
+        "admitted": true,
+        "negativeRejections": [
+          "lateDirectory",
+          "lateClassification",
+          "lateIndex",
+          "stockBeforeWindowEnd",
+          "wrongSession",
+          "otherProvider",
+          "partialIdentity"
+        ]
+      }
+    },
+    "nativeRanks": [
+      {
+        "code": "000032",
+        "rank": 3,
+        "group": "E",
+        "sampleSize": 48
+      },
+      {
+        "code": "002212",
+        "rank": 37,
+        "group": "I",
+        "sampleSize": 256
+      },
+      {
+        "code": "002439",
+        "rank": 1,
+        "group": "I",
+        "sampleSize": 256
+      },
+      {
+        "code": "002474",
+        "rank": 2,
+        "group": "I",
+        "sampleSize": 256
+      },
+      {
+        "code": "002889",
+        "rank": 3,
+        "group": "L",
+        "sampleSize": 48
+      },
+      {
+        "code": "000888",
+        "rank": 2,
+        "group": "N",
+        "sampleSize": 54
+      }
+    ],
+    "isolatedArithmeticOnly": [
+      {
+        "code": "000795",
+        "group": "C",
+        "rank": 13,
+        "sampleSize": 2040
+      },
+      {
+        "code": "000831",
+        "group": "C",
+        "rank": 151,
+        "sampleSize": 2040
+      },
+      {
+        "code": "000837",
+        "group": "C",
+        "rank": 772,
+        "sampleSize": 2040
+      },
+      {
+        "code": "000985",
+        "group": "C",
+        "rank": 193,
+        "sampleSize": 2040
+      },
+      {
+        "code": "001326",
+        "group": "C",
+        "rank": 14,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002012",
+        "group": "C",
+        "rank": 7,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002101",
+        "group": "C",
+        "rank": 209,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002104",
+        "group": "C",
+        "rank": 209,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002235",
+        "group": "C",
+        "rank": 3,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002338",
+        "group": "C",
+        "rank": 34,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002553",
+        "group": "C",
+        "rank": 627,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002645",
+        "group": "C",
+        "rank": 10,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002702",
+        "group": "C",
+        "rank": 4,
+        "sampleSize": 2040
+      },
+      {
+        "code": "002882",
+        "group": "C",
+        "rank": 9,
+        "sampleSize": 2040
+      },
+      {
+        "code": "003040",
+        "group": "C",
+        "rank": 33,
+        "sampleSize": 2040
+      },
+      {
+        "code": "300066",
+        "group": "C",
+        "rank": 2,
+        "sampleSize": 2040
+      },
+      {
+        "code": "300340",
+        "group": "C",
+        "rank": 1,
+        "sampleSize": 2040
+      },
+      {
+        "code": "300341",
+        "group": "C",
+        "rank": 5,
+        "sampleSize": 2040
+      },
+      {
+        "code": "000032",
+        "group": "E",
+        "rank": 3,
+        "sampleSize": 48
+      },
+      {
+        "code": "002212",
+        "group": "I",
+        "rank": 37,
+        "sampleSize": 256
+      },
+      {
+        "code": "002439",
+        "group": "I",
+        "rank": 1,
+        "sampleSize": 256
+      },
+      {
+        "code": "002474",
+        "group": "I",
+        "rank": 2,
+        "sampleSize": 256
+      },
+      {
+        "code": "002889",
+        "group": "L",
+        "rank": 3,
+        "sampleSize": 48
+      },
+      {
+        "code": "000888",
+        "group": "N",
+        "rank": 2,
+        "sampleSize": 54
+      }
+    ]
+  },
+  "scope": "Public pool bytes only on the original path. All other pool replies are mutations. Membership frozen analytically at the older receipt, not official group index methodology. 84-day official index return pairs tested as detached inputs, no historical membership backfill. A real historical timestamp is not inferred from the daily bar."
+}

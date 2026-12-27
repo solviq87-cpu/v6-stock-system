@@ -1,0 +1,188 @@
+{
+  "sha": "897c017768298a331107ed202c4399db5ee67882",
+  "base": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "counts": {
+    "建议通过": 16,
+    "保留": 57
+  },
+  "updated": [
+    "STATE07",
+    "C07",
+    "C11",
+    "C25",
+    "EV05",
+    "EV06",
+    "FLOW09",
+    "FLOW10",
+    "FN043",
+    "FN063",
+    "R18",
+    "R19",
+    "R20",
+    "REVIEW04",
+    "REVIEW09",
+    "REVIEW10",
+    "REVIEW11",
+    "REVIEW12",
+    "REVIEW13",
+    "SITE02",
+    "SITE03",
+    "STR06",
+    "SYS06",
+    "SYS24",
+    "SYS41"
+  ],
+  "statusChanges": 0,
+  "formalDelta": 0,
+  "originalRowHash": "de0c30ac305b740371882951bfb04726a84c9b77a5286f9ae3598e1c1c538f7e",
+  "sources": {
+    "V6_BO/server.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+    },
+    "V6_BO/_release_api.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "525393e7e8afc602ab943f5fba9313ed9c9d337981e5b742a0fe62a317533c9a"
+    },
+    "V6_BO/src/server/owner-recovery.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "dfbcbf07b817ecedeae89e486ea8cb43f6fc2232bf13c2112dbc218e8d9959f4"
+    },
+    "V6_BO/src/server/opportunity-radar.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "30fa3b353c2f9bdd06a3745a49e740af94fe9df3a54f1a9f9c2bfd4e514daee6"
+    },
+    "V6_BO/src/server/assistant-send-authority.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "f2ba70f1885fd985f8c7bec083eae6acea1a66d44bee1f83f27803ffdcd03734"
+    },
+    "V6_BO/src/core/paper-application-service.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc"
+    },
+    "V6_BO/src/core/corporate-settlements.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5"
+    },
+    "V6_BO/src/core/trading-fees.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8"
+    },
+    "V6_BO/src/core/paper-order-lifecycle.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b"
+    },
+    "V6_BO/src/core/daily-pick-review.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d"
+    },
+    "V6_BO/src/core/radar-next-session-review.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "6b250e3ef77e1681b83f36ee33597f6503e3a14d72c2bd5690e67f28eba38a53"
+    },
+    "V6_BO/src/core/radar-strategy-cohort.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "d2a887671c487030e9d282b4978149a87c01da93ae335e4d1102c6e1de1b45d3"
+    },
+    "V6_BO/src/core/v6-matches-snapshot.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8"
+    },
+    "V6_BO/public/nova/tianshu-session.mjs": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3"
+    },
+    "V6_BO/public/nova/account-readout.mjs": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63"
+    },
+    "V6_BO/public/nova/risk-position-evidence.mjs": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "7a187a11d5b8438ed46a0db1aac60c19c77d662aed7e7db165e9db4700ff43e8"
+    },
+    "V6_BO/public/nova/client.js": {
+      "fromSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "sha256": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a"
+    },
+    "V6_BO/src/core/closing-pool-archive.js": {
+      "fromSha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "sha256": "4062b8477b6d758baf4252101b3fee7ffb251bdbf6a676582aad0c47cbbdc935"
+    },
+    "V6_BO/src/core/close-review-evidence.js": {
+      "fromSha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "sha256": "12cd9ecdf36dd5d68c8f4bae0b1db5167053469f5cd81102596267c769fec73c"
+    },
+    "V6_BO/src/core/pick-producer-freeze.js": {
+      "fromSha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "sha256": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394"
+    },
+    "V6_BO/src/core/pick-review-horizons.js": {
+      "fromSha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "sha256": "058c980c438c87cf8e93d3fc52ad5ea58593daadbac72b42bbcd14655ee60ce7"
+    },
+    "V6_BO/public/nova/market.js": {
+      "fromSha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "sha256": "988e1581cbb96c85c668cce0655ef5c54c660172e88614c2c24165b8cb0de696"
+    },
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "25117571375e41782c9c87f48f229ae06bddd982d1d0fb00fb148f88b1a39f23"
+    },
+    "V6_BO/public/nova/muse-p1b-handler-complete.mjs": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "5e4c06722907b00e250062869d661c75f454f754bc6bb9a2a582eaefaa189b64"
+    },
+    "V6_BO/public/nova/tianshu.html": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "d004356c0111e289b9d23e418a43297987cdc4be0f59f5c550b9ec3a039597f4"
+    },
+    "V6_BO/src/core/radar-public-strategy-review.js": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "c4f81de4cbdc79d5b73567df6d3d0e8a23b183e402dec753c46b0cc4f81106e3"
+    },
+    "V6_BO/public/nova/radar-receipt-view.mjs": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "087c89664e1809ef44df7cadd8852c224682c31c7ef2d3ffddd45e8807a8a25f"
+    },
+    "V6_BO/public/nova/radar-cohort-view.mjs": {
+      "fromSha": "aa526144453b477752f72deb06c00f3418e3e3d7",
+      "sha256": "64127f3fd0adfda8f744ad6b6b0d8feccf69a4cae1dfeda08d58ca64ba4d9bbe"
+    },
+    "V6_BO/src/core/wb129-research-evidence.cjs": {
+      "fromSha": "54040488e65584a4ce80c9a1e77ad3088028864d",
+      "sha256": "3e9bda906404a1ca8f99a3745d2084a8e737a27d1864ff2a500f4c836c023b33"
+    }
+  },
+  "evidence": {
+    "continuity/rows.csv": "a7c95d4aab44b8e1fad34ec0e5f1cd91f4d19d5b65dcd6f392f3ce933896361c",
+    "head-1973/impact.json": "cc3ab13cda225e133fa67cff6984063badf888b5a890e554bb7bdcd027a7988c",
+    "head-aa52/weight.json": "478c01e6f5ed69d95dba7f48a0110e2560347f45b02b8c9ee54bdfe98cb5d405",
+    "head-aa52/recovery.json": "d8f4a4ec672a94f8af5adbf070f55ed27b2025c3ca7088343209ab9a3c9e556e",
+    "head-aa52/late-list.json": "d9059106d2e8a1ccb35b5aaba83d49fa7ddc7f15a1877598ef7c15d145cc159c",
+    "head-aa52/boundaries.json": "b3242d9a22cf386c3a1d2a56defa5e2d9f25165caf112f2a4c03f443c29f3502",
+    "head-aa52/summary.json": "aa846ed70081eadd28b49c06a4544599f1dbae61377cd2cb60b690b3b1620f2e",
+    "settlement/fixed-http.json": "f3f4be2a129b48375b39b113d77f36dad29bdd3ed32c6c9c2876ad0a1610f7a1",
+    "settlement/legacy-http.json": "38e53c7a78237d7b9f6d18f0a92484e2a1fdfde1334e9287dd57de6d2491c626",
+    "settlement/authority.json": "263c441e9640cd582e214e945e9248fbac6c10f6e556c66492bfa56f2c2b6000",
+    "settlement/manual-before.json": "67540dfcc4dd183324ba0cdb47f236df6d84dac2b9a14ca12c0bc0da121921ac",
+    "review-chain/chain.json": "66eb092cc48b89ffdf886da335e54f0ba1e657f024184674d8857eaa5d470a8f",
+    "review-1973/updates.csv": "e1fb7acaa14ae54176ccabdeeaa24d0d675c55457fb3d0ea6ed519e1dc4f24a8",
+    "review-1973/lineage.json": "a8ea9feb626da08ee1d5328efec9a4e27f4b83cd85f410f0b4a1393b7678d123",
+    "review-1973/windows.json": "0640d5d776a1fa390d1269f63b6aa4f9f5909f9adb9b2f4683885d1f5b0115fb",
+    "review-extra/verify.json": "4f59e699b1a1c883b0bc164503c0c97f4b01c8a73a831d0ab49341ed5e82013b",
+    "head-5404/stress.json": "93b8443464207016cfcadd52ea7c1e00591b54b5b70f11dbbe7dc21cdbad8219",
+    "head-5404/readout.json": "f4ef87b02f57b983e3ba90c78d7b84b7bc01e66bef0d53cf47bb1186a73c303f",
+    "ev06/search.json": "0e4387aa3fbf9082a5b8159afa33cb6547623e70d9759b0bb4d30ce60ae7d57f",
+    "ev06/compare-base.json": "12b5cbf988a7b9c9017be51db7811d4ecc3ed9052e424ae173246aacc5a7562e",
+    "ev06/cross-base.json": "5e62e41967cd0570851eccc49d88f3c9beaab2ac4b267a01c3b2de54042c44eb",
+    "ev06/compare-patch.json": "374abb444e912495555f684cfc62a88c29c2a384d14213fc5edb48c7da51cf98",
+    "ev06/cross-patch.json": "e6ec12262b2c13c75e47b076c32ff96947b4ff9d1115a34aefee57a6c02b3677",
+    "rolling-897c/owner.json": "060fac582ea875bd1b6ac75855c4fc11339fbf1ebe25eac0958acd421cba0192",
+    "rolling-897c/radar.json": "4bc8b1e60b56fde0ba7913aa93d296a2b41d050ad52b9a18170df51e3f02c567",
+    "rolling-897c/changes.csv": "f895c444956e38eb0d070205388aefe90d16360a83f6ac9a2a14be9cfdc156d4",
+    "rolling-897c/rows.csv": "a8419f582acac6d3ba457c0e46fc49c2676e6acadc1fc7d66ba955463f9154e3",
+    "rolling-897c/origin.mjs": "9f07dc038cefcf01cdad029893eb13f46506a1240bd640cb0ede226ca04f0956",
+    "rolling-897c/radar.py": "e8b4f049582ba713757be24f519de9b4dd26092ac2edde5d1a352cba653124df",
+    "rolling-897c/revision-known.patch": "351d60a2c8128b75d001d01439ae2871a14bcbd7539abe3f1f660b4fd7db9cb5"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": {
+    "rows.csv": "0e45a7acd63537fb373084c7396a3166fa7bdb0d821ff0ebb24fc252b55f8d10",
+    "raa52/updates.csv": "a83894a12b3fa527853ff353cef408c6451d4f0dc3c126981f82395f64b59d4a",
+    "r5404/updates.csv": "4199aa70ef72f507bc6cf3e7c690005dcfa61b8ca874daedbe671cc567a01c8c"
+  },
+  "changedDecisions": [
+    "09.o",
+    "16.a"
+  ],
+  "count": {
+    "建议通过": 15,
+    "保留": 63
+  },
+  "rows": "85d96f9f429baa532bef6f121894b6adf95628e9250cd0f0e9becc5dc9ff803e",
+  "meaning": "Ordered overlays with one row per original ID. Only a technical recommendation within the assigned scope. Previously reported evidence on unchanged IDs retains its original version and scope."
+}

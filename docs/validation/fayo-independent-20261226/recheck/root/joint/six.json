@@ -1,0 +1,116 @@
+{
+ "head": "aa526144453b477752f72deb06c00f3418e3e3d7",
+ "scope": "Local detached export. Node on loopback only. Grouped recheck, no addition to prior totals.",
+ "overlapSha256": "5d6d308cfac6355ca8af692d74caac1aa200d06cf847a1654919d54ea3c79b99",
+ "selected": [
+  "test/muse-batch77-offline-groups.test.mjs",
+  "test/muse-batch86-offline-defects.test.mjs",
+  "test/muse-batch96-offline-defects.test.mjs",
+  "test/muse-core-chain.test.mjs",
+  "test/muse-source-mainflow.test.mjs",
+  "test/muse-source-sina-extra.test.mjs",
+  "test/muse-source-supply.test.mjs",
+  "tests/automatic-research-and-close.test.js",
+  "tests/dtl-nextbatch3-consumers.test.js",
+  "tests/dtl-original-data-kind-pairs.test.js",
+  "tests/factor-shadow-evolution.test.js",
+  "tests/fayo-learning-approval-clock.test.js",
+  "tests/fayo-replay-session-integrity.test.js",
+  "tests/fayo-wb129-label-clock.test.js",
+  "tests/shadow-rollback-executor.test.js",
+  "tests/wb129-factor-learning-verification.test.mjs",
+  "tests/wb129-research-evidence.test.mjs"
+ ],
+ "changes": [
+  "proxy.patch",
+  "action-check.patch",
+  "pair-horizon.patch",
+  "../rollback-clock.patch",
+  "../r1973/flow-fields.patch",
+  "../r1973/flow-tests.patch"
+ ],
+ "runs": {
+  "original": {
+   "start": "2026-12-27T06:14:22Z",
+   "stop": "2026-12-27T06:18:22Z",
+   "node": "v22.23.4",
+   "code": 0,
+   "counts": {
+    "tests": 269,
+    "pass": 269,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "tapSha256": "62d72a15290e5be159dab16082e7d1b9e836f8f0441d62e62b2a9f62415e4ab6",
+   "namesSha256": "77c3798515847ae3d30de7c7142c3cc2af57d595b9d0d07ef4d712ea5b0069de",
+   "fileHashes": {
+    "test/muse-batch77-offline-groups.test.mjs": "57cb377206de08c82ff9f8ddfb521ff71258b98fa0329d449d25efa56c96794e",
+    "test/muse-batch86-offline-defects.test.mjs": "70893c55b230e76189d16315932fa7449162171f119591cffdc50cf16cfce89a",
+    "test/muse-batch96-offline-defects.test.mjs": "1aee52864d9ed5d5baac4a0302023456632d7ec9e8320d61d62fc06ded1c779b",
+    "test/muse-core-chain.test.mjs": "a7b7130d56274d33d2620865fd80f47e30b528d4dff614d7acb9392c54f1ed34",
+    "test/muse-source-mainflow.test.mjs": "da34fd39bbe3ac9ae77856b2e7fa8ab0ae8417a26e54dc896ac656508001a78c",
+    "test/muse-source-sina-extra.test.mjs": "4751834395d5ee184a5e91d9b7618d1d3a910d4ef9b7fbea0976af2b65ef54cf",
+    "test/muse-source-supply.test.mjs": "21041b9e4834cbb90184e3c0cda84f5e2c992a227d86fd53f883f725a32bb467",
+    "tests/automatic-research-and-close.test.js": "bcdc0fecb27ee4d2d703219a28918ae78f5669c8a3278413f1fedf531db35156",
+    "tests/dtl-nextbatch3-consumers.test.js": "cff82cfb87b8293bfb7b57ba2a35848516f1e284772e877569100789b649a2b7",
+    "tests/dtl-original-data-kind-pairs.test.js": "95ec5228029350a545586aedb017ef9e5631a0abc2091ad80bd0454ed62a7a07",
+    "tests/factor-shadow-evolution.test.js": "92212c41f88e4616ed0cb1066a64ca132b559de7a31b0dc69e4433e121f9fd00",
+    "tests/fayo-learning-approval-clock.test.js": "12a50d78094578676b31abb66904aceaeb898f00c2ed93986fc11859998b5b69",
+    "tests/fayo-replay-session-integrity.test.js": "72af4286d6d0b1c4bbaabc8c23b542ca8896094bade5bb4d7769ce89bd33f01d",
+    "tests/fayo-wb129-label-clock.test.js": "ff94f1d555ddbf82adc623438a792c382c3f35d7552069c4736aa61845112ec4",
+    "tests/shadow-rollback-executor.test.js": "f29cd736a8668408c36e50330826470a61a7059bd724049754d8d5d2bf522d56",
+    "tests/wb129-factor-learning-verification.test.mjs": "620f0be8656ebe5ced658e748c30eb914affe55bf62babaf187dc2e4235123d5",
+    "tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d"
+   }
+  },
+  "joint": {
+   "start": "2026-12-27T06:18:22Z",
+   "stop": "2026-12-27T06:22:24Z",
+   "node": "v22.23.4",
+   "code": 0,
+   "counts": {
+    "tests": 269,
+    "pass": 269,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "tapSha256": "95967459faaf1ce8b6b7a2e8c59b72107efe912ddc79505441c7d8a410d94a6c",
+   "namesSha256": "d19e3adb44487ea1edd9fb54559c6ff089d7d96e599877f64b7971379120d5c3",
+   "fileHashes": {
+    "test/muse-batch77-offline-groups.test.mjs": "57cb377206de08c82ff9f8ddfb521ff71258b98fa0329d449d25efa56c96794e",
+    "test/muse-batch86-offline-defects.test.mjs": "70893c55b230e76189d16315932fa7449162171f119591cffdc50cf16cfce89a",
+    "test/muse-batch96-offline-defects.test.mjs": "1aee52864d9ed5d5baac4a0302023456632d7ec9e8320d61d62fc06ded1c779b",
+    "test/muse-core-chain.test.mjs": "2724636092e796ff0f22c7528a2e00625e2c5c56ca0572f46d575a388a57fbdc",
+    "test/muse-source-mainflow.test.mjs": "0f09c932baab4deb22a375d6402626d0742630a15044ae796cb60856dd62eadd",
+    "test/muse-source-sina-extra.test.mjs": "5f0e451813dcd02d6ceafbb51f976efde895610893b3be2b3d85b89f42ee06a8",
+    "test/muse-source-supply.test.mjs": "21041b9e4834cbb90184e3c0cda84f5e2c992a227d86fd53f883f725a32bb467",
+    "tests/automatic-research-and-close.test.js": "bcdc0fecb27ee4d2d703219a28918ae78f5669c8a3278413f1fedf531db35156",
+    "tests/dtl-nextbatch3-consumers.test.js": "cff82cfb87b8293bfb7b57ba2a35848516f1e284772e877569100789b649a2b7",
+    "tests/dtl-original-data-kind-pairs.test.js": "95ec5228029350a545586aedb017ef9e5631a0abc2091ad80bd0454ed62a7a07",
+    "tests/factor-shadow-evolution.test.js": "92212c41f88e4616ed0cb1066a64ca132b559de7a31b0dc69e4433e121f9fd00",
+    "tests/fayo-learning-approval-clock.test.js": "12a50d78094578676b31abb66904aceaeb898f00c2ed93986fc11859998b5b69",
+    "tests/fayo-replay-session-integrity.test.js": "72af4286d6d0b1c4bbaabc8c23b542ca8896094bade5bb4d7769ce89bd33f01d",
+    "tests/fayo-wb129-label-clock.test.js": "ff94f1d555ddbf82adc623438a792c382c3f35d7552069c4736aa61845112ec4",
+    "tests/shadow-rollback-executor.test.js": "ccc1806e061703d54861d4ef22fbdc4c60ffa76b73ff067621a0b44b9f3311d6",
+    "tests/wb129-factor-learning-verification.test.mjs": "620f0be8656ebe5ced658e748c30eb914affe55bf62babaf187dc2e4235123d5",
+    "tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d"
+   }
+  }
+ },
+ "changedTestNames": [
+  [
+   84,
+   "fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL",
+   "fundFlow口径: vendor-calculated/其他三档合计/raw保留/分页URL"
+  ],
+  [
+   111,
+   "新浪型: 仅超大+主力,大单派生标注,中/小 missing 不填零,partial",
+   "新浪型: 主力与 r0 矛盾时隔离，不由同类字段反推大单"
+  ]
+ ]
+}

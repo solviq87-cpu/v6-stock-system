@@ -1,0 +1,54 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "recorded": "2026-12-27T05:12:54.347430+00:00",
+  "retrospectiveOnly": true,
+  "warning": "Known history and earlier research. No pristine test set. All supplied first-available clocks are late. No prospective significance, eligibility or weight update.",
+  "sources": {
+    "flow000586.json": "87d410b78507cd82456486e83adf08a968c9957505791caaac7f808ced7f4a17",
+    "flow000837.json": "bdef20ec9d67f54dcfbc8fe5bc005ea4ea644cb3e17f1efb812d0d1ddb64c16b",
+    "flow002045.json": "7f84a2d5d2db4771b25a8e75aa525e68bde824acc86a571542102d2096312a93",
+    "000837-directory.json": "85cd676d7154c4e2834d105daeba9e092dbf2ad1d7959912340d6adcf16f0f09",
+    "000837-period.json": "d84b611341485d47c8f44060748b676181eb9757965550dc04dacdb6bfce64cd",
+    "000837-prior-directory.json": "a531669f69e9915560db43ddf02ba725eb12b3773a7139d6cf37c29b92079bce",
+    "000837-quarter.json": "47064489b1ca99534642c45a945e2e0bf3fbfca62b2610e05b306111b11f7d5b"
+  },
+  "code": {
+    "bazi.js": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c",
+    "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "src/research/close-stock-details.js": "95056fc916948047d116c19840ac2aea5f6fc52878c7a62543d700416f53412d",
+    "public/nova/muse-fund-flow.mjs": "bb505e715940f01c64fa8dcf15697e203f0b875b68301498efa57e3cfdad3440",
+    "src/core/public-stock-financials.js": "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a",
+    "src/core/decision-evidence.js": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+    "src/core/decision-center.js": "36e81f5ea207b335720a0cc64d8a064364269dfd051bc7db0a039d2b42f6bef1",
+    "src/core/native-strategy-daily-runner.js": "84dd5b4ded35add2f544af67ecc95ff691fc0550585205b65f20a12d03a7b36f",
+    "src/core/factor-shadow-evolution.js": "9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18",
+    "src/core/data-kind-paired-evidence.js": "e1e88b4280088995670aeae4cfa371cbb27682d2c4e135533d5360968c45d2a0",
+    "src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+    "src/core/research-knowledge-index.js": "65a20e4224d153ded6256ce0e2e0d3504b6a64af907c07b66ad295a298368946"
+  },
+  "tickers": [
+    "000837",
+    "000586",
+    "002045"
+  ],
+  "selection": "All 60 supplied observations per ticker. No filtering by outcomes. Record every price mismatch or missing row. Last row lacks a matured outcome. Score changes are internal research diagnostics, never calibrated forecasts.",
+  "funds": {
+    "control": "bazi.evaluate on unadjusted SZSE OHLC, all-method amounts, shares, percent. Same day and maximum 60 daily bars including signal. No sector inference. Require exact date and close before flow.",
+    "primary": "Original close-stock-details.r0_net via mainInflow. Verify price and amount via original muse-fund-flow, no turnover rescaling.",
+    "secondary": "Original Muse netamount (xlarge+large) entered separately as mainInflow for sensitivity only. Different scope from r0_net.",
+    "diagnostics": [
+      "raw recognized rows",
+      "matched amounts",
+      "confirmed signs",
+      "critical missing flags",
+      "dimension delta",
+      "original verdict transition",
+      "coverage",
+      "T+1 close over signal close separated by company-action reference breaks",
+      "target absent count"
+    ],
+    "treatment": "Both supplied and removed arms use the same unaltered code, row order and all non-flow data. T+1 is a raw close direction, not executable P&L. No substitution of unknowns for no-flow negatives."
+  },
+  "finance": "000837 Q3 2026 and prior Q3 2025. Original 4 rules via fundamentalEvidence. Exact receipt cutoff; full, missing, stale, conflict. No imputed probability.",
+  "admission": "Separate source availability gate using actual receipts read late. No backdating, no model injection, no trading, no notification."
+}

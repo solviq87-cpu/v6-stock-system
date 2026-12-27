@@ -1,0 +1,15 @@
+{
+ "node": "v22.23.4",
+ "testSha256": "f29cd736a8668408c36e50330826470a61a7059bd724049754d8d5d2bf522d56",
+ "fixtureSha256": "507c798350bd496ae5ac23667a2631194d3880f8a837236e048d71f70e5b571f",
+ "before": "1486f00466fb5bad874dd8efc5eedc8bee666214fe7c800ec6348d2489afd32e",
+ "changed": "5f23394e0a0d67e22c540790832cb722d12c7927808edd27ec60e9539a1b7150",
+ "legacyAccepted": true,
+ "noClockRejected": true,
+ "updatedReviewWithClockAccepted": true,
+ "earlierRollbackRejected": true,
+ "falseSuggestionRejected": true,
+ "contradictionsRejected": 6,
+ "registryWrites": 0,
+ "receiptWrites": 0
+}

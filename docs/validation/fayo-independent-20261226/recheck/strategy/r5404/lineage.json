@@ -1,0 +1,1033 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "inputs": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+  "relay": {
+    "ref": "90c4043f14bca8f3aa12967a36b775fa6cbb1221",
+    "sha256": "829f0ef0c6c8d1b28298d14014c9070c33d2156eab4ecb640af6da286edc5845",
+    "knownNoLaterThanUTC": "2026-12-20T18:43:38Z"
+  },
+  "auction": {
+    "ref": "6d9b940c04ab28854249474f955b699fe1c27524",
+    "sha256": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "knownNoLaterThanUTC": "2026-12-21T03:47:10Z"
+  },
+  "sources": {
+    "server": [
+      "1e869d706166f648217200324ecd801f0fa43aa94f315d976f63b82930e8a7d6",
+      "fa91c902bacc318145690154a86f9ab4c2c2c6d97b01b507f16a5b228f05e6b2",
+      "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+    ],
+    "core": [
+      "40ade30bfcedc4561e219d36e6e81e51da24623fccab6788707eb0387188b3d3",
+      "d529b74e8236b344ff438e1c37b90b9981c6e23e203a5880a5492097fd46db64"
+    ]
+  },
+  "code": {
+    "rankRelayClose": {
+      "commit": {
+        "sha256": "3dba8a40d89c85d8b38e0a621a609b261a8ee540d0612c4d6b3b38361aeeb5f7",
+        "line": 36
+      },
+      "candidate": {
+        "sha256": "34be9e6805aed0f8d7c5fb6270ef95f67d40304a111bfa7582ed76a64692652a",
+        "line": 93
+      },
+      "same": false
+    },
+    "auctionTrapOf": {
+      "commit": {
+        "sha256": "3201342d4eaa00c0d1ec7ff9a59c5f43b7dbcbf05c8834dbfa5ed632b062be89",
+        "line": 6932
+      },
+      "candidate": {
+        "sha256": "3201342d4eaa00c0d1ec7ff9a59c5f43b7dbcbf05c8834dbfa5ed632b062be89",
+        "line": 7087
+      },
+      "same": true
+    },
+    "boardHeight": {
+      "commit": {
+        "sha256": "5f9bc4b92c4befbc1ea3bebc54ded92290db1227155c5b6ef26208da882cad1a",
+        "line": 6544
+      },
+      "candidate": {
+        "sha256": "5f9bc4b92c4befbc1ea3bebc54ded92290db1227155c5b6ef26208da882cad1a",
+        "line": 6721
+      },
+      "same": true
+    },
+    "computeMainlineFor": {
+      "commit": {
+        "sha256": "68392ebaa64e64f92664648664e629ba90c6c7aa63b963bb9676392911c774cb",
+        "line": 6549
+      },
+      "candidate": {
+        "sha256": "68392ebaa64e64f92664648664e629ba90c6c7aa63b963bb9676392911c774cb",
+        "line": 6726
+      },
+      "same": true
+    },
+    "themeKeyOf": {
+      "commit": {
+        "sha256": "d916bf0dcb5f85ae3d063119fa6cfdf26ea8bf158bdfd479193b36e4770895df",
+        "line": 21364
+      },
+      "candidate": {
+        "sha256": "d916bf0dcb5f85ae3d063119fa6cfdf26ea8bf158bdfd479193b36e4770895df",
+        "line": 22138
+      },
+      "same": true
+    },
+    "themeOfSec": {
+      "commit": {
+        "sha256": "5e44c7f6ed504340747f95efda1ccec1e66abc03aa86534177fb90bc0530cde9",
+        "line": 21374
+      },
+      "candidate": {
+        "sha256": "5e44c7f6ed504340747f95efda1ccec1e66abc03aa86534177fb90bc0530cde9",
+        "line": 22148
+      },
+      "same": true
+    },
+    "themeStrengthOf": {
+      "commit": {
+        "sha256": "d33f263d99d527368d1e1cdae8e623b5885c50603f9f8f713de0d02dc0d83cc0",
+        "line": 21381
+      },
+      "candidate": {
+        "sha256": "d33f263d99d527368d1e1cdae8e623b5885c50603f9f8f713de0d02dc0d83cc0",
+        "line": 22155
+      },
+      "same": true
+    },
+    "classifySectorRoles": {
+      "commit": {
+        "sha256": "0565eda3a0b8a3833ac0cfa9c1fb3946eb6de75f715a347b7717d8db9e0a82b8",
+        "line": 21479
+      },
+      "candidate": {
+        "sha256": "0565eda3a0b8a3833ac0cfa9c1fb3946eb6de75f715a347b7717d8db9e0a82b8",
+        "line": 22253
+      },
+      "same": true
+    },
+    "isMainlineStock": {
+      "commit": {
+        "sha256": "aeca20385f93b42388d37cc5020c1d756129d38caeaf68e325cf3566a9b3216a",
+        "line": 21460
+      },
+      "candidate": {
+        "sha256": "aeca20385f93b42388d37cc5020c1d756129d38caeaf68e325cf3566a9b3216a",
+        "line": 22234
+      },
+      "same": true
+    },
+    "scanYiEr": {
+      "commit": {
+        "sha256": "572be0142d6363df2f1631a2c7546a7fcafb1181f352d7b1829a52f7a9479c37",
+        "line": 21754
+      },
+      "candidate": {
+        "sha256": "b505d4b1c1a02557b69020bed788659c507e86ed0a442a1e9132e343aaf5b890",
+        "line": 22528
+      },
+      "same": false
+    },
+    "scanLianbanRelay": {
+      "commit": {
+        "sha256": "11efada8990bc615f7701d1c0086bb7a3485c3a8bbccfe95dddcb5c5dbdd8feb",
+        "line": 21972
+      },
+      "candidate": {
+        "sha256": "71c346b9f87e4cdcf2b38fc0dd3bade328ba76d39ff3390a674585cb8c60e8ea",
+        "line": 22751
+      },
+      "same": false
+    }
+  },
+  "mainline": [
+    {
+      "sector": "IT服务Ⅱ",
+      "count": 4,
+      "maxLb": 2
+    },
+    {
+      "sector": "通信设备",
+      "count": 3,
+      "maxLb": 3
+    },
+    {
+      "sector": "电力",
+      "count": 4,
+      "maxLb": 1
+    },
+    {
+      "sector": "消费电子",
+      "count": 2,
+      "maxLb": 3
+    },
+    {
+      "sector": "化学制药",
+      "count": 3,
+      "maxLb": 1
+    }
+  ],
+  "floor": 55,
+  "gate": {
+    "scope": "Original sector and score floor gates with archived score. Missing inflows left null. Plus ten points is a sensitivity bound for the sector gate only. No regeneration of the archived model score or live admission.",
+    "rows": [
+      {
+        "code": "002045",
+        "group": "relay",
+        "basis": "ranked",
+        "scoreWithoutFlow": 39,
+        "fundBoundRobust": true,
+        "archivedScore": 81,
+        "match": true,
+        "replayedRank": 3
+      },
+      {
+        "code": "002583",
+        "group": "relay",
+        "basis": "ranked",
+        "scoreWithoutFlow": 47,
+        "fundBoundRobust": true,
+        "archivedScore": 92,
+        "match": true,
+        "replayedRank": 1
+      },
+      {
+        "code": "002660",
+        "group": "relay",
+        "basis": "ranked",
+        "scoreWithoutFlow": 39,
+        "fundBoundRobust": true,
+        "archivedScore": 92,
+        "match": true,
+        "replayedRank": 2
+      },
+      {
+        "code": "000573",
+        "group": "relay",
+        "basis": "sector",
+        "scoreWithoutFlow": 21,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000586",
+        "group": "relay",
+        "basis": "floor",
+        "scoreWithoutFlow": 47,
+        "fundBoundRobust": true,
+        "archivedScore": 47,
+        "match": true
+      },
+      {
+        "code": "000881",
+        "group": "relay",
+        "basis": "sector",
+        "scoreWithoutFlow": 14,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603069",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 10,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000796",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 20,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002617",
+        "group": "first",
+        "basis": "ranked",
+        "scoreWithoutFlow": 28,
+        "fundBoundRobust": true,
+        "archivedScore": 68,
+        "match": true,
+        "replayedRank": 3
+      },
+      {
+        "code": "002163",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 10,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "300078",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 34,
+        "fundBoundRobust": true,
+        "archivedScore": 40,
+        "match": true
+      },
+      {
+        "code": "000888",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 20,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "605188",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002255",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000721",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002724",
+        "group": "relay",
+        "basis": "sector",
+        "scoreWithoutFlow": 16,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603668",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603163",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002031",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 10,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603109",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603578",
+        "group": "relay",
+        "basis": "sector",
+        "scoreWithoutFlow": 14,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002248",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002696",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002320",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "300086",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 18,
+        "fundBoundRobust": true,
+        "archivedScore": 30,
+        "match": true
+      },
+      {
+        "code": "603360",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000566",
+        "group": "first",
+        "basis": "ranked",
+        "scoreWithoutFlow": 18,
+        "fundBoundRobust": true,
+        "archivedScore": 71,
+        "match": true,
+        "replayedRank": 2
+      },
+      {
+        "code": "000572",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 10,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002682",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 23,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603307",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000955",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002693",
+        "group": "first",
+        "basis": "ranked",
+        "scoreWithoutFlow": 18,
+        "fundBoundRobust": true,
+        "archivedScore": 59,
+        "match": true,
+        "replayedRank": 4
+      },
+      {
+        "code": "002119",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 23,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "001317",
+        "group": "relay",
+        "basis": "sector",
+        "scoreWithoutFlow": 23,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002258",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 15,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002609",
+        "group": "first",
+        "basis": "ranked",
+        "scoreWithoutFlow": 34,
+        "fundBoundRobust": true,
+        "archivedScore": 55,
+        "match": true,
+        "replayedRank": 5
+      },
+      {
+        "code": "002017",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 47,
+        "fundBoundRobust": true,
+        "archivedScore": 54,
+        "match": true
+      },
+      {
+        "code": "002368",
+        "group": "relay",
+        "basis": "ranked",
+        "scoreWithoutFlow": 34,
+        "fundBoundRobust": true,
+        "archivedScore": 59,
+        "match": true,
+        "replayedRank": 4
+      },
+      {
+        "code": "002565",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 10,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "600868",
+        "group": "first",
+        "basis": "ranked",
+        "scoreWithoutFlow": 28,
+        "fundBoundRobust": true,
+        "archivedScore": 85,
+        "match": true,
+        "replayedRank": 1
+      },
+      {
+        "code": "600396",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 28,
+        "fundBoundRobust": true,
+        "archivedScore": 43,
+        "match": true
+      },
+      {
+        "code": "600719",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 28,
+        "fundBoundRobust": true,
+        "archivedScore": 15,
+        "match": true
+      },
+      {
+        "code": "002642",
+        "group": "first",
+        "basis": "floor",
+        "scoreWithoutFlow": 34,
+        "fundBoundRobust": true,
+        "archivedScore": 21,
+        "match": true
+      },
+      {
+        "code": "600658",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 21,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "300056",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603316",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 23,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "603690",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 23,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "300518",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "000635",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      },
+      {
+        "code": "002005",
+        "group": "first",
+        "basis": "sector",
+        "scoreWithoutFlow": 8,
+        "fundBoundRobust": true,
+        "archivedScore": null,
+        "match": true
+      }
+    ],
+    "matches": 50,
+    "robust": 50
+  },
+  "auctionRows": [
+    {
+      "code": "603069",
+      "phase": 2,
+      "quoteTime": "09:22",
+      "barCount": 9,
+      "lastBar": "09:23",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "002617",
+      "phase": 2,
+      "quoteTime": "09:22",
+      "barCount": 9,
+      "lastBar": "09:23",
+      "canTestBothSides": true,
+      "firstHit": "09:22",
+      "flips": 1,
+      "native": true,
+      "replayed": true,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": true
+        },
+        {
+          "end": "09:23",
+          "flag": true
+        }
+      ]
+    },
+    {
+      "code": "600259",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "600123",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "600271",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "600784",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "600868",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": "09:20",
+      "flips": 0,
+      "native": true,
+      "replayed": true,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": true
+        },
+        {
+          "end": "09:21",
+          "flag": true
+        },
+        {
+          "end": "09:22",
+          "flag": true
+        },
+        {
+          "end": "09:23",
+          "flag": true
+        },
+        {
+          "end": "09:24",
+          "flag": true
+        },
+        {
+          "end": "09:25",
+          "flag": true
+        }
+      ]
+    },
+    {
+      "code": "600160",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "600895",
+      "phase": 3,
+      "quoteTime": "09:25",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": "09:20",
+      "flips": 0,
+      "native": true,
+      "replayed": true,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": true
+        },
+        {
+          "end": "09:21",
+          "flag": true
+        },
+        {
+          "end": "09:22",
+          "flag": true
+        },
+        {
+          "end": "09:23",
+          "flag": true
+        },
+        {
+          "end": "09:24",
+          "flag": true
+        },
+        {
+          "end": "09:25",
+          "flag": true
+        }
+      ]
+    },
+    {
+      "code": "603383",
+      "phase": 3,
+      "quoteTime": "09:28",
+      "barCount": 11,
+      "lastBar": "09:25",
+      "canTestBothSides": true,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": [
+        {
+          "end": "09:20",
+          "flag": false
+        },
+        {
+          "end": "09:21",
+          "flag": false
+        },
+        {
+          "end": "09:22",
+          "flag": false
+        },
+        {
+          "end": "09:23",
+          "flag": false
+        },
+        {
+          "end": "09:24",
+          "flag": false
+        },
+        {
+          "end": "09:25",
+          "flag": false
+        }
+      ]
+    },
+    {
+      "code": "002660",
+      "phase": 1,
+      "quoteTime": "09:18",
+      "barCount": 0,
+      "lastBar": null,
+      "canTestBothSides": false,
+      "firstHit": null,
+      "flips": 0,
+      "native": false,
+      "replayed": false,
+      "textEqual": true,
+      "prefix": []
+    }
+  ],
+  "note": "A missing tick path returns false in the original helper. Treat it as unknown for measuring effectiveness. A minute label cannot prove when its high or last price became available."
+}

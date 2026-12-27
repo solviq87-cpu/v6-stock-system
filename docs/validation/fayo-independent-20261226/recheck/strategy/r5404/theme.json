@@ -1,0 +1,68 @@
+{
+  "pin": "54040488e65584a4ce80c9a1e77ad3088028864d",
+  "hashes": {
+    "V6_BO/src/core/relay-close-review.js": "d529b74e8236b344ff438e1c37b90b9981c6e23e203a5880a5492097fd46db64",
+    "V6_BO/public/nova/review-pool-contract.mjs": "6fd77c46a63a843a5dc112753acb3b3cf37bc276f71ec611943b0ff914c5362c",
+    "V6_BO/src/core/shortline-structure.js": "e6a51d89e7832b20994e4aa32fbe4504cad7bfa21e58cbb87a6a3b3a674cb4a6",
+    "V6_BO/src/research/shortline-market-backfill.js": "c73c5031e567678888d72af9675dc657e6669c4e0005727a7e0bd50c6045da55"
+  },
+  "scope": "Internal grouping helper only; pair already contains the original THS reasons. Read archived bytes, not a new network request, screen, or simulated identity.",
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "regenerated": "44d7229c44c36c6f0c747ec606790e4f008fe3e7ed1dcca77306dc772de59e0c",
+  "original": "44d7229c44c36c6f0c747ec606790e4f008fe3e7ed1dcca77306dc772de59e0c",
+  "controls": [
+    {
+      "name": "missingReason",
+      "state": "49-tagged-no-membership-or-ranking"
+    },
+    {
+      "name": "wrongSource",
+      "state": "49-tagged-no-membership-or-ranking"
+    },
+    {
+      "name": "duplicateCode",
+      "state": "rejected"
+    },
+    {
+      "name": "lostLink",
+      "state": "rejected"
+    },
+    {
+      "name": "wrongRankHeight",
+      "state": "leaders-discarded"
+    },
+    {
+      "name": "invalidMember",
+      "state": "rejected"
+    },
+    {
+      "name": "lateClock",
+      "state": "rejected"
+    }
+  ],
+  "labelsFromExactArchive": 50,
+  "leaders": [
+    "000573",
+    "000881",
+    "002583",
+    "002724"
+  ],
+  "helpers": [
+    "001317",
+    "002017",
+    "002031",
+    "002617",
+    "002696",
+    "600658"
+  ],
+  "reproducedMemberLinks": 165,
+  "reportedTodayNames": 148,
+  "entriesWithinListedNames": 132,
+  "exitsWithinListedNames": 32,
+  "stillUnverified": [
+    "Prior-only names missing; rows absent from the current list are unknown.",
+    "Price limit levels from Eastmoney and associations from THS are separate. First seal is reported, not independently witnessed.",
+    "No whole-sector strength or capital transfer inferred."
+  ]
+}

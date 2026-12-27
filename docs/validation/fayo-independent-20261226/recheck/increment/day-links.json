@@ -1,0 +1,336 @@
+{
+  "day": "2026-12-25",
+  "sourceHashes": {
+    "index399001.json": {
+      "hash": "bc70ad622df340a96ca43b95886dccc9a26b1d0182a43c3bc6dc3c91d757aa88",
+      "knownAt": "2026-12-26T13:13:46.666+00:00"
+    },
+    "index399001.xlsx": {
+      "hash": "df55014d87ac4781df2f47664b1a47421bc0e82dd072924f755f662ffbff180b",
+      "knownAt": "2026-12-26T13:13:59.076+00:00"
+    },
+    "index399010.json": {
+      "hash": "2d8a457183a93515778dd3c005655bd96456daaff0b7243c6ded6d08e12f5e9e",
+      "knownAt": "2026-12-26T13:12:24.267+00:00"
+    },
+    "index399010.xlsx": {
+      "hash": "82c3fa098b24dd65cb9f4cc30fea6cc407623e40f6cda44209553d6b91ff367b",
+      "knownAt": "2026-12-26T13:12:35.041+00:00"
+    },
+    "index399106.json": {
+      "hash": "27f3cf06ca10a3a6f5c504cdfb13ff7c25e6f6be3b3151422549b4c281b8117d",
+      "knownAt": "2026-12-26T13:11:30.577+00:00"
+    },
+    "index399106.xlsx": {
+      "hash": "19a778406b87bb72c79baf7e342b4890ddcc0f995c38e926b71b64397a575548",
+      "knownAt": "2026-12-26T13:11:51.276+00:00"
+    },
+    "component.json": {
+      "hash": "f18e28079e4e97639bc58e0085757f4db08266e69db73d3bc8c6e49343198097",
+      "knownAt": "2026-12-26T13:11:07.286+00:00"
+    },
+    "index399330.xlsx": {
+      "hash": "c64ba286afcc1e14692ed7466002a96adf754d0b1606e5ff84bf7f8a035b7a60",
+      "knownAt": "2026-12-26T13:12:13.559+00:00"
+    },
+    "index399346.json": {
+      "hash": "4e0299f7b6c7a40e295f9cc9dd1f34e7aba439d165ed3772bfd17297bfa01430",
+      "knownAt": "2026-12-26T13:12:45.511+00:00"
+    },
+    "index399346.xlsx": {
+      "hash": "dfc892c3a1c38ac688c5c585812af143f500a33d32271405fc8d34eceaf8537c",
+      "knownAt": "2026-12-26T13:13:02.798+00:00"
+    },
+    "index399348.json": {
+      "hash": "ca870213e89bbb8e57b362b4a8f4f08d289ab94350cfeb5c007aa9c41a7a4503",
+      "knownAt": "2026-12-26T13:13:13.200+00:00"
+    },
+    "index399348.xlsx": {
+      "hash": "f3165f998a60af8080d70e2e0f08939290f5e77bd357f8ddbd6eb2c3356aa4bc",
+      "knownAt": "2026-12-26T13:13:32.435+00:00"
+    },
+    "indices2026-08-242026-08-28.xlsx": {
+      "hash": "17c6d8e120489c99829aee1f0ebb6e82b928ac01b2fbff51e90a804bf2f42088",
+      "knownAt": "2026-12-26T13:16:40.332+00:00"
+    },
+    "indices2026-08-312026-09-04.xlsx": {
+      "hash": "5b72c790271a3f05d5b2524b3bf46d8644e2c144acf095c3b2e708fe14fd3cc8",
+      "knownAt": "2026-12-26T13:17:00.656+00:00"
+    },
+    "indices2026-09-072026-09-11.xlsx": {
+      "hash": "cfa83c8b2e503fcbab18618527f4b7e112a4153a8a552f2462ec656bbfa732fd",
+      "knownAt": "2026-12-26T13:17:21.003+00:00"
+    },
+    "indices2026-09-142026-09-18.xlsx": {
+      "hash": "c12cbb665875b71d0ee3f4b150fcdf00941a4ee2389fce1a1ad4e4bca42463b7",
+      "knownAt": "2026-12-26T13:17:43.706+00:00"
+    },
+    "indices2026-09-212026-09-24.xlsx": {
+      "hash": "c82474610a4a62ba1255234bb4215559069800b8339975984ed7f046b922c0a0",
+      "knownAt": "2026-12-26T13:12:28.066+00:00"
+    },
+    "indices2026-09-282026-09-30.xlsx": {
+      "hash": "c4ae0605fba3f7dcb739fae14fe7c17246b75d37603d90e9e12850d5539ea25a",
+      "knownAt": "2026-12-26T13:11:42.086+00:00"
+    },
+    "indices2026-10-082026-10-09.xlsx": {
+      "hash": "5a246abea5a8054b274aeb4ef67645e899d3cbc09811291003684b868c662d39",
+      "knownAt": "2026-12-26T13:10:57.210+00:00"
+    },
+    "indices2026-10-122026-10-16.xlsx": {
+      "hash": "e5f5e3cd080b48eb02ed0472dd9b26c3ce910eb2a10a1c76aa742f9086f195f0",
+      "knownAt": "2026-12-26T13:10:13.748+00:00"
+    },
+    "indices2026-10-192026-10-23.xlsx": {
+      "hash": "2be9d7d635f81a2eeedfb9002193315df60f1a3522f5bc09276ae0b4b65564e1",
+      "knownAt": "2026-12-26T13:09:20.972+00:00"
+    },
+    "indices2026-10-262026-10-30.xlsx": {
+      "hash": "b9cfe92db03bd413b40d2f10ebbba59d171602a401e524e2d02c07e50527850b",
+      "knownAt": "2026-12-26T13:08:33.826+00:00"
+    },
+    "indices2026-11-022026-11-06.xlsx": {
+      "hash": "0735e9fee66f97b9945e90cf2083b82dca4b24731bb2a74406e6a229a42bcf5c",
+      "knownAt": "2026-12-26T13:07:45.158+00:00"
+    },
+    "indices2026-11-092026-11-13.xlsx": {
+      "hash": "de0274290e3c2d9ec4130bb44b018aaab89e91e29fba08cd20b23dd9015a67a7",
+      "knownAt": "2026-12-26T13:06:52.323+00:00"
+    },
+    "indices2026-11-162026-11-20.xlsx": {
+      "hash": "af18b156d8469e156c741d0e6a189548f70875f2c816296728a2f80d74b01a67",
+      "knownAt": "2026-12-26T13:06:05.005+00:00"
+    },
+    "indices2026-11-232026-11-27.xlsx": {
+      "hash": "4e98eb4c4802b9bbea7d8edd97cfaf02f86b39aba0bedd8f5a343dad9fe59712",
+      "knownAt": "2026-12-26T13:05:08.027+00:00"
+    },
+    "indices2026-11-302026-12-04.xlsx": {
+      "hash": "05abe76312334c8112e697cf48b1a4fcd4b064545b566d613c4602113bac2076",
+      "knownAt": "2026-12-26T13:04:19.752+00:00"
+    },
+    "indices2026-12-072026-12-11.xlsx": {
+      "hash": "28d3fc1384dda4cf6787a76fac1882c8444121e18ada9c660f4da45416b8502c",
+      "knownAt": "2026-12-26T13:03:31.586+00:00"
+    },
+    "indices2026-12-142026-12-18.xlsx": {
+      "hash": "d254714f267445dc76c6d52b59e7497771bab6186c922987e5f4088734d46b6e",
+      "knownAt": "2026-12-26T13:01:10.340+00:00"
+    },
+    "indices2026-12-212026-12-25.xlsx": {
+      "hash": "ed36843329d4feaf41a876be4247eeee13906993fc148a9ae7ccc882f26d541b",
+      "knownAt": "2026-12-26T13:00:21.721+00:00"
+    },
+    "quotes2026-12-212026-12-25.xlsx": {
+      "hash": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "knownAt": "2026-12-26T13:00:10.891+00:00"
+    },
+    "industry2026-12-25.xlsx": {
+      "hash": "7f62cdaa5878196f17b65b022c12b774bed06dedd9b4ca249d44e545f9ca7b6e",
+      "knownAt": "2026-12-26T13:00:32.004+00:00"
+    }
+  },
+  "scope": {
+    "399001": {
+      "rows": 500,
+      "priceMembers": 500,
+      "notPrice": [],
+      "firstPairedMs": 1798290839076
+    },
+    "399010": {
+      "rows": 700,
+      "priceMembers": 700,
+      "notPrice": [],
+      "firstPairedMs": 1798290755041
+    },
+    "399106": {
+      "rows": 2942,
+      "priceMembers": 2941,
+      "notPrice": [
+        "301639"
+      ],
+      "firstPairedMs": 1798290711276
+    },
+    "399330": {
+      "rows": 100,
+      "priceMembers": 100,
+      "notPrice": [],
+      "firstPairedMs": 1798290733559
+    },
+    "399346": {
+      "rows": 100,
+      "priceMembers": 100,
+      "notPrice": [],
+      "firstPairedMs": 1798290782798
+    },
+    "399348": {
+      "rows": 100,
+      "priceMembers": 100,
+      "notPrice": [],
+      "firstPairedMs": 1798290812435
+    }
+  },
+  "poolInputHash": "5b159800e3969646864ad419e5c03dfb2f807bb0aa124e340fdba2698a1c5ae1",
+  "totalPool": 39,
+  "matched": 24,
+  "unmatchedShanghai": 15,
+  "matchedAllIndustryRows": 19,
+  "sectors": [
+    {
+      "group": "C",
+      "name": "制造业",
+      "instruments": 2064,
+      "fixedA": 2040,
+      "observedA": 2041,
+      "added": 1,
+      "dropped": 0,
+      "usable": 2040,
+      "sealed": 9,
+      "broken": 9,
+      "indexRef": "399233",
+      "indexName": "制造指数",
+      "publishedClosePct": -2.32,
+      "sectorIndexMinusIndustryCNY": -3896218571,
+      "amountDeltaCNY": -104271,
+      "volumeDeltaShares": -70889,
+      "pairedIndices": {
+        "399001": 1,
+        "399010": 9,
+        "399106": 18,
+        "399330": 0,
+        "399346": 0,
+        "399348": 0
+      }
+    },
+    {
+      "group": "E",
+      "name": "建筑业",
+      "instruments": 48,
+      "fixedA": 48,
+      "observedA": 48,
+      "added": 0,
+      "dropped": 0,
+      "usable": 48,
+      "sealed": 0,
+      "broken": 1,
+      "indexRef": "399235",
+      "indexName": "建筑指数",
+      "publishedClosePct": -2.35,
+      "sectorIndexMinusIndustryCNY": -355443180,
+      "amountDeltaCNY": -2480,
+      "volumeDeltaShares": -1566,
+      "pairedIndices": {
+        "399001": 1,
+        "399010": 1,
+        "399106": 1,
+        "399330": 0,
+        "399346": 0,
+        "399348": 0
+      }
+    },
+    {
+      "group": "I",
+      "name": "信息技术",
+      "instruments": 256,
+      "fixedA": 256,
+      "observedA": 256,
+      "added": 0,
+      "dropped": 0,
+      "usable": 256,
+      "sealed": 3,
+      "broken": 0,
+      "indexRef": "399239",
+      "indexName": "IT指数",
+      "publishedClosePct": -2.38,
+      "sectorIndexMinusIndustryCNY": -789974155,
+      "amountDeltaCNY": -13255,
+      "volumeDeltaShares": -11012,
+      "pairedIndices": {
+        "399001": 1,
+        "399010": 2,
+        "399106": 3,
+        "399330": 0,
+        "399346": 0,
+        "399348": 0
+      }
+    },
+    {
+      "group": "L",
+      "name": "商务服务",
+      "instruments": 51,
+      "fixedA": 49,
+      "observedA": 49,
+      "added": 0,
+      "dropped": 0,
+      "usable": 48,
+      "sealed": 1,
+      "broken": 0,
+      "indexRef": "399242",
+      "indexName": "商务指数",
+      "publishedClosePct": -3.61,
+      "sectorIndexMinusIndustryCNY": -61157998,
+      "amountDeltaCNY": -2498,
+      "volumeDeltaShares": -1765,
+      "pairedIndices": {
+        "399001": 0,
+        "399010": 0,
+        "399106": 1,
+        "399330": 0,
+        "399346": 0,
+        "399348": 0
+      }
+    },
+    {
+      "group": "N",
+      "name": "公共环保",
+      "instruments": 54,
+      "fixedA": 55,
+      "observedA": 54,
+      "added": 0,
+      "dropped": 1,
+      "usable": 54,
+      "sealed": 0,
+      "broken": 1,
+      "indexRef": "399244",
+      "indexName": "公共指数",
+      "publishedClosePct": -1.74,
+      "sectorIndexMinusIndustryCNY": -8612545,
+      "amountDeltaCNY": -2345,
+      "volumeDeltaShares": -1730,
+      "pairedIndices": {
+        "399001": 0,
+        "399010": 0,
+        "399106": 1,
+        "399330": 0,
+        "399346": 0,
+        "399348": 0
+      }
+    }
+  ],
+  "stockFlow": {
+    "sourceHash": "9c37b90734b7bfb87c620d680d5155c44a52b8a80fad11bc16ea78067da64ed8",
+    "firstSeenUtc": "2026-12-27T05:19:59.818900+00:00",
+    "clockConfirmedAtSource": false,
+    "poolReceiptMs": 1798291196257,
+    "day": "2026-12-25",
+    "code": "000837",
+    "priceAtFirstSealAgrees": true,
+    "firstSealLabel": "09:30:00",
+    "samples": 238,
+    "exactlyAtLimit": 51,
+    "observedExits": [
+      "10:05:00",
+      "10:16:00",
+      "10:19:00",
+      "10:29:00"
+    ],
+    "poolBreaks": 6,
+    "firstNetSign": "negative",
+    "firstPositiveMinuteLabel": "09:31:00",
+    "lastMinuteLabel": "14:57:00",
+    "lastMinusCloseFen": 6,
+    "r0Amounts": 0,
+    "nativeCloseFlowEligible": false
+  },
+  "notes": "Descriptive retrospective daily joins only. Official industry indexes are displayed as references, not claimed to have these exact industry-report members. Pool timestamps are clock labels, not arrival times. Current-membership overlap applies to Dec 25, not the preceding 83 sessions."
+}

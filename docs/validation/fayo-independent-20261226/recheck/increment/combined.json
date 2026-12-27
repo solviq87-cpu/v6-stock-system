@@ -1,0 +1,111 @@
+{
+  "head": "897c017768298a331107ed202c4399db5ee67882",
+  "node": "v22.23.4",
+  "before": {
+    "boards": {
+      "matches": "boards-before.json",
+      "hashes": {
+        "src/core/eastmoney-current-board-members.js": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+        "src/core/public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4",
+        "src/core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6",
+        "src/core/sector-breadth-market-bridge.js": "8f1f6a9557dd9a20655b8cd16ad3395754277566a1f642b3a0849423be27a0a5",
+        "src/core/sector-member-identity-proof.js": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39",
+        "tests/helpers/sector-replay-fixture.js": "1e8b9690b77e70e7e45ff76949b6a54e5ca2be1d9778617d2967738383181e5f",
+        "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+      }
+    },
+    "link-controls": {
+      "matches": "link-before.json",
+      "hashes": {
+        "market-sector-stock-linkage.js": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+        "research-interaction-workbench.js": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+        "stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+        "eastmoney-current-board-members.js": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+        "public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4"
+      }
+    },
+    "observation": {
+      "matches": "302132-observation.json",
+      "hashes": {
+        "stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+        "public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "public-stock-status-evidence.js": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+        "public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903"
+      }
+    }
+  },
+  "inputs": {
+    "fn082-page-clock.test.diff": "b61828bedba07eea73e55343bf01ce2aa9c63c596e32535fd564f1125da06051",
+    "fn082-incomplete.test.diff": "48d2a5269f9153d617e82887d2227a7fe4e52f54692eaef0d36fdde7caa6cdb3",
+    "302132-observation.test.diff": "8fa5433071c9f82693055e6a17f56aa3461ad0a4cee1674d85a746d1dcf2d580",
+    "md25-same-day.test.diff": "dab522c4c0b30ce7996d152a48c78def7462d76c056269b2375da86eb5447ce4",
+    "C18-read-clock.test.diff": "3f3f34cafe5bd43ecd7095e86b3bb0de928f9de2836c58b2ffc5ce1b346e4136",
+    "fn082-page-clock.diff": "9a746d7bc0b89dbd4993665fb8aa2847c52deafa33db9679b7e21461ac15b9e9",
+    "fn082-incomplete.diff": "8f0eca68e6cc7fdcfc90538ade70cf556d1b8b6307de6a20b1be8844a57b516c",
+    "302132-observation.diff": "b868a385aba5fa2776c4163303599128cdcc3b78f713e07a094551a004842d1c",
+    "md25-same-day.diff": "100bb6416e0ba431b299e0e8ff5901c7e8811562a68f37f5fae7a858ec25e5d4",
+    "C18-read-clock.diff": "66b00a6c4152715c43a4f4d7b1c7c2a32358900ab5bceea2e05a04d2730c4969"
+  },
+  "include302132Packet": true,
+  "tests": [
+    "tests/eastmoney-current-board-members.test.js",
+    "tests/eastmoney-selected-category-independent.test.js",
+    "tests/fayo-observation-302132.test.js",
+    "tests/fayo-same-day-board.test.js",
+    "test/fayo-c18-read-clock.test.mjs"
+  ],
+  "baseline": {
+    "passed": 5,
+    "failed": 10,
+    "failureNames": [
+      "C18 reads the original cutoff consistently, missing timezone",
+      "C18 reads the original cutoff consistently, impossible date",
+      "C18 reads the original cutoff consistently, rollover to next day",
+      "C18 reads the original cutoff consistently, null plus valid fallback",
+      "C18 reads the original cutoff consistently, non-finite plus valid fallback",
+      "a later directory page must not lend its clock to an earlier quote",
+      "partial selected categories cannot freeze a daily quote; other categories are independent",
+      "302132 is a Shenzhen research identity, no observation or trading right is inferred",
+      "research code bounds unchanged outside 302132",
+      "current membership cannot backfill yesterday’s sector return and flow"
+    ]
+  },
+  "proposed": {
+    "passed": 15,
+    "failed": 0,
+    "failureNames": []
+  },
+  "after": {
+    "boards": {
+      "matches": "boards-both.json",
+      "hashes": {
+        "src/core/eastmoney-current-board-members.js": "89d166a9ce5dc024cafa2ff20bde9907e80dbbfdf5f86f7f3a92d49bcd052731",
+        "src/core/public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4",
+        "src/core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6",
+        "src/core/sector-breadth-market-bridge.js": "8f1f6a9557dd9a20655b8cd16ad3395754277566a1f642b3a0849423be27a0a5",
+        "src/core/sector-member-identity-proof.js": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39",
+        "tests/helpers/sector-replay-fixture.js": "1e8b9690b77e70e7e45ff76949b6a54e5ca2be1d9778617d2967738383181e5f",
+        "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+      }
+    },
+    "link-controls": {
+      "matches": "link-after.json",
+      "hashes": {
+        "market-sector-stock-linkage.js": "c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164",
+        "research-interaction-workbench.js": "a33bb05520d1ae6c021a086ef615111a889f5888e125d8bf4c434ff6e50c8f96",
+        "stock-observation-research.js": "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1",
+        "eastmoney-current-board-members.js": "89d166a9ce5dc024cafa2ff20bde9907e80dbbfdf5f86f7f3a92d49bcd052731",
+        "public-sector-research.js": "6b591edb3cd6e86d5ae8ee99b9578686a0dd84c09137c7aa0d654594157755d4"
+      }
+    },
+    "observation": {
+      "matches": "302132-observation.json",
+      "hashes": {
+        "stock-observation-research.js": "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1",
+        "public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+        "public-stock-status-evidence.js": "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b",
+        "public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903"
+      }
+    }
+  }
+}
