@@ -1,8 +1,7 @@
 // ack/回读碰撞契约判定层（FN100 / FD064 / FD086，2026-12-19）。
 // 背景：三处业务字段与信封拒绝词表同名碰撞——
 //   FN100 conditions[].ok=false（业务条件未满足）被全量拒绝判定误杀；
-//   FD064 ack state='approved' 非写终态词、回读 stats.pending 为计数
-//         而非信封 pending 数组；
+//   FD064 仅保留原编号，不再接收旧的共享设备回执。
 //   FD086 ack revoked=true（撤销已生效）被强负标志判 rejected。
 // 本层只做判定，不改共享 gate/写链、不接正式入口、不发真实请求：
 // - 仅「编号 + 精确路径 + 精确值域 + 目标绑定 + 回读一致」全满足，
@@ -25,12 +24,8 @@ export const ACK_COLLISION_CONTRACT = Object.freeze({
       + 'runtimeReady 须与全部条件满足一致，ok=false 是未满足非信封拒绝',
   }),
   FD064: Object.freeze({
-    route: '/api/lock/pending-approve', readbackRoute: '/api/lock/pending-list',
-    method: 'POST', phase: 'ack+readback',
-    collisionPaths: Object.freeze(['ack.state', 'readback.stats.pending']),
-    rule: 'allow=true 时 ack.state 须恰为 approved 且 req/allow 绑定写入；'
-      + '回读 list 不含目标 req 且 stats.pending 为非负整数并等于 list 行数；'
-      + 'allow=false 的 state 值域未登记，fail-closed 待主工程定契约',
+    retired: true, collisionPaths: Object.freeze([]),
+    rule: '旧共享审批已取消，仅保留原编号，不解析或改写旧回执',
   }),
   FD086: Object.freeze({
     route: '/api/lock/revoke', readbackRoute: '/api/lock/devices',
@@ -46,7 +41,6 @@ const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
    Object.getPrototypeOf(v) === null);
 const nonEmptyStr = (v) => typeof v === 'string' && v.length > 0 &&
   v === v.trim();
-const nonNegInt = (v) => Number.isSafeInteger(v) && v >= 0;
 
 // 深层纯数据校验：只收 JSON 形（plain 对象/数组/有限数/字符串/布尔/null）。
 // 访问器、Symbol/不可枚举键、类实例、Map/Set、循环、undefined/bigint/
@@ -107,6 +101,7 @@ function remainderIssue(out) {
 // 副本仅供信封 gate 判定，业务证据仍以原载荷为准，原载荷不修改。
 export function sanitizeAckCollision(id, phase, payload) {
   const fail = (invalid) => ({ payload: null, stripped: [], invalid });
+  if (id === 'FD064') return fail(['retired']);
   if (!ACK_COLLISION_IDS.includes(id)) return fail(['unknown-id']);
   const issue = plainDataIssue(payload);
   if (issue || !isPlain(payload)) return fail([issue ?? 'payload-not-object']);
@@ -123,17 +118,6 @@ export function sanitizeAckCollision(id, phase, payload) {
       else if ('ok' in row && row.ok !== true)
         return fail(['conditions-ok-not-boolean']);
     }
-  } else if (id === 'FD064' && phase === 'ack') {
-    if (out.state === 'approved') {
-      if (Object.is(out.allow, false)) return fail(['state-approved-but-allow-false']);
-      delete out.state; stripped.push('ack.state');
-    } else if ('state' in out) return fail(['ack-state-out-of-domain']);
-  } else if (id === 'FD064' && phase === 'readback') {
-    if (!isPlain(out.stats) || !nonNegInt(out.stats.pending))
-      return fail(['stats-pending-not-nonneg-int']);
-    if (Array.isArray(out.list) && out.stats.pending !== out.list.length)
-      return fail(['stats-pending-ne-list-length']);
-    delete out.stats.pending; stripped.push('readback.stats.pending');
   } else if (id === 'FD086' && phase === 'ack') {
     if (out.revoked === true) {
       if (out.removed !== true) return fail(['revoked-without-removed']);
@@ -218,56 +202,12 @@ function bodyIssue(body, fields) {
   return null;
 }
 
-// FD064 审批 ack + pending-list 回读：state/stats.pending 双碰撞。
-export function judgeFD064(input, opts = {}) {
-  const id = 'FD064';
-  const { body, ack, readback } = isPlain(input) ? input : {};
-  const bi = bodyIssue(body, ['req', 'allow']);
-  if (bi) return verdict(id, 'invalid', [bi]);
-  if (!nonEmptyStr(body.req) || typeof body.allow !== 'boolean')
-    return verdict(id, 'invalid', ['body-req-allow-invalid']);
-  for (const [phase, p] of [['ack', ack], ['readback', readback]]) {
-    const issue = plainDataIssue(p);
-    if (issue || !isPlain(p)) return verdict(id, 'invalid', [`${phase}:${issue ?? 'not-object'}`]);
-    if (p.ok !== true) return verdict(id, 'rejected', [`${phase}-ok-not-true`]);
-  }
-  if (ack.req !== body.req || ack.allow !== body.allow)
-    return verdict(id, 'invalid', ['ack-not-bound-to-req-allow']);
-  if ('name' in ack && !nonEmptyStr(ack.name))
-    return verdict(id, 'invalid', ['ack-name-invalid']);
-  if (Object.is(body.allow, false))
-    return verdict(id, ack.state === 'approved' ? 'invalid'
-      : 'pending-backend-contract',
-      [ack.state === 'approved' ? 'state-approved-but-allow-false'
-        : 'allow=false的ack.state值域未登记']);
-  if (ack.state !== 'approved')
-    return verdict(id, 'invalid', ['ack-state-not-approved']);
-  if (!Array.isArray(readback.list) ||
-      readback.list.some((r) => !isPlain(r) || !nonEmptyStr(r.req)))
-    return verdict(id, 'invalid', ['readback-list-invalid']);
-  const reqs = readback.list.map((r) => r.req);
-  if (new Set(reqs).size !== reqs.length)
-    return verdict(id, 'invalid', ['readback-list-duplicate-req']);
-  if ('recent' in readback && !Array.isArray(readback.recent))
-    return verdict(id, 'invalid', ['readback-recent-not-array']);
-  if (!isPlain(readback.stats) || !nonNegInt(readback.stats.pending))
-    return verdict(id, 'invalid', ['stats-pending-not-nonneg-int']);
-  if (readback.stats.pending !== readback.list.length)
-    return verdict(id, 'invalid', ['stats-pending-ne-list-length']);
-  for (const [phase, p] of [['ack', ack], ['readback', readback]]) {
-    const clean = sanitizeAckCollision(id, phase, p);
-    if (!clean.payload) return verdict(id, 'rejected', clean.invalid);
-  }
-  if (reqs.includes(body.req))
-    return verdict(id, 'postcondition-failed', ['readback-still-contains-req'],
-      { collision: ['ack.state', 'readback.stats.pending'],
-        contractShape: 'match',
-        contractConfirmed: opts?.contractConfirmed === true });
-  return shapeMatch(id, 'approved',
-    ['ack.state', 'readback.stats.pending'], opts);
+// Kept for existing evidence readers. No historical approval can prove a
+// current grant, even if a caller labels an old response as confirmed.
+export function judgeFD064() {
+  return verdict('FD064','retired',['旧共享审批已撤销，不计通过']);
 }
 
-// FD086 撤销 ack + devices 回读：revoked 强负标志碰撞。
 export function judgeFD086(input, opts = {}) {
   const id = 'FD086';
   const { body, ack, readback } = isPlain(input) ? input : {};
@@ -308,6 +248,7 @@ export function judgeAckCollision(id, input, opts = {}) {
 
 export function ackCollisionSummary() {
   return { ids: [...ACK_COLLISION_IDS], total: ACK_COLLISION_IDS.length,
+    retiredIds: ACK_COLLISION_IDS.filter(id => ACK_COLLISION_CONTRACT[id].retired),
     collisionPaths: ACK_COLLISION_IDS.flatMap(
       (id) => ACK_COLLISION_CONTRACT[id].collisionPaths),
     defaultState: 'pending-backend-contract',

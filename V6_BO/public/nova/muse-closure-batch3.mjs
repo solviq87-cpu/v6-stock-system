@@ -8,8 +8,8 @@
 // 4) 正式入口集成候选：candidateEntryPlan 给出市场→池→个股→K线 的
 //    候选集成清单（路由/权限/参数/字段数），供主工程集成，不切生产入口。
 // 5) RT095 口径如实：期望 V 与现行 EDIT_ONLY 冲突，安全优先不放开，
-//    状态恒报 conflict-pending-main，待主工程裁决。
-import {deviceTiming} from './device-timing.mjs';
+//    查看身份已撤销，保留原编号。
+import { retiredOwnerField } from './muse-wiring-permissions.mjs';
 import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { checkCandidateField } from './muse-p2a-complex52.mjs';
 import { observationSimulated } from './muse-wiring-state.mjs';
@@ -77,7 +77,11 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
   const specs = fdSpecsForCard(cardId);
   const fields = []; const issues = []; let missingRoutes = 0;
   for (const route of card.routes || []) {
-    const routeSpecs = specs.filter(s => s.route === route);
+    const group = specs.filter(s => s.route === route);
+    const routeSpecs = group.filter(s => !retiredOwnerField(route,s.path));
+    for (const s of group) if (retiredOwnerField(route,s.path))
+      fields.push({...s,state:'retired',valid:false,issues:['旧共享条件已撤销，不计通过']});
+    if (route.startsWith('/api/lock/pending-')) continue;
     if (skippedRoutes?.has(route)) {
       // A skipped route does not count as a missing request. Keep the
       // contract denominator even when no payload has been supplied.
@@ -114,19 +118,6 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
         fields.push({ ...s, state, valid: state === 'ok' || state === 'ok-empty', issues: candidate.issues });
         continue;
       }
-      // Only viewer grants expire on inactivity. No editor placeholder or
-      // empty list counts as evidence for a viewer's remaining hours.
-      if (route === '/api/lock/devices' && s.path === 'items[].idleLeftHours') {
-        const {items, idleAsOf: at, viewIdleHours: limit} = payload;
-        const rows = Array.isArray(items) ? Array.from(items) : [];
-        const views = rows.filter(r => r?.role === 'view');
-        const missing = !views.length || !at || limit == null || views.some(r => r.idleLeftHours == null);
-        const now = ctx.now ?? Date.now();
-        const ok = !missing && rows.every(r => deviceTiming(r,payload,now).valid);
-        fields.push({...s, state: ok ? 'ok' : missing ? 'missing' : 'invalid', valid: ok,
-          issues: ok ? [] : [missing ? '缺少只读授权或计时时点' : '设备身份、期限或剩余小时与活动时间不符']});
-        continue;
-      }
       if (s.path.includes('[]')) {
         const vals = getPathValues(payload, s.path);
         if (!vals.length) { fields.push({ ...s, state: 'missing', valid: false, issues: ['数组为空/缺失'] }); continue; }
@@ -156,10 +147,11 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
   const summary = { total: fields.length, ok: count('ok'), missing: count('missing'),
     invalid: count('invalid'), rejected: count('rejected'),
     stale: count('stale'), future: count('future') };
+  if (count('retired')) summary.retired = count('retired');
   if (count('conflict')) summary.conflict = count('conflict');
   const state = summary.total === 0 ? 'no-field-bindings'
     : summary.rejected > 0 ? 'rejected'
-    : summary.missing === summary.total ? 'missing'
+    : summary.missing === summary.total-(summary.retired||0) ? 'missing'
     : summary.invalid > 0 || issues.length ? 'invalid'
     : summary.missing > 0 || missingRoutes > 0 ? 'partial-missing' : 'partial';
   return { cardId, name: card.name, state, summary, missingRoutes, fields, issues,
@@ -328,16 +320,14 @@ export function candidateEntryPlan(role = 'unknown', code = '600000') {
     }) };
 }
 
-/** RT095 口径如实：不放开、不冒充已解决。 */
+// RT095 retains its historical V label. The viewing grant was withdrawn.
 export function rt095Status() {
-  const view = permissionFor('view', 'GET', '/api/shortline');
-  const edit = permissionFor('edit', 'GET', '/api/shortline');
-  return { id: 'RT095', route: '/api/shortline', expectedRole: 'V',
-    viewAllowed: view.allow, editAllowed: edit.allow,
-    state: view.allow ? 'resolved-view-allowed' : 'conflict-pending-main',
-    note: view.allow
-      ? '查看角色可达，与期望 V 一致'
-      : '期望 V 与主工程联检「查看者不查编辑池（短线信号）」冲突；安全优先维持 EDIT_ONLY，待主工程裁决，不擅自放开、不计已解决' };
+  const view = permissionFor('view','GET','/api/shortline');
+  const edit = permissionFor('edit','GET','/api/shortline');
+  return {id:'RT095',route:'/api/shortline',expectedRole:'edit',historicalRole:'V',
+    viewAllowed:view.allow,editAllowed:edit.allow,
+    state:view.allow||!edit.allow?'invalid':'retired-view-grant',
+    note:'原查看权限取消，仅本人可查。原条件不计通过。'};
 }
 
 export function closureBatch3Summary() {

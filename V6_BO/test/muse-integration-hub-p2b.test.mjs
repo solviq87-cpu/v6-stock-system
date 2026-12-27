@@ -22,6 +22,11 @@ test('接线条数：134/134 入共享派发，守卫65+契约51，剩余18', ()
   let guard = 0, contract = 0, blocked = 0;
   for (const id of hub.P2B_IDS) {
     const r = hub.dispatchIntegrated(id, { role: 'edit', executed: true });
+    if (['FN056','FN060','RT032','RT033'].includes(id)) {
+      assert.equal(r.wired, false); assert.equal(r.state, 'retired');
+      assert.equal(r.executed, false); assert.equal(r.calls, 0);
+      assert.equal(r.acceptance, 'not-formally-accepted'); continue;
+    }
     assert.equal(r.wired, true, id);
     assert.equal(r.authoritative, true, id);
     assert.equal(r.p2bClass, g.P2B_CLASSIFICATION[id], id);
@@ -33,7 +38,7 @@ test('接线条数：134/134 入共享派发，守卫65+契约51，剩余18', ()
     else if (r.route === 'p2b69-contract') contract++;
     else { assert.equal(r.route, 'p2b69-blocked', id); blocked++; }
   }
-  assert.equal(guard, 65); assert.equal(contract, 51); assert.equal(blocked, 18);
+  assert.equal(guard, 65); assert.equal(contract, 47); assert.equal(blocked, 18);
 });
 
 test('原反例经共享派发拒绝，不落回 dispatch423 假通过', () => {
@@ -85,7 +90,11 @@ test('原51项中5个共享条件已取消并拒绝，余46项最高 partial（�
       p = { role: 'edit', route: m[1], method: m[2] };
     }
     const r = hub.dispatchIntegrated(id, p, { now: NOW });
-    assert.equal(r.state, retired.has(id) ? 'rejected' : 'partial', id + ' ' + r.reason);
+    if (retired.has(id) && id !== 'SYS25') {
+      assert.equal(r.state, 'retired', id); assert.equal(r.calls, 0);
+      assert.equal(r.ok, false); assert.equal(r.signoffDelta, 0); continue;
+    }
+    assert.equal(r.state, id === 'SYS25' ? 'rejected' : 'partial', id + ' ' + r.reason);
     assert.equal(r.route, 'p2b69-contract', id);
     assert.equal(r.clock, 'trusted', id);
     assert.equal(r.ok, false, id);
@@ -128,7 +137,7 @@ test('中等契约反例 fail-closed：越权/串项/自报/过期确认/明文�
     // 注入可信时钟：RT077/FN056 等时点反例按原判定拒绝，
     // 不靠载荷 now 与系统时钟偏差过大误拒掩盖原口径。
     const r = hub.dispatchIntegrated(id, p, { now: NOW });
-    assert.equal(r.state, 'rejected', id + ' ' + JSON.stringify(p) + ' -> ' + r.reason);
+    assert.equal(r.state, ['FN056','FN060','RT032','RT033'].includes(id) ? 'retired' : 'rejected', id + ' ' + JSON.stringify(p) + ' -> ' + r.reason);
     assert.ok(!JSON.stringify(r).includes('SECRET-CANARY'), id);
   }
   // 原 M 类 view 读取也须拒绝

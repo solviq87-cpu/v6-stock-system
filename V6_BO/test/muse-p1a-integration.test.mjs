@@ -19,9 +19,9 @@ import { M09X_IDS, extractM09x, m09Coverage }
 
 const ALL = Object.values(P1A_CLASSIFICATION).flat();
 
-test('P1-A 116 all wired via integration hub, none fake-ready', () => {
+test('P1-A 116 retained, 115 wired via integration hub, none fake-ready', () => {
   assert.equal(ALL.length, 116);
-  assert.equal(INTEGRATION_WIRED.p1a, 116);
+  assert.equal(INTEGRATION_WIRED.p1a, 115);
   for (const id of ALL) {
     const r = dispatchIntegrated(id, {});
     assert.equal(r.wired, id !== 'FN072', id);
@@ -32,19 +32,19 @@ test('P1-A 116 all wired via integration hub, none fake-ready', () => {
   }
 });
 
-test('remaining counts: 94 code-complete / 116 extractors(53专用+63规格) / 22 external', () => {
+test('remaining counts: 93 code-complete / 115 extractors(52专用+63规格) / 1 retired / 22 external', () => {
   assert.deepEqual(p1aRemaining(), {
-    total: 116, wired: 116, extractorWired: 116,
-    dedicatedExtractorWired: 53, specExtractorWired: 63,
-    codeCompleteAwaitingIntegration: 94, extractionRemaining: 0,
+    total: 116, wired: 115, retiredIds: ['FN072'], extractorWired: 115,
+    dedicatedExtractorWired: 52, specExtractorWired: 63,
+    codeCompleteAwaitingIntegration: 93, extractionRemaining: 0,
     blockedBackendOrExternal: 22, complexExtractionWired: 22,
-    sourceOrExternalBlocked: 22, realPayloadUnverified: 116,
+    sourceOrExternalBlocked: 22, realPayloadUnverified: 115,
     formallyAcceptedNew: 0,
   });
-  assert.equal(INTEGRATION_WIRED.p1aCodeComplete, 94);
+  assert.equal(INTEGRATION_WIRED.p1aCodeComplete, 93);
   assert.equal(INTEGRATION_WIRED.p1aExtractionRemaining, 0);
   assert.equal(INTEGRATION_WIRED.p1aBlocked, 22);
-  assert.equal(INTEGRATION_WIRED.p1aExtractor, 116);
+  assert.equal(INTEGRATION_WIRED.p1aExtractor, 115);
   assert.equal(INTEGRATION_WIRED.p1a43, 43);
   assert.equal(INTEGRATION_WIRED.p1aComplexExtractionWired, 22);
   assert.equal(INTEGRATION_WIRED.p1aSourceOrExternalBlocked, 22);

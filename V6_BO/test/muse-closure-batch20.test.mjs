@@ -54,9 +54,14 @@ test('H1 writeReadback 缺席类无 ack 绑定不 verified（remove/ack/revoke/a
     { ok: true }, { devices: [] })).ok, false);
   assert.equal((await runWrite('/api/lock/pending-approve',
     { req: 'r1', allow: true }, { ok: true }, { pending: [] })).ok, false);
-  assert.equal((await runWrite('/api/lock/pending-approve',
-    { req: 'r1', allow: true },
-    { ok: true, req: 'r1', allow: true, decided: true }, { pending: [] })).ok, true);
+  let calls = 0;
+  const retired = await writeReadback({ api: async (route, opts) => {
+    calls++;
+    return opts?.method === 'POST' ? { ok: true, req: 'r1', allow: true, decided: true } : { pending: [] };
+  } }, { route: '/api/lock/pending-approve', body: { req: 'r1', allow: true },
+    role: 'edit', confirm: true, session, sessionAuthority: auth });
+  assert.equal(retired.ok, false);
+  assert.equal(calls, 0, '审批已撤销，不写入也不回读');
 });
 
 test('H1 writeReadback receiver read 不发请求不 verified；watch 模拟行不 verified', async () => {
@@ -112,21 +117,21 @@ test('H2 请求去重 Headers 实例/数组头/accountId 跨户不串用，同�
   } };
   const layer = createRequestLayer(client);
   const [a, b] = await Promise.all([
-    layer.api('/api/state', { role: 'view', headers: new Headers({ 'x-account': 'A' }) }),
-    layer.api('/api/state', { role: 'view', headers: new Headers({ 'x-account': 'B' }) })]);
+    layer.api('/api/state', { role: 'edit', headers: new Headers({ 'x-account': 'A' }) }),
+    layer.api('/api/state', { role: 'edit', headers: new Headers({ 'x-account': 'B' }) })]);
   assert.equal(a.account, 'A'); assert.equal(b.account, 'B');
   const [c, d] = await Promise.all([
-    layer.api('/api/state', { role: 'view', headers: [['x-account', 'A']] }),
-    layer.api('/api/state', { role: 'view', headers: [['x-account', 'B']] })]);
+    layer.api('/api/state', { role: 'edit', headers: [['x-account', 'A']] }),
+    layer.api('/api/state', { role: 'edit', headers: [['x-account', 'B']] })]);
   assert.equal(c.account, 'A'); assert.equal(d.account, 'B');
   const [e, f] = await Promise.all([
-    layer.api('/api/state', { role: 'view', accountId: 'A' }),
-    layer.api('/api/state', { role: 'view', accountId: 'B' })]);
+    layer.api('/api/state', { role: 'edit', accountId: 'A' }),
+    layer.api('/api/state', { role: 'edit', accountId: 'B' })]);
   assert.equal(e.account, 'A'); assert.equal(f.account, 'B');
   const before = n;
   const [g, h] = await Promise.all([
-    layer.api('/api/state', { role: 'view', accountId: 'A' }),
-    layer.api('/api/state', { role: 'view', accountId: 'A' })]);
+    layer.api('/api/state', { role: 'edit', accountId: 'A' }),
+    layer.api('/api/state', { role: 'edit', accountId: 'A' })]);
   assert.equal(g.account, 'A'); assert.equal(h.account, 'A');
   assert.equal(n, before + 1, '同户同请求仍去重');
 });

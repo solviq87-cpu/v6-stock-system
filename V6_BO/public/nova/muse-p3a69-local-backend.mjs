@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // P3-A69 本地后端写执行（任务G，2026-12-19，#1149 本地源）。
 // 根因：69 条（B5 19=lock4+query15、pool35、sensitive15）此前
 // 同步派发只分类贴标，异步入口只跑每跑新建的隔离 mock/契约仓
@@ -51,8 +52,8 @@ const QUERY_IDS = P3A77_GROUPS.queryRead;
 const POOL_IDS = P3A77_GROUPS.poolResponse;
 const ROUTE = {};
 for (const id of LOCK_IDS) ROUTE[id] = {
-  FD064: '/api/lock/pending-approve',
-  FD065: '/api/lock/pending-approve',
+  FD064: null,
+  FD065: null,
   FD085: '/api/lock/devices', FD086: '/api/lock/revoke' }[id];
 for (const id of QUERY_IDS) ROUTE[id] = QUERY_CASES[id].route;
 for (const id of POOL_IDS) ROUTE[id] = POOL_CASES[id].route;
@@ -115,12 +116,6 @@ const fail = (id, state, reason, extra = {}) => ({ ...base(id),
 // 每账号持久本地状态（隔离种子，非真实数据）。
 function freshAccountState(accountId, now) {
   return {
-    pending: [
-      { req: 'r1', name: 'dev-a', ts: 1766100000000 },
-      { req: 'r2', name: 'dev-b', ts: 1766100060000 },
-      { req: 'r3', name: 'dev-c', ts: 1766100120000 }],
-    recent: [{ req: 'r0' }],
-    approved: new Map(),
     devices: [{ id: 'd1', retired: false },
       { id: 'd-old', retired: true }, { id: 'd2', retired: false }],
     queryLog: new Map(), execSeq: 0,
@@ -137,7 +132,7 @@ function freshAccountState(accountId, now) {
 }
 
 /**
- * 本地后端工厂。accounts: [{accountId, role:'edit'|'view'}]
+ * 本地后端工厂。accounts: [{accountId, role:'edit'}]
  * 宿主注册隔离账号；ctx 由宿主注入（服务端会话口径），正文
  * 自报 accountId/role/id 一律拒绝，不认载荷身份。
  * execute(id, body?, ctx, opts?) / readback(id, ctx, opts?) /
@@ -151,15 +146,14 @@ export function createP3a69LocalBackend(opts = {}) {
     throw new TypeError('p3a69 local backend opts 非法');
   const now = nowOpt.present ? nowOpt.value : () => Date.now();
   const accounts = accountsOpt.present ? accountsOpt.value : [
-    { accountId: 'isolated-owner', role: 'edit' },
-    { accountId: 'isolated-viewer', role: 'view' }];
+    { accountId: 'isolated-owner', role: 'edit' }];
   if (!Array.isArray(accounts) || !accounts.length)
     throw new TypeError('accounts 须为非空数组');
   const registry = new Map();
   for (const a of accounts) {
     const snap = snapshotPlain(a);
     if (!snap || !validAccountId(snap.accountId)
-        || !['edit', 'view'].includes(snap.role)
+        || snap.role !== 'edit'
         || registry.has(snap.accountId))
       throw new TypeError('隔离账号注册非法/重复');
     registry.set(snap.accountId, Object.freeze({
@@ -168,7 +162,7 @@ export function createP3a69LocalBackend(opts = {}) {
   }
   // 权限校验：ctx 只经描述符读；账号须注册、ctx.role 须与注册
   // 角色一致（冒充 edit 拒）；write 另须 edit。
-  function authorize(ctx, write) {
+  function authorize(ctx) {
     if (!isPlain(ctx)) return { reason: 'ctx 缺失/非法，零执行' };
     const acc = ownClaimValue(ctx, 'accountId');
     const role = ownClaimValue(ctx, 'role');
@@ -179,13 +173,9 @@ export function createP3a69LocalBackend(opts = {}) {
     if (!reg) return { reason: '隔离账号未注册，零执行' };
     if (role.value !== reg.role)
       return { reason: 'ctx.role 与注册角色不一致（冒充拒绝）' };
-    if (write && reg.role !== 'edit')
-      return { reason: 'view 账号只读，写执行拒绝零落库' };
     return { reg };
   }
   const defaultBody = (id, st) => {
-    if (id === 'FD064') return { req: 'r1', allow: true };
-    if (id === 'FD065') return { req: 'r2', allow: true };
     if (id === 'FD085') return { action: 'prune' };
     if (id === 'FD086') return { id: 'd1' };
     if (QUERY_IDS.includes(id)) return copy(QUERY_CASES[id].body);
@@ -206,31 +196,8 @@ export function createP3a69LocalBackend(opts = {}) {
       cfgSet: { maxPosPct: 30 },
       cfgRange: { maxPosPct: { min: 0, max: 100 } } };
   };
-  // ---- lock4：真改 pending/devices，ack 带 caseId 绑定 ----
+  // ---- lock4：仅更新本人设备，ack 带 caseId 绑定 ----
   function execLock(id, body, st) {
-    if (id === 'FD064' || id === 'FD065') {
-      if (typeof body.req !== 'string' || !body.req.trim()
-          || typeof body.allow !== 'boolean'
-          || Object.keys(body).some((k) => !['req', 'allow'].includes(k)))
-        return fail(id, 'invalid', '正文须 {req,allow}，未知字段拒绝');
-      const prior = st.approved.get(body.req);
-      if (prior && prior.allow !== body.allow)
-        return fail(id, 'conflict',
-          '该 req 本账号已处理且结论不同，拒绝改判零落库');
-      if (prior)
-        return { ack: { ok: true, caseId: id, req: body.req,
-          allow: body.allow, approved: body.allow,
-          name: prior.name }, applied: false };
-      const idx = st.pending.findIndex((x) => x.req === body.req);
-      if (idx < 0) return fail(id, 'not-found',
-        '待审批 req 不存在于本账号，零落库');
-      const [item] = st.pending.splice(idx, 1);
-      st.approved.set(body.req, { allow: body.allow, name: item.name });
-      st.recent.unshift({ req: body.req });
-      return { ack: { ok: true, caseId: id, req: body.req,
-        allow: body.allow, approved: body.allow, name: item.name },
-        applied: true };
-    }
     if (id === 'FD085') {
       if (body.action !== 'prune'
           || Object.keys(body).some((k) => k !== 'action'))
@@ -255,15 +222,10 @@ export function createP3a69LocalBackend(opts = {}) {
   }
   // lock 回读不带 stats.pending 碰撞叶（真实形态待主工程契约，
   // 见 p3a19 碰撞登记）；pending 计数证据在 query15 本地回读。
-  const lockReadback = (id, st) => (id === 'FD064' || id === 'FD065')
-    ? { ok: true, list: copy(st.pending), recent: copy(st.recent) }
-    : { ok: true, items: copy(st.devices) };
+  const lockReadback = (_id, st) => ({ok:true,items:copy(st.devices)});
   // ---- query15：对本地状态执行查询/计算并登记执行记录 ----
   // 正文必填/类型严格校验（wave07）：缺字段/错类型/未知种子
   // 一律 fail-closed 零登记，不抛错、不造值冒充 ok。
-  const pendingResp = (st) => ({ ok: true, list: copy(st.pending),
-    stats: { pending: st.pending.length },
-    recent: copy(st.recent) });
   function execQuery(id, body, st) {
     const c = QUERY_CASES[id];
     const allowed = Object.keys(c.body);
@@ -271,13 +233,7 @@ export function createP3a69LocalBackend(opts = {}) {
         || allowed.some((k) => !(k in body)))
       return fail(id, 'invalid', '查询正文须与契约字段全等，缺失/未知拒绝');
     let resp;
-    if (c.route === '/api/lock/pending-list') {
-      if (['FD059', 'FD060', 'FD061'].includes(id)
-          && !st.pending.length)
-        return fail(id, 'missing',
-          '本账号待审批为空，行字段缺失如实报，不填假行');
-      resp = pendingResp(st);
-    } else if (id === 'FN086' || id === 'FN087') {
+    if (id === 'FN086' || id === 'FN087') {
       if (typeof body.code !== 'string'
           || !/^\d{6}$/.test(body.code))
         return fail(id, 'invalid', 'code 须为 6 位数字字符串');
@@ -387,9 +343,10 @@ export function createP3a69LocalBackend(opts = {}) {
 
   function execute(id, body, ctx, opts = {}) {
     const u = typeof id === 'string' ? id.trim().toUpperCase() : null;
+    if (retiredOwnerItem(u)) return fail(u,'retired','旧共享条件已取消，不执行或回读');
     if (!u || !P3A69_IDS.includes(u))
       return fail(u, 'not-p3a69', '非 P3-A69 编号，零执行');
-    const auth = authorize(ctx, true);
+    const auth = authorize(ctx);
     if (!auth.reg) return fail(u, 'forbidden', auth.reason);
     const { accountId, role, state: st } = auth.reg;
     const keyOpt = ownClaimValue(opts ?? {}, 'idempotencyKey');
@@ -482,9 +439,10 @@ export function createP3a69LocalBackend(opts = {}) {
 
   function readback(id, ctx, opts = {}) {
     const u = typeof id === 'string' ? id.trim().toUpperCase() : null;
+    if (retiredOwnerItem(u)) return fail(u,'retired','旧共享条件已取消，不执行或回读');
     if (!u || !P3A69_IDS.includes(u))
       return fail(u, 'not-p3a69', '非 P3-A69 编号');
-    const auth = authorize(ctx, false);
+    const auth = authorize(ctx);
     if (!auth.reg) return fail(u, 'forbidden', auth.reason);
     const ownerOpt = ownClaimValue(opts ?? {}, 'ownerAccountId');
     if (ownerOpt.accessor)
@@ -503,9 +461,6 @@ export function createP3a69LocalBackend(opts = {}) {
     // 回读现取本地状态再核，不只回放执行时快照。
     let back = last.readback;
     if (LOCK_IDS.includes(u)) back = lockReadback(u, st);
-    else if (QUERY_IDS.includes(u)
-        && QUERY_CASES[u].route === '/api/lock/pending-list')
-      back = pendingResp(st); // 现取当前待审批，不回放旧快照冒充现值
     else if (QUERY_IDS.includes(u))
       back = copy(st.queryLog.get(u)?.resp ?? null);
     else if (POOL_IDS.includes(u))
@@ -522,9 +477,6 @@ export function createP3a69LocalBackend(opts = {}) {
     const lockPost = () => {
       if (payloadRejection(back)) return { ok: false,
         checked: '回读信封被判定真源拒绝' };
-      if (u === 'FD064' || u === 'FD065')
-        return { ok: !back.list.some((x) => x.req === last.body.req),
-          checked: '已处理 req 回读仍缺席' };
       if (u === 'FD085')
         return { ok: last.ack.prunedIds.every((pid) =>
             !back.items.some((x) => x.id === pid)),

@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // P3-A77 隔离写闭环/回读/幂等专项。全内存 mock，零真实 POST。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,8 +32,8 @@ test('P3A77L-1 幂等仓:同键重放不重复apply/异载荷冲突/指纹键序
     payloadFingerprint('/w', { a: 1 }));
 });
 
-test('P3A77L-2 lock4闭环:POST→GET回读绑定done/键头一致', async () => {
-  for (const id of P3A77_GROUPS.lockDryRun) {
+test('P3A77L-2 本人设备2项闭环:POST→GET回读绑定done/键头一致', async () => {
+  for (const id of P3A77_GROUPS.lockDryRun.filter(id=>!retiredOwnerItem(id))) {
     const r = await runLockWriteLoop(id, 'ok', { role: 'edit' });
     assert.equal(r.ok, true, id + JSON.stringify(r));
     assert.equal(r.state, 'done', id);
@@ -47,9 +48,9 @@ test('P3A77L-2 lock4闭环:POST→GET回读绑定done/键头一致', async () =>
   }
 });
 
-test('P3A77L-3 lock4幂等:重放/断链同键重试/回读失败重试均只apply一次',
+test('P3A77L-3 本人设备2项幂等:重放/断链同键重试/回读失败重试均只apply一次',
   async () => {
-    for (const id of P3A77_GROUPS.lockDryRun) {
+    for (const id of P3A77_GROUPS.lockDryRun.filter(id=>!retiredOwnerItem(id))) {
       const replay = await runLockWriteLoop(id, 'replay', { role: 'edit' });
       assert.equal(replay.ok, true, id + ' replay ' + JSON.stringify(replay));
       assert.equal(replay.replayed, true, id);
@@ -66,9 +67,9 @@ test('P3A77L-3 lock4幂等:重放/断链同键重试/回读失败重试均只app
     }
   });
 
-test('P3A77L-4 lock4反例:冲突/并发/回读不一致不报done,门禁零调用',
+test('P3A77L-4 本人设备2项反例:冲突/并发/回读不一致不报done,门禁零调用',
   async () => {
-    for (const id of P3A77_GROUPS.lockDryRun) {
+    for (const id of P3A77_GROUPS.lockDryRun.filter(id=>!retiredOwnerItem(id))) {
       const conflict = await runLockWriteLoop(id, 'conflict', { role: 'edit' });
       assert.equal(conflict.state, 'conflict', id);
       assert.equal(conflict.ok, true, id + JSON.stringify(conflict));
@@ -100,8 +101,8 @@ test('P3A77L-5 回读绑定复核:目标残留/剩余数不符判失败', () => 
     { ok: true, list: [] }).ok, false);
 });
 
-test('P3A77L-6 query15重复一致/正文绑定/漂移被发现/永不写done', async () => {
-  for (const id of P3A77_GROUPS.queryRead) {
+test('P3A77L-6 当前查询9项重复一致/正文绑定/漂移被发现/永不写done', async () => {
+  for (const id of P3A77_GROUPS.queryRead.filter(id=>!retiredOwnerItem(id))) {
     const r = await runQueryRepeatLoop(id, { role: 'edit' });
     assert.equal(r.ok, true, id + JSON.stringify(r));
     assert.equal(r.state, 'isolated-query-ok', id);
@@ -138,7 +139,10 @@ test('P3A77L-9 全77聚合隔离证据', async () => {
   const out = await runP3a77WriteLoop({ role: 'edit' });
   assert.equal(out.length, 77);
   assert.equal(new Set(out.map((r) => r.id)).size, 77);
-  assert.ok(out.every((r) => r.ok && r.proof === 'isolated'
+  assert.equal(out.filter(r=>r.ok).length,69);
+  assert.equal(out.filter(r=>r.state==='retired').length,8);
+  assert.ok(out.every(r=>retiredOwnerItem(r.id)?r.state==='retired'&&!r.ok:r.ok));
+  assert.ok(out.every((r) => r.proof === 'isolated'
     && r.countsAsReal === false),
     JSON.stringify(out.filter((r) => !r.ok)));
 });
@@ -201,11 +205,14 @@ test('P3A77L-11 H5 仓actor作用域+回读按key绑定不串项', () => {
   assert.equal(store.post('/w', { who: 'X' }, 'key-00000003', '  ').state,
     'invalid');
   assert.equal(store.stats.applyCount, before);
-  // FD064 ack 不得验 FD065（ack 绑定编号）
+  // 仍有效的清理与撤销回执不能互换。旧审批回执一律不再有效。
+  const ack86={ok:true,caseId:'FD086',removed:true,id:'d1'};
+  assert.equal(verifyLockReadback('FD086',{id:'d1'},ack86,{ok:true,items:[]}).ok,true);
+  assert.equal(verifyLockReadback('FD085',{action:'prune'},ack86,{ok:true,items:[]}).ok,false);
   const ack64 = { ok: true, caseId: 'FD064', req: 'r1', allow: true };
   const back = { ok: true, list: [] };
   assert.equal(verifyLockReadback('FD064', { req: 'r1', allow: true },
-    ack64, back).ok, true);
+    ack64, back).state, 'retired');
   assert.equal(verifyLockReadback('FD065', { req: 'r1', allow: true },
     ack64, back).ok, false);
 });

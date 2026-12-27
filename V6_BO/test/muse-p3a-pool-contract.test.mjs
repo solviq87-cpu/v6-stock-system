@@ -151,7 +151,7 @@ test('POOL35-7 非法不消耗键:坏键/坏正文/非pool路由修正后同键�
     assert.equal(store.post('/api/quant-picks',
       { tradeDay: '20261219' }, 'pool-key-0003', 'u1').ok, true);
     assert.equal(store.stats.applyCount, 1);
-    assert.equal((await runPoolContract('FD064', 'ok', undefined, { role: 'edit' })).state, 'not-pool');
+    assert.equal((await runPoolContract('FD085', 'ok', undefined, { role: 'edit' })).state, 'not-pool');
   });
 
 test('POOL35-8 并发同键duplicate-in-flight只apply一次', async () => {

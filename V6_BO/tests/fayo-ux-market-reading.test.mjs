@@ -18,7 +18,7 @@ test('grouping preserves all existing 22 pool routes once, without granting obse
  const all=opportunityPoolGroups(POOLS,'edit').flatMap(([,r])=>r);
  assert.equal(all.length,22);assert.equal(new Set(all.map(x=>x[0])).size,22);
  const view=opportunityPoolGroups(POOLS,'view').flatMap(([,r])=>r);
- assert.deepEqual(view.map(r=>r[0]).sort(),POOLS.filter(r=>!r[4]).map(r=>r[0]).sort());
+ assert.deepEqual(view,[]);assert.deepEqual(opportunityPoolGroups(POOLS),[]);
 });
 test('reading guide is conservative and derives no order permission',()=>{
  assert.match(decisionReadingGuide(null).avoid,/待核验/);

@@ -25,7 +25,12 @@ test('全部 RT 路由矩阵审计无查看越权泄漏', () => {
     const sp = semanticSpecFor(b);
     if (sp?.kind !== 'route') continue;
     const res = semanticHandlerFor(b)({ audit: true });
-    if (res.state === 'rejected') leaks.push(`${b.id} ${sp.route}: ${res.reason}`);
+    for(const method of ['GET','POST'])assert.equal(permissionFor('view',method,sp.route).allow,false,b.id);
+    if (['RT032','RT033'].includes(b.id)) {
+      assert.equal(res.state,'rejected',b.id);
+      assert.equal(permissionFor('edit','POST',sp.route).allow,false,b.id);
+      assert.match(res.reason,/已取消/,b.id);
+    } else if (res.state === 'rejected') leaks.push(`${b.id} ${sp.route}: ${res.reason}`);
   }
   assert.deepEqual(leaks, []);
 });

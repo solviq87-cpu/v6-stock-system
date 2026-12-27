@@ -110,8 +110,9 @@ export const P1A_MISSING103_CLASSIFICATION = Object.freeze(
     ...G('public-partial', ['REVIEW08'],
       '竞价行情公开可取，复盘池 items 口径为内部归档',
       '后端集合竞价复盘回包'),
+    ...G('retired', ['FN072'], '旧共享审批已取消，保留原编号', '不执行，不计通过'),
     ...G('login-backend',
-      ['FN072', 'FN048', 'FN049', 'FN053', 'FN067', 'FN047'],
+      ['FN048', 'FN049', 'FN053', 'FN067', 'FN047'],
       '锁/设备/发布请求：须本人登录会话真值，开发侧'
         + '不可自产，敏感值不入供数',
       '本人登录后宿主取声明路由回包供给'),
@@ -186,6 +187,7 @@ export function classifyP1aMissing103() {
   for (const it of items)
     byCategory[it.category] = (byCategory[it.category] ?? 0) + 1;
   return { total: items.length, byCategory, items,
+    retiredIds: items.filter(i => i.category === 'retired').map(i => i.id),
     publicFetchIds: items.filter(i => i.category
       === 'public-fetch').map(i => i.id),
     loginTruthIds: items.filter(i => i.category
@@ -643,7 +645,10 @@ export function adjudicateP1a116Closure(audit, supplyById = {}) {
     const ext = it.externalRemaining
       ? [].concat(it.externalRemaining).join('、') : '';
     let verdict, lacking;
-    if (it.state === 'ready' && it.ok === true
+    if (it.id === 'FN072') {
+      verdict = 'retired';
+      lacking = '旧共享审批已取消，不执行，不计通过';
+    } else if (it.state === 'ready' && it.ok === true
         && it.realPayloadVerified === true
         && !(it.missing?.length) && !(it.conflicts?.length)
         && !ext && !blockers.length) {
@@ -688,6 +693,7 @@ export function adjudicateP1a116Closure(audit, supplyById = {}) {
     byVerdict[v.verdict] = (byVerdict[v.verdict] ?? 0) + 1;
   const pick = k => verdicts.filter(v => v.verdict === k);
   return { total: verdicts.length, verdicts, byVerdict,
+    retiredIds: pick('retired').map(v => v.id),
     completeIds: pick('complete').map(v => v.id),
     lastStep: pick('last-step')
       .map(v => ({ id: v.id, lacking: v.lacking })),
@@ -699,6 +705,6 @@ export function adjudicateP1a116Closure(audit, supplyById = {}) {
       + `（${pick('complete').map(v => v.id).join('、') || '无'}）`
       + `，差最后一步 ${byVerdict['last-step'] ?? 0}`
       + `，外部阻断 ${byVerdict['external-blocked'] ?? 0}`
-      + `，未完成 ${byVerdict.incomplete ?? 0}`
+      + `，已取消 ${byVerdict.retired ?? 0}，未完成 ${byVerdict.incomplete ?? 0}`
       + '；116与326交集0，326剩余不在此改，正式签收新增0' };
 }

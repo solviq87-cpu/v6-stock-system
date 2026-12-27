@@ -20,7 +20,7 @@ const okFetchers = () => ({
     basis: [{ rule: '十四条件', verdict: '模拟通过' }],
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
-const run = patch => createCandidateChain({ role: 'view',
+const run = patch => createCandidateChain({ role: 'edit',
   expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } })
   .run({ poolId: 'p1', code: '600000' });
 
@@ -28,7 +28,7 @@ test('校验器 getter 抛错不崩、错误脱敏不泄手机号', () => {
   const evil = {};
   Object.defineProperty(evil, 'locked',
     { get() { throw new Error('boom 13800138000'); } });
-  const a = validateNoEvidenceCard('C20', evil, { role: 'view' });
+  const a = validateNoEvidenceCard('C20', evil, { role: 'edit' });
   assert.equal(a.status, 'error');
   assert.ok(!JSON.stringify(a).includes('13800138000'));
   const b = validateBoundCard('C04', evil);
@@ -38,9 +38,9 @@ test('校验器 getter 抛错不崩、错误脱敏不泄手机号', () => {
 
 test('ok:0/empty非布尔不报partial', () => {
   assert.equal(validateNoEvidenceCard('C20', { ok: 0, items: [1] },
-    { role: 'view' }).status, 'rejected');
+    { role: 'edit' }).status, 'rejected');
   assert.equal(validateNoEvidenceCard('C20', { empty: 'yes' },
-    { role: 'view' }).status, 'invalid');
+    { role: 'edit' }).status, 'invalid');
 });
 
 test('双端模拟 script 字符串不能伪造通过，候选页真样式仍通过', () => {

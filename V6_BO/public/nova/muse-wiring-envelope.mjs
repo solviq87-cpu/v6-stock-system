@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // 回包信封 schema 单一真源（架构收敛第二/三轮）。
 // 根因：各模块各自猜回包形态——标量/数组/矛盾信封（ok:true+error）/
 // 类型错位（items 是对象、total 与行数矛盾、时间垃圾）都被当正常数据。
@@ -548,6 +549,7 @@ function probeAllKeys(obj) {
   return out;
 }
 export function semanticsEntryGate(id, payload) {
+  if (retiredOwnerItem(id)) return {ok:false,state:'retired',reason:'原共享条件已取消，不计通过'};
   // batch73 信封重名单一真源：编号+顶层精确字段+值域合法才剔除
   // （FN080 failed 计数、EV10 invalidatedCount 等 21 编号），其余照常全量。
   payload = stripValidatedCollisions(id, payload).payload;
@@ -726,6 +728,9 @@ const safeJson = (v) => { try { return JSON.stringify(v); } catch { return undef
 
 export function writePostcondition(route, body = {}, back, opts = {}) {
   const fail = (reason) => ({ ok: false, reason });
+  if (typeof route==='string' && (route.startsWith('/api/lock/pending-') ||
+      route==='/api/settings/feishu' || route==='/api/feishu/probe'))
+    return fail('该写入口已撤销，不接受历史回读');
   const pass = (checked, sufficient = true) => ({ ok: true, checked, sufficient });
   if (!isPlain(back) && !Array.isArray(back)) return fail('回读缺失，后置条件无从核对');
   const env = validateEnvelope(Array.isArray(back) ? { items: back } : back);
@@ -919,11 +924,6 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       const bad = auth.rows.some((n) => n.id == null && n.deviceId == null);
       return bad ? fail('设备集合含非设备行（疑似 echo），不报成功')
         : pass('设备集合为权威集合（严格回读核对）', false);
-    }
-    case '/api/lock/pending-approve': {
-      if (body.req == null || body.req === '') return fail('待审批缺 req，无从核对');
-      const rows = auth.rows.filter((n) => idEqCanon(n.req ?? n.id ?? n.requestId, body.req));
-      return rows.length === 0 ? absenceOk('待审批已处理') : fail('权威集合仍含待审批请求');
     }
     case '/api/backtest': {
       const neg = (v) => typeof v === 'string' && /failed|failure|error|失败|错误/i.test(v);

@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // P3-A 剩余 77 条可自主项隔离闭环专项（2026-12-19）。全 mock，零真实调用。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,8 +14,8 @@ test('P3A77-1 四档互斥合计77且与medium+complex对账', () => {
     { total: 77, unique: 77, matchesRest: true, overlapsSimple: false });
 });
 
-test('P3A77-2 lock4隔离干跑done且失败终态不报成功', async () => {
-  for (const id of P3A77_GROUPS.lockDryRun) {
+test('P3A77-2 本人设备2项隔离干跑done且失败终态不报成功', async () => {
+  for (const id of P3A77_GROUPS.lockDryRun.filter(id=>!retiredOwnerItem(id))) {
     const r = await runLockDryRun(id, 'ok', { role: 'edit' });
     assert.equal(r.ok, true, id + JSON.stringify(r));
     assert.equal(r.state, 'done', id);
@@ -26,7 +27,7 @@ test('P3A77-2 lock4隔离干跑done且失败终态不报成功', async () => {
     assert.equal(dis.state, 'disabled', id); assert.equal(dis.calls, 0, id);
     const unk = await runLockDryRun(id, 'unknown', { role: 'edit' });
     assert.equal(unk.state, 'error-unknown', id); assert.equal(unk.ok, false, id);
-    if (id === 'FD064' || id === 'FD086') {
+    if (id === 'FD086') {
       const col = await runLockDryRun(id, 'collision', { role: 'edit' });
       assert.equal(col.ok, false, id + ' collision须不报成功');
       assert.notEqual(col.state, 'done', id);
@@ -36,8 +37,8 @@ test('P3A77-2 lock4隔离干跑done且失败终态不报成功', async () => {
   }
 });
 
-test('P3A77-3 query15只读隔离ok/view零调用/不一致不报ok', async () => {
-  for (const id of P3A77_GROUPS.queryRead) {
+test('P3A77-3 当前查询9项只读隔离ok/view零调用/不一致不报ok', async () => {
+  for (const id of P3A77_GROUPS.queryRead.filter(id=>!retiredOwnerItem(id))) {
     const r = await runQueryIsolated(id, { role: 'edit' });
     assert.equal(r.ok, true, id + JSON.stringify(r));
     assert.equal(r.state, 'isolated-query-ok', id);
@@ -98,13 +99,16 @@ test('P3A77-6 sensitive23 fail-closed零调用', async () => {
 test('P3A77-7 全77聚合隔离证据', async () => {
   const out = await runP3a77Isolated({ role: 'edit' });
   assert.equal(out.length, 77);
-  assert.ok(out.every((r) => r.ok && r.proof === 'isolated'
+  assert.equal(out.filter(r=>r.ok).length,69);
+  assert.equal(out.filter(r=>r.state==='retired').length,8);
+  assert.ok(out.every(r=>retiredOwnerItem(r.id)?r.state==='retired'&&!r.ok:r.ok));
+  assert.ok(out.every((r) => r.proof === 'isolated'
     && r.countsAsReal === false), JSON.stringify(out.filter((r) => !r.ok)));
 });
 
 // 红队 P3-A H4 永久回归：直调未知场景零调用不假 done。
 test('P3A77-8 H4 runLockDryRun未知场景unsupported零调用', async () => {
-  for (const id of P3A77_GROUPS.lockDryRun)
+  for (const id of P3A77_GROUPS.lockDryRun.filter(id=>!retiredOwnerItem(id)))
     for (const bogus of ['bogus', 'OK', ' ok', 'replay', ['ok'], null, 0,
         Object.create(null), Symbol('x')]) {
       const r = await runLockDryRun(id, bogus, { role: 'edit' });

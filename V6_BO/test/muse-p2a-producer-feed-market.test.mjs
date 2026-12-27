@@ -15,6 +15,15 @@ const HISTORY = {"tradeDay": "2026-12-18", "fetchedAt": "2026-12-19T14:16:00.623
 const TENCENT = [{"code": "600000", "price": 10.41}, {"code": "000001", "price": 11.7}, {"code": "300750", "price": 205.3}, {"code": "600519", "price": 1516.44}, {"code": "601318", "price": 53.69}, {"code": "002594", "price": 74.45}, {"code": "600036", "price": 42.78}, {"code": "000858", "price": 76.15}, {"code": "601899", "price": 25.04}, {"code": "002415", "price": 35.75}, {"code": "688981", "price": 120.15}, {"code": "300059", "price": 17.94}, {"code": "000001", "price": 3619.74}, {"code": "399001", "price": 10722.55}, {"code": "399006", "price": 2338.39}, {"code": "000300", "price": 3990.7}, {"code": "000688", "price": 1343.9}];
 const clone = o => JSON.parse(JSON.stringify(o));
 const row = (r, id) => r.rows.find(x => x.id === id);
+const retired = ['FD050','FD083','FD084'];
+function checkRetired(r){
+  assert.equal(r.rows.length,45);
+  assert.deepEqual([...r.other].sort(),retired);
+  for(const id of retired){
+    assert.equal(row(r,id).deepState,'retired',id);
+    assert.ok(!r.consumed.includes(id)&&!r.convertibleCandidates.includes(id),id);
+  }
+}
 
 test('B4 45 分区互斥：行情可供 16 + 后端真值缺失 29', () => {
   assert.equal(B4_MARKET_IDS.length, 16);
@@ -25,7 +34,7 @@ test('B4 45 分区互斥：行情可供 16 + 后端真值缺失 29', () => {
     assert.ok(B4_BACKEND_MISSING[id].length > 4, id);
 });
 
-test('真实 2026-12-18 历史逐条：consumed 15 / undetermined 1 / missing 29', () => {
+test('真实 2026-12-18 历史逐条：consumed 15 / undetermined 1 / missing 26 / 3 项已取消', () => {
   // 双源交叉（录制值）：腾讯现价与新浪逐股差 0；池行名与新浪名册一致
   for (const q of HISTORY.stocks) {
     const t = TENCENT.find(x => x.code === q.code);
@@ -45,8 +54,8 @@ test('真实 2026-12-18 历史逐条：consumed 15 / undetermined 1 / missing 29
     'FD182', 'FD196', 'FD200', 'FD225', 'FD229']);
   assert.deepEqual(r.weak, ['FD161']); // condition 可省略、实际缺席
   assert.deepEqual(r.undetermined, ['FD173']); // coverage 分母不臆造
-  assert.deepEqual([...r.missing].sort(), [...B4_BACKEND_IDS].sort());
-  assert.deepEqual(r.other, []);
+  assert.deepEqual([...r.missing].sort(), B4_BACKEND_IDS.filter(id=>!retired.includes(id)).sort());
+  checkRetired(r);
   assert.equal(r.convertibleCandidates.length, 15);
   assert.equal(r.success, false);
   assert.equal(r.countsAsReal, false);
@@ -71,12 +80,12 @@ test('真实 2026-12-18 历史逐条：consumed 15 / undetermined 1 / missing 29
     assert.ok(row(r, id).missingReason, id);
 });
 
-test('反例·空历史：45 全 missing，空池不冒充供数', () => {
+test('反例·空历史：42 缺失，3 项已取消，空池不冒充供数', () => {
   const r = feedB4MarketHistory({ tradeDay: '2026-12-18',
     fetchedAt: HISTORY.fetchedAt });
   assert.deepEqual(r.consumed, []);
-  assert.equal(r.missing.length, 45);
-  assert.deepEqual(r.other, []);
+  assert.equal(r.missing.length, 42);
+  checkRetired(r);
   assert.deepEqual(r.convertibleCandidates, []);
 });
 

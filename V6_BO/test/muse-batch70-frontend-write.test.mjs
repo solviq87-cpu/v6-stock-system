@@ -298,6 +298,6 @@ test('batch70-5 runtime.api 写守卫', async () => {
     layer.api('/api/state', { role: 'view', method: ['GET'] }),
     /permission-denied/);
   // GET 出口大写归一
-  const got = await layer.api('/api/state', { role: 'view', method: ' get ' });
+  const got = await layer.api('/api/state', { role: 'edit', method: ' get ' });
   assert.equal(got.method, 'GET');
 });

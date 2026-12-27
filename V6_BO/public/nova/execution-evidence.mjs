@@ -18,7 +18,7 @@ export function paperEvidenceDay(ctx,now=Date.now()){
 export function readExecutionChecklist(value,{day,role,now=Date.now(),persisted=false}={}){
  day=executionDay(day);
  const unavailable=reason=>({day,status:'unknown',items:[],missing:[reason],reason,generatedAt:null});
- if(role!=='edit')return {day,status:'private',items:[],missing:[],reason:'执行状态仅向已认证的编辑身份开放',generatedAt:null};
+ if(role!=='edit')return {day,status:'private',items:[],missing:[],reason:'执行状态仅向已验证的本人开放',generatedAt:null};
  if(!day||value?.protocol!=='paper-execution-checklist-v1'||executionDay(value.day)!==day||value.account!=='pool'||
    !time(value.generatedAt,now)||!Array.isArray(value.items)||value.items.length>1000)
   return unavailable('后台执行清单的日期或证据尚未完成核对');
@@ -38,7 +38,7 @@ export function readExecutionChecklist(value,{day,role,now=Date.now(),persisted=
 export function readExecutionReport(value,{day,role,now=Date.now()}={}){
  day=executionDay(day);
  const unavailable=reason=>({day,status:'unknown',report:null,reason});
- if(role!=='edit')return {day,status:'private',report:null,reason:'执行日报仅向已认证的编辑身份开放'};
+ if(role!=='edit')return {day,status:'private',report:null,reason:'执行日报仅向已验证的本人开放'};
  if(!day||!value||executionDay(value.day)!==day)return unavailable('所选日期的持久执行日报尚未返回');
  if(value.status!=='observed'||!value.report)return {day,status:value.status==='missing'?'missing':'unknown',report:null,
   reason:[text(value.reason),...list(value.missing).filter(v=>typeof v==='string')].filter(Boolean).join('；')||'持久执行日报尚未完成核验'};

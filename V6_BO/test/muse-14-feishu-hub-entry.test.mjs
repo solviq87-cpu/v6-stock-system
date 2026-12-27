@@ -161,5 +161,5 @@ test('页面注入:localStorage 探活挂载+状态只读面在位', () => {
   assert.match(html, /feishuNotifyStorage: \(\(\) => \{/);
   assert.match(html, /__fayo_feishu_notify_probe__/);
   assert.match(html, /__FAYO_FEISHU_NOTIFY_STATUS__/);
-  assert.match(html, /恒 not_sent:真实通道待本人服务端配置/);
+  assert.match(html, /本页仅核对站内记录，不外发。私密飞书状态请在设置中核验。/);
 });

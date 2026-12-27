@@ -439,10 +439,10 @@ test('真值核对② 守卫白名单审计：14 项判定如实，不冒充后�
   // RT042 标 V 但守卫 edit-only/写需 edit：冲突待裁决
   assert.equal(get('RT042', 'GET').verdict, 'conflict');
   assert.equal(get('RT042', 'POST').verdict, 'conflict');
-  // RT041 GET M 无角色映射，守卫却 view/edit 均放行
+  // RT041 GET M 原字母未裁决，守卫仅允许本人，旧查看身份必须拒绝
   assert.equal(get('RT041', 'GET').verdict, 'letter-semantics-undefined');
   assert.deepEqual(get('RT041', 'GET').guard,
-    { view: 'allow', edit: 'allow' });
+    { view: 'unknown-role', edit: 'allow' });
   // 其余 POST 路由守卫白名单根本没有：edit 也 unknown-route
   for (const id of ['FN040', 'FN042', 'FN043', 'FN044', 'FN045',
     'FN046', 'FN097', 'RT065', 'RT071'])

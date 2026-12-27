@@ -1,3 +1,4 @@
+import { archiveSessionRole } from './muse-wiring-permissions.mjs';
 // 任务A：扩真实历史供数批量验证 326（2026-12-19 周六，交易日
 // 2026-12-18 收盘）。真实取数（零费用免费接口）：新浪多股报价+
 // 五档/指数/日K/5分钟K/周K/月K/行业板块/主力日级 MoneyFlow，
@@ -225,7 +226,7 @@ export function parseLedgerIds(md) {
   return [...new Set(ids)];
 }
 
-export async function runBatchA({ ledgerText } = {}) {
+export async function runBatchA({ ledgerText, session } = {}) {
   const supply = await fetchSupply();
   const table = buildRouteTable(supply);
   const roster = {};
@@ -235,7 +236,7 @@ export async function runBatchA({ ledgerText } = {}) {
     if (!supply.indexSymbols.includes(q.symbol)) roster[q.code] = q.name;
   for (const r of [...supply.ztPool, ...supply.zbPool]) roster[r.c] = r.n;
   const mount = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY,
       now: Date.now(), roster }) });
   const injected = mount.injectRealPayloads(table, {

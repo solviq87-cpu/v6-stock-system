@@ -204,9 +204,9 @@ test('revoked identity prevents writes and prevents a private readback from bein
   const {createParticipationActions}=await view;let authorized=false,writes=0;
   const session=createParticipationActions({authorized:()=>authorized,requestId:()=> 'private-1',
     write:async()=>{writes++;authorized=false;return {ok:true};},read:async()=>response()});
-  await assert.rejects(session.submit({action:'preferences',positionId:'p',muted:true},7),/编辑身份/);
+  await assert.rejects(session.submit({action:'preferences',positionId:'p',muted:true},7),/本人会话/);
   assert.equal(writes,0);authorized=true;
-  await assert.rejects(session.submit({action:'preferences',positionId:'p',muted:true},7),/保存期间编辑身份/);
+  await assert.rejects(session.submit({action:'preferences',positionId:'p',muted:true},7),/保存期间本人会话/);
   assert.equal(writes,1);
 });
 

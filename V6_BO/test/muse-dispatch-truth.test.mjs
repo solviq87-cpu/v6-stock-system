@@ -1,4 +1,5 @@
 // 三派发唯一真源路由表：归属去重判定回归（离线，不签收）。
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -102,7 +103,17 @@ test('成员表与三派发实际派发交叉核对（空载荷）', () => {
   for (const id of DISPATCH_MEMBERSHIP_IDS.integrated) {
     const r = dispatchIntegrated(id, {});
     assert.notEqual(r.state, 'undecided', `integrated ${id}`);
-    assert.notEqual(r.wired, false, `integrated ${id}`);
+    if(retiredOwnerItem(id)) assert.equal(r.wired, false, id);
+    else assert.notEqual(r.wired, false, `integrated ${id}`);
+    if (retiredOwnerItem(id)) {
+      assert.equal(r.state, 'retired', id);
+      assert.equal(r.ok, false, id);
+      assert.equal(r.countsAsReal, false, id);
+      assert.equal(r.realPost, false, id);
+      assert.equal(r.calls, 0, id);
+      assert.equal(r.applyCount, 0, id);
+      assert.equal(r.acceptance, 'not-formally-accepted', id);
+    }
   }
   for (const id of DISPATCH_MEMBERSHIP_IDS.batch72)
     assert.ok(batch72RouteFor(id), `batch72 ${id}`);

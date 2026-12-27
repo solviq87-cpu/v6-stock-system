@@ -13,7 +13,7 @@ const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const val=value=>finite(value)?format(value):'未知';
 const yuan=value=>finite(value)?money(value)+' 元':'未知';
 const percent=value=>finite(value)?format(value,2)+'%':'未知';
-const edit=ctx=>ctx.role==='edit'||ctx.role===undefined&&ctx.canEdit===true;
+const edit=ctx=>ctx.role==='edit';
 const category={data:'数据',market:'市场',stock:'个股',portfolio:'组合',strategy:'策略',execution:'执行',system:'系统'};
 const severity={critical:'关键风险',warning:'需要处理',unknown:'风险未知',info:'一般信息'};
 const levels={1:'一级：风险苗头',2:'二级：风险积累',3:'三级：风险触发',4:'四级：紧急防御'};
@@ -62,7 +62,7 @@ function watchConnectivity(ctx,invalidate,refresh){
 }
 
 async function read(ctx,{accountId='pool',code,signal}={}){
-  if(!edit(ctx))throw Error('编辑身份可查看账户风险');
+  if(!edit(ctx))throw Error('请登录后查看账户风险');
   const query=new URLSearchParams({account:accountId});if(code)query.set('code',code);
   const reply=await ctx.api('/api/risk-workbench?'+query,{signal:signal||ctx.signal});
   if(reply?.ok!==true)throw Error(reply?.error||'未取得同一账户的完整风险回执');
@@ -691,7 +691,7 @@ export function manualHoldingsPanel(report,ctx){
 
 export function renderRiskWorkbench(ctx){
   const host=h('div',{class:'fy-stack','data-risk-workbench':true});
-  if(!edit(ctx))return h('section',{class:'fy-empty'},h('h2',{},'这是你的私人工作区'),note('编辑身份可查看账户风险与提醒记录。'));
+  if(!edit(ctx))return h('section',{class:'fy-empty'},h('h2',{},'这是你的私人工作区'),note('请登录后查看账户风险与提醒记录。'));
   let accountId='pool',epoch=0,activeCategory='',lastRead=0,busy=false,controller=null;
   const chooser=h('select',{class:'fy-input','aria-label':'风险账户'},h('option',{value:'pool'},'A·跟单盘'),h('option',{value:'pre'},'B·预选盘'));
   const content=h('div',{class:'fy-stack'},unknown('正在读取原账户风险证据…'));
@@ -771,7 +771,7 @@ export function renderRiskWorkbench(ctx){
       riskRuntimePanel(report));
     for(const node of content.querySelectorAll('details[id]'))if(open.has(node.id))node.open=true;
   };
-  function clear(message='编辑身份可查看账户风险与提醒记录。'){
+  function clear(message='请登录后查看账户风险与提醒记录。'){
     epoch++;controller?.abort();dropReceipt();report=null;busy=false;lastRead=0;content.replaceChildren(unknown(message));
   }
   async function load(){

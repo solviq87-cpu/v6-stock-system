@@ -242,7 +242,7 @@ test('G14 候选链: 池成员行旧日期不得冒充当日成员', async () =>
   const bar = { code: '600000', date: '2026-12-18', open: 10, high: 10.5,
     low: 9.5, close: 10.2, volume: 1000 };
   const make = member => createCandidateChain({
-    role: 'view', expectedDate: '2026-12-18', fetchers: {
+    role: 'edit', expectedDate: '2026-12-18', fetchers: {
       market: async () => ({ date: '2026-12-18', summary: 'm', index: 3000 }),
       pool: async () => ({ date: '2026-12-18', poolId: 'p1',
         members: [member] }),

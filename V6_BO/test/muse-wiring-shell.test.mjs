@@ -5,7 +5,8 @@ import { cardShell, createCardSession, poolBoard, evidenceBoard, confirmWrite, l
 test('卡外壳：模拟盘只读路由已接线', () => {
   assert.equal(cardShell('C10','edit').canQuery, true);
   assert.equal(cardShell('C10','view').canQuery, false);
-  assert.equal(cardShell('C01','view').canQuery, true);
+  assert.equal(cardShell('C01','view').canQuery, false);
+  assert.equal(cardShell('C01','edit').canQuery, true);
   assert.equal(cardShell('C01').canQuery, false);
   assert.throws(() => cardShell('C99'));
 });

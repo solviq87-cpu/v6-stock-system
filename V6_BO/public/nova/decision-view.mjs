@@ -243,7 +243,7 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
   execution=readExecutionChecklist(ctx.decisionPayload?.executionChecklist,{day:board.day,role:ctx.role});
   const items=[...execution.items].sort((a,b)=>Number(b.state==='risk-pending')-Number(a.state==='risk-pending')).slice(0,3);
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
-   [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
+   [h('li',{'data-execution-state':execution.status},execution.status==='private'?'请登录后查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
   paintCoverage();
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:

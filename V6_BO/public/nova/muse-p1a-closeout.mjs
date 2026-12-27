@@ -1496,19 +1496,21 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
     remaining };
 }
 
-// 剩余条数（机器可核）：接线 116 ≠ 签收；真实回包 116 全未验。
+// 保留历史 116 项。已撤销的审批不列作接线、签收或待补真实回包。
 export function p1aRemaining() {
   const s = p1aClassificationSummary();
-  return { total: s.total, wired: s.total,
-    extractorWired: P1A_EXTRACTOR_IDS.length
-      + P1A_SPEC_EXTRACTOR_IDS.length,
-    dedicatedExtractorWired: P1A_EXTRACTOR_IDS.length,
+  const retiredIds = P1A_EXTRACTOR_IDS.filter(id => id === 'FN072');
+  const active = s.total - retiredIds.length;
+  const dedicated = P1A_EXTRACTOR_IDS.length - retiredIds.length;
+  return { total: s.total, wired: active, retiredIds,
+    extractorWired: dedicated + P1A_SPEC_EXTRACTOR_IDS.length,
+    dedicatedExtractorWired: dedicated,
     specExtractorWired: P1A_SPEC_EXTRACTOR_IDS.length,
-    codeCompleteAwaitingIntegration: s.simple,
+    codeCompleteAwaitingIntegration: s.simple - retiredIds.length,
     extractionRemaining: s.medium, blockedBackendOrExternal: s.complex,
     complexExtractionWired: P1A43_COMPLEX22_IDS.length,
     sourceOrExternalBlocked: P1A43_COMPLEX22_IDS.length,
-    realPayloadUnverified: s.total, formallyAcceptedNew: 0 };
+    realPayloadUnverified: active, formallyAcceptedNew: 0 };
 }
 
 // P1-A43 43 条子集派发：与 dispatchP1a 同一真源（中等21+复杂22

@@ -45,17 +45,17 @@ test('G03 路由板块行:pct999/负量/非法日历/同股同日重复过滤', 
     { code: '000001', date: today, pct: 999 },
     { code: '000002', date: today, volume: -1 },
     { code: '000003', date: '2026-02-30' },
-    { ...good }]), 'view')[0];
+    { ...good }]), 'edit')[0];
   assert.equal(r.state, 'partial');
   assert.equal(r.rows.length, 1);
-  assert.equal(boards.boardFromRoutes(defs, wrap([good]), 'view')[0].state, 'ok');
+  assert.equal(boards.boardFromRoutes(defs, wrap([good]), 'edit')[0].state, 'ok');
 });
 
 test('G04 路由板块:载荷生成时点在未来不ok不透传行', () => {
   const defs = [{ key: 'k', label: 'L', route: '/api/auction-log' }];
   const r = boards.boardFromRoutes(defs, { '/api/auction-log':
     { ok: true, generatedAt: future,
-      rows: [{ code: '600000', date: today }] } }, 'view')[0];
+      rows: [{ code: '600000', date: today }] } }, 'edit')[0];
   assert.equal(r.state, 'error');
   assert.equal(r.rows.length, 0);
 });

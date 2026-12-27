@@ -87,14 +87,15 @@ test('pool group folding persists via localStorage-shaped storage',()=>{
  writePoolGroupOpen('精选与扫描',true,broken); // must not throw
 });
 
-test('wiring: home cards, locked pools, review date, drawer MA/nine-axis',()=>{
+test('wiring: home cards, owner-only pools, review date, drawer MA/nine-axis',()=>{
  const market=read('market.js'),home=read('home-layout.js'),terminal=read('terminal-workbench.js');
  assert.match(home,/data-home-focused/);
  assert.match(home,/data-home-nextplan/);
  assert.match(home,/data-holding-scope':'declared'/);
  assert.match(home,/navigate\('opportunities','focused'\)/);
- assert.match(market,/data-pool-locked/);
- assert.match(market,/需编辑身份，只读不可进入/);
+ assert.doesNotMatch(market,/data-pool-locked|只读不可进入/);
+ assert.match(market,/opportunityPoolGroups\(POOLS,ctx.role\)/);
+ assert.match(market,/请先验证本人身份/);
  assert.match(market,/writePoolGroupOpen\(label,details\.open\)/);
  assert.match(market,/复盘历史日期/);
  assert.match(market,/retainedReviewUrl\(day,'paired'\)/);

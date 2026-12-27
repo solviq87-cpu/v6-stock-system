@@ -238,6 +238,8 @@ export function cardGapEvidenceSummary(payloadByCard = {}, ctx = {}) {
     dispatchQueue: gapDispatchQueue(),
     totals: { ...gaps.totals,
       missingFieldInstances: display.missingFieldInstances,
+      retiredInstances: display.retiredInstances,
+      retiredUniqueFields: display.retiredUniqueFields,
       invalidFieldInstances: display.invalidFieldInstances,
       rejectedFieldInstances: display.rejectedFieldInstances,
       noteFieldsAbsentTotal: display.noteFieldsAbsentTotal,
@@ -265,7 +267,7 @@ export function formatCardGapSummary(summary) {
   const t = summary.totals;
   return `40卡 gap：${dist(summary.byGapVerdict)}；`
     + `归属 ${dist(summary.ownerQueue)}；tier ${dist(summary.byTier)}；`
-    + `缺契约字段实例 ${t.missingFieldInstances}、note未见 ${t.noteFieldsAbsentTotal}、`
+    + `缺契约字段实例 ${t.missingFieldInstances}、已取消 ${t.retiredInstances}、note未见 ${t.noteFieldsAbsentTotal}、`
     + `skipped ${t.skippedRouteInstances}、extra ${t.extraRouteInstances}、`
     + `贴载荷不计 ${t.payloadNotCountedInstances}、`
     + `语义未知实例 ${t.semanticUnknownInstances}`

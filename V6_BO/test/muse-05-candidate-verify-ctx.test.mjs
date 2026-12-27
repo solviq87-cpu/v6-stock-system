@@ -37,8 +37,9 @@ test('候选页传参：verify/evidence/cardGap 未知角色 unknown 且带 now/
 test('行为：unknown skipped 不少报，串日字段带 tradeDay 判 stale', () => {
   const skipped = (role) => cardGapCentral({}, { role })
     .totals.skippedRouteInstances;
-  assert.ok(skipped('unknown') > skipped('view'),
-    `unknown ${skipped('unknown')} 应 > view ${skipped('view')}`);
+  assert.equal(skipped('unknown'), 126);
+  assert.equal(skipped('view'), skipped('unknown'), '撤销查看权限后全部路由跳过');
+  assert.ok(skipped('edit') < skipped('unknown'), '只有所有者可请求');
   const now = Date.parse('2026-12-19T10:00:00+08:00');
   const payload = { '/api/state': { snapshotDay: '20261218',
     marketClock: { day: '2026-12-18' } } };
@@ -59,6 +60,9 @@ test('行为：unknown skipped 不少报，串日字段带 tradeDay 判 stale', 
   const evView = evidenceBoard({ '/api/v6/matches':
     { items: [{ code: '600000', pattern: '箱体突破', date: '2026-12-19' }] } },
     'view');
-  assert.ok(evView.patterns.some(p => p.rows.length > 0),
-    '对照：view 口径确会计命中，unknown 须与之区分');
+  assert.ok(evView.patterns.every(p => p.state === 'forbidden' && p.rows.length === 0));
+  const owner = evidenceBoard({ '/api/v6/matches':
+    { items: [{ code: '600000', pattern: '箱体突破', date: '2026-12-19' }] } },
+    'edit');
+  assert.ok(owner.patterns.some(p => p.rows.length > 0), '所有者可见本人证据');
 });

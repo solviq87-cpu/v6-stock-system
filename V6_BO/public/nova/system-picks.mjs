@@ -6,6 +6,7 @@ export function partitionResearchPicks(picks){
  return {selected,observed,count:selected.length||null};
 }
 export function opportunityPoolGroups(pools,role){
+ if(role!=='edit')return [];
  const membership=[
   ['精选与扫描',['ranked','quant','matches','scan','conditions']],
   ['盘中与短线',['intraday','auction','preseal','shortline','movement','focused']],

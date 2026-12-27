@@ -55,13 +55,13 @@ test('写回读不一致不报成功；未注入不假执行', async () => {
     body: { action: 'start', accountId: 'paper-a' }, confirmed: true, subject: 'u1', idempotencyKey: 'key-0003' })).state, 'missing');
 });
 
-test('入口候选四步不切生产；RT095冲突如实不放开', () => {
-  const plan = candidateEntryPlan('view');
+test('入口候选四步不切生产；RT095撤销查看授权', () => {
+  const plan = candidateEntryPlan('edit');
   assert.equal(plan.productionSwitch, false);
   assert.deepEqual(plan.steps.map(s => s.step), ['market', 'pools', 'stock', 'kline']);
   assert.ok(plan.steps.every(s => s.fdFields > 0));
   const rt = rt095Status();
-  assert.equal(rt.state, 'conflict-pending-main');
+  assert.equal(rt.state, 'retired-view-grant');
   assert.equal(rt.viewAllowed, false); assert.equal(rt.editAllowed, true);
   assert.equal(closureBatch3Summary().level, 'partial');
 });

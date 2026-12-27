@@ -27,10 +27,10 @@ test('D1 63规格提取器全接owner：空载荷逐字段missing无恒awaiting'
     assert.equal(r.acceptance, 'not-formally-accepted', id);
   }
   const rem = p1aRemaining();
-  assert.equal(rem.extractorWired, 116);
-  assert.equal(rem.dedicatedExtractorWired, 53);
+  assert.equal(rem.extractorWired, 115);
+  assert.equal(rem.dedicatedExtractorWired, 52);
   assert.equal(rem.specExtractorWired, 63);
-  assert.equal(rem.realPayloadUnverified, 116);
+  assert.equal(rem.realPayloadUnverified, 115);
 });
 
 test('D2 真实历史2026-12-18指数经路由表提取判定，串路由拒绝借用', () => {
@@ -116,7 +116,12 @@ test('D5 206遮蔽全双跑取严：影子明确拒绝降counting，missing不�
   const shadowed = DISPATCH_TRUTH_ROWS.filter(r => r.shadowed.length);
   assert.equal(shadowed.length, 206);
   assert.equal(shadowed.filter(r => r.dualRunRecommended).length, 144);
-  const m = createLiveEntryMount({ getSessionRole: () => 'view',
+  const old = createLiveEntryMount({ getSessionRole: () => 'view' })
+    .dispatchLive('RT002', { manualText: '{"role":"edit","executed":true}' });
+  assert.equal(old.countingVerdict, 'rejected');
+  assert.equal(old.owner, null);
+  assert.deepEqual(old.supplementary, []);
+  const m = createLiveEntryMount({ getSessionRole: () => 'edit',
     getCtx: () => ({}) });
   // 非dualRun的62条之一RT002：影子现在真跑（counts=false）
   const rt = m.dispatchLive('RT002',

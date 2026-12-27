@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // P3-A 入口异步展示适配（中央集成路5，2026-12-19，#1149 本地源）。
 // 范围：已接 19（lockDryRun4+queryRead15，候选页已异步展示）
 // + 内部 50（pool35+sensitive15，候选页此前只有同步贴标、
@@ -115,6 +116,12 @@ function readResult(result) {
   return out;
 }
 
+function retired(meta) {
+  return Object.freeze({...undecided(meta.id,meta.group,meta.tier,'retired'),
+    state:'retired',applyCount:0,callCount:0,writeState:'not-executed',
+    text:meta.id+' 旧共享条件已取消，不执行，不计通过。'});
+}
+
 function undecided(id, group, tier, reasonCode) {
   const label = group === 'internal50' ? 'P3-A内部50'
     : group === 'wired19' ? 'P3-A19' : 'P3-A';
@@ -139,6 +146,7 @@ function undecided(id, group, tier, reasonCode) {
 export function p3a69DisplayModel(id, result) {
   const meta = p3a69Group(id);
   if (!meta) return undecided(normId(id), null, null, 'not-p3a69');
+  if (retiredOwnerItem(meta.id)) return retired(meta);
   const r = readResult(result);
   if (!r) return undecided(meta.id, meta.group, meta.tier,
     'missing-or-accessor-result');
@@ -276,6 +284,7 @@ function optValue(opts, key) {
 export async function runP3a69EntryDisplay(id, opts = {}) {
   const meta = p3a69Group(id);
   if (!meta) return undecided(normId(id), null, null, 'not-p3a69');
+  if (retiredOwnerItem(meta.id)) return retired(meta);
   const role = optValue(opts, 'role');
   if (role.accessor || role.value !== 'edit')
     return Object.freeze({ ...undecided(meta.id, meta.group,

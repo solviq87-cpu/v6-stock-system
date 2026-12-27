@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // P3-A19+ 写链定性专项：身份/落库/ack 契约逐条、隔离闭环补全、
 // 零真实 POST。ok 只表隔离证据，契约恒待主工程确认、签收新增 0。
 import test from 'node:test';
@@ -20,6 +21,9 @@ test('P3A19-1 19条=medium19=lock4+query15零重叠，逐条契约齐全', () =>
   for (const id of P3A19_IDS) {
     const c = classifyP3a19(id);
     assert.equal(c.id, id);
+    if(retiredOwnerItem(id)){
+      assert.equal(c.state,'retired');assert.equal(c.route,null);assert.equal(c.method,null);continue;
+    }
     assert.ok(c.route.startsWith('/api/'), id);
     assert.ok(c.field && c.ack.binding && c.ack.fields.length, id);
     assert.equal(c.ack.contractConfirmed, false, id);
@@ -36,6 +40,7 @@ test('P3A19-1 19条=medium19=lock4+query15零重叠，逐条契约齐全', () =>
 
 test('P3A19-2 落库定性分档：lock真写/pending身份查询/计算扫描未确认', () => {
   for (const id of P3A19_LOCK_IDS) {
+    if(retiredOwnerItem(id)){assert.equal(P3A19_CONTRACT[id].state,'retired');continue;}
     const c = P3A19_CONTRACT[id];
     assert.equal(c.persistence.kind, 'state-changing-write', id);
     assert.equal(c.persistence.idempotencyKeyRequired, true, id);
@@ -46,17 +51,17 @@ test('P3A19-2 落库定性分档：lock真写/pending身份查询/计算扫描�
   for (const id of P3A19_QUERY_IDS)
     kinds[id] = P3A19_CONTRACT[id].persistence.kind;
   assert.equal(Object.values(kinds)
-    .filter((k) => k === 'identity-sensitive-query').length, 6);
+    .filter((k) => k === 'retired').length, 6);
   assert.equal(kinds.FN108, 'scan-unconfirmed');
   assert.equal(kinds.FN105, 'scan-unconfirmed');
   assert.equal(kinds.FN101, 'probe-unconfirmed');
   for (const id of P3A19_QUERY_IDS) {
+    if(retiredOwnerItem(id)){assert.equal(kinds[id],'retired');continue;}
     assert.equal(P3A19_CONTRACT[id].persistence.idempotencyKeyRequired,
       null, id); // 未确认落库不预设幂等口径
     assert.match(P3A19_CONTRACT[id].persistence.note, /不得按纯只读/, id);
   }
-  assert.deepEqual(P3A19_CONTRACT.FD064.ack.collisionPaths,
-    ['ack.state', 'readback.stats.pending']);
+  assert.equal(P3A19_CONTRACT.FD064.route,null);
   assert.deepEqual(P3A19_CONTRACT.FD086.ack.collisionPaths, ['ack.revoked']);
 });
 
@@ -80,7 +85,11 @@ test('P3A19-3 ack形态匹配只报pending契约，自报确认不采信', () =>
   assert.equal(probes.length, 19);
   for (const [id, input] of probes) {
     const r = judgeP3a19Ack(id, input);
-    assert.equal(r.contractShape, 'match', id + JSON.stringify(r));
+    if(retiredOwnerItem(id)){
+      assert.equal(r.state,'retired');assert.equal(r.contractShape,'mismatch');
+      assert.equal(r.ok,false);assert.equal(r.realPost,false);continue;
+    }
+    assert.equal(r.contractShape,'match',id+JSON.stringify(r));
     assert.equal(r.state, 'pending-backend-contract', id);
     assert.equal(r.ok, false, id);
     assert.equal(r.countsAsReal, false, id);
@@ -123,7 +132,7 @@ test('P3A19-4 ack反例逐条不放行：串绑/残留/漂移/拒绝信封', () 
     assert.notEqual(r.state, 'pending-backend-contract', id);
   }
   assert.equal(judgeP3a19Ack('XX', {}).state, 'invalid');
-  assert.equal(judgeP3a19Ack('FD065', null).state, 'invalid');
+  assert.equal(judgeP3a19Ack('FD065', null).state, 'retired');
 });
 
 test('P3A19-5 字段独立性：064/065、094/095、086 revoked直核', () => {
@@ -147,6 +156,7 @@ test('P3A19-6 FD085 conflict全链补全：非法异载荷POST前拒+仓层冲�
 test('P3A19-7 query计数诚实：3调用=2一致+1漂移探针，同一证据单元', async () => {
   for (const id of P3A19_QUERY_IDS) {
     const r = await runQueryRepeatLoop(id, { role: 'edit', scenario: 'ok' });
+    if(retiredOwnerItem(id)){assert.equal(r.state,'retired');assert.equal(r.calls,0);continue;}
     assert.equal(r.ok, true, id);
     assert.equal(r.scenario, 'ok', id);
     assert.equal(r.calls, 3, id);
@@ -154,13 +164,13 @@ test('P3A19-7 query计数诚实：3调用=2一致+1漂移探针，同一证据�
     assert.equal(r.evidenceUnits, 1, id);
     assert.notEqual(r.state, 'done', id);
   }
-  const bad = await runQueryRepeatLoop('FN055',
+  const bad = await runQueryRepeatLoop('FN086',
     { role: 'edit', scenario: 'conflict' });
   assert.equal(bad.state, 'unsupported-scenario');
   assert.equal(bad.calls, 0);
 });
 
-test('P3A19-8 隔离闭环19/19+零真实POST（fetch/XHR计数桩）', async () => {
+test('P3A19-8 隔离执行11项，撤销8项+零真实POST（fetch/XHR计数桩）', async () => {
   let fetchCalls = 0;
   const origFetch = globalThis.fetch;
   const origXHR = globalThis.XMLHttpRequest;
@@ -170,8 +180,8 @@ test('P3A19-8 隔离闭环19/19+零真实POST（fetch/XHR计数桩）', async ()
     const r = await runP3a19Isolated({ role: 'edit' });
     assert.equal(r.total, 19);
     assert.equal(r.unique, 19);
-    assert.equal(r.okCount, 19, JSON.stringify(r.results.filter((x) => !x.ok)));
-    assert.equal(r.ok, true);
+    assert.equal(r.okCount, 11, JSON.stringify(r.results.filter((x) => !x.ok)));
+    assert.equal(r.ok,false);assert.equal(r.retiredCount,8);assert.equal(r.state,'partial-with-retired-items');
     assert.equal(r.independence.ok, true);
     assert.equal(r.transport, 'in-memory-mock-only');
     assert.equal(r.realPost, false);
@@ -180,6 +190,7 @@ test('P3A19-8 隔离闭环19/19+零真实POST（fetch/XHR计数桩）', async ()
     assert.equal(r.formallyAcceptedNew, 0);
     assert.equal(r.formalSignoff, '453/1229');
     for (const x of r.results) {
+      if(retiredOwnerItem(x.id)){assert.equal(x.ok,false);assert.equal(x.calls,0);assert.equal(x.state,'retired');continue;}
       assert.equal(x.ackShape, 'match', x.id);
       assert.equal(x.contractState, 'pending-backend-contract', x.id);
       if (x.tier === 'queryRead') assert.notEqual(x.state, 'done', x.id);

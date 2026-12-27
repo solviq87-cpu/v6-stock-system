@@ -155,7 +155,7 @@ test('脱敏归一：复数/leet/自然语言/空格卡号', () => {
 });
 
 test('权限回读路由与写规格 per-action', () => {
-  assert.equal(permissionFor('edit', 'GET', '/api/lock/pending-list').allow, true);
+  assert.equal(permissionFor('edit', 'GET', '/api/lock/pending-list').allow, false);
   assert.equal(permissionFor('view', 'GET', '/api/lock/pending-list').allow, false);
   assert.equal(planWrite({ route: '/api/holdings', role: 'edit', body: { action: 'add' } }).ok, false);
   assert.equal(planWrite({ route: '/api/paper', role: 'edit', body: { action: 'toggle' } }).ok, false);
@@ -237,8 +237,8 @@ test('ack 碰撞接线：形态匹配只报 pending、不误杀不放行，额�
     { ok: true, caseId: 'FD064', req: 'r1', allow: true, state: 'approved' },
     { ok: true, list: [], stats: { pending: 0 } });
   assert.equal(fd064.ok, false);
-  assert.equal(fd064.state, 'pending-backend-contract');
-  assert.deepEqual(fd064.collision, ['ack.state', 'readback.stats.pending']);
+  assert.equal(fd064.state, 'retired');
+  assert.equal(fd064.collision, undefined);
   // 碰撞叶在场但余部带额外拒绝：rejected，不洗白成 pending/ok
   const dirty = verifyLockReadback('FD086', { id: 'd1' },
     { ok: true, caseId: 'FD086', id: 'd1', removed: true, revoked: true,

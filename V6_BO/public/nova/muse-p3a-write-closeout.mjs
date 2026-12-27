@@ -35,23 +35,11 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 const base = (id, tier) => ({ id, tier, proof: 'isolated', countsAsReal: false });
 // 隔离环 role 入口门（直调同 hub 口径）：缺失/view/串项零调用拒绝。
 const gateReject = (id, tier, gate, extra = {}) => ({ ...base(id, tier),
-  ok: false, state: 'rejected', role: gate.role, reason: gate.reason,
+  ok: false, state: gate.state || 'rejected', role: gate.role, reason: gate.reason,
   calls: 0, ...extra });
 
 // ---- lock4：白名单内敏感写，隔离 mock 干跑（真实执行仍须后台身份）----
 const LOCK_CASES = {
-  // 碰撞登记：ack 业务 state='approved' 被信封终态词表判 error-unknown、
-  // 回读 stats.pending 被信封判非数组 invalid（scenario='collision' 复跑）。
-  // 干跑 ack 不带 state/stats，FD064 以执行终态 done 为 state 证据，
-  // 真实 ack 字段形态待主工程契约，不冒充已核。
-  FD064: { route: '/api/lock/pending-approve', body: { req: 'r1', allow: true },
-    ack: { ok: true, req: 'r1', allow: true, name: 'dev-a' },
-    readback: { ok: true, list: [], recent: [] },
-    field: 'state', expect: 'done', from: 'exec' },
-  FD065: { route: '/api/lock/pending-approve', body: { req: 'r1', allow: true },
-    ack: { ok: true, req: 'r1', allow: true, name: 'dev-a' },
-    readback: { ok: true, list: [], recent: [] },
-    field: 'name', expect: 'dev-a', from: 'ack' },
   FD085: { route: '/api/lock/devices', body: { action: 'prune' },
     ack: { ok: true, prunedIds: ['d-old'], prunedCount: 1, remainingCount: 1, removed: true },
     readback: { ok: true, items: [{ id: 'd1' }] },
@@ -121,17 +109,14 @@ export async function runLockDryRun(id, scenario = 'ok', opts) {
 }
 
 // ---- query15：查询型 POST / research 读取计算扫描，只读隔离接线 ----
-const pendingResp = { ok: true,
-  list: [{ req: 'r1', name: 'dev-a', ts: 1766100000000 }],
-  stats: { pending: 1 }, recent: [{ req: 'r0' }] };
+// Archived ordinals do not carry a callable route, request or reply.
 export const QUERY_CASES = {
-  FN055: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'stats.pending', expect: 1 },
-  FD059: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'list[].req', expect: 'r1' },
-  FD060: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'list[].name', expect: 'dev-a' },
-  FD061: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'list[].ts', expect: 1766100000000 },
-  FD062: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'stats.pending', expect: 1,
-    check: (r) => r.stats?.pending === r.list?.length || 'pending≠list.length' },
-  FD063: { route: '/api/lock/pending-list', body: {}, resp: pendingResp, field: 'recent[].req', expect: 'r0' },
+  FN055: { route: null, field: 'stats.pending', retired: true },
+  FD059: { route: null, field: 'list[].req', retired: true },
+  FD060: { route: null, field: 'list[].name', retired: true },
+  FD061: { route: null, field: 'list[].ts', retired: true },
+  FD062: { route: null, field: 'stats.pending', retired: true },
+  FD063: { route: null, field: 'recent[].req', retired: true },
   FN086: { route: '/api/research/public-context', body: { code: '600000' },
     resp: { ok: true, code: '600000', publicContext: { sector: '银行' } },
     field: 'publicContext.sector', expect: '银行',
@@ -316,7 +301,7 @@ export async function runSensitiveGate(id, opts) {
 
 export async function runP3a77Isolated(opts) {
   const gate = checkP3aClaims({ opts, id: null, requireRole: true });
-  if (!gate.ok) return { ok: false, state: 'rejected', role: gate.role,
+  if (!gate.ok) return { ok: false, state: gate.state || 'rejected', role: gate.role,
     reason: gate.reason, results: [], proof: 'isolated',
     countsAsReal: false };
   const out = [];

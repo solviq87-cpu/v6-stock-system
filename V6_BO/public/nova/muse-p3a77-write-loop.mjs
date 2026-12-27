@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // P3-A77 写链可自主项补强：隔离写闭环 / 回读绑定 / 幂等（2026-12-19）。
 // 在 muse-p3a-write-closeout 四档隔离证据之上，补它未覆盖的三件事：
 // (1) lock4 经真实 executeWrite 走「POST→GET 回读→后置条件」，且回读
@@ -147,7 +148,7 @@ const unsupported = (id, scenario, extra = {}) => ({ ...base(id),
 // 隔离环 role 入口门（直调同 hub 口径）：缺失/view/串项零调用拒绝，
 // 不再内部自建 edit 会话替无角色调用方出 done/ok 证据。
 const gateReject = (id, scenario, gate, extra = {}) => ({ ...base(id),
-  scenario, ok: false, state: 'rejected', role: gate.role,
+  scenario, ok: false, state: gate.state || 'rejected', role: gate.role,
   reason: gate.reason, ...extra });
 
 /**
@@ -262,16 +263,8 @@ export function createIsolatedIdempotentStore(apply) {
 
 // ---- lock4 隔离写闭环 ----
 function lockCase(id, tag) {
-  const req = `r-${tag}`, dev = `d-${tag}`, old = `d-old-${tag}`;
+  const dev = `d-${tag}`, old = `d-old-${tag}`;
   const cases = {
-    FD064: { route: '/api/lock/pending-approve', body: { req, allow: true },
-      ack: { ok: true, caseId: id, req, allow: true, name: 'dev-a' },
-      readback: { ok: true, list: [], recent: [{ req: 'r0' }] },
-      altBody: { req, allow: false } },
-    FD065: { route: '/api/lock/pending-approve', body: { req, allow: true },
-      ack: { ok: true, caseId: id, req, allow: true, name: 'dev-a' },
-      readback: { ok: true, list: [], recent: [{ req: 'r0' }] },
-      altBody: { req, allow: false } },
     FD085: { route: '/api/lock/devices', body: { action: 'prune' },
       ack: { ok: true, caseId: id, prunedIds: [old], prunedCount: 1,
         remainingCount: 1, removed: true },
@@ -293,6 +286,7 @@ function lockCase(id, tag) {
 // 只报 pending-backend-contract（ok:false），不误杀为 rejected、
 // 也不在契约未确认前报 ok。碰撞字段不在场的隔离形态照常绑定复核。
 export function verifyLockReadback(id, body, ack, back) {
+  if (retiredOwnerItem(id)) return {ok:false,state:'retired',reason:'原共享审批已撤销'};
   if (!ack || ack.ok !== true || !back || back.ok !== true)
     return { ok: false, reason: 'ack/回读无正向 ok' };
   if (ack.caseId !== id)
@@ -310,13 +304,10 @@ export function verifyLockReadback(id, body, ack, back) {
     return payloadRejection(p);
   };
   const ackRej = gate('ack', ack,
-    (id === 'FD064' && 'state' in ack)
-    || (id === 'FD086' && 'revoked' in ack));
+    id === 'FD086' && 'revoked' in ack);
   if (ackRej) return { ok: false, state: 'rejected',
     reason: `ack 被判定真源拒绝:${ackRej}` };
-  const backRej = gate('readback', back,
-    id === 'FD064' && back.stats != null
-    && typeof back.stats === 'object' && 'pending' in back.stats);
+  const backRej = gate('readback', back, false);
   if (backRej) return { ok: false, state: 'rejected',
     reason: `回读被判定真源拒绝:${backRej}` };
   const finish = (checked) => collision.length
@@ -324,14 +315,6 @@ export function verifyLockReadback(id, body, ack, back) {
         contractShape: 'match', checked,
         reason: 'ack/回读碰撞形态匹配但契约待主工程确认，不报 ok' }
     : { ok: true, checked };
-  if (id === 'FD064' || id === 'FD065') {
-    if (ack.req !== body.req || ack.allow !== body.allow)
-      return { ok: false, reason: 'ack 未绑定 req/allow' };
-    if (!Array.isArray(back.list)
-        || back.list.some((x) => x?.req === body.req))
-      return { ok: false, reason: '回读待审批仍含已处理 req' };
-    return finish('req 已处理且回读缺席');
-  }
   if (id === 'FD086') {
     if (ack.id !== body.id || ack.removed !== true)
       return { ok: false, reason: 'ack 未绑定 id/removed' };
@@ -398,8 +381,7 @@ export async function runLockWriteLoop(id, scenario = 'ok', opts) {
       store.markUnknown(c.route, c.body, lastKey, 'u1');
       throw new Error('ECONNRESET'); }
     if (scenario === 'mismatch')
-      return { ok: true, list: [{ req: c.body.req }],
-        items: [{ id: c.body.id ?? c.ack.prunedIds?.[0] }] };
+      return { ok: true, items: [{ id: c.body.id ?? c.ack.prunedIds?.[0] }] };
     return store.get(route, lastKey, 'u1') ?? { ok: false, error: 'no-readback' };
   } };
   const authority = createSessionTrustAuthority();
@@ -615,11 +597,14 @@ export async function runSensitiveRetryLoop(id, attempts = 3, opts) {
 // 全 77 聚合：每条带本层闭环/幂等证据，仍全隔离不计真实。
 export async function runP3a77WriteLoop(opts) {
   const gate = checkP3aClaims({ opts, id: null, requireRole: true });
-  if (!gate.ok) return { ok: false, state: 'rejected', role: gate.role,
+  if (!gate.ok) return { ok: false, state: gate.state || 'rejected', role: gate.role,
     reason: gate.reason, results: [], proof: 'isolated',
     countsAsReal: false };
   const out = [];
+  const retired = id => ({ ...base(id), ok: false, state: 'retired',
+    calls: 0, applyCount: 0, executed: false, reason: '原共享审批已取消，不执行，不计通过' });
   for (const id of P3A77_GROUPS.lockDryRun) {
+    if (retiredOwnerItem(id)) { out.push(retired(id)); continue; }
     const okRun = await runLockWriteLoop(id, 'ok', { role: 'edit' });
     const replay = await runLockWriteLoop(id, 'replay', { role: 'edit' });
     const retry = await runLockWriteLoop(id, 'unknown-retry',
@@ -632,7 +617,7 @@ export async function runP3a77WriteLoop(opts) {
       unknownRetrySameKey: retry.sameKey === true });
   }
   for (const id of P3A77_GROUPS.queryRead)
-    out.push(await runQueryRepeatLoop(id, { role: 'edit' }));
+    out.push(retiredOwnerItem(id) ? retired(id) : await runQueryRepeatLoop(id, { role: 'edit' }));
   for (const id of P3A77_GROUPS.poolResponse)
     out.push(runPoolContractLoop(id, 'ok', undefined, { role: 'edit' }));
   for (const id of P3A77_GROUPS.sensitiveGate)

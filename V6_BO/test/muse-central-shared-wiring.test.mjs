@@ -105,9 +105,9 @@ test('2 P3A69入口展示69/69：内部50经hub注入隔离环，零真实POST',
   assert.equal(view.ok, false);
   assert.equal(view.state, 'rejected');
   const guard = createP3a69DisplayGuard();
-  const token = guard.begin(P3A69_IDS[0]);
+  const token = guard.begin(P3A69_INTERNAL50_IDS[0]);
   guard.invalidate();
-  const stale = await dispatchP3a69EntryDisplay(P3A69_IDS[0],
+  const stale = await dispatchP3a69EntryDisplay(P3A69_INTERNAL50_IDS[0],
     { role: 'edit', guard, token });
   assert.equal(stale.state, 'stale');
   assert.match(html, /dispatchP3a69EntryDisplay\(id,/);

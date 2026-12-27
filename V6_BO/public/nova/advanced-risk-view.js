@@ -61,7 +61,7 @@ function riskBudgetView(title,budget){
 }
 
 function defensiveControls(ctx,account,onChanged){
- const state=account.defensive?.state,canEdit=ctx.role==='edit'||ctx.canEdit===true;
+ const state=account.defensive?.state,canEdit=ctx.role==='edit';
  const root=section('原账户防御控制','限制会在原提交、成交与自动模拟写入时检查；解除后仍须通过原报价、仓位、亏损和交易时钟门禁。');
  root.append(facts([['当前状态',state==='restricted'?'已限制新增风险':state==='open'?'未加附加限制':'未知'],['最近变更',account.defensive?.changedAt?dateTime(account.defensive.changedAt):'尚无防御审批'],['依据',account.defensive?.reason||'沿用原账户门禁']]));
  if(!canEdit||!['open','restricted'].includes(state)||!Number.isSafeInteger(account.revision))return root;
@@ -252,7 +252,7 @@ function portfolioView(r){
 
 export function renderAdvancedAccountRisk(ctx,data,{onChanged=()=>{}}={}){
  const root=section('权威模拟账户 · 退出、对账与组合风险','沿用原账本、原报价和风险门禁；所有估计都有来源与缺项，成交能力不能由报告确认。');root.classList.remove('fy-panel','fy-section');
- if(ctx.role!=='edit'&&ctx.canEdit!==true){root.append(note('需要原编辑身份才能查看私有账户风险证据。'));return root;}
+ if(ctx.role!=='edit'){root.append(note('请先验证本人身份，再查看账户风险证据。'));return root;}
  if(data?.mode!=='advanced-account-risk-readonly'||data.canTrade!==false||data.writesAccount!==false){root.append(note('高级账户风险证据尚未取得，保持未知。'));return root;}
  root.append(facts([['读取状态',({observed:'已读取原账户证据',incomplete:'部分证据不足',replica:'副本，需在原主实例核对',busy:'已有读取任务，请稍后重试',timeout:'读取超时','role-changed':'实例角色已变化'})[data.status]||'证据不足'],['本进程读取样本',data.telemetry?.sampleCount],['读取 P50 / P95 (ms)',data.telemetry?.sampleCount?val(data.telemetry.p50Ms)+' / '+val(data.telemetry.p95Ms):'未知']]));
  for(const account of arr(data.accounts)){

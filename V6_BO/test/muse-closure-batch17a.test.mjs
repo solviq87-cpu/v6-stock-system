@@ -208,7 +208,7 @@ test('10 candidate chain 嵌套串股/串池/负面推荐', async () => {
       evidence: async () => ({ date: today, code: '600000', bars,
         basis: '量价齐升证据充足', ...evidenceExtra }),
     };
-    return createCandidateChain({ fetchers, role: 'view', expectedDate: today })
+    return createCandidateChain({ fetchers, role: 'edit', expectedDate: today })
       .run({ poolId: 'P1', code: '600000' });
   };
   assert.equal((await chain({})).status, 'partial-ok');

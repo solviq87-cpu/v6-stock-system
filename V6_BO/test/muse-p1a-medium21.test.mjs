@@ -50,12 +50,12 @@ test('medium21 all dispatch to real extractors, ok sample ready', () => {
     const empty = M.dispatchP1a(id, {});
     assert.notEqual(empty.state, 'ready', id);
   }
-  assert.deepEqual(M.p1aRemaining(), { total: 116, wired: 116,
-    extractorWired: 116, dedicatedExtractorWired: 53,
-    specExtractorWired: 63, codeCompleteAwaitingIntegration: 94,
+  assert.deepEqual(M.p1aRemaining(), { total: 116, wired: 115, retiredIds: ['FN072'],
+    extractorWired: 115, dedicatedExtractorWired: 52,
+    specExtractorWired: 63, codeCompleteAwaitingIntegration: 93,
     extractionRemaining: 0, blockedBackendOrExternal: 22,
     complexExtractionWired: 22, sourceOrExternalBlocked: 22,
-    realPayloadUnverified: 116, formallyAcceptedNew: 0 });
+    realPayloadUnverified: 115, formallyAcceptedNew: 0 });
 });
 
 test('counterexamples: no impersonation / no zero-fill', () => {

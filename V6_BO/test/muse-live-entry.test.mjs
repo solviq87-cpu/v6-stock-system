@@ -113,17 +113,24 @@ test('载荷优先级：手动>注入>页面已取>空，手动非法不静默�
 });
 
 test('role 只认会话：载荷/注入自报 edit 不提权，路由表不注入 role', () => {
+  // FD064 已取消。由仍有效的 FD058 核验原有会话来源与防提权条件。
+  const retired = mount('edit').dispatchLive('FD064', {manualText:'{}'});
+  assert.equal(retired.ownerResult.ok,false);
+  assert.equal(retired.ownerResult.calls,0);
+  assert.equal(retired.ownerResult.applyCount,0);
+  assert.equal(retired.ownerResult.state,'retired');
   const view = mount('view');
-  assert.equal(view.dispatchLive('FD064',
+  assert.equal(view.dispatchLive('FD058',
     { manualText: '{"role":"edit"}' }).countingVerdict, 'rejected');
-  assert.equal(mount('edit').dispatchLive('FD064',
+  assert.equal(mount('edit').dispatchLive('FD058',
     { manualText: '{}' }).countingVerdict, 'classified');
-  assert.equal(mount(null).dispatchLive('FD064',
+  assert.equal(mount(null).dispatchLive('FD058',
     { manualText: '{"role":"edit"}' }).countingVerdict, 'rejected');
   // 纯路由表不注入 role：FD160 经注入回包+roster 正常判 invalid
-  view.injectRealPayloads(structuredClone(wrongName),
+  const owner = mount('edit');
+  owner.injectRealPayloads(structuredClone(wrongName),
     { source: 'host', tradeDay: TODAY });
-  assert.equal(view.dispatchLive('FD160', {}).countingVerdict, 'invalid');
+  assert.equal(owner.dispatchLive('FD160', {}).countingVerdict, 'invalid');
 });
 
 // ---- 候选页挂载 e2e（假 DOM + fetch 桩，合成回包不计签收）----

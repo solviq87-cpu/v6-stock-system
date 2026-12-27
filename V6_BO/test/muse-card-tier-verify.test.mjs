@@ -36,7 +36,7 @@ test('tier-verify: 简单卡全字段ok才离线齐全,C18查看者skipped不计
       canNotify: false, canTrade: false } } };
   const c18v = verifyCardWithTier('C18', payload, { role: 'view' });
   assert.equal(c18v.verdict, 'partial-wiring');
-  assert.equal(c18v.routeOutcomes[0].outcome, 'skipped-write-or-unconfirmed');
+  assert.equal(c18v.routeOutcomes[0].outcome, 'skipped-role');
   assert.deepEqual(c18v.payloadNotCountedRoutes,
     ['/api/research/deep/capital-policy']);
   const c18e = verifyCardWithTier('C18', payload, { role: 'edit' });

@@ -1,3 +1,4 @@
+import { archiveSessionRole } from './muse-wiring-permissions.mjs';
 // 11 下一波：326 真实历史批量验证推进（2026-12-19 周六，交易日
 // 2026-12-18 收盘）。在批次 b（consumed 15 / undetermined 1 /
 // missing 79 / rejected 84 / incomplete-denominator 30 /
@@ -160,7 +161,7 @@ export function enrichRouteTableC(table, { scan, flowWhy = null,
   return out;
 }
 
-export async function runBatchC({ ledgerText } = {}) {
+export async function runBatchC({ ledgerText, session } = {}) {
   const fetchedAt = new Date().toISOString();
   const supply = await fetchSupply();
   const bSupply = await fetchRealSupplyB();
@@ -187,7 +188,7 @@ export async function runBatchC({ ledgerText } = {}) {
     if (!supply.indexSymbols.includes(q.symbol)) roster[q.code] = q.name;
   for (const r of [...supply.ztPool, ...supply.zbPool]) roster[r.c] = r.n;
   const mount = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY, now: Date.now(), roster }) });
   const injected = mount.injectRealPayloads(table, {
     source: 'sina/tencent/eastmoney-free adapter-mapped (batch-c)',
@@ -205,7 +206,7 @@ export async function runBatchC({ ledgerText } = {}) {
   });
   const summary = summarize326(rows);
   const empty = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY, now: Date.now(), roster }) });
   const counter = [...summary.consumed, ...summary.undetermined]
     .map((id) => ({ id,
@@ -218,7 +219,7 @@ export async function runBatchC({ ledgerText } = {}) {
       tradeDay: TRADE_DAY, quoteAt: cstMs(TRADE_DAY),
       kind: 'adapter-mapped', backendResponse: false }]));
   const cards = verifyRealCardsB({ tradeDay: TRADE_DAY,
-    payloadByRoute: payload, provenance });
+    payloadByRoute: payload, provenance }, { session });
   return { fetchedAt, tradeDay: TRADE_DAY, injected, summary, counter,
     elapsedMs: Date.now() - t0, cards,
     scan: { total: scan.total, scanned: scan.scanned,

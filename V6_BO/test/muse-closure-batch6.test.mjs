@@ -20,18 +20,18 @@ const okFetchers = () => ({
     basis: [{ rule: '十四条件', verdict: '模拟通过' }],
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
-const mk = patch => createCandidateChain({ role: 'view',
+const mk = patch => createCandidateChain({ role: 'edit',
   expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } });
 const run = patch => mk(patch).run({ poolId: 'p1', code: '600000' });
 
 test('无证据卡：锁定/过期真值/数组/items非数组不显partial', () => {
   assert.equal(validateNoEvidenceCard('C20',
-    { locked: true, items: [1] }, { role: 'view' }).status, 'locked');
+    { locked: true, items: [1] }, { role: 'edit' }).status, 'locked');
   assert.equal(validateNoEvidenceCard('C20',
-    { stale: 'yes', items: [1] }, { role: 'view' }).status, 'stale');
-  assert.equal(validateNoEvidenceCard('C20', [], { role: 'view' }).status, 'invalid');
+    { stale: 'yes', items: [1] }, { role: 'edit' }).status, 'stale');
+  assert.equal(validateNoEvidenceCard('C20', [], { role: 'edit' }).status, 'invalid');
   assert.equal(validateNoEvidenceCard('C20',
-    { items: 'x' }, { role: 'view' }).status, 'invalid');
+    { items: 'x' }, { role: 'edit' }).status, 'invalid');
 });
 
 test('绑定卡：null/空串/NaN算missing，敏感值与错误文本不泄原值', () => {
@@ -118,5 +118,5 @@ test('复攻变体：locked/ok字符串、basis空项、getter抛错不放行不
   assert.equal((await run({ market: async () =>
     ({ get locked() { throw new Error('boom'); } }) })).status, 'error');
   assert.equal(validateNoEvidenceCard('C20',
-    { locked: 'true', items: [1] }, { role: 'view' }).status, 'locked');
+    { locked: 'true', items: [1] }, { role: 'edit' }).status, 'locked');
 });

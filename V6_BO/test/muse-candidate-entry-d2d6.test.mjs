@@ -2,6 +2,7 @@
 // 合成回包非真实回包，不计签收）。覆盖：roster 传入与绑定未核降级、
 // tradeDay 为空 fail-closed、逐卡默认已取回包/40卡总览、改输入清
 // 旧结果、consumed 逐条列名与全域分列、忙碌态。
+import { installOwnerPageFixture } from './muse-candidate-owner-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -62,16 +63,7 @@ async function loadPage(routes) {
     search: '' };
   globalThis.history = { replaceState() {} };
   const fetchCalls = [];
-  globalThis.fetch = async (route) => {
-    const url = new URL(route, location.origin);
-    assert.equal(url.origin, location.origin);
-    const key = url.pathname + url.search;
-    fetchCalls.push(key);
-    const body = routes[key];
-    if (body === undefined) return { status: 500, ok: false,
-      json: async () => ({ error: 'stub-500' }) };
-    return { status: 200, ok: true, json: async () => body };
-  };
+  installOwnerPageFixture(FakeEl, routes, fetchCalls);
   const script = /<script type="module">([\s\S]*?)<\/script>/.exec(html)[1]
     .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)
     .replaceAll("import('./", `import('${pathToFileURL(novaDir).href}/`);
@@ -87,7 +79,7 @@ async function loadPage(routes) {
   return { el, fetchCalls };
 }
 
-const stateOk = { sessionRole: 'view',
+const stateOk = { authenticated: true, sessionRole: 'edit',
   marketClock: { day: TODAY, trading: true }, snapshotDay: null,
   dashboard: { indices: [], mood: {},
     rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
@@ -166,7 +158,10 @@ test('D2/D3/D4/D5/D6 状态成功：roster传入、已取回包、清旧结果�
   el('inCardPayload').value = '';
   await el('btnCardAll').click();
   const all = el('outCard').innerHTML;
-  assert.equal((all.match(/<tr><td>C\d{2}<\/td>/g) || []).length, 40);
+  const ids = Array.from(all.matchAll(/<tr><td>(C\d{2})(?= <a |<\/td>)/g), row=>row[1]);
+  assert.deepEqual(ids.sort(), Array.from({length:40},(_,i)=>'C'+String(i+1).padStart(2,'0')));
+  for (const [,row,target] of all.matchAll(/<tr><td>(C\d{2}) <a data-original-card="([^"]+)"/g))
+    assert.equal(row,target,'原卡入口不得指向其他卡');
   assert.equal((all.match(/候选证据全域/g) || []).length, 1);
   assert.match(all, /回包来源：页面已取回包/);
 });

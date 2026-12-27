@@ -6,7 +6,7 @@ const resp=text=>{const b=new TextEncoder().encode(text);return{ok:true,status:2
   arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
 const line=(code,date,time)=>`var hq_str_${code}="PF,10.00,9.90,10.10,10.20,9.80,10.09,10.10,123456,1234567.89,${'0,'.repeat(20)}${date},${time},00";`;
 const base={code:'600000',market:'sh',now:Date.parse('2026-12-19T10:00:00+08:00'),
-  role:'view',targetDay:'2026-12-19',isTradingDay:true,minutes:600};
+  role:'edit',targetDay:'2026-12-19',isTradingDay:true,minutes:600};
 test('核心链: 行情ok但业务输入缺失→不candidate且逐项列明',async()=>{
   const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
   assert.notEqual(r.status,'candidate');assert.equal(r.quote.price,10.1);
@@ -685,7 +685,7 @@ test('technical: 核心链接入wired且pipeline证据,stale暴露不进信号',
 test('technical: pipeline伪造指标(负MA/高低倒挂/连涨超样本)隔离',async()=>{
   const {runPipeline}=await import('../public/nova/muse-pipeline.mjs');
   const mk=tc=>runPipeline({provenance:'real',now:Date.parse('2026-12-19T10:00:00+08:00'),
-    code:'600000',role:'view',dataDay:'2026-12-19',targetDay:'2026-12-19',isTradingDay:true,minutes:600,
+    code:'600000',role:'edit',dataDay:'2026-12-19',targetDay:'2026-12-19',isTradingDay:true,minutes:600,
     quotes:[{code:'600000',price:10.1,at:Date.parse('2026-12-19T09:59:55+08:00'),source:'sina',kind:'native'}],
     technicalNative:tc});
   const good={status:'ok',kind:'calculated',source:'daily-bars-calculated',code:'600000',

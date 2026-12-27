@@ -3,6 +3,34 @@
 // edit 为已认证所有者。READ_ONLY_ROUTES 表示 GET 请求，不再定义观看身份。
 export const normalizeRole = r => r === 'edit' ? 'edit' : 'unknown';
 
+// Only for the in-memory archive verifier. This grants no server privileges,
+// performs no request and cannot authenticate a browser or an API caller.
+export function archiveSessionRole(session) {
+  try {
+    if (!session || typeof session !== 'object' || Array.isArray(session)) return 'unknown';
+    const fields = Object.getOwnPropertyDescriptors(session);
+    if (fields.role?.value !== 'edit' || fields.authenticated?.value !== true ||
+        ('sessionRole' in session && fields.sessionRole?.value !== 'edit')) return 'unknown';
+    return 'edit';
+  } catch { return 'unknown'; }
+}
+
+// Retain the original item numbers for comparison with #168. A historical
+// payload must never reactivate a retired action or count as a current pass.
+export const RETIRED_OWNER_FIELDS = Object.freeze(['FD050','FD083','FD084']);
+export const RETIRED_OWNER_ITEMS = Object.freeze([
+  'FN055','FN056','FN060','FN072',...RETIRED_OWNER_FIELDS,
+  'FD059','FD060','FD061','FD062','FD063','FD064','FD065','RT032','RT033',
+]);
+export function retiredOwnerItem(id) {
+  return typeof id==='string' && RETIRED_OWNER_ITEMS.includes(id.trim().toUpperCase());
+}
+export function retiredOwnerField(route, field) {
+  return route==='/api/lock/status' && field==='hasViewPassword' ||
+    route==='/api/lock/devices' && (field==='items[].idleLeftHours' || field==='viewIdleHours') ||
+    route==='/api/lock/pending-list' || route==='/api/lock/pending-approve';
+}
+
 const READ_ONLY_SET = new Set([
   '/api/state', '/api/mobile-digest', '/api/diag', '/api/quant-picks', '/api/auction-resonance',
   '/api/intraday-strong', '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/v6/matches',

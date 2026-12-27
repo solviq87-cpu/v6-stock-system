@@ -41,7 +41,7 @@ test('aroon: 样本门25全null,26出值,异股/stale/非法',()=>{
 test('aroon: pipeline伪造隔离,一致进证据,分层强制日级',()=>{
   const b=bars(120),good=computeAroon(b,'600000',b[119].date);
   const base={provenance:'real',now:Date.parse(b[119].date+'T10:00:00+08:00'),
-    code:'600000',role:'view',targetDay:b[119].date,dataDay:b[119].date,
+    code:'600000',role:'edit',targetDay:b[119].date,dataDay:b[119].date,
     isTradingDay:true,minutes:600,
     quotes:[{code:'600000',price:10.1,at:Date.parse(b[119].date+'T09:59:55+08:00'),source:'sina',kind:'native'}]};
   const ok=runPipeline({...base,aroonNative:good});

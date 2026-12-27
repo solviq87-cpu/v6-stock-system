@@ -20,7 +20,10 @@ test('card-evidence: 40卡三层证据口径统一,绑定不冒充回包验收',
 
 test('card-evidence: 语义映射口径正确,未知字段如实列', () => {
   const a = auditAllCards();
-  assert.equal(a.semanticKnown, 268);
+  assert.equal(a.semanticKnown, 258);
+  assert.equal(a.retired, 10);
+  assert.equal(a.retiredFields.length, 10);
+  assert.equal(a.semanticKnown + a.retired + a.semanticUnknownFields.length, 268);
   assert.equal(a.semanticUnknownFields.length, 0);
   assert.equal(a.sensitiveFieldCount, 5);
   const c01 = auditCard('C01');

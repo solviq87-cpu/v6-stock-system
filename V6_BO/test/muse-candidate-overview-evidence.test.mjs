@@ -2,6 +2,7 @@
 // 真实 onclick 模拟（假 DOM + fetch 桩，合成回包非真实回包，不计
 // 签收）。D1-D6 此前已收口（d2d6 专项），本专项补 40 卡总览逐卡
 // 证据 verdict+缺口列名与汇总计数，并与 evidenceDisplay 真源对账。
+import { installOwnerPageFixture } from './muse-candidate-owner-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -63,13 +64,7 @@ async function loadPage(routes) {
     search: '' };
   globalThis.history = { replaceState() {} };
   const fetchCalls = [];
-  globalThis.fetch = async (route) => {
-    fetchCalls.push(route);
-    const body = routes[route];
-    if (body === undefined) return { status: 500, ok: false,
-      json: async () => ({ error: 'stub-500' }) };
-    return { status: 200, ok: true, json: async () => body };
-  };
+  installOwnerPageFixture(FakeEl, routes, fetchCalls);
   const script = /<script type="module">([\s\S]*?)<\/script>/.exec(html)[1]
     .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)
     .replaceAll("import('./", `import('${pathToFileURL(novaDir).href}/`);
@@ -97,7 +92,7 @@ test('40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账
   let missingCards = 0, missing = 0, noteAbsent = 0, noFieldCards = 0;
   for (let n = 1; n <= 40; n++) {
     const ev = evidenceDisplay('C' + String(n).padStart(2, '0'), {},
-      { role: 'view' });
+      { role: 'unknown' });
     if (ev.missingFields.length) missingCards++;
     missing += ev.missingFields.length;
     noteAbsent += ev.noteFieldsAbsent.length;

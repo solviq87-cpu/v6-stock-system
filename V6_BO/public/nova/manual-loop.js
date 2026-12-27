@@ -75,7 +75,7 @@ export function renderManualLoop(ctx, ui) {
         let pending;
         return async (body) => {
           if (ctx.signal?.aborted || ctx.role !== 'edit')
-            throw Error('编辑身份已结束，请重新登录');
+            throw Error('本人会话已结束，请重新登录');
           const key = JSON.stringify(body);
           if (!pending || pending.key !== key)
             pending = {

@@ -1,3 +1,4 @@
+import { archiveSessionRole } from './muse-wiring-permissions.mjs';
 // 任务 b：326 真实历史批量业务验证 + 40 卡逐卡指标证据合并批
 // （2026-12-19 周六，交易日 2026-12-18 收盘）。
 // 合并 A 路扩供数（muse-real-batch-a：新浪/腾讯/东财池 9 路由）与
@@ -111,7 +112,7 @@ export function summarize326(rows) {
       .map((r) => r.id) };
 }
 
-export async function runBatchB({ ledgerText } = {}) {
+export async function runBatchB({ ledgerText, session } = {}) {
   const fetchedAt = new Date().toISOString();
   // 串行取数：并行时免费源连接争抢触发 15s 超时（实测）
   const supply = await fetchSupply();
@@ -126,7 +127,7 @@ export async function runBatchB({ ledgerText } = {}) {
     if (!supply.indexSymbols.includes(q.symbol)) roster[q.code] = q.name;
   for (const r of [...supply.ztPool, ...supply.zbPool]) roster[r.c] = r.n;
   const mount = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY, now: Date.now(), roster }) });
   const injected = mount.injectRealPayloads(table, {
     source: 'sina/tencent/eastmoney-free adapter-mapped (batch-b)',
@@ -146,7 +147,7 @@ export async function runBatchB({ ledgerText } = {}) {
   const summary = summarize326(rows);
   // 反例：空供数复跑 consumed/undetermined，须全部不再 consumed
   const empty = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY, now: Date.now(), roster }) });
   const counter = [...summary.consumed, ...summary.undetermined]
     .map((id) => ({ id,
@@ -160,7 +161,7 @@ export async function runBatchB({ ledgerText } = {}) {
       tradeDay: TRADE_DAY, quoteAt: cstMs(TRADE_DAY), kind: 'adapter-mapped',
       backendResponse: false }]));
   const cards = verifyRealCardsB({ tradeDay: TRADE_DAY,
-    payloadByRoute: payload, provenance });
+    payloadByRoute: payload, provenance }, { session });
   const realPoolValued = cards.perCard.reduce((n, c) => n +
     c.indicators.valuedFields.filter((f) =>
       REAL_POOL_ROUTES.some((r) => f.startsWith(`${r} `))).length, 0);

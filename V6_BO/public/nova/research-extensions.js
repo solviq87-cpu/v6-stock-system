@@ -14,7 +14,7 @@ import {redactSensitive,isSensitiveKey,scrubSensitiveString} from './phoenix-sen
 const arr=value=>Array.isArray(value)?value:[];
 const val=value=>value==null||value===''?'未知':String(value);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
-const editor=ctx=>ctx.role==='edit'||ctx.canEdit===true;
+const editor=ctx=>ctx.role==='edit';
 const facts=rows=>h('dl',{class:'fy-facts'},rows.map(([label,value])=>h('div',{class:'fy-fact'},h('dt',{},label),h('dd',{},val(value)))));
 const metric=rows=>h('div',{class:'fy-grid'},rows.map(([label,value])=>h('article',{class:'fy-metric'},h('small',{},label),h('strong',{},val(value)))));
 function exportResult(result,name='fayo-research.json'){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(result),null,2)],{type:'application/json'})),a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -33,7 +33,7 @@ function pane(ctx,title,description){
  ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();},{once:true});
  function action(label,run,render,{needEdit=false,kind='secondary',readOnOpen=false}={}){
   const control=button(label,async()=>{const turn=++revision;control.disabled=true;status.textContent='正在读取…';output.replaceChildren();try{const data=await run({current:()=>alive(turn)});if(!alive(turn))return;output.replaceChildren(render(data));status.textContent=['unconfigured','unavailable','unknown'].includes(data?.result?.status)?(data.result.reason||'证据不足，本次无法判定。'):'已读取服务端证据，请核对来源与原始时点。';}catch(error){if(alive(turn))status.textContent=error.message||'请求未完成。';}finally{if(!ctx.signal?.aborted)control.disabled=needEdit&&!editor(ctx);}},kind);
-  if(needEdit&&!editor(ctx)){control.disabled=true;control.title='需要编辑身份才能读取私有研究或运行任务';}actions.append(control);
+  if(needEdit&&!editor(ctx)){control.disabled=true;control.title='请先验证本人身份，再读取私有研究或运行任务';}actions.append(control);
   if(readOnOpen)queueMicrotask(()=>{if(!ctx.signal?.aborted&&!control.disabled&&revision===0)control.click();});
   return control;
  }
@@ -497,7 +497,7 @@ export function appendResearchExtensions(root,route,ctx){
  if(route.sub==='strategies')root.append(tacticsCenter(ctx),referenceStats(ctx),strategyDashboard(ctx));
  if(route.sub==='backtest')root.append(legacyBacktest(ctx),nativeReplay(ctx));
  if(route.sub==='sources')root.append(renderWorkbookImport(ctx),sectorRelations(ctx));
- if((route.sub==='desk'||route.sub==='evidence')&&!ctx.readOnlyPreview&&ctx.canEdit)root.append(renderDeepResearch(ctx));
+ if((route.sub==='desk'||route.sub==='evidence')&&!ctx.readOnlyPreview&&editor(ctx)&&ctx.canEdit)root.append(renderDeepResearch(ctx));
  if(route.sub==='desk')root.append(riskCenter(ctx));
  return root;
 }

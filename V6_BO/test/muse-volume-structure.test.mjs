@@ -35,9 +35,12 @@ test('volume-structure: 样本不足/零量/平盘null不填零,异股stale如�
 test('volume-structure: pipeline伪造隔离,一致进证据;日级分层强制',()=>{
   const b=bars(120),good=computeVolumeStructure(b,'600000',b[119].date);
   const base={provenance:'real',now:Date.parse(b[119].date+'T10:00:00+08:00'),
-    code:'600000',role:'view',targetDay:b[119].date,dataDay:b[119].date,
+    code:'600000',role:'edit',targetDay:b[119].date,dataDay:b[119].date,
     isTradingDay:true,minutes:600,
     quotes:[{code:'600000',price:10.1,at:Date.parse(b[119].date+'T09:59:55+08:00'),source:'sina',kind:'native'}]};
+  const denied=runPipeline({...base,volumeStructureNative:good,role:'view'});
+  assert.equal(denied.stages.guard.detail.permission.allowed,false);
+  assert.equal(denied.stages.market.status,'skipped');
   const ok=runPipeline({...base,volumeStructureNative:good});
   assert.ok(ok.stages.market.detail.volumeStructureNative);
   const badShare=runPipeline({...base,volumeStructureNative:{...good,upVolShare20Pct:99}});

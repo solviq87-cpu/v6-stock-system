@@ -77,11 +77,11 @@ test('batch94-5 closure5 null 降空/run null 拒绝/fetchers 畸形', async () 
 
 test('batch94-6 64 裁决 null/字符串载荷降空可达不误降', async () => {
   const a = await summarizeAdjudication64(null);
-  assert.equal(a.entryReachable, 64);
+  assert.equal(a.entryReachable, 53); assert.equal(a.retired, 11);
   assert.equal(a.signoffDelta, 0);
   const b = await summarizeAdjudication64(
     { payloadByRoute: 'x', ctx: null });
-  assert.equal(b.entryReachable, 64);
+  assert.equal(b.entryReachable, 53); assert.equal(b.retired, 11);
   assert.equal(b.convertsToComplete, 0);
 });
 

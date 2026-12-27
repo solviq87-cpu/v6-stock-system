@@ -73,7 +73,7 @@ function table(columns, rows) {
   return el('div',{class:'fy-table-wrap'},el('table',{class:'fy-table'},el('thead',{},el('tr',{},columns.map(([label])=>el('th',{},label)))),el('tbody',{},rows.map((row,index)=>el('tr',{},columns.map(([,get])=>el('td',{},get(row,index))))))));
 }
 function link(url,label) { try { const parsed=new URL(url,location.origin); if (!['https:','http:'].includes(parsed.protocol)) return el('span',{},label); return el('a',{href:parsed.href,target:'_blank',rel:'noopener noreferrer'},label); } catch { return el('span',{},label); } }
-const privateView = () => empty('这是你的私人工作区','持仓、账户和配置只向已认证的编辑身份开放。可从右上角切换身份后继续。');
+const privateView = () => empty('这是你的私人工作区','请先验证本人身份，再查看持仓、账户和配置。');
 function subnav(ctx,view,items,active) { return el('nav',{class:'fy-subnav','aria-label':'工作区分区'},items.map(([value,label])=>action(label,()=>ctx.navigate(view,value),value===active?'active':'secondary',{'aria-current':value===active?'page':undefined}))); }
 async function request(ctx,path,options) { const data=await ctx.api(path,{...options,signal:ctx.signal}); if(data?.ok===false) throw Error(data.error||data.message||'请求未完成'); return data; }
 function failure(container,error, retry) { container.replaceChildren(empty('暂时无法读取',error?.message||'请稍后重试'),retry&&action('重新读取',retry)); }
@@ -521,7 +521,7 @@ function paperEvidencePicker(ctx,initial,accountId,account){
   async function load(archive){
     const key=++revision,selected=executionDay(day.value);
     if(!selected||!editor(ctx)||ctx.signal?.aborted){
-      output.replaceChildren(notice('请用编辑身份选择有效交易日。'));return;
+      output.replaceChildren(notice('请登录后选择有效交易日。'));return;
     }
     const active=()=>key===revision&&output.isConnected&&!ctx.signal?.aborted&&editor(ctx)&&day.value===selected;
     busy(true);output.replaceChildren(notice('正在核对 '+selected+' 的原始记录…'));
@@ -1471,7 +1471,7 @@ function sourceTools(ctx) {
   const read=async()=>{invalidateReview();const turn=generation,selected=file.value;try{const r=await request(ctx,'/api/source?file='+encodeURIComponent(selected));if(ctx.signal?.aborted||turn!==generation||file.value!==selected)return;if(r.file!==selected||typeof r.content!=='string'||!/^[a-f0-9]{64}$/.test(r.revision||''))throw Error('源文件回执与本次选择不一致，请重新读取。');loaded=r.file;revision=r.revision;loadedContent=r.content;content.value=loadedContent;status.textContent='已读取 '+loaded;}catch(e){if(!ctx.signal?.aborted&&turn===generation)status.textContent=e.message;}};
   file.addEventListener('change',()=>{invalidateReview();loaded=loadedContent=content.value='';revision=undefined;status.textContent='文件已切换，请重新读取。';});
   ctx.signal?.addEventListener('abort',()=>{invalidateReview();loaded=loadedContent=content.value='';revision=undefined;},{once:true});
-  host.append(panel('受控源文件','只列出服务端允许编辑的文件。读取与修改均需要编辑身份。',el('div',{class:'fy-toolbar'},file,action('读取文件',read),action('下载已读取文件',()=>{if(!loaded)return ctx.notify('先读取文件','info');download(loaded.replaceAll('/','-'),loadedContent);}),action('下载源代码汇总',async()=>{
+  host.append(panel('受控源文件','只列出服务端允许编辑的文件。读取与修改均需要本人验证。',el('div',{class:'fy-toolbar'},file,action('读取文件',read),action('下载已读取文件',()=>{if(!loaded)return ctx.notify('先读取文件','info');download(loaded.replaceAll('/','-'),loadedContent);}),action('下载源代码汇总',async()=>{
     try{
       const turn=++exportTurn;
       const r=await request(ctx,'/api/source-all');if(ctx.signal?.aborted||turn!==exportTurn)return;

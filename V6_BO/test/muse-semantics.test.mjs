@@ -47,7 +47,10 @@ test('171条高风险逐条有独立语义handler且无unclassified', () => {
     const r = dispatchBinding(b.id, {});
     assert.equal(r.ok, false, b.id);
     assert.notEqual(r.state, 'executed', b.id);
-    assert.equal(r.semanticLevel, spec.level, b.id);
+    if (['RT032','RT033','FN056','FN060'].includes(b.id)) {
+      assert.equal(r.state,'retired'); assert.equal(r.executed,false);
+      assert.equal(r.signoffDelta,0);
+    } else assert.equal(r.semanticLevel, spec.level, b.id);
     assert.equal(r.acceptance, 'not-formally-accepted', b.id);
   }
   assert.equal(handlers.size, 171); // 每条独立闭包，非同一函数贴编号
@@ -131,7 +134,9 @@ test('稳定11:权限矩阵/敏感字段/设备审批/备份', () => {
   assert.ok(!JSON.stringify(fd).includes('secret-token-value'));
   assert.equal(dispatchBinding('FD087', { value: '12345' }).state, 'rejected');
   assert.equal(dispatchBinding('C15', { action: 'revoke', confirm: true, targetId: 'ab', affectedCount: 1 }).state, 'rejected');
-  assert.equal(dispatchBinding('C15', { action: 'approve', confirm: true, targetId: 'req-123456', affectedCount: 1, readback: true }).state, 'executed');
+  for (const action of ['approve','deny']) assert.equal(dispatchBinding('C15',
+    { action, confirm:true, targetId:'a'.repeat(64), affectedCount:1, readback:true }).state,'rejected');
+  assert.equal(dispatchBinding('C15', { action:'revoke', confirm:true, targetId:'a'.repeat(64), affectedCount:1, readback:true }).state,'executed');
   assert.equal(dispatchBinding('SYS18', { manifest: { files: [], version: '1', createdAt: NOW } }).state, 'rejected');
   assert.equal(dispatchBinding('C35', { requests: [], enqueued: true }).state, 'rejected');
 });
@@ -141,7 +146,7 @@ test('329语义层级分布:full37/partial292/generic0', () => {
   assert.equal(d.total, 329);
   assert.deepEqual(d.dist, { full: 37, partial: 292, generic: 0, missing: 0 });
   assert.equal(bindingCoverage().semantic.dist.generic, 0);
-  assert.equal(bindingDispatchSummary({}).distribution.missing, 329); // 空载荷全 missing 不假成功
+  assert.deepEqual(bindingDispatchSummary({}).distribution, {missing:325,retired:4});
   // 原 generic 条现逐项语义：同载荷不再通用通过
   const g = C329_BINDINGS.find(b => b.module === '09' && b.handler === 'strategyHealth');
   assert.notEqual(dispatchBinding(g.id, { returns: Array(40).fill(1) }).state, 'executed');
@@ -153,7 +158,9 @@ test('FD235字段元数据全覆盖:来源/含义/类型/单位/时效', () => {
   assert.equal(new Set(ALL_FD.map(f => f.id)).size, 235);
   const s = fieldSemanticSummary(ALL_FD);
   assert.equal(s.registryTyped, 235);
-  assert.equal(s.meaningKnown, 235);
+  assert.equal(s.meaningKnown, 225);
+  assert.equal(s.retired, 10);
+  assert.equal(s.meaningKnown+s.retired,s.total);
   for (const f of ALL_FD) {
     const m = fieldSemantic(f);
     assert.ok(m.source.includes(f.route) && m.source.includes(f.path), f.id);

@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // 中央集成5：P3-A 写链89（simple12 idem + 77 write-loop）接汇总层回归。
 // 原反例经 hub dispatchP3aWriteIsolated/runP3aWriteSummary 复跑，不只直调
 // 子模块；同步 dispatchIntegrated 只贴标不执行写。全内存 mock，
@@ -33,9 +34,9 @@ test('P3AHUB-1 计数对账:89=12+4+15+35+23 与 classify 三档零重叠', () =
 test('P3AHUB-2 同步派发89全贴标不执行:ok:false/隔离/不计真实', () => {
   for (const id of P3A_WRITE_IDS) {
     const r = dispatchIntegrated(id, { role: 'edit' });
-    assert.equal(r.wired, true, id);
+    assert.equal(r.wired, !retiredOwnerItem(id), id);
     assert.equal(r.route, 'p3a-write-isolated', id);
-    assert.equal(r.state, 'classified', id);
+    assert.equal(r.state,retiredOwnerItem(id)?'retired':'classified',id);
     assert.equal(r.ok, false, id + ' 同步贴标不得冒充写成功');
     assert.equal(r.proof, 'isolated', id);
     assert.equal(r.countsAsReal, false, id);
@@ -67,7 +68,7 @@ test('P3AHUB-3 异步隔离派发:五档原反例经 hub 复跑', async () => {
   assert.equal(lock.ok, true);
   assert.equal(lock.sameKey, true);
   assert.equal(lock.applyCount, 1);
-  const query = await dispatchP3aWriteIsolated('FN055', 'ok', { role: 'edit' });
+  const query = await dispatchP3aWriteIsolated('FN086', 'ok', { role: 'edit' });
   assert.equal(query.state, 'isolated-query-ok');
   assert.notEqual(query.state, 'done');
   const pool = await dispatchP3aWriteIsolated('FD187', 'conflict', { role: 'edit' });
@@ -83,7 +84,7 @@ test('P3AHUB-3 异步隔离派发:五档原反例经 hub 复跑', async () => {
     assert.equal(r.acceptance, 'not-formally-accepted');
   }
   // 不支持场景/未知编号零调用不假通过
-  const bad = await dispatchP3aWriteIsolated('FN055', 'conflict', { role: 'edit' });
+  const bad = await dispatchP3aWriteIsolated('FN086', 'conflict', { role: 'edit' });
   assert.equal(bad.state, 'unsupported-scenario');
   assert.equal(bad.ok, false);
   const unknown = await dispatchP3aWriteIsolated('FD999', 'ok', { role: 'edit' });
@@ -91,20 +92,24 @@ test('P3AHUB-3 异步隔离派发:五档原反例经 hub 复跑', async () => {
   assert.equal(unknown.wired, false);
 });
 
-test('P3AHUB-4 汇总层89:done16/query15/待契约58 分开报不混签收',
+test('P3AHUB-4 汇总层89:done14/query9/撤销8/待契约58 分开报不混签收',
   async () => {
     const s = await runP3aWriteSummary({ role: 'edit' });
     assert.equal(s.total, 89);
     assert.equal(s.unique, 89);
-    assert.equal(s.okCount, 89, JSON.stringify(
+    assert.equal(s.okCount, 81, JSON.stringify(
       s.results.filter((r) => r.ok !== true)));
-    assert.equal(s.doneCount, 16); // simple12 + lock4 隔离闭环
-    assert.equal(s.queryOkCount, 15);
+    assert.equal(s.doneCount, 14); // simple12 + 本人设备2 隔离闭环
+    assert.equal(s.queryOkCount, 9);
     assert.equal(s.pendingBackendCount, 58); // pool35 + sensitive23
     assert.deepEqual(s.byTier, { simple: 12, lockDryRun: 4,
       queryRead: 15, poolResponse: 35, sensitiveGate: 23 });
-    assert.equal(s.byState.done, 16);
-    assert.equal(s.byState['isolated-query-ok'], 15);
+    assert.equal(s.byState.done, 14);
+    assert.equal(s.byState.retired,8);
+    for(const row of s.results.filter(r=>retiredOwnerItem(r.id))){
+      assert.equal(row.state,'retired');assert.equal(row.ok,false);assert.equal(row.calls,0);
+    }
+    assert.equal(s.byState['isolated-query-ok'], 9);
     assert.equal(s.byState['response-ok'], 35);
     assert.equal(s.byState['pending-backend-contract'], 23);
     assert.equal(s.proof, 'isolated');
@@ -131,7 +136,7 @@ test('P3AHUB-5 H1 异步入口 role fail-closed:view/缺失/强转零 done',
     for (const id of P3A_WRITE_IDS) {
       const r = await dispatchP3aWriteIsolated(id, 'ok',
         { role: 'view' });
-      assert.equal(r.state, 'rejected', id);
+      assert.equal(r.state, retiredOwnerItem(id) ? 'retired' : 'rejected', id);
       assert.equal(r.ok, false, id);
       assert.notEqual(r.state, 'done', id);
     }
@@ -276,13 +281,13 @@ test('P3AHUB-8 隔离环直调 role 门:缺失/view/串项零done零ok', async (
     () => runP3aIdem('FD163', 'ok', { role: 'view' }),
     () => runLockWriteLoop('FD086', 'ok'),
     () => runLockWriteLoop('FD086', 'ok', { role: 'view' }),
-    () => runQueryRepeatLoop('FN055'),
-    () => runQueryRepeatLoop('FN055', { role: 'view' }),
+    () => runQueryRepeatLoop('FN086'),
+    () => runQueryRepeatLoop('FN086', { role: 'view' }),
     () => runPoolContractLoop('FD187', 'ok'),
     () => runSensitiveRetryLoop('FD264'),
     () => runLockDryRun('FD086', 'ok'),
-    () => runQueryIsolated('FN055'),
-    () => runQueryIsolated('FN055', { role: 'view' }),
+    () => runQueryIsolated('FN086'),
+    () => runQueryIsolated('FN086', { role: 'view' }),
     () => runPoolResponse('FD187'),
     () => runSensitiveGate('FD264'),
     () => runP3aDryRun('FD163', 'ok'),
@@ -291,7 +296,7 @@ test('P3AHUB-8 隔离环直调 role 门:缺失/view/串项零done零ok', async (
     () => runP3aIdem('FD163', 'ok', { role: 'edit', id: 'FD999' }),
     () => runLockWriteLoop('FD086', 'ok',
       { role: 'edit', session: { role: 'view' } }),
-    () => runQueryIsolated('FN055',
+    () => runQueryIsolated('FN086',
       { role: 'edit', data: { role: 'view' } }),
   ];
   for (const run of entries) {
@@ -314,7 +319,7 @@ test('P3AHUB-8 隔离环直调 role 门:缺失/view/串项零done零ok', async (
   // 对照：显式 edit 直调仍可跑（不误杀）
   assert.equal((await runP3aIdem('FD163', 'ok', { role: 'edit' })).state,
     'done');
-  assert.equal((await runQueryIsolated('FN055', { role: 'edit' })).state,
+  assert.equal((await runQueryIsolated('FN086', { role: 'edit' })).state,
     'isolated-query-ok');
 });
 

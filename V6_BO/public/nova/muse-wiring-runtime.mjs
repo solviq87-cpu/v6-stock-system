@@ -2,7 +2,7 @@
 import * as T1 from './takeover-01.mjs';import * as T2 from './takeover-02.mjs';import * as T3 from './takeover-03.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';import * as T6 from './takeover-06.mjs';
-import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
+import {retiredOwnerItem,permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
 import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
 import {semanticHandlerFor,semanticDistribution329,levelFor329,handlerCountsOf,audit1229,HIGH_RISK_MODULES} from './muse-wiring-semantics.mjs';
 import {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey,isValidIdempotencyKey,classifyServerWriteState,UNKNOWN_WRITE_NOTE} from './muse-wiring-envelope.mjs';
@@ -466,6 +466,8 @@ function judgeOutput(out){
  return'executed';
 }
 export function dispatchBinding(id,payload,args){
+ if(retiredOwnerItem(id))return{id,ok:false,state:'retired',executed:false,signoffDelta:0,
+  acceptance:'not-formally-accepted',reason:'原共享条件已撤销，不执行，不计通过'};
  const b=C329_BINDINGS.find(x=>x.id===id);
  if(!b)return{ok:false,state:'unbound',id,note:BINDING_COVERAGE_NOTE};
  if(payload&&typeof payload==='object'){

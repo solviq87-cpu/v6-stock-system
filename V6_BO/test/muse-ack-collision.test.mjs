@@ -19,12 +19,13 @@ const fd086 = () => ({ body: { id: 'd1' },
 
 test('ack-collision-1 契约表三条/路由/碰撞路径齐全且默认待确认', () => {
   assert.deepEqual(ACK_COLLISION_IDS, ['FN100', 'FD064', 'FD086']);
-  assert.equal(ACK_COLLISION_CONTRACT.FD064.readbackRoute, '/api/lock/pending-list');
+  assert.equal(ACK_COLLISION_CONTRACT.FD064.retired, true);
+  assert.equal(ACK_COLLISION_CONTRACT.FD064.readbackRoute, undefined);
   assert.equal(ACK_COLLISION_CONTRACT.FD086.route, '/api/lock/revoke');
   const s = ackCollisionSummary();
   assert.equal(s.total, 3);
-  assert.deepEqual(s.collisionPaths, ['conditions[].ok', 'ack.state',
-    'readback.stats.pending', 'ack.revoked']);
+  assert.deepEqual(s.retiredIds, ['FD064']);
+  assert.deepEqual(s.collisionPaths, ['conditions[].ok', 'ack.revoked']);
   assert.equal(s.defaultState, 'pending-backend-contract');
   assert.equal(s.countsAsReal, false);
   assert.equal(s.formallyAcceptedNew, 0);
@@ -81,21 +82,26 @@ test('ack-collision-3 FN100 反例全 fail-closed 不洗白', () => {
   assert.equal(touched, false); // getter 不被触发
 });
 
-test('ack-collision-4 FD064 形态匹配：未确认不成功，确认后 approved', () => {
+test('ack-collision-4 FD064 旧审批原样保留，声明契约确认也不得批准', () => {
   const input = fd064();
-  const pending = judgeFD064(input);
-  assert.equal(pending.state, 'pending-backend-contract');
-  assert.equal(pending.ok, false);
-  assert.equal(pending.contractShape, 'match');
-  assert.deepEqual(pending.collision, ['ack.state', 'readback.stats.pending']);
-  const r = judgeFD064(input, CONFIRMED);
-  assert.equal(r.ok, true); assert.equal(r.state, 'approved');
-  assert.equal(r.countsAsReal, false);
-  // 回读 stats.pending 原样被信封 gate 误杀，sanitize 副本可过 gate
+  for (const result of [judgeFD064(input), judgeFD064(input, CONFIRMED)]) {
+    assert.equal(result.state, 'retired');
+    assert.equal(result.ok, false);
+    assert.equal(result.contractConfirmed, false);
+    assert.equal(result.contractShape, 'mismatch');
+    assert.deepEqual(result.collision, []);
+    assert.equal(result.countsAsReal, false);
+    assert.equal(result.formallyAcceptedNew, 0);
+  }
+  let reads = 0;
+  const stale = { get ack() { reads++; return input.ack; } };
+  assert.equal(judgeFD064(stale, CONFIRMED).state, 'retired');
+  assert.equal(reads, 0, '旧审批不读取回执');
+  // 已取消的条件不再解析原回读或剥离历史字段。
   assert.equal(semanticsEntryGate('FD064', input.readback).ok, false);
   const clean = sanitizeAckCollision('FD064', 'readback', input.readback);
-  assert.deepEqual(clean.stripped, ['readback.stats.pending']);
-  assert.equal(semanticsEntryGate('FD064', clean.payload).ok, true);
+  assert.deepEqual(clean, {payload:null,stripped:[],invalid:['retired']});
+  assert.equal(semanticsEntryGate('FD064', clean.payload).ok, false);
   assert.equal(input.readback.stats.pending, 1); // 原载荷不修改
 });
 
@@ -121,12 +127,13 @@ test('ack-collision-5 FD064 反例：绑定/值域/回读/计数/额外拒绝', 
     const x = fd064(); mutate(x);
     const r = judgeFD064(x, CONFIRMED);
     assert.equal(r.ok, false, JSON.stringify(r));
-    assert.equal(r.state, state, JSON.stringify(r));
+    assert.equal(r.state, 'retired', '历史反例 ' + state);
+    assert.equal(r.formallyAcceptedNew, 0);
   }
-  // allow=false 且 state 非 approved：值域未登记，即使声称已确认也待定
+  // allow=false 且 state 非 approved：即使声称已确认也不再执行
   const deny = fd064();
   deny.body.allow = false; deny.ack.allow = false; deny.ack.state = 'denied';
-  assert.equal(judgeFD064(deny, CONFIRMED).state, 'pending-backend-contract');
+  assert.equal(judgeFD064(deny, CONFIRMED).state, 'retired');
 });
 
 test('ack-collision-6 FD086 形态匹配与反例', () => {
@@ -187,5 +194,5 @@ test('ack-collision-8 统一入口未知编号/空输入 fail-closed', () => {
     assert.equal(r.countsAsReal, false);
     assert.equal(r.formallyAcceptedNew, 0);
   }
-  assert.equal(judgeAckCollision('FD064', fd064(), CONFIRMED).state, 'approved');
+  assert.equal(judgeAckCollision('FD064', fd064(), CONFIRMED).state, 'retired');
 });

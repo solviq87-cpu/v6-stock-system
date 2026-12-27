@@ -22,10 +22,10 @@ test('C40传码与改词清旧、池按钮不并发七池', () => {
   assert.doesNotMatch(preview,/routes=\['\/api\/state','\/api\/quant-picks'/);
   assert.match(preview,/archiveOnly=1/);
 });
-test('剩余卡只读接线扩至35卡、编辑路由查看者跳过', () => {
+test('剩余卡 GET 接线扩至35卡、原查看身份零请求', () => {
   assert.equal(bindableCards().length,35);
   const view=planCardQuery('C10',{},'view');
-  assert.equal(view.requests.length,0); assert.ok(view.skipped.every(s=>/仅编辑/.test(s.reason)));
+  assert.equal(view.requests.length,0); assert.equal(view.skipped.length,4); assert.ok(view.skipped.every(s=>/unknown-role/.test(s.reason)));
   const edit=planCardQuery('C10',{},'edit');
   assert.equal(edit.requests.length,4);
   assert.equal(READ_ONLY_ROUTES.has('/api/test-push'),false);

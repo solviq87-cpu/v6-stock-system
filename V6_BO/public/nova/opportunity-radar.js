@@ -256,7 +256,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   }
   async function sync(input){
    if(busy||ctx.signal?.aborted)return;
-   busy=true;render(lastItems=[]);result.textContent='正在核对编辑身份的自选监控…';
+   busy=true;render(lastItems=[]);result.textContent='正在核对本人的自选监控…';
    try{
     const data=input?await writeWatch(ctx,input):await ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal});
     if(ctx.signal?.aborted)return;

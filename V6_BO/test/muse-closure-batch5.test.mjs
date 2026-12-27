@@ -15,18 +15,19 @@ const okFetchers = () => ({
 });
 
 test('无证据卡状态机：缺失/拒绝/锁定/过期不显正常，未知角色拒绝', () => {
-  assert.equal(validateNoEvidenceCard('C20', null, { role: 'view' }).status, 'missing');
-  assert.equal(validateNoEvidenceCard('C21', { ok: false }, { role: 'view' }).status, 'rejected');
+  assert.equal(validateNoEvidenceCard('C20', null, { role: 'edit' }).status, 'missing');
+  assert.equal(validateNoEvidenceCard('C21', { ok: false }, { role: 'edit' }).status, 'rejected');
   assert.equal(validateNoEvidenceCard('C26', { ok: false, locked: true }, { role: 'edit' }).status, 'locked');
-  assert.equal(validateNoEvidenceCard('C34', { stale: true }, { role: 'view' }).status, 'stale');
-  assert.equal(validateNoEvidenceCard('C35', { items: [] }, { role: 'view' }).status, 'empty');
-  assert.equal(validateNoEvidenceCard('C36', { items: [1] }, { role: 'view' }).status, 'partial');
+  assert.equal(validateNoEvidenceCard('C34', { stale: true }, { role: 'edit' }).status, 'stale');
+  assert.equal(validateNoEvidenceCard('C35', { items: [] }, { role: 'edit' }).status, 'empty');
+  assert.equal(validateNoEvidenceCard('C36', { items: [1] }, { role: 'edit' }).status, 'partial');
+  assert.equal(validateNoEvidenceCard('C20', { items: [1] }, { role: 'view' }).status, 'permission-denied');
   assert.equal(validateNoEvidenceCard('C20', {}, { role: 'boss' }).status, 'permission-denied');
-  assert.equal(validateNoEvidenceCard('C01', {}, { role: 'view' }).status, 'not-in-scope');
+  assert.equal(validateNoEvidenceCard('C01', {}, { role: 'edit' }).status, 'not-in-scope');
 });
 
 test('候选链四步走通只到 partial，不切生产不计真实', async () => {
-  const chain = createCandidateChain({ fetchers: okFetchers(), role: 'view',
+  const chain = createCandidateChain({ fetchers: okFetchers(), role: 'edit',
     expectedDate: '2026-12-18' });
   const r = await chain.run({ poolId: 'p1', code: '600000' });
   assert.equal(r.status, 'partial-ok');
@@ -36,7 +37,7 @@ test('候选链四步走通只到 partial，不切生产不计真实', async () 
 });
 
 test('红方反例：串股/不在池/旧行情/空K线/失败/未注入全拦', async () => {
-  const mk = patch => createCandidateChain({ role: 'view',
+  const mk = patch => createCandidateChain({ role: 'edit',
     expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } });
   let r = await mk({ stock: async () => ({ code: '300470',
     bars: [{ date: '2026-12-18', open: 29, high: 30.0, low: 28.0, close: 29, volume: 100 }] }) }).run({ poolId: 'p', code: '600000' });
@@ -53,7 +54,7 @@ test('红方反例：串股/不在池/旧行情/空K线/失败/未注入全拦',
   r = await mk({ market: async () => ({ ok: false, locked: true }) })
     .run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'locked');
-  r = await createCandidateChain({ fetchers: {}, role: 'view' })
+  r = await createCandidateChain({ fetchers: {}, role: 'edit' })
     .run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'missing');
   r = await mk({ stock: async () => ({ code: '600000',
@@ -69,7 +70,7 @@ test('红方反例：并发旧轮次不覆盖新轮次；敏感摘要脱敏', as
   const slow = { ...okFetchers(),
     market: () => new Promise(res => { release = () =>
       res({ ok: true, summary: { phone: '13800001111' } }); }) };
-  const chain = createCandidateChain({ fetchers: slow, role: 'view',
+  const chain = createCandidateChain({ fetchers: slow, role: 'edit',
     expectedDate: '2026-12-18' });
   const first = chain.run({ poolId: 'p', code: '600000' });
   const secondFetchersRelease = release;

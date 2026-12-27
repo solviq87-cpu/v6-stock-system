@@ -1,3 +1,4 @@
+import { archiveSessionRole } from './muse-wiring-permissions.mjs';
 // 任务B：40卡逐卡逐指标逐证据真实历史核验（2026-12-19）
 // 用真实 2026-12-18 收盘数据（新浪/腾讯免费源）喂 40 卡契约字段，
 // 逐卡记录指标有值/缺失/未判定与证据来源时点。只补「行情可派生」
@@ -215,12 +216,19 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
 // 未判定(invalid/stale/future/rejected 及无契约卡的全部路由)；
 // note 字段 present=有值、absent=缺失。reached=至少一契约指标
 // 由真实数据有值；fullyValued=契约指标全有值（仍非签收）。
+// Only the already acquired market observations used by batches A–D may
+// contribute. In particular a pasted settings, session or ledger payload
+// cannot become archived quote evidence, even during an owner review.
+const archiveRoutes = new Set([...Object.keys(REAL_CARDS_B_SUPPLY_MAP),
+  '/api/shortline', '/api/v6/matches', '/api/wash-trend', '/api/fast-stock-moves/watch']);
 export function verifyRealCardsB(supply, ctx = {}) {
+  const role = archiveSessionRole(ctx && typeof ctx === 'object'
+    ? Object.getOwnPropertyDescriptor(ctx, 'session')?.value : null);
   // 判定真源：supply 信封被拒绝/锁定则不喂任何路由，不报有值。
   // Keep every envelope flag, including non-enumerable rejection markers.
   // A bad route is handled separately and must not hide independent routes.
   let payloadByRoute = {};
-  if (supply && typeof supply === 'object') {
+  if (role === 'edit' && supply && typeof supply === 'object') {
     const fields = Object.getOwnPropertyDescriptors(supply);
     const routes = fields.payloadByRoute?.value;
     const proof = fields.provenance;
@@ -235,7 +243,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
       const origins = proof?.value;
       if (!proof || (origins && typeof origins === 'object' && !Array.isArray(origins))) {
         for (const path of Object.keys(routes)) {
-          if (!path.startsWith('/api/')) continue;
+          if (!archiveRoutes.has(path)) continue;
           const entry = Object.getOwnPropertyDescriptor(routes, path);
           const source = origins && Object.getOwnPropertyDescriptor(origins, path);
           if (!entry || !('value' in entry)) continue;
@@ -249,10 +257,9 @@ export function verifyRealCardsB(supply, ctx = {}) {
   }
   const all = auditAllCards();
   const perCard = all.perCard.map(a => {
-    // batch91: ctx 不得覆盖 role/tradeDay(只读核验不冒充编辑身份)
-    const { role: _r, tradeDay: _t, ...safeCtx } =
-      ctx && typeof ctx === 'object' ? ctx : {};
-    const view = { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay };
+    // Never accept a role, identity or alternate day from the supplied observation.
+    const view = { role, tradeDay: supply?.tradeDay, now: ctx?.now,
+      code: ctx?.code, keyword: ctx?.keyword };
     const v = verifyCardWithTier(a.cardId, payloadByRoute, view);
     const d = evidenceDisplay(a.cardId, payloadByRoute, view);
     // 仅用于追踪历史绑定覆盖。沿用当前身份、拒绝及模拟数据过滤，
@@ -264,8 +271,9 @@ export function verifyRealCardsB(supply, ctx = {}) {
     const fields = v.fieldStates || [];
     const valued = fields.filter(f => f.state === 'ok');
     const missing = fields.filter(f => f.state === 'missing');
+    const retired = fields.filter(f => f.state === 'retired');
     const undecided = fields.filter(f =>
-      !['ok', 'missing'].includes(f.state));
+      !['ok', 'missing', 'retired'].includes(f.state));
     const fedRoutes = counted.map(r => r.path);
     return {
       cardId: a.cardId, name: a.name, tier: v.tier,
@@ -273,7 +281,8 @@ export function verifyRealCardsB(supply, ctx = {}) {
       indicators: {
         total: fields.length, valued: valued.length,
         rawValued: rawFields.length, rawValuedFields: rawFields,
-        missing: missing.length, undecided: undecided.length,
+        missing: missing.length, undecided: undecided.length, retired: retired.length,
+        retiredFields: retired.map(f => `${f.route} ${f.field}`),
         valuedFields: valued.map(f => `${f.route} ${f.field}`),
         missingFields: missing.map(f => `${f.route} ${f.field}`),
         undecidedFields: undecided.map(f =>
@@ -307,7 +316,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
     // The registry also includes POST. This read pass only inspects GET bindings.
     uniqueContractBindings: all.uniqueContractBindings,
     uniqueReadBindings: new Set(perCard.flatMap(c => [...c.indicators.valuedFields,
-      ...c.indicators.missingFields, ...c.indicators.undecidedFields.map(s => s.replace(/\([^()]+\)$/, ''))])).size,
+      ...c.indicators.retiredFields, ...c.indicators.missingFields, ...c.indicators.undecidedFields.map(s => s.replace(/\([^()]+\)$/, ''))])).size,
     verificationScope: Number.isFinite(ctx?.now) ? 'dated-offline-review' : 'historical-coverage-only',
     checkedAt: Number.isFinite(ctx?.now) ? ctx.now : null,
     canNotify: false, canTrade: false,
@@ -320,7 +329,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
       c.indicators.valuedFields)).size,
     cardsWithNoIndicators: perCard.filter(c =>
       c.indicators.total === 0).map(c => c.cardId),
-    missing: sum('missing'), undecided: sum('undecided'),
+    missing: sum('missing'), undecided: sum('undecided'), retired: sum('retired'),
     notePresent: perCard.reduce((n, c) => n + c.note.present.length, 0),
     noteAbsent: perCard.reduce((n, c) => n + c.note.absent.length, 0),
     reachedCards: perCard.filter(c => c.reached).map(c => c.cardId),
@@ -328,7 +337,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
     byVerdict, fedRoutes: [...new Set(perCard.flatMap(c => c.routes.fed))].sort(),
     responseVerifiedCards: 0, signoffDelta: 0, perCard,
     note: 'rawValued 仅表示契约字段有值，valued 为通过分层证据校验的字段数。'
-      + '缺失/未判定如实，adapter-mapped 不计真实回包签收',
+      + '缺失、未判定、已撤销分列，adapter-mapped 不计真实回包签收',
   };
 }
 

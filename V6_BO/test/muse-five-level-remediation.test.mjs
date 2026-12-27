@@ -45,9 +45,9 @@ test('P0-1 dispatch: 拒绝/缺失/抛错不报 executed，空载荷分布如实
 });
 
 // 2 permissionFor 白名单默认拒绝 + 单一真源
-test('P0-2 permissionFor: 未知路由/方法拒绝，view 仅读，edit 仅白名单写', () => {
+test('P0-2 permissionFor: 未知路由/方法拒绝，旧 view 一律拒绝，edit 仅白名单写', () => {
   assert.equal(RUNTIME_EDIT, CARDS_EDIT, 'EDIT_ONLY 须同一真源对象');
-  assert.equal(permissionFor('view', 'GET', '/api/state').allow, true);
+  assert.equal(permissionFor('view', 'GET', '/api/state').allow, false);
   assert.equal(permissionFor('view', 'GET', '/api/holdings').allow, false);
   assert.equal(permissionFor('view', 'GET', '/api/opportunity-radar/receiver').allow, false);
   assert.equal(permissionFor('edit', 'GET', '/api/holdings').allow, true);
@@ -63,9 +63,8 @@ test('P0-2 permissionFor: 未知路由/方法拒绝，view 仅读，edit 仅白�
   assert.equal(permissionFor('edit', 'GET', '/api/state?x=1').allow, true);
   assert.equal(permissionFor('edit', 'GET', '/api/state/extra').allow, false);
   for (const r of READ_ONLY_ROUTES) {
-    if (EDIT_ONLY_ROUTES_HAS(r)) assert.equal(permissionFor('view', 'GET', r).allow, false, r);
+    assert.equal(permissionFor('view', 'GET', r).allow, false, r);
   }
-  function EDIT_ONLY_ROUTES_HAS(r) { return CARDS_EDIT.has(r); }
 });
 
 // 3+7 请求层：去重含 role/gen、invalidate 默认生效、重试口径、401 精确、超时 abort
@@ -74,26 +73,29 @@ test('P0-7 request layer: dedupe role/gen, invalidate discards late, retry rules
   let n = 0;
   const slow = { api: async () => { n++; await new Promise(r => setTimeout(r, 15)); return { n }; } };
   const l1 = createRequestLayer(slow, { backoffMs: 1 });
-  await Promise.all([l1.api('/api/state', { role: 'view' }), l1.api('/api/state', { role: 'edit' })]);
-  assert.equal(n, 2);
+  await Promise.all([
+    assert.rejects(l1.api('/api/state', { role: 'view' }), /permission-denied/),
+    l1.api('/api/state', { role: 'edit' }),
+  ]);
+  assert.equal(n, 1, '旧查看身份拒绝，仅所有者可请求');
   n = 0;
-  await Promise.all([l1.api('/api/state', { role: 'view' }), l1.api('/api/state', { role: 'view' })]);
+  await Promise.all([l1.api('/api/state', { role: 'edit' }), l1.api('/api/state', { role: 'edit' })]);
   assert.equal(n, 1, '同 role+gen 去重');
 
   // invalidate 默认生效：飞行中失效，晚到丢弃
   const l2 = createRequestLayer({ api: () => new Promise(r => setTimeout(() => r({ ok: 1 }), 30)) });
-  const p = l2.api('/api/state', { role: 'view' });
+  const p = l2.api('/api/state', { role: 'edit' });
   l2.invalidate();
   await assert.rejects(p, /stale/);
 
   // GET 5xx 重试、429 不重试、4xx 不重试、POST 不重试
   let c503 = 0;
   const l3 = createRequestLayer({ api: async () => { c503++; if (c503 < 3) throw Object.assign(new Error('x'), { status: 503 }); return { ok: 1 }; } }, { backoffMs: 1 });
-  assert.deepEqual(await l3.api('/api/state', { role: 'view' }), { ok: 1 });
+  assert.deepEqual(await l3.api('/api/state', { role: 'edit' }), { ok: 1 });
   assert.equal(c503, 3);
   let c429 = 0;
   const l4 = createRequestLayer({ api: async () => { c429++; throw Object.assign(new Error('x'), { status: 429 }); } }, { backoffMs: 1 });
-  await assert.rejects(l4.api('/api/state', { role: 'view' }));
+  await assert.rejects(l4.api('/api/state', { role: 'edit' }));
   assert.equal(c429, 1, '429 不重试');
   let cPost = 0;
   const l5 = createRequestLayer({ api: async () => { cPost++; throw Object.assign(new Error('x'), { status: 503 }); } }, { backoffMs: 1 });
@@ -102,7 +104,7 @@ test('P0-7 request layer: dedupe role/gen, invalidate discards late, retry rules
   // 网络错误重试
   let cNet = 0;
   const l6 = createRequestLayer({ api: async () => { cNet++; if (cNet < 2) throw new TypeError('fetch failed'); return 1; } }, { backoffMs: 1 });
-  assert.equal(await l6.api('/api/state', { role: 'view' }), 1);
+  assert.equal(await l6.api('/api/state', { role: 'edit' }), 1);
 
   // 401 精确：消息含 401 不清，403 不清，真 401 清代次并回调一次
   let unauth = 0;
@@ -110,17 +112,17 @@ test('P0-7 request layer: dedupe role/gen, invalidate discards late, retry rules
     { api: async () => { throw new Error('error 401 unauthorized in text'); } },
     { onUnauthorized: () => unauth++, backoffMs: 1 });
   const g0 = l7.generation();
-  await assert.rejects(l7.api('/api/state', { role: 'view' }));
+  await assert.rejects(l7.api('/api/state', { role: 'edit' }));
   assert.equal(unauth, 0); assert.equal(l7.generation(), g0);
   const l8 = createRequestLayer(
     { api: async () => { throw Object.assign(new Error('no'), { status: 403 }); } },
     { onUnauthorized: () => unauth++, backoffMs: 1 });
-  await assert.rejects(l8.api('/api/state', { role: 'view' }));
+  await assert.rejects(l8.api('/api/state', { role: 'edit' }));
   assert.equal(unauth, 0, '403 不清身份');
   const l9 = createRequestLayer(
     { api: async () => { throw Object.assign(new Error('no'), { status: 401 }); } },
     { onUnauthorized: () => unauth++, backoffMs: 1 });
-  await assert.rejects(l9.api('/api/state', { role: 'view' }));
+  await assert.rejects(l9.api('/api/state', { role: 'edit' }));
   assert.equal(unauth, 1);
   assert.ok(l9.generation() > 0, '401 代次 bump');
 
@@ -131,7 +133,7 @@ test('P0-7 request layer: dedupe role/gen, invalidate discards late, retry rules
       opts.signal?.addEventListener('abort', () => { aborted = true; rej(new Error('aborted')); });
     }),
   }, { timeoutMs: 20, backoffMs: 1 });
-  await assert.rejects(l10.api('/api/state', { role: 'view' }), /timeout|aborted/);
+  await assert.rejects(l10.api('/api/state', { role: 'edit' }), /timeout|aborted/);
   assert.equal(aborted, true);
 });
 
@@ -154,7 +156,7 @@ test('P0-4 false-normal: ok/error/日期/身份缺失不 ready', async () => {
   assert.equal(boardShell('radar', { ok: false, items: [{ code: '600000' }] }).state, 'error');
   assert.equal(boardShell('radar', { items: [] }).state, 'empty');
   assert.equal(boardShell('radar', {}).state, 'missing');
-  const pb = poolBoard({ '/api/state': { ok: false, dashboard: { rows: [{ code: '600000' }] } } }, 'view');
+  const pb = poolBoard({ '/api/state': { ok: false, dashboard: { rows: [{ code: '600000' }] } } }, 'edit');
   assert.notEqual(pb.find(x => x.pool === '系统精选').state, 'ready');
   assert.equal(strategyDashboardView({ marketScore: 1 }).state, 'partial');
   assert.equal(strategyDashboardView({ ok: false, error: 'x' }).state, 'error');

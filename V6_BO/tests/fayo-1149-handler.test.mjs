@@ -9,9 +9,11 @@ import {createServerHandler} from '../server/muse-server-handler.mjs';
 import {createWriteExecutor,createMemoryIdempotencyStore} from '../server/muse-server-write.mjs';
 
 test('会话、持仓单写、回读、重放与回调异常均经本地 HTTP 验证',async t=>{
-  const auth=createServerAuth({secret:randomBytes(48).toString('base64url'),sessionStore:createMemorySessionStore()});
-  const login=role=>auth.createSession({sub:role,role,ttlMs:60000,accountIds:['audit-account']}).token;
-  const edit=login('edit'),view=login('view');
+  const auth=createServerAuth({ownerSubject:'audit-owner',secret:randomBytes(48).toString('base64url'),sessionStore:createMemorySessionStore()});
+  const login=(role,sub='audit-owner')=>auth.createSession({sub,role,ttlMs:60000,accountIds:['audit-account']}).token;
+  assert.throws(()=>login('view'),/role/);
+  assert.throws(()=>login('edit','unbound'),/唯一所有者/);
+  const edit=login('edit');
   const writeExecutor=createWriteExecutor({sessionAuthority:auth.sessionAuthority,
     requireAccountOwnership:true,store:createMemoryIdempotencyStore()});
   const marker='private-row-for-another-user';
@@ -45,7 +47,7 @@ test('会话、持仓单写、回读、重放与回调异常均经本地 HTTP �
     return {status:response.status,body:await response.json()};
   };
   assert.equal((await call('',1)).status,401);
-  assert.equal((await call(view,1)).status,403);
+  assert.equal((await call('retired-session',1)).status,401);
   assert.equal((await call(edit,1,'unowned')).status,403);
   assert.equal(calls,0);
   assert.equal((await call(edit,1)).body.state,'verified');

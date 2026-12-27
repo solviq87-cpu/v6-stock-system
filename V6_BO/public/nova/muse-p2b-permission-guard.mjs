@@ -12,7 +12,7 @@
 // 完成、不计签收。口径：自报证据最高 partial、ok 恒 false、
 // acceptance 恒 not-formally-accepted，后端权限未验不冒充 executed。
 import { SPECS_423 } from './muse-semantics-423.mjs';
-import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
+import { permissionFor, normalizeRole, retiredOwnerItem } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 
@@ -422,7 +422,7 @@ const ACTION_SPECS = {
   FN075: ['resetPassword', 'POST', '/api/lock/reset-pwd'],
 };
 // 保留原编号与分母，已取消条件不得通过旧回执获得新的通过结论。
-const retiredIds = new Set(['RT032','RT033','FN056','FN060','SYS25']);
+const retiredCondition = id => id==='SYS25' || retiredOwnerItem(id);
 const ACTION_DOMAIN = {
   FN051: p => controlledSourcePath(p.path) ? null
     : 'source 须解码后白名单前缀内受控路径（/V6_BO/、/docs/），拒穿越/编码/反斜杠',
@@ -622,7 +622,7 @@ function contractSysReport(id, p) {
 
 export function p2bContract(id, payload) {
   if (typeof id === 'string') id = id.trim().toUpperCase();
-  if (retiredIds.has(id)) return rejected(id, '原共享或审批条件已取消，历史记录不计为通过');
+  if (retiredCondition(id)) return rejected(id, '原共享或审批条件已取消，历史记录不计为通过');
   const gErr = gateErr(id, payload);
   if (gErr) return rejected(id, gErr);
   const p = isObj(payload) ? payload : {};
@@ -657,7 +657,7 @@ const truthPair = (route, method, letter) => Object.freeze({
   maxRoles: Object.freeze(['edit']),
 });
 export const P2B51_TRUTH_SPECS = Object.freeze(P2B_CONTRACT_IDS.map(id => {
-  if (retiredIds.has(id)) return Object.freeze({ id, kind:'retired', pairs:Object.freeze([]),
+  if (retiredCondition(id)) return Object.freeze({ id, kind:'retired', pairs:Object.freeze([]),
     maxRoles:Object.freeze([]), stepUpRequired:false, stepUpPurpose:null });
   if (Object.hasOwn(CONTRACT_ROUTES, id)) {
     const [route, pairs] = CONTRACT_ROUTES[id];

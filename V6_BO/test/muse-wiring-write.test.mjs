@@ -42,7 +42,8 @@ test("开启且确认后实调，失败如实", async () => {
 });
 
 test("写卡动作清单", () => {
-  assert.equal(writeCardActions("C15").length, 3);
+  assert.deepEqual(writeCardActions("C15").map(a=>a.route),["/api/lock/revoke","/api/lock/devices"]);
+  assert.ok(writeCardActions("C15").every(a=>a.requiresConfirm&&!a.autoCall));
   assert.ok(writeCardActions("C25").every(a => a.requiresConfirm && !a.autoCall));
   assert.deepEqual(writeCardActions("C01"), []);
 });
@@ -56,24 +57,33 @@ const mkSess = (sub) => {
 const WBASE = { role: "edit", confirmed: true, writeEnabled: true };
 
 test("P3A-H2 未知后换键/改载荷强制拦截 apply仍1，同键原载荷恢复", async () => {
+  // 旧审批必须在发出请求前拒绝。仍有效的关注开关承接同一实体的未知结果、换键及重放验证。
+  let calls=0;
+  for(const route of ["/api/lock/pending-approve","/api/lock/pending-list"]){
+    const denied=await executeWrite({client:{api:async()=>{calls++;}},route,
+      body:{req:"r1",allow:true},...WBASE,...mkSess("retired")});
+    assert.equal(denied.ok,false);
+    assert.equal(denied.state,"invalid");
+  }
+  assert.equal(calls,0);
   for (const mode of ["new-key", "changed-body"]) {
-    let apply = 0, posts = 0, first = true;
+    let apply = 0, posts = 0, first = true, enabled = false;
     const seen = new Set();
     const client = { api: async (r, o) => {
-      if (o.method !== "POST") return { ok: true, list: [] };
+      if (o.method !== "POST") return { ok:true, items:[{code:"600000",enabled}] };
       posts++;
-      if (!seen.has(o.body.idempotencyKey)) { seen.add(o.body.idempotencyKey); apply++; }
+      if (!seen.has(o.body.idempotencyKey)) { seen.add(o.body.idempotencyKey); apply++; enabled=o.body.enabled; }
       if (first) { first = false; throw new Error("ECONNRESET"); } // 落库后断链
-      return { ok: true, req: o.body.req, allow: o.body.allow, idempotencyKey: o.body.idempotencyKey };
+      return { ok: true, items: enabled ? [{code:o.body.code}] : [], idempotencyKey:o.body.idempotencyKey };
     } };
     const s = mkSess("h2-" + mode);
-    const route = "/api/lock/pending-approve";
-    const a = await executeWrite({ client, route, body: { req: "r1", allow: true }, ...WBASE, ...s });
+    const route = "/api/fast-stock-moves/watch";
+    const a = await executeWrite({ client, route, body: { code: "600000", enabled: true }, ...WBASE, ...s });
     assert.equal(a.state, "error-unknown", mode);
     assert.equal(apply, 1, mode);
     const retryBody = mode === "new-key"
-      ? { req: "r1", allow: true, idempotencyKey: "brand-new-key-1" }
-      : { req: "r1", allow: false };
+      ? { code: "600000", enabled: true, idempotencyKey: "brand-new-key-1" }
+      : { code: "600000", enabled: false };
     const blocked = await executeWrite({ client, route, body: retryBody, ...WBASE, ...s });
     assert.equal(blocked.ok, false, mode);
     assert.equal(blocked.state, "error-unknown", mode);
@@ -82,12 +92,13 @@ test("P3A-H2 未知后换键/改载荷强制拦截 apply仍1，同键原载荷�
     assert.equal(posts, 1, mode + " 拦截零POST");
     assert.equal(apply, 1, mode + " apply仍1");
     // 对照：原键原载荷（省略键沿用原键）放行查终态，done 后解除登记
-    const done = await executeWrite({ client, route, body: { req: "r1", allow: true }, ...WBASE, ...s });
+    const done = await executeWrite({ client, route, body: { code: "600000", enabled: true }, ...WBASE, ...s });
     assert.equal(done.state, "done", mode);
     assert.equal(done.idempotencyKey, a.idempotencyKey, mode);
     assert.equal(apply, 1, mode + " 同键重放不重复apply");
-    const after = await executeWrite({ client, route, body: { req: "r1", allow: false, idempotencyKey: "after-done-key-1" }, ...WBASE, ...s });
+    const after = await executeWrite({ client, route, body: { code: "600000", enabled: false, idempotencyKey: "after-done-key-1" }, ...WBASE, ...s });
     assert.equal(after.state, "done", mode + " 已知终态后解除拦截");
+    assert.equal(apply, 2); assert.equal(enabled, false);
   }
 });
 
