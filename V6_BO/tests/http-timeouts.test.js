@@ -107,3 +107,28 @@ test('请求体拆成多个 chunk，累计超限时拒绝且不进入业务处�
   assert.equal(called,false);
  } finally {await new Promise(resolve=>server.close(resolve));}
 });
+
+test('HTTP 预检和异步处理异常沿用脱敏诊断，保留拒绝状态和故障位置', async t => {
+ const lines=[];
+ t.mock.method(console,'error',(...args)=>lines.push(args.join(' ')));
+ for(const preflight of [true,false]){
+  const fault=()=>{throw new Error('fixture-fault token=fixturePrivate\nCookie: a=fixtureCookie; b=fixtureOther');};
+  const {server}=createDashboardServer({
+   handle:async()=>fault(),sameOriginOk:preflight?fault:()=>true,
+   bodyLimit:32,host:'127.0.0.1',port:0,onListen:()=>{}
+  });
+  await require('node:events').once(server,'listening');
+  try{
+   const result=await request(server.address().port);
+   assert.equal(result.status,preflight?400:500);
+   assert.equal(JSON.parse(result.body).ok,false);
+   assert.doesNotMatch(result.body,/fixture/);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+ }
+ assert.equal(lines.length,2);
+ for(const [i,stage] of ['preflight','handler'].entries()){
+  assert.ok(lines[i].includes('[http '+stage+']'));
+  assert.match(lines[i],/fixture-fault/);
+  assert.doesNotMatch(lines[i],/fixturePrivate|fixtureCookie|fixtureOther|[\r\n]/);
+ }
+});

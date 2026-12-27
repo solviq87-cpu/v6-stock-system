@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('http');
+const diagnostics = require('./client-error-diagnostics').diagnosticConsole(globalThis.console);
 const path = require('node:path');
 const { AsyncLocalStorage } = require('async_hooks');
 const { decorateQuantPicksResponse } = require('./forward-tracking-projection');
@@ -26,7 +27,7 @@ function createDashboardServer({ handle, sameOriginOk, bodyLimit, onListen, port
       u = new URL(req.url, 'http://x');
       sourceOk = sameOriginOk(req);
     } catch (err) {
-      console.error('[http preflight]', err && err.stack || err);
+      diagnostics.error('[http preflight]', err);
       res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: '请求地址或来源校验失败' }));
       return;
@@ -42,7 +43,7 @@ function createDashboardServer({ handle, sameOriginOk, bodyLimit, onListen, port
     }
 
     const fail = (err) => {
-      console.error('[http handler]', err && err.stack || err);
+      diagnostics.error('[http handler]', err);
       if (res.writableEnded || res.destroyed) return;
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
