@@ -20,7 +20,13 @@ test('only the latest contiguous suffix is compared; missing valuation, future e
  const foreign=observe(f,10,{accountId:'pre'});assert.equal(calc([a,foreign],d).status,'unknown');
 });
 test('existing advanced-account worker reads the original private equity journal, preserves conflict provenance and performs no writes', {timeout:15000},async t=>{
- const f=fixture(t),now=Date.now()-60000;f.setNow(now);f.buy();const historical=observe(f,10);
+ // The worker checks live request freshness. Seed the holding separately
+ // at 10:00 Shanghai on the preceding fixture weekday, then observe it.
+ const f=fixture(t),now=Date.now()-60000;
+ const day=require('../src/core/a-share-calendar').aShareCalendarDate(now);
+ let fillAt=Date.parse(day+'T10:00:00+08:00')-86400000;
+ while([0,6].includes(new Date(fillAt).getUTCDay()))fillAt-=86400000;
+ f.setNow(fillAt);f.buy();f.setNow(now);const historical=observe(f,10);
  const riskRoot=path.join(f.root,'risk-evidence'),equityRoot=path.join(riskRoot,'equity'),store=E.createAccountEquityEvidenceStore({root:equityRoot,clock:()=>f.now,canWrite:()=>true});
  store.append({evidence:historical});const accounts=path.join(f.root,'accounts');fs.mkdirSync(accounts,{mode:0o700});fs.copyFileSync(path.join(f.root,'authority.json'),path.join(accounts,'pool.json'));
  require('../src/core/paper-application-service').createPaperApplicationService({file:path.join(accounts,'pre.json')}).initialize(100000);

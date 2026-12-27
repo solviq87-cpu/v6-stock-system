@@ -129,8 +129,11 @@ function savedRisk(sourceAt=NOW-10000,patch={}){
     facts:['原报价门禁仍需核对'],impact:'原持仓风险待核',restrictions:['依照原独立风险门禁'],checks:['核对原来源'],
     releaseConditions:['取得同一原风险的新证据'],priceDependent:true,...patch};
 }
-function riskHarness(t){
-  const f=fixture(t);f.setNow(NOW);f.buy();let primary=true,book=f.service.read();
+function riskHarness(t,{secondHolding=false}={}){
+  // Both positions precede the 11:35 lunch-break observation.
+  const f=fixture(t);f.setNow(Date.parse(DAY+'T11:25:00+08:00'));f.buy();
+  if(secondHolding)f.buy('600001');
+  f.setNow(NOW);let primary=true,book=f.service.read();
   const root=path.join(f.root,'risk'),key={accountId:'pool',accountEpoch:accountEpochOf(book,'pool')};
   const store=createRiskAlertLifecycle({root:path.join(root,'notifications'),clock:()=>f.now,canWrite:()=>primary});
   const counts={quotes:0,plans:0,orders:0,sends:0};
@@ -402,7 +405,7 @@ test('the actual intraday collector keeps its original in-memory event usable wi
 });
 
 test('two actual portfolio observations with identical source clocks each require their own final receipt',async t=>{
-  const r=riskHarness(t);r.f.buy('600001');r.setBook(r.f.service.read());
+  const r=riskHarness(t,{secondHolding:true});
   const second=savedRisk(NOW-10000,{id:'risk-source-600001',rootCauseId:'quote/600001',
     object:{type:'security',id:'600001',label:'第二原持仓'},facts:['第二原报价门禁仍需核对']});
   r.store.observe({...r.key,risks:[savedRisk(),second],observedAt:NOW});
