@@ -86,3 +86,19 @@ test('condition comparison operators are escaped before rendering untrusted evid
  h.events['v6-dashboard-data']({detail:m});const html=h.nodes.get('vx-condition-detail').innerHTML;
  assert.match(html,/&lt;img/);assert.ok(!html.includes('<img'));
 });
+test('optional net estimate displays the security, report clock, sign and unit on the original dashboard',()=>{
+ const h=setup(),at=Date.now(),clock=at-5000;
+ const source={provider:'efinance',upstream:'eastmoney',status:'observed',
+  flow:{code:'600519',date:'2026-11-06',observedAt:clock,netNative:0,unit:'原单位'}};
+ const riskEvidence={validUntil:at+60000,generatedAt:at,optionalSources:[source]};
+ const display=()=>{
+  h.events['v6-dashboard-data']({detail:{...model(),riskEvidence}});
+  return h.nodes.get('vx-risk-evidence').innerHTML;
+ };
+ assert.match(display(),/600519.*2026-11-06.*主力净额估算.*0.*原单位/);
+ assert.ok(display().includes(new Date(clock).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})));
+ source.flow.netNative=-1;
+ assert.match(display(),/主力净额估算.*-1/);
+ source.flow.observedAt=at+1;
+ assert.doesNotMatch(display(),/主力净额/);
+});

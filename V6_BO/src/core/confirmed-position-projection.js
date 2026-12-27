@@ -26,6 +26,9 @@ function securityOf(symbol, declared) {
   const knownStock = /^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol);
   const exchange = /^(?:600|601|603|605|688|689)/.test(symbol) ? 'SSE' :
     /^(?:000|001|002|003|300|301)/.test(symbol) ? 'SZSE' : knownStock ? 'BSE' : null;
+  // The exchange roster separates STAR depositary receipts from ordinary A shares.
+  if (typeof symbol === 'string' && /^689\d{3}$/.test(symbol)) return {type:'depositary-receipt',
+    exchange:'SSE',settlement:'unknown',ruleBasis:'unsupported-or-conflicting-security-rule',verifiedExternal:false};
   if (declared && typeof declared === 'object') {
     const type = String(declared.type || declared.instrumentType || 'unknown');
     if (knownStock && ['a-share','stock','equity'].includes(type) &&

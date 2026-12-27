@@ -57,6 +57,9 @@ function parsePool(json,{date,kind}){
  for(const row of data.pool){
   if(!row||typeof row.c!=='string'||!/^\d{6}$/.test(row.c)||seen.has(row.c)){invalidCount++;continue;}seen.add(row.c);
   const price=number(row.p),limit=number(row.ztp);
+  // Preserve the row for diagnosis but suppress rates on a contradictory
+  // quoted upper limit. Equality alone does not resolve the order book.
+  if(kind==='broken'&&limit>0&&price>limit)invalidCount++;
   // tshare is the vendor's total market capitalisation; ltsz is the float capitalisation.
   // Keep the two under distinct names and never substitute one for the other.
   records.push({symbol:row.c,name:typeof row.n==='string'?row.n.slice(0,80):null,price:price===null?null:price/1000,changePct:number(row.zdp),amountCny:number(row.amount),industry:typeof row.hybk==='string'?row.hybk.slice(0,80):null,firstSealTime:poolTime(row.fbt),breakCount:number(row.zbc),...(kind==='sealed'?{lastSealTime:poolTime(row.lbt),sealedFundsCny:number(row.fund),consecutiveLimits:number(row.lbc),turnoverPct:number(row.hs),floatCapCny:number(row.ltsz),totalCapCny:number(row.tshare)}:{limitUpPrice:limit===null?null:limit/1000})});

@@ -5,7 +5,7 @@
 // quote acquisition, strategy mutation or notification dependency.
 const path=require('node:path');
 const S=require('./research-workspace-store');
-const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
+const {normalizeMarketLinkageEvidence,dailyMemberMatch}=require('./market-sector-stock-linkage');
 const {scorecards}=require('./research-workspace-analytics');
 const {createSingleModelInterface}=require('./single-model-interface');
 const Explanation=require('./research-explanation-contract');
@@ -148,7 +148,7 @@ function dailySeries(own,selected,dates,asOf,boardCode){
   if(!r.sector&&chosen){
    const context=e.data.context?.sectorContext,b=list(context?.current?.boards).find(b=>b.code===chosen.code&&b.category===chosen.category&&b.membershipComplete===true&&list(b.members).includes(d.symbol));
    const source=text(b?.source)||text(context?.current?.source)||text(context?.provider);
-   if(source&&b?.quoteDate===date&&time(b.quoteAt,cutoff)&&b.quoteAt>=close(date)&&time(b.membersObservedAt,cutoff)&&finite(b.changePct))
+   if(source&&dailyMemberMatch(context?.current,b,date,cutoff)&&b.quoteAt>=close(date)&&finite(b.changePct))
     r.sector=point(b.changePct,source,Math.max(b.quoteAt,b.membersObservedAt,e.recordedAt),e.hash,'board-source-change',
      {type:'sector',code:b.code,category:b.category??null,provider:source,returnBasis:'provider-reported-change',classificationVersion:context.current.classificationVersion??null,frequency:'1d'});
   }

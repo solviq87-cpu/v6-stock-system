@@ -1397,7 +1397,9 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
       signoffDelta: 0, formallyAcceptedNew: 0, remaining };
   }
   const norm = normalizeP1aOpts(opts);
-  const nopts = norm.opts;
+  // Let C18 validate raw cutoffs before Date.parse can repair an invalid
+  // calendar day, assume a timezone or mask an invalid nowAt with now.
+  const nopts = key === 'C18' ? { ...norm.opts, nowAt: opts?.nowAt } : norm.opts;
   const un = unwrapRouteTable(key, payload);
   let direct = un.payload;
   let payloadSource = un.payloadSource;

@@ -18,7 +18,7 @@ const REFERENCES={
  tencent:'https://github.com/akfamily/akshare/blob/main/akshare/stock/quote/stock_hist_tx.py',
  tencentUnits:'https://github.com/akfamily/akshare/blob/main/akshare/index/index_stock_zh.py#L335-L345'
 };
-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
+const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const numeric=x=>typeof x==='number'&&Number.isFinite(x)?x:typeof x==='string'&&/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)?Number(x):NaN;
 const market=s=>s.startsWith('6')?'sh':/^(?:0|3)/.test(s)?'sz':'bj';

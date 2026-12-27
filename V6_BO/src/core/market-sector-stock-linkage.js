@@ -83,6 +83,14 @@ function attribution(e) {
  const full=e.methodology.completeConstituents===true && e.methodology.noCorporateActions===true && e.stocks.every(s=>s.indexMember===false || s.indexMember===true&&finite(s.weight)&&finite(s.return)) && Math.abs(coverageWeight-1)<=1e-6 && finite(residual) && Math.abs(residual)<=1e-6;
  return {status:!covered.length?'unknown':full?'method-compatible-unverified':'partial-estimate',coverageWeight:covered.length?round(coverageWeight):null,knownContribution:round(contribution),contributionPoints:round(points),residualReturn:round(residual),residualPoints:round(finite(residual)&&finite(e.benchmark.startValue)?residual*e.benchmark.startValue:null),industries,unknownIndustryContribution:round(unknownIndustryContribution)};
 }
+// Current members can be shown independently, but cannot explain another session.
+function dailyMemberMatch(current, board, tradeDate, cutoff) {
+ const onDate=t=>known(t,cutoff)&&t<8e15&&day(t)===tradeDate;
+ return board?.membershipComplete===true && board.quoteDate===tradeDate &&
+  onDate(board.quoteAt) && onDate(board.membersObservedAt) &&
+  (current?.tradeDate==null || current.tradeDate===tradeDate) &&
+  current?.dailyHistoryEligible!==false && current?.dailyHistoryAdmission?.eligible!==false;
+}
 function fallback(data, events, selected, cutoff) {
  const boards=list(data.context?.sectorContext?.current?.boards), stocks=new Map(), ownDates=list(data.tradeDates);
  for (const event of events) {
@@ -93,7 +101,7 @@ function fallback(data, events, selected, cutoff) {
   const stockReturn=last.close/previous.close-1;
   if (finite(stockReturn) && Math.abs(stockReturn)<=1e100) stocks.set(d.symbol,{symbol:d.symbol,return:stockReturn,turnover:null});
  }
- const valid=boards.filter(b=>b.membershipComplete===true && Array.isArray(b.members) && b.members.length && b.members.length<=5000 && unique(b.members) && b.members.every(symbolOK) && b.quoteDate===data.tradeDate && known(b.quoteAt,cutoff) && day(b.quoteAt)===data.tradeDate && b.quoteAt===Date.parse(data.tradeDate+'T15:00:00+08:00') && known(b.membersObservedAt,cutoff));
+ const valid=boards.filter(b=>b.membershipComplete===true && Array.isArray(b.members) && b.members.length && b.members.length<=5000 && unique(b.members) && b.members.every(symbolOK) && dailyMemberMatch(data.context.sectorContext.current,b,data.tradeDate,cutoff) && b.quoteAt===Date.parse(data.tradeDate+'T15:00:00+08:00'));
  return valid.map(b=>({...boardView({code:b.code,name:b.name,category:b.category,members:b.members,return:null},stocks,null,data.symbol),return:finite(b.changePct)?b.changePct/100:null,comparisonStatus:'cross-provider-window-unverified'}));
 }
 function buildMarketSectorStockLinkage(events, {selectedEvent, asOf} = {}) {
@@ -116,4 +124,4 @@ function buildMarketSectorStockLinkage(events, {selectedEvent, asOf} = {}) {
  if (!out.boards.some(b=>b.members.some(m=>m.leadFollow!=='unknown'))) out.unknownReasons.push('intraday-lead-follow-unavailable');
  out.unknownReasons.push('history-not-verified','provider-evidence-not-authenticated');return out;
 }
-module.exports={normalizeMarketLinkageEvidence,buildMarketSectorStockLinkage};
+module.exports={dailyMemberMatch,normalizeMarketLinkageEvidence,buildMarketSectorStockLinkage};

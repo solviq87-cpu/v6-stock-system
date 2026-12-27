@@ -36,7 +36,7 @@ async function currentPublicSectors(root,{now=Date.now,assertCurrent}={}){
 }
 
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
+const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function privateDirectory(dir){
  if(typeof dir!=='string'||!path.isAbsolute(dir)||dir.includes('\0'))throw Error('需要私有绝对存储路径');
@@ -72,6 +72,7 @@ function priceFormation(stock,asOf){
  return {status:'price-only-unverified',date:bars.at(-1)?.date||null,availableAt:bars.length?Math.max(...bars.map(b=>b.knownAt)):null,
   historicalEligible:false,calendarContinuityVerified:false,patterns:detectPatterns({...stock,bars}),...flags};
 }
+const {dailyMemberMatch}=require('./market-sector-stock-linkage');
 function observedLinkage(result){
  const date=result.history.tradeDate,market=result.marketContext,sector=result.evidenceBundle?.sectorContext;
  const current=sector?.current,boards=Array.isArray(current?.boards)?current.boards:[];
@@ -83,8 +84,8 @@ function observedLinkage(result){
   sameMarketTradeDate:sameDate,indices:index||null,stockMainNetInflow:typeof flow?.mainNetInflow==='number'?flow.mainNetInflow:null,
   sentiment:sameDate?market?.sentiment:null,
   memberBoards:memberBoards.map(b=>({category:b.category,code:b.code,name:b.name,quoteDate:b.quoteDate,quoteAt:b.quoteAt,
-   membersObservedAt:b.membersObservedAt,sameQuoteDate:b.quoteDate===date,changePct:b.quoteDate===date?b.changePct:null,
-   mainNetInflow:b.quoteDate===date?b.mainNetInflow:null,membershipScope:'current-observation-only'})),
+   membersObservedAt:b.membersObservedAt,sameQuoteDate:b.quoteDate===date,changePct:dailyMemberMatch(current,b,date,result.asOf)?b.changePct:null,
+   mainNetInflow:dailyMemberMatch(current,b,date,result.asOf)?b.mainNetInflow:null,membershipScope:'current-observation-only'})),
   patternIds:result.currentFormation?.patterns?.matched?.map(p=>p.id)||[],
   limitation:'同日共现与当前成员归属用于解释；不证明指数导致个股涨跌，不作为过去样本特征或策略权重',...flags};
 }

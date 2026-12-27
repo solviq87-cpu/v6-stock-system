@@ -42,6 +42,18 @@ function auditClose(roster, quotes, day) {
   return {summary,omitted,snapshot};
 }
 
+// Preserve the archive's original percentages and validation. A one-cent
+// move on a high-priced share may be rounded to 0.00% by the provider.
+// Use the signed return only in closed-session descriptive projections.
+function closeReturn(row) {
+  if (row.pct !== 0 || row.priceBasis !== 'unadjusted' || row.price === row.preClose) return row;
+  const price = Math.round(row.price * 100), reference = Math.round(row.preClose * 100);
+  if (!Number.isSafeInteger(price) || !Number.isSafeInteger(reference) ||
+      price / 100 !== row.price || reference / 100 !== row.preClose ||
+      reference <= 0 || Math.abs(price - reference) * 20000 > reference) return row;
+  return {...row,pctChange:(price - reference) * 100 / reference};
+}
+
 // Keep this out of sharedMarketRead: it also supplies executable decisions.
 // Only aggregate fields may be projected to the historical display.
 let lastRead;
@@ -90,14 +102,16 @@ function localCloseBreadth(state, directory) {
       Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=Date.now()) ?
       Object.freeze({scope:'close-omissions-only',day,knownAt:Math.max(roster.fetchedAt,...excludedQuotes.map(q=>q.receivedAt)),
         total:b.omittedCount,reasons:Object.freeze(reasons),canTrade:false,canNotify:false}) : null;
+    const directional = analyzeMarketBreadth({...verified,stocks:verified.stocks.map(closeReturn)});
+    if (!directional.usable || directional.observed !== b.observed) return null;
     const value = Object.freeze({kind:'local-close-breadth',omissionReview,day,scope:'沪深北 A 股有量样本',
       source:exchange?'腾讯收盘行情 · 交易所名册（盘后核对）':'腾讯收盘行情 · 新浪名册',observed:b.observed,total:b.universeSize,
-      adv:b.up,dec:b.down,flat:b.flat,upLimit:null,downLimit:null,
+      adv:directional.up,dec:directional.down,flat:directional.flat,upLimit:null,downLimit:null,
       amountYuan:b.amountObserved === b.observed ? b.observedAmount : null,
       quoteAt:Math.max(...snapshot.stocks.map(q => q.quoteAt)),
       knownAt:Math.max(roster.fetchedAt,...snapshot.stocks.map(q => q.receivedAt)),
       fullMarketVerified:false,canTrade:false,canNotify:false});
-    lastRead = {key,value,byCode,rosterCodes:Object.freeze(roster.entries.map(e=>e.code)),breadthScore:b.breadthScore,qualifiedObserved:b.qualifiedObserved};
+    lastRead = {key,value,byCode,rosterCodes:Object.freeze(roster.entries.map(e=>e.code)),breadthScore:directional.breadthScore,qualifiedObserved:b.qualifiedObserved};
     return value;
   } catch { return null; }
 }
@@ -131,7 +145,7 @@ function observeCloseRegime(state,directory,payload){
   const keys=['day','quoteAt','knownAt','total','observed','adv','dec','flat'];
   if(keys.some(k=>payload.closeReceipt[k]!==b[k])||Object.keys(payload.closeReceipt).length!==keys.length||
      b.knownAt>now||b.quoteAt>b.knownAt)return null;
-  const snapshot={date:b.day,source:'tencent',universeSize:b.total,stocks:Array.from(ctx.observations())};
+  const snapshot={date:b.day,source:'tencent',universeSize:b.total,stocks:Array.from(ctx.observations(),closeReturn)};
   const analysis=require('./observed-market-regime').classifyObservedMarket(snapshot,{asOf:now,describeReturns:true});
   const r=analysis.breadth;
   if(!r||r.observed!==b.observed||r.up!==b.adv||r.down!==b.dec||r.flat!==b.flat)return null;

@@ -114,6 +114,7 @@ function publicContextView(context,asOf){
    (p.kind==null||p.kind===kind)&&(p.poolType==null||p.poolType===kind)&&
    scopeKeys.every(k=>p[k]==null||scopeValue(p,k)!==null)&&symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&new Set(symbols).size===symbols.length&&
    rows.every(r=>record(r)&&!adverse(r)&&(r.code==null||r.code===r.symbol)&&(r.tradeDate==null||r.tradeDate===p.tradeDate)&&
+    !(kind==='broken'&&finite(r.price)&&finite(r.limitUpPrice)&&r.limitUpPrice>0&&r.price>r.limitUpPrice)&&
     sourceCompatible(r)&&scopeKeys.every(k=>r[k]==null||scopeValue(r,k)!==null&&scopeValue(r,k)===scopeValue(p,k))&&flowClocksOK(r,received));
   return {tradeDate:p.tradeDate,fetchedCount:rows.length,totalCount:Number.isSafeInteger(p.totalCount)&&p.totalCount>=0?p.totalCount:null,
    complete:valid&&p.complete===true&&p.partial===false&&p.totalCount===rows.length,symbols,sourceTimestamp:null,
@@ -129,7 +130,7 @@ function publicContextView(context,asOf){
    scopeStatus:!sameScope?'conflicting-scope':scopeKeys.some(k=>sealed.scope[k]!==null)?'same-declared-scope-unverified':'scope-not-declared',
    exactSimultaneousSnapshotVerified:false,
    sealRate:complete&&total>0?sealed.fetchedCount/total:null,breakRate:complete&&total>0?broken.fetchedCount/total:null,
-   reason:complete?'当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
+   reason:complete?'来源所列封板池与炸板池的截面占比。未核盘口封单、盘中开板次数或盈利概率':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
  }
  return out;
 }
