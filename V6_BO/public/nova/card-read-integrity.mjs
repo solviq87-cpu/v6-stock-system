@@ -1,5 +1,26 @@
 import {readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
-import {observationSimulated,payloadRejection} from './muse-wiring-state.mjs';
+import {observationSimulated,payloadRejection,receiptOk} from './muse-wiring-state.mjs';
+
+// The API client rejects business failures before the audit sees the payload.
+// Only name a known condition for the requested scope. Never print server text.
+export function cardReadFailure(path,error,code,date,received){
+ const {status,body}=error;
+ // A successful response was rejected by a local identity, schema or
+ // consistency check. Preserve the diagnostic contract for offline audits.
+ if(!status&&received)return {failure:'local-evidence-rejected',reason:'回包未通过 · 已收到响应，未通过本地证据核验'};
+ const prefix=status===200?'业务条件未满足':status?'HTTP '+Number(status):
+  '请求失败或超时';
+ if(receiptOk(body)!==false)return {reason:prefix};
+ if(status===200&&path==='/api/auction-review'&&date&&body.status==='archive-unavailable'&&
+    body.code===code&&body.date===date.replaceAll('-',''))
+  return {reason:prefix+' · '+code+' 在 '+date+' 缺少竞价信号留档，不能判定是否入选'};
+ if(status===200&&path==='/api/reference-indexes'&&body.source==='tencent-qt'&&
+    body.canTrade===false&&body.verifiedLive===false&&body.items&&typeof body.items==='object'&&!Array.isArray(body.items)&&Object.keys(body.items).length===0)
+  return {reason:prefix+' · 指数原始身份、价格或日期无法核实'};
+ if(status===503&&path==='/api/close-review-evidence'&&date&&body.error==='公开渠道尚未返回这一天的收盘回执')
+  return {reason:prefix+' · '+date+' 缺少收盘回执，暂不能核对两池'};
+ return {reason:prefix};
+}
 
 // A simulated account, a selectable example book, and a bibliographic URL
 // are different from a fabricated response. Match only native identifiers.

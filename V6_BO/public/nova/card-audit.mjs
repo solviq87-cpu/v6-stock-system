@@ -13,7 +13,7 @@ import {savedSectorSummary} from './research.js';
 import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {pairedAuditReceipt} from './review-pool-contract.mjs';
-import {cardReadIssue,diagnosticAuditReadout} from './card-read-integrity.mjs';
+import {cardReadIssue,cardReadFailure,diagnosticAuditReadout} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {matchedCloseMarket,retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck,radarItemFacts,receiverAuditReceipt} from './radar-card-check.mjs';
@@ -51,23 +51,6 @@ function routeUrl({path,url},code,date){
  if(['/api/research/strategy36','/api/research/news-evidence'].includes(path))query.set('symbol',code);
  if(path==='/api/research/stock-observations'){query.set('provider','tencent');query.set('view','bars');}
  return path+(query.size?'?'+query:'');
-}
-// The API client rejects business failures before the audit sees the payload.
-// Only name a known condition for the requested scope. Never print server text.
-function failedRead(path,error,code,date,received){
- const {status,body}=error;
- const prefix=status===200?'业务条件未满足':status?'HTTP '+Number(status):
-  received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时';
- if(receiptOk(body)!==false)return prefix;
- if(status===200&&path==='/api/auction-review'&&date&&body.status==='archive-unavailable'&&
-    body.code===code&&body.date===date.replaceAll('-',''))
-  return prefix+' · '+code+' 在 '+date+' 缺少竞价信号留档，不能判定是否入选';
- if(status===200&&path==='/api/reference-indexes'&&body.source==='tencent-qt'&&
-    body.canTrade===false&&body.verifiedLive===false&&body.items&&typeof body.items==='object'&&!Array.isArray(body.items)&&Object.keys(body.items).length===0)
-  return prefix+' · 指数原始身份、价格或日期无法核实';
- if(status===503&&path==='/api/close-review-evidence'&&date&&body.error==='公开渠道尚未返回这一天的收盘回执')
-  return prefix+' · '+date+' 缺少收盘回执，暂不能核对两池';
- return prefix;
 }
 // Explain expected absences without converting a gated response to evidence.
 function unavailableReason(path,value,code){
@@ -160,7 +143,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    active.throwIfAborted();
    const request=queue.shift(),{path}=request;
    if(!date&&dated.has(path)){
-    failures.set(path,'缺少可确认的交易日');
+    failures.set(path,{reason:'缺少可确认的交易日'});
     progress(++done,total);
     continue;
    }
@@ -226,7 +209,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(raw?.ok===true)diagnostics.set(path,raw);
     active.throwIfAborted();
     if(path==='/api/kline'&&value?.code!==code){
-     failures.set(path,'证券代码不匹配');
+     failures.set(path,{reason:'证券代码不匹配'});
      progress(++done,total);
      continue;
     }
@@ -238,7 +221,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(value==null||rejection||path==='/api/research/learning-runtime'&&reason||
        path==='/api/fast-stock-moves'&&value.fastStockMoves==null||
        path==='/api/research/public-sectors'&&value?.result?.status==='not-observed')
-     failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
+     failures.set(path,{reason:reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失')});
     else {
      if(path==='/api/push-log'){
       const {result:ignored,...listing}=value;
@@ -264,7 +247,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&receiptOk(error.body)===false&&error.body.reason)diagnostics.set(path,error.body);
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
-    failures.set(path,failedRead(path,error,code,date,received));
+    failures.set(path,cardReadFailure(path,error,code,date,received));
    }
    active.throwIfAborted();
    progress(++done,total);
@@ -315,7 +298,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
       (value.result.supplement?.down?'':' · 缺少跌停池原档')+
       (value.result.supplement?.yesterday?'':' · 缺少昨日表现池原档'):
     ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采用 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
-   routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'数据异常')});
+   routes.push({path,...(failures.get(path)??{reason:table[path]?'已读取'+omitted:'数据异常'})});
   }
   const context={role,...params,tradeDay:date,now:Date.now()};
   const check=verifyCardWithTier(cardId,table,context);
@@ -375,6 +358,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
 }
 
 // 数据状态业务口径：内部状态码只在详情中对照，正文先说人话。
+export function cardRouteStatus(route){
+ return route?.failure==='local-evidence-rejected'?'数据异常 · 已收到响应，内容与预期不符':route?.reason||'未读取';
+}
 export function fieldStateLabel(state){
  return {retired:'已撤销，不计通过',ok:'数据正常',consumed:'已采用',conflict:'数据冲突，待核对',missing:'数据缺失',
   invalid:'数据异常',rejected:'数据被拒绝',stale:'数据已过期',simulated:'模拟数据',
@@ -411,7 +397,7 @@ function dependencyPanel(ctx,code){
     ...row.cards.map(id=>{
      const card=report.cards.find(c=>c.cardId===id);
      const route=card?.routes.find(r=>r.path===row.route),field=card?.fields.find(f=>f.route===row.route&&f.field===row.field);
-     const [label,...detail]=(route?.reason||'未读取').split(' · ');
+     const [label,...detail]=cardRouteStatus(route).split(' · ');
      if(detail.length)reasons.add(detail.join(' · '));
      const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'数据正常':field?.state==='conflict'?'数据冲突，待核对':fieldStateLabel(field?.state);
      return h('p',{},id+' · '+label+' · '+verdict);
@@ -493,7 +479,7 @@ export function cardAuditPanel(ctx){
      card.facts.map(line=>h('p',{},line)),
      ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code,{day:report.date,snapshot:scanId}):null,
      h('details',{class:'fy-details'},h('summary',{},'数据来源与异常原因'),
-      card.routes.map(r=>h('p',{},r.path+' · '+r.reason))),
+      card.routes.map(r=>h('p',{},r.path+' · '+cardRouteStatus(r)))),
      h('details',{class:'fy-details'},h('summary',{},'逐项数据状态'),
       card.fields.map(f=>h('p',{dataset:{fieldState:f.state}},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':f.detail||fieldStateLabel(f.state)))),
       card.present?.length?h('p',{},'已返回数据项 '+card.present.join('、')):null,
