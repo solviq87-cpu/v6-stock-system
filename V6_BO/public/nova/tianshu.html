@@ -891,6 +891,23 @@ body.mobi .refresh-drawer{top:calc(var(--topbar-h) + 8px);
 
 /* ===== 布局去重（22:10）：指数只一张紧凑横排卡；机会面指数图区；搜索不截断 =====
    不改上一轮全局几何变量（--topbar-h/--bottom-clear 等），只加本轮组件样式。 */
+#closeLanding:not([hidden]){display:grid;gap:9px;margin:4px 0 15px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+#closeLanding .reviewline{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+#closeLanding .closerows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#closeLanding .closerows b{font-size:18px;display:block}
+#closeLanding .closerows div{border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;min-width:0}
+#poolClose [data-close-scan]{font-size:14px;line-height:1.65;padding:12px 0}
+#poolClose [data-close-scan]>p{color:var(--muted);margin:5px 0}
+#poolClose [data-close-code]{border-bottom:1px solid var(--line-soft);padding:10px 0}
+#poolClose [data-close-code] summary{cursor:pointer;font-weight:650}
+#poolClose [data-close-code] p{margin:6px 0;color:var(--muted)}
+#poolClose .fy-candle-scroll{overflow:auto;max-height:230px}
+#poolClose .fy-candle-range{display:flex;justify-content:space-between}
+#poolClose .fy-candle-scroll table{width:100%;white-space:nowrap}
+#poolClose .fy-candle-scroll td{text-align:right}
+#poolClose .fy-candle-chart{max-width:680px;margin:12px 0}
+#poolClose select,#poolClose button{background:var(--surface);color:inherit;border:1px solid var(--line-soft);padding:8px;border-radius:8px}
+#poolClose{scroll-margin-top:76px}
 #idxStripCard{padding:10px 14px;margin-bottom:12px}
 .idx-strip-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .idx-strip-head h2{font-family:var(--serif);font-weight:900;font-size:15px}
@@ -1046,10 +1063,11 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
     <div class="mkt-head">
       <h1>市场<em>行情</em></h1>
       <span class="stamp ready" id="pulseStamp">ready · 演示</span>
-      <span class="small muted">重点行情 <span id="pulsePeriod">5</span> 秒拉取 · 原始时点 <span class="num" id="pulseTime">—</span></span>
+      <span class="small muted">重点行情 <span id="pulsePeriod">5</span> 秒拉取 · 指数时点 <span class="num" id="pulseTime">—</span></span>
     </div>
 
     <article class="card" id="idxStripCard" aria-label="主要指数（同一行情流，点指数看分时与日线走势）">
+      <div id="closeLanding" hidden aria-label="收盘行情与选股依据"></div>
       <div class="idx-strip-head"><h2>主要指数</h2>
         <span class="small muted">点位 · 涨跌幅，同一来源时点；点任一指数看分时 / 日线走势</span>
         <button class="more" data-go="opp" data-anchor="idxChartCard">指数图 ›</button></div>
@@ -3760,8 +3778,8 @@ window.TIANSHU_CLUES = [
       }
       if(id==="conditions"&&state.sessionRole==="edit"){
         mountFourteen(host,{state:state,role:state.sessionRole,api:sessionRequest,signal:signal,select:select});
-      }else if(["quant","matches"].includes(id)){
-        mountClosePool(host,state,POOL_ROUTES[id],url=>sessionRequest(url,{signal:signal,timeoutMs:60000}),select,null,signal);
+      }else if(["quant","matches","ranked"].includes(id)&&state.sessionRole==="edit"&&state.authenticated===true){
+        mountClosePool(host,state,id==="ranked"?"/api/strategy/dashboard":POOL_ROUTES[id],url=>sessionRequest(url,{signal:signal,timeoutMs:60000}),select,null,signal);
       }
     },
     opportunities: function(poolId,sharedState,cursor,current,previous){
@@ -6574,7 +6592,10 @@ async function fetchChan(c,manual){
     const receipt=env.status==="error"?env.stateReceipt:env.data?.raw;
     const conflict=isLive()&&batchFailure(receipt);
     if(isLive()&&c===chKey){
+      const priorClose=closeRevision(currentReceipt);
       currentReceipt=conflict?undefined:receipt;
+      // A withdrawn receipt takes effect even when the index cannot advance.
+      if(poolController&&priorClose!==closeRevision(currentReceipt))renderPools();
       renderScanRows();
       renderStateDisclosures(currentReceipt);
       lastPool?.repaintQuotes?.();
@@ -7043,6 +7064,54 @@ $("#idxChartTabs").addEventListener("click",function(e){
   if(mode)_idxMode=mode.getAttribute("data-idx-mode");
   if(sel||mode)renderIndexChart();
 });
+var closeLandingTimer;
+function renderCloseLanding(state){
+  var box=$("#closeLanding");
+  clearTimeout(closeLandingTimer);
+  const clear=()=>{box.hidden=true;box.replaceChildren();delete box.dataset.batch};
+  if(!isLive()||state?.authenticated!==true||state.sessionRole!=="edit"||state.trading!==false)return clear();
+  const review=TianShuAPI.closeReceipt(state),scan=state.closeScan,b=state.localCloseBreadth;
+  if(!review||!scan||!b||!Number.isSafeInteger(state.marketClock?.nextOpenAt))return clear();
+  const until=state.marketClock.nextOpenAt;
+  if(until<=Date.now())return clear();
+  closeLandingTimer=setTimeout(clear,Math.min(2147483647,until-Date.now()));
+  if(box.dataset.batch===review.id)return;
+  clear();
+  const node=(tag,text,style)=>{const el=document.createElement(tag);el.textContent=text;if(style)el.className=style;return el};
+  const line=node("div","","reviewline"),counts=scan.counts;
+  line.append(node("strong",review.day+" 收盘复盘"),node("span","历史行情 · 不可交易","stamp warn"),
+    node("span","上涨 "+b.adv,"up"),node("span","下跌 "+b.dec,"down"),node("span","平盘 "+b.flat));
+  box.append(line,node("div",b.source+" · 有量 "+b.observed+" / "+b.total+" 只 · "+
+    "收到行情 "+new Date(b.knownAt).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})+"（北京）","small muted"));
+  if(review.rows.length){
+    const grid=node("div","","closerows");
+    for(const row of review.rows.slice(0,4)){
+      const cell=node("div","");
+      cell.append(node("span",row.name+" "+row.code,"small"),node("b",fmtPrice(row.price)+" 元","num"),
+        node("span","综合分 "+Number(row.score.toFixed(2)),"small muted"));
+      grid.append(cell);
+    }
+    box.append(grid);
+  }
+  const actions=node("div","","reviewline");
+  for(const [id,text] of [["quant","查看六条件命中依据"],["ranked","查看综合评分"]]){
+    const button=node("button",text,"btn small");
+    button.type="button";
+    button.onclick=()=>{
+      if(until<=Date.now()||currentReceipt?.authenticated!==true||currentReceipt.sessionRole!=="edit"||
+         currentReceipt.closeScan?.snapshotId!==review.id||_mkt.raw?.closeScan?.snapshotId!==review.id)return clear();
+      const index=POOLS.findIndex(p=>p.id===id);
+      if(index<0)return;
+      curPool=index;go("opp");
+      if(index!==0)renderPools();
+      requestAnimationFrame(()=>$("#poolClose").scrollIntoView({block:"start"}));
+    };
+    actions.append(button);
+  }
+  box.append(node("p","日线可复算 "+counts.evaluated+" 只，其中 "+counts.matched+" 只命中。原预筛 "+counts.prescreened+
+    " 只，已评分 "+counts.scored+" 只。仅显示可核验样本，未覆盖全部股票。","small"),actions);
+  box.dataset.batch=review.id;box.hidden=false;
+}
 function renderHomeStocks(){
 var list=homeIndices();
 $("#homeStockList").innerHTML=list.length?list
@@ -7051,7 +7120,7 @@ $("#homeStockList").innerHTML=list.length?list
     if(ra!==rb)return ra-rb;
     return (sb.score==null?-1:sb.score)-(sa.score==null?-1:sa.score)})
   .map(function(i){return swipeCard(i)}).join("")
-  :"<div class='state-box'>机会池未接通：暂无数据，不以演示数据填充。请看顶部数据状态与更新时间。</div>";
+  :"<div class='state-box'>盘中精选尚无可核实结果。收盘复算单独展示，不计入盘中入选。</div>";
 fitAllTracks();
 }
 renderHomeStocks();
@@ -7078,6 +7147,10 @@ renderRadar();
 /* ---------- 机会池22池 ---------- */
 
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
+function closeRevision(state){
+  return JSON.stringify([state?.authenticated,state?.sessionRole,state?.marketClock?.trading,
+    state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId]);
+}
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
   if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);
@@ -7139,9 +7212,10 @@ async function renderPools(append){
     poolController=new AbortController();
     var signal=poolController.signal,host=$("#poolClose");
     host.replaceChildren();
-    if(state)TianShuAPI.closePool(host,p.id,state,function(code,selection){
-      if(signal.aborted||generation!==poolGeneration(_mkt.raw))return;
-      openStock(null,{code:code,closeDay:state.closeScan.day,closeSnapshotId:selection.snapshot,
+    var proof=isLive()?currentReceipt:null;
+    if(proof?.authenticated===true&&proof.sessionRole==="edit")TianShuAPI.closePool(host,p.id,proof,function(code,selection){
+      if(signal.aborted||generation!==poolGeneration(_mkt.raw)||closeRevision(proof)!==closeRevision(currentReceipt))return;
+      openStock(null,{code:code,closeDay:proof.closeScan.day,closeSnapshotId:selection.snapshot,
         historicalOnly:true,canTrade:false,canNotify:false},signal);
     },signal);
   }
@@ -9099,7 +9173,7 @@ function renderDashboard(){
       '<td class="num col-opt muted">'+esc(s.evTime||"未知")+'</td>'+
       '<td class="r"><button class="btn small" data-mute="'+i+'">'+muteLabel(i)+'</button> '+
       '<button class="btn small" data-star="'+i+'">'+starLabel(i)+'</button></td></tr>';
-  }).join(""):"<tr><td colspan='9' class='muted'>机会池暂无可显示标的（真实接口零命中或未就绪）。</td></tr>";
+  }).join(""):"<tr><td colspan='9' class='muted'>盘中精选暂无可展示记录，不能据此判定零命中。</td></tr>";
 
   /* 策略竞争卡 */
   
@@ -9853,6 +9927,7 @@ function renderStateReceipt(anchor,card,state,observations){
   if(box.textContent!==summary.textContent+rows.map(x=>x.textContent).join(""))box.replaceChildren(summary,...rows);
 }
 function renderStateDisclosures(state){
+  renderCloseLanding(state);
   const observations=stateObservationLines(state);
   var row=TianShuAPI.marginFacts(state);
   for(const [card,selector] of [["C01","#refreshDrawer .refresh-actions"],["C02","#sentScope"],["C02","#deskDash .donut-wrap"],["C38","#dashStatusRows"],["C17","#sectorList"],["C38","#radarList"]]){

@@ -52,13 +52,15 @@ function localCloseBreadth(state, directory) {
   try {
     const file = path.resolve(directory, day + '.json');
     const stat = fs.lstatSync(file,{bigint:true});
-    const key = [file,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
+    const pinned = process.env.V6_LOCAL_READONLY_MARKET === '1';
+    const key = [pinned,file,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
     if (lastRead?.key === key) return lastRead.value;
     const {raw,data:{roster, snapshot, summary, excludedQuotes = []}} = readBoundedJsonEvidence(file,
       {maxBytes:12*1024*1024,rejectPublic:true,localOnly:true});
     // Only a pinned post-session reconstruction matching a previously recorded
     // exchange membership may enter review. This is never a live listing.
     const exchange=roster.source==='exchange-roster';
+    if(pinned && !exchange)return null;
     if(exchange){
       const receipt=require('./close-membership-receipts.json')[day];
       if(!receipt||roster.observedAfterSession!==true||roster.canTrade!==false||roster.canNotify!==false||

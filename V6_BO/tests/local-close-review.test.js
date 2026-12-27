@@ -51,6 +51,13 @@ test('read-only route evidence keeps sample, market and execution scopes distinc
   const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
   const read=(quotes=[q])=>localCloseReview(state,dir,quotes,dir);
   const r=read();
+  const previous=process.env.V6_LOCAL_READONLY_MARKET;
+  try {
+    process.env.V6_LOCAL_READONLY_MARKET="1";
+    assert.equal(require("../src/core/local-close-breadth").localReviewContext(state,dir),null,"cached unpinned source cannot enter local-only review");
+  } finally {
+    if(previous===undefined)delete process.env.V6_LOCAL_READONLY_MARKET;else process.env.V6_LOCAL_READONLY_MARKET=previous;
+  }
   assert.deepEqual([r.observed,r.reviewed,r.fullMarketVerified,r.completeForScope,r.canTrade,r.canNotify],[4000,1,false,false,false,false]);
   assert.equal(r.rows[0].rules.length,6);
   assert.equal(r.stocks,undefined);

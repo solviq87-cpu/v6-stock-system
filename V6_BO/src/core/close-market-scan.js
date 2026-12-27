@@ -3,7 +3,7 @@ const {sameTencentCloseAmount}=require('./public-market');
 const {compareTrend,smallYangBoard}=require('./trend-pool-order');
 const {quantRawScore,moderatePrice,expansionPrice}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
-const {readBoundedJson}=require('./bounded-evidence-json');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const {calculationBars,matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
 const {readContext}=require('./close-stock-context');
 const {localReviewContext}=require('./local-close-breadth');
@@ -189,7 +189,12 @@ function selectHistory(dirs,q,day,now){
  return estimate;
 }
 function readBars(dir,code,quote,day,now){
- const file=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+ const {raw,data:file}=readBoundedJsonEvidence(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+ if(process.env.V6_LOCAL_READONLY_MARKET==='1'){
+  const receipt=require('./close-membership-receipts.json')[day];
+  if(!receipt||receipt.history[code]!==createHash('sha256').update(raw).digest('hex'))
+   throw Error('独立复盘日线与安装时核验原件不符');
+ }
  return require('./ths-close-history').resolveCloseInput(file,code,quote,day,now);
 }
 // Run away from the HTTP thread. One pass visits every received security;
@@ -295,6 +300,11 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
      if(row.turnoverCheck){
       reconciled.push({...row.turnoverCheck,prescreened:set.has(q.code)});
       knownAt=Math.max(knownAt,row.turnoverCheck.receivedAt);
+     }
+     // Keep verified prices separate from turnover and reported-amount charts.
+     // A closing-price estimate never qualifies a stock for reportedBars.
+     if(process.env.V6_LOCAL_READONLY_MARKET==='1'&&k.src==='tx'&&k.adjust==='qfq'&&k.amountMethod==='close-times-volume-estimate'){
+      row.priceHistory=k.rows.slice(-24).map(({date,open,high,low,close})=>({date,open,high,low,close}));
      }
      labels.add(q,k.rows);
      retainChart();

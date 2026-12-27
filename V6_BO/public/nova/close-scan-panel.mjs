@@ -1,3 +1,4 @@
+import {dailyCandleChart} from './daily-candle-chart.mjs';
 const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant'],['/api/strategy/dashboard','scores']]);
 const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
 const closed=state=>{
@@ -180,6 +181,16 @@ function boundRules(x,meta,ranked){
   const hit=x.hit.find(h=>Number(h.id)===r.id);
   return hit?r.state==='hit'&&r.reason===hit.text:r.state===(x.unknown.includes(r.id)?'unknown':'miss');
  });
+}
+export function validClosePrices(x){
+ const rows=x?.priceHistory;
+ return x?.historySource==='tx'&&x.historyBasis==='qfq'&&x.priceBasis==='unadjusted'&&
+   Array.isArray(rows)&&rows.length>=21&&rows.length===Math.min(24,x.barCount)&&
+   rows.at(-1)?.date===x.tradeDate&&rows.at(-1).close===x.price&&
+   rows.every((r,i)=>/^\d{4}-\d{2}-\d{2}$/.test(r?.date)&&
+    Number.isFinite(Date.parse(r.date))&&new Date(r.date).toISOString().slice(0,10)===r.date&&
+    (!i||r.date>rows[i-1].date)&&[r.open,r.high,r.low,r.close].every(n=>Number.isFinite(n)&&n>0)&&
+    r.high>=Math.max(r.open,r.close)&&r.low<=Math.min(r.open,r.close));
 }
 export function checkedPage(path,meta,p,offset=0){
  const kind=routes.get(path),ranked=kind==='scores',c=meta.counts,total=ranked?c.scored:c.matched;
@@ -423,7 +434,18 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
     if(x.halfLot)row.append(element('p','同花顺原量 '+x.halfLot.shares+' 股 · 腾讯 '+x.reportedVolume+
       ' 手 · 半手取整差异，成交额按万元取整一致，计算沿用日线手数'));
     if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));
-    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>active()&&select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
+    if(x.priceHistory!==undefined){
+     if(validClosePrices(x)){
+      const chart=element('details','');
+      chart.append(element('summary',x.code+' · 近 '+x.priceHistory.length+' 根前复权日 K 线'));
+      chart.addEventListener('toggle',()=>{
+       if(!chart.open||chart.childElementCount>1||!active())return;
+       chart.append(dailyCandleChart(x.priceHistory,{code:x.code}),
+        element('p','腾讯日线仅核实价格。日线成交额为估算值，不作实报金额或交易依据。'));
+      });
+      row.append(chart);
+     }else row.append(element('p','日线价格与本批回执不符，暂不展示。'));
+    }else if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>active()&&select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
    if(!ranked&&!seen.size&&meta.downside){
