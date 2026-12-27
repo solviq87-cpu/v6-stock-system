@@ -6587,6 +6587,10 @@ function expireBreadth(now){
     replaceBreadth({...s,riskFrom:null,riskUntil:null,separateRisk:null,risk:"未判定",
       judge:now>s.riskUntil?"仅保留涨跌分布，风险依据已过期":"仅保留涨跌分布，风险依据时点异常"},DASH.segs);
 }
+function closeRevision(state){
+  return JSON.stringify([state?.authenticated,state?.sessionRole,state?.marketClock?.trading,
+    state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId]);
+}
 async function fetchChan(c,manual){
   if(c.fetching)return;
   const order=isLive()&&(c===chKey||c===chMarket)?++breadthRead:0;
@@ -7154,10 +7158,6 @@ renderRadar();
 /* ---------- 机会池22池 ---------- */
 
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
-function closeRevision(state){
-  return JSON.stringify([state?.authenticated,state?.sessionRole,state?.marketClock?.trading,
-    state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId]);
-}
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
   if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);

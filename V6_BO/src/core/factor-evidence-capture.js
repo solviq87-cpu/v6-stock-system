@@ -107,7 +107,7 @@ function captureFactorEpisode({candidates,market,factorSnapshot,now=Date.now()}=
   // Explicit original imported cap evidence, not a bare marketCap/mktcap.
   const proof=stock.sizeEvidence;
   const size=proof&&proof.knownAt<=factorSnapshot.asOf?
-   normalizeSizeEvidence(proof,{symbol:signal.symbol,tradeDate:signal.signalDate,signalAt:signal.signalAt,
+   normalizeSizeEvidence(proof,{symbol:signal.symbol,tradeDate:signal.signalDate,signalAt:Math.min(signal.signalAt,factorSnapshot.asOf),
     provider:factorSnapshot.feed.provider,datasetId:factorSnapshot.feed.datasetId}):null;
   sizeStatus.set(signal.symbol,size?'observed':proof===undefined?'missing':'invalid');
   return {signalId:signal.signalId,symbol:signal.symbol,

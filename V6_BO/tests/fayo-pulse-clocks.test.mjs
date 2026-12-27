@@ -16,7 +16,7 @@ function screen(sentiment){
     SENTIMENT:sentiment,DASH:{segs:[]},isLive:()=>true,renderSentiment:noop,renderDashboard:noop,
     chKey,chSector:{},chMarket:{},chanRender:noop,bootView:{isConnected:true},currentStock:null,
     _mkt:{quoteAt:now-36000},breadthRead:0,breadthAccepted:0,batchFailure:()=>null,
-    scanReads:[],renderScanRows(){ui.scanReads.push(ui.currentReceipt);},
+    poolController:null,currentReceipt:undefined,scanReads:[],renderScanRows(){ui.scanReads.push(ui.currentReceipt);},
     renderStateDisclosures:noop,lastPool:null,degradeLevel:0,toast:noop,
     $:()=>({classList:{add:noop,remove:noop}}),TianShuAPI:{},
     applyQuoteData(data){ui.SENTIMENT=data.sentiment;ui._mkt=data;}

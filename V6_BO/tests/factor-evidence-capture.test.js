@@ -197,6 +197,15 @@ test('F29 capture retains explicit same-source size evidence known at snapshot c
  assert.deepEqual(a.features.features[0].sizeEvidence,a.features.features[1].sizeEvidence);
  const report=evaluateForward(a.cohort,input.market,{now});
  assert.equal(verifyAndJoin(a.features,report,now)[0].sizeEvidence.valueYuan,1e9);
+ for(const change of [{code:'000999'},{canTrade:true},{revisedAt:input.factorSnapshot.asOf+1},
+    {receivedAt:input.factorSnapshot.asOf+1},{recordedAt:input.factorSnapshot.asOf-1,receivedAt:input.factorSnapshot.asOf}]){
+   const mutated=structuredClone(input);
+   Object.assign(mutated.factorSnapshot.rows[0].sizeEvidence,change);
+   const frozen=captureFactorEpisode({...mutated,now});
+   assert.deepEqual(frozen.sizeCoverage,{expected:5,observed:4,missing:0,invalid:1});
+   assert.equal(frozen.features.features[0].sizeEvidence,undefined);
+   assert.notEqual(frozen.features.fingerprint,a.features.fingerprint);
+ }
  const bad=structuredClone(input);bad.factorSnapshot.rows[0].sizeEvidence.knownAt=at(day,'16:02:30');
  delete bad.factorSnapshot.rows[1].sizeEvidence;bad.factorSnapshot.rows[1].marketCap=99;
  bad.factorSnapshot.rows[2].sizeEvidence.source='wrong-provider';

@@ -78,4 +78,4 @@ function adverse(root,kind){
  }
  return false;
 }
-module.exports={adverse};
+module.exports={adverse,contradictory};
