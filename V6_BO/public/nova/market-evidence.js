@@ -17,15 +17,24 @@ export function missingLocalMarket(state,now=Date.now()){
      !validDay(clock?.day)||clock.day!==chinaDay(now)||typeof clock.trading!=='boolean'||
      clock.trading!==state.trading||state.stocksAt!==0||state.snapshotDay||state.snapshotRetained||
      state.closeScan||state.localCloseBreadth||state.marketAcquisition||state.closeInputGap)return null;
-  const target=clock.trading?clock.day:state.closeSession?.day;
-  if(clock.trading?clock.openDay!==true||state.closeSession!=null:
-     state.closeSession?.archiveOnlyRead!==true||state.freezeUnavailable!==true||
-     !Number.isSafeInteger(clock.nextOpenAt)||clock.nextOpenAt<=now||!validDay(target)||target>clock.day)return null;
-  const session=clock.trading?'盘中':'休市';
-  const reason=clock.trading?'本机未启用行情同步，请核实授权和采集状态。':
+  const start=Date.parse(clock.day+'T00:00:00+08:00');
+  const at=minute=>start+minute*60000;
+  const morning=now>=at(555)&&now<at(691),afternoon=now>=at(780)&&now<at(900);
+  const lunch=clock.openDay===true&&now>=at(691)&&now<at(780);
+  if(typeof clock.openDay!=='boolean'||clock.trading!==(clock.openDay&&(morning||afternoon)))return null;
+  const segmentStart=clock.openDay?(morning?at(555):lunch?at(691):afternoon?at(780):now>=at(900)?at(900):start):start;
+  if(state.now!==undefined&&(!Number.isSafeInteger(state.now)||state.now<segmentStart||state.now>now))return null;
+  const target=clock.trading||lunch?clock.day:state.closeSession?.day;
+  if(!clock.trading&&(!Number.isSafeInteger(clock.nextOpenAt)||clock.nextOpenAt<=now))return null;
+  if(clock.trading||lunch){
+    if(state.closeSession!=null||lunch&&clock.nextOpenAt!==at(780))return null;
+  }else if(state.closeSession?.archiveOnlyRead!==true||state.freezeUnavailable!==true||
+    !validDay(target)||target>clock.day)return null;
+  const session=clock.trading?'盘中':lunch?'午休':'休市';
+  const reason=clock.trading||lunch?'本机未启用行情同步，请核实授权和采集状态。':
     local.reviewConfigured?'本机未载入该日复盘，请核对原件日期和完整性。':
     '本机未启用行情同步，也未配置收盘复盘。请接入获准行情或导入该日复盘原件。';
-  return {session,target,until:Math.min(Date.parse(clock.day+"T00:00:00+08:00")+86400000,clock.trading?Infinity:clock.nextOpenAt),
+  return {session,target,from:segmentStart,until:clock.trading?at(morning?691:900):Math.min(at(1440),clock.nextOpenAt),
     detail:'目标交易日 '+target+' · 暂无行情快照，无法判定选股命中数。'+reason+
       (local.publicQuotesPending===true?'腾讯、东方财富、新浪的报价许可待核实。':'')};
 }

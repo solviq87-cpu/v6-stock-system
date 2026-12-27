@@ -6398,9 +6398,9 @@ function receiptAhead(){
   return isLive()&&(_mkt.quoteAt>now||chKey.lastOk?.getTime()>now);
 }
 function currentMarketGap(){
-  var gap=currentReceipt?.marketGap;
+  var gap=currentReceipt?.marketGap,now=Date.now();
   if(!isLive()||!gap||_mkt.quoteAt||receiptAhead()||
-    gap.until<=Date.now())return null;
+    now<gap.from||gap.until<=now)return null;
   return gap;
 }
 function renderCapsule(){
@@ -6448,21 +6448,22 @@ function chanRender(c){
       renderPulseStatus();renderDeskStamps();
       if(radarDeadline<=Date.now()||radarSince>Date.now()||radarSuspended!==!!(paused||c.fails||receiptAhead()))renderRadar();
     }
+    var gap=currentMarketGap();
     var ageText=receiptAhead()?"行情时点异常":isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
     $("#refreshNow").disabled=c.fetching;
     if(c.fails&&c.failure){
       var retry=paused?"自动重试已暂停":c.fetching?"正在重试":Math.ceil(c.left)+" 秒后重试";
-      var message=(currentMarketGap()?.detail||c.failure)+(_mkt.quoteAt?" · 保留值已过期，":" · ")+retry;
+      var message=(gap?.detail||(currentReceipt?.marketGap?"交易时段待重新核验":c.failure))+(_mkt.quoteAt?" · 保留值已过期，":" · ")+retry;
       if($("#degradeNote").textContent!==message)$("#degradeNote").textContent=message;
     }
     if(paused)s=(c.fetching?"本次读取中 · ":"")+"已暂停 · "+ageText;
     else if(c.fetching)s="拉取中…";
-    else if(currentMarketGap())s="暂无行情 · "+Math.ceil(c.left)+" 秒后重试";
+    else if(gap)s="暂无行情 · "+Math.ceil(c.left)+" 秒后重试";
     else if(c.fails>0)s="拉取失败 · "+Math.ceil(c.left)+" 秒后重试 · "+ageText;
     else if(isLive())s="";
     else s="行情 "+Math.floor(c.age)+" 秒前 · 上次成功 "+(c.lastOk?clock(c.lastOk):"—");
     if(isLive()){
-      var lines=[currentMarketGap()?"目标交易日 "+currentMarketGap().target:"交易日 "+(_mkt.tradeDate||"未知"),
+      var lines=[gap?"目标交易日 "+gap.target:"交易日 "+(_mkt.tradeDate||"未知"),
         "指数行情时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实")];
       if(_mkt.closeBreadthAt)lines.push("收盘宽度时点 "+timeText(_mkt.closeBreadthAt));
       lines.push("页面收件时间 "+(c.lastOk?timeText(c.lastOk.getTime()):"无成功记录"));
@@ -7242,6 +7243,7 @@ async function renderPools(append){
   }
   var env=await TianShuAPI.opportunities(p.id,state,prior&&prior.nextCursor,current,prior?.receipt);
   if(!current())return; /* 晚响应不得覆盖新选择 */
+  var inputGap=p.id==="quant"?currentMarketGap():null;
   if(env.status==="error"){
     if(prior&&env.data?.status==="snapshot-changed")return renderPools();
     $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅所有者可见":env.error.code==="LOCKED"?"已锁定":
@@ -7251,7 +7253,7 @@ async function renderPools(append){
     if(withdrawn)lastPool=null;
     var noInputs=p.id==="quant"&&env.error.code==="NOT_READY"&&env.data?.status==="unavailable";
     if(!prior||withdrawn)$("#poolList").textContent=env.error.message+
-      (noInputs&&currentMarketGap()?" · "+currentMarketGap().detail:"");
+      (noInputs&&inputGap?" · "+inputGap.detail:"");
     $("#poolStamp").className=env.error.code==="NOT_READY"?"stamp warn":"stamp error";
     $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+p.id+"') · "+env.error.message;
     toast(env.error.message);
@@ -7266,8 +7268,8 @@ async function renderPools(append){
   lastPool=pool;
   var emptyReason=pool.outcome?pool.outcome.label+(pool.snapshotDay?" · "+pool.snapshotDay:"")+
     (pool.note&&!pool.verifiedEmpty?" · "+pool.note:""):pool.note||"暂无可核实结果，缺少完整扫描范围或完成回执";
-  if(p.id==="quant"&&!pool.idx.length&&!pool.verifiedEmpty&&!pool.snapshotDay&&currentMarketGap())
-    emptyReason+=" · "+currentMarketGap().detail;
+  if(inputGap&&!pool.idx.length&&!pool.verifiedEmpty&&!pool.snapshotDay)
+    emptyReason+=" · "+inputGap.detail;
   $("#poolList").innerHTML=pool.idx.length?pool.idx.map(function(si){
     var ev=pool.evidence&&pool.evidence[si],quote=STOCKS[si];
     var originalShort=pool.id==="shortline"&&!pool.stale&&ev&&!quote.quoteConflict;

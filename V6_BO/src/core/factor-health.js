@@ -4,6 +4,7 @@
 const crypto = require('node:crypto');
 const pack = require('../../strategies/extended-factor-pack.json');
 const { assessMarketShock } = require('./market-shock-learning-gate');
+const {adverseDeclaration,contradictory}=require('./factor-capture-provenance');
 const {pairedDrift}=require('./fayo-model-evidence-audit');
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -15,7 +16,10 @@ function clock(now) {
 }
 function feedContract(feed) {
   if (!feed || !['imported', 'fixture', 'simulated'].includes(feed.source) || !text(feed.provider) || !text(feed.datasetId)) throw Error('因子来源协议无效');
-  return { source: feed.source, provider: feed.provider, datasetId: feed.datasetId };
+  // 'fixture' and 'simulated' are explicit feed types for isolated diagnostics.
+  const { source, ...declarations } = feed;
+  if (adverseDeclaration(declarations)) throw Error('因子来源声明无效');
+  return { source, provider: feed.provider, datasetId: feed.datasetId };
 }
 function policyContract(p) {
   if (!p || !Number.isSafeInteger(p.maxAgeMs) || p.maxAgeMs < 1 || p.maxAgeMs > 86400000 * 366 ||
@@ -36,21 +40,30 @@ function normalizeSnapshot(input, factors, feed, now) {
   if (!input || input.schemaVersion !== 1 || hash(feedContract(input.feed)) !== hash(feed) ||
       !finite(input.asOf) || input.asOf <= 0 || input.asOf > now ||
       !Array.isArray(input.rows) || !input.rows.length || input.rows.length > 500) throw Error('因子快照来源/时点/样本无效');
+  if (adverseDeclaration(input) || contradictory(input,input.asOf) || contradictory(input.feed,input.asOf))
+    throw Error('因子快照声明或时点无效');
   const symbols = new Set();
   const rows = input.rows.map(row => {
     if (!row || typeof row.symbol !== 'string' || !/^\d{6}$/.test(row.symbol) || symbols.has(row.symbol)) throw Error('证券代码无效或重复');
     symbols.add(row.symbol);
     const values = {}, evidence = {};
+    const rejected = [row,row.feed,row.factorEvidence].some(layer=>layer!=null &&
+      (typeof layer!=='object'||Array.isArray(layer)||adverseDeclaration(layer)||contradictory(layer,input.asOf,row.symbol)));
     for (const f of factors) {
       // Keep only the declared fields; no account data or vendor payload is exported.
       const v = row[f.field];
       values[f.field] = v === undefined || v === null ? null : finite(v) ? v : 'invalid';
       const e = row.factorEvidence?.[f.field];
       if (e && typeof e === 'object' && !Array.isArray(e)) {
+        // Keep the denominator and the existing timestamp/simulation reasons.
+        // A revoked proof cannot survive projection into a paired score.
+        const simulated = e.simulated === true || e.mode === 'simulation';
+        if (rejected || !simulated && (adverseDeclaration(e) ||
+            finite(e.timestamp) && e.timestamp>0 && e.timestamp<=input.asOf && contradictory(e,input.asOf,row.symbol))) continue;
         evidence[f.field] = {
           source: text(e.source) ? e.source : null,
           timestamp: finite(e.timestamp) ? e.timestamp : null,
-          simulated: e.simulated === true || e.mode === 'simulation'
+          simulated
         };
       }
     }

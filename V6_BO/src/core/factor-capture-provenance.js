@@ -53,6 +53,14 @@ function sourceMismatch(root,kind){
    .some(proof=>contradictory(proof,cutoff,symbol));
  });
 }
+function adverseDeclaration(row){
+ return !Array.isArray(row)&&(marketEvidenceAdverse(row)||
+    Object.hasOwn(row,'isMock')&&row.isMock!==false||
+    Object.hasOwn(row,'stale')&&row.stale!==false||
+    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
+      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
+    [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim())));
+}
 function adverse(root,kind){
  if(sourceMismatch(root,kind))return true;
  // Direct callers can pass an object graph, unlike file-backed JSON.
@@ -65,12 +73,7 @@ function adverse(root,kind){
   if(active.has(row))return true;
   if(seen.has(row))continue;
   seen.add(row);active.add(row);pending.push(row,end);
-  if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
-    Object.hasOwn(row,'isMock')&&row.isMock!==false||
-    Object.hasOwn(row,'stale')&&row.stale!==false||
-    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
-      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
-    [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim()))))return true;
+  if(adverseDeclaration(row))return true;
   for(const key of Object.keys(row)){
    const value=row[key];
    if(value&&typeof value==='object')pending.push(value);
@@ -78,4 +81,4 @@ function adverse(root,kind){
  }
  return false;
 }
-module.exports={adverse,contradictory};
+module.exports={adverse,contradictory,adverseDeclaration};

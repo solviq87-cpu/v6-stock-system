@@ -6,7 +6,7 @@ const day='2026-12-27', now=Date.parse(day+'T18:00:00+08:00');
 const state={authenticated:true,sessionRole:'edit',snapshotSchemaVersion:1,
  localMarket:{syncEnabled:false,reviewConfigured:false,publicQuotesPending:true},
  stocksAt:0,trading:false,freezeUnavailable:true,snapshotRetained:false,snapshotDay:'',
- marketClock:{day,trading:false,nextOpenAt:Date.parse('2026-12-28T09:15:00+08:00')},
+ marketClock:{day,trading:false,openDay:false,nextOpenAt:Date.parse('2026-12-28T09:15:00+08:00')},
  closeSession:{day:'2026-12-25',archiveOnlyRead:true}};
 
 test('A local clock can identify the requested close without inventing a snapshot or zero matches',()=>{
@@ -38,4 +38,18 @@ test('An empty live session does not claim historical evidence or carry a previo
  assert.equal(gap.session,'盘中');
  assert.equal(gap.target,day);
  assert.doesNotMatch(gap.detail,/复盘原件|12-25/);
+});
+
+test('A paused morning receipt expires with the original market segment, even before another refresh',()=>{
+ const day='2026-12-28',at=t=>Date.parse(day+'T'+t+':00+08:00');
+ const live={...state,trading:true,marketClock:{trading:true,openDay:true,day},closeSession:null,now:at('10:00')};
+ assert.equal(missingLocalMarket(live,at('11:30')).until,at('11:31'));
+ for(const t of ['09:10','09:55','11:31','12:59','13:00','15:00','22:00'])
+  assert.equal(missingLocalMarket(live,at(t)),null,t);
+ const afternoon={...live,now:at('13:00')};
+ assert.equal(missingLocalMarket(afternoon,at('14:59')).until,at('15:00'));
+ assert.equal(missingLocalMarket(afternoon,at('15:00')),null);
+ const lunch={...live,trading:false,now:at('11:31'),marketClock:{day,openDay:true,trading:false,nextOpenAt:at('13:00')}};
+ assert.equal(missingLocalMarket(lunch,at('12:05')).session,'午休');
+ assert.equal(missingLocalMarket(lunch,at('13:00')),null);
 });

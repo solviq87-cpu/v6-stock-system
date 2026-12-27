@@ -146,3 +146,28 @@ test('CLI rejects oversized inputs and symbolic output paths while preserving th
   fs.writeFileSync(input, ' '.repeat(8 * 1024 * 1024 + 1));
   const out = path.join(dir, 'no.json'); assert.equal(run(out).status, 1); assert.equal(fs.existsSync(out), false);
 });
+
+test('withdrawn or ambiguously simulated inputs cannot enter matched drift or a frozen baseline',()=>{
+  for(const [level,flag] of [['proof',{withdrawn:true}],['proof',{simulated:'false'}],
+    ['proof',{synthetic:true}],['evidence',{feedStatus:'withdrawn'}],['row',{revokedAt:asOf}],['proof',{mode:'mock'}],
+    ['proof',{knownAt:asOf+1}],['proof',{code:'000001'}],['row',{withdrawn:true}]]){
+    const x=fixture();
+    const invalidate=row=>Object.assign(level==='proof'?row.factorEvidence.sectorHeatScore:level==='evidence'?row.factorEvidence:row,flag);
+    invalidate(x.current.rows[0]);
+    const f=report(x).factors[0];
+    assert.equal(f.sampleCount,2);
+    assert.equal(f.validCount,1,JSON.stringify(flag));
+    assert.equal(f.meanShift,null);
+    assert.equal(f.matchedInputDrift.commonValid,1);
+    assert.equal(f.matchedInputDrift.pairedMeanShift,0);
+    invalidate(x.input.baseline.rows[0]);
+    assert.throws(()=>frozen(x),/基线有效样本/);
+  }
+});
+test('retracted snapshot or provider cannot be stripped to a valid feed',()=>{
+  for(const level of ['snapshot','feed']){
+    const x=fixture(),base=frozen(x);
+    Object.assign(level==='snapshot'?x.current:x.current.feed,{withdrawn:true});
+    assert.throws(()=>evaluate(base,x.current,{now}),/无效/);
+  }
+});
