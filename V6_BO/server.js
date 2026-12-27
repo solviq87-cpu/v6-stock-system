@@ -10455,7 +10455,7 @@ async function scanSimilarPush() {
   }
 }
 
-// ---------------- 4. 双通道推送：飞书机器人 + QQ邮箱SMTP ----------------
+// ---------------- 4. 外围市场与所有者私密通知 ----------------
 // 外围指数上涨 → A股受益板块映射（供外围市场卡片展示受益板块Top3）
 const EXT_SECTOR_HINT = {
   usDJI: ['银行', '证券', '保险', '石油行业', '航空机场'],
@@ -12762,12 +12762,7 @@ function pushPaperDigest(line, context) {
     PAPER_PUSH.timer = null;
     const items = PAPER_PUSH.buf.filter(item=>producer.review(item).ok); PAPER_PUSH.buf = []; PAPER_PUSH.lastSent = Date.now();
     if (!items.length) return;
-    // ⛔ 2026-10-06 补：这条含【账户金额 + 逐笔买卖明细】，属于和持仓同级的私密数据。
-    //    以前没打任何私密标记 → 走 sseSend('alert') **广播给所有 SSE 连接**，
-    //    只读（观看）设备的面板照样弹得出你几点几分买了什么、卖了多少钱。
-    //    这里用 sseEdit 而不是 private：外发仍走当前主机器人（行为不变），只把面板广播收窄到开发者连接。
-    // ⛔ go 轮 A10（2026-10-13）：用户决策「模拟盘动态 → 改私密」—— 外发也从群机器人改为私密机器人
-    //    （sseEdit 保留：只读连接本来就不该看到账户明细，两个标记各管一头，不互相替代）。
+    // 模拟盘明细仅供本人会话读取，外发还须通过私密绑定与派发前复核。
     const beforeSend=()=>{
       for(const item of items){const checked=producer.review(item);if(!checked.ok)return checked;}
       return {ok:true};
@@ -13219,8 +13214,7 @@ function flushIntraday() {
   }
   // hg 轮：直推段拼在同一条消息里（去掉它与快报重复的大标题），undo/modDay 合并——
   //    占位退还与模块配额回滚的语义一个都不少（见 pushAll 的 _release）。
-  // ⛔ 顺带修掉一处渠道不一致：直推段原来没带 private（落群机器人），而「盘中推送」按
-  //    用户 10-12 定的私密渠道白名单必须走私密通道；合并后统一 private。
+  // 盘中快报和直推段合并后只投递一次，仍须核验本人私密通道。
   for (const p of parts) {
     const body = String(p.text || '').replace(/^═══ 📊 量化看盘·盘中推送 ═══\n?/, '');
     if (!body) continue;
@@ -18766,7 +18760,7 @@ function buildDashboardState(_stEdit = false) {
         hotSectors: Object.entries(secCnt).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, count]) => ({ name, count })),
         hotStocks: Object.entries(stCnt).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([code, count]) => ({ code, name: relCodeMap.get(code)?.name || '', count }))
       },
-      // ⛔ 连板接力数据属私密策略，只读（观看）权限不可查看
+      // 缺少本人权限时不得投影私密策略。
       yier: _stEdit ? (D.yierYesterday || null) : { hidden: true },
       lianban: _stEdit ? (D.lianbanYesterday || null) : { hidden: true },
       // ⛔ 一进二 / 连板接力卡片的完整候选（2026-10-08）：含主线强度与板块联动，供面板独立卡片渲染
@@ -19015,7 +19009,7 @@ function buildMobileDigest(includePrivate = false) {
     //    ec 轮误写 (D.nextplan||[]).slice() 把对象当数组，.slice 不是函数 → TypeError →
     //    /api/mobile-digest 整条请求无响应（连接被关，线上"点了没反应"）。速览页「明日计划」卡片因此从未渲染成功。
     // lc 轮（用户：速览也要能看明日计划）：从 top3 裸名扩成对象——picked 6 只带档位/分项/进场/止损/目标/依据，
-    // 另带涨停接力 3 只+适用日/候选数。纯市场扫描数据无隐私，只读令牌同可见。
+    // 另带涨停接力 3 只、适用日和候选数。
     nextplan: (() => {
       const _np = D.nextplan; const _pk = (_np && _np.plan && _np.plan.picked) || [];
       return {
@@ -23867,9 +23861,7 @@ async function init() {
       //       根本不会被条数闸门拦 → 返回 true 就是真的发出去了，契约才自洽。
       //       守门测试 _test_return_contract.js 把"必达消息的标题必须命中免配额"钉死，
       //       免得哪天改了标题文案、这条复盘悄悄变成会被闸门吃掉的消息。
-      // ⛔⛔ 2026-10-08 修：用户要求"竞价推送、每日复盘、涨停分析全部发送到私密通道"。
-      //    原来这些定时推送都走群机器人（shared），现在改为 opts.private=true 走私密机器人。
-      //    本人绑定或私密通道不可核验时记录未发送，不转发。
+      // 本人绑定或私密通道不可核验时记录未发送，不转发。
       // ⛔ 复盘空池保护（2026-10-27）：只推【今天】的复盘。沿用旧档（held/旧日期）或数据未就绪时，
       //    绝不把昨天的复盘冒充今天推，也绝不发"今日无涨停"的谎报 —— 等数据回来下个 tick 再推。
       if (reviewIsStale()) { console.log('[复盘] 复盘非当日/未就绪（日期 ' + ((S.review && S.review.date) || '无') + '），跳过本次推送'); return; }
@@ -27265,8 +27257,7 @@ function handle(req, res, u, body) {
       {day:display.meta.snapshotDay,days:Number(raw),now:Date.now(),isTradingDay:day=>isTradeDay(new Date(day+'T12:00:00+08:00'))});
     res.setHeader('Cache-Control','no-store');return json(res,result,req);
   }
-  // 两个接口：/api/kline 给日K+均线（任何已登录设备可见，行情数据不涉私密），
-  // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
+  // 日 K 线与模拟盘成交标注独立检查权限，账户层只供已认证的本人会话读取。
   // Both market projections contain role-specific data, including after close.
   // Bind the read to the same admitted session through the final gzip callback.
   const marketRead=p==='/api/state'||p==='/api/mobile-digest';
@@ -28250,7 +28241,7 @@ function handle(req, res, u, body) {
     // No await between grant validation and durable save. All earlier
     // challenges become invalid when the account password changes.
     invalidateSensitiveOtp();
-    _tokens.clear(); _editSessionDevices.clear(); _passwordOnlyEditSessions.clear(); // 开发者短会话作废
+    _tokens.clear(); _editSessionDevices.clear(); _passwordOnlyEditSessions.clear(); // 本人的旧短会话作废
     closeRevokedSseConnections();
     // 找回的这台设备当场签发长期令牌：省掉前端「再用新密码调一次 trust」的往返 ——
     // 那一步一旦撞上 IP 限流窗口就会失败，表现为「明明找回成功，还是被留在登录页」。
@@ -29525,7 +29516,7 @@ function handle(req, res, u, body) {
     } catch(e) { return json(res,{ok:false,error:String(e&&e.message||e).slice(0,300)}); }
   }
   // ---------------- 我的持仓（私密）----------------
-  // 查看权限：仅「本机」或「所有者密码」登录的设备；观看密码（只读）一律看不到持仓一栏
+  // 持仓读写需要本人授权。受控副本只能执行已登记的同步操作。
   if (['/api/holdings','/api/holdings/ops','/api/holdings/restore'].includes(p)) {
     res.setHeader('Cache-Control','private, no-store');
     const allowed=p.endsWith('/ops')?['GET']:p.endsWith('/restore')?['POST']:['GET','POST'];
@@ -29570,7 +29561,7 @@ function handle(req, res, u, body) {
     let b;
     try { b = JSON.parse(body || '{}'); } catch {}
     const tok = b?.token || (u.searchParams && u.searchParams.get('token')) || '';
-    if (!requireEditor(res, tok, req)) return; // 只读账号不能改持仓
+    if (!requireEditor(res, tok, req)) return; // 持仓写入再次检查本人权限
     const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
     if (!record(b) || (Object.hasOwn(b, 'action') && typeof b.action !== 'string'))
       return json(res, { ok: false, error: '持仓操作格式错误' });
@@ -29690,7 +29681,7 @@ function handle(req, res, u, body) {
     let f = '', tok = '';
     try { const q = u.searchParams; f = q.get('file') || ''; tok = q.get('token') || ''; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
-    if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
+    if (!requireEditor(res, tok, req)) return; // 源码操作再次检查授权
     bindReadRole(req.__tok);
     try {
       const bytes=fs.readFileSync(path.join(__dirname,f));
@@ -29702,7 +29693,7 @@ function handle(req, res, u, body) {
     let f = '', content = '', tok = '',expectedRevision;
     try { const b = JSON.parse(body || '{}'); f = b.file || ''; content = b.content; tok = b.token; expectedRevision=b.expectedRevision; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
-    if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
+    if (!requireEditor(res, tok, req)) return; // 源码操作再次检查授权
     if (typeof content !== 'string' || !content.trim()) return json(res, { ok: false, error: '内容为空' });
     if (f==='themeMap.json') {
       try {
@@ -29746,7 +29737,7 @@ function handle(req, res, u, body) {
   // 排除 node_modules/.kline_cache/凭据与业务数据 json（holdings/paper/stats/learnall/news/pushlog/access/config 等）/自动生成的 package-lock.json。
   if (p === '/api/source-all' && req.method === 'GET') {
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!requireEditor(res, tok, req)) return; // 只读/未授权不能读源码
+    if (!requireEditor(res, tok, req)) return; // 未授权不能读源码
     bindReadRole(req.__tok);
     try {
       const root = __dirname;
@@ -29779,7 +29770,7 @@ function handle(req, res, u, body) {
   if (p === '/api/srcpkg' && req.method === 'POST') {
     let tok = '', b64 = '', ver = '', name = '';
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; b64 = b.b64 || ''; ver = String(b.ver || ''); name = String(b.name || ''); } catch {}
-    if (!requireEditor(res, tok, req)) return;   // 只读/未授权一律不能塞包上来
+    if (!requireEditor(res, tok, req)) return;   // 未授权不能上传包
     // ⚠️ handle() 不是 async（别在这里写 await，会直接语法错），upload 又是异步的 → 用 Promise 链
     srcPkgShip(b64,ver,name,()=>isEditorReq(req,tok))
       .then(r => json(res, r))
@@ -30610,15 +30601,7 @@ function handle(req, res, u, body) {
     return json(res, sharedMarketRead('mobile',isEditorReq(req, '')),req);
   }
   // 手机速览页「量化选股」卡片数据源。
-  // ⛔ js 轮（2026-10-22，用户原话「把这个上面的功能设置成只读也可见」+截图）：量化选股/竞价共振
-  //    原按「私密策略」挡只读身份，现按用户要求对观看（只读）用户开放。开放依据：这两个接口
-  //    返回的是纯市场扫描结果（命中条件/板块/竞价分），不含持仓、资金、配置等任何私密字段，
-  //    隐私边界（持仓/模拟盘）仍由 isEditorReq 与 /api/state 裁剪把守，不受本次放开影响。
-  // ⛔ ju 轮（2026-10-22，发布后自查）：「看结果」开放 ≠ 「触发重算」也开放。force=1/POST 会
-  //    绕过 TTL 缓存重跑全市场扫描（约 5000 只、纯 CPU 大循环；busy 只挡并发、挡不住连环重算），
-  //    放开门禁后任何只读设备都能靠反复 force 把线上实例按在持续扫描上——这是 js 轮放开时
-  //    漏掉的动作分级。现把 force 收回给开发者：只读身份照常看卡片（60 秒缓存 + 自己的 30 秒
-  //    轮询，数据新鲜度不受影响），手动「🔄 刷新」对只读取缓存结果（响应带 asOf，时间可见）。
+  // 行情结果读取和显式重算均需本人会话，GET 不触发扫描。
   if (p === '/api/v6/matches' && req.method === 'GET') {
     const requested = u.searchParams.get('limit');
     const limit = requested === null ? 50 : /^\d+$/.test(requested) ? Number(requested) : NaN;
@@ -30692,8 +30675,6 @@ function handle(req, res, u, body) {
     return;
   }
   // jc 轮：「竞价共振」模块数据源——集合竞价 + 强势板块 → 盘中强势票
-  // js 轮：随量化选股一并放开给只读（观看）身份（理由见 /api/quant-picks 处注释）
-  // ju 轮：force 重算同样收回给开发者（理由同上）
   if (p === '/api/auction-resonance') {
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = poolLimit;
@@ -30714,7 +30695,6 @@ function handle(req, res, u, body) {
     return;
   }
   // jz 轮：「盘中强势」模块数据源——盘中量价异动 + 资金 + 板块 + 技术位置综合评分
-  // 同样对只读（观看）身份开放；force 重算收回给开发者。
   // mj：在线修全A官方行业——开发者一次性任务（本机网络够不到 push2，线上容器跑）
   if (p === '/api/admin/enrich-industry') {
     if (!isEditorReq(req)) return json(res, { locked: true });
@@ -30737,9 +30717,8 @@ function handle(req, res, u, body) {
     try { json(res, readJsonSafe(INDUSTRY_FILE, '官方行业表') || { empty: true }); } catch (e) { json(res, { empty: true }); }
     return;
   }
-  // lx：「涨停前发现」模块——仅开发者可见（用户明确要求仅自己可见，只读返回 locked）
   if (p === '/api/preseal') {
-    if (!isEditorReq(req)) return json(res, { locked: true, note: '仅开发者可见' });
+    if (!isEditorReq(req)) return json(res, { locked: true, note: '仅所有者可见' });
     if(archiveOnly)return replyArchive('preseal');
     if(retainMarketCardResponse(res,'preseal'))return json(res,closedMarketCard('preseal','all'));
     try { json(res, presealAggregate()); } catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
@@ -30762,9 +30741,8 @@ function handle(req, res, u, body) {
     return;
   }
   // kf 轮：「洗盘趋势」模块数据源——当日回调但主力（大单）未撤 + K线 washVsDistribute 判定
-  // ⛔ 仅开发者可见（与盘中强势不同：盘中强势对只读开放，本卡片数据含操作向判定，收回开发者）
   if (p === '/api/wash-trend' || p === '/api/wash-trend/published') {
-    if (!isEditorReq(req)) return json(res, { locked: true, note: '洗盘趋势仅开发者可见' });
+    if (!isEditorReq(req)) return json(res, { locked: true, note: '洗盘趋势仅所有者可见' });
     // Reads never start a producer. A legacy force flag cannot upgrade a GET.
     const publication=p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly');
     if(req.method!=='GET'&&(publication||req.method!=='POST')){
@@ -30831,7 +30809,7 @@ function handle(req, res, u, body) {
   }
   // jn 轮：「涨幅异动」模块数据源——近 3 个交易日累计涨幅临近/达到交易所披露阈值
   if (p === '/api/abnormal-move') {
-    if (!isEditorReq(req)) return json(res, { locked: true, note: '涨幅异动仅开发者可见' });
+    if (!isEditorReq(req)) return json(res, { locked: true, note: '涨幅异动仅所有者可见' });
     if(!['GET','POST'].includes(req.method)){
       res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'请求方法不支持'}));
@@ -30848,6 +30826,10 @@ function handle(req, res, u, body) {
   }
   // Explicit card recollection is bounded across browser sessions; ordinary page loading only reads cloud state.
   if (p === '/api/refresh' && req.method === 'POST') {
+    // Use the same admitted credential for the entire request. There is no
+    // reduced refresh for another role, including for market-only modules.
+    const refreshToken = req.__tok;
+    if (!requireEditor(res, refreshToken, req)) return;
     let mod = '',refreshPayload,reviewDateRequest=null;
     try { refreshPayload=JSON.parse(body || '{}')||{};mod=(refreshPayload.module||'').trim(); } catch {}
     if(mod==='review-evidence'&&Object.hasOwn(refreshPayload,'tradeDate')){
@@ -30857,32 +30839,10 @@ function handle(req, res, u, body) {
         return res.end(JSON.stringify({ok:false,error:'核验交易日无效'}));
       }
     }
-    // ⛔ token 必须【query 优先】：前端那层 fetch 收口（index.html 的 window.fetch 补丁）
-    //    是把 token 拼在 **URL** 上的，POST 的 body 里根本没有它。
-    //    只认 body 会把开发者自己的设备也判成只读 → 面板🔄全线失效（回归事故）。
-    let _rfTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!_rfTok) { try { _rfTok = (JSON.parse(body || '{}') || {}).token || ''; } catch {} }
-    // ⛔ 2026-10-06 补：只读（观看）身份只许刷新行情，不许触发会改数据的重任务。
-    //    这条路以前【完全没有身份校验】—— 而 mod==='paper' 跑的是 paperCheckAll，
-    //    那是模拟盘自动买入/卖出（写 paper.json）；review / news 分别写 review.json / news.json；
-    //    holdings / nextplan / myrules / pre 都是重算 + 落盘 + 可能触发推送。
-    //    拿着观看密码的人点一下面板🔄就能改开发者的模拟盘账本 —— 越权写操作。
-    const _rfEdit = isEditorReq(req, _rfTok);
-    // ⛔ yier / lianban 是纯计算（只扫内存涨停池、不推送；gc 起会把算出的快照落 strategy_cards.json，
-    //    那是公开行情算出的缓存、不含任何用户私有数据），只读身份也能刷
-    const RO_MODS = ['stocks','global', 'ext', 'auction', 'sectors', 'review-evidence', 'pool', 'bigmoney', 'abmove', 'yier', 'lianban'];   // 只读可刷：纯行情
-    const ED_MODS = ['paper', 'review', 'news', 'holdings', 'nextplan', 'myrules', 'pre']; // 只有开发者能跑
-    if (!_rfEdit && ED_MODS.indexOf(mod) >= 0) {
-      return json(res, {
-        ok: false, readOnly: true,
-        error: '当前是只读（观看）权限，只能刷新行情（' + RO_MODS.join(' / ') + '）；模拟盘巡检、复盘、新闻、作战计划等会改动数据，需要所有者权限'
-      });
-    }
-    // 只读点「全部刷新」时自动降级：只跑行情类模块，不越权碰写类模块
     const frozenCards=!marketDisplaySession().trading;
     const frozenModules=new Set(['stocks','global','ext','auction','sectors','pool','bigmoney','abmove','nextplan','myrules','pre']);
     if(frozenCards&&frozenModules.has(mod))return json(res,{ok:true,marketFrozen:true,note:'休市读取已保存的盘中卡片；复盘、一进二和二进三可独立更新'});
-    const _want = (m) => (mod === 'all' || mod === m) && (!frozenCards||!frozenModules.has(m)) && (_rfEdit || ED_MODS.indexOf(m) < 0);
+    const _want = (m) => (mod === 'all' || mod === m) && (!frozenCards||!frozenModules.has(m));
     const tasks = [];
     // ⛔ 2026-10-06：这里原来是**裸调用**，完全绕开了防重入的 guard()。
     //   定时器那一路是 `setInterval(guard(name, fn))`，有锁；而面板点🔄走的是这条接口，
@@ -30898,7 +30858,7 @@ function handle(req, res, u, body) {
       if (_taskBusy.has(name)) { _skipped.push(name); return Promise.resolve(); }
       const admission=panelRefreshPolicy.admit(name);
       if(!admission.allowed){_cached.push({module:name,retryAfterMs:admission.retryAfterMs,intervalMs:admission.intervalMs??null,nextAllowedAt:admission.nextAllowedAt??null,degraded:true});return Promise.resolve();}
-      return guard(name,()=>_stockPoolPublicationContext.run({authorize:()=>isEditorReq(req,_rfTok)},fn))();
+      return guard(name,()=>_stockPoolPublicationContext.run({authorize:()=>isEditorReq(req,refreshToken)},fn))();
     };
     if(mod==='stocks')tasks.push(_g('allStocks',()=>refreshAllStocks()));
     // Both aliases share one acquisition; the scheduled trading path is not a panel action.
@@ -30914,6 +30874,7 @@ function handle(req, res, u, body) {
         else _refreshErrors.push('板块刷新失败，本轮未重算复盘');
         return;
       }
+      if (!isEditorReq(req, refreshToken)) return;
       await computeReview();
     }));
     // 次日作战计划：只在手动点🔄时重算（要补拉K线，很重）。
@@ -30938,7 +30899,7 @@ function handle(req, res, u, body) {
     }
     // 持仓：只重算并推给面板，不主动发消息（避免点个刷新就被消息轰炸）
     if (mod === 'holdings') tasks.push(_g('holdings', () => HD.compute(true).then(r => {
-      // 只发开发者连接：只读（观看）身份的页面收不到持仓相关事件
+      if (!isEditorReq(req, refreshToken)) return false;
       sseSendEdit('holding', {
         time: r.time, level: r.level,
         items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
@@ -30963,9 +30924,10 @@ function handle(req, res, u, body) {
     }
     if (!tasks.length) return json(res, { ok: false, error: 'unknown module' });
     Promise.allSettled(tasks).then(rs => {
+      if (!requireEditor(res, refreshToken, req)) return;
       const errs = _refreshErrors.concat(rs.filter(r => r.status === 'rejected').map(r => (r.reason && r.reason.message) || 'err'));
       // 复盘刷新：computeReview 若尚未被 refreshSectorsZT 触发（周末窗口外），这里补跑
-      if (mod === 'all' && _rfEdit && !S.review && S.ztPool.length && !_taskBusy.has('sectorsZT')) _g('review', () => computeReview());
+      if (mod === 'all' && !S.review && S.ztPool.length && !_taskBusy.has('sectorsZT')) _g('review', () => computeReview());
       // ⛔ 被锁跳过的模块要如实回给前端：否则用户点了🔄没反应，只会以为"刷新坏了"
       json(res, { ok: true, module: mod, errors: errs, skipped: _skipped,cached:_cached,
         ...(mod==='review-evidence'?{reviewVerification:S.ztReviewVerification}:{}),
@@ -30978,7 +30940,7 @@ function handle(req, res, u, body) {
   // 副本回拉线上模拟盘快照（只读，供 pullPaperDownstream 用）。
   // ⛔ 模拟盘只有【线上】那份是权威账：副本自己不跑自动交易（见 paperCheckAll 的副本闸门），
   //    只能把线上那份原样搬过来展示，否则两边各自一套账、用户电脑与手机看到的完全不同。
-  // ⛔ 模拟盘账户与真实持仓是同一私密等级（现金/权益/逐票持仓/成交）→ 只读（观看）身份不给。
+  // 模拟盘与真实持仓都按私密数据处理。
   // Unified read-only event/accounting projection for desktop and mobile.
   // Never writes to the offline ledger or creates a second source of truth.
   // Explicitly isolated offline order write API; disabled unless opted in.
@@ -31430,9 +31392,6 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/backtest') {
-    // ⛔ 2026-10-06 补：跑回测是「遍历全市场 K 线算 40 天样本」的重活，会占满一轮 CPU，
-    //    而结果对观看者毫无意义（他们只看 /api/backtest/result）。以前这里完全没有身份校验，
-    //    任何持有只读令牌的设备都能反复触发。现在跑回测归开发者，取结果对只读放行。
     // Use exactly the identity admitted by the shared gate, including at commit.
     res.setHeader('Cache-Control','no-store');
     const _btTok=req.__tok||'';

@@ -25,7 +25,7 @@ function badTitlesJoin(news, code) {
 // ---------------- 我的持仓：盯盘 · 风控 · 加减仓触发 ----------------
 // 以「工厂函数」形式被 server.js 装载：依赖由主服务注入，避免循环 require。
 // 存储 holdings.json = {capital, items:[{code,name,cost,shares,note,tags[],locked,addedAt}], stopPct, reducePct, takePct, maxPosPct}
-// 权限：持仓属私密数据，仅「本机 / 开发者密码」可见与编辑，观看密码一律不可见也无法通过 API 改。
+// 权限由服务端校验。持仓仅供本人使用，受控副本限于同步协议。
 // 门槛语义遵循全局约定：一律「超过」才触发（>），等于不算。
 // 标签/锁仓：每个持仓可挂多个标签（长线/波段/打板…自定义）；locked=true 表示锁仓，
 //           锁仓期间不自动建议卖出（减仓/止损/清仓降级为只提示），避免短线噪音打乱长线计划。

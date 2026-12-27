@@ -29,7 +29,7 @@ function segOf(routeName) {
 const AUTH_RE = /requireEditor\s*\(|isEditorReq\s*\(|roleOf\s*\([^)]*\)\s*(?:===?\s*'edit'|!==?\s*'view')/;
 
 group('[1] 会改数据的接口必须拦住只读身份');
-// ⚠️ 同一路由常有多段（GET 读 / POST 写），只有「写」那段需要鉴权；
+// ⚠️ 同一路由常有多段（GET 读 / POST 写），共享门禁同时保护读取和写入，写入另有校验；
 //    一律取带 POST 判定的那段（没有 POST 段的取首段，如 GET 触发的 /api/backtest）。
 for (const r of ['/api/config', '/api/source', '/api/sync/export', '/api/paper', '/api/holdings', '/api/backtest']) {
   let hit = null, s = segOf(r);
@@ -53,72 +53,45 @@ for (const r of ['/api/config', '/api/source', '/api/sync/export', '/api/paper',
     }
     if (!hit) hit = seg;
   }
-  ok(`${r} 的写操作段里有开发者身份判据`, AUTH_RE.test(hit.code), '段起始行 ' + hit.start);
+  ok(`${r} 的写操作段里有权限校验`, AUTH_RE.test(hit.code), '段起始行 ' + hit.start);
 }
 
-group('[2] /api/refresh 内部读写分类与二次校验');
+group('[2] 所有刷新模块使用本人会话，撤销后不回退到行情刷新');
 const RF = segOf('/api/refresh');
-ok('/api/refresh 有身份判据（isEditorReq）', /isEditorReq\s*\(/.test(RF.code));
-ok('定义了只读白名单 RO_MODS', /const RO_MODS\s*=\s*\[/.test(RF.code));
-ok('定义了写类名单 ED_MODS', /const ED_MODS\s*=\s*\[/.test(RF.code));
-ok('ED_MODS 含 paper（模拟盘巡检会下单）', /ED_MODS\s*=\s*\[[^\]]*'paper'/.test(RF.code));
-ok('ED_MODS 含 review（写 review.json）', /ED_MODS\s*=\s*\[[^\]]*'review'/.test(RF.code));
-ok('ED_MODS 含 news（写 news.json）', /ED_MODS\s*=\s*\[[^\]]*'news'/.test(RF.code));
-ok('ED_MODS 含 holdings / nextplan / myrules / pre',
-  ["'holdings'", "'nextplan'", "'myrules'", "'pre'"].every(k => new RegExp('ED_MODS\\s*=\\s*\\[[^\\]]*' + k).test(RF.code)));
-ok('只读请求写类模块时直接 return 并带 readOnly:true',
-  /if\s*\(!_rfEdit\s*&&\s*ED_MODS\.indexOf\(mod\)\s*>=\s*0\)\s*\{/.test(RF.code) && /readOnly:\s*true/.test(RF.code));
-ok('RO_MODS 与 ED_MODS 无交集（一个模块不能既是只读可刷又是写类）', (() => {
-  const ro = (RF.code.match(/const RO_MODS\s*=\s*\[([^\]]*)\]/) || [, ''])[1].match(/'([^']+)'/g) || [];
-  const ed = (RF.code.match(/const ED_MODS\s*=\s*\[([^\]]*)\]/) || [, ''])[1].match(/'([^']+)'/g) || [];
-  return ro.length > 0 && ed.length > 0 && !ro.some(x => ed.indexOf(x) >= 0);
-})());
+const entry=RF.code.indexOf('if (!requireEditor(res, refreshToken, req)) return;');
+const endGate=RF.code.lastIndexOf('if (!requireEditor(res, refreshToken, req)) return;');
+const before=RF.code.indexOf("const frozenCards=");
+ok('会话来自主门禁',/const refreshToken\s*=\s*req\.__tok;/.test(RF.code));
+ok('本人身份校验位于冻结判断和任务创建之前',entry>=0&&entry<before&&before<RF.code.indexOf('const tasks ='));
+ok('撤销旧凭据与只读降级路径',!/RO_MODS|ED_MODS|_rfEdit|_rfTok|searchParams\.get\(['"]token/.test(RF.code));
+ok('行情发布引用请求绑定的本人身份',RF.code.includes('authorize:()=>isEditorReq(req,refreshToken)'));
+ok('缺少身份时不得用任何模块名跳过门禁',entry<RF.code.indexOf("if (mod === 'paper')")&&entry<RF.code.indexOf("if (mod === 'holdings')"));
 
-group('[3] 单独验证 _want 在权限撤销时不再触发写入');
-const WANT_SRC = (RF.code.match(/const _want = \(m\) =>[^\n]*/) || [''])[0];
-const RO_SRC = (RF.code.match(/const RO_MODS\s*=\s*\[[^\]]*\]/) || [''])[0];
-const ED_SRC = (RF.code.match(/const ED_MODS\s*=\s*\[[^\]]*\]/) || [''])[0];
-const FROZEN_SRC = (RF.code.match(/const frozenModules\s*=\s*new Set\(\[[^\]]*\]\)/) || [''])[0];
-ok('切到 _want 定义', !!WANT_SRC, WANT_SRC || '未匹配到');
-ok('读取休市冻结名单', !!FROZEN_SRC);
-if (WANT_SRC && RO_SRC && ED_SRC && FROZEN_SRC) {
-  // Execute the production predicate for both open and closed sessions.
-  const mk = (mod, edit, frozen = false) => new Function('mod', '_rfEdit', 'frozenCards',
-    [RO_SRC, ED_SRC, FROZEN_SRC, WANT_SRC, 'return (mm) => _want(mm);'].join('\n'))(mod, edit, frozen);
-  const roNames = (RO_SRC.match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-  const edNames = (ED_SRC.match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-
-  // ① 开发者：每个模块单独点名都能跑
-  ok('开发者身份下，每个写类模块都能跑', edNames.every(m => mk(m, true)(m) === true), edNames.filter(m => mk(m, true)(m) !== true).join(','));
-  ok('开发者身份下，每个只读模块都能跑', roNames.every(m => mk(m, true)(m) === true));
-  // ② 只读：写类一律不成立（这是本轮修的核心）
-  ok('只读身份下，写类模块全部被拒', edNames.every(m => mk(m, false)(m) === false), edNames.filter(m => mk(m, false)(m) !== false).join(','));
-  ok('只读身份下 mod=paper 被拒（模拟盘不会被看盘的人下单）', mk('paper', false)('paper') === false);
-  ok('只读身份下 mod=review 被拒', mk('review', false)('review') === false);
-  ok('只读身份下 mod=news 被拒', mk('news', false)('news') === false);
-  // ③ 只读：行情类照旧能刷（不能把观看者正常刷新也堵死）
-  ok('只读身份下，行情类模块照旧能刷', roNames.every(m => mk(m, false)(m) === true), roNames.filter(m => mk(m, false)(m) !== true).join(','));
-  // ④ 全部刷新：开发者全跑，只读自动降级（pre 属于写类，all 时也必须被剔除）
-  ok('开发者 mod=all 时 pre 参与', mk('all', true)('pre') === true);
-  ok('只读 mod=all 时 pre 被降级剔除', mk('all', false)('pre') === false);
-  ok('只读 mod=all 时 global / sectors / auction 仍在',
-    ['global', 'sectors', 'auction'].every(m => mk('all', false)(m) === true));
-  ok('只读 mod=all 时 paper / review / news 全部剔除',
-    ['paper', 'review', 'news'].every(m => mk('all', false)(m) === false));
-  ok('休市全部刷新跳过冻结的行情计算',
-    ['global', 'auction', 'pool'].every(m => !mk('all', true, true)(m) && !mk('all', false, true)(m)));
-  ok('休市复盘仍受开发者身份限制', mk('review', true, true)('review') && !mk('review', false, true)('review'));
+group('[3] 本人刷新仍遵守原有模块选择和休市冻结');
+const want=RF.code.match(/const _want = \(m\) =>[^\n]*/)?.[0];
+const frozen=RF.code.match(/const frozenModules\s*=\s*new Set\(\[[^\]]*\]\)/)?.[0];
+ok('存在原有模块选择器与冻结列表',!!want&&!!frozen);
+if(want&&frozen){
+ const make=new Function('mod','frozenCards',frozen+';\n'+want+'\nreturn _want');
+ for(const module of ['stocks','global','ext','auction','sectors','review-evidence','pool','bigmoney','abmove','yier','lianban','paper','review','news','holdings','nextplan','myrules','pre']){
+  const dispatched=RF.code.includes("_want('"+module+"')")||RF.code.replace(/\s+/g,'').includes("mod==='"+module+"'");
+  ok('本人刷新保留原模块分派 '+module,
+    dispatched&&make(module,false)(module)&&make('all',false)(module)&&!make('other',false)(module));
+ }
+ const locked=['stocks','global','ext','auction','sectors','pool','bigmoney','abmove','nextplan','myrules','pre'];
+ ok('休市不重算已冻结模块',locked.every(m=>!make('all',true)(m)&&!make(m,true)(m)));
+ ok('本人仍可在休市复盘',make('review',true)('review'));
 }
 
-group('[4] 只读身份不能靠「全部刷新」绕过去：all 分支里的补跑也带身份门');
-ok('mod=all 的复盘补跑带 _rfEdit 判据',
-  /mod === 'all' && _rfEdit && !S\.review/.test(RF.code),
-  (RF.raw.match(/mod === 'all'.*computeReview\(\)/) || ['未找到'])[0]);
+group('[4] 执行期间撤销权限也不得补跑或回显');
+ok('复盘完成行情读取后复核本人身份',/await guardedSectorRefresh\(\)[\s\S]*?if \(!isEditorReq\(req, refreshToken\)\) return;\s*await computeReview\(\)/.test(RF.code));
+ok('持仓事件发出前复核本人身份',/HD\.compute\(true\)[\s\S]*?if \(!isEditorReq\(req, refreshToken\)\) return false;\s*sseSendEdit\('holding'/.test(RF.code));
+ok('全部刷新补跑及返回前必须再次检查本人会话',endGate>entry&&endGate>RF.code.indexOf('Promise.allSettled(tasks)')&&endGate<RF.code.indexOf("if (mod === 'all' && !S.review"));
 
 group('[5] /api/backtest 及结果均需所有者会话');
 const BT = segOf('/api/backtest');
 const BTR = segOf('/api/backtest/result');
-ok('跑回测要求开发者身份', /requireEditor\s*\(/.test(BT.code));
+ok('跑回测要求本人身份', /requireEditor\s*\(/.test(BT.code));
 ok('取结果仅接受 GET 并复用主门禁', /req\.method!==.GET./.test(BTR.code) && SVK.indexOf('if (!isAsset && !isAuth') < SVK.indexOf("if (p === '/api/backtest/result'"));
 ok('/api/backtest 仍保留防重入（S.backtestPending）', /S\.backtestPending/.test(BT.code));
 

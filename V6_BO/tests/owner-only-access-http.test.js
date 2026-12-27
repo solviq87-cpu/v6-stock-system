@@ -201,6 +201,51 @@ test('phone and desktop use one identity and config, while revocation immediatel
   assert.deepEqual(f.readDeliveries().map(d=>d.kind),['otp']);
 });
 
+test('owner refresh cannot downgrade to public quotes or continue a review after device revocation',async t=>{
+  // Pause only the data provider. The live HTTP gates, task guard, revocation
+  // and response path remain intact. A review must not start after revocation.
+  const source=fs.readFileSync(require.resolve('../server'),'utf8');
+  const marker='const _sectorRun = await guardedSectorRefresh();';
+  const route=source.indexOf("if (p === '/api/refresh' && req.method === 'POST')");
+  const start=source.indexOf(marker,route),finish=source.indexOf('await computeReview();',start);
+  assert.ok(route>=0&&start>route&&finish>start&&finish<source.indexOf('}));',start));
+  const barrier=[
+    "const markerPath=require('node:path').join(__dirname,'refresh-paused');",
+    "require('node:fs').writeFileSync(markerPath,'ready');",
+    "while(!require('node:fs').existsSync(markerPath+'-resume')) await new Promise(done=>setTimeout(done,10));",
+    "const _sectorRun={ok:true};",
+  ].join('\n');
+  const serverSource=source.slice(0,start)+barrier+source.slice(start+marker.length,finish)+
+    "require('node:fs').writeFileSync(markerPath+'-review','started');"+source.slice(finish+'await computeReview();'.length);
+  const f=await createPrivateMailboxFixture({serverSource});t.after(()=>f.close());
+  const phone=await authorizeDevice(f,'owner-refresh-phone');
+  const devices=(await f.request('/api/lock/devices')).body.items;
+  const id=devices.find(x=>x.fp==='owner-refresh-phone').id;
+  const file=path.join(f.tmp,'refresh-paused');
+  for(const module of ['all','stocks','abmove','paper','review','news','holdings','nextplan','myrules','pre']){
+    for(const token of [f.viewerToken,'']){
+      const r=await f.request('/api/refresh','POST',{module},token);
+      assert.equal(r.body?.locked,true);noCredential(r.body);
+      assert.equal(Object.hasOwn(r.body,'module'),false);
+    }
+  }
+  assert.equal(fs.existsSync(file),false);
+  const pending=f.request('/api/refresh','POST',{module:'review'},phone.token);
+  try{
+    const end=Date.now()+3500;
+    while(!fs.existsSync(file)&&Date.now()<end)await new Promise(done=>setTimeout(done,10));
+    assert.ok(fs.existsSync(file),'an authorized refresh must reach its provider');
+    assert.equal((await f.request('/api/lock/revoke','POST',{id,confirm:true})).body.revoked,1);
+  }finally{fs.writeFileSync(file+'-resume','resume');}
+  const reply=await pending;
+  assert.equal(reply.body.locked,true);
+  assert.equal(reply.body.ok,false);
+  assert.equal(Object.hasOwn(reply.body,'reviewVerification'),false);
+  assert.equal(fs.existsSync(file+'-review'),false);
+  assert.equal((await f.request('/api/lock/status')).body.role,'edit');
+  assert.deepEqual(f.readDeliveries().map(d=>d.kind),['otp']);
+});
+
 test('trust binds the owner grant to the original requester and fingerprint, then consumes it once',async t=>{
   const f=await createPrivateMailboxFixture();t.after(()=>f.close());
   const client=createMailboxHttpClient(f),other=createMailboxHttpClient(f);
