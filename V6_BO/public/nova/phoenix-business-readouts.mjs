@@ -1,4 +1,6 @@
 import {readableSection,receiptOk} from './muse-wiring-state.mjs';
+import {readProducerStrategyEvaluation} from './producer-strategy-evaluation.mjs';
+import {PRODUCER_LABELS} from './producer-review-contract.mjs';
 // 凤凰业务展示投影：只读现有接口字段，缺失标未判定/待后台补齐，不编数值。
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const txt = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -106,13 +108,47 @@ export function learningDailyRows({ learnStatus, learnFused, learnall, agent, le
 }
 
 // 2. 策略与因子评价：producerStrategyEvaluation / strategy dashboard / evolution
-export function strategyEvalRows({ evaluation, dashboard, agent } = {}) {
+export function strategyEvalRows({ evaluation, asOf, producerReceipt=false, dashboard, agent } = {}) {
   const rows = [];
-  for (const g of arr(evaluation?.groups).slice(0, 12)) {
-    rows.push([`策略评价 · ${txt(g.label) || txt(g.id) || '策略'}`,
-      `样本 ${g.observed ?? '未判定'}/${g.expectedSamples ?? '未判定'} · 收高 ${g.up ?? '未判定'} · 收低 ${g.down ?? '未判定'} · 持平 ${g.flat ?? '未判定'} · 完整日等权毛变动 ${num(g.meanCompleteDayGrossPct) != null ? g.meanCompleteDayGrossPct.toFixed(2) + '%（未扣费）' : '未判定'} · 净收益/胜率/回撤${MISSING}`]);
+  const central=evaluation?.mode==='original-frozen-strategy-evidence-v1';
+  // A malformed independent receipt must never fall through to the legacy
+  // presentation. The cutoff is supplied by the enclosing review.
+  const independent=producerReceipt || (evaluation?.mode!=null && !central);
+  const checked=independent?readProducerStrategyEvaluation(evaluation,{asOf}):null;
+  const unavailable=['source-unavailable','calendar-unknown'].includes(evaluation?.status) ||
+    evaluation?.sourceUnavailableDays>0 ||
+    ((central||evaluation?.sourceStatus!=null)&&evaluation?.sourceStatus!=='available');
+  const unbound=(central||evaluation?.asOf!=null)&&(!Number.isSafeInteger(asOf)||asOf<=0||evaluation?.asOf!==asOf);
+  const authorityClaim=['canTrade','canApprove','canNotify','changesWeights','changesProduction','rankingCertified']
+    .some(k=>evaluation?.[k]===true);
+  if(independent&&!checked)rows.push(['策略评价','原策略版本、查阅时点或分组凭据未能核对']);
+  if(checked){
+    const v=checked.raw;
+    rows.push(['独立发布范围',`已读分组 ${v.groups.length}/${v.totalGroups}`+
+      (v.truncatedGroups?` · ${v.truncatedGroups} 组未返回`:'')+
+      (unavailable?' · 原来源或交易日历待核验':'')+' · '+bjTime(asOf)]);
   }
-  if (!rows.length) rows.push(['策略评价', MISSING + '（未取得策略成熟证据）']);
+  const groups=independent?(checked?.groups||[]):arr(evaluation?.groups).map(raw=>({raw}));
+  for(const entry of groups){
+    const g=entry.raw;
+    if(!g||entry.valid===false){
+      rows.push(['策略评价 · 分组待核验','原始计数或分母待核对']);continue;
+    }
+    const label=independent?(entry.identity?PRODUCER_LABELS[g.producer]:'原策略待核验'):
+      txt(g.label)||txt(g.strategy)||txt(g.id)||'策略';
+    const version=independent&&!entry.identity?null:txt(g.strategyVersion);
+    const fingerprint=independent?g.originalRuleFingerprint:g.ruleFingerprint;
+    const title=[label,version?'原版本 '+version:'原版本待核验',
+      [1,3,5,10,20].includes(g.horizon)?'T+'+g.horizon:'期限待核验',txt(g.source),
+      typeof fingerprint==='string'&&/^[a-f0-9]{64}$/.test(fingerprint)?'原规则 '+fingerprint.slice(0,12):null].filter(Boolean).join(' · ');
+    const mean=unavailable||unbound||authorityClaim||(central&&g.versionVerified!==true)?null:
+      independent?entry.mean:num(g.meanCompleteDayGrossPct);
+    rows.push(['策略评价 · '+title,
+      `样本 ${g.observed ?? '未判定'}/${g.expectedSamples ?? '未判定'} · 收高 ${g.up ?? '未判定'} · 收低 ${g.down ?? '未判定'} · 持平 ${g.flat ?? '未判定'}`+
+      ` · 待收盘 ${g.pending ?? '未判定'} · 未知 ${g.unknown ?? '未判定'} · 完整日 ${g.completeDays ?? '未判定'}/${g.selectedDays ?? '未判定'}`+
+      ` · 完整日等权毛变动 ${mean != null ? mean.toFixed(2) + '%（未扣费）' : '未判定'} · 净收益/胜率/回撤${MISSING}`]);
+  }
+  if (!groups.length&&(!independent||checked)) rows.push(['策略评价', MISSING + '（未取得策略成熟证据）']);
   const items = arr(dashboard?.items);
   const weights = [];
   for (const it of items) for (const r of arr(it.rulesByStrategy)) {

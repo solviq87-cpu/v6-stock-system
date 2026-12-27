@@ -4910,14 +4910,15 @@ window.TIANSHU_CLUES = [
           section("策略与因子评价 · 正式/影子权重与审批",function(){
             var box=document.createElement("div");
             var evalRoot=r[5].status!=="error"?(r[5].data?.result||r[5].data):null;
-            var evaluation=evalRoot?.producerStrategyEvaluation||evalRoot?.strategyEvaluation||null;
+            var evaluation=evalRoot?.producerStrategyEvaluation??evalRoot?.strategyEvaluation??null;
             var notes=[];
             if(r[5].status==="error")notes.push(["策略评价","未判定 · "+(r[5].error?.message||"成熟证据未取得")]);
             else if(!evaluation)notes.push(["策略评价","未判定 · 复盘回包未下发策略评价分组"]);
             if(r[4].status==="error")notes.push(["影子研究状态","未判定 · "+(r[4].error?.message||"研究代理状态未取得")]);
             notes.forEach(function(n){parts.push(n[0]+"："+n[1])});
             import("/nova/phoenix-business-readouts.mjs").then(function(m){
-              const lines=m.strategyEvalRows({evaluation:evaluation,
+              const lines=m.strategyEvalRows({evaluation:evaluation,asOf:evalRoot?.asOf,
+                producerReceipt:evalRoot?.producerStrategyEvaluation!=null,
                 dashboard:r[0].status!=="error"?r[0].data:null,
                 agent:r[4].status!=="error"?r[4].data:null}).concat(notes);
               const fragment=document.createDocumentFragment();

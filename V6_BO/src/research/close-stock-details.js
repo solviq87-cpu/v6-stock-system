@@ -4,6 +4,7 @@ const {fetchResearchHistory,sinaSymbol,blockedHistory,historyRowsMatch}=require(
 const {isPublicAshareSymbol}=require('../core/public-stock-history');
 const {isAShareCalendarDate}=require('../core/a-share-calendar');
 const {fetchHithinkHistory}=require('../core/hithink-history');
+const {dailyFlowReceipt}=require('../core/market-evidence-quality');
 const {reviewFlags}=require('../../analysis');
 
 function numeric(value){
@@ -27,12 +28,13 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
    const {raw,status}=await request(url,{timeoutMs:6500,maxBytes:256*1024});
    if(status!==undefined&&status!==200)continue;
    const data=JSON.parse(raw.toString('utf8'));
-   let amount,price;
+   let amount,price,layers;
    if(url===east){
     if(data.rc!==0||data.data?.code!==code||String(data.data.market)!==exchange||
        !Array.isArray(data.data.klines)||!historyRowsMatch(code,'eastmoney',[data,data.data]))continue;
     const rows=data.data.klines.map(s=>String(s).split(',')).filter(r=>r[0]===day);
     if(rows.length!==1||rows[0].length!==15)continue;
+    layers=[data,data.data];
     amount=numeric(rows[0][1]);price=numeric(rows[0][11]);
    }else{
     if(!Array.isArray(data))continue;
@@ -41,11 +43,14 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
     // Sina often omits the symbol in the response. In that case require
     // the fixed request identity AND an independently held closing price.
     if(row.daima==null?expectedClose===undefined:row.daima!==(exchange==='1'?'sh':'sz')+code)continue;
+    layers=[row];
     amount=numeric(row.r0_net);price=numeric(row.trade);
    }
    if(amount===null||expectedClose!==undefined&&price!==expectedClose)continue;
    const flowKnownAt=clock();
    if(!Number.isSafeInteger(flowKnownAt)||flowKnownAt<startedAt)return null;
+   const receipt=dailyFlowReceipt(layers,{day,provider:url===east?'eastmoney':'sina',code,amount,receivedAt:flowKnownAt});
+   if(!receipt||receipt.partial)continue;
    return {code,day,mainInflow:amount,flowSource:provider,flowKnownAt,...(price>0?{flowClose:price}:{})};
   }catch{/* Retry the independent domestic source. */}
  }

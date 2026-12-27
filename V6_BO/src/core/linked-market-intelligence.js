@@ -10,40 +10,7 @@ const stamp=x=>Number.isSafeInteger(x)?x:typeof x==='string'&&/T.*(?:Z|[+-]\d\d:
 const flags={canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
 
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const flowClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
-const flowDay=x=>new Date(x+8*3600000).toISOString().slice(0,10);
-const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-function flowTime(value){
- if(flowClock(value))return value;
- if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!dateOK(value.slice(0,10)))return null;
- const x=Date.parse(value);return flowClock(x)?x:null;
-}
-function flowMetadataOK(row){
- if(!record(row)||['simulated','synthetic','mock','retracted','fundsConflict','fundsSourceConflict'].some(k=>row[k]===true)||
-    ['unknown','unavailable','not-requested','retracted','simulated','conflict','partial-evidence'].includes(row.status))return false;
- if(['source','provider','upstream','fundsSource'].some(k=>row[k]!=null&&row[k]!=='eastmoney')||
-    ['unit','fundsUnit','amountUnit','currency'].some(k=>row[k]!=null&&row[k]!=='CNY')||
-    row.fundsMethod!=null&&row.fundsMethod!=='vendor-order-size-estimate')return false;
- const aliases=['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'].filter(k=>row[k]!=null).map(k=>row[k]);
- return aliases.length<2||aliases.every(x=>finite(x)&&x===aliases[0]);
-}
-const fundTimes=['sourceTimestamp','firstObservedAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
-function flowClocksOK(row,upper,tradeDate=null){
- if(!flowClock(upper))return false;
- const times={};
- for(const k of fundTimes){
-  if(row[k]==null)continue;
-  const t=flowTime(row[k]);if(t===null||t>upper||tradeDate&&flowDay(t)<tradeDate)return false;
-  times[k]=t;
- }
- for(const [a,b] of [['sourceTimestamp','retrievedAt'],['sourceTimestamp','receivedAt'],['sourceTimestamp','knownAt'],
-  ['sourceTimestamp','availableAt'],['observedAt','knownAt'],['observedAt','availableAt'],
-  ['availableAt','recordedAt'],['firstObservedAt','retrievedAt'],['fundsSourceTimestamp','fundsRetrievedAt']]){
-  if(times[a]!==undefined&&times[b]!==undefined&&times[a]>times[b])return false;
- }
- return !(times.fundsRetrievedAt!==undefined&&times.retrievedAt!==undefined&&times.fundsRetrievedAt!==times.retrievedAt||
-    times.fundsSourceTimestamp!==undefined&&times.sourceTimestamp!==undefined&&times.fundsSourceTimestamp!==times.sourceTimestamp);
-}
+const {flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK}=require('./market-evidence-quality');
 function flowIdentityOK(row,kind,parent){
  if(kind==='stock')return typeof parent.symbol==='string'&&/^\d{6}$/.test(parent.symbol)&&
    ['symbol','code'].every(k=>row[k]==null||row[k]===parent.symbol);

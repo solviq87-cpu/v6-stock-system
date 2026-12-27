@@ -80,9 +80,9 @@ function funds(ref,q,k,day,asOf){
  const code=q.code;
  const target=stockFlowUrl(code);
  const data=JSON.parse(bytes(ref,target,'eastmoney',day,asOf));
- const flow=parseFlow(data,{date:day,historyDays:120,kind:'stock',secid:new URL(target).searchParams.get('secid')});
+ const flow=parseFlow(data,{date:day,historyDays:120,kind:'stock',receivedAt:ref.receivedAt,secid:new URL(target).searchParams.get('secid')});
  const last=flow.records.at(-1),bar=k?.rows?.at(-1);
- if(!flow.matchesRequestedDate||flow.invalidCount||flow.fetchedCount!==flow.records.length||
+ if(!flow.matchesRequestedDate||flow.partial===true||flow.invalidCount||flow.fetchedCount!==flow.records.length||
     q.tradeDate!==day||k.code!==code||bar?.date!==day||bar.close!==q.price||last.close!==q.price||
     k.amountMethod!=='reported'||k.amountUnit!=='CNY'||!(bar.amount>0)||!Number.isFinite(bar.amount)||
     !Number.isFinite(last.mainNetInflowPct)||Math.abs(last.mainNetInflowPct)>100||

@@ -50,4 +50,72 @@ function marketEvidenceAdverse(row,{historical=false}={}){
   (historical&&row!=null&&(Object.hasOwn(row,'readOnlyBackup')&&row.readOnlyBackup!==false||
    ['complete','closed','isClosed','final'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)));
 }
-module.exports={evaluateMarketEvidence,marketEvidenceAdverse};
+
+// Share the receipt and unit contract between raw fund intake and archived
+// research. A normalized currency label must not erase the original one.
+const flowClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
+const flowDay=x=>new Date(x+8*3600000).toISOString().slice(0,10);
+const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+function flowTime(value){
+ if(flowClock(value))return value;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!dateOK(value.slice(0,10)))return null;
+ const x=Date.parse(value);return flowClock(x)?x:null;
+}
+const fundAmounts=['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'];
+function flowMetadataOK(row,provider='eastmoney'){
+ if(!row||typeof row!=='object'||Array.isArray(row)||['simulated','synthetic','mock','retracted','fundsConflict','fundsSourceConflict'].some(k=>row[k]===true)||
+    ['unknown','unavailable','not-requested','retracted','simulated','conflict','partial-evidence'].includes(row.status))return false;
+ if(['source','provider','upstream','fundsSource'].some(k=>row[k]!=null&&row[k]!==provider)||
+    ['unit','fundsUnit','amountUnit','currency'].some(k=>row[k]!=null&&row[k]!=='CNY')||
+    row.fundsMethod!=null&&row.fundsMethod!=='vendor-order-size-estimate')return false;
+ const aliases=fundAmounts.filter(k=>row[k]!=null).map(k=>row[k]);
+ return aliases.length<2||aliases.every(x=>Number.isFinite(x)&&x===aliases[0]);
+}
+const fundTimes=['sourceTimestamp','firstObservedAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
+function flowClocksOK(row,upper,tradeDate=null){
+ if(!flowClock(upper))return false;
+ const times={};
+ for(const k of fundTimes){
+  if(row[k]==null)continue;
+  const t=flowTime(row[k]);if(t===null||t>upper||tradeDate&&flowDay(t)<tradeDate)return false;
+  times[k]=t;
+ }
+ for(const [a,b] of [['sourceTimestamp','retrievedAt'],['sourceTimestamp','receivedAt'],['sourceTimestamp','knownAt'],
+  ['sourceTimestamp','availableAt'],['observedAt','knownAt'],['observedAt','availableAt'],
+  ['availableAt','recordedAt'],['firstObservedAt','retrievedAt'],['fundsSourceTimestamp','fundsRetrievedAt']]){
+  if(times[a]!==undefined&&times[b]!==undefined&&times[a]>times[b])return false;
+ }
+ return !(times.fundsRetrievedAt!==undefined&&times.retrievedAt!==undefined&&times.fundsRetrievedAt!==times.retrievedAt||
+    times.fundsSourceTimestamp!==undefined&&times.sourceTimestamp!==undefined&&times.fundsSourceTimestamp!==times.sourceTimestamp);
+}
+
+function dailyFlowReceipt(layers,{day,provider,code,kind='stock',market,amount,receivedAt}){
+ if(kind==='stock'&&!require('../strategy/kline-bar-validation').barOwnersMatch({code,feed:{source:provider}},layers))return null;
+ const clocks={};
+ let partial=false;
+ for(const row of layers){
+  if(!flowMetadataOK(row,provider)||marketEvidenceAdverse(row,{historical:true})||
+     ['fundsConflict','fundsSourceConflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+     ['tradeDate','fundsTradeDate'].some(k=>row[k]!=null&&row[k]!==day)||
+     fundAmounts.some(k=>row[k]!=null&&row[k]!==amount))return null;
+  if(kind!=='stock'&&(
+     (row.market!=null&&row.market!==market&&row.market!==Number(market))||
+     ['code','symbol',kind==='sector'?'sectorCode':'indexCode'].some(k=>row[k]!=null&&row[k]!==code)))return null;
+  for(const k of fundTimes){
+   if(row[k]==null)continue;
+   const at=flowTime(row[k]);
+   if(at===null||clocks[k]!=null&&clocks[k]!==at)return null;
+   clocks[k]=at;
+  }
+  if(row.partial===true||row.dailyResearchEligible===false)partial=true;
+ }
+ // Publication in the inner record cannot follow an outer receipt. A late
+ // download cannot make an earlier observation a closed-session value.
+ if(!flowClocksOK(clocks,receivedAt,day))return null;
+ const sourceTimestamp=clocks.sourceTimestamp??clocks.fundsSourceTimestamp??null;
+ const times=Object.values(clocks);
+ if(sourceTimestamp!=null&&times.some(t=>t<sourceTimestamp))return null;
+ if(day&&times.some(t=>t<Date.parse(day+'T15:10:00+08:00')))partial=true;
+ return {sourceTimestamp,partial};
+}
+module.exports={evaluateMarketEvidence,marketEvidenceAdverse,flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK,dailyFlowReceipt};

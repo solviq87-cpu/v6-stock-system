@@ -2,7 +2,7 @@
 // Field mapping checked against AKShare stock/flow/stock_fund_em.py and
 // stock/quote/stock_ztb_em.py (main). Capture time is never provider quote time.
 const crypto=require('node:crypto');
-const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {marketEvidenceAdverse,dailyFlowReceipt}=require('./market-evidence-quality');
 const {requestResearchBytes,createResearchRequest,restrictionFields}=require('./research-curl-bytes');
 const MAX_BYTES=2*1024*1024;
 const FLOW='https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get';
@@ -21,7 +21,7 @@ async function requestPublicJson(target,options={}){
 }
 function empty(status='unknown'){return {status,source:'eastmoney',records:[],unit:'CNY',fundsMethod:'vendor-order-size-estimate',interpretation:'vendor-order-size-estimate',fetchedCount:0,totalCount:null,partial:null,sourceTimestamp:null};}
 function flowParams(secid,days,market=false){return {lmt:String(days),klt:'101',secid,...(market?{secid2:'0.399001'}:{}),fields1:'f1,f2,f3,f7',fields2:'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65',ut:'b2884a393a59ad64002292a3e90d46a5'};}
-function parseFlow(json,{date,historyDays,kind,secid}){
+function parseFlow(json,{date,historyDays,kind,secid,receivedAt}){
  const [market,code]=secid.split('.');
  const data=json?.data;
  // The aggregate index pair may omit its identity. A named security or sector must prove both fields.
@@ -47,7 +47,10 @@ function parseFlow(json,{date,historyDays,kind,secid}){
  records.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));
  // Do not resolve ambiguous daily evidence by choosing an arbitrary first row.
  const selected=records.filter(r=>!duplicateDays.has(r.tradeDate)).slice(-historyDays);
- return {...empty(),status:selected.length?'observed-unverified':'unknown',records:selected,fetchedCount:rows.length,selectedCount:selected.length,totalCount:null,partial:invalidCount?true:null,invalidCount,duplicateTradeDates:[...duplicateDays].sort(),lastTradeDate:selected.at(-1)?.tradeDate||null,matchesRequestedDate:selected.at(-1)?.tradeDate===date,completeness:'upstream-does-not-declare-total-history',fieldMappingSource:SOURCES.flow};
+ const receipt=dailyFlowReceipt([json,data],{day:selected.at(-1)?.tradeDate,provider:'eastmoney',
+  code,kind,market,amount:selected.at(-1)?.mainNetInflow,receivedAt});
+ if(!receipt)throw Error('资金流来源、证券、单位、交易日或时点不一致');
+ return {...empty(),sourceTimestamp:receipt.sourceTimestamp,status:selected.length?'observed-unverified':'unknown',records:selected,fetchedCount:rows.length,selectedCount:selected.length,totalCount:null,partial:invalidCount||receipt.partial?true:null,invalidCount,duplicateTradeDates:[...duplicateDays].sort(),lastTradeDate:selected.at(-1)?.tradeDate||null,matchesRequestedDate:selected.at(-1)?.tradeDate===date,completeness:'upstream-does-not-declare-total-history',fieldMappingSource:SOURCES.flow};
 }
 function poolTime(value){const n=number(value);if(n===null||!Number.isInteger(n))return null;const s=String(n).padStart(6,'0');return s.length===6&&+s.slice(0,2)<24&&+s.slice(2,4)<60&&+s.slice(4,6)<60?s:null;}
 function parsePool(json,{date,kind}){
@@ -99,7 +102,9 @@ async function collectPublicContext({date,sectorCode,symbol,historyDays=120}={},
    const json=providedRaw?JSON.parse(providedRaw.toString('utf8')):wrapped?returned.json:returned;
    if(retainRawEvidence&&providedRaw)rawEvidence.push({encoding:'base64',data:providedRaw.toString('base64'),sha256:sha(providedRaw),byteLength:providedRaw.length,source:'eastmoney:'+name,url:target,receivedAt:firstObservedAt});
    const provenance={source:'eastmoney',endpoint:new URL(target).pathname,requestUrl:target,retrievedAt:firstObservedAt,firstObservedAt,sourceTimestamp:null,rawHash:sha(raw),hashBasis:providedRaw?'raw-response-bytes':'injected-json-serialization',verifiedLive:false};
-   values[name]={...(kind==='pool'?parsePool(json,{date:poolDate,kind:name}):parseFlow(json,{date,historyDays,kind,secid:new URL(target).searchParams.get('secid')})),...provenance};
+   const parsed=kind==='pool'?parsePool(json,{date:poolDate,kind:name}):
+    parseFlow(json,{date,historyDays,kind,secid:new URL(target).searchParams.get('secid'),receivedAt:firstObservedAt});
+   values[name]={...provenance,...parsed};
   }catch(e){
    const raw=e.response?.raw;
    if(retainRawEvidence&&(Buffer.isBuffer(raw)||typeof raw==='string')&&Buffer.byteLength(raw)>0&&Buffer.byteLength(raw)<=MAX_BYTES){const receivedAt=clock();if(Number.isSafeInteger(receivedAt)&&receivedAt>=startedAt)rawEvidence.push({encoding:'base64',data:Buffer.from(raw).toString('base64'),sha256:sha(raw),byteLength:Buffer.byteLength(raw),source:'eastmoney:'+name,url:target,receivedAt});}
