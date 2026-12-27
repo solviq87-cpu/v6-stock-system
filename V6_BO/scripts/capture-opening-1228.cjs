@@ -84,16 +84,18 @@ function openingFields(event,now,receipts) {
   }
   return result;
 }
-async function printAfterOpen(code, save) {
+async function printAfterOpen(code, save, wire, clock) {
   const id=(code.startsWith('6')?'sh':'sz')+code;
   const read=async (type,url)=>{
-    const {raw}=await requestResearchBytes(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
-    save(type,raw,Date.now());
+    const {raw}=await wire(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
+    save(type,raw,clock());
     return raw;
   };
   const detail=await read('tencent-detail','https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c='+id+'&p=0');
   const minute=await read('tencent-minute','https://web.ifzq.gtimg.cn/appstock/app/minute/query?code='+id);
-  return openingPrint(code,day,detail.toString('ascii'),JSON.parse(minute),Date.now());
+  const packet=JSON.parse(minute);
+  if(!eligibleTape('tencent',packet,code)) return null;
+  return openingPrint(code,day,detail.toString('ascii'),packet,clock());
 }
 // Single-feed routes must not call em.fetchAuctionTicks or fetchBatchSnapshot:
 // either composite can implicitly contact a second family after an error.
@@ -190,7 +192,7 @@ async function route(event, save, allowed, {clock=Date.now,wire=requestResearchB
     event.reason='tencent-matched-print-permission-pending';
     return null;
   }
-  return matched(event.code,save);
+  return matched(event.code,save,wire,clock);
 }
 async function observe(out,stage,code) {
   const event={stage, code, startedAt:Date.now(), raw:[], canTrade:false, canNotify:false};

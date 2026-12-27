@@ -140,3 +140,21 @@ test('an isolated field with no raw receipt cannot be certified by a previously 
  assert.deepEqual(result,[]);
  assert.equal(event.missing[code],'missing-wire-receipt');
 });
+
+test('matched print retains both original receipts but never certifies a withdrawn or synthetic minute tape',async()=>{
+  const knownAt=cutoff+303000;
+  const detail=Buffer.from('v_detail_data_sh600000=[0,"0/09:25:00/11.00/0.00/150/165000/B"];');
+  for(const rejected of [null,p=>{p.withdrawn=true;},p=>{p.data.sh600000.data.synthetic=true;}]){
+    const packet=JSON.parse(raw),series=packet.data.sh600000;
+    Object.assign(series.qt.sh600000,{5:'11',30:'20261228093000'});
+    series.data.data=['0930 11.00 150 165000'];
+    rejected?.(packet);
+    const minute=Buffer.from(JSON.stringify(packet));
+    const records=[];
+    const result=await route({stage:'matched-print',code},(...args)=>records.push(receipt(...args)),['tencent'],{
+      wire:async url=>({raw:url.includes('appn=detail')?detail:minute}),clock:()=>knownAt});
+    assert.deepEqual(records,[receipt('tencent-detail',detail,knownAt),receipt('tencent-minute',minute,knownAt)]);
+    if(rejected) assert.equal(result,null);
+    else assert.deepEqual([result.code,result.quoteAt,result.knownAt,result.lots,result.amountYuan],[code,cutoff,knownAt,150,165000]);
+  }
+});
