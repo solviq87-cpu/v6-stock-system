@@ -27358,7 +27358,7 @@ function handle(req, res, u, body) {
           throw Error('请重新选择收盘批次');
         const requestedDay=u.searchParams.get('day');
         const reportedChart=prefer&&closeScanRuntime?.chart(code,requestedDay,snapshot);
-        const archived=reportedChart||(snapshot==null&&period==='day'&&
+        const archived=reportedChart||(snapshot==null&&period==='day'&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&
           closeScanRuntime?.localHistory(code,requestedDay));
         const {rows,history,meta}=archived||await detailBars(code,cursor);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
@@ -27376,7 +27376,7 @@ function handle(req, res, u, body) {
         const dataQuality=require('./src/core/quote-observation-view').klineObservation(
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
-          ok: true, code, name: archived?.quote?.name||stockNameOf(code), ...page,...metrics,
+          ok: true, code, name: archived?.quote?.name||archived?.name||stockNameOf(code), ...page,...metrics,
           continuity:require('./src/core/kline-read-pagination').pageContinuity(series,page,code,period,history),
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
           ...current,...(review.status?{quoteReview:review}:{}),
@@ -27422,13 +27422,13 @@ function handle(req, res, u, body) {
         if(localMarks&&(!focusDate||params.getAll('prefer').length!==1||params.getAll('day').length!==1||
            params.get('day').replace(/-/g,'')<focusDate))throw Error('请选择包含该日的历史档案');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):
-          closeScanRuntime?.localHistory(code,params.get('day'));
+          process.env.V6_LOCAL_READONLY_MARKET==='1'&&closeScanRuntime?.localHistory(code,params.get('day'));
         if(localMarks&&!archived?.estimatedOnly)throw Error('本地日线档案已变更，请重新查询');
         if(params.has('snapshot')&&(!archived||archived.snapshotId!==params.get('snapshot')||
            archived.quote?.code!==code||archived.quote.tradeDate!==params.get('day')))
           throw Error('收盘批次已变更，请重新选择');
         const {rows,history}=archived||await detailBars(code);
-        const displayName=archived?(archived.quote?.name||code):stockNameOf(code);
+        const displayName=archived?(archived.quote?.name||archived.name||code):stockNameOf(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据', code });
         if(require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code)!=='matched')
           return json(res,{ok:false,code,error:'日线证券标识缺失或冲突，不能核对个股标注'});
@@ -27575,7 +27575,8 @@ function handle(req, res, u, body) {
   }
   async function analyzeStock(code, canPaper, archived) {
     const {rows,history}=archived||await detailBars(code),review={};
-    const quotes=archived?[archived.quote]:await analysisQuoteRows(code),name=archived?.quote?.name||stockNameOf(code);
+    const quotes=archived?.estimatedOnly?[]:archived?[archived.quote]:await analysisQuoteRows(code);
+    const name=archived?.quote?.name||archived?.name||stockNameOf(code);
     // A quotation has its own tradeDate. It cannot certify an absent or unbound daily bar.
     const identity=rows.length?require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code):null;
     if(identity!=='matched'){
@@ -27617,7 +27618,7 @@ function handle(req, res, u, body) {
       wash, brief,
     };
     try{
-      const closeBatch=archived&&closeScanRuntime?.read();
+      const closeBatch=archived?.snapshotId&&closeScanRuntime?.read();
       const paired=closeBatch&&closeBatch.snapshotId===archived.snapshotId?retainedFourteenBoards(closeBatch)?.rows.get(code):null;
       out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
         {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay,quotes,turnoverCheck:archived?.turnoverCheck},measureSession,paired);
@@ -27625,7 +27626,7 @@ function handle(req, res, u, body) {
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }
     try{
-      const batch=archived?closeScanRuntime?.read():null;
+      const batch=archived?.snapshotId?closeScanRuntime?.read():null;
       out.stockResearch=require('./src/core/stock-measurements').stockResearch(out,history,batch,Date.now(),measureSession);
     }catch(e){
       console.warn('[stock-research] projection',code,e.name);
@@ -27649,7 +27650,8 @@ function handle(req, res, u, body) {
         }
         if(params.has('snapshot')&&(!closeScanRuntime||['snapshot','day'].some(k=>params.getAll(k).length!==1)))
           throw Error('请重新选择收盘批次');
-        const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):null;
+        const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):
+          process.env.V6_LOCAL_READONLY_MARKET==='1'&&closeScanRuntime?.localHistory(code,params.get('day'));
         json(res, await analyzeStock(code, isEditorReq(req, tok),archived));
       }
       catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }

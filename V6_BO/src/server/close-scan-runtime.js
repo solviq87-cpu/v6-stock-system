@@ -258,7 +258,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   const rows=comparableHistory(quote,history,day,now),last=rows?.at(-1);
   if(!last||!matchingVolume(quote,history,last)||['open','high','low'].some(key=>last[key]!==quote[key])||
      read()!==scan)throw Error('本地历史日线与收盘原件不一致');
-  return {history,rows,estimatedOnly:true,meta:{cacheLayer:'disk',targetDate:day}};
+  return {history,rows,name:quote.name,estimatedOnly:true,meta:{cacheLayer:'disk',targetDate:day}};
  }
  return {read,refresh,chart,localSymbols,localHistory,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;
   for(const {watcher} of watches.values())watcher?.close();
