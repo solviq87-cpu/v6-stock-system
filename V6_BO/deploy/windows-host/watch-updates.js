@@ -83,7 +83,11 @@ async function watch(options, deps = {}) {
 }
 
 if (require.main === module) {
-  Promise.resolve().then(() => watch(parseArgs(process.argv.slice(2)))).catch(error => {
+  Promise.resolve().then(() => {
+    const options = parseArgs(process.argv.slice(2));
+    updater.requireUpdateTarget(options.root);
+    return watch(options);
+  }).catch(error => {
     const code = /^[a-z][a-z0-9-]{1,70}$/.test(error.code || '') ? error.code : 'watcher-failed';
     process.stdout.write(JSON.stringify({ code }) + '\n'); process.exitCode = 2;
   });

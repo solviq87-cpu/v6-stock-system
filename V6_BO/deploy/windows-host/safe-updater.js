@@ -248,9 +248,12 @@ async function prepareCandidate(candidate, work, deps = {}) {
     const body = await auth.json();
     requireThat(auth.ok && body.hasPassword === false, 'candidate-staging-auth-failed');
   } finally { await runtime.stop({ root: staging }); }
-  const restarted = await runtime.start({ root: staging, smoke: true }, { port });
-  requireThat(restarted.health, 'candidate-staging-restart-failed');
-  await runtime.stop({ root: staging });
+  // start() records the PID before probing health. A failed restart
+  // can still own the staging port and must follow the normal stop path.
+  try {
+    const restarted = await runtime.start({ root: staging, smoke: true }, { port });
+    requireThat(restarted.health, 'candidate-staging-restart-failed');
+  } finally { await runtime.stop({ root: staging }); }
   return { bundle, manifest: checked.manifest, packageHash: checked.packageHash, tests: Number(tests[1]), skipped: skipped ? Number(skipped[1]) : null };
 }
 function overlayRelease(backup, next, prepared, candidate) {
@@ -325,13 +328,27 @@ async function installedAssets(root, candidate, deps = {}) {
   }
   return resources.length;
 }
+// A sibling updater directory is a recovery marker for the first-run
+// controller. Never create it just to inspect an uninitialized root.
+// During an actual switch the root may be absent while the journal exists.
+function requireUpdateTarget(root) {
+  for (const dir of [root, root + '.updater']) {
+    try { fs.lstatSync(dir); return; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  fail('not-initialized');
+}
 async function update(options, deps = {}) {
   process.umask(0o077);
   const root = privatePath(options.root || path.join(os.homedir(), '.tian-shu-local'));
+  requireUpdateTarget(root);
   const state = root + '.updater'; privateDirectory(state, true);
   const unlock = acquireLock(state), journal = path.join(state, 'transaction.json');
   const host = deps.runtime || runtime;
-  let tx = optionalJson(journal), stopped = false, switched = false, movedOld=false, backup, beforeState;
+  let tx;
+  try { tx = optionalJson(journal); }
+  catch (error) { unlock(); throw error; }
+  let stopped = false, switched = false, movedOld=false, backup, beforeState;
   const save = phase => { tx.phase = phase; tx.updatedAt = new Date().toISOString(); atomicJson(journal, tx); };
   try {
     if (tx && !TERMINAL.has(tx.phase)) {
@@ -448,4 +465,4 @@ function parseArgs(args) {
 }
 async function main(args) { try { return await update(parseArgs(args), { token: process.env.GITHUB_TOKEN }); } catch (error) { return { code: safeError(error), productionDeployed: false }; } }
 if (require.main === module) main(process.argv.slice(2)).then(result => { process.stdout.write(JSON.stringify(result) + '\n'); if (!['no-update', 'update-available', 'local-update-installed', 'update-status', 'updates-paused', 'updates-resumed'].includes(result.code)) process.exitCode = 2; });
-module.exports = { update, main, parseArgs, discover, ciGate, sensitiveChange, verifyPackage, prepareCandidate, privateStateManifest, treeManifest, acquireLock, installedAssets };
+module.exports = { update, requireUpdateTarget, main, parseArgs, discover, ciGate, sensitiveChange, verifyPackage, prepareCandidate, privateStateManifest, treeManifest, acquireLock, installedAssets };
