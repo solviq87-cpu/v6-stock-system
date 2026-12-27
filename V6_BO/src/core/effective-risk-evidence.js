@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 
 // Describe the rules installed in the original atomic account. This projection
 // cannot enable a rule, reserve cash, or authorize an order.
@@ -103,6 +104,7 @@ function buildEffectiveRiskEvidence({book = null, quotes = {}, now = Date.now(),
         !Array.isArray(item.events)) {
       ordersKnown = false; missing.push('原未终结委托数量或事件证据无效：' + order.orderId); continue;
     }
+    if (orderExpired(order, day, now)) continue;
     activeOrderSymbols.add(String(order.symbol));
     if (order.side === 'sell') {
       // Reuse the original authoritative nonterminal-order traversal.
@@ -124,7 +126,7 @@ function buildEffectiveRiskEvidence({book = null, quotes = {}, now = Date.now(),
     try {
       // Use the exact original account budget, including execution-day fee
       // policy and actual fill-only commission credit.
-      const budget = pendingBuyOrderBudget(book, item, day);
+      const budget = pendingBuyOrderBudget(book, item, day, now);
       if (!finite(reservedCash + budget)) throw Error('原冻结资金合计不可计算');
       reservedCash += budget;
     } catch { feesKnown = false; missing.push('未成交买单缺少原生效费率：' + order.orderId); }

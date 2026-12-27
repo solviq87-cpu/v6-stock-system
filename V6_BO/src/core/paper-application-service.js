@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 /** One atomic snapshot for order events and cash/lot ledger. Research paper only. */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createPaperAccountLedger,validateAccount}=require('./paper-account-ledger');
@@ -98,12 +99,12 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(s.account.events.slice(s.legacyFillEvidenceCount).some(e=>!fillEvidenceOf(e)))throw Error('新成交报价证据缺失');
   }
   validateAccount(s.account);
-  assertAccountReconciliation(s,{tradeDate:require('./a-share-calendar').aShareCalendarDate(clock())});
+  assertAccountReconciliation(s,reservationClock());
   defensiveStatus(s);
   return s;
  }
  function publish(next,previousRevision,validateBeforeWrite=null){
-  validateAccount(next.account);assertAccountReconciliation(next,{tradeDate:require('./a-share-calendar').aShareCalendarDate(clock())});defensiveStatus(next);if(next.legacy)next.legacy=projectLegacy(next);next.revision=previousRevision+1;delete next.fingerprint;next.fingerprint=hash(next);
+  validateAccount(next.account);assertAccountReconciliation(next,reservationClock());defensiveStatus(next);if(next.legacy)next.legacy=projectLegacy(next);next.revision=previousRevision+1;delete next.fingerprint;next.fingerprint=hash(next);
   const encoded=JSON.stringify(next)+'\n';if(Buffer.byteLength(encoded)>20*1024*1024)throw Error('账户快照超过20MiB上限，拒绝覆盖原文件');
   if(validateBeforeWrite)validateBeforeWrite();
   atomicWrite(file,encoded,{beforeRename:validateBeforeWrite||undefined});return next;
@@ -158,10 +159,15 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
  }
  function initialize(cash){requireOpeningCash(cash);return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
  function feeFor(s,side,quantity,price,date,priorFills=[]){return tradingFees({side,quantity,price,tradeDate:date,policy:s.feePolicy,schedules:s.feeSchedules||null,priorFills});}
+ function reservationClock(){
+  const checkedAt=clock();
+  return {tradeDate:require('./a-share-calendar').aShareCalendarDate(checkedAt),checkedAt};
+ }
  function checkRisk(s,order,context=null,excludeId=null){
+  const checkedAt=clock();
   const enforceDefense=()=>{if(order.side!=='sell'&&defensiveStatus(s).state==='restricted'){const error=Error('防御状态已限制新增风险；需原账户明确审批解除');error.reasonCodes=['DEFENSIVE_RESTRICTION'];throw error;}};
   if(order.side!=='sell'){
-   const reconciliation=reconcileAccountSnapshot(s,{tradeDate:order.tradeDate});
+   const reconciliation=reconcileAccountSnapshot(s,{tradeDate:order.tradeDate,checkedAt});
    if(!reconciliation.newExposureAllowed){
     const cashProblem=reconciliation.reasonCodes.some(code=>['PENDING_CASH_RESERVATION_MISMATCH','PENDING_BUY_BUDGET_UNKNOWN'].includes(code));
     const error=Error('对账限制新增风险'+(cashProblem?'：冻结资金预算异常':'')+': '+reconciliation.reasonCodes.join(','));error.reasonCodes=reconciliation.reasonCodes;throw error;
@@ -174,7 +180,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(s.riskPolicy.maxSectorPct!=null&&(!validDate(context?.classificationAsOf)||context.classificationAsOf>order.tradeDate))throw Error('行业分类时点证据缺失或位于未来');
   const sourceStrategy=new Map(s.account.events.map(e=>[e.eventId,s.orders[e.orderId]?.order.strategyId||null]));
   const positions=Object.entries(s.account.positions).flatMap(([symbol,p])=>(p.lots||[]).filter(l=>l.quantity>0).map(l=>({symbol,quantity:l.quantity,strategyId:sourceStrategy.get(l.sourceEventId)||null})));
-  const pending=Object.values(s.orders).filter(x=>!x.state.terminal&&x.order.side==='buy').map(x=>({symbol:x.order.symbol,quantity:Math.max(0,x.state.remainingQuantity-(x.order.orderId===excludeId?order.quantity:0)),price:x.order.limitPrice,strategyId:x.order.strategyId})).filter(x=>x.quantity>0);
+  const pending=Object.values(s.orders).filter(x=>!x.state.terminal&&x.order.side==='buy'&&!orderExpired(x.order,null,checkedAt)).map(x=>({symbol:x.order.symbol,quantity:Math.max(0,x.state.remainingQuantity-(x.order.orderId===excludeId?order.quantity:0)),price:x.order.limitPrice,strategyId:x.order.strategyId})).filter(x=>x.quantity>0);
   const riskInput={policy:s.riskPolicy,side:order.side,symbol:order.symbol,strategyId:order.strategyId,quantity:order.quantity,price:order.limitPrice,cash:s.account.cash,positions,pending,marks:context?.marks||{},sectors:context?.sectors||{},lossStreak:consecutiveLosses([...s.account.events.map((e,i)=>({...e,rank:e.accountRevision??i+1,date:e.tradeDate})),...(s.corporateEvents||[]).filter(e=>e.kind==='delisting-cash').map(e=>({...e,side:'sell',rank:e.accountRevision??0,date:e.effectiveDate}))].sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank)),previousClose:context?.previousClose||null,evidenceRefs:context?.evidenceRefs||[]};
   const result=evaluateEntryRisk(riskInput);
   if(!result.allowed){const error=Error('统一风控拒绝: '+result.reasonCodes.join(','));error.reasonCodes=result.reasonCodes;error.riskInput=riskInput;error.entryRisk={...result,inputFingerprint:hash(context||{}),evidenceRefs:context?.evidenceRefs||[]};error.accountRevision=s.revision;throw error;}enforceDefense();return {...result,inputFingerprint:hash(context||{}),evidenceRefs:context?.evidenceRefs||[]};
@@ -256,7 +262,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
       typeof row.quoteSource!=='string'||!row.quoteSource.trim()||!Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)
      return unknown('ACCOUNT_PREVIEW_VALUATION_UNKNOWN','原持仓逐股估值与报价时点未完成核验');
    }
-   const frozen=reservedBuyCents(s,tradeDate);
+   const frozen=reservedBuyCents(s,tradeDate,null,now);
    reservedCash=frozen/100;
    const cost=feeFor(s,'buy',quantity,price,tradeDate);
    fee=cost.total;
@@ -278,7 +284,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
  function riskEvidenceStatus({tradeDate,symbol,observedAt=clock()}={}){
   if(!validDate(tradeDate)||!/^\d{6}$/.test(symbol||''))throw Error('证据检查交易日或股票代码无效');
   const s=read(),now=clock(),policy=s.riskPolicy||{},checks=[];
-  const symbols=[...new Set([symbol,...Object.entries(s.account.positions).filter(([,p])=>p.quantity>0).map(([code])=>code),...Object.values(s.orders).filter(x=>x.order.side==='buy'&&!x.state.terminal).map(x=>x.order.symbol)])].sort();
+  const symbols=[...new Set([symbol,...Object.entries(s.account.positions).filter(([,p])=>p.quantity>0).map(([code])=>code),...Object.values(s.orders).filter(x=>x.order.side==='buy'&&!x.state.terminal&&!orderExpired(x.order,null,now)).map(x=>x.order.symbol)])].sort();
   for(const [kind,required,subset] of [['sector',policy.maxSectorPct!=null,{maxSectorPct:policy.maxSectorPct}],['previous-close',policy.maxDrawdownPausePct!=null||policy.maxDailyLossPausePct!=null,{maxDrawdownPausePct:policy.maxDrawdownPausePct,maxDailyLossPausePct:policy.maxDailyLossPausePct}]]){
    if(!required){checks.push({kind,required:false,ready:true,reasonCodes:[]});continue;}
    try{
@@ -324,21 +330,21 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   // C06 retains legacy research precision when no price basis was supplied.
   if(boardOf(String(order.symbol))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>order[k]==='unadjusted')&&
      !(priceToTickCents(order.limitPrice)>0))throw Error('未复权限价不符合股票最小报价单位');
-  if(order.expiresAt!==undefined&&(!Number.isSafeInteger(order.expiresAt)||order.expiresAt<=clock()))throw Error('委托已过期或到期时间无效');
+  const {tradeDate:budgetDay,checkedAt}=reservationClock();
+  if(orderExpired(order,null,checkedAt)||order.expiresAt!==undefined&&(!Number.isSafeInteger(order.expiresAt)||order.expiresAt<=checkedAt))throw Error('委托已过期或到期时间无效');
   // New manual orders inherit the existing board minimum. This is not a new
   // lot increment: valid 300-share STAR orders and old idempotent reads stay.
   const minimum=paperBuyLotSize(state.symbol);
   if(state.side==='buy'&&state.quantity<minimum)throw Error('买入委托数量低于原板块最小'+minimum+'股');
-  const budgetDay=require('./a-share-calendar').aShareCalendarDate(clock());
-  const frozenCash=reservedBuyCents(s,budgetDay);
-  if(order.side==='buy'&&cents(pendingBuyOrderBudget(s,{order,state,events:[]},budgetDay))>cents(s.account.cash)-frozenCash)throw Error('可用资金不足（含待成交订单冻结）');
+  const frozenCash=reservedBuyCents(s,budgetDay,null,checkedAt);
+  if(order.side==='buy'&&cents(pendingBuyOrderBudget(s,{order,state,events:[]},budgetDay,checkedAt))>cents(s.account.cash)-frozenCash)throw Error('可用资金不足（含待成交订单冻结）');
   if(order.side==='sell'){
    if(order.liquidateOddLot===true&&order.quantity!==(s.account.positions[order.symbol]?.quantity||0))throw Error('零股清仓必须覆盖全部剩余持仓');
    const lots=s.account.positions[order.symbol]?.lots||[];
    const available=lots.filter(l=>l.sellableDate?l.sellableDate<=order.tradeDate:l.buyDate<order.tradeDate).reduce((n,l)=>n+l.quantity-(l.reserved||0),0);
    // read() verifies reducer state.symbol; raw order/fill types remain intact
    // for persisted request hashes and idempotent replay of existing records.
-   const frozen=Object.values(s.orders).filter(x=>x.order.side==='sell'&&x.state.symbol===state.symbol&&!x.state.terminal).reduce((n,x)=>n+x.state.remainingQuantity,0);
+   const frozen=Object.values(s.orders).filter(x=>x.order.side==='sell'&&x.state.symbol===state.symbol&&!x.state.terminal&&!orderExpired(x.order,null,checkedAt)).reduce((n,x)=>n+x.state.remainingQuantity,0);
    if(state.quantity>available-frozen)throw Error('可卖数量不足或T+1限制');
   }
   const entryRisk=checkRisk(s,order,riskContext);
@@ -357,7 +363,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(!require('./paper-plan-observer').sessions(quote.tradeDate).some(([a,b])=>a<=quote.timestamp&&now<b))
     throw Error('报价及成交须在同一连续竞价时段，集合竞价只作观察');
   }
-  if(item.order.timeInForce==='DAY'&&quote.tradeDate!==item.order.tradeDate||
+  if(orderExpired(item.order,null,now)||item.order.timeInForce==='DAY'&&quote.tradeDate!==item.order.tradeDate||
      item.order.expiresAt!==undefined&&(!Number.isSafeInteger(item.order.expiresAt)||now>=item.order.expiresAt))
    throw Error('委托已过期，不能继续成交');
   if(!Number.isSafeInteger(quote.volume))throw Error('成交量必须为有效整数股数');
@@ -372,18 +378,22 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const event={eventId,orderId,sequence:item.events.length+1,type:'fill',quantity,price:quote.price,fee,date:quote.tradeDate,requestHash,feeEvidence,entryRisk,accountRevision:s.revision+1,timestamp:now,fillEvidence};
   const events=[...item.events,event],state=reducePaperOrderEvents(item.order,events);
   if(side==='buy'){
-   const others=reservedBuyCents(s,quote.tradeDate,orderId);
+   const others=reservedBuyCents(s,quote.tradeDate,orderId,now);
    const available=cents(s.account.cash)-others-cents(feeEvidence.gross)-cents(fee);
    if(available<0)throw Error('成交不能使用其他委托冻结资金');
    // Project just this order's remainder with the new fill included. The
    // dated fee engine applies either per-fill or same-order-day minimums.
-   if(!state.terminal&&cents(pendingBuyOrderBudget(s,{order:item.order,state,events},quote.tradeDate))>available)
+   if(!state.terminal&&cents(pendingBuyOrderBudget(s,{order:item.order,state,events},quote.tradeDate,now))>available)
     throw Error('部分买入后资金不足以冻结剩余委托及费用');
   }
   // Existing ledger enforces cash, lots and T+1 in an isolated staging file.
   // Only the final combined snapshot is authoritative; a crash cannot publish half a fill.
   s.account=stagedTransaction(s.account,item.order,event,quote.tradeDate,'.paper-stage-');s.account.events.at(-1).feeEvidence=feeEvidence;s.account.events.at(-1).entryRisk=entryRisk;s.account.events.at(-1).accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);
-  item.events=events;item.state=state;s.lastTradeDate=quote.tradeDate;return {snapshot:s,validateBeforeWrite:()=>requireExecutionClock(s,now,clock())};});}
+  item.events=events;item.state=state;s.lastTradeDate=quote.tradeDate;return {snapshot:s,validateBeforeWrite:()=>{
+   const commitAt=clock();
+   requireExecutionClock(s,now,commitAt);
+   if(orderExpired(item.order,null,commitAt))throw Error('委托已过期，不能继续成交');
+  }};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
  function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null,expectedFingerprint=null}={}){return mutate(s=>{
   if(expectedFingerprint!==null&&s?.fingerprint!==expectedFingerprint)throw Error('权威账户内容已变化，请重新读取');
@@ -419,9 +429,9 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    const used=s.account.events.filter(e=>String(e.symbol)===String(t.code)&&e.tradeDate===date).reduce((n,e)=>n+e.quantity,0);
    if(used+t.shares>q.volume*maxParticipationPct/100)throw Error('自动成交超过量参与率');
    const order={orderId:id,symbol:t.code,side:t.side==='买入'?'buy':'sell',quantity:t.shares,limitPrice:t.price,tradeDate:date};
-   const frozenCash=reservedBuyCents(s,date);
+   const frozenCash=reservedBuyCents(s,date,null,t.t);
    if(order.side==='sell'){
-    const frozen=Object.values(s.orders).filter(x=>!x.state.terminal&&x.order.side==='sell'&&x.state.symbol===String(t.code)).reduce((n,x)=>n+x.state.remainingQuantity,0);
+    const frozen=Object.values(s.orders).filter(x=>!x.state.terminal&&x.order.side==='sell'&&x.state.symbol===String(t.code)&&!orderExpired(x.order,null,t.t)).reduce((n,x)=>n+x.state.remainingQuantity,0);
     if(t.shares+frozen>(s.account.positions[t.code]?.quantity||0))throw Error('自动成交侵犯挂单冻结持仓');
    }
    const feeEvidence=feeFor(s,order.side,t.shares,t.price,date);if(!sameCash(feeEvidence.total,t.fee))throw Error('自动成交费用与生效费率不一致');
@@ -469,15 +479,16 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(s.revision!==expectedRevision)throw Error('权益结算账户版本冲突');
   requireNewEntitlement(s.corporateEvents||[],event);
   if(event.effectiveDate!==(require('./a-share-calendar').aShareCalendarDate(clock()))||event.effectiveDate<(s.lastTradeDate||''))throw Error('主账户权益只能按当前日期顺序入账');
-  if(Object.values(s.orders).some(x=>!x.state.terminal&&x.state.symbol===String(event.symbol)))throw Error('权益结算前必须撤销该股票未完成委托');
-  const frozenCash=reservedBuyCents(s,event.effectiveDate);
+  const checkedAt=clock();
+  if(Object.values(s.orders).some(x=>!x.state.terminal&&x.state.symbol===String(event.symbol)&&!orderExpired(x.order,null,checkedAt)))throw Error('权益结算前必须撤销该股票未完成委托');
+  const frozenCash=reservedBuyCents(s,event.effectiveDate,null,checkedAt);
   if(cents(event.cashDelta)<frozenCash-cents(s.account.cash))throw Error('权益认购不能使用冻结资金');
   if(event.cashDelta<0&&defensiveStatus(s).newExposureAllowed===false)throw Error('防御状态或其审计预算禁止新增认购支出');
   const result=applySettlement(s.account,event,{now:clock()});s.account=result.account;s.account.fingerprint=ledgerHash(s.account);s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];s.lastTradeDate=event.effectiveDate;return {snapshot:s};
  });}
  function reconcile(){
   const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);
-  const report=reconcileAccountSnapshot(s,{tradeDate});
+  const report=reconcileAccountSnapshot(s,{tradeDate,checkedAt});
   return {...report,...cashReadout(s,report),
    defensive:defensiveStatus(s),checkedAt,positionReadout:projectPaperPositionReadout(s,{tradeDate,checkedAt}),
    ruleExplanation:accountRuleExplanation({asOf:tradeDate,checkedAt})};
@@ -487,9 +498,10 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(!['open','restricted'].includes(state))throw Error('防御状态无效');
   if(state==='open'){
    if(acknowledge!=='RELEASE_DEFENSIVE_RESTRICTION')throw Error('解除防御需要明确审批确认');
-   const report=reconcileAccountSnapshot(s,{tradeDate:require('./a-share-calendar').aShareCalendarDate(clock())});
+   const observed=reservationClock();
+   const report=reconcileAccountSnapshot(s,observed);
    if(!report.newExposureAllowed)throw Error('对账或冻结预算仍异常，不能解除防御');
-   if(Object.values(s.orders).some(x=>x.order.side==='buy'&&!x.state.terminal))throw Error('解除防御前须先撤销未完成买单');
+   if(Object.values(s.orders).some(x=>x.order.side==='buy'&&!x.state.terminal&&!orderExpired(x.order,null,observed.checkedAt)))throw Error('解除防御前须先撤销未完成买单');
    const policy=s.riskPolicy;
    if(policy){
     const subset={version:policy.version,maxConsecutiveLosses:policy.maxConsecutiveLosses,maxDrawdownPausePct:policy.maxDrawdownPausePct,maxDailyLossPausePct:policy.maxDailyLossPausePct};

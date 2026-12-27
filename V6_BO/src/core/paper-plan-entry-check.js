@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 // Observation only: reaching a plan condition does not submit or reserve an order.
 // Reuse the actual plan adapter up to its original buy callback, then describe
 // windows whose remaining original account gates can be evidenced.
@@ -62,7 +63,8 @@ function inspectPaperPlanEntry(input, {sealedUp, heldCount, monitorCapacity, lot
   // A policy cannot be certified from copied fields. Only the original service
   // can produce the read-only receipt consumed after all existing plan gates.
   if (book.riskPolicy && typeof previewAccount !== 'function') return result(null, '统一风控已启用；仅价格触发，未取得完整原事务预检回执');
-  if (Object.values(book.orders || {}).some(value => value?.state?.terminal !== true))
+  if (Object.values(book.orders || {}).some(value => value?.state?.terminal !== true &&
+      !(value?.state?.terminal === false && orderExpired(value.order, null, now))))
     return result(null, '原账户存在未终结委托，不能仅凭报价确认可用资金');
   try {
     const gross = Math.min(account.cash, equity / policy.maxPos * .98);

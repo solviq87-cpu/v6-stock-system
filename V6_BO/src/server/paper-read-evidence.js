@@ -30,7 +30,7 @@ function paperReadEvidence({key, snapshot, account, replica, book, revision, led
         snapshot.cashEvidence.fingerprint!==book.fingerprint || snapshot.cashEvidence.revision!==revision)) ||
       !/^[a-f0-9]{64}$/.test(book.fingerprint)) return unknown('权威账本版本或余额变化，请重新查询');
   if (!snapshot.audit?.ok || snapshot.audit.incomplete) return unknown('历史流水对账未通过');
-  const report = reconcileAccountSnapshot(book, {tradeDate:day});
+  const report = reconcileAccountSnapshot(book, {tradeDate:day,checkedAt:now});
   const reservedCash = report.reservedCash;
   if (report.status !== 'consistent' || !Number.isFinite(reservedCash) ||
       reservedCash < 0 || reservedCash > snapshot.cash) return unknown('订单与账本未核平或冻结预算不完整');

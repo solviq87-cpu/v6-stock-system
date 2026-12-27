@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 // Adapters into the existing private research journal. No collector, account
 // writer, notification sender or alternative execution path lives here.
 const Store=require('./research-workspace-store');
@@ -94,7 +95,7 @@ function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
  const orders=book.orders===undefined?{}:book.orders;
  const ordersKnown=!!orders&&typeof orders==='object'&&!Array.isArray(orders);
  const orderRows=ordersKnown?Object.values(orders):[];
- const pending=orderRows.filter(item=>item?.state?.terminal!==true);
+ const pending=orderRows.filter(item=>item?.state?.terminal!==true&&!orderExpired(item.order,day,now));
  const orderStatusKnown=ordersKnown&&orderRows.every(item=>item?.order&&typeof item.state?.terminal==='boolean'&&
   (item.state.terminal===true||['buy','sell'].includes(item.order.side)&&/^\d{6}$/.test(String(item.order.symbol))));
  const pendingBuyOrders=pending.filter(item=>item?.order?.side==='buy').length;
@@ -121,7 +122,7 @@ function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
   // Reuse the original account's lot and sell-reservation validation. The
   // historical projection conservatively displayed zero for over-reservation;
   // other invalid or incomplete authority evidence remains unknown.
-  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,ordersKnown?orders:null,day):null;
+  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,ordersKnown?orders:null,day,now):null;
   const availableQuantity=quantity===0?0:availability?.sellabilityReasons.length===1&&availability.sellabilityReasons[0]==='FROZEN_SELL_QUANTITY_CONFLICT'
    ?0:availability?.sellableQuantity??null;
   positions.push({symbol,quantity,shares:quantity,availableQuantity,pendingSellQuantity,quote:fresh?quote:null});

@@ -25,7 +25,7 @@ function buildAccountSafetyRiskEvidence({book=null,accountId='pool',now=Date.now
     projectionVersion:VERSION,authority:'original-paper-account',affectedAction:'new-exposure'};
   let reconciliation=null,defensive=null;const missing=[];
   if(known){
-    try{reconciliation=reconcileAccountSnapshot(book,{tradeDate:aShareCalendarDate(now)});}
+    try{reconciliation=reconcileAccountSnapshot(book,{tradeDate:aShareCalendarDate(now),checkedAt:now});}
     catch{missing.push('原账本对账函数本次未返回可核验结果');}
     try{defensive=defensiveStatus(book);}
     catch{missing.push('原防御事件链本次无法核验');}

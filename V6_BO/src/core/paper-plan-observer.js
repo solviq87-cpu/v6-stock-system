@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 
 // Research observations of the existing paper account. No orders, account writes
 // or network delivery live here. A sampled paper window is not an order-book fill.
@@ -156,7 +157,7 @@ function sellEligibility(book, context, quote, day, now, original) {
     if (!item?.order || typeof item.state?.terminal !== 'boolean') return base;
     if (!item.state.terminal && item.order.side === 'sell' && String(item.order.symbol) === quote.symbol) {
       if (!quantity(item.state.remainingQuantity)) return base;
-      reserved += item.state.remainingQuantity;
+      if (!orderExpired(item.order, day, now)) reserved += item.state.remainingQuantity;
     }
   }
   for (const event of book.account.events) if (String(event.symbol) === quote.symbol && event.tradeDate === day) {

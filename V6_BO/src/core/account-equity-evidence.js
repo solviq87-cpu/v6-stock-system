@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 
 // Derived observations only. The authority remains paper-application-service;
 // this module never writes cash, positions, orders, settlements or fills.
@@ -40,7 +41,7 @@ function accountEpochOf(book, accountId) {
   return authorityOf(book,accountId).accountEpoch;
 }
 
-function positionAvailability(position, symbol, orders, day) {
+function positionAvailability(position, symbol, orders, day, now) {
   let eligible=0, todayBlocked=0, reserved=0, reservedTotal=0;
   const reasons=[],lots=Array.isArray(position?.lots) ? position.lots : [];
   if (!Number.isSafeInteger(position?.quantity) || position.quantity<0 || !Array.isArray(position?.lots) ||
@@ -69,7 +70,7 @@ function positionAvailability(position, symbol, orders, day) {
     if (String(item.order?.symbol)!==String(symbol) || item.order?.side!=='sell' || item.state?.terminal===true) continue;
     const quantity=item.state?.remainingQuantity;
     if (!Number.isSafeInteger(quantity) || quantity<0) reasons.push('FROZEN_SELL_QUANTITY_UNVERIFIED');
-    else frozen+=quantity;
+    else if (!orderExpired(item.order, day, now)) frozen+=quantity;
   }
   if (frozen+reserved>eligible) reasons.push('FROZEN_SELL_QUANTITY_CONFLICT');
   return {sellableQuantity:reasons.length ? null : eligible-reserved-frozen,
@@ -127,7 +128,7 @@ function buildAccountEquityEvidence({book,accountId,quotes={},now=Date.now()}={}
     const lots=p.lots || [], basisKnown=Array.isArray(lots) && lots.length>0 && lots.every(l=>finite(l.cost) && l.cost>=0);
     const costBasis=basisKnown ? money(lots.reduce((n,l)=>n+l.cost,0)) : null;
     const mark=markOf(quotes instanceof Map ? quotes.get(symbol) : quotes[symbol],symbol,now);
-    const availability=positionAvailability(p,symbol,book.orders,day), reasons=[];
+    const availability=positionAvailability(p,symbol,book.orders,day,now), reasons=[];
     if (mark.reason) reasons.push(mark.reason);
     if (costBasis===null) reasons.push('POSITION_COST_BASIS_MISSING');
     reasons.push(...availability.sellabilityReasons);

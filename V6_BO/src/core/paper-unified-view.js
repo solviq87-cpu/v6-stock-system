@@ -106,7 +106,7 @@ function paperCashEvidence(account,key,{book,accountId,revision,checkedAt,replic
     return missing('权威账本版本或现金未对应');
   const day=aShareCalendarDate(checkedAt);
   const {reconcileAccountSnapshot,cashReadout}=require('./account-safety-state');
-  const check=reconcileAccountSnapshot(book,{tradeDate:day});
+  const check=reconcileAccountSnapshot(book,{tradeDate:day,checkedAt});
   const {availableCash}=cashReadout(book,check);
   if(availableCash===null)return missing('账务或待买冻结额核对不足');
   return {availableCash,reservedCash:check.reservedCash,

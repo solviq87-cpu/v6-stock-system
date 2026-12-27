@@ -1,11 +1,12 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 /** Read-only, date-bound projection of the original validated lots/orders.
  * Does not mutate the ledger, choose a different cost method or authorize sales.
  */
 const {availableLotQuantity}=require('./paper-account-ledger');
 function projectPaperPositionReadout(book,{tradeDate,checkedAt}){
  const pendingSells=new Map();
- for(const item of Object.values(book.orders))if(!item.state.terminal&&item.state.side==='sell'){
+ for(const item of Object.values(book.orders))if(!item.state.terminal&&item.state.side==='sell'&&!orderExpired(item.order,tradeDate,checkedAt)){
   const previous=pendingSells.get(item.state.symbol)??0,total=previous+item.state.remainingQuantity;
   pendingSells.set(item.state.symbol,pendingSells.get(item.state.symbol)===null||!Number.isSafeInteger(total)?null:total);
  }

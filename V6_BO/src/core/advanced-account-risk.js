@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 // Read-only projection of a snapshot already validated by the original account service.
 // Never feeds an order, changes a book, or certifies an executable fill.
 const {quoteUseEligibility,quoteSnapshotFields}=require('./quote-observation-view');
@@ -84,12 +85,13 @@ function accountExitDiagnostics(book,{account,day,now,marketOpen,continuous,quot
   }
   if(s.terminal)continue;
   if(s.remainingQuantity===0)return unavailable(account,'UNFINISHED_ORDER_WITHOUT_REMAINDER');
+  if(orderExpired(o,day,now))continue;
   if(o.side==='sell'){const amount=(sellFrozen.get(o.symbol)||0)+s.remainingQuantity;if(!qty(amount))return unavailable(account,'FROZEN_QUANTITY_OVERFLOW');sellFrozen.set(o.symbol,amount);}
   else try{
    if(!dateOk(o.tradeDate)||!num(o.limitPrice)||o.limitPrice<=0)throw Error('invalid order');
    // F24.3: use the original authority's execution-day reservation and
    // fill-only commission credit, including its nonnegative-fee guard.
-   reservedCash+=pendingBuyOrderBudget(book,item,day);
+   reservedCash+=pendingBuyOrderBudget(book,item,day,now);
    if(!num(reservedCash)||reservedCash<0)throw Error('invalid cash');
   }catch{feesComplete=false;}
  }
@@ -138,7 +140,7 @@ function accountExitDiagnostics(book,{account,day,now,marketOpen,continuous,quot
   completeReconciliation:false,diagnosticChecks:'order-fill-identity/lot-quantity/reservation',cash:book.account.cash,reservedCash:feesComplete?money(reservedCash):null,
   availableCash:feesComplete?money(book.account.cash-reservedCash):null,equity:marksComplete?money(book.account.cash+markedValue):null,
   positions,alerts,canTrade:false,writesAccount:false};
- result.reconciliation=reconcileAccountSnapshot(book,{tradeDate:day});
+ result.reconciliation=reconcileAccountSnapshot(book,{tradeDate:day,checkedAt:now});
  try{result.defensive=defensiveStatus(book);}catch{result.defensive={state:'unknown',reason:'DEFENSIVE_STATE_UNAVAILABLE',originalEntryGatesRemain:true};}
  // Selecting a few live quotes must not load the historical research engine
  // into the server request path. The actual report is evaluated in the worker.
