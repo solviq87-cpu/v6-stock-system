@@ -117,7 +117,7 @@ function crossChecks(supplyById) {
 
 export function assembleInternal22({
   hostSupplyById = {}, sourceKind = 'undeclared',
-  tradeDay = null, role = 'view',
+  tradeDay = null, role = 'unknown',
 } = {}) {
   const host = isObj(hostSupplyById) ? hostSupplyById : {};
   const supplyById = {}, derivedById = {}, rejectedSupply = [];

@@ -13,7 +13,7 @@ import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDAT
 // P3-A69 入口展示派发注入、40卡 card-gap 合并出口。只挂共享
 // hub/candidate/dispatch-truth/core-chain，不新增独立模块；
 // 全部隔离/离线口径，零真实 POST、signoffDelta 0。
-import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10,dispatchBackend10Supply,P1B_BACKEND10_SUPPLY_CONTRACT} from './muse-p1b-backend10-isolation.mjs';
+import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10,backend10OwnerContext,dispatchBackend10Supply,P1B_BACKEND10_SUPPLY_CONTRACT} from './muse-p1b-backend10-isolation.mjs';
 import {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,p3a69Group,runP3a69EntryDisplay,createP3a69DisplayGuard} from './muse-p3a69-entry-display.mjs';
 import {createP3a69LocalBackend,P3A69_LOCAL_WIRING} from './muse-p3a69-local-backend.mjs'; // 任务G:P3-A69本地后端写执行+回读+隔离账号权限(零真实POST)
 import {cardGapEvidenceSummary,formatCardGapSummary} from './muse-card-gap.mjs';
@@ -516,15 +516,9 @@ export function dispatchP1bBackend10Isolated(id,payload={},opts={}){
    reason:'非 P1-B backend10，未判定'};
  const o=b10Obj(opts)?opts:{};
  const instance=ownClaimValue(o,'backend10').value;
- const ctx=ownClaimValue(o,'ctx').value;
- const accountTier=b10Obj(ctx)
-  &&typeof ctx.accountId==='string'&&ctx.accountId.trim()
-  &&['edit','view'].includes(ctx.role);
- const sessionTier=b10Obj(ctx)&&u!=='R10'
-  &&['edit','view'].includes(ctx.sessionRole)
-  &&(ctx.role===undefined||ctx.role===ctx.sessionRole);
- if(!instance||typeof instance.dispatch!=='function'
-   ||(!accountTier&&!sessionTier))
+ const ctx=backend10OwnerContext(u,ownClaimValue(o,'ctx').value);
+ const accountTier=ctx&&Object.hasOwn(ctx,'accountId');
+ if(!ctx||!instance||typeof instance.dispatch!=='function')
   return{...base,ok:false,state:'rejected',executed:false,
    reason:u==='R10'
     ?'宿主须注入单实例与可信 ctx{accountId,role}（R10 私密证据不认 session-role/自报），零执行'
@@ -766,7 +760,7 @@ export function dispatchIntegrated(id,payload={},opts={}){
  // 中央共享接线 backend10 分支（根因 A 批）：owner=integrated
  // 唯一（dispatch-truth 同批）。宿主供给 opts.backend10 单实例
  // 时真执行（ctx/供数翻译见 dispatchP1bBackend10Isolated；
- // view 读合法，不套 p3a 写链 edit-only 守卫）；无供给只贴
+ // 读取、写入和供数均须本人会话）；无供给只贴
  // 隔离契约并明示 supplyMissing。顶层串项 id 拒绝，身份/角色
  // 一致性由隔离层 identityGate 判定。
  const b10Id=typeof rawId==='string'?P1B_BACKEND10_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase()):null;

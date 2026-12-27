@@ -12,7 +12,7 @@ import { P1B_BACKEND10_IDS, P1B_BACKEND10_ROUTES,
   from '../public/nova/muse-p1b-backend10-isolation.mjs';
 import { dispatchTruthFor }
   from '../public/nova/muse-dispatch-truth.mjs';
-import { dispatchIntegrated }
+import { dispatchIntegrated, dispatchP1bBackend10Isolated }
   from '../public/nova/muse-integration-hub.mjs';
 import { C329_BINDINGS } from '../public/nova/muse-wiring-runtime.mjs';
 import { P1B82_IDS } from '../public/nova/muse-p1b82-isolation.mjs';
@@ -64,8 +64,9 @@ test('R01 原行情中心复用：同份指纹、另取/旧值/串股拒绝、�
     code: '600000', day: '2026-12-18', price: 10.5, pct: 1.2,
     quoteAt: clock }, OWNER);
   assert.equal(seed.ok, true);
-  const read = be.dispatch('R01',
-    { code: '600000', day: '2026-12-18' }, VIEW);
+  const payload = { code: '600000', day: '2026-12-18' };
+  assert.equal(be.dispatch('R01', payload, VIEW).ok, false);
+  const read = be.dispatch('R01', payload, OWNER);
   assert.equal(read.ok, true);
   assert.equal(read.computed.fingerprint, seed.computed.fingerprint);
   assert.equal(read.computed.reused, true);
@@ -103,7 +104,8 @@ test('R02 原机会雷达复用：身份一致、冲突隔离、去重时效', (
   assert.equal(be.dispatch('R02',
     { action: 'seed-origin', event: { ...ev, at: clock + 1 } },
     OWNER).ok, false, '同 id 异内容冲突不覆盖');
-  const read = be.dispatch('R02', { radarEvent: ev }, VIEW);
+  assert.equal(be.dispatch('R02', { radarEvent: ev }, VIEW).ok, false);
+  const read = be.dispatch('R02', { radarEvent: ev }, OWNER);
   assert.equal(read.ok, true);
   assert.equal(read.computed.originCount, 1);
   assert.equal(read.computed.events[0].code, '600000');
@@ -172,7 +174,19 @@ test('R10 私密证据隔离：错账号/查看共享/公开泄漏/敏感键全�
     '他人覆盖拒绝');
   be.dispatch('R10', { action: 'put', evidenceId: 'e2',
     visibility: 'public', data: { title: 'ok', token: 'shh2' } }, OWNER);
-  const pub = be.dispatch('R10', { action: 'public-list' }, VIEW);
+  for (const ctx of [VIEW, OTHER, { ...OWNER, sessionRole: 'view' }]) {
+    for (const payload of [{ action: 'public-list' },
+      { action: 'read', evidenceId: 'e2' },
+      { action: 'put', evidenceId: 'e3', visibility: 'public', data: {} }]) {
+      const denied = be.dispatch('R10', payload, ctx);
+      assert.equal(denied.ok, false);
+      assert.equal(denied.computed, null);
+    }
+  }
+  for (const visibility of ['private', 'public'])
+    assert.equal(be.dispatch('R10', { action: 'put', evidenceId: 'shared',
+      visibility, data: {}, sharedWith: [OTHER.accountId] }, OWNER).ok, false);
+  const pub = be.dispatch('R10', { action: 'public-list' }, OWNER);
   assert.equal(pub.ok, true);
   assert.deepEqual(pub.computed.public.map(x => x.evidenceId), ['e2']);
   assert.equal(pub.computed.sealedCount, 1);
@@ -462,8 +476,9 @@ test('身份层级：session-role 非私密可走、R10 恒须 account、pct 缺
   assert.equal(seed.ok, true);
   assert.equal(seed.computed.pct, null);
   assert.equal(seed.identityTier, 'session-role');
-  const read = be.dispatch('R01',
-    { code: '600000', day: '2026-12-18' }, sessView);
+  const input = { code: '600000', day: '2026-12-18' };
+  assert.equal(be.dispatch('R01', input, sessView).ok, false);
+  const read = be.dispatch('R01', input, sessEdit);
   assert.equal(read.ok, true);
   assert.equal(read.identityTier, 'session-role');
   // 原中心缺 pct 时声称 pct 无法核同份，拒绝
@@ -673,4 +688,28 @@ test('供数翻译如实拒绝：空表/manual/拒绝信封/串股/角色逐条'
     .executed, false);
   assert.equal(dispatchBackend10Supply(be, 'R21', {}, OWNER, {})
     .state, 'out-of-scope');
+});
+
+test('十个隔离入口在读取供数或调用宿主前核验同一所有者身份', () => {
+  let calls = 0;
+  const backend10 = { dispatch() { calls++; } };
+  const table = { get '/api/state'() { calls++; return {}; } };
+  const instance = make();
+  for (const id of P1B_BACKEND10_IDS) {
+    for (const ctx of [VIEW, { sessionRole: 'view' }, null, {},
+      { ...OWNER, sessionRole: 'view' },
+      { ...VIEW, sessionRole: 'edit' },
+      { sessionRole: 'edit', accountId: '' },
+      Object.create(OWNER), { get role() { calls++; return 'edit'; }, accountId: OWNER.accountId }]) {
+      const raw = instance.dispatch(id, {}, ctx);
+      assert.equal(raw.ok, false, id);
+      assert.equal(raw.computed, null);
+      const supplied = dispatchBackend10Supply(backend10, id, table, ctx);
+      assert.equal(supplied.executed, false);
+      assert.equal(supplied.supply.seeded, 0);
+      assert.equal(dispatchP1bBackend10Isolated(id, table, { backend10, ctx }).executed, false);
+    }
+    assert.equal(instance.dispatch(id, { sessionRole: 'view' }, OWNER).ok, false);
+  }
+  assert.equal(calls, 0);
 });

@@ -42,6 +42,29 @@ import { radarEvents } from './takeover-03.mjs';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const str = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+// The hub, translator and instance must agree before reading a supplied
+// table or seeding a registry. No fallback from a malformed account to a
+// session-only grant. R10 also requires a trusted account identifier.
+export function backend10OwnerContext(id, ctx) {
+  try {
+    if (!isObj(ctx)) return null;
+    const values = {};
+    for (const key of ['role', 'sessionRole', 'accountId']) {
+      if (!(key in ctx)) continue;
+      const field = Object.getOwnPropertyDescriptor(ctx, key);
+      if (!field || !Object.hasOwn(field, 'value')) return null;
+      if (key === 'accountId'
+        ? !str(field.value) || str(field.value) !== field.value
+        : field.value !== 'edit') return null;
+      values[key] = field.value;
+    }
+    if (Object.hasOwn(values, 'accountId')) {
+      if (!Object.hasOwn(values, 'role')) return null;
+    } else if (id === 'R10' || !Object.hasOwn(values, 'sessionRole')) return null;
+    return Object.freeze(values);
+  } catch { return null; }
+}
+
 const code6 = v => typeof v === 'string' && /^\d{6}$/.test(v);
 const dayOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   !Number.isNaN(Date.parse(v + 'T00:00:00Z')) &&
@@ -163,7 +186,8 @@ export function createP1bBackend10(config = {}) {
   const queue = new Map();          // code -> job（R03）
   let rosterCount = 0, queueDay = null, heartbeatAt = null;
   let rosterKey = null; // 当日名册指纹，防中途换分母
-  const evidence = new Map();       // id -> {owner,visibility,sharedWith,data}
+  const evidence = new Map();       // id -> {visibility,data}
+  let evidenceOwner = null;
   const radarHandlers = new Map();  // endpoint -> handler（R11 单注册）
   if (isObj(config.radarBackend) && str(config.radarBackend.endpoint) &&
       typeof config.radarBackend.handler === 'function')
@@ -177,30 +201,15 @@ export function createP1bBackend10(config = {}) {
   const trace = (id, action, result) =>
     audit.push({ seq: ++seq, id, action, result, at: now() });
 
-  // 身份门：只认 ctx；载荷自报身份与 ctx 不符即拒（防自报冒充）。
-  // 两层级如实分列（结果 identityTier 标注）：account=服务端会话
-  // accountId+role；session-role=宿主只拿到服务端 sessionRole
-  // （候选页 /api/state 现状，无 accountId）——仅非私密条目可走，
-  // R10 私密证据恒须 account 层级，session-role 不合并多账号证据。
-  function identityTierOf(id, ctx) {
-    if (!isObj(ctx)) return null;
-    if (str(ctx.accountId) && ['edit', 'view'].includes(ctx.role))
-      return 'account';
-    if (id !== 'R10' && ['edit', 'view'].includes(ctx.sessionRole) &&
-        (ctx.role === undefined || ctx.role === ctx.sessionRole))
-      return 'session-role';
-    return null;
-  }
   function identityGate(id, p, ctx) {
-    if (!identityTierOf(id, ctx))
-      return bad(id, id === 'R10'
-        ? 'R10 私密证据须可信 ctx.accountId+role，session-role 不放行'
-        : '缺可信 ctx（accountId+role 或宿主 sessionRole），不认自报身份');
+    if (!ctx) return bad(id, id === 'R10'
+      ? 'R10 私密证据须可信本人账户，session-role 不放行'
+      : '缺可信所有者会话，不认自报身份');
     if (p.accountId !== undefined && p.accountId !== ctx.accountId)
       return bad(id, '载荷自报 accountId 与可信 ctx 不符');
-    const role = ctx.role ?? ctx.sessionRole;
-    if (p.role !== undefined && role !== undefined && p.role !== role)
-      return bad(id, '载荷自报 role 与可信 ctx 不符');
+    for (const key of ['role', 'sessionRole'])
+      if (key in p && p[key] !== 'edit')
+        return bad(id, '载荷自报 role 与可信 ctx 不符');
     return null;
   }
   const need = (p, fields) =>
@@ -377,11 +386,13 @@ export function createP1bBackend10(config = {}) {
       return ok(id, cur);
     },
 
-    // R10：私密证据隔离。owner 只认 ctx；private 仅 owner 可读，
-    // sharedWith 只认账号 id（view/public/anonymous 一律拒写）；
-    // 公开投影递归剥敏感键且永不含 private。
+    // public 仅区分非私密来源。两类证据和计数都只供本人读取。
     R10(p, ctx) {
       const id = 'R10';
+      if (evidenceOwner !== null && evidenceOwner !== ctx.accountId)
+        return bad(id, '证据只供原所有者核对');
+      if ('sharedWith' in p && (!Array.isArray(p.sharedWith) || p.sharedWith.length))
+        return bad(id, '证据不接受共享授权');
       if (p.action === 'put') {
         const m = need(p, ['evidenceId', 'visibility', 'data']);
         if (m.length) return miss(id, m);
@@ -390,17 +401,9 @@ export function createP1bBackend10(config = {}) {
         if (!['private', 'public'].includes(p.visibility) ||
             !isObj(p.data))
           return bad(id, 'visibility 须 private/public 且 data 为对象');
-        const sharedWith = p.sharedWith ?? [];
-        if (!Array.isArray(sharedWith) ||
-            sharedWith.some(s => !str(s) ||
-              ['view', 'public', 'anonymous'].includes(s)))
-          return bad(id, 'sharedWith 只认具体账号 id，禁止共享给查看/公开/匿名');
-        const prev = evidence.get(p.evidenceId);
-        if (prev && prev.owner !== ctx.accountId)
-          return bad(id, '证据 id 已属其他账号，禁止覆盖');
-        evidence.set(p.evidenceId, { owner: ctx.accountId,
-          visibility: p.visibility, sharedWith: [...sharedWith],
-          data: clone(p.data) });
+        const data = clone(p.data);
+        evidenceOwner = ctx.accountId;
+        evidence.set(p.evidenceId, { visibility: p.visibility, data });
         trace(id, 'put', 'ok');
         return ok(id, { evidenceId: p.evidenceId,
           visibility: p.visibility, ownerBound: true });
@@ -412,13 +415,6 @@ export function createP1bBackend10(config = {}) {
           return bad(id, 'evidenceId 须非空字符串');
         const e = evidence.get(p.evidenceId);
         if (!e) return bad(id, '证据不存在');
-        const allowed = e.owner === ctx.accountId ||
-          e.sharedWith.includes(ctx.accountId) ||
-          e.visibility === 'public';
-        if (!allowed) {
-          trace(id, 'read', 'denied');
-          return bad(id, '私密证据隔离：非 owner/被共享账号不可读');
-        }
         trace(id, 'read', 'ok');
         return ok(id, { evidenceId: p.evidenceId,
           visibility: e.visibility,
@@ -778,22 +774,15 @@ export function createP1bBackend10(config = {}) {
     if (payloadRejection(env)) return bad(id, '判定真源拒绝信封，零执行');
     if (p.itemId !== undefined && p.itemId !== id)
       return bad(id, `编号串项：本条 ${id}，入参 ${p.itemId}`);
+    ctx = backend10OwnerContext(id, ctx);
     const gate = identityGate(id, p, ctx);
     if (gate) { trace(id, 'identity', 'denied'); return gate; }
-    const WRITE_ACTIONS = ['seed-origin', 'enqueue', 'start', 'finish',
-      'fail', 'put', 'ingest-outcome', 'schedule', 'tick'];
-    const effRole = ctx.role ?? ctx.sessionRole;
-    if (effRole === 'view' && WRITE_ACTIONS.includes(p.action)) {
-      trace(id, 'identity', 'denied');
-      return { ...bad(id, '查看角色不可执行写/调度动作'),
-        identityTier: identityTierOf(id, ctx) };
-    }
     const before = audit.length;
     const r = handlers[id](p, ctx);
     if (audit.length === before)
       trace(id, str(p.action) || 'dispatch', r.ok ? 'ok' : r.state);
     return { ...r, route: P1B_BACKEND10_ROUTES[id],
-      identityTier: identityTierOf(id, ctx) };
+      identityTier: Object.hasOwn(ctx, 'accountId') ? 'account' : 'session-role' };
   }
 
   return { dispatch,
@@ -840,6 +829,10 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
     return { ok: false, id: u, state: 'rejected', ...BASE,
       executed: false, reason: '宿主未供给 backend10 单实例，零执行',
       computed: null };
+  const c = backend10OwnerContext(u, ctx);
+  if (!c) return { ok: false, id: u, state: 'rejected', ...BASE,
+    executed: false, reason: '缺可信本人账户或会话，未读取供数',
+    supply: { seeded: 0, ingested: 0 }, computed: null };
   if (!isObj(table) ||
       !Object.keys(table).every(k => k.startsWith('/api/')))
     return { ok: false, id: u, state: 'rejected', ...BASE,
@@ -861,10 +854,6 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
     else body[route] = v;
   }
   const state = isObj(body['/api/state']) ? body['/api/state'] : {};
-  const c = isObj(ctx) ? ctx : {};
-  const seedCtx = str(c.accountId) ? { accountId: c.accountId, role: 'edit' }
-    : { sessionRole: 'edit', role: 'edit' };
-  const role = c.role ?? c.sessionRole;
   let payload = {};
   try {
     if (u === 'R01') {
@@ -882,7 +871,7 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
             code: it.code, day: q.tradeDay, price: q.price,
             pct: fin(q.pct) ? q.pct
               : fin(q.changePct) ? q.changePct : null,
-            quoteAt: q.at }, seedCtx, P1B_BACKEND10_ROUTES.R01);
+            quoteAt: q.at }, c, P1B_BACKEND10_ROUTES.R01);
           if (r.ok) { supply.seeded++;
             seeded.push({ code: it.code, day: q.tradeDay, route }); }
           else skip('seed 被原中心拒绝（旧报价/域异常）');
@@ -912,7 +901,7 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
         if (!canSeed) { skip('manual 不 seed'); continue; }
         const r = instance.dispatch('R02', { action: 'seed-origin',
           event: { id: eid, code: e.code, type: e.type.trim(), at } },
-          seedCtx, P1B_BACKEND10_ROUTES.R02);
+          c, P1B_BACKEND10_ROUTES.R02);
         if (r.ok) supply.seeded++;
         else skip('seed 被原雷达拒绝（冲突/未来/模拟）');
       }
@@ -934,7 +923,7 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
         totalScanned: matches.totalScanned ?? null,
         note: 'totalScanned 不冒充逐股完成，进度只按队列状态复算' }
         : null;
-      if (day && roster.length && role === 'edit' && canSeed) {
+      if (day && roster.length && canSeed) {
         const rosterSet = new Set(roster);
         const codes = [...new Set((Array.isArray(matches?.items)
           ? matches.items : []).map(i => i?.code)
@@ -948,7 +937,6 @@ export function dispatchBackend10Supply(instance, id, table, ctx,
         if (r.ok) supply.seeded = r.computed.added;
       } else supply.note = !day || !roster.length
         ? '缺 tradeDay/roster 供数，只读队列状态'
-        : role !== 'edit' ? 'view 角色不入队，只读队列状态'
         : '手动粘贴不入队，只读队列状态';
     } else if (u === 'R10') {
       payload = { action: 'public-list' };

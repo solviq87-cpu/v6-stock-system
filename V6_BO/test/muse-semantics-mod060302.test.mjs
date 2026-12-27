@@ -128,10 +128,10 @@ const CASES = {
   ],
   R10: [
     { publicIds: ['e2'], evidence: [
-      { id: 'e1', visibility: 'private', sharedWith: ['edit'] },
-      { id: 'e2', visibility: 'public', sharedWith: ['view'] }] },
+      { id: 'e1', visibility: 'private', sharedWith: [] },
+      { id: 'e2', visibility: 'public', sharedWith: [] }] },
     { publicIds: ['e1'], evidence: [
-      { id: 'e1', visibility: 'private', sharedWith: ['edit'] }] },
+      { id: 'e1', visibility: 'private', sharedWith: [] }] },
   ],
   R11: [
     { endpoint: '/api/opportunity-radar', sampleId: 'smp1', radarSampleId: 'smp1', duplicateLogic: false },
@@ -436,4 +436,15 @@ test('15.a keeps a price move exactly at the supplied threshold and rejects an a
   p.claimedDownScopes=['index','sector'];
   assert.equal(verify(p).computed.plunge,false);
  }
+});
+
+test('R10 公开来源或私密来源均不得授权给其他账号', () => {
+  for (const grantee of ['edit', 'view', 'guest', 'other-account']) {
+    for (const index of [0, 1]) {
+      const input = structuredClone(CASES.R10[0]);
+      input.evidence[index].sharedWith.push(grantee);
+      const result = MOD060302_SPECS.R10.check({ id: 'R10' }, input, {});
+      assert.equal(result.state, 'rejected');
+    }
+  }
 });
