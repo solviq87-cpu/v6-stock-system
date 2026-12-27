@@ -17,12 +17,18 @@ function syncDirectory(io, fd) {
   return true;
 }
 
+// Only the settings authority decides whether a volume was requested. An
+// invalid or empty override must never fall back to the local account.
+function hasSettingsVolume(env = process.env) {
+  return env.V6_USER_SETTINGS_DIR !== undefined;
+}
+
 function userSettingsFile(appDir, name, env = process.env) {
   if (!['config.json', 'access.json'].includes(name)) throw Error('未知设置文件');
   const root = env.V6_USER_SETTINGS_DIR;
   const requireExisting = env.V6_REQUIRE_EXISTING_USER_SETTINGS;
   if (requireExisting !== undefined && !['0','1'].includes(requireExisting)) throw Error('私有设置连续性开关配置异常');
-  if (root === undefined) {
+  if (!hasSettingsVolume(env)) {
     if (requireExisting === '1') throw Error('既有实例需要显式私有设置卷');
     return path.join(appDir, name);
   }
@@ -126,4 +132,4 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
   }
 }
 
-module.exports = {userSettingsFile, writePrivateSettings, markAccessSettingsInitialized, syncDirectory, MAX_AUTHORITY_SETTINGS_BYTES};
+module.exports = {hasSettingsVolume, userSettingsFile, writePrivateSettings, markAccessSettingsInitialized, syncDirectory, MAX_AUTHORITY_SETTINGS_BYTES};

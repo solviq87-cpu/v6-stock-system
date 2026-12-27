@@ -35,7 +35,7 @@ test('only the normal desktop child can redeem a local recovery key, once, on a 
     return reserve(key,'reset-password',req);
   };
   const ordinary={...env};delete ordinary.V6_WINDOWS_OWNER_RECOVERY;
-  for(const environment of [ordinary,smoke,{...env,V6_USER_SETTINGS_DIR:base},{...env,HOST:'0.0.0.0'},{...env,QD_PUBLIC_URL:'https://remote.invalid'},
+  for(const environment of [ordinary,smoke,{...env,V6_USER_SETTINGS_DIR:''},{...env,V6_USER_SETTINGS_DIR:base},{...env,HOST:'0.0.0.0'},{...env,QD_PUBLIC_URL:'https://remote.invalid'},
     {...env,V6_ISOLATED_BOOT_SMOKE:'1'},{...env,QD_TRUSTED_PROXY_IPS:'127.0.0.1'}]){
     assert.equal(attempt({environment}),false);
   }

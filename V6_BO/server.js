@@ -25926,7 +25926,7 @@ function reserveOwnerRecovery(code, purpose, req) {
     const headers = req?.headers || {};
     if (process.env.V6_WINDOWS_OWNER_RECOVERY !== '1' || process.env.V6_ISOLATED_BOOT_SMOKE === '1' ||
         S.config?.pushRole !== 'replica' || upstream?.enabled !== false || upstream.url || upstream.token ||
-        process.env.V6_USER_SETTINGS_DIR !== undefined || process.env.QD_TRUSTED_PROXY_IPS ||
+        require('./src/server/settings-paths').hasSettingsVolume(process.env) || process.env.QD_TRUSTED_PROXY_IPS ||
         HOST !== '127.0.0.1' || process.env.QD_PUBLIC_URL !== 'http://' + authority ||
         req?.socket?.localAddress !== HOST || req.socket.remoteAddress !== HOST || req.socket.localPort !== Number(PORT) ||
         headers.host !== authority || Object.keys(headers).some(name => /^(?:forwarded$|x-forwarded-|x-real-ip$)/.test(name)) ||
