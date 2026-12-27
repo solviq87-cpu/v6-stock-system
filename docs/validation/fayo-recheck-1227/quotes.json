@@ -1,0 +1,386 @@
+{
+  "archiveBase": "14f8c342c683ac91c04c73a39988521ff708d72e",
+  "node": "v24.22.3",
+  "files": {
+    "src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+    "src/core/parallel-market.js": "7d6aa2969f34e5d2d550ad6a5e7cec0d72afe7b89abae72e8872f190ab9cbecb",
+    "src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "integration/free-urllib-probe-20261106bg.json": "15931823a10152309e649e6ca3309470c23cbce8ed60fb50435317b2340955c9",
+    "integration/optional-live-result.json": "6a19f047a250b522822369ebe3c3f2365733b0c64c3825314ef126f2031aa972",
+    "integration/public-live-result.json": "f5ef1f36fb051cf04a284120c84527ea52b7329c36f4177b462bebc6d9969fac",
+    "integration/free-probe-live-20261106bg.json": "c2e848c0daf6ab94bc3bf61a67ab9434c5da1659c1dc8a96a7ef2561995104a5",
+    "integration/free-quotes-probe-20261106bg.json": "891ee1d93b76db08397cd0f6ee6fbf3e6164179160965307932de8b608e2fe0c",
+    "em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "integration/reference-mainchain-live.json": "39fa219e614ca191a2922eea631e263c599dffb1b4610c0b3a55e58ee4bf5fe5"
+  },
+  "purpose": "offline historical replay. Prior reports are separate, not the same acquisition.",
+  "prior": [
+    {
+      "name": "public-live-result",
+      "reportAt": "2026-11-06T15:14:54.297+08:00",
+      "status": [
+        [
+          "tencent",
+          "stale-or-invalid"
+        ],
+        [
+          "eastmoney",
+          "unavailable"
+        ],
+        [
+          "sina",
+          "unavailable"
+        ]
+      ],
+      "txSourceAt": "2026-11-06T15:14:39.000+08:00",
+      "ageAtGenerationMs": 15297,
+      "canTrade": false,
+      "verifiedLive": false,
+      "reportTtlMs": 15000,
+      "nativeReader": [
+        {
+          "msAfterReport": -1,
+          "status": "invalid-or-stale",
+          "accepted": null
+        },
+        {
+          "msAfterReport": 0,
+          "status": "observed-unverified",
+          "accepted": 0
+        },
+        {
+          "msAfterReport": 15000,
+          "status": "observed-unverified",
+          "accepted": 0
+        },
+        {
+          "msAfterReport": 15001,
+          "status": "invalid-or-stale",
+          "accepted": null
+        }
+      ]
+    },
+    {
+      "name": "free-probe-live-20261106bg",
+      "reportAt": "2026-11-06T19:15:10.326+08:00",
+      "status": [
+        [
+          "tencent",
+          "stale-or-invalid"
+        ],
+        [
+          "eastmoney",
+          "unavailable"
+        ]
+      ],
+      "txSourceAt": "2026-11-06T16:14:58.000+08:00",
+      "ageAtGenerationMs": 10812326,
+      "canTrade": false,
+      "verifiedLive": false
+    },
+    {
+      "name": "free-quotes-probe-20261106bg",
+      "reportAt": "2026-11-06T19:10:17.023+08:00",
+      "status": [
+        [
+          "tencent",
+          "unavailable"
+        ],
+        [
+          "eastmoney",
+          "unavailable"
+        ],
+        [
+          "sina",
+          "unavailable"
+        ]
+      ],
+      "txSourceAt": null,
+      "ageAtGenerationMs": null,
+      "canTrade": false,
+      "verifiedLive": false
+    }
+  ],
+  "replay": [
+    {
+      "id": "tencent",
+      "encoding": "gbk",
+      "textRoundTripBytes": 543,
+      "reencodedSha256": "20b48b00d1ce1d80796ee873dbc6fe57848636f978751ddf9812d85ea2efa07b",
+      "timestamp": "2026-11-06T16:14:58.000+08:00",
+      "lagAtProbeCompletionMs": 10928165,
+      "completionReadback": {
+        "at": "2026-11-06T19:17:06.165+08:00",
+        "sources": [
+          {
+            "id": "tencent",
+            "status": "stale-or-invalid",
+            "failed": null,
+            "quoteMatched": true
+          }
+        ],
+        "active": 0,
+        "canTrade": false,
+        "verifiedLive": false
+      }
+    },
+    {
+      "id": "eastmoney",
+      "encoding": "utf-8",
+      "textRoundTripBytes": 156,
+      "reencodedSha256": "d5e40d406c10b8d71934f77a2d8d009c3895ac1181f865d2edd46c977b734fc4",
+      "timestamp": "2026-11-06T16:11:39.000+08:00",
+      "lagAtProbeCompletionMs": 11130235,
+      "completionReadback": {
+        "at": "2026-11-06T19:17:09.235+08:00",
+        "sources": [
+          {
+            "id": "eastmoney",
+            "status": "stale-or-invalid",
+            "failed": null,
+            "quoteMatched": true
+          }
+        ],
+        "active": 0,
+        "canTrade": false,
+        "verifiedLive": false
+      }
+    }
+  ],
+  "pair": {
+    "code": "600519",
+    "price": 1453,
+    "previousClose": 1452,
+    "convertedShares": 4284800,
+    "providerLots": 42848,
+    "quoteAtSeparationMs": 199000,
+    "completionSeparationMs": 3070,
+    "commonReadControl": {
+      "at": "2026-11-06T19:17:09.235+08:00",
+      "sources": [
+        {
+          "id": "tencent",
+          "status": "stale-or-invalid",
+          "failed": null,
+          "quoteMatched": true
+        },
+        {
+          "id": "eastmoney",
+          "status": "stale-or-invalid",
+          "failed": null,
+          "quoteMatched": true
+        }
+      ],
+      "active": 0,
+      "canTrade": false,
+      "verifiedLive": false
+    },
+    "amounts": {
+      "f35NumericSuffix": 6199528289,
+      "f57ScaledNumerically": 6199528289,
+      "f37ScaledCNY": 6199530000,
+      "efinanceReported": 6199528289,
+      "roundingResidual": 1711,
+      "roundedAmountMatched": true
+    }
+  },
+  "batch": {
+    "segments": {
+      "observedFlowNumber": {
+        "firstLine": 763,
+        "sha256": "d14e510278bff0277a9e5860c60c48d11c0ebd63360443a8ee15f66bcf42e779"
+      },
+      "batchQuoteAtPublication": {
+        "firstLine": 2186,
+        "sha256": "0771630415c19727a116bab1cac798ff654af6c3d6aaf6fd5e788a29197927d3"
+      },
+      "txMarket": {
+        "firstLine": 2692,
+        "sha256": "226340652ae1f24f5748b231edb596bdc7502546bdbb9853ab82095dd576611e"
+      },
+      "fetchBatchSnapshotTx": {
+        "firstLine": 2891,
+        "sha256": "905db42bfeda5cf3d5b41f01b1bc06e1540423bdfb0bf34127b4da8747373d02"
+      }
+    },
+    "scope": "direct single-code batch parser only",
+    "oldArchive": {
+      "receivedAt": "2026-11-06T20:54:23.792+08:00",
+      "capturedAt": "2026-11-06T20:54:23.816+08:00",
+      "sourceAt": "2026-11-06T16:14:58.000+08:00",
+      "ageMs": 16765792,
+      "status": "stale",
+      "mainInflow": 0,
+      "mainPct": 0,
+      "unprovenPlaceholders": true
+    },
+    "candidateUsingUrllibRecord": {
+      "receivedAt": "2026-11-06T19:17:06.165+08:00",
+      "sourceAt": "2026-11-06T16:14:58.000+08:00",
+      "status": "stale",
+      "mainInflow": null,
+      "mainPct": null,
+      "volume": 42848,
+      "volumeUnit": "lots",
+      "volumeShares": 4284800,
+      "baseReason": "outside-base-session",
+      "baseThreshold": 600000,
+      "baseAllowed": false,
+      "instantReason": "observation-only-source",
+      "canTrade": false,
+      "canNotify": false
+    }
+  },
+  "ageControls": [
+    {
+      "id": "tencent",
+      "syntheticReceiptsOnly": [
+        {
+          "ageMs": -1,
+          "status": "unavailable",
+          "failed": "invalid-quote-evidence",
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 0,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 4999,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 5000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 10000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 14999,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 15000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 15001,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 600000,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 600001,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        }
+      ]
+    },
+    {
+      "id": "eastmoney",
+      "syntheticReceiptsOnly": [
+        {
+          "ageMs": -1,
+          "status": "unavailable",
+          "failed": "invalid-quote-evidence",
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 0,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 4999,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 5000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 10000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 14999,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 15000,
+          "status": "ok",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 15001,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 600000,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        {
+          "ageMs": 600001,
+          "status": "stale-or-invalid",
+          "failed": null,
+          "canTrade": false,
+          "verifiedLive": false
+        }
+      ]
+    }
+  ]
+}
