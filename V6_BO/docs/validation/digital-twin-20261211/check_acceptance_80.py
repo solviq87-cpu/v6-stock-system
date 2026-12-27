@@ -172,7 +172,35 @@ def owner_predecessor(path, raw, audit_sha, context):
     return raw
 
 
+def research_predecessor(path, raw, audit_sha):
+    # The current DTL74 injector, MD25 workbench, pairs and shadow review each
+    # have a reviewed pre-change generation. Only the exact candidate
+    # and the original audit identities can use these archived bytes.
+    if path not in {
+        'V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs',
+        'V6_BO/src/core/research-interaction-workbench.js',
+        'V6_BO/src/core/data-kind-paired-evidence.js',
+        'V6_BO/src/core/factor-shadow-evolution.js',
+    }:
+        return raw
+    directory = HERE / 'source-continuity-1151-research'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '0d6c3a90e37535455fc504daaabefa51080db0d2918e269ce9c2287287939809':
+        raise ValueError('DTL research continuity manifest changed')
+    binding = json.loads(manifest)[path]
+    if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+        raise ValueError('DTL research candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != binding['archive']:
+        raise ValueError('DTL research source archive changed: ' + path)
+    prior = gzip.decompress(packed)
+    if hashlib.sha256(prior).hexdigest() != binding['base']:
+        raise ValueError('DTL research predecessor changed: ' + path)
+    return prior
+
+
 def previous_generation(path, raw, audit_sha):
+    raw = research_predecessor(path, raw, audit_sha)
     raw = owner_predecessor(path, raw, audit_sha, 'audit')
     # The cross-year calendar and delayed-label checks changed one #1151
     # source. Restore only its reviewed predecessor before verifying all
