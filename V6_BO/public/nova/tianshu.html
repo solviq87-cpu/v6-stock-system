@@ -4591,7 +4591,16 @@ window.TIANSHU_CLUES = [
         await liveGet(CFG.endpoints.auth,"auth.me()",sessionFacts);
       if(auth.status!=="ok"||auth.data?.identity?.trusted!==true)return null;
       if(CFG.mode!=="live")auth=await API.auth.me();
-      return Promise.all([API.market(),API.opportunities(),API.holdings(),
+      // Selection is bound only after bootstrap. Reuse this market read's
+      // authenticated receipt even if the dashboard has no quotes yet.
+      var market=API.market();
+      var firstPool=CFG.mode!=="live"?API.opportunities():market.then(function(result){
+        var state=result.stateReceipt||result.data?.raw;
+        if(state?.authenticated!==true||state.sessionRole!=="edit")
+          return envelope(null,"error",{code:"LOCKED",message:"无法核验机会池会话，请重新读取。"});
+        return API.opportunities("quant",state);
+      });
+      return Promise.all([market,firstPool,API.holdings(),
         API.risk(auth.data.identity),API.review(),API.pushLog(),API.pushPrefs(),
         API.diagnostics(auth.data.identity),auth,API.auctionReview(),API.research.news()])
         .then(function(r){

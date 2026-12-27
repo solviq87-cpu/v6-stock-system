@@ -199,7 +199,10 @@ async function crossDevice(browser){
   checkpoint('owner-only evidence entry');
   step='formal entry aliases';
   for(const [d,url] of [[phone,'/m'],[pc,'/']]){
+   const bootOffset=d.calls.length;
    await d.go(url);await d.page.waitForFunction(()=>document.querySelector('#sessionFacts')?.textContent.includes('所有者'));
+   assert.ok(d.calls.slice(bootOffset).includes("GET /api/quant-picks"));
+   assert.doesNotMatch(await d.page.locator("body").innerText(),/该池需要编辑权限/);
    assert.doesNotMatch(await d.page.locator('body').innerText(),/公共通道|只读身份|只读密码|切换身份|公共飞书/);
   }
   checkpoint('desktop and mobile formal entry owner sessions');
