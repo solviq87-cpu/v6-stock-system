@@ -9,10 +9,17 @@
  */
 const CHINA_OFFSET_MS=8*60*60*1000;
 const MAX_MARKET_INSTANT=Date.parse('9999-12-31T15:59:59.999Z');
+// Replays revisit the same bar labels across symbols and scenarios. Only
+// cache validated ten-character strings, never session state or permission.
+const validLabels=new Set();
 function isAShareCalendarDate(value){
+ if(validLabels.has(value))return true;
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const t=Date.parse(value+'T00:00:00Z');
- return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value;
+ if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==value)return false;
+ if(validLabels.size>=1024)validLabels.clear();
+ validLabels.add(value);
+ return true;
 }
 // Quote publications normally share one Shanghai calendar day. Cache only its
 // immutable label, never an observation, session classification or permission.

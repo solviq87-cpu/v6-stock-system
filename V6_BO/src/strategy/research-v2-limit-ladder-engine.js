@@ -77,7 +77,7 @@ function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
 // Additional research evidence only. The existing ladder classification,
 // scores, gates and original historical rules are deliberately unchanged.
 // A daily bar cannot establish intraday reseal order or queue execution.
-const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const {isAShareCalendarDate:validDay}=require('../core/a-share-calendar');
 const ticks=x=>Math.round(Number(x)*100);
 function ladderObservation(bar,prior,context,upper,sealed,asOf){
  const date=bar.date;

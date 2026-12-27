@@ -23,7 +23,7 @@ function researchMarket(stock) {
   return board?.endsWith('-main')?'main':board;
 }
 const boardLimits = {main:10, chinext:20, star:20, bse:30};
-const validDay=date=>typeof date==='string' && validInstant(date+'T09:30:00+08:00');
+const {isAShareCalendarDate:validDay}=require('../core/a-share-calendar');
 function sameInstrument(stock,quote) {
   const code=stock?.code===undefined?stock?.symbol:stock.code;
   return [stock?.code,stock?.symbol,quote?.code,quote?.symbol]
@@ -193,15 +193,14 @@ function validInstant(value){
   if(typeof value!=='string')return false;
   const match=/^(\d{4}-\d{2}-\d{2})[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
   if(!match)return false;
-  const day=Date.parse(match[1]+'T00:00:00Z');
-  return Number.isFinite(day)&&new Date(day).toISOString().slice(0,10)===match[1]&&Number.isFinite(Date.parse(value));
+  return validDay(match[1])&&Number.isFinite(Date.parse(value));
 }
 
 function visibleCloseFactors(bar) {
   // Legacy data assigns factors directly to the closing bar. A supplied timestamp takes precedence.
   if (bar.factorsPublishedAt === undefined) return bar.factors;
   const published = bar.factorsPublishedAt;
-  if (!validInstant(published)||typeof bar.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(bar.date)||!validInstant(bar.date+'T15:00:00+08:00')) return undefined;
+  if (!validInstant(published)||!validDay(bar.date)) return undefined;
   const close = Date.parse(bar.date + 'T15:00:00+08:00');
   return Date.parse(published) <= close ? bar.factors : undefined;
 }
@@ -233,9 +232,7 @@ function assertAligned(stocks, stop, tradingDates) {
 
   for (let day = 0; day <= stop; day++) {
     const date = stocks[0].bars[day]?.date;
-    if (tradingDates !== null && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date ||
-        tradingDates[day] !== date)) throw Error('行情日期与指定交易日历不符');
+    if (tradingDates !== null && (!validDay(date) || tradingDates[day] !== date)) throw Error('行情日期与指定交易日历不符');
     for (const stock of stocks) {
       const bar = stock.bars[day];
       if (!bar || bar.date !== date || (day && (date === undefined) !== (stock.bars[day-1].date === undefined)) ||
