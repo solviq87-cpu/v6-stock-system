@@ -85,9 +85,9 @@ test('default home paints existing candidates before slow APIs; failures do not 
  const view=renderPulse({sub:'overview'},ctx);assert.match(text(view),/已有候选/);assert.match(text(view),/今日复盘/);assert.match(text(view),/一进二/);assert.match(text(view),/二进三/);await tick();assert.match(text(view),/源暂不可用/);assert.match(text(view),/没有已保存的盘中卡片/);assert.match(text(view),/已有候选/);assert.ok(ctx.calls.every(url=>!url.includes('force=')&&!url.includes('/refresh')));
  const count=ctx.calls.length;ctx.listeners[0]();await tick();assert.equal(ctx.calls.length,count,'state polling reuses remote responses for 60 seconds');ctx.controller.abort();
 });
-test('viewer never requests private pools and cannot render private relay rows',async()=>{
+test('retired viewer cannot load or display any pool, including a cached public row',async()=>{
  dom();const {renderAllOpportunities}=await api,ctx=context({yierList:[{code:'600999',name:'私密接力'}],lianbanList:[{code:'600998',name:'私密高板'}],pool:[{code:'600001',name:'公开候选'}]},'view');
- const view=renderAllOpportunities(ctx);await tick();assert.doesNotMatch(text(view),/私密接力|私密高板/);assert.match(text(view),/公开候选/);assert.ok(ctx.calls.every(url=>!/wash-trend|preseal|shortline/.test(url)));ctx.controller.abort();
+ const view=renderAllOpportunities(ctx);await tick();assert.doesNotMatch(text(view),/私密接力|私密高板|公开候选/);assert.match(text(view),/本人身份/);assert.equal(ctx.calls.length,0);ctx.controller.abort();
 });
 test('daily market review uses market state and original day, never private execution endpoint',async()=>{
  dom();const {renderDailyReview}=await api,ctx=context({review:{date:'20260102',items:[{code:'600001',name:'历史复盘票'}]}});const view=renderDailyReview(ctx);assert.match(text(view),/最近复盘 · 2026-01-02/);assert.match(text(view),/今天的报告尚未返回/);assert.match(text(view),/历史复盘票/);assert.equal(ctx.calls.length,0);
@@ -367,11 +367,14 @@ test('held board candidates are neither current picks nor a completed empty pool
  for(const key of ['pre','buzhang']){
   const state={staleState:{[key]:{kind:'held'}},[key]:{items:[{code:'600884',name:'杉杉股份',price:9.84}]}};
   const definition=POOLS.find(p=>p[0]===key);
-  for(const role of ['edit','view']){
+  assert.throws(()=>projectStateRead({...state,sessionRole:'view',snapshotSchemaVersion:1,authenticated:true,
+    marketClock:{day:'2026-12-21',trading:false},dashboard:{}}),/状态协议/);
+  {
+   const role='edit';
    const result=poolStateResult(definition,state);
    assert.deepEqual(result.items,[]);
    assert.equal(emptyPoolOutcome(result,key).state,'unjudged');
-   const projected=projectStateRead({...state,sessionRole:role,snapshotSchemaVersion:1,
+   const projected=projectStateRead({...state,sessionRole:role,snapshotSchemaVersion:1,authenticated:true,
     marketClock:{day:'2026-12-21',trading:false},dashboard:{}}).state;
    assert.deepEqual(projected[key].items,[]);
    const panel=poolBoard({'/api/state':projected},role).find(p=>p.id===key);
@@ -387,7 +390,7 @@ test('scan timing stays independent of rejected quote rows and cannot bind a dif
  const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
  const {batchPanel}=await api;
  const now=Date.parse('2026-12-22T02:30:00Z'),snapshotVersion='a'.repeat(64);
- const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day:'2026-12-22',trading:true},
+ const raw={snapshotSchemaVersion:1,authenticated:true,sessionRole:'edit',marketClock:{day:'2026-12-22',trading:true},
   dashboard:{snapshotVersion,observedAt:now-10,simulated:true,rows:[{code:'600884'}]},
   marketAcquisition:{snapshotVersion,stockSnapshotAt:now-10,startedAt:now-100,publishedAt:now,
    canTrade:false,canNotify:false,fullMarketCertified:false,batchTimings:[{}],staleAtPublication:1}};
@@ -415,7 +418,7 @@ test('publication coverage separates roster, primary gap and backup recovery fro
    primaryEligible:5,backupRecovered:2}};
  const display=patch=>batchCoverage({...a,...patch},day);
  const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
- const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day,trading:true},dashboard:{},
+ const raw={snapshotSchemaVersion:1,authenticated:true,sessionRole:'edit',marketClock:{day,trading:true},dashboard:{},
   marketAcquisition:{...a,canTrade:false,canNotify:false,fullMarketCertified:false}};
  const projected=projectStateRead(raw).state.marketAcquisition;
  assert.equal(projected[coverageKey],display());

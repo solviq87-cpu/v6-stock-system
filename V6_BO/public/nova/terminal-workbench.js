@@ -249,7 +249,9 @@ function referenceReviewStats(review,summary,source) {
  ];
 }
 
+const ownerLocked=()=>h('p',{class:'fy-muted',role:'status'},'请先验证本人身份。');
 export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
+ if(ctx?.role!=='edit'||ctx.signal?.aborted)return ownerLocked();
  const view=h('div',{class:'fy-terminal fy-stack','data-v6-workbench':'true'});
  const title=h('header',{class:'fy-terminal-title'},
   h('div',{},h('span',{class:'fy-terminal-eyebrow'},'FAYO / V6'),h(reviewOnly?'h1':'h2',{},'盘面总览')),
@@ -572,7 +574,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
       QUEUE_FULL:{outcomes:['blocked','failed','skipped'],severity:'warning',nextAction:'核查原队列容量与排队时间，不重复提交'},
       ALREADY_RUNNING:{outcomes:['skipped'],severity:'info',nextAction:'原并发保护已触发；核对运行任务，不强制重启'},
       AUTOMATIC_QUOTE_NOT_CURRENT:{outcomes:['blocked','skipped'],severity:'warning',nextAction:'等待通过原报价时点及来源门禁的证据'},
-      DELIVERY_UNKNOWN:{outcomes:['unknown'],severity:'warning',nextAction:'核对实际接收回执；不把受理当送达或改发公共通道'},
+      DELIVERY_UNKNOWN:{outcomes:['unknown'],severity:'warning',nextAction:'核对实际接收回执；受理不代表送达，勿重复发送'},
       DELIVERY_FAILED:{outcomes:['failed'],severity:'error',nextAction:'核对原私密通知失败回执'},
       DELIVERY_RETRY:{outcomes:['failed'],severity:'warning',nextAction:'核对原有界重试；不再发起第二套重试'},
       UNCLASSIFIED_FAILURE:{outcomes:['failed'],severity:'error',nextAction:'原因待核实，核对原始失败回执'},
@@ -750,6 +752,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    sectorSources(flows,'fy-reference-fund-sources'));
  }
  function paint() {
+  if(ctx.role!=='edit'){view.replaceChildren(ownerLocked());return;}
   if(ctx.signal?.aborted)return;
   // Focused elements are not replaced while a keyboard user is interacting with them.
 
@@ -762,7 +765,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   recoveryDetails.open=previousOpen;
   updateReadout(syncContent,recoveryDetails,h('dl',{class:'fy-reference-sync-values'},
    ...(marketDay?[h('div',{},h('dt',{},'行情快照'),h('dd',{},marketDay))]:[]),
-   h('div',{},h('dt',{},'当前会话'),h('dd',{},ctx.role==='edit'?'编辑':'只读'))));
+   h('div',{},h('dt',{},'当前会话'),h('dd',{},'所有者'))));
   recoveryDetails=syncContent.firstElementChild;
   updateReadout(status,
    ...(day?[h('strong',{},'原始复盘日期：'+day)]:referenceDay?[h('strong',{},'盘面参考交易日 '+referenceDay)]:[]),
@@ -863,7 +866,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    h('small',{class:'fy-muted'},'A · 跟单盘 · 模拟盘口径，非申报持仓、非真实账户；申报持仓在持仓页单独核对，不相加'),
    h('dl',{class:'fy-reference-account-values'},accountValues.filter(([,value])=>valid(value)).map(([label,value])=>
     h('div',{},h('dt',{},label),h('dd',{class:label==='参考累计盈亏'?direction(value):null},format(value)))))
-  ]:[h('div',{class:'fy-reference-account-status'},ctx.role==='edit'?'暂无模拟盘估值':'观察者 · 资产已隐藏')]));
+  ]:[h('div',{class:'fy-reference-account-status'},'暂无模拟盘估值')]));
   const rawBars=Array.isArray(state.indexKline)?state.indexKline:Array.isArray(state.indexKline?.items)?state.indexKline.items:[];
   const bars=rawBars.filter(r=>r&&[r.open,r.close,r.high,r.low].every(valid)&&r.low<=Math.min(r.open,r.close)&&r.high>=Math.max(r.open,r.close)).slice(-42);
   if(bars.length>=6){
@@ -973,9 +976,12 @@ function renderReviewWorkspace(ctx) {
 }
 
 export function renderReferenceReview(ctx) {
+ if(ctx?.role!=='edit'||ctx.signal?.aborted)return ownerLocked();
  const more=h('details',{class:'fy-details fy-close-more'},h('summary',{},'更多复盘资料与研究入口'));
  more.addEventListener('toggle',()=>{
-  if(more.open&&more.childElementCount===1&&!ctx.signal?.aborted)more.append(renderReviewWorkspace(ctx));
+  if(more.open&&more.childElementCount===1&&ctx.role==='edit'&&!ctx.signal?.aborted)more.append(renderReviewWorkspace(ctx));
  });
- return renderCloseReview(ctx,more);
+ const review=renderCloseReview(ctx,more);
+ ctx.onState?.(()=>{if(ctx.role!=='edit')review.replaceChildren(ownerLocked());});
+ return review;
 }

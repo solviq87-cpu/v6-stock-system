@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {chromium}=require('playwright');const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {chromium}=require('playwright');const {createPrivateMailboxFixture}=require('../tests/helpers/v6-private-mailbox-fixture');
 const report={completed:false,scope:'native app, original local HTTP and isolated accounts; no production, real device or notification',cases:[],pageErrors:[],externalRequests:[]};
 (async()=>{let browser,f;try{
  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -12,7 +12,7 @@ const report={completed:false,scope:'native app, original local HTTP and isolate
   // Keep missing upstream prices at the provider boundary. The native holdings,
   // permissions, state mutations, risk checks and simulated ledger stay intact.
   const providers='em.fetchBatchSnapshot=async()=>[];em.fetchThsActiveBatch=async()=>new Map();';
-  f=await createFixture({count:3,clockOffsetMs,serverSource:source.replace(anchor,anchor+providers),seedDevices:{[extraId]:{role:'edit',fp:'fixture-secondary-device',name:'隔离撤权设备',ts:Date.now()}}});
+  f=await createPrivateMailboxFixture({count:3,clockOffsetMs,serverSource:source.replace(anchor,anchor+providers),seedDevices:{[extraId]:{role:'edit',fp:'fixture-secondary-device',name:'隔离撤权设备',ts:Date.now()}}});
   const calendar=require('../src/core/trading-calendar').createTradingCalendar(require('../config/research-calendar-2026.json'));
   const seedAt=Date.parse('2026-12-01T10:30:00+08:00');
   const seedApp=require('../src/core/paper-application-service').createPaperApplicationService({file:path.join(f.tmp,'data/order-accounts/pool.json'),clock:()=>seedAt,calendar});
@@ -53,14 +53,31 @@ const report={completed:false,scope:'native app, original local HTTP and isolate
   await settlement.getByRole('button',{name:'预览权益结算',exact:true}).click();const settle=pending('/api/research/order-account','settle'),cashBefore=(await f.request('/api/research/order-account','POST',{accountId:'pool',action:'read'})).body.result.account.cash;await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const rejected=await(await settle).json();assert.equal(rejected.ok,false);assert.equal((await f.request('/api/research/order-account','POST',{accountId:'pool',action:'read'})).body.result.account.cash,cashBefore);await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();const good={eventId:'fixture-dividend',actionId:'fixture-action',symbol:'600000',kind:'cash-dividend',source:'imported',provider:'isolated-not-official',sourceRecordId:'fixture-record',effectiveDate:day,publishedAt:prior+'T08:00:00Z',expectedQuantity:100,expectedCostBasis:1005,cashDelta:10,shareDelta:0,basisDelta:0};
   await settlement.getByLabel('结算 JSON',{exact:true}).setInputFiles({name:'matched-settlement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(good))});await settlement.getByRole('button',{name:'预览权益结算',exact:true}).click();const settled=pending('/api/research/order-account','settle');await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const settledResult=await(await settled).json();assert.equal(settledResult.ok,true,JSON.stringify(settledResult));assert.equal(settledResult.result.account.cash,cashBefore+10);await page.getByRole('alertdialog').waitFor({state:'detached'});
   const settledDisk=JSON.parse(fs.readFileSync(path.join(f.tmp,'data/order-accounts/pool.json')));assert.equal(settledDisk.account.cash,cashBefore+10);record('authority.settle',{mismatchedQuantityRefused:true,failedCashUnchanged:true,matchingCashDelta:10,positivePersisted:true,priorPositionFromOriginalSimulatedEngine:true});
+  const retiredCalls=[];
+  page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/lock/pending-'))retiredCalls.push(r.method());});
   const devices=pending('/api/devices',null,'GET');await go('#/settings/devices');const deviceList=await(await devices).json();assert.ok(Array.isArray(deviceList.items));await main.getByRole('heading',{name:'正在访问',exact:true}).waitFor();record('online',{rows:deviceList.items.length,nativeTable:true});
-  const pendingList=pending('/api/lock/pending-list');await main.getByRole('button',{name:'读取访问申请',exact:true}).click();assert.deepEqual((await(await pendingList).json()).list,[]);await main.getByText('没有待处理的访问申请',{exact:true}).waitFor();record('pendingList',{validEmpty:true});
-  const row=main.getByRole('row').filter({has:page.getByRole('cell',{name:'隔离撤权设备',exact:true})});await reviewed(row.getByRole('button',{name:'撤销',exact:true}),'/api/lock/revoke');await row.waitFor({state:'detached'});const revoked=await f.request('/api/state','GET',null,extraToken);assert.notEqual(revoked.body.role,'edit');const access=JSON.parse(fs.readFileSync(path.join(f.tmp,'access.json')));assert.ok(!access.devices[extraId]);record('revoke',{persistedRemoval:true,oldTokenNotEditor:true});
+  assert.equal(await main.getByRole('button',{name:'读取访问申请',exact:true}).count(),0);
+  assert.deepEqual(retiredCalls,[]);
+  const former=await f.request('/api/state','GET',null,f.viewerToken);
+  assert.equal(former.status,403);assert.equal(former.body.locked,true);
+  record('pendingList',{retired:true,signoffDelta:0,noRequests:true,formerDenied:true});
+  assert.equal((await f.request('/api/lock/status','GET',null,extraToken)).body.role,'edit');
+  const row=main.getByRole('row').filter({has:page.getByRole('cell',{name:'隔离撤权设备',exact:true})});await reviewed(row.getByRole('button',{name:'撤销',exact:true}),'/api/lock/revoke');await row.waitFor({state:'detached'});const revoked=await f.request('/api/state','GET',null,extraToken);assert.equal(revoked.status,403);assert.equal(revoked.body.locked,true);const access=JSON.parse(fs.readFileSync(path.join(f.tmp,'access.json')));assert.ok(!access.devices[extraId]);record('revoke',{persistedRemoval:true,oldTokenNotEditor:true});
   const phone=pending('/api/lock/phone',null,'GET');await go('#/settings/security');assert.equal((await(await phone).json()).ok,true);await main.getByText('找回标识',{exact:true}).waitFor();record('phone',{maskedStateOnly:true,nativeRead:true});
   const authorization=await reviewed(main.getByRole('button',{name:'生成一次性授权码',exact:true}),'/api/auth/code');assert.ok(authorization.code);await main.getByText(new RegExp('临时授权码 '+authorization.code)).waitFor();await main.getByRole('button',{name:'隐藏授权码',exact:true}).click();assert.equal(await main.getByText(new RegExp('临时授权码 '+authorization.code)).count(),0);record('authCode',{generated:true,hiddenAfterAction:true,codeOmittedFromReport:true});
-  const phoneForm=main.locator('form').filter({has:page.getByRole('heading',{name:'找回手机号',exact:true})});await phoneForm.getByLabel('新的手机号',{exact:true}).fill('13800000000');await phoneForm.getByLabel('当前编辑口令',{exact:true}).fill(f.password);
+  const phoneForm=main.locator('form').filter({has:page.getByRole('heading',{name:'找回手机号',exact:true})});await phoneForm.getByLabel('新的手机号',{exact:true}).fill('13800000000');await phoneForm.getByLabel('当前所有者口令',{exact:true}).fill(f.password);
+  const otp=phoneForm.locator('[data-auth-purpose="bind-phone"]');
+  const otpBefore=f.readDeliveries().filter(x=>x.kind==='otp').length;
+  await otp.getByRole('button',{name:'请求验证码',exact:true}).click();
+  for(let i=0;i<240&&f.readDeliveries().filter(x=>x.kind==='otp').length===otpBefore;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  assert.equal(f.readDeliveries().filter(x=>x.kind==='otp').length,otpBefore+1);
+  await otp.getByLabel('六位验证码',{exact:true}).fill(f.readCode());
+  await otp.getByRole('button',{name:'验证身份',exact:true}).click();
+  await otp.getByText('身份已核验，可继续本次操作。',{exact:true}).waitFor();
   const bound=pending('/api/lock/bind-phone');await phoneForm.getByRole('button',{name:'保存',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();const boundResult=await(await bound).json();assert.equal(boundResult.ok,true);assert.equal(boundResult.bound,true);await main.getByText(boundResult.masked,{exact:true}).waitFor();record('bindPhone',{bound:true,maskedReadback:true,syntheticIdentifierOnly:true});
   const pushed=pending('/api/push-log',null,'GET');await go('#/inbox/push');const push=await(await pushed).json();assert.ok(push&&typeof push==='object');await main.getByRole('heading',{name:/投递/}).first().waitFor();record('pushLog',{nativeRead:true,deliveryNotCertified:true});
+  assert.deepEqual(retiredCalls,[]);
+  assert.equal(f.readDeliveries().filter(x=>x.kind==='otp').length,otpBefore+1);
   await context.close();await f.close();f=null;
  }
  assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.completed=true;

@@ -139,8 +139,8 @@ async function observe(mode) {
     }
     const denied = await request(port, '/api/stock-news-risk?code=600001');
     assert.equal(JSON.parse(denied.text).locked, true);
-    const login = await request(port, '/api/lock/unlock', {method: 'POST', body: {
-      password: 'V6-FIXTURE-EDIT-ONLY-20261114', role: 'auto', fp: 'B35-fixture-device'
+    const login = await request(port, '/api/lock/unlock', {method: 'POST', token: fixture.device, body: {
+      password: 'V6-FIXTURE-EDIT-ONLY-20261114', role: 'auto', fp: 'fixture-device-1'
     }});
     const authorization = JSON.parse(login.text);
     assert.equal(authorization.ok, true);

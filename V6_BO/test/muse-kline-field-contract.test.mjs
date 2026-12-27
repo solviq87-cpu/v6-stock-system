@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {adaptWire08} from '../public/nova/muse-batch72-wire08.mjs';
 import {consumeComplex52} from '../public/nova/muse-p2a-complex52.mjs';
 
-const code='600000',date='2026-12-18',ctx={now:Date.parse(date+'T16:00:00+08:00'),tradeDay:date,requestCode:code};
+const code='600000',date='2026-12-18',ctx={role:'edit',now:Date.parse(date+'T16:00:00+08:00'),tradeDay:date,requestCode:code};
 const bar={date,volume:494764.86,volumeUnit:'lots',volumeShares:49476486,volumeStatus:'reported',
   amount:516867852,amountUnit:'CNY',amountYuan:516867852,amountMethod:'reported',amountStatus:'reported'};
 function read(id,patch={},envelope={}){
@@ -44,9 +44,13 @@ test('C06 evidence view uses the same source units and conflicts as dispatch',as
  const {verifyCardWithTier}=await import('../public/nova/muse-card-tier-verify.mjs');
  for(const status of ['reported','conflict']){
   const payload={code,rows:[{...bar,volumeStatus:status,amountStatus:status}]};
-  const fields=verifyCardWithTier('C06',{'/api/kline':payload},{...ctx,role:'view'}).fieldStates;
-  for(const key of ['rows[].volume','rows[].amount'])
+  const denied=verifyCardWithTier('C06',{'/api/kline':payload},{...ctx,role:'view'});
+  assert.equal(denied.responseVerified,false);
+  const fields=verifyCardWithTier('C06',{'/api/kline':payload},ctx).fieldStates;
+  for(const key of ['rows[].volume','rows[].amount']){
+   assert.equal(denied.fieldStates.find(f=>f.field===key).state,'skipped');
    assert.equal(fields.find(f=>f.field===key).state,status==='reported'?'ok':'invalid');
+  }
  }
 });
 

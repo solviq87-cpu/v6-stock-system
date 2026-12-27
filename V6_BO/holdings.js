@@ -25,13 +25,13 @@ function badTitlesJoin(news, code) {
 // ---------------- 我的持仓：盯盘 · 风控 · 加减仓触发 ----------------
 // 以「工厂函数」形式被 server.js 装载：依赖由主服务注入，避免循环 require。
 // 存储 holdings.json = {capital, items:[{code,name,cost,shares,note,tags[],locked,addedAt}], stopPct, reducePct, takePct, maxPosPct}
-// 权限：持仓属私密数据，仅「本机 / 开发者密码」可见与编辑，观看密码一律不可见也无法通过 API 改。
+// 权限由服务端校验。持仓仅供本人使用，受控副本限于同步协议。
 // 门槛语义遵循全局约定：一律「超过」才触发（>），等于不算。
 // 标签/锁仓：每个持仓可挂多个标签（长线/波段/打板…自定义）；locked=true 表示锁仓，
 //           锁仓期间不自动建议卖出（减仓/止损/清仓降级为只提示），避免短线噪音打乱长线计划。
 module.exports = function createHoldings(dep) {
   // privReady：私密通道（只有本人的机器人）是否已配置。2026-10-05 用户要求：
-  //   持仓推到单独机器人群里看不到，才敢把成本/金额/股数写出来；没配就必须继续脱敏。
+  //   仅核验本人绑定后才允许携带成本、金额和股数。未就绪时只生成脱敏内容，禁止外发。
   const { fs, path, dir, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, nowDate, dataWindow, newsContext } = dep;
   const DECLARED_RECORD = Object.freeze({recordKind:'legacy-declared-estimate',userConfirmed:false,brokerVerified:false,
     pnlBasis:'declared-aggregate-cost-and-quantity-without-confirmed-fees',holdingPeriodKnown:false,canTrade:false});
@@ -550,7 +550,7 @@ module.exports = function createHoldings(dep) {
         //    force 的位置 → 标题是 text、正文被当成 force=true 吃掉，手机只收到一行
         //    「═══ 🗑 持仓已清空 ═══」，被清掉了哪几只根本看不到 —— 这条推送等于废的。
         //    现在正文并入 text，force 显式置 true（清空是最重的操作，夜间静默也要送）。
-        //    私密通道开了就只发本人机器人（含被清掉的成本/股数），否则仍走群机器人且只列代码。
+        //    私密通道未核验时仅生成脱敏摘要，统一发送入口阻止外发。
         // ⛔ 2026-10-06 修（用户："不用总推持仓已清空"）—— 两条降噪规则：
         //    ① 副本实例一律不推。本机面板点清空会经 syncUpstream 转发到线上再执行一次，
         //       手机于是【一次操作收到两条】一模一样的通知（10/5 凌晨实测成对，相隔 2 秒）。
@@ -575,7 +575,7 @@ module.exports = function createHoldings(dep) {
           pushAll('═══ 🗑 持仓已清空 ═══\n' +
             `你的持仓里 ${n} 条已被清空：\n` + lines +
             `\n若不是你本人操作，到面板「持仓 → 变更记录」可一键还原（已自动留快照）。` +
-            (priv ? '\n（本条只发你的私密机器人，群里看不到）' : ''),
+            (priv ? '\n（本条只发你的私密机器人）' : ''),
             true, { private: true });
         }
       } catch {}
@@ -1329,7 +1329,7 @@ module.exports = function createHoldings(dep) {
     if (num(x.dayPnl) !== 0) p.push(x.dayPnl > 0 ? `当日估算 +${x.dayPnl} 元` : `当日估算 ${x.dayPnl} 元`);
     return p.length ? `  💰 ${p.join(' · ')}` : '';
   }
-  // ⚠️ 脱敏只跟"发到哪里"走：配了私密机器人 → 写全；没配（仍发群里）→ 照旧用 stripAmt 抹掉。
+  // ⚠️ 未核验私密通道时，站内摘要仍须使用 stripAmt 脱敏。
   //    绝不出现"配了私密却仍脱敏"（白配）或"没配却把金额发进群"（泄露）这两种错。
   const riskLine = ({ x, a }) => {
     const priv = _priv();
@@ -1342,7 +1342,7 @@ module.exports = function createHoldings(dep) {
   };
   // 尾注：私密通道已开就明说"金额已显示、仅本人可见"，没开就沿用"不显示金额"的旧说法。
   const pushTail = () => (_priv()
-    ? '\n（含成本/金额/股数：本条只发你的私密机器人，群里看不到）'
+    ? '\n（含成本/金额/股数：本条只发你的私密机器人）'
     : '\n（本推送只报风险与动作；成本、金额、股数不在消息中显示，详见面板「我的持仓」）');
 
   // la 轮：两份去重表都改为「内存视图 + 落盘持久」（初始化时从 _pushState 恢复），

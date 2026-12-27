@@ -77,7 +77,7 @@ function state(){
  };
  const bars=sourcePanels.indexKline.items.map(b=>[b.date,b.close]);
  const marketRecovery={indexSeries:[{code:'1.000001',bars,knownAt:sourceAt,day:bars.at(-1)[0],source:'synthetic-index'}]};
- return {...sourcePanels,marketRecovery,now:Date.now(),role,trading:false,ready:true,isSnapshot:true,snapshotRetained:true,snapshotDay:phase==='empty'?'20261115':'20261113',dashboard,pool:rows,poolSize:rows.length,stocks:rows,global:[{name:'合成全球指数',price:3210.12,pct:.5}],external:{},auction:{stage:'收盘',strong:rows.slice(0,3),validCount:3,time:'2026-11-13 15:00'},sectors:[sectorFixture('合成能源',1e8,1.1),sectorFixture('合成材料',-2e7,-.3)],ztPool:rows.slice(0,2),ztPre:rows.slice(0,2),trendPool:rows.slice(2,5),trendScan:rows.slice(0,5),steadyUp:rows.slice(3),myrules:{items:rows.slice(0,4)},nextplan:{date:'20261113',applyDate:'20261116',plan:{picked:rows.slice(0,2)}},signals:rows.slice(0,2).map(row=>({...row,title:'合成研究提醒',time:sourceAt})),mainline:{time:sourceAt,items:[{name:'合成能源',pct:1.1,note:'仅合成测试'}]},review:{date:'20261113',ztN:3,items:stocks.slice(0,3).map(row=>({...row,limitUpCount:1,sealAmount:11000000,breakCount:0,turnover:4.2,reason:'合成涨停复盘样本'})),poolEvidence:[{source:'em',tradeDate:'20261113',reportedCount:phase==='coverage-gap'?37:3,returnedCount:phase==='coverage-gap'?33:3,uniqueCount:phase==='coverage-gap'?33:3}]},config:{},cfgSet:{},cfgRange:{},paper:role==='edit'?{pool:{positions:[],trades:[],capital:100000,equity:100000},pre:{positions:[],trades:[],capital:100000,equity:100000}}:{hidden:true},goodNews:{items:[{title:'合成周末公告继续更新',source:'synthetic-news',publishedAt:'2026-11-15T08:00:00+08:00',codes:['600101'],url:'https://example.invalid/synthetic-news'}]},badNews:{items:[]},news:{items:[]}};
+ return {...sourcePanels,marketRecovery,now:Date.now(),role,sessionRole:role,authenticated:true,trading:false,ready:true,isSnapshot:true,snapshotRetained:true,snapshotDay:phase==='empty'?'20261115':'20261113',dashboard,pool:rows,poolSize:rows.length,stocks:rows,global:[{name:'合成全球指数',price:3210.12,pct:.5}],external:{},auction:{stage:'收盘',strong:rows.slice(0,3),validCount:3,time:'2026-11-13 15:00'},sectors:[sectorFixture('合成能源',1e8,1.1),sectorFixture('合成材料',-2e7,-.3)],ztPool:rows.slice(0,2),ztPre:rows.slice(0,2),trendPool:rows.slice(2,5),trendScan:rows.slice(0,5),steadyUp:rows.slice(3),myrules:{items:rows.slice(0,4)},nextplan:{date:'20261113',applyDate:'20261116',plan:{picked:rows.slice(0,2)}},signals:rows.slice(0,2).map(row=>({...row,title:'合成研究提醒',time:sourceAt})),mainline:{time:sourceAt,items:[{name:'合成能源',pct:1.1,note:'仅合成测试'}]},review:{date:'20261113',ztN:3,items:stocks.slice(0,3).map(row=>({...row,limitUpCount:1,sealAmount:11000000,breakCount:0,turnover:4.2,reason:'合成涨停复盘样本'})),poolEvidence:[{source:'em',tradeDate:'20261113',reportedCount:phase==='coverage-gap'?37:3,returnedCount:phase==='coverage-gap'?33:3,uniqueCount:phase==='coverage-gap'?33:3}]},config:{},cfgSet:{},cfgRange:{},paper:role==='edit'?{pool:{positions:[],trades:[],capital:100000,equity:100000},pre:{positions:[],trades:[],capital:100000,equity:100000}}:{hidden:true},goodNews:{items:[{title:'合成周末公告继续更新',source:'synthetic-news',publishedAt:'2026-11-15T08:00:00+08:00',codes:['600101'],url:'https://example.invalid/synthetic-news'}]},badNews:{items:[]},news:{items:[]}};
 }
 const shortlineArchive={
  revision:0,scope:'live',market:[],marketHistory:[],checks:[],plans:[],trades:[],bars:[],notes:[],
@@ -86,8 +86,8 @@ const shortlineArchive={
 };
 function respond(url,req,body){
  const p=url.pathname;
- if(p==='/api/lock/status')return {ok:true,role:phase==='revoked'||!req.headers.authorization?null:role,hasPassword:true,hasViewPassword:true,local:false,pushRole:'replica',appVer:releaseVersion};
- if(p==='/api/lock/unlock')return body?.password==='synthetic-fayo-password'?{ok:true,role,token:'fayo-synthetic-session'}:{ok:false,error:'合成测试口令不匹配'};
+ if(p==='/api/lock/status')return {ok:true,role:phase==='revoked'||!req.headers.authorization?null:role,hasPassword:true,local:false,pushRole:'replica',appVer:releaseVersion};
+ if(p==='/api/lock/unlock')return body?.role==='edit'&&body?.fp&&body?.password==='synthetic-fayo-password'?{ok:true,role,token:'fayo-synthetic-session'}:{ok:false,error:'合成测试口令不匹配'};
  if(phase==='revoked')return {ok:false,locked:true,needAuth:true,error:'合成设备授权已失效'};
  if(p==='/api/risk-workbench')return role==='edit'&&req.headers.authorization?
   {ok:true,synthetic:true,result:filterRiskWorkbench(riskFixture(url.searchParams.get('account')||'pool'),url.searchParams.get('code'))}:{ok:false,error:'私人风险仅编辑身份可读'};
@@ -264,7 +264,7 @@ async function checkFocusedMoveRetraction(page){
  const t=Date.now(),controller=new AbortController();
  let update;
  const data={tradeDate:'2026-12-17',phase:'morning',checkedAt:t,observed:1,comparable:1,requested:1,count:1,thresholdPct:1,items:[{name:'工程用例',code:'600001',quoteAt:t-14900,quoteSource:'fixture',spanMs:5000,price:11,basePrice:10,risePct:10}]};
- const ctx={state:{trading:true,now:t,fastStockMoves:data},signal:controller.signal,canEdit:false,role:'view',navigate(){},notify(){},readPool:()=>new Promise(()=>{}),onFastMoves(f){update=f;}};
+ const ctx={state:{trading:true,now:t,fastStockMoves:data},signal:controller.signal,canEdit:false,role:'edit',navigate(){},notify(){},readPool:()=>new Promise(()=>{}),onFastMoves(f){update=f;}};
  const view=renderOpportunities({sub:'movement'},ctx);
  document.body.append(view);
  try{
@@ -1270,15 +1270,15 @@ const runChecks=async()=>{
    if(width===390||width===1366){
     // Actual native shell: failed /api/state must not clear an independently
     // readable configuration or force the user to re-enter any credential.
-    await page.route('**/api/settings/feishu',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify({ok:true,revision:4,public:{configured:true},private:{configured:true}})}));
+    await page.route('**/api/settings/feishu',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify({ok:true,revision:4,private:{configured:true,ownerBound:true,status:'configured'}})}));
     await navigate(page,'inbox','push');
-    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
-    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('私密推送 · 已配置 · 所有者绑定已核验',{exact:true}).waitFor();
+    assert.equal(await page.getByText(/主推送|公共飞书|公共通道/).count(),0);
     await page.route('**/api/state',r=>r.abort('failed'));
     const failed=page.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
     await page.locator('.fy-header button[aria-label="刷新云端数据"]').click();await failed;
-    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
-    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('私密推送 · 已配置 · 所有者绑定已核验',{exact:true}).waitFor();
+    assert.equal(await page.getByText(/主推送|公共飞书|公共通道/).count(),0);
     await page.unroute('**/api/state');await page.unroute('**/api/settings/feishu');
    }
    const browsing=requests.slice(before);
@@ -1306,43 +1306,23 @@ const runChecks=async()=>{
   // Compare actual route catalog and the same accounting fixture across both entries.
   const desktop=report.find(x=>x.width===1366),mobile=report.find(x=>x.width===390);
   if(desktop&&mobile){assert.deepEqual(desktop.workspaces,mobile.workspaces,'both entries expose identical permitted secondary routes');assert.deepEqual(desktop.ledgerParity,mobile.ledgerParity,'both entries render the same authoritative accounting fixture');}
-  // Read-only access remains usable without attempting editor endpoints.
-  phase='normal';role='view';
-  const reader=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
-  await reader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
-  const readPage=await reader.newPage(),readerStart=requests.length;
-  await readPage.goto(origin+'/m');await readPage.locator('.fy-header').waitFor({state:'visible'});
-  await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
-  assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
-  await openPrimary(readPage,'选股');
-  await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/all"]').waitFor({state:'visible'});
-  assert.equal(await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/wash"]').count(),0);
-  await navigate(readPage,'assets','holdings');
-  await readPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
-  await navigate(readPage,'settings','channels');
-  await readPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
-  await navigate(readPage,'opportunities','wash');
-  await readPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('需要开发者权限'));
-  assert.equal(await readPage.locator('.fy-header').isVisible(),true,'a restricted tool does not log out an otherwise valid reader');
-  const readerRequests=requests.slice(readerStart);
-  assert.equal(readerRequests.filter(r=>['/api/holdings','/api/config','/api/wash-trend','/api/paper','/api/lock/devices','/api/risk-workbench'].includes(r.path)).length,0,'viewer navigation never attempts protected operations');
-  await readPage.screenshot({path:path.join(output,'fayo-readonly-390.png'),fullPage:false});
-  await readPage.getByRole('button',{name:'账户与授权',exact:true}).click();
-  await readPage.getByRole('dialog',{name:'身份与访问',exact:true}).getByRole('button',{name:'切换登录身份',exact:true}).click();
-  await readPage.locator('.fy-gate').waitFor({state:'visible'});
-  assert.equal(await readPage.evaluate(()=>localStorage.getItem('qd_device')),null,'switching identity clears the prior device session');
-  assert.equal(await readPage.locator('.fy-stock-card,.fy-stock-drawer').count(),0,'switching identity physically clears the previous research views');
-  report.push({kind:'readonly',width:390,checks:['restricted-features-explained','no-private-endpoint-attempt','valid-reader-session-retained','native-identity-switch','prior-session-and-views-cleared']});
-  await reader.close();
-  const desktopReader=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
-  await desktopReader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
-  const desktopReadPage=await desktopReader.newPage(),desktopReaderStart=requests.length;
-  await desktopReadPage.goto(origin+'/#/settings/channels');
-  await desktopReadPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
-  assert.equal(requests.slice(desktopReaderStart).filter(r=>r.path==='/api/settings/feishu').length,0,'desktop viewer also never reads private channel configuration');
-  await desktopReader.close();
-
+  // A viewer credential from a prior installation cannot load product data.
   phase='normal';role='edit';
+  for(const [width,entry] of [[390,'/m'],[1366,'/#/settings/channels']]){
+   const reader=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+   await reader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
+   const readPage=await reader.newPage(),readerStart=requests.length;
+   await readPage.goto(origin+entry);await readPage.locator('.fy-gate').waitFor({state:'visible'});
+   assert.equal(await readPage.locator('.fy-header,.fy-reference-home').count(),0);
+   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0);
+   assert.doesNotMatch(await readPage.locator('body').innerText(),/切换登录身份|只读口令|只读密码|访客登录|共享链接/);
+   assert.equal(await readPage.evaluate(()=>!!(localStorage.qd_role||localStorage.qd_device||localStorage.qd_token)),false);
+   assert.ok(requests.slice(readerStart).every(r=>r.path==='/api/lock/status'&&r.method==='GET'&&!r.authorization),
+     'retired viewer must never request a private endpoint or transmit the old session');
+   report.push({kind:'retired-viewer-denied',width,checks:['login-required','old-session-cleared','no-private-endpoint-attempt']});
+   await reader.close();
+  }
+
   const anonymous=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),gatePage=await anonymous.newPage();
   await gatePage.goto(origin+'/');await gatePage.locator('.fy-gate').waitFor({state:'visible'});
   assert.equal(await gatePage.locator('.fy-header').count(),0,'anonymous users receive the new gate before market/account views');

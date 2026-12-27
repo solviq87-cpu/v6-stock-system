@@ -38,7 +38,7 @@ import { concentration, riskAlert, regressionVerdict, canTradeView }
   from '../public/nova/takeover-04.mjs';
 
 const SECRET = 'batch22-secret-0123456789-abcdefghij-klmnop';
-const mkAuth = (opts = {}) => createServerAuth({ secret: SECRET, ...opts });
+const mkAuth = (opts = {}) => createServerAuth({ ownerSubject: 'u1', secret: SECRET, ...opts });
 
 // ---------- H1 信封拒绝变体 ----------
 test('H1 负标志/正标志false/status同义词/复合code/freshness 判拒绝', () => {
@@ -471,7 +471,7 @@ test('P1 占键等待期吊销不 apply；P11 authority 等待期吊销同', asy
   assert.equal(r.ok, false);
 
   const auth2 = mkAuth();
-  const s2 = auth2.createSession({ sub: 'u2', role: 'edit',
+  const s2 = auth2.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] }).session;
   let applied2 = 0;
   const ex2 = createWriteExecutor({ store: createMemoryIdempotencyStore(),
@@ -487,7 +487,7 @@ test('P1 占键等待期吊销不 apply；P11 authority 等待期吊销同', asy
 
 test('P4 POST 写中 ownership 移除不 verified；P13 ack-not-existed', async () => {
   const auth = mkAuth();
-  const { session } = auth.createSession({ sub: 'u3', role: 'edit',
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   let owned = true;
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),
@@ -515,7 +515,7 @@ test('P4 POST 写中 ownership 移除不 verified；P13 ack-not-existed', async 
 
 test('P6 settled 分支 release hang 不挂请求', async () => {
   const auth = mkAuth();
-  const { session } = auth.createSession({ sub: 'u4', role: 'edit',
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   const store = createMemoryIdempotencyStore();
   const inner = createWriteExecutor({ store,
@@ -544,7 +544,7 @@ test('P6 settled 分支 release hang 不挂请求', async () => {
 
 test('P8 毒化幂等记录 getter 不 throw，fail-closed', async () => {
   const auth = mkAuth();
-  const { session } = auth.createSession({ sub: 'u7', role: 'edit',
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   const poison = {};
   Object.defineProperty(poison, 'expiresAt',
@@ -572,7 +572,7 @@ test('P7 store 篡改签发拒绝；revoke 落盘失败 verify 不复活', () =>
       accountIds: [...(rec.accountIds ?? []), 'VICTIM'],
       expiresAt: rec.expiresAt + 10 * 365 * 24 * 3600_000 }); } };
   const auth = mkAuth({ sessionStore: tamper });
-  assert.throws(() => auth.createSession({ sub: 'u5', role: 'edit',
+  assert.throws(() => auth.createSession({ sub: 'u1', role: 'edit',
     ttlMs: 60000, accountIds: ['A'] }));
 
   const map2 = new Map();
@@ -581,7 +581,7 @@ test('P7 store 篡改签发拒绝；revoke 落盘失败 verify 不复活', () =>
     set: (k, rec) => { if (rec.revoked) throw new Error('db down');
       map2.set(k, rec); } };
   const auth2 = mkAuth({ sessionStore: flaky });
-  const { token, session } = auth2.createSession({ sub: 'u6', role: 'edit',
+  const { token, session } = auth2.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   assert.equal(auth2.revokeSession(session.sid), false);
   assert.equal(auth2.verifyToken(token).ok, false);
@@ -593,7 +593,7 @@ test('P7b 签发后 store 篡改 accounts/过期，verifyToken 拒绝', () => {
     delete: (k) => map.delete(k), entries: () => [...map.entries()],
     set: (k, rec) => map.set(k, rec) };
   const auth = mkAuth({ sessionStore: store });
-  const { token, session } = auth.createSession({ sub: 'u8', role: 'edit',
+  const { token, session } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   const rec = map.get(session.sid);
   map.set(session.sid, { ...rec, accountIds: ['A', 'VICTIM'] });
@@ -610,7 +610,7 @@ test('P4 GET 读中账户移除不透传；P9 GET 敏感键剥离', async () => 
     delete: (k) => map.delete(k), entries: () => [...map.entries()],
     set: (k, rec) => map.set(k, rec) };
   const auth = mkAuth({ sessionStore: store });
-  const { token, session } = auth.createSession({ sub: 'u9', role: 'view',
+  const { token, session } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority });
   const handler = createServerHandler({ auth, writeExecutor: ex,
@@ -624,7 +624,7 @@ test('P4 GET 读中账户移除不透传；P9 GET 敏感键剥离', async () => 
   assert.equal(r.status, 403);
 
   const auth2 = mkAuth();
-  const s2 = auth2.createSession({ sub: 'u10', role: 'edit',
+  const s2 = auth2.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['A'] });
   const ex2 = createWriteExecutor({
     sessionAuthority: auth2.sessionAuthority });

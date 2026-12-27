@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // P3-A 隔离环 role 入口门 + 串项声明守卫（红队高，2026-12-19）。
 // 此前 role 门只在 hub 异步入口：直调各隔离环（runP3aIdem /
 // runLockWriteLoop / runQueryIsolated 默认 edit 等）无角色即内部
@@ -135,6 +136,7 @@ export function checkP3aClaims(input = {}) {
     input && typeof input === 'object' && !Array.isArray(input)
       ? input : {};
   const reject = (reason) => ({ ok: false, role: 'unknown', reason });
+  if (retiredOwnerItem(id)) return {...reject('原共享条件已撤销，零调用，不计通过'),state:'retired',identityVerified:false};
   if (typeof opts === 'string') opts = { role: opts };
   for (const [v, where] of [[payload, 'payload'], [opts, 'opts']]) {
     if (v == null) continue;

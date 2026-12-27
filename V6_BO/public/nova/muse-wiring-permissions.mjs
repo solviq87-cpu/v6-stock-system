@@ -1,33 +1,63 @@
 // 权限单一真源（cards/runtime/write/preview 共用，禁止各处再抄一份白名单）。
 // 口径：默认拒绝。未知角色/未知路由/未知方法一律拒绝；
-// view 仅白名单读路由且非编辑路由；edit 仅白名单读路由 + 白名单写路由。
-export const normalizeRole = (r) => (r === 'edit' ? 'edit' : r === 'view' ? 'view' : 'unknown');
+// edit 为已认证所有者。READ_ONLY_ROUTES 表示 GET 请求，不再定义观看身份。
+export const normalizeRole = r => r === 'edit' ? 'edit' : 'unknown';
 
-// 编辑角色才可读的 GET 路由（查看者不发请求）。
-const EDIT_ONLY_SET = new Set([
-  '/api/config', '/api/holdings', '/api/holdings/ops', '/api/risk-workbench',
-  '/api/fast-stock-moves/watch', '/api/investment-assistant', '/api/investment-assistant/history',
-  '/api/lock/devices', '/api/lock/pending-list', '/api/research/deep/capital-policy',
-  '/api/decision-center/pick-review', '/api/decision-center/account-summary',
-  '/api/research/evidence-workbench', '/api/paper', '/api/paper/ledger',
-  '/api/paper/execution-score', '/api/paper/execution-report', '/api/learn-status',
-  '/api/learnall-status', '/api/learn-fused', '/api/research/workspace',
-  '/api/research/shortline', '/api/research/strategy36', '/api/research/adaptive-latest',
-  '/api/research/agent-status', '/api/research/learning-runtime', '/api/research/capabilities',
-  '/api/research/stock-observation-status', '/api/research/stock-observations',
-  '/api/research/stock-memory', '/api/research/public-sectors', '/api/research/automatic-evidence',
-  '/api/research/deep', '/api/signals/evidence', '/api/close-review-evidence',
-  '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/release/requests', // RT095 期望 V 与主工程联检「查看者不查编辑池」冲突，待主工程裁决，不擅自放开
-  '/api/push-log', '/api/lock/phone', '/api/opportunity-radar/receiver',
-  '/api/system/readiness', // RT102：期望 E，查看角色不得可达（曾越权泄漏）
-  '/api/research/news-evidence', // RT076：期望 E，查看角色不得可达（第二批红蓝发现越权泄漏）
-  '/api/research/recon-health-readback', // 中央集成4：研究样本回读裁决，edit-only
-  '/api/paper/ledger-recon-readback', // 中央集成4：双账回读金额裁决，edit-only
-  '/api/research/risk-center', // wave20：风险中心 FN091，edit-only（此前漏登记致四域不可达）
-  '/api/lock/pending-status', '/api/devices', // 116攻坚建议登记：待批准/在线设备敏感，与 lock/devices 同 edit-only，待主工程定版确认
+// P1-B receives explicit host permissions, never permissions in a payload.
+// E is the sole account grant. M additionally restricts a market contract.
+// V is retained in the historical contract tables only, never as a grant.
+export function isolatedOwnerPermissions(ctx) {
+  try {
+    if (!ctx || typeof ctx !== 'object' || Array.isArray(ctx)) return [];
+    const fields = Object.getOwnPropertyDescriptors(ctx);
+    const accountId = fields.accountId?.value;
+    if (typeof accountId !== 'string' || !accountId.trim()) return [];
+    for (const key of ['role', 'sessionRole'])
+      if (key in ctx && fields[key]?.value !== 'edit') return [];
+    const raw = fields.permissions?.value;
+    if (!Array.isArray(raw) || raw.length > 3) return [];
+    const permissions = new Set();
+    for (let i = 0; i < raw.length; i++) {
+      const perm = Object.getOwnPropertyDescriptor(raw, i)?.value;
+      if (!['V', 'E', 'M'].includes(perm)) return [];
+      if (perm !== 'V') permissions.add(perm);
+    }
+    return permissions.has('E') ? [...permissions] : [];
+  } catch { return []; }
+}
+
+// Only for the in-memory archive verifier. This grants no server privileges,
+// performs no request and cannot authenticate a browser or an API caller.
+export function archiveSessionRole(session) {
+  try {
+    if (!session || typeof session !== 'object' || Array.isArray(session)) return 'unknown';
+    const fields = Object.getOwnPropertyDescriptors(session);
+    if (fields.role?.value !== 'edit' || fields.authenticated?.value !== true ||
+        ('sessionRole' in session && fields.sessionRole?.value !== 'edit')) return 'unknown';
+    return 'edit';
+  } catch { return 'unknown'; }
+}
+
+// Retain the original item numbers for comparison with #168. A historical
+// payload must never reactivate a retired action or count as a current pass.
+export const RETIRED_OWNER_FIELDS = Object.freeze(['FD050','FD083','FD084']);
+export const RETIRED_OWNER_ITEMS = Object.freeze([
+  'FN055','FN056','FN060','FN072',...RETIRED_OWNER_FIELDS,
+  'FD059','FD060','FD061','FD062','FD063','FD064','FD065','RT032','RT033',
 ]);
+export function retiredOwnerItem(id) {
+  return typeof id==='string' && RETIRED_OWNER_ITEMS.includes(id.trim().toUpperCase());
+}
+export function retiredOwnerRoute(route) {
+  return route==='/api/lock/pending-list' || route==='/api/lock/pending-approve' ||
+    route==='/api/lock/pending-status' || route==='/api/feishu/probe';
+}
+export function retiredOwnerField(route, field) {
+  return route==='/api/lock/status' && field==='hasViewPassword' ||
+    route==='/api/lock/devices' && (field==='items[].idleLeftHours' || field==='viewIdleHours') ||
+    retiredOwnerRoute(route);
+}
 
-// 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。
 const READ_ONLY_SET = new Set([
   '/api/state', '/api/mobile-digest', '/api/diag', '/api/quant-picks', '/api/auction-resonance',
   '/api/intraday-strong', '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/v6/matches',
@@ -47,21 +77,19 @@ const READ_ONLY_SET = new Set([
   '/api/research/stock-observations', '/api/research/stock-memory', '/api/research/public-sectors',
   '/api/research/automatic-evidence', '/api/research/deep', '/api/signals/evidence',
   '/api/close-review-evidence', '/api/system/readiness', '/api/release/requests', '/api/backtest/result',
-  '/api/lock/pending-list', // 写回读路由：edit-only（上表），不在只读表则回读永远 403
   '/api/research/recon-health-readback', '/api/paper/ledger-recon-readback', // 中央集成4 回读裁决（edit-only，上表）
   '/api/research/risk-center', // wave20 FN091（edit-only，上表）
-  '/api/lock/pending-status', '/api/devices', // 116攻坚 FN072/FN048（edit-only，上表）
+  '/api/devices',
 ]);
 
-// 写路由（POST，edit 专属）。其中 lock/pending-approve、lock/revoke、lock/devices 为敏感写，须后台真实身份校验，前端守卫不构成权限。
-const SENSITIVE_WRITE_SET = new Set(['/api/lock/pending-approve','/api/lock/revoke','/api/lock/devices']);
+// 设备写操作须由所有者确认，真实权限由服务端独立校验。
+const SENSITIVE_WRITE_SET = new Set(['/api/lock/revoke','/api/lock/devices']);
 export const WRITE_ROUTES = Object.freeze([
   '/api/backtest',
   '/api/holdings',
   '/api/fast-stock-moves/watch',
   '/api/opportunity-radar/receiver',
   '/api/risk-workbench/alerts',
-  '/api/lock/pending-approve',
   '/api/lock/revoke',
   '/api/lock/devices',
   '/api/paper',
@@ -88,8 +116,8 @@ function immutableSetFacade(inner) {
   };
   return Object.freeze(facade);
 }
-export const EDIT_ONLY_ROUTES = immutableSetFacade(EDIT_ONLY_SET);
 export const READ_ONLY_ROUTES = immutableSetFacade(READ_ONLY_SET);
+export const EDIT_ONLY_ROUTES = READ_ONLY_ROUTES;
 export const SENSITIVE_WRITE_ROUTES = immutableSetFacade(SENSITIVE_WRITE_SET);
 export const WRITE_ROUTE_SET = immutableSetFacade(WRITE_ROUTE_SET_INNER);
 export const LOCAL_ONLY_ROUTES = immutableSetFacade(LOCAL_ONLY_SET);
@@ -105,20 +133,9 @@ export function permissionFor(role, method, route) {
   if (typeof route !== 'string') return deny('unknown-route');
   const m = method.trim().toUpperCase();
   const path = route.split('?')[0].split('#')[0];
-  if (r === 'unknown') return deny('unknown-role');
-  if (!path.startsWith('/')) return deny('unknown-route');
-  if (LOCAL_ONLY_SET.has(path)) {
-    if (m !== 'GET' && m !== 'POST') return deny('unknown-method');
-    return r === 'edit' ? grant() : deny('write-requires-edit');
-  }
-  if (m === 'GET') {
-    if (!READ_ONLY_SET.has(path)) return deny('unknown-route');
-    if (EDIT_ONLY_SET.has(path) && r !== 'edit') return deny('edit-only-route');
-    return grant();
-  }
-  if (m === 'POST') {
-    if (!WRITE_ROUTE_SET_INNER.has(path)) return deny('unknown-route');
-    return r === 'edit' ? grant() : deny('write-requires-edit');
-  }
+  if (r !== 'edit') return deny('unknown-role');
+  if (LOCAL_ONLY_SET.has(path)) return m === 'GET' || m === 'POST' ? grant() : deny('unknown-method');
+  if (m === 'GET') return READ_ONLY_SET.has(path) ? grant() : deny('unknown-route');
+  if (m === 'POST') return WRITE_ROUTE_SET_INNER.has(path) ? grant() : deny('unknown-route');
   return deny('unknown-method');
 }

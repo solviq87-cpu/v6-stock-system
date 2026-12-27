@@ -61,7 +61,8 @@ test('research and route guards',()=>{
   assert.equal(researchActionGuard('capture','edit').auto,false);
   assert.equal(RT_ROUTES.length,10);
   const rt=RT_ROUTES.find(r=>r.id==='RT022');
-  assert.equal(routeGuard(rt,'view','GET').allowed,true);
+  assert.equal(routeGuard(rt,'view','GET').allowed,false);
+  assert.equal(routeGuard(rt,'edit','GET').allowed,true);
   assert.equal(routeGuard(rt,'view','POST').allowed,false);
   const e=RT_ROUTES.find(r=>r.requiredRole==='E');
   assert.equal(routeGuard(e,'view','GET').allowed,false);

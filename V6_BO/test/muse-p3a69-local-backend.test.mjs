@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // P3-A69 本地后端写执行专项（任务G）：69=19+pool35+sensitive15
 // 在同一隔离账号本地后端真执行+回读+权限校验，零真实 POST。
 // 原反例：同步只分类/异步只展示 mock、无持久状态、view/冒充
@@ -13,15 +14,15 @@ import { dispatchP3a69LocalBackend, P3A69_LOCAL_WIRING as HUB_WIRING }
 const OWNER = { accountId: 'isolated-owner', role: 'edit' };
 const VIEWER = { accountId: 'isolated-viewer', role: 'view' };
 
-test('G1 69条本地后端全执行+回读,分档状态如实,零真实', () => {
+test('G1 原69条中61条本地执行和回读，8条取消,分档状态如实,零真实', () => {
   const b = createP3a69LocalBackend();
   const s = b.summary(OWNER);
   assert.equal(s.total, 69);
-  assert.equal(s.okCount, 69);
-  assert.equal(s.applyCount, 69);
+  assert.equal(s.okCount, 61);
+  assert.equal(s.applyCount, 61);
   assert.deepEqual(s.byTier, { lockDryRun: 4, queryRead: 15,
     poolResponse: 35, sensitive15: 15 });
-  assert.deepEqual(s.byState, { done: 4, 'isolated-query-ok': 15,
+  assert.deepEqual(s.byState, { retired:8,done:2,'isolated-query-ok':9,
     'response-ok': 35, 'isolated-ok': 15 });
   assert.equal(s.realPost, false);
   assert.equal(s.countsAsReal, false);
@@ -29,6 +30,10 @@ test('G1 69条本地后端全执行+回读,分档状态如实,零真实', () => 
   assert.equal(P3A69_LOCAL_WIRING.convertibleToComplete,
     'isolated-layer-only');
   for (const r of s.results) {
+    if(retiredOwnerItem(r.id)){
+      assert.equal(r.ok,false,r.id);assert.equal(r.state,'retired',r.id);
+      assert.equal(r.applyCount,0);assert.equal(b.readback(r.id,OWNER).state,'retired');continue;
+    }
     assert.equal(r.ok, true, r.id);
     assert.equal(r.execution, 'local-backend', r.id);
     assert.equal(r.writeState, 'local-isolated-executed', r.id);
@@ -40,28 +45,25 @@ test('G1 69条本地后端全执行+回读,分档状态如实,零真实', () => 
     assert.equal(back.ok, true, `${r.id} readback`);
     assert.equal(back.state, 'readback-ok', r.id);
   }
-  // 状态真落本地：待审批 r1/r2 已处理、d-old 已清理、d1 已撤销
-  const q = b.execute('FD059', undefined, OWNER,
-    { idempotencyKey: 'g1-pending-after' });
-  assert.equal(q.readback.list.some((x) => x.req === 'r1'), false);
-  assert.equal(q.readback.stats.pending, q.readback.list.length);
+  assert.deepEqual(b.accountIds,['isolated-owner']);
+  assert.throws(()=>createP3a69LocalBackend({accounts:[VIEWER]}),/注册非法/);
 });
 
 test('G2 幂等重放零重复apply,同键异载荷conflict,缺省重提重放', () => {
   const b = createP3a69LocalBackend();
   const s1 = b.summary(OWNER);
   const s2 = b.summary(OWNER);
-  assert.equal(s2.okCount, 69);
+  assert.equal(s2.okCount, 61);
   assert.equal(s2.applyCount, 0);
-  assert.ok(s2.results.every((r) => r.replayed));
-  assert.equal(b.stats()['isolated-owner'].applyTotal, 69);
+  assert.ok(s2.results.every(r=>retiredOwnerItem(r.id)?!r.replayed:r.replayed));
+  assert.equal(b.stats()['isolated-owner'].applyTotal, 61);
   const conflict = b.execute('FD187', { tradeDay: '20261218' }, OWNER);
   assert.equal(conflict.state, 'conflict');
   assert.equal(conflict.applyCount, 0);
   const badKey = b.execute('FD188', undefined, OWNER,
     { idempotencyKey: 'bad key!' });
   assert.equal(badKey.state, 'invalid');
-  assert.equal(s1.applyCount, 69);
+  assert.equal(s1.applyCount, 61);
 });
 
 test('G3 权限校验:view/未注册/冒充edit/正文自报身份全拒零落库', () => {
@@ -70,18 +72,18 @@ test('G3 权限校验:view/未注册/冒充edit/正文自报身份全拒零落�
       { accountId: 'isolated-viewer', role: 'edit' },
       { accountId: 'nobody', role: 'edit' },
       { accountId: 'isolated-owner' }, null, 'edit']) {
-    const r = b.execute('FD064', undefined, ctx);
+    const r = b.execute('FD085', undefined, ctx);
     assert.equal(r.ok, false, JSON.stringify(ctx));
     assert.equal(r.state, 'forbidden', JSON.stringify(ctx));
     assert.equal(r.applyCount, 0);
   }
   assert.equal(b.stats()['isolated-owner'].applyTotal, 0);
   // 正文自报账号/串项 id 拒绝；FD086 设备 id 为业务字段放行
-  assert.equal(b.execute('FD064',
-    { req: 'r1', allow: true, accountId: 'isolated-owner' },
+  assert.equal(b.execute('FD085',
+    { action:'prune', accountId: 'isolated-owner' },
     OWNER).state, 'rejected');
-  assert.equal(b.execute('FD064',
-    { req: 'r1', allow: true, id: 'FD999' }, OWNER).state,
+  assert.equal(b.execute('FD085',
+    { action:'prune', id:'FD999' }, OWNER).state,
     'rejected');
   assert.equal(b.execute('FD086', { id: 'd1' }, OWNER).ok, true);
   // 访问器 ctx 拒绝不触发 getter
@@ -90,7 +92,7 @@ test('G3 权限校验:view/未注册/冒充edit/正文自报身份全拒零落�
   Object.defineProperty(evil, 'accountId',
     { get() { touched = true; return 'isolated-owner'; } });
   evil.role = 'edit';
-  assert.equal(b.execute('FD065', undefined, evil).state,
+  assert.equal(b.execute('FD086', undefined, evil).state,
     'forbidden');
   assert.equal(touched, false);
 });
@@ -99,7 +101,7 @@ test('G4 跨账号隔离:同键各自apply,串读forbidden,sensitive回读须edi
   const b = createP3a69LocalBackend({ accounts: [
     { accountId: 'a1', role: 'edit' },
     { accountId: 'a2', role: 'edit' },
-    { accountId: 'a3', role: 'view' }] });
+  ] });
   const c1 = { accountId: 'a1', role: 'edit' };
   const c2 = { accountId: 'a2', role: 'edit' };
   assert.equal(b.execute('FD187', undefined, c1).ok, true);
@@ -181,16 +183,20 @@ const B5 = ['FD064', 'FD065', 'FD085', 'FD086', 'FN055', 'FD059',
   'FD060', 'FD061', 'FD062', 'FD063', 'FN086', 'FN087', 'FD093',
   'FD094', 'FD095', 'FN093', 'FN108', 'FN101', 'FN105'];
 
-test('W07-1 B5 19逐条本地执行+独立回读,跨账号/未执行/view全拒', () => {
+test('W07-1 B5 原19条中现行11条逐条本地执行+独立回读,跨账号/未执行/view全拒', () => {
   const b = createP3a69LocalBackend({ accounts: [
     { accountId: 'w7-a', role: 'edit' },
     { accountId: 'w7-b', role: 'edit' },
-    { accountId: 'w7-v', role: 'view' }] });
+  ] });
   const A = { accountId: 'w7-a', role: 'edit' };
   const B = { accountId: 'w7-b', role: 'edit' };
   const V = { accountId: 'w7-v', role: 'view' };
   for (const id of B5) {
     const r = b.execute(id, undefined, A);
+    if(retiredOwnerItem(id)){
+      assert.equal(r.state,'retired');assert.equal(r.applyCount,0);
+      assert.equal(b.readback(id,A).state,'retired');continue;
+    }
     assert.equal(r.ok, true, id);
     assert.equal(r.applyCount, 1, id);
     assert.equal(r.proof, 'isolated', id);
@@ -207,18 +213,18 @@ test('W07-1 B5 19逐条本地执行+独立回读,跨账号/未执行/view全拒'
       { ownerAccountId: 'w7-a' }).state, 'forbidden', id);
     assert.equal(b.execute(id, undefined, V).state, 'forbidden', id);
   }
-  assert.equal(b.stats()['w7-a'].applyTotal, 19);
+  assert.equal(b.stats()['w7-a'].applyTotal, 11);
   assert.equal(b.stats()['w7-b'].applyTotal, 0);
-  assert.equal(b.stats()['w7-v'].applyTotal, 0);
-  // B 独立执行同 19 条各自落状态（同缺省键不串账），互不影响
+  assert.equal(Object.hasOwn(b.stats(),'w7-v'),false);
+  // B 独立执行同 11 条各自落状态（同缺省键不串账），互不影响
   for (const id of B5)
-    assert.equal(b.execute(id, undefined, B).ok, true, `B ${id}`);
-  assert.equal(b.stats()['w7-b'].applyTotal, 19);
-  assert.equal(b.readback('FD064', A).ok, true);
-  assert.equal(b.readback('FD064', B).ok, true);
+    assert.equal(b.execute(id, undefined, B).ok,!retiredOwnerItem(id), `B ${id}`);
+  assert.equal(b.stats()['w7-b'].applyTotal, 11);
+  assert.equal(b.readback('FD086', A).ok, true);
+  assert.equal(b.readback('FD086', B).ok, true);
 });
 
-test('W07-2 query15正文严格校验:原反例不崩溃不造值零落库可重试', () => {
+test('W07-2 query正文严格校验:原反例不崩溃不造值零落库可重试', () => {
   const b = createP3a69LocalBackend();
   const cases = [
     ['FN093', { factorIds: 'f1', day: '2026-12-19' }, 'invalid'],
@@ -235,7 +241,7 @@ test('W07-2 query15正文严格校验:原反例不崩溃不造值零落库可重
     ['FN101', {}, 'invalid'],
     ['FN101', { modelId: '' }, 'invalid'],
     ['FN101', { modelId: 'nope' }, 'not-found'],
-    ['FD059', { evil: 1 }, 'invalid'],
+    ['FD059', { evil: 1 }, 'retired'],
   ];
   cases.forEach(([id, body, state], i) => {
     const r = b.execute(id, body, OWNER,
@@ -253,45 +259,17 @@ test('W07-2 query15正文严格校验:原反例不崩溃不造值零落库可重
   assert.equal(retry.fieldValue, '银行');
 });
 
-test('W07-3 lock结论语义:allow:false不报approved,反结论conflict', () => {
-  const b = createP3a69LocalBackend();
-  const no = b.execute('FD064', { req: 'r1', allow: false }, OWNER);
-  assert.equal(no.ok, true);
-  assert.equal(no.ack.approved, false);
-  assert.equal(no.fieldValue, false);
-  const flip = b.execute('FD064', { req: 'r1', allow: true }, OWNER,
-    { idempotencyKey: 'w07-flip-key' });
-  assert.equal(flip.state, 'conflict');
-  assert.equal(flip.applyCount, 0);
-  const again = b.execute('FD065', { req: 'r1', allow: false },
-    OWNER, { idempotencyKey: 'w07-again-key' });
-  assert.equal(again.ok, true);
-  assert.equal(again.applyCount, 0);
-  assert.equal(again.ack.approved, false);
-  assert.equal(again.ack.name, 'dev-a');
-});
-
-test('W07-4 pending回读现取当前状态,清空后行字段missing不填假', () => {
-  const b = createP3a69LocalBackend();
-  assert.equal(b.execute('FN055', undefined, OWNER).fieldValue, 3);
-  assert.equal(b.execute('FD059', undefined, OWNER,
-    { idempotencyKey: 'w07-pend-1' }).fieldValue, 'r1');
-  b.execute('FD064', undefined, OWNER); // 处理 r1
-  // 独立回读反映当前状态（2 条/r2），非执行时快照（3 条/r1）
-  assert.equal(b.readback('FN055', OWNER).fieldValue, 2);
-  assert.equal(b.readback('FD059', OWNER).fieldValue, 'r2');
-  b.execute('FD065', undefined, OWNER); // 处理 r2
-  b.execute('FD064', { req: 'r3', allow: true }, OWNER,
-    { idempotencyKey: 'w07-pend-r3' });
-  // 待审批清空：stats 如实 0，行字段查询 missing 零落库
-  const zero = b.execute('FN055', {}, OWNER,
-    { idempotencyKey: 'w07-pend-zero' });
-  assert.equal(zero.ok, true);
-  assert.equal(zero.fieldValue, 0);
-  const miss = b.execute('FD059', {}, OWNER,
-    { idempotencyKey: 'w07-pend-miss' });
-  assert.equal(miss.state, 'missing');
-  assert.equal(miss.ok, false);
-  assert.equal(miss.applyCount, 0);
-  assert.equal(b.readback('FD059', OWNER).ok, false);
+test('withdrawn approval bodies, decisions and pending queries are inert and cannot create an idempotency entry',()=>{
+  const b=createP3a69LocalBackend();
+  for(const id of B5.filter(retiredOwnerItem)){
+    for(const body of [undefined,{}, {req:'r1',allow:true},{req:'r1',allow:false}]){
+      const response=b.execute(id,body,OWNER,{idempotencyKey:'no-approval-write'});
+      assert.equal(response.state,'retired');assert.equal(response.ok,false);
+      assert.equal(response.applyCount,0);assert.equal(response.ack,undefined);
+      assert.equal(b.readback(id,OWNER).state,'retired');
+    }
+  }
+  assert.equal(b.stats()['isolated-owner'].ledgerSize,0);
+  assert.equal(b.stats()['isolated-owner'].applyTotal,0);
+  assert.equal(b.execute('FD086',{id:'d1'},OWNER,{idempotencyKey:'no-approval-write'}).ok,true);
 });

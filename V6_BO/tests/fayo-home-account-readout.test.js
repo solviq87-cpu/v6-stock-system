@@ -23,13 +23,13 @@ test('an unavailable private source cannot turn into zero or discard a different
  for(const key of ['positions','pre','notice'])assert.deepEqual(result[key],{state:'unavailable'});
  assert.equal(result.pool.count,0);
 });
-test('normal private HTTP route returns separate projections and denies the read-only viewer',async t=>{
+test('normal private HTTP route returns separate projections and rejects a retired viewer token',async t=>{
  const server=await createFixture({count:0});t.after(()=>server.close());
  const reply=await server.request('/api/decision-center/account-summary');
  assert.equal(reply.body.ok,true);assert.equal(reply.body.summary.positions.state,'empty');
  assert.equal(reply.body.summary.pre.state,'empty');
  const seen=await server.request('/api/decision-center/account-summary','GET',null,server.viewerToken);
- const body=seen.body;assert.equal(body.readOnly,true);assert.equal(body.locked,true);assert.notEqual(body.ok,true);assert.equal(body.summary,undefined);
+ const body=seen.body;assert.equal(seen.status,403);assert.equal(body.needPassword,true);assert.equal(body.locked,true);assert.notEqual(body.ok,true);assert.equal(body.summary,undefined);
 });
 
 test('news summary respects original receipt times and withdrawals across versions',async()=>{
@@ -54,7 +54,11 @@ test('the native research card distinguishes an absent market from a genuine zer
    S.marketBreadthScore=0;S.indexTrendScore='0';S.marketVolumeScore=60;S.sentimentScore=50;S.volatilityScore=50;S.marketRiskScore=35;
    S.backtest={总样本:0};S.backtestRecordedAt=1234567890;S.backtestPending=true;
   }`)});t.after(()=>server.close());
- const get=async path=>(await server.request(path,'GET',null,server.viewerToken)).body;
+ const get=async path=>(await server.request(path)).body;
+ for(const route of ['/api/strategy/dashboard','/api/reference-strategy-stats','/api/backtest/result']){
+  const denied=await server.request(route,'GET',null,server.viewerToken);
+  assert.equal(denied.status,403);assert.equal(denied.body.locked,true);
+ }
  const missing=await get('/api/strategy/dashboard');assert.equal(missing.regime,null);assert.equal(missing.ok,false);assert.equal(missing.code,'MARKET_INPUTS_INCOMPLETE');
  assert.equal(missing.market.breadthScore,null);assert.ok(missing.evidence.missing.includes('breadthScore'));assert.deepEqual(missing.items,[]);
  const zero=await get('/api/strategy/dashboard?scenario=known-zero');assert.equal(zero.market.breadthScore,0);

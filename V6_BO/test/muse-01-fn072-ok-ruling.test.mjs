@@ -19,34 +19,28 @@ const assertCapped = (r) => {
   assert.equal(r.formallyAcceptedNew, 0);
 };
 
-test('裁决A: FN072 ready 统一派生 ok:true, hub 离线绿不签收', () => {
+test('FN072 已取消，历史载荷不能得出通过结论', () => {
   const payload = { pendingCount: 1,
     oldestPendingAt: '2026-12-19T09:00:00Z' };
   const owner = dispatchP1a('FN072', payload, NOW);
-  assert.equal(owner.state, 'ready');
-  assert.equal(owner.ok, true);
+  assert.equal(owner.state, 'retired');
+  assert.equal(owner.ok, false);
   assertCapped(owner);
   const shape = dispatchHubShape('FN072', payload, NOW);
-  assert.equal(shape.verdict, 'ok');
-  assert.equal(shape.green, true);
-  assert.equal(shape.ok, true);
+  assert.equal(shape.verdict, 'undecided');
+  assert.equal(shape.green, false);
   assert.equal(shape.acceptance, 'not-formally-accepted');
   assert.equal(shape.signoffDelta, 0);
 });
 
-test('裁决A: conflict/missing ok:false 不洗白', () => {
-  const conflict = { pendingCount: 0,
-    oldestPendingAt: '2026-12-19T09:00:00Z' };
-  const bad = dispatchP1a('FN072', conflict, NOW);
-  assert.equal(bad.state, 'conflict');
-  assert.equal(bad.ok, false);
-  assertCapped(bad);
-  assert.equal(dispatchHubShape('FN072', conflict, NOW).verdict,
-    'rejected');
-  const empty = dispatchP1a('FN072', {}, NOW);
-  assert.equal(empty.state, 'missing');
-  assert.equal(empty.ok, false);
-  assert.equal(dispatchHubShape('FN072', {}, NOW).verdict, 'undecided');
+test('旧申请与空载荷均不能恢复已退役审批', () => {
+  for (const payload of [{pendingCount:0,oldestPendingAt:'2026-12-19T09:00:00Z'},{}]) {
+    const bad = dispatchP1a('FN072', payload, NOW);
+    assert.equal(bad.state, 'retired');
+    assert.equal(bad.ok, false);
+    assertCapped(bad);
+    assert.equal(dispatchHubShape('FN072', payload, NOW).verdict, 'undecided');
+  }
 });
 
 test('防特判: 专用53/规格63 全有布尔 ok, 同规则 ready 转绿', () => {

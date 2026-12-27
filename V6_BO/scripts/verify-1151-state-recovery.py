@@ -6,13 +6,14 @@ import os
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
-from verify_pages85 import prepare, main, local_pair, wait_for_scan, expect
+from verify_wash55 import owner_pair
+from verify_pages85 import prepare, main, wait_for_scan, expect
 
 
 def verify(browser, base, password, root):
-    editor, viewer, token, visitor, *_ = local_pair(browser, base, password)
+    editor, phone, token, mobile_token, *_ = owner_pair(browser, base, password)
     clock = (root/'replay.cjs').read_text()
-    for page in (editor, viewer):
+    for page in (editor, phone):
         page.add_init_script('(()=>{'+clock.replace('global.Date','globalThis.Date')+'})();')
     initial = wait_for_scan(editor, base, token)
     day = initial['closeScan']['day']
@@ -21,7 +22,7 @@ def verify(browser, base, password, root):
     events = root/'wash-events'
     events.write_text('')
     results = []
-    for page, role, key, path in [(editor,'edit',token,'/'),(viewer,'view',visitor,'/m')]:
+    for page, role, key, path in [(editor,'edit',token,'/'),(phone,'edit',mobile_token,'/m')]:
         errors, writes, reads = [], [], []
         page.on('pageerror', lambda e: errors.append(str(e)))
         phase = 'boot'

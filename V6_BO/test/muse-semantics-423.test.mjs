@@ -18,26 +18,30 @@ test('188 条唯一且恰覆盖 generic148+missing40', () => {
   assert.deepEqual(distribution423(), { generic: 0, missing: 40, partial: 383, total: 423, specs: 188 });
 });
 
-test('空载荷 188 条全 missing 不假成功；编号串项全拒', () => {
+test('原 188 条空载荷均不通过，其中 FN055 和 FN072 已取消；编号串项全拒', () => {
   for (const id of SEMANTICS_423_IDS) {
-    assert.equal(dispatch423(id, {}).state, 'missing', id);
+    const result=dispatch423(id, {});
+    assert.equal(result.state, ['FN055','FN072'].includes(id) ? 'rejected':'missing', id);
+    assert.equal(result.ok,false,id);
     assert.equal(dispatch423(id, { id: 'ZZZ99' }).state, 'rejected', id);
   }
   assert.equal(dispatch423('NOPE', {}).state, 'rejected');
 });
 
 test('RT32 权限矩阵与期望字母一致（RT076/RT095 已整改）', () => {
-  // 原反例：RT076 期望 E 查看可达（泄漏，已堵）；RT095 期望 V 与主工程联检
-  // 「查看者不查编辑池」冲突，安全优先不放开，dispatch 如实报不一致待裁决。
+  // 保留原字母，原查看放行条件只作取消核对，不能作为签收。
   assert.equal(permissionFor('view', 'GET', '/api/research/news-evidence').allow, false);
   assert.equal(permissionFor('view', 'GET', '/api/shortline').allow, false);
-  assert.match(dispatch423('RT095', { route: '/api/shortline', role: 'edit' }).reason, /过度拦截/);
-  for (const s of SPECS_423.filter(x => x.kind === 'route-permission' && x.id !== 'RT095')) {
+  assert.match(dispatch423('RT095', { route: '/api/shortline', role: 'edit' }).reason, /原查看条件已取消/);
+  for (const s of SPECS_423.filter(x => x.kind === 'route-permission')) {
     const r = dispatch423(s.id, { route: s.route, role: 'edit' });
-    assert.equal(r.state, 'partial', `${s.id} ${r.reason}`);
+    if (s.letter === 'V') {
+      assert.equal(r.state,'rejected',s.id);
+      assert.match(r.reason,/原查看条件已取消/,s.id);
+      assert.equal(r.ok,false,s.id);
+    } else assert.equal(r.state, 'partial', `${s.id} ${r.reason}`);
     assert.equal(dispatch423(s.id, { route: '/api/state', role: 'edit' }).state, 'rejected', s.id);
-    if (s.letter === 'E')
-      assert.equal(dispatch423(s.id, { route: s.route, role: 'view' }).state, 'rejected', s.id);
+    assert.equal(dispatch423(s.id, { route: s.route, role: 'view' }).state, 'rejected', s.id);
   }
 });
 

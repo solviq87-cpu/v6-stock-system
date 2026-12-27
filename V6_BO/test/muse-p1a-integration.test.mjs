@@ -19,12 +19,12 @@ import { M09X_IDS, extractM09x, m09Coverage }
 
 const ALL = Object.values(P1A_CLASSIFICATION).flat();
 
-test('P1-A 116 all wired via integration hub, none fake-ready', () => {
+test('P1-A 116 retained, 115 wired via integration hub, none fake-ready', () => {
   assert.equal(ALL.length, 116);
-  assert.equal(INTEGRATION_WIRED.p1a, 116);
+  assert.equal(INTEGRATION_WIRED.p1a, 115);
   for (const id of ALL) {
     const r = dispatchIntegrated(id, {});
-    assert.equal(r.wired, true, id);
+    assert.equal(r.wired, id !== 'FN072', id);
     assert.equal(r.acceptance, 'not-formally-accepted', id);
     assert.ok(r.tier, id);
     if (!P1A_EXTRACTOR_IDS.includes(id))
@@ -32,19 +32,19 @@ test('P1-A 116 all wired via integration hub, none fake-ready', () => {
   }
 });
 
-test('remaining counts: 94 code-complete / 116 extractors(53专用+63规格) / 22 external', () => {
+test('remaining counts: 93 code-complete / 115 extractors(52专用+63规格) / 1 retired / 22 external', () => {
   assert.deepEqual(p1aRemaining(), {
-    total: 116, wired: 116, extractorWired: 116,
-    dedicatedExtractorWired: 53, specExtractorWired: 63,
-    codeCompleteAwaitingIntegration: 94, extractionRemaining: 0,
+    total: 116, wired: 115, retiredIds: ['FN072'], extractorWired: 115,
+    dedicatedExtractorWired: 52, specExtractorWired: 63,
+    codeCompleteAwaitingIntegration: 93, extractionRemaining: 0,
     blockedBackendOrExternal: 22, complexExtractionWired: 22,
-    sourceOrExternalBlocked: 22, realPayloadUnverified: 116,
+    sourceOrExternalBlocked: 22, realPayloadUnverified: 115,
     formallyAcceptedNew: 0,
   });
-  assert.equal(INTEGRATION_WIRED.p1aCodeComplete, 94);
+  assert.equal(INTEGRATION_WIRED.p1aCodeComplete, 93);
   assert.equal(INTEGRATION_WIRED.p1aExtractionRemaining, 0);
   assert.equal(INTEGRATION_WIRED.p1aBlocked, 22);
-  assert.equal(INTEGRATION_WIRED.p1aExtractor, 116);
+  assert.equal(INTEGRATION_WIRED.p1aExtractor, 115);
   assert.equal(INTEGRATION_WIRED.p1a43, 43);
   assert.equal(INTEGRATION_WIRED.p1aComplexExtractionWired, 22);
   assert.equal(INTEGRATION_WIRED.p1aSourceOrExternalBlocked, 22);
@@ -160,25 +160,23 @@ test('candidate page actually calls p1a core chain + hub', () => {
 // 原反例复跑——路由表不解包、ctx 口径错位、sourceRoute 被覆盖、
 // 账本7/闭环10 孤儿、核心链只跑 REVIEW01，逐项永久回归。
 test('central1: route-table unwrap + ctx mapping via hub/live-entry', () => {
-  const table = { '/api/lock/pending-status':
-    { pendingCount: 0, nowAt: '2026-12-19T10:00:00+08:00' } };
-  const viaHub = dispatchIntegrated('FN072', table);
+  const table = { '/api/devices': { count: 0, devices: [] } };
+  const viaHub = dispatchIntegrated('FN048', table);
   assert.equal(viaHub.state, 'ready');
-  assert.equal(viaHub.sourceRoute, '/api/lock/pending-status');
+  assert.equal(viaHub.sourceRoute, '/api/devices');
   assert.equal(viaHub.payloadSource, 'route-table');
-  // 候选页同路：宿主注入路由表 → dispatchLive 计数判定 ready。
-  const mount = createLiveEntryMount({ getSessionRole: () => 'view',
+  const mount = createLiveEntryMount({ getSessionRole: () => 'edit',
     getCtx: () => ({ now: Date.parse('2026-12-19T10:00:00+08:00'),
       tradeDay: '2026-12-19', roster: null }) });
   assert.equal(mount.injectRealPayloads(table,
     { tradeDay: '2026-12-19' }).accepted, true);
-  const live = mount.dispatchLive('FN072', {});
+  const live = mount.dispatchLive('FN048', {});
   assert.equal(live.ownerRoute, 'p1a-dispatch');
   assert.equal(live.countingVerdict, 'ready');
-  // 串路由不冒充：表里只有别的路由 → missing 并列明缺哪条。
-  const wrong = dispatchP1a('FN072', { '/api/state': { pendingCount: 0 } });
+  const wrong = dispatchP1a('FN048', { '/api/state': { count: 0, devices: [] } });
   assert.equal(wrong.state, 'missing');
-  assert.ok(wrong.missing.includes('route:/api/lock/pending-status'));
+  assert.ok(wrong.missing.includes('route:/api/devices'));
+  assert.equal(dispatchP1a('FN072', {'/api/lock/pending-status': {pendingCount: 0}}).state, 'retired');
   // ctx 口径：tradeDay 锚定旧日自报不 ready；now 映射 nowAt。
   assert.equal(dispatchP1a('REVIEW01',
     { day: '2020-01-01', upCount: 1, downCount: 1, sampleTotal: 3 },
@@ -187,7 +185,7 @@ test('central1: route-table unwrap + ctx mapping via hub/live-entry', () => {
     { '/api/state': { day: '2026-12-19', upCount: 10, downCount: 5,
       sampleTotal: 20 } }, { tradeDay: '2026-12-19' }).state, 'ready');
   assert.equal(dispatchP1a('FN072', { pendingCount: 0 },
-    { now: Date.parse('2026-12-19T10:00:00+08:00') }).state, 'ready');
+    { now: Date.parse('2026-12-19T10:00:00+08:00') }).state, 'retired');
   // ctx 自相矛盾不取其一。
   assert.equal(dispatchP1a('REVIEW01',
     { day: '2026-12-19', upCount: 1, downCount: 1, sampleTotal: 3 },
@@ -201,7 +199,7 @@ test('central1: route-table unwrap + ctx mapping via hub/live-entry', () => {
 test('central1: source-route registry single source, 53 extractors', () => {
   assert.equal(Object.keys(P1A_SOURCE_ROUTES).length, 53);
   const vals = Object.values(P1A_SOURCE_ROUTES);
-  assert.equal(vals.filter(v => v === null).length, 24);
+  assert.equal(vals.filter(v => v === null).length, 25);
   assert.equal(vals.filter(Array.isArray).length, 1); // C03 七池
   assert.equal(p1aSourceRouteFor('C03').length, 7);
   assert.equal(p1aSourceRouteFor('POOL01'), null); // 已知无提取器

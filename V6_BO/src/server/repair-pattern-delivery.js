@@ -7,9 +7,11 @@ const store = require('../core/research-workspace-store');
 const {normalizeRiskReceipt} = require('../core/risk-alert-lifecycle');
 
 const DOMAIN = 'repair-pattern-delivery-v1';
-const RETRY_COOLDOWN_MS = 5 * 60000;
+// Used only when validating pre-retirement journals. No new reservation
+// may reuse an existing event, including after a gateway refusal.
+const HISTORICAL_COOLDOWN_MS = 5 * 60000;
 const QUEUE_CONFIRMATION_MS = 30000;
-const MAX_ATTEMPTS = 3;
+const HISTORICAL_MAX_ATTEMPTS = 3;
 const RECEIPT_READ_LOCK_ATTEMPTS = 4;
 const eventIdOk = value => typeof value === 'string' && /^repair-event-[a-f0-9]{28}$/.test(value);
 const signalIdOk = value => typeof value === 'string' && /^repair-[a-f0-9]{28}$/.test(value);
@@ -66,8 +68,7 @@ function projection(state, asOf) {
   const latest = attempts.at(-1) || null;
   const status = uncertain ? attempts.some(attempt => attempt.status === 'unconfirmed') || accepted ? 'unconfirmed' : 'queued' :
     accepted ? 'gateway-accepted' : latest ? 'gateway-rejected' : 'not-reserved';
-  const retryAt = attempts.length && attempts.every(attempt => attempt.status === 'gateway-rejected') && attempts.length < MAX_ATTEMPTS
-    ? Math.max(...attempts.flatMap(attempt => attempt.receipts.map(receipt => receipt.at))) + RETRY_COOLDOWN_MS : null;
+  const retryAt = null;
   return {schemaVersion: 1, domain: DOMAIN, eventId: state.eventId, eventFingerprint: state.eventFingerprint,
     event: clone(state.event), revision: state.revision, status, attempts, latest,
     attemptCount: attempts.length, retryAt, hasGatewayAcceptance, ...flags};
@@ -86,11 +87,12 @@ function decode(records, eventId, asOf) {
       if (event.eventId !== eventId || row.eventFingerprint !== fingerprint ||
           state.eventFingerprint !== null && state.eventFingerprint !== fingerprint || event.at > row.asOf ||
           ['candidate', 'confirmed'].includes(event.kind) && (event.lifecycle !== 'active' || event.validUntil === null || row.asOf >= event.validUntil) ||
-          row.attempt !== state.attempts.length + 1 || row.attempt > MAX_ATTEMPTS || row.queuedAt !== row.asOf ||
+          row.attempt !== state.attempts.length + 1 || row.attempt > HISTORICAL_MAX_ATTEMPTS || row.queuedAt !== row.asOf ||
           row.deliveryId !== store.digest([DOMAIN, eventId, fingerprint, row.attempt]))
         throw Error('修复通知预留身份或顺序无效');
       const earlier = projection(state, row.asOf);
-      if (earlier.attemptCount && (earlier.status !== 'gateway-rejected' || earlier.retryAt === null || row.asOf < earlier.retryAt))
+      if (earlier.attemptCount && (!earlier.attempts.every(a=>a.status==='gateway-rejected') ||
+          row.asOf < Math.max(...earlier.attempts.flatMap(a=>a.receipts.map(r=>r.at))) + HISTORICAL_COOLDOWN_MS))
         throw Error('修复通知存在未经确定拒绝或冷却的重复预留');
       state.eventFingerprint = fingerprint; state.event = event;
       state.attempts.push({deliveryId: row.deliveryId, eventId, eventFingerprint: fingerprint,
@@ -154,9 +156,7 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
     if (['candidate', 'confirmed'].includes(ref.kind) &&
         (ref.lifecycle !== 'active' || ref.validUntil === null || now >= ref.validUntil))
       return denied(view, 'original-repair-signal-expired-or-inactive');
-    if (view.attemptCount && view.status !== 'gateway-rejected') return denied(view, 'original-delivery-not-safe-to-repeat');
-    if (view.attemptCount >= MAX_ATTEMPTS) return denied(view, 'original-delivery-attempt-limit');
-    if (view.retryAt !== null && now < view.retryAt) return denied(view, 'original-delivery-retry-cooldown');
+    if (view.attemptCount) return denied(view, 'original-delivery-not-safe-to-repeat');
     return null;
   }
   function reserve(event, {asOf} = {}) {
@@ -235,4 +235,4 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
   return {reserve, recordReceipt, read};
 }
 
-module.exports = {DOMAIN, RETRY_COOLDOWN_MS, QUEUE_CONFIRMATION_MS, MAX_ATTEMPTS, createRepairNoticeJournal};
+module.exports = {DOMAIN, QUEUE_CONFIRMATION_MS, createRepairNoticeJournal};

@@ -71,9 +71,11 @@ test('B2 真实公开值审计登记：fetched 计 verified，缺供如实 missi
   const a = auditP1aRealPayloads({ routeTable: fetched,
     poolDenominators: supply.poolDenominators,
     payloadById: supply.supplyById, sourceKind: 'fetched' },
-    { tradeDay: D, role: 'view' });
+    { tradeDay: D, role: 'edit' });
   assert.equal(a.total, 116);
-  assert.equal(a.extractorWired, 116);
+  assert.equal(a.extractorWired, 115);
+  assert.deepEqual(a.retired, ['FN072']);
+  assert.ok(!a.verifiedIds.includes('FN072'));
   assert.deepEqual(a.extractorMissing, []);
   assert.ok(a.verifiedIds.includes('FN010'));
   assert.ok(a.verifiedIds.includes('POOL01'));
@@ -82,17 +84,17 @@ test('B2 真实公开值审计登记：fetched 计 verified，缺供如实 missi
     + a.realPayloadUnverified, 116);
   assert.equal(a.formallyAcceptedNew, 0);
   assert.ok(a.supplyNeeds.length > 0);
-  // 空审如实全 missing、verified 0
+  // 空审撤销项单列，其余 missing、verified 0
   const empty = auditP1aRealPayloads(
     { routeTable: {}, sourceKind: 'empty' }, { tradeDay: D });
-  assert.deepEqual(empty.byState, { missing: 116 });
+  assert.deepEqual(empty.byState, { missing: 115, retired: 1 });
   assert.equal(empty.realPayloadVerified, 0);
 });
 
 test('B3 mount executionSupply 来源隔离：fetched 供、manual/injected 不混拼', () => {
   const seen = [];
   const mount = createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => 'edit',
     getCtx: () => ({ tradeDay: D }),
     executionSupply: (id, meta) => {
       seen.push([id, meta?.sourceKind]);

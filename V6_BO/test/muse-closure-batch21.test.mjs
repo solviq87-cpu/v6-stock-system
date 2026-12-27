@@ -38,7 +38,7 @@ import { createCandidateChain } from '../public/nova/muse-closure-batch5.mjs';
 const SECRET = 'batch21-secret-0123456789-abcdefghij-klmnop';
 
 test('B-H1 会话淘汰吊销/降级覆盖全部，authorize 与 gate 一致', () => {
-  const auth = createServerAuth({ secret: SECRET, maxIssuedSessionsPerSid: 2 });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, maxIssuedSessionsPerSid: 2 });
   const { token, session: s0 } = auth.createSession(
     { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const s1 = auth.verifyToken(token).session;
@@ -46,18 +46,18 @@ test('B-H1 会话淘汰吊销/降级覆盖全部，authorize 与 gate 一致', (
   assert.equal(auth.sessionAuthority.gate({ session: s0 }).ok, true);
   assert.equal(auth.authorize(s0, 'GET', '/api/state').allow, true);
   assert.equal(auth.authorize(s2, 'GET', '/api/state').allow, true);
-  auth.setSessionRole(s2.sid, 'view');
+  auth.revokeSession(s2.sid);
   assert.equal(auth.sessionAuthority.gate({ session: s0 }).ok, false);
   assert.equal(auth.sessionAuthority.gate({ session: s1 }).ok, false);
   assert.equal(auth.sessionAuthority.gate({ session: s2 }).ok, false);
   assert.equal(auth.authorize(s2, 'GET', '/api/state').allow, false);
   // 过期/篡改快照 authorize 不 allow
-  const auth2 = createServerAuth({ secret: SECRET });
-  const c = auth2.createSession({ sub: 'bob', role: 'edit' });
+  const auth2 = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
+  const c = auth2.createSession({ sub: 'alice', role: 'edit' });
   c.session.expiresAt = Date.now() - 1;
   assert.equal(auth2.authorize(c.session, 'GET', '/api/state').allow, false);
-  const c2 = auth2.createSession({ sub: 'carol', role: 'view' });
-  c2.session.role = 'edit';
+  const c2 = auth2.createSession({ sub: 'alice', role: 'edit' });
+  c2.session.role = 'view';
   assert.equal(auth2.authorize(c2.session, 'GET', '/api/holdings').allow, false);
   auth2.revokeSession(c2.session.sid);
   assert.equal(auth2.sessionAuthority.gate({ session: c2.session }).ok, false);
@@ -66,11 +66,11 @@ test('B-H1 会话淘汰吊销/降级覆盖全部，authorize 与 gate 一致', (
 test('中风险 auth 毒化记录不 throw', () => {
   const store = { get: () => ({ get revoked() { throw new Error('poison'); } }),
     set: () => {}, delete: () => {} };
-  const auth = createServerAuth({ secret: SECRET, sessionStore: store });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store });
   const s = { sid: 'x', sub: 'a', role: 'edit', expiresAt: Date.now() + 1e6 };
   assert.equal(auth.authorize(s, 'GET', '/api/state').allow, false);
   assert.equal(auth.revokeSession('x'), false);
-  assert.equal(auth.setSessionRole('x', 'view'), false);
+  assert.equal(auth.setSessionRole, undefined);
 });
 
 test('B-H2 gate 全信封校验 + 非枚举/Symbol 直探 + handler 内置 gate', () => {
@@ -100,13 +100,14 @@ test('B-H2 gate 全信封校验 + 非枚举/Symbol 直探 + handler 内置 gate'
 test('B-H3 boards/shell 角色：默认 unknown、显式 view、edit-only forbidden、未知路由不建板块', () => {
   const payload = { '/api/decision-center/pick-review': { rows: [{ code: '000586' }] },
     '/api/auction-log': { rows: [{ code: '600000' }] } };
-  // 05: 缺省统一 unknown，连 view 可读路由也 forbidden 不透行。
+  // 05: 缺省统一 unknown，旧身份也 forbidden 不透行。
   assert.equal(reviewBoard(payload)
     .find((x) => x.key === 'auction-log').state, 'forbidden');
   const view = reviewBoard(payload, 'view');
   assert.equal(view.find((x) => x.key === 'pick-review').state, 'forbidden');
   assert.equal(view.find((x) => x.key === 'pick-review').rows.length, 0);
-  assert.equal(view.find((x) => x.key === 'auction-log').rows.length, 1);
+  assert.equal(view.find((x) => x.key === 'auction-log').rows.length, 0);
+  assert.equal(reviewBoard(payload, 'edit').find((x) => x.key === 'auction-log').rows.length, 1);
   assert.equal(reviewBoard(payload, 'edit')
     .find((x) => x.key === 'pick-review').rows.length, 1);
   assert.equal(reviewBoard(payload, 'unknown')
@@ -120,11 +121,13 @@ test('B-H3 boards/shell 角色：默认 unknown、显式 view、edit-only forbid
     .every((x) => x.state === 'forbidden' && x.rows.length === 0));
   const ev = evidenceBoard({ '/api/v6/matches':
     { rows: [{ code: '000001', pattern: 'N字反转' }] } }, 'view');
-  // 模块14：十四条件只认 /api/analyze（view 可读），无回包如实 missing；
-  // 36规则走 strategy36 edit-only，view 仍 forbidden。
-  assert.equal(ev.conditions.state, 'missing');
+  assert.equal(ev.conditions.state, 'forbidden');
   assert.equal(ev.rules.state, 'forbidden');
-  assert.equal(ev.patterns[0].rows.length, 1);
+  assert.equal(ev.patterns[0].rows.length, 0);
+  const owner = evidenceBoard({ '/api/v6/matches':
+    { rows: [{ code: '000001', pattern: 'N字反转' }] } }, 'edit');
+  assert.equal(owner.conditions.state, 'missing');
+  assert.equal(owner.patterns[0].rows.length, 1);
   assert.equal(evidenceBoard({}, 'unknown').patterns[0].state, 'forbidden');
 });
 
@@ -178,7 +181,7 @@ test('B-H5 poolBoard expectDay 无日期不 ready，snapshot/clock 矛盾三分�
 });
 
 test('B-H6 handler GET rejected 只回机器码 + 中途吊销复核', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { token, session } = auth.createSession({ sub: 'alice', role: 'edit' });
   const executor = { execute: async () => ({ ok: true, status: 200 }) };
   const handler = createServerHandler({ auth, writeExecutor: executor,
@@ -207,7 +210,7 @@ test('A-H1 请求去重键覆盖全部 opts，未知/函数 opts 不去重，结
       baseUrl: opts.baseUrl ?? null, user: opts.user ?? null,
       sessToken: opts.session?.token ?? null, n: calls };
   } });
-  const get = (opts) => layer.api('/api/state', { role: 'view', ...opts });
+  const get = (opts) => layer.api('/api/state', { role: 'edit', ...opts });
   const [a, b] = await Promise.all([get({ token: 't1' }), get({ token: 't2' })]);
   assert.equal(calls, 2);
   assert.deepEqual([a.token, b.token], ['t1', 't2']);
@@ -512,7 +515,7 @@ test('M8 strictReadbackMatch 按路径核对', () => {
 });
 
 test('中风险 executor 工厂 authority 钉死/claimStore 能力/mutex 映射', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { session } = auth.createSession({ sub: 'alice', role: 'edit',
     accountIds: ['A'] });
   const executor = createWriteExecutor({
@@ -579,7 +582,7 @@ test('中风险 否定子串/listView/hitReasons/search/boardShell 模拟敏感�
 });
 
 test('中风险 候选链嵌套旧日期不显正常', async () => {
-  const chain = createCandidateChain({ role: 'view',
+  const chain = createCandidateChain({ role: 'edit',
     expectedDate: '2026-12-18',
     fetchers: {
       market: async () => ({ date: '2026-12-18', info: { date: '2026-12-17' },

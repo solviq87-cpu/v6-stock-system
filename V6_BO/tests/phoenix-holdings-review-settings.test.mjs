@@ -82,7 +82,7 @@ test('feishu receipt wording and device/phone explanation state are explicit',()
   assert.match(DEVICE_PHONE_NOTE,/无法验证号码所有权/);
   const source=read('operations.js');
   assert.match(source,/网关受理≠手机送达，未取得设备回执不称已送达/);
-  assert.match(source,/网关受理≠设备送达 · 未取得设备回执/);
+  assert.match(source,/网关受理不代表设备已收到/);
   assert.match(source,/设备管理与手机绑定说明/);
   assert.match(source,/无短信验证：本系统不向该号码发送短信验证码/);
   // Delivery tracking panel is retained.

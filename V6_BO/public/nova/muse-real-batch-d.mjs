@@ -1,3 +1,4 @@
+import { archiveSessionRole } from './muse-wiring-permissions.mjs';
 // 11 闭环机制 batch-d（2026-12-19）：绑定 consumed15
 // （FD138/140/141/160/161/116/178/182/196/200/225/229/243/
 // 024/025）+ FD173，不换任务。补 FD173 科创/北交分母：新浪
@@ -166,7 +167,7 @@ export function buildEvidencePackages({ results, counter, source,
   });
 }
 
-export async function runBatchD() {
+export async function runBatchD({ session } = {}) {
   const fetchedAt = new Date().toISOString();
   const supply = await fetchSupply();
   const bSupply = await fetchRealSupplyB();
@@ -198,7 +199,7 @@ export async function runBatchD() {
   for (const r of [...supply.ztPool, ...supply.zbPool])
     rosterNames[r.c] = r.n;
   const mkMount = () => createLiveEntryMount({
-    getSessionRole: () => 'view',
+    getSessionRole: () => archiveSessionRole(session),
     getCtx: () => ({ tradeDay: TRADE_DAY, now: Date.now(),
       roster: rosterNames }) });
   const mount = mkMount();

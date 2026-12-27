@@ -189,7 +189,7 @@ export function createLiveEntryMount(opts = {}) {
     }
   }
   const sessionRoleOf = () => {
-    try { return getSessionRole?.() ?? 'unknown'; }
+    try { return getSessionRole?.() === 'edit' ? 'edit' : 'unknown'; }
     catch { return 'unknown'; }
   };
   // 写面角色门：落账方法只认服务端会话 edit；view/未知/异常
@@ -748,11 +748,14 @@ export function createLiveEntryMount(opts = {}) {
         acceptance: LIVE_ENTRY_ACCEPTANCE, signoffDelta: 0 });
     }
     let payload = resolved.payload;
-    // role 以服务端会话为准，忽略载荷自报 role（view 自填 edit
-    // 不提权）；纯路由表不注入 role（D2 口径）。
+    // 纯路由表不注入身份。单项载荷若声明了异于宿主的身份，禁止派发。
     if (isPlainObject(payload) && !isRouteTablePayload(payload)) {
-      let role = 'unknown';
-      try { role = getSessionRole?.() ?? 'unknown'; } catch { /* fail-closed */ }
+      const role = sessionRoleOf();
+      if (['role','sessionRole'].some(k => Object.hasOwn(payload,k) && payload[k] !== role))
+        return Object.freeze({ ok:false, state:'rejected', countingVerdict:'rejected',
+          id:truth.id, canonicalId:truth.canonicalId, owner:null, truth, payloadSource:resolved,
+          error:resolved.sourceLabel+' · 身份声明与所有者会话不一致，已拒绝。',
+          supplementary:Object.freeze([]), acceptance:LIVE_ENTRY_ACCEPTANCE, signoffDelta:0 });
       payload = { ...payload, role };
     }
     let ctx = {};
@@ -774,12 +777,11 @@ export function createLiveEntryMount(opts = {}) {
       let bctx = null;
       try { bctx = getBackend10Ctx?.() ?? null; } catch { bctx = null; }
       if (!bctx || typeof bctx !== 'object' || Array.isArray(bctx)) {
-        let role = 'unknown';
-        try { role = getSessionRole?.() ?? 'unknown'; } catch { /* fail-closed */ }
+        const role = sessionRoleOf();
         bctx = {
           ...(typeof ctx.accountId === 'string' && ctx.accountId.trim()
             ? { accountId: ctx.accountId, role } : {}),
-          ...(['edit', 'view'].includes(role)
+          ...(role === 'edit'
             ? { sessionRole: role, role } : {}),
         };
       }
@@ -826,8 +828,7 @@ export function createLiveEntryMount(opts = {}) {
           'idempotencyKey', 'revision',
           'poolDenominators', 'supplyById'])
           if (supply[k] !== undefined) opts[k] = supply[k];
-        let role = 'unknown';
-        try { role = getSessionRole?.() ?? 'unknown'; } catch { /* fail-closed */ }
+        const role = sessionRoleOf();
         const hostCtx = {
           ...(typeof ctx.accountId === 'string' && ctx.accountId.trim()
             ? { accountId: ctx.accountId } : {}),
@@ -924,8 +925,7 @@ export function createLiveEntryMount(opts = {}) {
     // 严格 true，不由 role 推断、不收载荷自报；缺失时组装层
     // 如实 missing 列 session.authenticated（外部最后一步）。
     {
-      let role = 'unknown';
-      try { role = getSessionRole?.() ?? 'unknown'; } catch { /* fail-closed */ }
+      const role = sessionRoleOf();
       let authenticated;
       try {
         authenticated = getSessionAuthenticated?.() === true

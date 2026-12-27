@@ -27,6 +27,31 @@ const supply = () => buildRealSupplyB({ sinaText: SINA,
   tencentTexts: TENCENT, dailyPayload: DAILY,
   fetchedAt: '2026-12-19T13:22:35.212Z' });
 
+const session = Object.freeze({ role: 'edit', authenticated: true });
+const reviewArchive = (payload, opts = {}) => verifyRealCardsB(payload, { ...opts, session });
+
+test('归档只接收已认证本人上下文，旧身份、载荷自报、矛盾会话及越界路由均不计入', () => {
+  const s = supply();
+  for (const ctx of [undefined, null, {role: 'edit'}, {session: {role:'edit'}},
+    {session: {...session, role: 'view'}}, {session: {...session, sessionRole: 'view'}},
+    {session: {...session, authenticated:'true'}}, {session: Object.create(session)},
+    {session: { get role() { throw Error('no'); }, authenticated: true }}]) {
+    const result = verifyRealCardsB({...s, session}, ctx);
+    assert.deepEqual(result.fedRoutes, []);
+    assert.equal(result.rawValued, 0);
+    assert.equal(result.valued, 0);
+    assert.equal(result.signoffDelta, 0);
+  }
+  s.payloadByRoute['/api/holdings'] = {items: []};
+  s.payloadByRoute['/api/lock/status'] = {role: 'edit', hasViewPassword: true};
+  const result = reviewArchive(s);
+  assert.deepEqual(result.fedRoutes, ['/api/analyze','/api/kline','/api/search','/api/state']);
+  assert.equal(result.retired, 4);
+  assert.equal(result.perCard.flatMap(c => c.indicators.retiredFields).length, 4);
+  assert.equal(result.valued + result.missing + result.undecided + result.retired,
+    result.perCardIndicatorSum);
+});
+
 test('real-cards-b: 真实供数只喂行情可派生4路由,来源时点齐', () => {
   const s = supply();
   assert.deepEqual(Object.keys(s.payloadByRoute).sort(),
@@ -73,14 +98,14 @@ test('real-cards-b: 真实供数只喂行情可派生4路由,来源时点齐', (
 });
 
 test('real-cards-b: 40卡逐指标有值/缺失/未判定计数', () => {
-  const r = verifyRealCardsB(supply());
+  const r = reviewArchive(supply());
   assert.equal(r.cards, 40);
   assert.equal(r.perCardIndicatorSum, 297);
   assert.equal(r.rawValued, 42);
   assert.equal(r.uniqueRawValuedBindings, 27);
   assert.equal(r.valued, 42); // state5x4卡 + search5 + analyze8 + kline9
   assert.equal(r.uniqueValuedBindings, 27);
-  assert.equal(r.missing, 255);
+  assert.equal(r.missing, 251);
   assert.equal(r.undecided, 0);
   assert.equal(r.notePresent, 0);
   assert.equal(r.noteAbsent, 31);
@@ -109,12 +134,12 @@ test('real-cards-b: 旧映射裸值仍在，缺市场键和昨收或成交量单
     delete q.changePct;
   }
   for (const b of s.payloadByRoute['/api/kline'].rows) delete b.volumeUnit;
-  const r = verifyRealCardsB(s);
+  const r = reviewArchive(s);
   assert.equal(r.rawValued, 42);
   assert.equal(r.uniqueRawValuedBindings, 27);
   assert.equal(r.valued, 37);
   assert.equal(r.uniqueValuedBindings, 25);
-  assert.equal(r.missing, 256);
+  assert.equal(r.missing, 252);
   assert.equal(r.undecided, 4);
   const changed = r.perCard.filter(c => c.indicators.rawValued !== c.indicators.valued);
   assert.deepEqual(changed.map(c => c.cardId), ['C01', 'C02', 'C06', 'C17', 'C38']);
@@ -137,18 +162,18 @@ test('real-cards-b: 旧日期/空供数不冒充有值', () => {
     tencentTexts: {}, dailyPayload: null });
   assert.deepEqual(Object.keys(stale.payloadByRoute), []);
   assert.ok(stale.gaps.length >= 7);
-  const r = verifyRealCardsB(stale);
+  const r = reviewArchive(stale);
   assert.equal(r.valued, 0);
   assert.deepEqual(r.reachedCards, []);
-  const empty = verifyRealCardsB(null);
+  const empty = reviewArchive(null);
   assert.equal(empty.cards, 40);
   assert.equal(empty.valued, 0);
   assert.equal(empty.rawValued, 0);
-  assert.equal(empty.missing, 297);
+  assert.equal(empty.missing, 293);
 });
 
 test('判定真源：supply 信封拒绝不喂卡不报有值', () => {
-  const r = verifyRealCardsB({ ok: false, tradeDay: '2026-12-18',
+  const r = reviewArchive({ ok: false, tradeDay: '2026-12-18',
     payloadByRoute: { '/api/state': { dashboard: { indices: [] } } },
     provenance: {} });
   assert.equal(r.valued, 0);
@@ -159,7 +184,7 @@ test('判定真源：supply 信封拒绝不喂卡不报有值', () => {
 test('real-cards-b: 被拒的模拟路由不进入原值与逐证据计数', () => {
   const s = supply();
   s.payloadByRoute['/api/state'].simulated = true;
-  const r = verifyRealCardsB(s);
+  const r = reviewArchive(s);
   assert.equal(r.rawValued, 22);
   assert.equal(r.valued, 22);
   assert.deepEqual(r.reachedCards, ['C05', 'C06']);
@@ -168,34 +193,34 @@ test('real-cards-b: 被拒的模拟路由不进入原值与逐证据计数', () 
 
 test('real-cards-b: acquisition-time review separates the previous close from current observation',()=>{
  const s=supply(), now=Date.parse(s.fetchedAt);
- const r=verifyRealCardsB(s,{now});
- assert.equal(verifyRealCardsB(s).verificationScope,'historical-coverage-only');
+ const r=reviewArchive(s,{now});
+ assert.equal(reviewArchive(s).verificationScope,'historical-coverage-only');
  assert.equal(r.verificationScope,'dated-offline-review');
  assert.equal(r.checkedAt,now);
  assert.equal(r.uniqueReadBindings,181);
  assert.equal(r.rawValued,42);
  assert.equal(r.valued,38);
  assert.equal(r.uniqueValuedBindings,26);
- assert.equal(r.missing,255);
+ assert.equal(r.missing,251);
  assert.equal(r.undecided,4);
  assert.deepEqual(r.perCard.filter(c=>c.indicators.undecidedFields.includes('/api/state dashboard.observedAt(stale)'))
    .map(c=>c.cardId),['C01','C02','C17','C38']);
  assert.equal(r.canNotify,false);
  assert.equal(r.canTrade,false);
  assert.equal(r.signoffDelta,0);
- assert.equal(verifyRealCardsB({...s,simulated:true},{now}).rawValued,0);
+ assert.equal(reviewArchive({...s,simulated:true},{now}).rawValued,0);
 });
 
 test('real-cards-b: archive provenance must not include rejected routes or top-level replay markers',()=>{
  const s=supply(),now=Date.parse(s.fetchedAt);
  for(const patch of [{status:'mock'},{replay:true},{demo:true},{isSimulated:true},{env:'test'},{real:false}]){
-  const result=verifyRealCardsB({...s,...patch},{now});
+  const result=reviewArchive({...s,...patch},{now});
   assert.equal(result.rawValued,0,JSON.stringify(patch));
   assert.equal(result.valued,0);
   assert.deepEqual(result.fedRoutes,[]);
  }
  s.payloadByRoute['/api/state'].simulated=true;
- const filtered=verifyRealCardsB(s,{now});
+ const filtered=reviewArchive(s,{now});
  assert.deepEqual(filtered.fedRoutes,['/api/analyze','/api/kline','/api/search']);
  assert.equal(filtered.valued,22);
  for(const card of filtered.perCard){
@@ -211,7 +236,7 @@ test('red team: rejected provenance or a mock status removes only the affected a
    if(where==='source')s.provenance[route].source='mock';
    if(where==='payload')s.payloadByRoute[route].status='mock';
    if(where==='getter')Object.defineProperty(s.provenance,route,{get(){throw Error('do not read');}});
-   const r=verifyRealCardsB(s,{now:Date.parse(s.fetchedAt)});
+   const r=reviewArchive(s,{now:Date.parse(s.fetchedAt)});
    assert.deepEqual(r.fedRoutes,Object.keys(s.payloadByRoute).filter(k=>k!==route).sort());
    assert.ok(r.valued<38);
    assert.equal(r.signoffDelta,0);

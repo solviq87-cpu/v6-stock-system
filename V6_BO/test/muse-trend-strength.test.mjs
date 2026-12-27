@@ -35,9 +35,12 @@ test('trend-strength: 样本不足/恒定价null不造0,异股/stale/非法日�
 test('trend-strength: pipeline伪造隔离,一致进证据,分层强制日级',()=>{
   const b=bars(120),good=computeTrendStrength(b,'600000',b[119].date);
   const base={provenance:'real',now:Date.parse(b[119].date+'T10:00:00+08:00'),
-    code:'600000',role:'view',targetDay:b[119].date,dataDay:b[119].date,
+    code:'600000',role:'edit',targetDay:b[119].date,dataDay:b[119].date,
     isTradingDay:true,minutes:600,
     quotes:[{code:'600000',price:10.1,at:Date.parse(b[119].date+'T09:59:55+08:00'),source:'sina',kind:'native'}]};
+  const denied=runPipeline({...base,trendStrengthNative:good,role:'view'});
+  assert.equal(denied.stages.guard.detail.permission.allowed,false);
+  assert.equal(denied.stages.market.status,'skipped');
   const ok=runPipeline({...base,trendStrengthNative:good});
   assert.ok(ok.stages.market.detail.trendStrengthNative);
   for(const fake of [

@@ -10,9 +10,13 @@ const { createServerAuth } = await import('../server/muse-server-auth.mjs');
 
 const SECRET = 'test-secret-0123456789-abcdefghij-KLMNOP';
 function makeAuth(now) {
-  return createServerAuth({ secret: SECRET, ...(now ? { now } : {}) });
+  return createServerAuth({ ownerSubject: 'u1', secret: SECRET, ...(now ? { now } : {}) });
 }
-function headersFor(auth, role, sub = 'user-1') {
+function headersFor(auth, role, sub = 'u1') {
+  if (role === 'view') {
+    assert.throws(() => auth.createSession({ sub, role }), /role/);
+    return { authorization: 'Bearer retired-view' };
+  }
   const { token } = auth.createSession({ sub, role });
   return { authorization: `Bearer ${token}` };
 }
@@ -35,24 +39,26 @@ function makeGate({ entries, auth = makeAuth(), ...rest } = {}) {
     { auth, whitelist, ...rest }) };
 }
 
-test('真值契约：51=路由29+专用2+动作11+自定义3+证据6，63 条目，step-up 12', () => {
+test('真值契约：51=路由27+专用2+动作9+自定义3+证据5+退役5，63 条目，step-up 10', () => {
   const specs = guard.P2B51_TRUTH_SPECS;
   assert.equal(specs.length, 51);
   const kinds = {};
   for (const s of specs) kinds[s.kind] = (kinds[s.kind] ?? 0) + 1;
   assert.deepEqual(kinds,
-    { route: 29, 'special-route': 2, action: 11, custom: 3, evidence: 6 });
+    { route: 27, 'special-route': 2, action: 9, custom: 3, evidence: 5, retired: 5 });
   assert.equal(perm.P2B51_EXPECTED_ENTRY_COUNT, 63);
+  assert.deepEqual(specs.filter(s => s.kind === 'retired').map(s => s.id).sort(),
+    ['FN056','FN060','RT032','RT033','SYS25']);
   assert.deepEqual(specs.filter(s => s.stepUpRequired).map(s => s.id).sort(),
-    ['C14', 'FN051', 'FN052', 'FN054', 'FN056', 'FN057', 'FN058',
-     'FN059', 'FN060', 'FN061', 'FN062', 'FN064'].sort());
+    ['C14', 'FN051', 'FN052', 'FN054', 'FN057', 'FN058',
+     'FN059', 'FN061', 'FN062', 'FN064'].sort());
   for (const id of guard.P2B_BLOCKED_IDS)
     assert.ok(!Object.hasOwn(guard.P2B51_TRUTH_SPEC_BY_ID, id), id);
-  // M 期望仅三条 GET 可 view+edit，其余 pair 上限 edit
+  // M 期望三条 GET，与其他 pair 同为 edit
   const mPairs = specs.flatMap(s => s.pairs.filter(p => p.letter === 'M'));
   assert.equal(mPairs.length, 3);
   for (const s of specs) for (const p of s.pairs)
-    if (p.letter !== 'M') assert.deepEqual(p.maxRoles, ['edit']);
+    assert.deepEqual(p.maxRoles, ['edit']);
 });
 
 test('定版表校验：模板全拒绝完整有效，指纹与顺序无关，篡改原表不影响真值', () => {
@@ -89,7 +95,7 @@ test('定版表扩权/串项整表无效：RT095/阻断/未知/E给view/step-up�
       { id: 'FN068', route: '/api/lock/unlock', method: 'POST', roles: ['edit'] })],
     ['unknown-id', es => es.push(
       { id: 'RT999', route: '/api/x', method: 'GET', roles: ['edit'] })],
-    ['roles-widen-beyond-truth', es => {
+    ['roles-invalid', es => {
       es.find(e => e.id === 'RT017' && e.method === 'GET').roles = ['view', 'edit'];
     }],
     ['roles-widen-beyond-truth', es => {
@@ -172,7 +178,9 @@ test('未注入白名单恒 501 拒绝；RT095/未知/错路由恒拒绝（edit/
   for (const role of ['edit', 'view']) {
     const r = gate.authorize({ headers: headersFor(auth, role),
       id: 'RT003', route: '/api/auction-resonance', method: 'GET' });
-    assert.equal(r.allow, false); assert.equal(r.status, 501);
+    assert.equal(r.allow, false);
+    if (role === 'view') { assert.equal(r.status, 401); continue; }
+    assert.equal(r.status, 501);
     assert.equal(r.reason, 'whitelist-not-finalized');
   }
   const full = makeGate();
@@ -181,6 +189,7 @@ test('未注入白名单恒 501 拒绝；RT095/未知/错路由恒拒绝（edit/
       { headers: headersFor(full.auth, role), id: 'RT095',
         route: '/api/shortline', method: 'GET' });
     assert.equal(r.allow, false, role);
+    if (role === 'view') { assert.equal(r.status, 401); continue; }
     assert.equal(r.reason, 'rt095-pending-ruling', role);
     assert.equal(r.pending, 'rt095-ruling', role);
   }
@@ -205,13 +214,13 @@ test('未注入白名单恒 501 拒绝；RT095/未知/错路由恒拒绝（edit/
 test('身份真源：服务端会话角色判定，x-role 自报无效，后端表可放前端未收路由', () => {
   const { auth, gate } = makeGate();
   const viewH = { ...headersFor(auth, 'view'), 'x-role': 'edit' };
-  // M 期望 GET view 可达；POST edit-only，x-role 自报不放行
+  // 旧角色的 GET、POST 均拒绝，x-role 自报不放行
   assert.equal(gate.authorize({ headers: viewH, id: 'RT003',
-    route: '/api/auction-resonance', method: 'GET' }).allow, true);
+    route: '/api/auction-resonance', method: 'GET' }).allow, false);
   const denied = gate.authorize({ headers: viewH, id: 'RT003',
     route: '/api/auction-resonance', method: 'POST' });
-  assert.equal(denied.allow, false); assert.equal(denied.reason, 'forbidden');
-  assert.equal(denied.role, 'view');
+  assert.equal(denied.allow, false); assert.equal(denied.reason, 'unauthenticated');
+  assert.equal(denied.status, 401);
   // POST /api/config 前端白名单未收，后端定版表 edit 放行、view 拒绝
   const editH = headersFor(auth, 'edit');
   const r = gate.authorize({ headers: editH, id: 'RT009',
@@ -225,12 +234,12 @@ test('身份真源：服务端会话角色判定，x-role 自报无效，后端�
   assert.equal(gate.authorize(
     { headers: { authorization: 'Bearer forged.token.value' },
       id: 'RT009', route: '/api/config', method: 'POST' }).status, 401);
-  // 会话降级后下一请求按新角色拒绝
-  const { token, session } = auth.createSession({ sub: 'u2', role: 'edit' });
+  // 会话吊销后下一请求拒绝
+  const { token, session } = auth.createSession({ sub: 'u1', role: 'edit' });
   const h2 = { authorization: `Bearer ${token}` };
   assert.equal(gate.authorize({ headers: h2, id: 'RT009',
     route: '/api/config', method: 'POST' }).allow, true);
-  auth.setSessionRole(session.sid, 'view');
+  auth.revokeSession(session.sid);
   assert.equal(gate.authorize({ headers: h2, id: 'RT009',
     route: '/api/config', method: 'POST' }).allow, false);
 });
@@ -486,13 +495,18 @@ test('wave03 逐条核对：63 条目 view/edit/step-up 矩阵与定版拒绝全
     // 定版全拒绝：edit 亦 forbidden（守卫/契约过≠后端放行）
     const denied = denyAll.gate.authorize({ headers: denyEditH, ...args });
     assert.equal(denied.allow, false, e.id);
-    assert.equal(denied.reason, 'forbidden', e.id);
-    // view：仅 M 上限条目可达，其余 forbidden
+    const retired = spec.kind === 'retired';
+    assert.equal(denied.reason, retired ? 'retired' : 'forbidden', e.id);
+    assert.equal(maxRoles.includes('view'), false, e.id);
     const view = gate.authorize({ headers: viewH, ...args });
-    if (maxRoles.includes('view')) assert.equal(view.allow, true, e.id);
-    else {
-      assert.equal(view.allow, false, e.id);
-      assert.equal(view.reason, 'forbidden', e.id);
+    assert.equal(view.allow, false, e.id);
+    assert.equal(view.reason, 'unauthenticated', e.id);
+    if (retired) {
+      assert.deepEqual(maxRoles, []);
+      assert.equal(gate.authorize({ headers: editH, ...args }).reason, 'retired', e.id);
+      assert.equal(gate.issueStepUp({ headers: editH, ...args }).ok, false, e.id);
+      checked++;
+      continue;
     }
     // edit：step-up 条目无票拒绝→签票→单次放行→重放拒绝
     const edit = gate.authorize({ headers: editH, ...args });
@@ -513,7 +527,7 @@ test('wave03 逐条核对：63 条目 view/edit/step-up 矩阵与定版拒绝全
     checked++;
   }
   assert.equal(checked, 63);
-  assert.equal(stepUpChecked, 12);
+  assert.equal(stepUpChecked, 10);
 });
 
 test('wave03 账本故障面：NaN 时钟不烧票、毒化 then 不外抛、绑定翻转快照', () => {

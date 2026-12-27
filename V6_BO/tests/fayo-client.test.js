@@ -196,9 +196,9 @@ test('logout and credential rotation in another tab invalidate reads without cle
 
 test('versioned authority envelope rejects unsupported version, malformed clock and private viewer projection',async()=>{
  const {assertAuthoritySnapshot}=await load();
- const good={snapshotSchemaVersion:1,sessionRole:'edit',dashboard:{rows:[]},marketClock:{day:'2026-12-01',trading:false}};
+ const good={snapshotSchemaVersion:1,sessionRole:'edit',authenticated:true,dashboard:{rows:[]},marketClock:{day:'2026-12-01',trading:false}};
  assert.equal(assertAuthoritySnapshot(good),good);
- for(const patch of [{snapshotSchemaVersion:2},{sessionRole:'unknown'},{dashboard:null},{marketClock:{day:'2026-02-30',trading:false}},{marketClock:{day:'2026-12-01',trading:null}},{sessionRole:'view',systemReadiness:{}}])
+ for(const patch of [{snapshotSchemaVersion:2},{authenticated:false},{authenticated:undefined},{sessionRole:'view'},{sessionRole:'unknown'},{dashboard:null},{marketClock:{day:'2026-02-30',trading:false}},{marketClock:{day:'2026-12-01',trading:null}},{sessionRole:'view',systemReadiness:{}}])
   assert.throws(()=>assertAuthoritySnapshot({...good,...patch}),/状态/);
  assert.throws(()=>assertAuthoritySnapshot({}),/状态/);
  assert.doesNotThrow(()=>assertAuthoritySnapshot({dashboard:{rows:[]}}),'legacy nonempty payload remains readable');

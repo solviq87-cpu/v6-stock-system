@@ -140,7 +140,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidateOrigin();},'quiet')),status,toggleBar,
    field('缩放可见窗口',zoom),zoomText,display,selected);
  host.dataset.evidenceReplay='true';
- if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='私有历史证据需要已授权编辑身份。';return host;}
+ if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='请先验证本人身份，再查看私有历史证据。';return host;}
  function invalidated(){return signal?.aborted||ctx.role!=='edit';}
  function invalidate(){
   turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=false;
@@ -616,7 +616,7 @@ const cadenceLabels={'limit-up-clock':'涨停时点','cls-review-pool':'财联�
 const cadenceStates={queued:'排队',collecting:'原采集回调进行中','callback-fulfilled':'原回调结束（证据未认证）','callback-rejected':'原回调失败','clock-unverified':'时钟待核验',unverified:'待核验'};
 export function createEvidenceGapPanel(ctx){
  const host=h('section',{class:'fy-panel fy-stack','aria-label':'全域证据缺口台账'});
- if(ctx.role!=='edit')return h('p',{class:'fy-muted'},'全域运行证据仅授权编辑身份可查看。');
+ if(ctx.role!=='edit')return h('p',{class:'fy-muted'},'请登录后查看全域运行证据。');
  const filter=select([['','全部缺口'],...Object.entries(GAP_LABELS)],'','证据缺口分类'),summary=h('div'),body=h('div',{class:'fy-stack'});
  let view=null,page=0,signature='';
  function paintRows(){

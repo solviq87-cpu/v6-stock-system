@@ -23,10 +23,22 @@ test('unsettled queue and dispatch reservations remain unknown across a recovery
  assert.equal(readArchivedFeishuAdmission(f.rows,ID).status,'unknown');hooks.beforeSend();
  const result=readArchivedFeishuAdmission(f.rows,ID);assert.equal(result.status,'unknown');assert.equal(result.canSend,false);assert.equal(result.canRetry,false);
 });
-test('a new reserved retry cannot inherit the prior definite rejection as its own final outcome',()=>{
+test('new dispatches cannot retry, while historical interrupted retries stay unconfirmed',()=>{
  const f=fixture(),a=f.new(),hooks=a.wrapOptions();hooks.onQueued({queuedAt:START});hooks.beforeSend();a.transportStarting();
- a.attemptResult(false,'HTTP 429 too many requests');f.advance(1500);assert.equal(hooks.beforeSend(),true);
- assert.equal(readArchivedFeishuAdmission(f.rows,ID).status,'unknown');
+ a.attemptResult(false,'HTTP 429 too many requests');f.advance(1500);
+ assert.equal(hooks.beforeSend().ok,false);assert.equal(a.transportStarting(),false);
+ const original=readArchivedFeishuAdmission(f.rows,ID);
+ assert.equal(original.status,'rejected');assert.equal(original.attemptCount,1);assert.equal(original.canRetry,false);
+ const legacy=structuredClone(f.rows[1]);
+ Object.assign(legacy.extra.deliveryReservation,{sequence:4,attemptNo:2,at:f.at()});
+ const history=readArchivedFeishuAdmission([...f.rows,legacy],ID);
+ assert.equal(history.ok,true);assert.equal(history.status,'unknown');assert.equal(history.canRetry,false);
+ for(const recipientClass of ['public','email']){
+  assert.throws(()=>f.new({binding:{capturedAt:START,recipientClass}}),/invalid notification archive admission/);
+  const previous=structuredClone(f.rows);
+  for(const r of previous)r.extra.deliveryReservation.recipientClass=recipientClass;
+  assert.equal(readArchivedFeishuAdmission(previous,ID).status,'rejected');
+ }
 });
 test('a callback claiming acceptance without an actual persisted transport receipt cannot manufacture success',()=>{
  const f=fixture(),a=f.new(),hooks=a.wrapOptions();hooks.onQueued({queuedAt:START});
@@ -86,12 +98,12 @@ test('daily-report recovery consumes the durable original reservation after proj
   (log,()=>dayOf(START),()=>true,'',()=>500,()=>false,dayOf,{error(){},warn(){}});
  assert.equal(check(/isolated ordinary notice/),true);assert.equal(check(/other daily module/),false);assert.equal(log.length,0);
 });
-test('queued-only and definitively rejected daily reports do not create false unknown holds',t=>{
+test('only a dispatched daily report consumes the attempt, including explicit gateway refusal',t=>{
  const {archivedDailyReportHold}=require('../src/server/feishu-archive-admission');
  for(const rejected of [false,true]){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-daily-known-state-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const archive=createPushLogArchive(path.join(dir,'originals.json')),f=fixture();f.capture=items=>archive.capture(items);const a=f.new(),hooks=a.wrapOptions();hooks.onQueued();
   if(rejected){hooks.beforeSend();a.transportStarting();a.attemptResult(false,'HTTP 400 invalid request');a.settle(false,'HTTP 400 invalid request');}
-  assert.equal(archivedDailyReportHold(archive,{matches:()=>true,day:'2026-12-11',dayOf:()=> '2026-12-11',isOutRecord:()=>false}),false);
+  assert.equal(archivedDailyReportHold(archive,{matches:()=>true,day:'2026-12-11',dayOf:()=> '2026-12-11',isOutRecord:()=>false}),rejected);
  }
 });

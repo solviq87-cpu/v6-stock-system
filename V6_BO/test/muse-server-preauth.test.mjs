@@ -20,7 +20,7 @@ function handlers(over = {}) {
     FN069: async () => ({ ok: true, subject: 'owner', role: 'edit' }),
     FN070: async () => ({ ok: true, subject: 'owner', role: 'edit' }),
     FN071: async c => c.credential === 'CODE-1'
-      ? { ok: true, subject: 'guest', role: 'view' } : { ok: false },
+      ? { ok: true, subject: 'owner', role: 'edit' } : { ok: false },
     FN073: async c => c.masked.startsWith('138')
       ? { ok: true, subject: 'owner' } : { ok: false },
     FN074: async c => c.credential === '123456' &&
@@ -113,7 +113,7 @@ test('登录类闭环：unlock/trust/setup/redeem 成功只回 subject/role 不�
     true);
   const redeem = await att(g, 'FN071',
     { purpose: 'redeem', credential: 'CODE-1' });
-  assert.equal(redeem.ok, true); assert.equal(redeem.role, 'view');
+  assert.equal(redeem.ok, true); assert.equal(redeem.role, 'edit');
 });
 
 test('body 严格域：自报 role/未知键/访问器/错用途/明文多余字段全拒且不调 handler', async () => {
@@ -375,7 +375,7 @@ test('账本：持久化共享单次、篡改 fail-closed、只存哈希、审�
 });
 
 test('与 51/step-up 隔离：预认证票不当 step-up、step-up 票不当预认证', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'owner', secret: SECRET });
   const { token } = auth.createSession({ sub: 'owner', role: 'edit' });
   const headers = { authorization: `Bearer ${token}` };
   const entries = perm.whitelistTemplate().map(e => {

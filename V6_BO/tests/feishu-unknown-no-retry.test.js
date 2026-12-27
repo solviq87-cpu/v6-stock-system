@@ -48,7 +48,7 @@ test('P0 preemption settles the hung ordinary job unknown without retry or re-di
   assert.equal(queue.stats().retried,0);
 });
 
-test('unknown transport wording carrying a copied 429 is not retried; definite rate limit still is',()=>{
+test('neither uncertain nor definite rate limits permit a second dispatch',()=>{
   for(const info of ['送达结果未知：HTTP 429 too many requests','结果未知：timeout 429',
     'HTTP 502 too many requests','断连 11232']){
     const calls=[],receipts=[];
@@ -58,15 +58,14 @@ test('unknown transport wording carrying a copied 429 is not retried; definite r
     assert.deepEqual(calls,['ordinary'],info);assert.equal(receipts.length,1,info);
     assert.equal(queue.stats().retried,0,info);
   }
-  // Contrast: a definite rate-limit rejection was provably not delivered,
-  // so the bounded retry must survive the unknown guard.
+  // Even a clear rate-limit rejection is terminal.
   const calls=[],receipts=[];let attempts=0;
   const {queue,advanceTo}=fakeClockQueue((text,done)=>{calls.push(text);
     if(++attempts===1)return done(false,'429 too many requests');done(true,'ok');});
   queue.send('ordinary',(ok,msg)=>receipts.push([ok,msg]),{priority:'P2'});
   advanceTo(1000);advanceTo(1000+120000);
-  assert.deepEqual(calls,['ordinary','ordinary']);
-  assert.deepEqual(receipts,[[true,'ok']]);assert.equal(queue.stats().retried,1);
+  assert.deepEqual(calls,['ordinary']);
+  assert.deepEqual(receipts,[[false,'429 too many requests']]);assert.equal(queue.stats().retried,0);
 });
 
 test('synchronous transport throw settles unknown and is not retried',()=>{

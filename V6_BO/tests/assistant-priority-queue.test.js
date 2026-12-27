@@ -187,36 +187,36 @@ test('priority never bypasses the original minimum interval after the previous a
   assert.equal(f.receipts.length, 4);
 });
 
-test('a confirmed rate-limit retry preserves its active job, rechecks approval, and settles once', () => {
+test('a rate-limited job settles once without delaying P0 or reusing its approval', () => {
   let attempts = 0, reviews = 0;
   const f = fixture((text, done) => {
-    if (text === 'active-retry' && ++attempts === 1) done(false, 'HTTP 429');
+    if (text === 'rate-limited' && ++attempts === 1) done(false, 'HTTP 429');
     else done(true, 'fixture response');
   }, { minGap: 1200 });
-  f.submit('active-retry', { priority: 'P2', beforeSend: () => { reviews++; return { ok: true }; } });
+  f.submit('rate-limited', { priority: 'P2', beforeSend: () => { reviews++; return { ok: true }; } });
   f.submit('P3', { priority: 'P3' });
   f.submit('P0', { priority: 'P0' });
   f.run();
-  // DTL 62.f: ordinary retry yields to waiting P0 (bounded occupation).
-  assert.deepEqual(f.calls.map(x => x.text), ['active-retry', 'P0', 'active-retry', 'P3']);
-  assert.equal(reviews, 2);
-  assert.equal(f.queue.stats().retried, 1);
+  // DTL 62.f: a single refusal releases the queue to waiting P0.
+  assert.deepEqual(f.calls.map(x => x.text), ['rate-limited', 'P0', 'P3']);
+  assert.equal(reviews, 1);
+  assert.equal(f.queue.stats().retried, 0);
   assert.equal(f.receipts.length, 3);
-  assert.ok(f.receipts.every(x => x.ok === true));
+  assert.deepEqual(f.receipts.map(x=>x.ok),[false,true,true]);
 });
 
-test('revocation while waiting for a retry blocks transport even if the review reason contains HTTP 429', () => {
+test('a revoked job cannot start transport even if the review reason contains HTTP 429', () => {
   let reviews = 0;
   const f = fixture((text, done) => done(text !== 'revoked', text === 'revoked' ? 'HTTP 429' : 'fixture response'));
   f.submit('revoked', { priority: 'P0', beforeSend: () =>
-    ++reviews === 1 ? true : { ok: false, why: 'revoked after HTTP 429' } });
+    (++reviews, { ok: false, why: 'revoked after HTTP 429' }) });
   f.submit('next', { priority: 'P1' });
   f.run();
-  assert.deepEqual(f.calls.map(x => x.text), ['revoked', 'next']);
-  assert.equal(reviews, 2);
+  assert.deepEqual(f.calls.map(x => x.text), ['next']);
+  assert.equal(reviews, 1);
   assert.deepEqual(f.receipts.map(x => [x.text, x.ok]), [['revoked', false], ['next', true]]);
   assert.equal(f.receipts[0].info, 'revoked after HTTP 429');
-  assert.equal(f.queue.stats().retried, 1);
+  assert.equal(f.queue.stats().retried, 0);
 });
 
 test('unknown transport outcomes do not retry despite rate-limit words or a P0 priority', () => {

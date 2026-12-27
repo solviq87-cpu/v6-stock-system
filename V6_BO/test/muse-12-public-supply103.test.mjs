@@ -35,7 +35,7 @@ const auditWith = supplyById => {
   return auditP1aRealPayloads({ routeTable: baseline,
     poolDenominators: s.poolDenominators,
     payloadById: supplyById, sourceKind: 'fetched' },
-    { tradeDay: D, role: 'view' });
+    { tradeDay: D, role: 'edit' });
 };
 
 const jsonRes = obj => ({ ok: true, status: 200,
@@ -129,23 +129,30 @@ function fakeFetch({ failZt = false } = {}) {
 test('C1 missing103逐项分类与审计基线逐号对账', () => {
   const base = auditWith({});
   assert.deepEqual(base.byState,
-    { missing: 103, partial: 7, rejected: 6 });
-  const missingIds = base.items.filter(i => i.state
-    === 'missing').map(i => i.id).sort();
+    { missing: 108, retired: 1, partial: 7 });
+  assert.deepEqual(base.retired, ['FN072']);
+  // Six pools denied to the old viewer are eligible for an owner read.
+  // There is still no data for them in this fixture. Preserve the original 103.
+  const notSupplied = ['POOL05','POOL06','POOL07','POOL20','POOL21','POOL22'];
+  assert.deepEqual(base.items.filter(i => notSupplied.includes(i.id) && i.state === 'missing')
+    .map(i => i.id).sort(), notSupplied);
+  const historicalIds = base.items.filter(i => (i.state === 'missing' && !notSupplied.includes(i.id))
+    || i.state === 'retired').map(i => i.id).sort();
   assert.deepEqual(
     Object.keys(P1A_MISSING103_CLASSIFICATION).sort(),
-    missingIds);
+    historicalIds);
   const c = classifyP1aMissing103();
   assert.equal(c.total, 103);
+  assert.deepEqual(c.retiredIds, ['FN072']);
   assert.deepEqual(c.byCategory, { 'public-fetch': 14,
-    'public-partial': 31, 'login-backend': 32,
+    'public-partial': 31, 'login-backend': 31, retired: 1,
     'internal-ledger': 22, 'view-device': 4 });
   for (const it of c.items) {
     assert.ok(it.need && it.unlock, it.id);
   }
 });
 
-test('C2 公开14条真取供数后审计missing103→89 verified7→21', async () => {
+test('C2 公开14条真取供数后审计历史103中退役1、missing108→94 verified7→21', async () => {
   const r = await fetchP1aPublicSupply({ fetchFn: fakeFetch(),
     tradeDay: D, code: '600000', now: NOW });
   assert.deepEqual(r.errors, []);
@@ -162,7 +169,8 @@ test('C2 公开14条真取供数后审计missing103→89 verified7→21', async 
   assert.equal(r.supplyById.REVIEW06.claimedTheme, false);
   assert.match(r.supplyById.FN084.source, /cninfo/);
   const a = auditWith(r.supplyById);
-  assert.equal(a.byState.missing, 89);
+  assert.deepEqual(a.retired, ['FN072']);
+  assert.equal(a.byState.missing, 94);
   assert.equal(a.realPayloadVerified, 21);
   assert.equal(a.formallyAcceptedNew, 0);
   for (const id of r.suppliedIds)
@@ -180,5 +188,6 @@ test('C3 源失败逐源隔离：涨停池挂则相关5条保持missing不填零
     assert.equal(r.supplyById[id], undefined, id);
   assert.ok(r.supplyById.REVIEW03 && r.supplyById.REVIEW01);
   const a = auditWith(r.supplyById);
-  assert.equal(a.byState.missing, 103 - 10);
+  assert.deepEqual(a.retired, ['FN072']);
+  assert.equal(a.byState.missing, 108 - 10);
 });

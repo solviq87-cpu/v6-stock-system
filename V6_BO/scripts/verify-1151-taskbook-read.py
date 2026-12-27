@@ -1,6 +1,6 @@
 """S3/S6/S8. Read real archives over the candidate HTTP dispatcher in disposable storage."""
 from verify_bundle164 import wait
-from verify_brief58 import local_pair
+from verify_wash55 import local_pair, seed_owner
 import hashlib, tempfile, secrets, subprocess, json, os, shutil, socket
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -14,10 +14,7 @@ with tempfile.TemporaryDirectory() as temp:
         shutil.copyfile(file, root / file.name)
     shutil.copytree(source.parent / 'docs/validation', root.parent / 'docs/validation')
     result = dict(base=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip(), portal='original server.js in disposable storage', controls='no network, no credentials or state imported')
-    pwd = secrets.token_hex(24)
-    salt = secrets.token_hex(16)
-    h = hashlib.scrypt(pwd.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
-    (root / 'access.json').write_text(json.dumps(dict(salt=salt, hash=h.hex(), devices={})))
+    pwd = seed_owner(root)
     gate = root.parent / 'isolate.cjs'
     gate.write_text("const net=require('node:net');net.Socket.prototype.connect=function(){throw Error('isolated test')};")
     tools = root.parent / 'bin'

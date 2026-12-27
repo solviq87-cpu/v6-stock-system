@@ -4,15 +4,16 @@ import runpy
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from verify_brief58 import main, local_pair, expect
+from verify_wash55 import owner_pair
+from verify_brief58 import main, expect
 
 original=runpy.run_path(str(Path(__file__).with_name('verify-1149-pools-core.py')))
 
 
 def verify(browser,base,password,root):
-    editor,viewer,token,visitor,*_=local_pair(browser,base,password)
+    editor,phone,token,mobile_token,*_=owner_pair(browser,base,password)
     out=[]
-    for page,role,key in [(editor,'edit',token),(viewer,'view',visitor)]:
+    for page,role,key in [(editor,'edit',token),(phone,'edit',mobile_token)]:
         errors,posts=[],[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         def guard(r):
@@ -25,7 +26,7 @@ def verify(browser,base,password,root):
         page.route('**/*',guard)
         page.clock.set_fixed_time((original['clock']+30000)/1000)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role','"+role+"')")
-        page.goto(base+('/m' if role=='view' else '/'),wait_until='domcontentloaded')
+        page.goto(base+('/m' if page is phone else '/'),wait_until='domcontentloaded')
         expect(page.locator('#bootStatus')).to_have_count(0,timeout=30000)
         page.locator('[data-go="opp"]:visible').first.click()
         links={}
@@ -35,7 +36,7 @@ def verify(browser,base,password,root):
             tab.click()
             expect(page.locator('#poolSrc')).to_contain_text("opportunities('"+name+"')",timeout=16000)
             link=page.locator('#poolDetailEntry a')
-            if role=='view' or name=='shortline':
+            if name=='shortline':
                 expect(link).to_have_count(0)
                 links[name]=None
             else:
@@ -48,7 +49,7 @@ def verify(browser,base,password,root):
             assert response.value.status==200
             expect(page.get_by_role('button',name='盘中重算本池',exact=True)).to_be_visible()
         assert not errors and not posts,(errors,posts)
-        out.append(dict(role=role,links=links,mutations=posts,nativeRead=role=='edit'))
+        out.append(dict(role=role,width=page.viewport_size['width'],links=links,mutations=posts,nativeRead=role=='edit'))
         page.close()
     return dict(archiveTime=original['clock'],live=False,physicalDevice=False,views=out)
 

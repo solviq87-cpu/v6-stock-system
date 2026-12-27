@@ -213,7 +213,7 @@ export async function probeKlineHasMore(code, earliestDate,
   return rows.some((r) => Array.isArray(r) && r[0] < earliestDate);
 }
 
-export async function runBatchD() {
+export async function runBatchD({ session } = {}) {
   const fetchedAt = new Date().toISOString();
   const supply = await fetchSupply();
   const bSupply = await fetchRealSupplyB();
@@ -236,7 +236,7 @@ export async function runBatchD() {
     fetchedAtMs: Date.parse(fetchedAt), focusAmount: focus?.amount });
   const tableC = enrichRouteTableC(base, { scan, flowWhy, quoteAt });
   const cardsC = verifyRealCardsB({ tradeDay: TRADE_DAY,
-    payloadByRoute: cardPayload(tableC), provenance: {} });
+    payloadByRoute: cardPayload(tableC), provenance: {} }, { session });
   const marginParts = await fetchMargin();
   const margin = buildMarginPayload(marginParts);
   const earliest = tableC['/api/kline']?.rows?.[0]?.date;
@@ -255,7 +255,7 @@ export async function runBatchD() {
     tradeDay: TRADE_DAY, quoteAt: cstMs(TRADE_DAY),
     kind: 'adapter-mapped', backendResponse: false }]));
   const cards = verifyRealCardsB({ tradeDay: TRADE_DAY,
-    payloadByRoute: payload, provenance });
+    payloadByRoute: payload, provenance }, { session });
   const adapterMetadataValued = cards.perCard.reduce((n, c) => n
     + c.indicators.valuedFields.filter((f) =>
       ADAPTER_METADATA_FIELDS.includes(f)).length, 0);

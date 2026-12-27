@@ -28,6 +28,7 @@ import { createWriteExecutor } from './muse-server-write.mjs';
 import { createServerHandler } from './muse-server-handler.mjs';
 
 const auth = createServerAuth({
+  ownerSubject: verifiedOwner.principalId, // 主工程核验后的唯一所有者，令牌和首个请求都不能建立该绑定
   secret: process.env.FAYO_SESSION_SECRET, // 集成方注入，>=32 字节；缺失即抛错，无默认密钥
   sessionStore: persistentSessionStore,    // 实现 get/set/delete（可选 entries）
 });
@@ -36,7 +37,7 @@ const writeExecutor = createWriteExecutor({
   logger: (line) => log(line),             // 日志已脱敏，只含事件/路由/状态/哈希
   claimStore: createAtomicClaimStore({ dir: claimDir }), // 跨进程部署必填：apply 前原子占键
   recordSecret: process.env.FAYO_RECORD_SECRET, // 跨进程/持久化必填 >=32字节：幂等记录 MAC 固定密钥
-  accountAuthority: async ({ sub, route, body }) => true, // 归属核定（或会话 accountIds 清单）
+  accountAuthority: verifyOwnerAccount, // 归属核定（或会话 accountIds 清单）
   requireAccountOwnership: true,           // 无核定来源时 accountId 写一律拒绝
 });
 import { createReconReadHandlers } from './muse-server-recon.mjs';
@@ -106,7 +107,7 @@ const preauth = createPreauthGate({
   handlers: {
     FN068: async ({ credential }) => verifyUnlock(credential),
     // ...其余 6 条同理；回包只许 {ok,subject?,role?}，
-    // 登录类成功须 subject+role(edit/view)，token/session 不得回传
+    // 登录类成功须 唯一所有者 subject+role(edit)，token/session 不得回传
   },
   store: persistentPreauthStore, // 同步 get/set/delete+size/entries+原子 compareAndSet
   recordSecret: process.env.FAYO_PREAUTH_SECRET, // 注入 store 必填 >=32 字节
@@ -153,7 +154,7 @@ const p2bEntry = createP2bServerEntry({
   前端自报 `role` / `x-role` / query.role 永不参与判定。会话可吊销、可降级，下一请求生效。
 - 签名固定 HMAC-SHA256、无 alg 协商、版本前缀钉死 `v1`、`timingSafeEqual` 比较；
   过期双闸（token exp + 会话 expiresAt）；超长 TTL / 未来 iat / 畸形 token 一律拒绝。
-- 权限白名单默认拒绝：未知角色/路由/方法拒绝；view 仅白名单读，写与编辑读仅 edit。
+- 权限白名单默认拒绝：未知角色/路由/方法拒绝；仅主工程注入的所有者可使用 edit 会话。角色切换和访客审批已取消。
 - 写入幂等键必填，按 (sub, route, key) 作用域；同键同载荷重放不重执行，
   同键异载荷 409；apply 抛错/超时记「结果未知」终态，重放不重写，禁止换键重写。
   迟到落库 settle 后记录更新 lateSettlement（completed-unverified/failed）。

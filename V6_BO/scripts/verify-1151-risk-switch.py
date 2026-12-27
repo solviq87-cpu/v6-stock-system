@@ -10,7 +10,8 @@ import runpy
 import time
 from urllib.parse import urlsplit
 
-from verify_brief58 import expect, local_pair, main
+from verify_wash55 import owner_pair
+from verify_brief58 import expect, main
 from verify_momentum200 import replay_at
 from verify_pages85 import wait_for_scan
 
@@ -24,11 +25,11 @@ origin = time.time_ns() // 1_000_000
 
 def verify(browser, base, password, root):
     assert urlsplit(base).hostname == '127.0.0.1'
-    pair = local_pair(browser, base, password)
-    editor, viewer, token, visitor, _, headers = pair
+    pair = owner_pair(browser, base, password)
+    editor, phone, token, mobile_token, _, headers = pair
     clock = (root / 'replay.cjs').read_text().replace('global.Date', 'globalThis.Date')
     page = browser.new_page(service_workers='block', viewport=dict(width=1440, height=900))
-    for p in (page, editor, viewer):
+    for p in (page, editor, phone):
         p.add_init_script('(()=>{' + clock + '})();')
     events = root / 'wash-events'
     events.write_text('')
@@ -42,7 +43,7 @@ def verify(browser, base, password, root):
 
     snapshot=scan['snapshotId']
     replies=[]
-    for p,entry in [(editor,'/'),(viewer,'/m')]:
+    for p,entry,credential in [(editor,'/',token),(phone,'/m',mobile_token)]:
         errors=[]
         p.on('pageerror',lambda e:errors.append(e.name))
         p.set_default_timeout(25000)
@@ -58,7 +59,7 @@ def verify(browser, base, password, root):
             errors.append('unexpected request '+path)
             return r.abort()
         p.route('**/*',guard)
-        p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(credential)+");localStorage.setItem('qd_role','edit')")
         p.goto(base+entry,wait_until='domcontentloaded')
         expect(p.locator('#identityName')).to_contain_text('当前会话')
         click=lambda el:el.tap() if entry=='/m' else el.click()

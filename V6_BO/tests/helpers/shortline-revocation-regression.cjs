@@ -17,7 +17,7 @@ originalShortlineJobs.runWorkspaceJob=async function(payload,...options){
  fs.mkdirSync(out,{recursive:true});
  try{
   const source=fs.readFileSync(path.join(root,'V6_BO/server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';assert.equal(source.split(anchor).length,2);
-  f=await createFixture({count:1,serverSource:source.replace(anchor,anchor+injection)});
+  f=await createFixture({enrolled:['isolated-revocation-owner'],count:1,serverSource:source.replace(anchor,anchor+injection)});
   const originalTest=fs.readFileSync(path.join(root,'V6_BO/tests/shortline-preflight-integration.test.js'),'utf8');
   const take=name=>{const i=originalTest.indexOf('function '+name+'('),j=originalTest.indexOf('\n}\n',i)+2;assert.ok(i>=0&&j>i);return originalTest.slice(i,j);};
   const arrays=/^const defaultArrays=([^;]+);/m.exec(originalTest)[1],context=vm.createContext({fs,path,Date,createHash:crypto.createHash});
@@ -25,10 +25,10 @@ originalShortlineJobs.runWorkspaceJob=async function(payload,...options){
   const archive=path.join(f.tmp,'data','shortline-research');fs.mkdirSync(archive,{recursive:true,mode:0o700});context.seed(archive,context.rows());
   const created=await f.request('/api/research/shortline','POST',{revision:1,action:'learn:candidate',payload:{}});assert.equal(created.body.ok,true,JSON.stringify(created.body));
   const candidate=created.body.result;assert.equal(candidate.status,'待人工审批');assert.ok(candidate.steps.every(s=>s.status==='通过'));assert.equal(created.body.state.versions.length,0);
-  const owner=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'isolated-revocation-owner',name:'isolated owner'},'');assert.ok(owner.body.token,'independent synthetic editor owner');
+  const owner=await f.relogin('isolated-revocation-owner');assert.ok(owner.body.token,'independent synthetic editor owner');
   const file=path.join(archive,'research.json'),before=fs.readFileSync(file),approval=f.request('/api/research/shortline','POST',{revision:created.body.state.revision,action:'learn:decision',payload:{id:candidate.id,decision:'approve',reviewer:'隔离验收',reason:'核验撤权后原审批提交'}},f.token);
   const marker=path.join(f.tmp,'shortline-approval-pending.json');for(let i=0;i<100&&!fs.existsSync(marker);i++)await delay(10);assert.ok(fs.existsSync(marker),'actual HTTP request paused before original worker');
-  const revoked=await f.request('/api/lock/revoke','POST',{id:hash(f.deviceToken)},owner.body.token);assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
+  const revoked=await f.request('/api/lock/revoke','POST',{confirm:true,id:hash(f.deviceToken)},owner.body.token);assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
   const denial=await f.request('/api/research/shortline','GET',null,f.token);assert.notEqual(denial.body.ok,true,'a new request from revoked old device is denied');
   fs.writeFileSync(path.join(f.tmp,'shortline-approval-release'),'release');
   const completed=await approval,after=fs.readFileSync(file),current=await f.request('/api/research/shortline','GET',null,owner.body.token);

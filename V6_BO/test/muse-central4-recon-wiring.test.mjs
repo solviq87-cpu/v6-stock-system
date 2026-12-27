@@ -68,7 +68,7 @@ test('hub:recon2命名入口双账回读,漂移停显不伪造编号', () => {
 });
 
 function fixture(readHandlers) {
-  const auth = createServerAuth({
+  const auth = createServerAuth({ ownerSubject: 'ed',
     secret: 'test-only-secret-0123456789abcdef-0123456789abcdef',
     sessionStore: createMemorySessionStore() });
   const writeExecutor = createWriteExecutor({
@@ -77,13 +77,14 @@ function fixture(readHandlers) {
     accountAuthority: async () => true });
   const handler = createServerHandler({ auth, writeExecutor, readHandlers });
   const edit = auth.createSession({ sub: 'ed', role: 'edit', ttlMs: 60000 });
-  const view = auth.createSession({ sub: 'vw', role: 'view', ttlMs: 60000 });
+  assert.throws(() => auth.createSession({ sub: 'ed', role: 'view' }), /role/);
+  const view = { token: 'retired-view' };
   const get = (url, token) => handler.handle({ method: 'GET', url,
     headers: { authorization: `Bearer ${token}` } });
   return { handler, edit, view, get };
 }
 
-test('server注入:两路由edit可达/view403零调用/未注入501', async () => {
+test('server注入:两路由edit可达/旧角色401零调用/未注入501', async () => {
   let rowCalls = 0, ledgerCalls = 0;
   const readHandlers = createReconReadHandlers({
     loadRows: async () => { rowCalls++; return { rows: str05Rows() }; },
@@ -104,12 +105,12 @@ test('server注入:两路由edit可达/view403零调用/未注入501', async () 
   assert.equal(bal.body.amounts.cash, 123456.78);
   assert.equal(ledgerCalls, 4); // 双账×双读
   assert.ok(!JSON.stringify(bal.body).includes('PAPER-SECRET'));
-  // view 403 且导出零新增调用；权限真源口径一致
+  // 旧角色 401 且导出零新增调用；权限真源口径一致
   rowCalls = 0; ledgerCalls = 0;
   assert.equal((await f.get(
-    `${RECON_HEALTH_READBACK_ROUTE}?id=STR05`, f.view.token)).status, 403);
+    `${RECON_HEALTH_READBACK_ROUTE}?id=STR05`, f.view.token)).status, 401);
   assert.equal((await f.get(
-    LEDGER_RECON_READBACK_ROUTE, f.view.token)).status, 403);
+    LEDGER_RECON_READBACK_ROUTE, f.view.token)).status, 401);
   assert.equal(rowCalls + ledgerCalls, 0);
   assert.equal(permissionFor('view', 'GET',
     RECON_HEALTH_READBACK_ROUTE).allow, false);

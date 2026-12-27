@@ -10,7 +10,7 @@
 // 本模块只汇总裁决口径并以 hub 派发探针复核，不改共享文件、不新判定：
 //
 // 裁决（四问）：
-// 1. 接入口可达：64 条经 dispatchIntegrated 全部 wired 且路由正确
+// 1. 保留原 64 条编号。旧审批 8 条及旧字段 3 条不再接入，余下 53 条核对派发及路由
 //    （P2-A→p2a52-card-candidate/p2a-quote，P3-A→p3a-write-isolated，
 //    P3-A 隔离证据另经 dispatchP3aWriteIsolated）。可达只到离线/隔离层。
 // 2. 仍 partial：64 条 level 恒 partial、acceptance 恒
@@ -31,6 +31,7 @@
 // 真值对象等弱 ok 一律不算；信封拒绝/模拟包即使自报 ok 也拒绝；
 // level=full/complete、countsAsReal/responseVerified=true、
 // signoffDelta>0 等越级自报一律驳回并封顶 partial。
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 import { dispatchIntegrated, dispatchP3aWriteIsolated }
   from './muse-integration-hub.mjs';
 import { P2A_COMPLEX52_IDS } from './muse-p2a-complex52.mjs';
@@ -100,6 +101,10 @@ const normId = (id) => typeof id === 'string' ? id.trim().toUpperCase() : id;
 export function adjudication64Roster() {
   return ADJUDICATION64_IDS.map((id) => {
     const bucket = bucketOf(id);
+    if (retiredOwnerItem(id)) return { id, bucket, tier: p3a77Tier(id),
+      entry: null, verdict: 'retired', level: 'retired', reachable: false,
+      acceptance: 'not-formally-accepted', convertsToComplete: false,
+      signoffDelta: 0, notCompleteConditions: ['原共享条件已撤销，不执行，不计通过'] };
     return { id, bucket,
       tier: bucket === 'P3-A19' ? p3a77Tier(id) : 'complex',
       entry: bucket === 'P3-A19'
@@ -128,6 +133,8 @@ export function adjudicate64Entry(id, payload = {}, opts = {}) {
     base.reasons.push('非 P2-A45/P3-A19 的 64 条，未判定');
     return base;
   }
+  if (retiredOwnerItem(u)) return { ...base, verdict: 'retired', level: 'retired',
+    state: 'retired', reasons: ['原共享条件已撤销，不执行，不计通过'] };
   // 判定真源先行：信封拒绝/模拟包不因自报 ok 放行（防弱 ok）。
   let rejected = false;
   try {
@@ -161,6 +168,10 @@ export function adjudicate64Entry(id, payload = {}, opts = {}) {
 export function adjudicate64Claim(id, claim = {}) {
   const u = normId(id);
   const bucket = typeof u === 'string' ? bucketOf(u) : null;
+  if (retiredOwnerItem(u)) return { id: u, bucket, ok: false, claimAccepted: false,
+    evidenceOk: false, verdict: 'retired', level: 'retired',
+    acceptance: 'not-formally-accepted', convertsToComplete: false, signoffDelta: 0,
+    violations: ['原共享条件已撤销，拒绝历史回执和自报'] };
   const c = claim && typeof claim === 'object' && !Array.isArray(claim)
     ? claim : {};
   const violations = [];
@@ -206,7 +217,9 @@ export async function summarizeAdjudication64(input = {}) {
   const entries = ADJUDICATION64_IDS.map(
     (id) => adjudicate64Entry(id, payloadByRoute, ctx));
   const isolated = [];
+  const retiredIds = entries.filter(e => e.verdict === 'retired').map(e => e.id);
   for (const id of P3A19_IDS) {
+    if (retiredOwnerItem(id)) continue;
     const r = await dispatchP3aWriteIsolated(id, 'ok', { role: 'edit' });
     isolated.push({ id, tier: p3a77Tier(id), state: r?.state ?? null,
       // 隔离证据只认严格 ok=true + 隔离标记齐全，弱 ok 不计数。
@@ -222,6 +235,7 @@ export async function summarizeAdjudication64(input = {}) {
     total: ADJUDICATION64_IDS.length,
     p2a45: P2A45_IDS.length, p3a19: P3A19_IDS.length,
     unique: new Set(ADJUDICATION64_IDS).size,
+    retiredIds, retired: retiredIds.length,
     entryReachable: reachable.length,
     reachablePartial: entries.filter(
       (e) => e.verdict === 'reachable-partial').length,
@@ -233,7 +247,6 @@ export async function summarizeAdjudication64(input = {}) {
     notCompleteConditions: NOT_COMPLETE_CONDITIONS,
     remainingExternal: REMAINING_EXTERNAL,
     acceptance: 'not-formally-accepted',
-    note: '64 条入口可达但恒 partial：可达≠完整≠签收；剩余外部 65 条'
-      + '（P2-A7+P3-A58）及 64 条真实证据未到前不转分布',
+    note: `原 64 条中撤销 ${retiredIds.length} 条，可达 ${reachable.length} 条。可达不等于签收，外部 65 条仍按原口径保留。`,
   };
 }

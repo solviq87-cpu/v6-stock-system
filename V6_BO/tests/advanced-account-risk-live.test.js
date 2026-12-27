@@ -48,10 +48,9 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
    for(let i=0;i<120;i++){
     if(child.exitCode!==null)throw Error('isolated server exited: '+logs.slice(-1200));
     try{if((await request(port,'/api/lock/status')).status===200){
-     // The existing auth layer records a viewer device's first activity. Finish
-     // that normal login bookkeeping before guarding account/evidence reads.
+     // Only the owner can activate device bookkeeping before the read guard.
      assert.equal((await request(port,'/api/lock/status',editor)).body.role,'edit');
-     assert.equal((await request(port,'/api/lock/status',viewer)).body.role,'view');
+     assert.equal((await request(port,'/api/lock/status',viewer)).body.role,null);
      return port;
     }}catch{}await pause(50);
    }

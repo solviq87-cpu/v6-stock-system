@@ -21,10 +21,10 @@ test('RT071 shared public sampling retains per-session authorization and release
   }
   return {snapshotMetadata:{verifiedLive:false,fixture:true}};
  })`);
- const f=await createFixture({serverSource});
+ const f=await createFixture({enrolled:['second-editor'],serverSource});
  t.after(f.close);
  const calls=path.join(f.tmp,'sample-calls');
- const next=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'second-editor',name:'breadth-second'});
+ const next=await f.relogin('second-editor');
  assert.ok(next.body.ok);
  const id=require('node:crypto').createHash('sha256').update(next.body.deviceToken).digest('hex');
  for(const token of ['',f.viewerToken]){
@@ -40,7 +40,7 @@ test('RT071 shared public sampling retains per-session authorization and release
  for(let i=0;i<100&&(!fs.existsSync(readers)||fs.statSync(readers).size<2);i++)await wait(10);
  assert.equal(fs.readFileSync(readers,'utf8'),'rr');
  assert.equal(fs.readFileSync(calls,'utf8'),'x');
- assert.ok((await f.request('/api/lock/revoke','POST',{id})).body.ok);
+ assert.ok((await f.request('/api/lock/revoke','POST',{confirm:true,id})).body.ok);
  fs.writeFileSync(path.join(f.tmp,'release-sample'),'');
  const [a,b]=await Promise.all([first,other]);
  assert.equal(b.status,403);

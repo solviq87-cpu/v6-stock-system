@@ -18,7 +18,6 @@ let m;
 while ((m = re.exec(html))) blocks.push(m[1]);
 const b = blocks[0] || '';
 
-try { fs.writeFileSync('_block.js', b, 'utf8'); } catch {}
 try {
   // 套一层函数包装，避免顶层标识符与 vm 脚本作用域产生差异
   new vm.Script('(function(){' + b + '\n})', { filename: 'index.html<script>' });

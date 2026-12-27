@@ -205,7 +205,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     await page.goto(base+'/nova/index.html');
     const gate=page.locator('.fy-gate');await gate.getByLabel('访问口令',{exact:true}).fill(bootstrap.password);
-    await gate.getByLabel('初始化凭证（按部署要求填写）',{exact:true}).fill(bootstrap.setupToken);
+    await gate.getByLabel('私有初始化凭证',{exact:true}).fill(bootstrap.setupToken);
     const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/setup');await gate.getByRole('button',{name:'创建口令并进入绯曜',exact:true}).click();assert.equal((await(await response).json()).ok,true);
     await page.locator('.fy-product-title h1').waitFor();assert.equal((await bootstrap.request('/api/lock/status')).body.hasPassword,true);
     assert.ok(JSON.parse(fs.readFileSync(path.join(bootstrap.tmp,'access.json'),'utf8')).hash);

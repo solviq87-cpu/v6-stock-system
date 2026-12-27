@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const s = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-const sender = s.slice(s.indexOf('function pushVerifyCode('), s.indexOf('// 开发者口令的变更通知', s.indexOf('function pushVerifyCode(')));
+const sender = s.slice(s.indexOf('function pushVerifyCode('), s.indexOf('// 所有者口令的变更通知', s.indexOf('function pushVerifyCode(')));
 const forgot = s.slice(s.indexOf("if (p === '/api/lock/forgot'"), s.indexOf("if (p === '/api/lock/otp-delivery'"));
 const status = s.slice(s.indexOf("if (p === '/api/lock/otp-delivery'"), s.indexOf("if (p === '/api/lock/verify-code'"));
 test('OTP private delivery reports pending/accepted/failed/unknown without public fallback', () => {
@@ -26,5 +26,5 @@ test('OTP delivery state follows only the current challenge and returns no OTP c
   assert.equal(Object.values(result).includes(h.outbox[1].code),false);
 });
 test('OTP delivery route included in authentication request handling', () => {
- assert.match(s, /p === '\/api\/lock\/otp-delivery' \|\| p === '\/api\/lock\/verify-code'/);
+ assert.match(s, /p === '\/api\/lock\/otp-delivery' \|\|\s+p === '\/api\/lock\/verify-code'/);
 });

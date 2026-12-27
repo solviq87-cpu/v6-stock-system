@@ -72,7 +72,7 @@ test('B05 approved original HTTP plan fill, account valuation and persisted dail
  assert.equal(rejected.body.paper.pool.positions[0].valuationQuote.quoteAt,null);assert.equal(rejected.body.paper.pool.positions[0].valuationQuote.canTrade,false);
  assert.deepEqual(fs.readFileSync(file),committed,'read-only valuation and daily consumers cannot alter the original fill, cost or account');
  now=stamp('15:16:00');fs.writeFileSync(clockFile,String(now));
- const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+ const login=await f.relogin('studio-fixture-admin');
  assert.equal(login.body?.ok,true,'advancing beyond the original editor session requires its normal password renewal');
  const store=require('../src/core/paper-execution-report-store').createPaperExecutionReportStore({root:path.join(f.tmp,'data/shortline-research/execution-reports'),clock:()=>now,canWrite:()=>true});
  const saved=store.save({day,now,book,plans:[plan],observations:[],conditionalOrders:[],sources:{ledgerReadAt:now}});

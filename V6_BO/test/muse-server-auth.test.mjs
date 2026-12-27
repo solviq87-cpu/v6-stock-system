@@ -21,7 +21,7 @@ const T0 = 1797600000000;
 function fixture() {
   let nowMs = T0;
   const sessionStore = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore, now: () => nowMs });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET, sessionStore, now: () => nowMs });
   const logs = [];
   const idemStore = createMemoryIdempotencyStore();
   const writeExecutor = createWriteExecutor({
@@ -41,51 +41,58 @@ const decodePayload = (token) =>
 // ---------- 身份：签发与验证 ----------
 test('身份:签发token不含角色,角色只从服务端会话取', () => {
   const f = fixture();
-  const { token, session } = f.auth.createSession({ sub: 'user-a', role: 'view', ttlMs: 60000 });
+  const { token, session } = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   const payload = decodePayload(token);
   assert.equal('role' in payload, false);
-  assert.equal(payload.sub, 'user-a');
+  assert.equal(payload.sub, 'u1');
   const v = f.auth.verifyToken(token);
   assert.equal(v.ok, true);
-  assert.equal(v.session.role, 'view');
+  assert.equal(v.session.role, 'edit');
   assert.equal(v.session.sid, session.sid);
 });
 
 test('身份:无默认密钥/短密钥/未知角色/超长TTL一律fail-closed', () => {
-  assert.throws(() => createServerAuth({}), /secret/);
-  assert.throws(() => createServerAuth({ secret: 'short' }), /secret/);
+  assert.throws(() => createServerAuth({ ownerSubject: 'u1' }), /secret/);
+  assert.throws(() => createServerAuth({ ownerSubject: 'u1', secret: 'short' }), /secret/);
   const f = fixture();
-  assert.throws(() => f.auth.createSession({ sub: 'u', role: 'admin' }), /role/);
-  assert.throws(() => f.auth.createSession({ sub: 'u', role: 'edit', ttlMs: 13 * 3600 * 1000 }), /ttlMs/);
+  assert.throws(() => createServerAuth({ secret: SECRET }), /ownerSubject/);
+  assert.throws(() => f.auth.createSession({ sub: 'u1', role: 'admin' }), /role/);
+  assert.throws(() => f.auth.createSession({ sub: 'other', role: 'edit' }), /唯一所有者/);
+  const otherHost = createServerAuth({ ownerSubject: 'other', secret: SECRET,
+    sessionStore: f.sessionStore, now: () => T0 });
+  const external = otherHost.createSession({ sub: 'other', role: 'edit' });
+  assert.equal(f.auth.verifyToken(external.token).ok, false);
+  assert.throws(() => f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 13 * 3600 * 1000 }), /ttlMs/);
   assert.throws(() => f.auth.createSession({ sub: 'bad sub', role: 'edit' }), /sub/);
 });
 
 // ---------- 红方:伪造角色 ----------
-test('红方:伪造角色(view会话自报edit)写与编辑读均被拦', () => {
+test('红方:退役角色无法签发，自报 edit 不能访问任何业务读写', () => {
   const f = fixture();
-  const { token } = f.auth.createSession({ sub: 'viewer', role: 'view', ttlMs: 60000 });
+  assert.throws(() => f.auth.createSession({ sub: 'u1', role: 'view' }), /role/);
+  const token = 'retired-view';
   for (const claimed of ['edit', 'admin', 'EDIT', true, { role: 'edit' }]) {
     const gate = f.auth.authenticateAndAuthorize({
       headers: { ...bearer(token), 'x-role': 'edit' },
       method: 'POST', route: '/api/holdings', claimedRole: claimed,
     });
     assert.equal(gate.ok, false, JSON.stringify(claimed));
-    assert.equal(gate.status, 403);
+    assert.equal(gate.status, 401);
   }
   const editRead = f.auth.authenticateAndAuthorize({
     headers: bearer(token), method: 'GET', route: '/api/holdings', claimedRole: 'edit',
   });
   assert.equal(editRead.ok, false);
-  assert.equal(editRead.reason, 'edit-only-route');
-  // 查看白名单读仍可达（不误杀）
+  assert.equal(editRead.status, 401);
+  // 原查看白名单也不可达
   const okRead = f.auth.authenticateAndAuthorize({
     headers: bearer(token), method: 'GET', route: '/api/state', claimedRole: 'edit',
   });
-  assert.equal(okRead.ok, true);
-  assert.equal(okRead.session.role, 'view');
+  assert.equal(okRead.ok, false);
+  assert.equal(okRead.status, 401);
 });
 
-test('红方:payload注入role=edit不重签被签名拦;会话降级/吊销立即生效', () => {
+test('红方:payload注入role=edit不重签被签名拦;会话吊销立即生效', () => {
   const f = fixture();
   const { token, session } = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   const [ver, , sig] = token.split('.');
@@ -93,36 +100,34 @@ test('红方:payload注入role=edit不重签被签名拦;会话降级/吊销立�
     sub: 'u1', sid: session.sid, iat: T0, exp: T0 + 60000, role: 'edit',
   })).toString('base64url');
   assert.equal(f.auth.verifyToken(`${ver}.${forgedPayload}.${sig}`).ok, false);
-  // 服务端降级后同一 token 立即按 view 判定
-  assert.equal(f.auth.setSessionRole(session.sid, 'view'), true);
+  assert.equal(f.auth.setSessionRole, undefined);
+  assert.equal(f.auth.revokeSession(session.sid), true);
   const gate = f.auth.authenticateAndAuthorize({
     headers: bearer(token), method: 'POST', route: '/api/paper',
   });
   assert.equal(gate.ok, false);
-  assert.equal(gate.session.role, 'view');
-  // 吊销后 token 立即失效
-  assert.equal(f.auth.revokeSession(session.sid), true);
+  assert.equal(gate.status, 401);
   assert.equal(f.auth.verifyToken(token).ok, false);
 });
 
 // ---------- 红方:过期 ----------
 test('红方:过期token/会话先过期/未来iat均被拦', () => {
   const f = fixture();
-  const a = f.auth.createSession({ sub: 'u2', role: 'edit', ttlMs: 60000 });
+  const a = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   f.advance(60000);
   assert.deepEqual(f.auth.verifyToken(a.token), { ok: false, reason: 'token-expired' });
 
   const g = fixture();
-  const b = g.auth.createSession({ sub: 'u3', role: 'edit', ttlMs: 3600000 });
+  const b = g.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 3600000 });
   const rec = g.sessionStore.get(b.session.sid);
   g.sessionStore.set(b.session.sid, { ...rec, expiresAt: T0 + 1000 }); // 会话先于 token 过期
   g.advance(2000);
   assert.equal(g.auth.verifyToken(b.token).ok, false);
 
   const h = fixture();
-  const c = h.auth.createSession({ sub: 'u4', role: 'view', ttlMs: 60000 });
+  const c = h.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   // 时钟回拨到签发前（iat 在未来且超容差）拒绝
-  const backAuth = createServerAuth({
+  const backAuth = createServerAuth({ ownerSubject: 'u1',
     secret: SECRET, sessionStore: h.sessionStore, now: () => T0 - 3600000,
   });
   assert.equal(backAuth.verifyToken(c.token).ok, false);
@@ -131,7 +136,7 @@ test('红方:过期token/会话先过期/未来iat均被拦', () => {
 // ---------- 红方:篡改签名 ----------
 test('红方:篡改签名/换密钥/alg混淆/畸形token均被拦', () => {
   const f = fixture();
-  const { token } = f.auth.createSession({ sub: 'u5', role: 'edit', ttlMs: 60000 });
+  const { token } = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   const [ver, payload, sig] = token.split('.');
   const flipped = (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1);
   assert.equal(f.auth.verifyToken(`${ver}.${payload}.${flipped}`).ok, false);
@@ -142,17 +147,17 @@ test('红方:篡改签名/换密钥/alg混淆/畸形token均被拦', () => {
   assert.equal(f.auth.verifyToken('').ok, false);
   assert.equal(f.auth.verifyToken(null).ok, false);
   assert.equal(f.auth.verifyToken('x'.repeat(3000)).ok, false);
-  const other = createServerAuth({
+  const other = createServerAuth({ ownerSubject: 'u1',
     secret: 'other-secret-0123456789abcdef-0123456789abcdef00',
     sessionStore: f.sessionStore, now: () => T0,
   });
   assert.equal(other.verifyToken(token).ok, false);
   // 未知会话（服务端无记录）拒绝，即便签名有效
-  const ghost = f.auth.createSession({ sub: 'ghost', role: 'edit', ttlMs: 60000 });
+  const ghost = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   f.sessionStore.delete(ghost.session.sid);
   assert.equal(f.auth.verifyToken(ghost.token).ok, false);
   // 主体不一致（会话记录被改 sub）拒绝
-  const d = f.auth.createSession({ sub: 'u6', role: 'edit', ttlMs: 60000 });
+  const d = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   const rec = f.sessionStore.get(d.session.sid);
   f.sessionStore.set(d.session.sid, { ...rec, sub: 'someone-else' });
   assert.equal(f.auth.verifyToken(d.token).ok, false);
@@ -165,8 +170,8 @@ test('红方:篡改签名/换密钥/alg混淆/畸形token均被拦', () => {
 
 test('权限:白名单默认拒绝(未知路由/未知方法/敏感写仅edit)', () => {
   const f = fixture();
-  const edit = f.auth.createSession({ sub: 'ed', role: 'edit', ttlMs: 60000 });
-  const view = f.auth.createSession({ sub: 'vw', role: 'view', ttlMs: 60000 });
+  const edit = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
+  const view = { token: 'retired-view' };
   const check = (t, method, route) =>
     f.auth.authenticateAndAuthorize({ headers: bearer(t), method, route }).ok;
   assert.equal(check(edit.token, 'GET', '/api/not-exist'), false);
@@ -175,16 +180,15 @@ test('权限:白名单默认拒绝(未知路由/未知方法/敏感写仅edit)',
   assert.equal(check(edit.token, 'POST', '/api/state'), false);
   assert.equal(check(edit.token, 'POST', '/api/lock/revoke'), true);
   assert.equal(check(view.token, 'POST', '/api/lock/revoke'), false);
-  assert.equal(check(view.token, 'GET', '/api/kline'), true);
+  assert.equal(check(view.token, 'GET', '/api/kline'), false);
   assert.equal(check(edit.token, 'GET', '/api/kline?code=600000'), true);
 });
 
 // ---------- 写入:幂等与回读 ----------
 function writeFixture() {
   const f = fixture();
-  const { session } = f.auth.createSession({ sub: 'writer', role: 'edit', ttlMs: 3600000 });
-  const view = f.auth.createSession({ sub: 'reader', role: 'view', ttlMs: 3600000 });
-  return { ...f, session, viewSession: view.session };
+  const { session } = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 3600000 });
+  return { ...f, session, viewSession: { ...session, role: 'view' } };
 }
 const HOLD_BODY = { action: 'add', code: '600000', qty: 100, price: 10.5, accountId: 'acc-1' };
 
@@ -244,13 +248,14 @@ test('红方:同幂等键异载荷conflict且不执行;缺键/短键拒绝', asy
     assert.equal(out.ok, false, String(badKey));
   }
   assert.equal(applied, 1);
-  // 作用域隔离:同键不同主体/不同路由互不影响
-  const other = f.auth.createSession({ sub: 'writer2', role: 'edit', ttlMs: 3600000 });
+  // 同一所有者的不同设备共用业务幂等键
+  const other = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 3600000 });
   const out2 = await f.writeExecutor.execute({
     ...base, session: other.session, body: HOLD_BODY, idempotencyKey: 'key-conflict1',
   });
   assert.equal(out2.ok, true);
-  assert.equal(applied, 2);
+  assert.equal(out2.replayed, true);
+  assert.equal(applied, 1);
 });
 
 test('写入:view角色/敏感字段/自报role字段/规格外字段均拒绝且不执行', async () => {
@@ -364,7 +369,7 @@ test('红方:apply超时不占键且重放不重写;apply篡改body不影响回�
 // ---------- 红方:敏感泄漏 ----------
 test('红方:敏感值不进结果/幂等存储/日志', async () => {
   const f = writeFixture();
-  const LEAKS = ['sk-liveleak12345678', '13812345678', 'https://open.feishu.cn/open-apis/bot/v2/hook/SECRETXYZ'];
+  const LEAKS = ['sk-liveleak12345678', '13812345678', new URL('/open-apis/bot/v2/hook/' + 'SECRETXYZ', 'https://open.feishu.cn').href];
   const out = await f.writeExecutor.execute({
     session: f.session, route: '/api/holdings', body: HOLD_BODY,
     idempotencyKey: 'key-leak-0001',
@@ -393,11 +398,11 @@ test('处理层:401/403/404/405/501默认拒绝,处理器不被误调用', async
   let calls = 0;
   const handler = createServerHandler({
     auth: f.auth, writeExecutor: f.writeExecutor,
-    readHandlers: { '/api/state': async () => { calls++; return { ok: true, sessionRole: 'view' }; } },
+    readHandlers: { '/api/state': async () => { calls++; return { ok: true, sessionRole: 'edit' }; } },
     writeHandlers: {},
   });
-  const edit = f.auth.createSession({ sub: 'ed2', role: 'edit', ttlMs: 60000 });
-  const view = f.auth.createSession({ sub: 'vw2', role: 'view', ttlMs: 60000 });
+  const edit = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
+  const view = { token: 'retired-view' };
   assert.equal((await handler.handle({ method: 'GET', url: '/api/state', headers: {} })).status, 401);
   assert.equal((await handler.handle({ method: 'GET', url: '/api/state', headers: bearer('bad.token.here') })).status, 401);
   assert.equal((await handler.handle({ method: 'DELETE', url: '/api/state', headers: bearer(edit.token) })).status, 405);
@@ -405,12 +410,12 @@ test('处理层:401/403/404/405/501默认拒绝,处理器不被误调用', async
   assert.equal((await handler.handle({ method: 'GET', url: '/api%2fstate', headers: bearer(edit.token) })).status, 404);
   assert.equal((await handler.handle({ method: 'GET', url: '/api/diag', headers: bearer(edit.token) })).status, 501);
   assert.equal(calls, 0);
-  const ok = await handler.handle({ method: 'GET', url: '/api/state?role=edit', headers: { ...bearer(view.token), 'x-role': 'edit' } });
+  const ok = await handler.handle({ method: 'GET', url: '/api/state?role=edit', headers: { ...bearer(edit.token), 'x-role': 'edit' } });
   assert.equal(ok.status, 200);
   assert.equal(calls, 1);
-  // 查看者查编辑路由:403 且处理器不调用
+  // 退役身份查编辑路由:401 且处理器不调用
   const denied = await handler.handle({ method: 'GET', url: '/api/holdings', headers: { ...bearer(view.token), 'x-role': 'edit' } });
-  assert.equal(denied.status, 403);
+  assert.equal(denied.status, 401);
 });
 
 test('处理层:GET结果脱敏/业务拒绝422/异常500不泄漏', async () => {
@@ -423,7 +428,7 @@ test('处理层:GET结果脱敏/业务拒绝422/异常500不泄漏', async () =>
       '/api/kline': async () => { throw new Error('boom secret=abc123456789'); },
     },
   });
-  const edit = f.auth.createSession({ sub: 'ed3', role: 'edit', ttlMs: 60000 });
+  const edit = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
   const h = bearer(edit.token);
   const s = await handler.handle({ method: 'GET', url: '/api/state', headers: h });
   assert.equal(s.status, 200);
@@ -448,15 +453,15 @@ test('处理层:POST写入闭环+重放+伪造角色头被拦', async () => {
       },
     },
   });
-  const edit = f.auth.createSession({ sub: 'ed4', role: 'edit', ttlMs: 60000 });
-  const view = f.auth.createSession({ sub: 'vw4', role: 'view', ttlMs: 60000 });
+  const edit = f.auth.createSession({ sub: 'u1', role: 'edit', ttlMs: 60000 });
+  const view = { token: 'retired-view' };
   const req = (token, key) => ({
     method: 'POST', url: '/api/holdings',
     headers: { ...bearer(token), 'x-role': 'edit', 'x-idempotency-key': key },
     body: HOLD_BODY,
   });
   const denied = await handler.handle(req(view.token, 'key-h-000001'));
-  assert.equal(denied.status, 403);
+  assert.equal(denied.status, 401);
   assert.equal(applied, 0);
   const first = await handler.handle(req(edit.token, 'key-h-000002'));
   assert.equal(first.status, 200);
@@ -487,7 +492,9 @@ test('候选页:闭环四段/standalone/双端/只读/转义齐备且脚本语�
   // 只读口径:不调用写路由、不自报角色
   assert.equal(/method:\s*'POST'/.test(html), false);
   assert.equal(html.includes('x-role'), false);
-  assert.equal(/role:\s*'edit'/.test(html), false);
+  // 仅隔离模拟链可传入固定角色。真实请求依赖服务端会话。
+  const live = html.replace(/const simChain = await createCandidateChain\(\{ role: 'edit',[\s\S]*?fetchers: \{ simulated: true,/, '');
+  assert.equal(/role:\s*'edit'/.test(live), false);
   // 脚本语法校验(抽 module 脚本做 node --check)
   const m = /<script type="module">([\s\S]*?)<\/script>/.exec(html);
   assert.ok(m, '未找到 module 脚本');

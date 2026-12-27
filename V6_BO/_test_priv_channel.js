@@ -1,11 +1,5 @@
-// 守门测试：私密发布通道（2026-10-05 用户要求）
-//   原话一：「找回密码可以换个机器人吗 人有点多的话可能会被盗用 或者被人恶意修改密码」
-//   原话二：「持仓和验证码能不能推送到单独机器人，这样持仓就可以把金额显示出来了」
-//   —— 同一个诉求的两面：群里人多，验证码会被盗用、持仓金额不敢写。
-//   所以这两类消息（都是 opts.private）统一走 feishuSecWebhook，只发给本人：
-//     · 验证码：不再落到群里被围观
-//     · 持仓：私密了才把成本/金额/股数写出来，没配则照旧脱敏（绝不泄露到群里）
-//   当前安全政策：私密缺失、拒绝或超时均不改发公共通道，必须如实报告未送达。
+// 仅已核验的本人私密飞书可承载通知。缺少绑定、失败和超时均不得切换通道。
+// 分别核对安全队列、普通推送、持仓脱敏、私有部署配置与正式入口版本。
 const fs = require('fs'), path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
 const HSRC = fs.readFileSync(path.join(__dirname, 'holdings.js'), 'utf8');
@@ -109,30 +103,22 @@ function grabConst(name, src) {
   throw new Error('未闭合 const ' + name);
 }
 
-const SEC_URL = 'https://open.feishu.cn/open-apis/bot/v2/hook/00000000-0000-4000-8000-000000000002';
-
-console.log('① 私密通道识别（未配置 / 合法 / 非法 / 打码）');
+const id = require('node:crypto').randomUUID();
+const SEC_URL = new URL('/open-apis/bot/v2/hook/'+id,'https://open.feishu.cn').href;
+const settings=require('./src/server/feishu-settings');
+console.log('① 只承认可用的所有者路由，未核验时一律关闭');
 {
-  const build = new Function('S','feishuSettings',
-    grabFn('feishuChannel') + '\n' + grabFn('maskHook') + '\n' + grabFn('feishuSecId') + '\n' + grabFn('feishuSecReady') + '\n'
-    + grabFn('feishuSecMask') + '\n' + grabFn('privReady')
-    + '\nreturn { feishuSecId, feishuSecReady, feishuSecMask, privReady };');
-
-  const mk = state=>build(state,require('./src/server/feishu-settings'));
-  let api = mk({ config: {} });
-  ok(api.feishuSecReady() === false, '未配置 → 私密通道不可用，不能借此授权公共兜底');
-  ok(api.privReady() === false, 'privReady 与 feishuSecReady 一致（未配置=false）');
-  ok(api.feishuSecMask() === '(未配置)', '未配置 → 打码显示(未配置)', api.feishuSecMask());
-
-  api = mk({ config: { feishuSecWebhook: SEC_URL } });
-  ok(api.feishuSecReady() === true, '配置合法地址 → 启用私密通道');
-  ok(api.privReady() === true, 'privReady=true（持仓据此敢写金额）');
-  ok(api.feishuSecId() === '00000000-0000-4000-8000-000000000002', '机器人 id 解析正确', api.feishuSecId());
-  ok(api.feishuSecMask() === '0000****0002', '⛔ 打码只露首尾4位（面板可见但不泄露完整地址）', api.feishuSecMask());
-
-  api = mk({ config: { feishuSecWebhook: 'https://example.com/not-a-bot' } });
-  ok(api.feishuSecReady() === false, '非法地址 → 不启用（不能拿错地址当通道，否则码和持仓都丢）');
-  ok(api.privReady() === false, '非法地址 → privReady=false（持仓继续脱敏，绝不裸奔进群）');
+  const api=new Function('privateOwnerRoute','feishuSettings',
+    ['feishuChannel','feishuSecId','feishuSecReady','feishuSecMask','privReady'].map(n=>grabFn(n)).join('\n')+
+    '\nreturn {feishuChannel,feishuSecId,feishuSecReady,feishuSecMask,privReady};')(()=>route,settings);
+  let route=null;
+  ok(!api.feishuSecReady()&&!api.privReady()&&api.feishuSecMask()==='(未核验)','无绑定时禁用通道');
+  route={channel:settings.channelValues({}, {V6_FEISHU_PRIVATE_WEBHOOK:SEC_URL}, 'private')};
+  ok(api.feishuSecReady()&&api.privReady()&&api.feishuSecId()===id,'核验路由可用');
+  ok(api.feishuSecMask()===id.slice(0,4)+'****'+id.slice(-4),'只返回首尾');
+  ok(!api.feishuChannel('public').id,'旧通道不再有效');
+  route={channel:settings.channelValues({}, {V6_FEISHU_PRIVATE_WEBHOOK:'invalid'}, 'private')};
+  ok(!api.feishuSecReady()&&!api.privReady(),'无效地址不可用');
 }
 
 console.log('\n② 验证码：必须优先走私密通道，且绝不再落群');
@@ -194,26 +180,15 @@ console.log('\n② 验证码：必须优先走私密通道，且绝不再落群'
     '真实队列分别返回网关受理、失败或未知，不伪造设备送达且日志不泄漏验证码');
 }
 
-console.log('\n③ pushAll 路由：opts.private 命中私密通道');
+console.log('\n③ 所有业务推送统一经过额度、静默和同一个私密队列');
 {
-  const fn = grabFn('pushAll');
-  const iPriv = fn.indexOf('if (opts && opts.private) {');
-  const iGate = fn.indexOf('msgGate(');
-  const iQuiet = fn.indexOf('inQuietHours()');
-  // ⚠️ 锚点不能用 indexOf('feishuSend(text')：私密分支【内部】就有一条退回用的 feishuSend，
-  //    那样会先命中自己人，iPriv<iFs 永远为真等于没测。用主通道的注释锚点才是真下游。
-  const iFs = fn.indexOf('通道1：飞书自定义机器人');
-  ok(iFs >= 0, '（前置）找得到主通道发送段');
-  ok(iPriv >= 0, '⛔ private 消息在配了私密通道后改投私密机器人');
-  ok(iPriv > iGate, '⛔ 仍排在条数闸门之后（私密化不许顺手绕过"少而精"额度）');
-  ok(iPriv > iQuiet, '⛔ 仍排在夜间静默之后（私密化不许顺手绕过静默）');
-  ok(iPriv < iFs, '⛔ 排在群机器人发送之前（先被私密截走）', iPriv + ' < ' + iFs);
-  const seg = fn.slice(iPriv, iFs);
-  ok(/feishuSendPrivate\(text/.test(seg), '私密分支走现行私密发送队列');
-  ok(!/qqMail/.test(seg), '⛔ 私密分支不发邮箱（成本/金额不该再复制一份到邮箱）');
-  ok(/return true;\s*\/\//.test(seg), '⛔ 私密分支接管后返回，不再往下走群机器人+邮箱');
-  ok(!/\bfeishuSend\s*\(/.test(seg) && /禁止退回公共群/.test(seg), '⛔ 私密通道失败或未知均禁止公共兜底');
-  ok(/manual:_manual/.test(seg) && /inManualPush\(\)/.test(fn), '手动推送上下文传递到现行私密队列');
+  const fn=grabFn('pushAll');
+  const iPriv=fn.indexOf('feishuSendPrivate(text');
+  ok(iPriv>0&&fn.split('feishuSendPrivate(text').length===2,'只有一次私密派发');
+  for(const gate of ['msgGate(','inQuietHours()'])
+    ok(fn.indexOf(gate)>=0&&iPriv>fn.indexOf(gate),'派发前核对 '+gate);
+  ok(!/\b(?:feishuSend|qqMail|sendQQMail)\s*\(/.test(fn),'无群发或邮件兜底');
+  ok(/manual:_manual/.test(fn)&&/inManualPush\(\)/.test(fn),'手动通知沿用私密队列');
 }
 
 console.log('\n④ 持仓推送：私密才写金额，没配必须继续脱敏');
@@ -235,8 +210,8 @@ console.log('\n④ 持仓推送：私密才写金额，没配必须继续脱敏'
   const item = { name: '奥士康', code: '002913', cost: 32.5, shares: 1000, price: 28.4, market: 28400, costAmt: 32500, profitAmt: -4100, floatPct: -12.62, dayPnl: -800, level: 'danger' };
   const act = { type: '止损', urgent: true, text: '已跌破止损线 -8%（当前 28.40 元，成本 32.50 元）', why: '跌破5日线29.10 · 主力净流出1200万 · 当日-3.2%' };
 
-  const pub = mk(() => false);      // 未配私密 → 发群里
-  const priv = mk(() => true);      // 已配私密 → 只发本人
+  const pub = mk(() => false);      // 未核验时只允许本地脱敏预览
+  const priv = mk(() => true);      // 核验后只发本人
 
   const sPub = pub.riskLine({ x: item, a: act });
   const sPriv = priv.riskLine({ x: item, a: act });
@@ -273,17 +248,15 @@ console.log('\n⑤ 持仓清空通知：明细不许再被 force 参数吃掉');
   ok(/一键还原/.test(call), '正文含还原指引（误删时唯一的补救提示）');
 }
 
-console.log('\n⑥ 配置接口：格式校验 + 先体检后落盘 + 可停用');
+console.log('\n⑥ 安全部署环境是唯一凭据来源');
 {
-  const settings=require('./src/server/feishu-settings');
-  ok(SRC.includes("['private','feishuSecWebhook','feishuSecSecret','secVerify']"), '旧私密通道写入合同仍接纳原字段');
-  ok(!settings.hookId('https://wrong.example/open-apis/bot/v2/hook/fake-private'), '私密地址必须是飞书 HTTPS 原址');
-  ok(SRC.includes('return handleFeishuSettings(req,res,{'), '旧入口复用经过校验的新私密通道处理器');
   const disabled=settings.channelValues({feishuPrivateOverride:true,feishuSecWebhook:''},{V6_FEISHU_PRIVATE_WEBHOOK:SEC_URL},'private');
-  ok(!disabled.id,'停用的私密通道不会回落到环境默认值');
-  ok(SRC.includes('feishuSecMask: feishuSecMask()'), '状态读回打码地址');
-  ok(settings.channelValues({feishuSecSecret:'per-channel'}, {},'private').secret==='per-channel','私密签名独立');
-
+  ok(!disabled.id,'主动停用不回退到环境');
+  ok(!settings.channelValues({feishuSecWebhook:SEC_URL},{},'private').id,'未受保护的旧配置不授予路由');
+  ok(SRC.includes('feishuSecMask: feishuSecMask()'),'状态只显示掩码');
+  const secret=require('node:crypto').randomBytes(16).toString('hex');
+  const pair=settings.channelValues({}, {V6_FEISHU_PRIVATE_WEBHOOK:SEC_URL,V6_FEISHU_PRIVATE_SECRET:secret},'private');
+  ok(pair.secret===secret&&pair.id===id,'地址与签名来自同一部署来源');
 }
 
 console.log('\n⑦ 行尾与版本');

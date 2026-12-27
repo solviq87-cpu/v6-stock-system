@@ -6,12 +6,12 @@ function fixture(){
  let now=1794480000000;
  const ctx={Date:{now:()=>now},crypto,Map,Set,Number,Error,
   _tokens:new Map(),_editSessionDevices:new Map(),_passwordOnlyEditSessions:new Map(),
-  _vtokens:new Map(),_viewSessionDevices:new Map(),accessSecret:{gen:3,devices:{}},
+  S:{config:{}},SYSTEM_FP:new Set(),hasDev:()=>true,accessSecret:{gen:3,devices:{}},
   devDigest:t=>crypto.createHash('sha256').update(t).digest('hex'),verifyDeviceToken:()=>null};
  vm.createContext(ctx);
  vm.runInContext(between('function issueToken(', '// 长期设备令牌：')+'\n'+
   between('function roleOf(t, ip)', 'function checkToken(')+'\n'+
-  between('function revokeEditSessionsForDevices(', 'function revokeViewSessionsForDevices(')+
+  between('function revokeEditSessionsForDevices(', 'function issueToken(')+between('function _devGen()', 'function _devGenBump(')+
   ';this.issue=issueToken;this.role=roleOf;this.revoke=revokeEditSessionsForDevices;',ctx);
  return {...ctx,advance:ms=>now+=ms,bound:device=>{
   ctx.accessSecret.devices[ctx.devDigest(device)]={role:'edit'};return ctx.issue('edit',device);
@@ -39,9 +39,17 @@ test('password-only exception is limited to one hour and current password genera
 });
 test('targeted editor revocation removes only its bound sessions and all unbound exceptions',()=>{
  const f=fixture(),a=f.bound('device-a'),b=f.bound('device-b'),passwordOnly=f.issue('edit',null,{passwordOnly:true});
- f._tokens.set('legacy-session',1794480000000+3600000);f._vtokens.set('viewer-session',1794480000000+3600000);
+ f._tokens.set('legacy-session',1794480000000+3600000);assert.throws(()=>f.issue('view','device-a'),/所有者/);
  f.revoke([f.devDigest('device-a')]);
  assert.equal(f._tokens.has(a),false);assert.equal(f._tokens.has(passwordOnly),false);assert.equal(f._tokens.has('legacy-session'),false);
- assert.equal(f.role(b),'edit');assert.equal(f._vtokens.has('viewer-session'),true);
+ assert.equal(f.role(b),'edit');assert.equal(f._tokens.has('viewer-session'),false);
  assert.equal(f._editSessionDevices.has(a),false);assert.equal(f._passwordOnlyEditSessions.has(passwordOnly),false);
+});
+
+test('a credential assigned to synchronization can never authorize a daily owner session',()=>{
+ const f=fixture(),token=f.bound('sync-device');
+ f.S.config.syncUpstream={token:'sync-device'};
+ assert.equal(f.role('sync-device'),null);
+ assert.equal(f.role(token),null);
+ assert.equal(f._tokens.has(token),false);
 });

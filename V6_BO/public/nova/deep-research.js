@@ -113,7 +113,7 @@ export function covarianceReadout(result,asOf){
   shrinkageView,
   ...arr(result.limitations).map(text=>note(text)));return host;
 }
-function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(report),null,2)],{type:'application/json'}));
+function downloadReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(report),null,2)],{type:'application/json'}));
  const link=h('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 // The four level conditions and the six lifecycle states are a read-only
@@ -498,8 +498,15 @@ export function renderDeepResearch(ctx){
  const choices=[['events','事件与预期'],['relations','关系与拥挤'],['sessions','盘口与时段'],['portfolio','组合与稳健性'],['review','对照复盘'],['mechanisms','市场现象与研究效果'],['acceptance','版本与运行']];
  const choose=h('select',{'aria-label':'深度研究主题'},choices.map(([key,label])=>h('option',{value:key},label)));
  let report=null,acceptance=null,turn=0,imported=null,pendingFreeze=null,pendingImport=null,pendingArchive=null,archiving=false,fileTurn=0;
- const active=id=>id===turn&&!ctx.signal?.aborted;
- const editable=()=>!ctx.signal?.aborted&&(ctx.role===undefined?ctx.canEdit===true:ctx.role==='edit');
+ let locked=false;
+ const editable=()=>!locked&&!ctx.signal?.aborted&&!ctx.readOnlyPreview&&ctx.role==='edit'&&
+  (!('canEdit' in ctx)||ctx.canEdit===true);
+ const active=id=>{
+  if(!editable()){lock();return false;}
+  return id===turn;
+ };
+ const denied=error=>[401,403].includes(error?.status)||error?.body?.locked===true;
+ const exportReport=(data,name)=>{if(editable()&&data)downloadReport(data,name);};
  const root=section('深度研究与决策核对','事件、组合、对照与真实运行证据共享原后台。缺少依据时保留未知。',
   h('div',{class:'fy-toolbar'},field('研究主题',choose)),status,output);
  root.dataset.deepResearch='true';
@@ -551,7 +558,7 @@ export function renderDeepResearch(ctx){
      if(active(id))await load();
     }catch(error){
      if(error.status===409)pendingArchive=null;
-     if(active(id)&&[401,403].includes(error.status)){report=null;acceptance=null;pendingArchive=null;output.replaceChildren();}
+     if(denied(error)){lock();return;}
      if(active(id))status.textContent=error.message||'归档回执待核对';
     }finally{archiving=false;if(active(id)&&editable()&&report)archive.disabled=false;}
    },'secondary');
@@ -580,8 +587,8 @@ export function renderDeepResearch(ctx){
     pendingFreeze=payload;const id=++turn;
     try{const saved=await ctx.api('/api/research/deep/alternatives',{method:'POST',body:payload,signal:ctx.signal,timeoutMs:60000});
      if(!active(id))return;pendingFreeze=null;status.textContent='对照已由后台保存；这不是订单或成交。';await load();
-    }catch(error){if(active(id))status.textContent=error.message||'未取得保存回执，请重新读取后核对，勿重复修改同一对照。';}
-    finally{if(!ctx.signal?.aborted)freeze.disabled=false;}
+    }catch(error){if(denied(error)){lock();return;}if(active(id))status.textContent=error.message||'未取得保存回执，请重新读取后核对，勿重复修改同一对照。';}
+    finally{if(editable())freeze.disabled=false;}
    },'secondary');
    output.append(section('冻结少量备选',pendingFreeze?'上一请求尚未取得回执，再次点击会核对原方案。':'后台保存同一账户版本、信息截止时间及成本约束。后续缺少成熟数据时继续等待。',
     h('div',{class:'fy-toolbar'},field('持有周期',horizon),field('当时选择',selected),freeze)),evidence(report.alternatives));
@@ -590,13 +597,14 @@ export function renderDeepResearch(ctx){
    button('导出本次研究证据',()=>exportReport(report,'fayo-deep-research.json'),'secondary'));
  }
  async function load(){
-  if(!editable()){status.textContent='需要原编辑者身份才能读取私有研究。';return;}
+  if(!editable()){lock();return;}
   const id=++turn,audit=choose.value==='acceptance';
   if(audit)acceptance=null;else report=null;
   output.replaceChildren();status.textContent='正在读取原后台证据…';
   try{
    const response=await ctx.api('/api/research/deep'+(audit?'/acceptance':''),{signal:ctx.signal,timeoutMs:60000});
    if(!active(id))return;
+   if(response?.locked===true){lock();return;}
    const r=response.result;
    if(response.ok!==true)throw Error('研究读取未完成');
    if(audit){
@@ -614,12 +622,13 @@ export function renderDeepResearch(ctx){
   }catch(error){
    if(!active(id))return;
    if(audit)acceptance=null;else report=null;
-   if([401,403].includes(error.status)||error.body?.locked){report=null;acceptance=null;pendingArchive=null;pendingFreeze=null;pendingImport=null;imported=null;file.value='';}
+   if(denied(error)){lock();return;}
    output.replaceChildren();status.textContent=researchReadFailure(error,'深度研究');
   }
  }
  const refresh=button('读取当前证据',load,'primary');root.insertBefore(h('div',{class:'fy-toolbar'},refresh),status);
  choose.addEventListener('change',()=>{
+  if(!editable()){lock();return;}
   turn++;draw();
   if(choose.value==='acceptance'){
    if(!acceptance)void load();else status.textContent='已读取版本与运行证据。';
@@ -629,8 +638,8 @@ export function renderDeepResearch(ctx){
  const importStatus=note('仅接收自有或已授权证据；macroEvidence / policyEvidence 使用原新闻档案指纹，首次获知时间由后台登记，不能把声明当认证。');
  file.addEventListener('change',async()=>{imported=null;pendingImport=null;const ticket=++fileTurn,selected=file.files?.[0];if(!selected||!editable())return;
   if(selected.size>500000){importStatus.textContent='文件超过500KB，请按来源分批导入。';return;}
-  try{const parsed=JSON.parse(await selected.text());if(!parsed||!Array.isArray(parsed.records)||!parsed.type)throw Error();if(ctx.signal?.aborted||ticket!==fileTurn)return;imported=parsed;importStatus.textContent='已读取 '+parsed.records.length+' 条，点击保存后才会进入研究档案。';}
-  catch{if(!ctx.signal?.aborted&&ticket===fileTurn)importStatus.textContent='文件需包含type和records；请核对来源导出格式。';}});
+  try{const parsed=JSON.parse(await selected.text());if(!parsed||!Array.isArray(parsed.records)||!parsed.type)throw Error();if(!editable()||ticket!==fileTurn)return;imported=parsed;importStatus.textContent='已读取 '+parsed.records.length+' 条，点击保存后才会进入研究档案。';}
+  catch{if(editable()&&ticket===fileTurn)importStatus.textContent='文件需包含type和records；请核对来源导出格式。';}});
  const save=button('保存研究证据',async()=>{
   if(!editable())return;
   if(!imported||!report){importStatus.textContent='请先读取当前证据并选择文件。';return;}
@@ -638,11 +647,20 @@ export function renderDeepResearch(ctx){
   pendingImport??={type:imported.type,records:imported.records,revision:report.revision,requestId:crypto.randomUUID()};
   try{await ctx.api('/api/research/deep/evidence',{method:'POST',body:pendingImport,signal:ctx.signal,timeoutMs:60000});
    if(!active(id))return;imported=null;pendingImport=null;file.value='';importStatus.textContent='已保存带服务器接收时点的证据版本。';await load();
-  }catch(error){if(active(id))importStatus.textContent=error.message||'证据未保存，请核对当前版本';}
-  finally{if(!ctx.signal?.aborted)save.disabled=false;}
+  }catch(error){if(denied(error)){lock();return;}if(active(id))importStatus.textContent=error.message||'证据未保存，请核对当前版本';}
+  finally{if(editable())save.disabled=false;}
  },'secondary');
  root.append(h('details',{class:'fy-details'},h('summary',{},'导入自有或已授权研究证据'),file,importStatus,save));
- if(!editable()){refresh.disabled=true;save.disabled=true;file.disabled=true;status.textContent='需要原编辑者身份才能读取私有研究。';}
- ctx.signal?.addEventListener('abort',()=>{turn++;fileTurn++;report=null;acceptance=null;imported=null;pendingFreeze=null;pendingImport=null;file.value='';output.replaceChildren();},{once:true});
+ function lock(){
+  if(locked)return;
+  locked=true;turn++;fileTurn++;
+  report=null;acceptance=null;imported=null;pendingFreeze=null;pendingImport=null;pendingArchive=null;
+  file.value='';importStatus.textContent='';output.replaceChildren();
+  refresh.disabled=true;save.disabled=true;file.disabled=true;
+  status.textContent='请先验证本人身份，再读取私有研究。';
+ }
+ if(!editable())lock();
+ ctx.onState?.(()=>{if(!editable())lock();});
+ ctx.signal?.addEventListener('abort',lock,{once:true});
  return root;
 }

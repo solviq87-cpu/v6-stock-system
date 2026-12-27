@@ -70,12 +70,12 @@ const TABLE45 = {
       price: 10.41, priceType: 'frozen-close',
       windows: [{ days: 1, change: 1.2, state: 'observed' },
         { days: 5, change: null, state: 'pending' }] }] } },
-  '/api/lock/status': { role: 'view', hasPassword: true,
+  '/api/lock/status': { role: 'edit', hasPassword: true,
     hasViewPassword: false, hasBoundPhone: true,
     boundPhone: '138****0000', appVer: '1.2.3' },
   '/api/lock/phone': { bound: true, masked: '138****0000',
     ownershipVerified: false },
-  '/api/lock/devices': { items: [{ id: 'd1', role: 'view', ts: NOW,
+  '/api/lock/devices': { items: [{ id: 'd1', role: 'edit', ts: NOW,
     idleLeftHours: 1 }], viewIdleHours: 24 },
   '/api/config': { revision: 1, writable: true,
     investmentAssistant: { enabled: true },
@@ -114,15 +114,15 @@ test('名册：复杂52=45+内部7，喂数路由20条，编号机器派生', ()
   assert.equal(P2A52_FEED_ROUTES.length, 20);
 });
 
-test('注入整表到逐卡：52/52 fed+consumed，21卡consumed-offline/19卡无复杂字段', () => {
+test('注入整表到逐卡：49/52 fed+consumed，3项退役不计通过', () => {
   const r = feedP2A52Cards({ injected: TABLE52 }, CAND_CTX);
   assert.equal(r.sourceKind, 'injected');
   assert.deepEqual(r.missingRoutes, []);
-  assert.equal(r.fedIds.length, 52);
-  assert.deepEqual(r.unfedIds, []);
-  assert.deepEqual(r.byState, { consumed: 52 });
+  assert.equal(r.fedIds.length, 49);
+  assert.deepEqual(r.unfedIds.slice().sort(), ['FD050','FD083','FD084']);
+  assert.deepEqual(r.byState, { consumed: 49, retired: 3 });
   assert.deepEqual(r.verdicts,
-    { 'consumed-offline': 21, 'no-complex-fields': 19 });
+    { 'consumed-offline': 18, 'no-complex-fields': 19, undetermined: 3 });
   assert.equal(r.candidateVerdict, 'consumed-offline');
   assert.equal(r.candidateGateUsable, true);
   assert.equal(r.success, false);
@@ -158,7 +158,7 @@ test('候选页已取子集喂数缺口：view池仅fed12/unfed40，编号如实
   for (const id of P2A7_IDS) assert.ok(feed.unfedIds.includes(id), id);
   const r = feedP2A52Cards({ fetched }, CAND_CTX);
   assert.equal(r.byState.consumed, 12);
-  assert.equal(r.byState.missing, 40);
+  assert.equal(r.byState.missing, 37);
   assert.ok(!Object.values(r.verdicts).includes(undefined));
 });
 

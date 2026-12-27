@@ -204,7 +204,7 @@ test('hub 透传:合法配置生效,畸形配置拒绝不回落自报', () => {
 });
 
 function fixture(readHandlers) {
-  const auth = createServerAuth({
+  const auth = createServerAuth({ ownerSubject: 'ed',
     secret: 'test-only-secret-0123456789abcdef-0123456789abcdef',
     sessionStore: createMemorySessionStore() });
   const writeExecutor = createWriteExecutor({
@@ -213,13 +213,14 @@ function fixture(readHandlers) {
     accountAuthority: async () => true });
   const handler = createServerHandler({ auth, writeExecutor, readHandlers });
   const edit = auth.createSession({ sub: 'ed', role: 'edit', ttlMs: 60000 });
-  const view = auth.createSession({ sub: 'vw', role: 'view', ttlMs: 60000 });
+  assert.throws(() => auth.createSession({ sub: 'ed', role: 'view' }), /role/);
+  const view = { token: 'retired-view' };
   const get = (url, token) => handler.handle({ method: 'GET', url,
     headers: { authorization: `Bearer ${token}` } });
   return { edit, view, get };
 }
 
-test('server 注入闭环:三层同过200/view403零调用/缺阈值422/构造抛错',
+test('server 注入闭环:三层同过200/旧角色401零调用/缺阈值422/构造抛错',
   async () => {
     const built = buildSampleExport(rows11a(),
       { datasetId: 'study-11a', source: 'export-a', exportRevision: 1,
@@ -243,7 +244,7 @@ test('server 注入闭环:三层同过200/view403零调用/缺阈值422/构造�
     calls = 0;
     assert.equal((await good.get(
       `${RECON_HEALTH_READBACK_ROUTE}?id=11.a`,
-      good.view.token)).status, 403);
+      good.view.token)).status, 401);
     assert.equal(calls, 0);
     // 注入配置缺 panicThresholdPct：422，不回落导出 ctx 自报 -0.1
     const missing = fixture(createReconReadHandlers({

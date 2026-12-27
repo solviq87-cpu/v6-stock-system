@@ -330,3 +330,40 @@ test('WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd
  assert.ok(s.files.every(f=>f.status==='known'));
  assert.equal(s.files.some(f=>String(f.path).includes('public/nova/deep-research.js')),false);
 });
+
+test('深度研究须本人身份。旧权限和单独的可编辑标志不能发起读取',async t=>{
+ dom(t);let calls=0;
+ for(const options of [{canEdit:true},{role:'view',canEdit:true},
+  {role:'edit',canEdit:false},{role:'edit',canEdit:true,readOnlyPreview:true}]){
+  const root=renderDeepResearch({...options,api:async()=>{calls++;}});
+  const choose=find(root,'select')[0];
+  choose.value='acceptance';choose.dispatch('change');
+  await tick();
+  assert.equal(calls,0);
+  assert.ok(find(root,'button').every(b=>b.disabled));
+  assert.equal(root.textContent.includes(TITLE),false);
+ }
+});
+
+test('深度研究在会话丢失后清空旧读数并丢弃迟到结果',async t=>{
+ dom(t);
+ for(const timing of ['before','after']){
+  let calls=0,reply,onState;
+  const ctx={role:'edit',canEdit:true,onState(fn){onState=fn;},
+   api:()=>{calls++;return new Promise(resolve=>{reply=resolve;});}};
+  const root=renderDeepResearch(ctx),choose=find(root,'select')[0];
+  choose.value='acceptance';choose.dispatch('change');
+  assert.equal(calls,1);
+  if(timing==='before')ctx.role=null;
+  reply({ok:true,result:{release:{status:'verified-local-manifest'},observation:base(),tasks:[]}});
+  await tick();await tick();
+  if(timing==='after'){
+   assert.ok(root.textContent.includes(TITLE));
+   ctx.role='view';onState();
+  }
+  assert.equal(root.textContent.includes(TITLE),false);
+  assert.ok(find(root,'button').every(b=>b.disabled));
+  choose.dispatch('change');await tick();
+  assert.equal(calls,1);
+ }
+});

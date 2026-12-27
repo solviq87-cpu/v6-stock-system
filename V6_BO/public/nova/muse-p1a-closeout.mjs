@@ -91,26 +91,10 @@ function guardExempt(out, payload, exempt) {
 
 const unwrap = p => (isObj(p?.result) ? { ...p.result } : p);
 
-// FN072 GET /api/lock/pending-status：待批准数 + 最老等待时长。
-export function extractFN072(payload, opts = {}) {
-  const out = { ...base('FN072', '/api/lock/pending-status'),
-    pendingCount: null, oldestPendingAt: null, nowAt: null, oldestAgeMs: null };
-  if (!guard(out, payload)) return out;
-  const p = unwrap(payload);
-  out.pendingCount = nonNegInt(p.pendingCount ?? p.pending ?? p.count);
-  const oldest = timeMs(p.oldestPendingAt ?? p.oldestAt);
-  const now = timeMs(p.nowAt ?? p.now) ?? timeMs(opts.nowAt);
-  out.oldestPendingAt = oldest ? new Date(oldest).toISOString() : null;
-  out.nowAt = now ? new Date(now).toISOString() : null;
-  if (out.pendingCount === 0 && oldest) out.conflicts.push('pendingCount=0但有oldestPendingAt');
-  if (out.pendingCount > 0 && !oldest) out.missing.push('oldestPendingAt');
-  if (oldest && now) {
-    if (oldest > now) out.conflicts.push('oldestPendingAt晚于nowAt');
-    else out.oldestAgeMs = now - oldest;
-  }
-  if (out.pendingCount === 0) { out.oldestPendingAt = null; out.oldestAgeMs = null; }
-  return finish(out, out.pendingCount === 0
-    ? ['pendingCount', 'nowAt'] : ['pendingCount', 'oldestPendingAt', 'nowAt']);
+// Retain the audit ID without a route, handler or path to a passing verdict.
+export function extractFN072() {
+  return { ...base('FN072', null), state: 'retired', ok: false,
+    externalRemaining: '共享审批已取消，保留历史编号，不计通过' };
 }
 
 // FN048 GET /api/devices：在线设备（与 FN047 受信设备分开，不互相冒充）。
@@ -130,6 +114,7 @@ export function extractFN048(payload) {
     // batch84:显式离线形态(false/'false'/0/'offline')一律排除,不计在线
     if (Object.is(r.online, false) || r.online === 0 || r.online === 'false'
       || r.online === 'offline') { out.offlineExcluded++; continue; }
+    if (r.role !== 'edit') { out.conflicts.push('非所有者设备'); continue; }
     const id = str(r.id ?? r.deviceId);
     if (!id || seen.has(id)) continue;
     seen.add(id);
@@ -243,6 +228,7 @@ export function extractFN067(payload, opts = {}) {
   if (!guard(out, payload)) return out;
   const p = unwrap(payload);
   out.role = str(p.role);
+  if (out.role && !['edit','none'].includes(out.role)) out.conflicts.push('无效所有者身份');
   // batch84:authenticated 不由 role 存在推导,须显式布尔(防自报 role 冒充已认证)
   out.authenticated = typeof p.authenticated === 'boolean' ? p.authenticated : null;
   const exp = timeMs(p.expiresAt ?? p.expireAt);
@@ -1389,6 +1375,9 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
   if (!tier) return null;
   const acceptance = 'not-formally-accepted';
   const extract = P1A_EXTRACTORS[key];
+  if (key === 'FN072') return { ...extract(), wired: false, tier,
+    extractor: false, route: null, sourceRoute: null, payloadSource: 'none',
+    acceptance, signoffDelta: 0, formallyAcceptedNew: 0 };
   if (!extract && P1A_SPEC_EXTRACTOR_IDS.includes(key))
     return extractBySpec423(key, payload, opts);
   if (!extract) {
@@ -1508,19 +1497,21 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
     remaining };
 }
 
-// 剩余条数（机器可核）：接线 116 ≠ 签收；真实回包 116 全未验。
+// 保留历史 116 项。已撤销的审批不列作接线、签收或待补真实回包。
 export function p1aRemaining() {
   const s = p1aClassificationSummary();
-  return { total: s.total, wired: s.total,
-    extractorWired: P1A_EXTRACTOR_IDS.length
-      + P1A_SPEC_EXTRACTOR_IDS.length,
-    dedicatedExtractorWired: P1A_EXTRACTOR_IDS.length,
+  const retiredIds = P1A_EXTRACTOR_IDS.filter(id => id === 'FN072');
+  const active = s.total - retiredIds.length;
+  const dedicated = P1A_EXTRACTOR_IDS.length - retiredIds.length;
+  return { total: s.total, wired: active, retiredIds,
+    extractorWired: dedicated + P1A_SPEC_EXTRACTOR_IDS.length,
+    dedicatedExtractorWired: dedicated,
     specExtractorWired: P1A_SPEC_EXTRACTOR_IDS.length,
-    codeCompleteAwaitingIntegration: s.simple,
+    codeCompleteAwaitingIntegration: s.simple - retiredIds.length,
     extractionRemaining: s.medium, blockedBackendOrExternal: s.complex,
     complexExtractionWired: P1A43_COMPLEX22_IDS.length,
     sourceOrExternalBlocked: P1A43_COMPLEX22_IDS.length,
-    realPayloadUnverified: s.total, formallyAcceptedNew: 0 };
+    realPayloadUnverified: active, formallyAcceptedNew: 0 };
 }
 
 // P1-A43 43 条子集派发：与 dispatchP1a 同一真源（中等21+复杂22
@@ -1711,13 +1702,14 @@ export function auditP1aRealPayloads(input = {}, opts = {}) {
     for (const f of it.missing)
       missingFieldCounts[f] = (missingFieldCounts[f] ?? 0) + 1;
   }
-  const extractorMissing = items.filter(i => !i.extractor)
+  const retired = items.filter(i => i.state === 'retired').map(i => i.id);
+  const extractorMissing = items.filter(i => !i.extractor && i.state !== 'retired')
     .map(i => i.id);
   const verifiedIds = items.filter(i => i.realPayloadVerified)
     .map(i => i.id);
   return { total: items.length, items, byState,
-    extractorWired: items.length - extractorMissing.length,
-    extractorMissing,
+    extractorWired: items.length - extractorMissing.length - retired.length,
+    extractorMissing, retired,
     dedicated: P1A_EXTRACTOR_IDS.length,
     spec63: P1A_SPEC_EXTRACTOR_IDS.length,
     sourceKind,
@@ -1730,7 +1722,7 @@ export function auditP1aRealPayloads(input = {}, opts = {}) {
     acceptance: 'not-formally-accepted', signoffDelta: 0,
     formallyAcceptedNew: 0,
     line: `P1-A116逐项审计(${sourceKind})：提取器接线 `
-      + `${items.length - extractorMissing.length}/${items.length}`
+      + `${items.length - extractorMissing.length - retired.length}/${items.length}，退役 ${retired.length}`
       + `（专用${P1A_EXTRACTOR_IDS.length}+规格`
       + `${P1A_SPEC_EXTRACTOR_IDS.length}），缺提取器 `
       + `${extractorMissing.length}，状态 `

@@ -74,7 +74,7 @@ const CASES = {
       features: { indexPct20d: 6, breadthPct: 60, volatilityPct: 18, liquidityChangePct: 2 },
       thresholds: { bullPct: 5, bearPct: 5, accelPct: 10, liquidityDropPct: 20 } },
   ],
-  RT041: [{ role: 'view', method: 'GET' }, { role: 'view', method: 'POST' }],
+  RT041: [{ role: 'edit', method: 'GET' }, { role: 'view', method: 'POST' }],
   RT042: [{ role: 'edit', method: 'POST' }, { role: 'unknown', method: 'GET' }],
   RT081: [{ role: 'edit', method: 'GET' }, { role: 'view', method: 'GET' }],
   RT082: [{ role: 'edit', method: 'POST' }, { role: 'edit', method: 'GET' }],
@@ -128,10 +128,10 @@ const CASES = {
   ],
   R10: [
     { publicIds: ['e2'], evidence: [
-      { id: 'e1', visibility: 'private', sharedWith: ['edit'] },
-      { id: 'e2', visibility: 'public', sharedWith: ['view'] }] },
+      { id: 'e1', visibility: 'private', sharedWith: [] },
+      { id: 'e2', visibility: 'public', sharedWith: [] }] },
     { publicIds: ['e1'], evidence: [
-      { id: 'e1', visibility: 'private', sharedWith: ['edit'] }] },
+      { id: 'e1', visibility: 'private', sharedWith: [] }] },
   ],
   R11: [
     { endpoint: '/api/opportunity-radar', sampleId: 'smp1', radarSampleId: 'smp1', duplicateLogic: false },
@@ -202,9 +202,9 @@ const CASES = {
     { decisionAt: NOW, items: ['announcement', 'policy', 'news', 'fund'].map(kind =>
       ({ kind, source: 'src', firstKnownAt: kind === 'news' ? NOW + 1000 : NOW - 1000, usedInDecision: true })) },
   ],
-  RT003: [{ role: 'view', method: 'GET' }, { role: 'view', method: 'POST' }],
+  RT003: [{ role: 'edit', method: 'GET', route: '/api/auction-resonance' }, { role: 'view', method: 'POST' }],
   RT019: [{ role: 'edit', method: 'POST' }, { role: 'edit', method: 'DELETE' }],
-  RT049: [{ role: 'view', method: 'GET', route: '/api/quant-picks' }, { role: 'view', method: 'GET', route: '/api/intraday-strong' }],
+  RT049: [{ role: 'edit', method: 'GET', route: '/api/quant-picks' }, { role: 'view', method: 'GET', route: '/api/intraday-strong' }],
   RT105: [{ role: 'edit', method: 'GET' }, { role: 'view', method: 'GET' }],
   MD29: [
     { now: NOW, claimedAcceptedCodes: ['600000'], inputs: [
@@ -319,6 +319,11 @@ test('覆盖:恰46条(06:30/03:12/02:4)与C329绑定清单一致', () => {
 test('逐条:合法载荷通过/空载荷missing/违规载荷rejected/编号串项rejected', () => {
   for (const [id, [valid, invalid]] of Object.entries(CASES)) {
     const spec = MOD060302_SPECS[id];
+    if(['RT041','RT003','RT049'].includes(id)){
+      const denied=spec.check({id},{...structuredClone(valid),role:'view'},{});
+      assert.equal(denied.state,'rejected',id);
+      assert.equal(denied.ok,false,id);
+    }
     const ok = spec.check({ id }, structuredClone(valid), {});
     assert.ok(['executed', 'partial'].includes(ok.state), `${id} valid -> ${ok.state}: ${ok.reason}`);
     assert.equal(ok.level, spec.level, id);
@@ -346,7 +351,7 @@ test('兄弟串项:同模块合法载荷喂兄弟条不通过', () => {
   assert.equal(feed('R08', 'R09'), 'rejected'); // 缺 strategyVersion
   assert.equal(feed('FLOW01', 'FLOW03'), 'missing'); // 缺 code
   assert.equal(feed('15.a', '18.a'), 'rejected'); // pattern 串项
-  assert.equal(feed('RT003', 'RT105'), 'rejected'); // view 喂 E 路由
+  assert.equal(feed('RT003', 'RT105'), 'rejected'); // 已授权本人会话也不得串用路由
 });
 
 test('计算复核抽核:R12覆盖率/MD30缓存分段/15.b延迟/R16增强', () => {
@@ -431,4 +436,15 @@ test('15.a keeps a price move exactly at the supplied threshold and rejects an a
   p.claimedDownScopes=['index','sector'];
   assert.equal(verify(p).computed.plunge,false);
  }
+});
+
+test('R10 公开来源或私密来源均不得授权给其他账号', () => {
+  for (const grantee of ['edit', 'view', 'guest', 'other-account']) {
+    for (const index of [0, 1]) {
+      const input = structuredClone(CASES.R10[0]);
+      input.evidence[index].sharedWith.push(grantee);
+      const result = MOD060302_SPECS.R10.check({ id: 'R10' }, input, {});
+      assert.equal(result.state, 'rejected');
+    }
+  }
 });

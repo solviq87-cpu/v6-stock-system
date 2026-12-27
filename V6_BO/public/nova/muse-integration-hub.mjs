@@ -1,3 +1,4 @@
+import { retiredOwnerItem, isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 // 全系统业务集成hub：统一派发已完成模块，区分接线/实测/签收。
 import {dispatchP1bSimple,P1B_SIMPLE56_IDS} from './muse-p1b-handler-complete.mjs';
 import {P2B_GUARD_IDS,P2B_CONTRACT_IDS,P2B_BLOCKED_IDS,P2B_CLASSIFICATION,P2B_COUNTS} from './muse-p2b-permission-guard.mjs';
@@ -12,7 +13,7 @@ import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDAT
 // P3-A69 入口展示派发注入、40卡 card-gap 合并出口。只挂共享
 // hub/candidate/dispatch-truth/core-chain，不新增独立模块；
 // 全部隔离/离线口径，零真实 POST、signoffDelta 0。
-import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10,dispatchBackend10Supply,P1B_BACKEND10_SUPPLY_CONTRACT} from './muse-p1b-backend10-isolation.mjs';
+import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10,backend10OwnerContext,dispatchBackend10Supply,P1B_BACKEND10_SUPPLY_CONTRACT} from './muse-p1b-backend10-isolation.mjs';
 import {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,p3a69Group,runP3a69EntryDisplay,createP3a69DisplayGuard} from './muse-p3a69-entry-display.mjs';
 import {createP3a69LocalBackend,P3A69_LOCAL_WIRING} from './muse-p3a69-local-backend.mjs'; // 任务G:P3-A69本地后端写执行+回读+隔离账号权限(零真实POST)
 import {cardGapEvidenceSummary,formatCardGapSummary} from './muse-card-gap.mjs';
@@ -149,6 +150,15 @@ export const P3A_WRITE_IDS=Object.freeze([...P3A_IDEM_IDS,...P3A77_IDS]);
 export const P3A_WRITE_WIRING=Object.freeze({total:P3A_WRITE_IDS.length,simple:P3A_IDEM_IDS.length,lockDryRun:P3A77_GROUPS.lockDryRun.length,queryRead:P3A77_GROUPS.queryRead.length,poolResponse:P3A77_GROUPS.poolResponse.length,sensitiveGate:P3A77_GROUPS.sensitiveGate.length,proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',signoffDelta:0});
 export {P3A19_IDS,P3A19_CONTRACT,classifyP3a19,judgeP3a19Ack,runP3a19Isolated,p3a19Summary};
 export const P3A19_WIRING=Object.freeze({total:P3A19_IDS.length,lock:4,query:15,proof:'isolated',countsAsReal:false,realPost:false,contractConfirmed:false,acceptance:'not-formally-accepted',signoffDelta:0});
+// Historical IDs stay searchable. No injected actor, callback or stored
+// verdict may cause a withdrawn sharing action to run or count as complete.
+function retiredResult(id,route) {
+ const writeTier=p3aWriteTier(id);
+ return {id,route:route||(writeTier?'p3a-write-isolated':'retired'),wired:false,tier:'retired',
+  ...(writeTier?{writeTier,tier:writeTier}:{}),ok:false,state:'retired',executed:false,
+  calls:0,applyCount:0,proof:'isolated',countsAsReal:false,realPost:false,
+  acceptance:'not-formally-accepted',signoffDelta:0,reason:'旧共享条件已取消，不执行，不计通过'};
+}
 export function p3aWriteTier(id){const u=typeof id==='string'?id.trim().toUpperCase():id;if(P3A_IDEM_IDS.includes(u))return'simple';return p3a77Tier(u);}
 // 红队 P3-A H1/H3 + 串项守卫绕过整改：id/role 声明判定统一走
 // muse-p3a-role-gate（深层包装递归/别名键/原型链/访问器/数组·
@@ -161,6 +171,7 @@ const P3A_SCENARIOS={simple:['ok','replay','unknown-retry','readback-retry','con
 // 非服务端会话验证，结果恒标 evidenceIssuer:'self-asserted'。
 export async function dispatchP3aWriteIsolated(id,scenario='ok',opts={}){
  const u=typeof id==='string'?id.trim().toUpperCase():id;
+ if(retiredOwnerItem(u))return retiredResult(u,'p3a-write-isolated');
  const tier=p3aWriteTier(u);
  if(!tier)return{id:u,ok:false,state:'undecided',wired:false,route:'p3a-write-isolated',proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'非 P3-A 写链89，未判定'};
  const gate=checkP3aClaims({opts,id:u,requireRole:true});
@@ -189,7 +200,7 @@ export async function runP3aWriteSummary(opts={}){
   pendingBackendCount:results.filter(r=>p3aWriteTier(r.id)==='poolResponse'||p3aWriteTier(r.id)==='sensitiveGate').length,
   byTier,byState,results,role:'edit',evidenceIssuer:'self-asserted',proof:'isolated',countsAsReal:false,realPost:false,
   acceptance:'not-formally-accepted',formalSignoff:'453/1229',signoffDelta:0,
-  note:'done 仅 simple12+lock4 隔离闭环；query15 只读、pool35/sensitive23 待主工程契约，均不计真实/签收'};}
+  note:'仅 12 项简单写和 2 项设备操作可隔离闭环，9 项查询、8 项已撤销、58 项待主工程契约，均不计真实签收'};}
 // 中央集成3：P2-A52 复杂52逐卡/候选（muse-p2a52-card-candidate）+
 // quote子集3条（muse-p2a-quote）接共享派发与候选页逐卡。此前两模块
 // 零页面/hub引用，FD复杂字段在hub恒走fdget158形状判定needs-backend、
@@ -505,15 +516,9 @@ export function dispatchP1bBackend10Isolated(id,payload={},opts={}){
    reason:'非 P1-B backend10，未判定'};
  const o=b10Obj(opts)?opts:{};
  const instance=ownClaimValue(o,'backend10').value;
- const ctx=ownClaimValue(o,'ctx').value;
- const accountTier=b10Obj(ctx)
-  &&typeof ctx.accountId==='string'&&ctx.accountId.trim()
-  &&['edit','view'].includes(ctx.role);
- const sessionTier=b10Obj(ctx)&&u!=='R10'
-  &&['edit','view'].includes(ctx.sessionRole)
-  &&(ctx.role===undefined||ctx.role===ctx.sessionRole);
- if(!instance||typeof instance.dispatch!=='function'
-   ||(!accountTier&&!sessionTier))
+ const ctx=backend10OwnerContext(u,ownClaimValue(o,'ctx').value);
+ const accountTier=ctx&&Object.hasOwn(ctx,'accountId');
+ if(!ctx||!instance||typeof instance.dispatch!=='function')
   return{...base,ok:false,state:'rejected',executed:false,
    reason:u==='R10'
     ?'宿主须注入单实例与可信 ctx{accountId,role}（R10 私密证据不认 session-role/自报），零执行'
@@ -556,6 +561,7 @@ export {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,
 // 白名单标量（ack/readback 明细不进 hub 结果，防敏感回显）。
 export function dispatchP3a69LocalBackend(id,opts={}){
  const u=typeof id==='string'?id.trim().toUpperCase():id;
+ if(retiredOwnerItem(u))return retiredResult(u,'p3a69-local-backend');
  const base={id:u,route:'p3a69-local-backend',proof:'isolated',
   countsAsReal:false,realPost:false,
   acceptance:'not-formally-accepted',signoffDelta:0};
@@ -625,14 +631,18 @@ function runP1b82Execution(id,payload,safeOpts){
   return{id,ok:false,state:'rejected',wired:true,route:'p1b82-execution',level:'partial',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',error:'p1b82-execution-instance-invalid',reason:'opts.p1b82Execution 须为 createP1b82HubExecution 实例，畸形注入零执行'};
  const req=safeOpts.p1b82Req&&typeof safeOpts.p1b82Req==='object'&&!Array.isArray(safeOpts.p1b82Req)?safeOpts.p1b82Req:{};
  const ctx=safeOpts.p1b82Ctx&&typeof safeOpts.p1b82Ctx==='object'&&!Array.isArray(safeOpts.p1b82Ctx)?safeOpts.p1b82Ctx:{};
+ const permissions=isolatedOwnerPermissions(ctx);
+ if(!permissions.length||['role','sessionRole'].some(k=>k in safeOpts&&safeOpts[k]!=='edit'))
+  return{id,ok:false,state:'rejected',executed:false,persisted:false,wired:true,route:'p1b82-execution',level:'partial',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',error:'permission-denied'};
  const trusted=safeOpts.p1b82Trusted&&typeof safeOpts.p1b82Trusted==='object'&&!Array.isArray(safeOpts.p1b82Trusted)?safeOpts.p1b82Trusted:undefined;
- const r=ex.dispatch(id,{...req,payload},{...ctx,...(trusted?{trusted}:{})});
+ const r=ex.dispatch(id,{...req,payload},{...ctx,permissions,...(trusted?{trusted}:{})});
  return{...r,wired:true,route:'p1b82-execution',level:'partial'};}
 export function dispatchIntegrated(id,payload={},opts={}){
  // batch84:编号 trim 归一;P2B/FD/batch82 大写口径,15.a/80.i 等
  // 大小写敏感编号仍由各自 find 归一回 canonical,不一刀切大写。
  const rawId=typeof id==='string'?id.trim():id;
  const upperId=typeof rawId==='string'?rawId.toUpperCase():rawId;
+ if(retiredOwnerItem(upperId))return retiredResult(upperId);
  const safeOpts=opts&&typeof opts==='object'&&!Array.isArray(opts)?opts:{};
  if(isRejectedOk(payload))return{id:upperId,ok:false,state:'rejected',level:'partial',wired:true,route:'truth-source-gate',reason:'载荷被判定真源拒绝，统一派发不放行',acceptance:'not-formally-accepted'};
  // batch84:Object.hasOwn 防 __proto__/constructor/toString 原型链误路由
@@ -753,7 +763,7 @@ export function dispatchIntegrated(id,payload={},opts={}){
  // 中央共享接线 backend10 分支（根因 A 批）：owner=integrated
  // 唯一（dispatch-truth 同批）。宿主供给 opts.backend10 单实例
  // 时真执行（ctx/供数翻译见 dispatchP1bBackend10Isolated；
- // view 读合法，不套 p3a 写链 edit-only 守卫）；无供给只贴
+ // 读取、写入和供数均须本人会话）；无供给只贴
  // 隔离契约并明示 supplyMissing。顶层串项 id 拒绝，身份/角色
  // 一致性由隔离层 identityGate 判定。
  const b10Id=typeof rawId==='string'?P1B_BACKEND10_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase()):null;

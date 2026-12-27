@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from '../public/nova/muse-wiring-permissions.mjs';
 // P3-A 入口异步展示适配专项（中央集成路5）：19 已接 + 内部50，
 // 派发由测试注入 hub 真函数（只读 import，不改共享 candidate/hub），
 // 全内存零真实 POST。原反例：sensitive15 双路由状态分叉、
@@ -43,18 +44,22 @@ test('P3A69-1 对账 69=19+50(pool35+sensitive15) 互斥,零真实POST', () => {
   false);
 });
 
-test('P3A69-2 hub真派发注入:69条展示模型全隔离ok,状态分档如实', async () => {
+test('P3A69-2 hub真派发注入:69个原编号保留，61项隔离执行与8项撤销分列,状态分档如实', async () => {
   const s = await runP3a69EntrySummary(INJECT);
   assert.equal(s.total, 69);
   assert.deepEqual(s.byGroup, { wired19: 19, internal50: 50 });
-  assert.deepEqual(s.byState, { done: 4, 'isolated-query-ok': 15,
+  assert.deepEqual(s.byState, { retired:8,done:2,'isolated-query-ok':9,
     'response-ok': 35, 'isolated-ok': 15 });
-  assert.equal(s.isolatedOkCount, 69);
+  assert.equal(s.isolatedOkCount, 61);
   assert.equal(s.pendingWriteStateCount, 50);
   assert.equal(s.realPost, false);
   assert.equal(s.countsAsReal, false);
   assert.equal(s.signoffDelta, 0);
   for (const r of s.results) {
+    if(retiredOwnerItem(r.id)){
+      assert.equal(r.state,'retired');assert.equal(r.ok,false);assert.equal(r.realPost,false);
+      assert.equal(r.callCount,0);assert.equal(r.applyCount,0);assert.match(r.text,/取消/);continue;
+    }
     assert.equal(r.ok, true, r.id);
     assert.equal(r.realPost, false, r.id);
     assert.match(r.text, /不执行真实写/);
@@ -83,7 +88,7 @@ test('P3A69-3 role/场景/未知编号零派发 fail-closed', async () => {
     assert.equal(r.reasonCode, 'not-p3a69');
   }
   // 缺对应组派发函数零调用（19 不得借道 58、50 不得借道 write）
-  assert.equal((await runP3a69EntryDisplay(P3A69_WIRED19_IDS[0],
+  assert.equal((await runP3a69EntryDisplay(P3A69_WIRED19_IDS.find(id => !retiredOwnerItem(id)),
     { role: 'edit', dispatch58: spy })).reasonCode,
   'dispatch-missing');
   assert.equal((await runP3a69EntryDisplay(P3A69_INTERNAL50_IDS[0],
@@ -145,14 +150,14 @@ test('P3A69-5 串项/自称真实/ok矛盾/getter一律未判定不回显', asyn
     'missing-or-accessor-result');
   assert.equal(getterHit, false);
   // note/reason/calls 明细夹带敏感值不进入模型，calls 只折次数
-  const lock = await dispatchP3aWriteIsolated('FD064', 'ok',
+  const lock = await dispatchP3aWriteIsolated('FD086', 'ok',
     { role: 'edit' });
-  const m = p3a69DisplayModel('FD064', { ...lock,
+  const m = p3a69DisplayModel('FD086', { ...lock,
     note: 'SECRET-NOTE', reason: 'SECRET-REASON' });
   assert.equal(m.ok, true);
   assert.equal(m.callCount, lock.calls.length);
   assert.equal(JSON.stringify(m).includes('SECRET'), false);
-  assert.equal(JSON.stringify(m).includes('p3a77-fd064'), false);
+  assert.equal(JSON.stringify(m).includes('p3a77-fd086'), false);
 });
 
 test('P3A69-6 代际守卫:刷新/新校验失效在途结果,异常不回显', async () => {

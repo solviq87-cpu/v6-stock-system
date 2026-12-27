@@ -14,7 +14,9 @@ sec('① 后端 scanAbnormalMove 与 /api/abnormal-move 存在');
   ok(/S\.abMove/.test(srvSrc), 'S.abMove 被写入');
   ok(/p === '\/api\/abnormal-move'/.test(srvSrc), '/api/abnormal-move 路由存在');
   ok(/await scanAbnormalMove\(\{ force, max \}\)/.test(srvSrc), '路由透传 force/max');
-  ok(/RO_MODS.*'abmove'/.test(srvSrc), "abmove 在 /api/refresh 只读可刷列表");
+  const refresh=srvSrc.slice(srvSrc.indexOf("if (p === '/api/refresh' && req.method === 'POST')"));
+  const gate=refresh.indexOf('if (!requireEditor(res, refreshToken, req)) return;');
+  ok(gate>=0 && gate<refresh.indexOf("mod === 'abmove'") && !refresh.includes('RO_MODS'), 'abmove 刷新必须通过所有者门禁');
   ok(/mod === 'abmove'/.test(srvSrc), "/api/refresh 处理 abmove 模块");
   ok(/guard\('abmove'/.test(srvSrc), "涨幅异动定时器使用 guard('abmove')");
 }

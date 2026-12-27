@@ -43,9 +43,12 @@ function isolate(t){
  for(const name of ['data-source-catalog.json','six-photo-sources.json'])
   fs.copyFileSync(path.join(SOURCE,'config',name),path.join(app,'config',name));
  const password='fixture-only-editor-password';
+ const device=crypto.randomBytes(32).toString('hex');
+ const maintenance=require('../src/core/maintenance-fingerprints').map(fp=>({fp,token:crypto.randomBytes(32).toString('hex')}));
+ const reserved=Object.fromEntries(maintenance.map(({fp,token})=>[crypto.createHash('sha256').update(token).digest('hex'),{role:'edit',fp}]));
  const salt=crypto.randomBytes(16).toString('hex');
  fs.writeFileSync(path.join(app,'access.json'),JSON.stringify({
-  salt,hash:crypto.scryptSync(password,salt,32).toString('hex'),devices:{}
+  salt,hash:crypto.scryptSync(password,salt,32).toString('hex'),devices:{...reserved,[crypto.createHash('sha256').update(device).digest('hex')]:{role:'edit',fp:'ledger-fixture'}}
  }),{mode:0o600});
  const rows=[{name:'v6.app.state',content:JSON.stringify({
   revision:0,cash:100000,positions:[],orders:[],risk:{},picks:{}
@@ -75,7 +78,7 @@ function isolate(t){
   }
   fs.rmSync(root,{recursive:true,force:true});
  });
- return {root,app,ledgerRoot,password,guard,store,attach:c=>{child=c;}};
+ return {root,app,ledgerRoot,password,device,maintenance,guard,store,attach:c=>{child=c;}};
 }
 test('real legacy V6 login gates the opt-in private CAS route and preserves history', {timeout:30000},async t=>{
  const f=isolate(t),port=await freePort();
@@ -100,11 +103,19 @@ test('real legacy V6 login gates the opt-in private CAS route and preserves hist
  assert.equal(JSON.stringify(without.body).includes('cash'),false);
  assert.equal((await request(port,'/api/records?sharecode=fixture-share')).status,400);
  const login=await request(port,'/api/lock/unlock',{
-  method:'POST',body:{password:f.password,role:'edit',fp:'ledger-fixture',name:'Test Device'}
+  method:'POST',token:f.device,body:{password:f.password,role:'edit',fp:'ledger-fixture',name:'Test Device'}
  });
  assert.equal(login.body.ok,true,'real V6 login failed: '+JSON.stringify(login.body));
  const token=login.body.token;
  assert.match(token,/^[A-Za-z0-9._~-]{8,256}$/);
+ for(const {fp,token:credential} of f.maintenance){
+  for(const [method,route] of [['GET','/api/records'],['POST','/api/records'],['GET','/api/records/receipts/mobile_device_01']]){
+   const denied=await request(port,route,{method,token:credential,...(method==='POST'?{body:{}}:{})});
+   assert.equal(denied.status,401,fp+' '+method+' '+route);
+   assert.equal(denied.body.records,undefined);
+   assert.equal(denied.body.receipt,undefined);
+  }
+ }
  const unauthorized=await request(port,'/api/records',{token:'invalid-fixture-token'});
  assert.equal(unauthorized.status,401);
  const cross=await request(port,'/api/records',{token,origin:'https://evil.fixture'});
@@ -180,7 +191,7 @@ test('real V6 server refuses a valid-chain rollback when external head anchor is
  }
  assert.equal(ready,true,'anchored real server never started: '+logs.slice(-700));
  const login=await request(port,'/api/lock/unlock',{
-  method:'POST',body:{password:f.password,role:'edit',fp:'anchor-real-fixture',name:'Anchor Device'}
+  method:'POST',token:f.device,body:{password:f.password,role:'edit',fp:'ledger-fixture',name:'Anchor Device'}
  });
  assert.equal(login.body.ok,true,'real legacy login rejected: '+JSON.stringify(login.body));
  const token=login.body.token;

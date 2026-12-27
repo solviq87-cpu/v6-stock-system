@@ -188,7 +188,7 @@ export function notificationReceiptLines(row,role,now){
  const unavailable=['原通知回执待核验；缺失不等于未发送。'];
  if(!time(now)||!Array.isArray(row?.notifications)||!Array.isArray(row.signalIds)||!row.signalIds.length||
     !row.signalIds.every(hash)||new Set(row.signalIds).size!==row.signalIds.length)return unavailable;
- const channels={'feishu-public':'飞书公共','feishu-private':'飞书私密','legacy-public-fallback':'历史公共退回记录',email:'邮箱',unknown:'原通道未知'};
+ const channels={'feishu-public':'历史飞书公共','feishu-private':'飞书私密','legacy-public-fallback':'历史公共退回记录',email:'历史邮箱',unknown:'原通道未知'};
  const states={'gateway-accepted':'网关受理 · 接收端未确认',queued:'已排队 · 接收端未确认','not-sent':'本次未外发',unconfirmed:'投递未确认',unknown:'投递状态未知'};
  const reasons={replica:'副本实例拦截',subscription:'股票订阅未通过',quota:'条数限制',quiet:'夜间静默',
   evidence:'推荐证据未通过','private-only':'私密通道未外发'};

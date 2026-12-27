@@ -41,8 +41,9 @@ test('身份矛盾字段拒绝: sessionRole 与自报 role 不符 / 未认证自
   assert.equal(d('FN051', { action: 'source', role: 'edit', method: 'POST', path: '/V6_BO/x.mjs' }).state, 'rejected');
 });
 
-test('batch13 routeGuard: 只认 id 查真源,自定义对象/未知路由自报 V 拒绝,M view 可达', () => {
-  assert.equal(routeGuard('RT015', 'view', 'GET').allowed, true); // M
+test('batch13 routeGuard: 只认 id 查真源,自定义对象/未知路由自报 V 拒绝,M 仅本人可达', () => {
+  assert.equal(routeGuard('RT015', 'view', 'GET').allowed, false);
+  assert.equal(routeGuard('RT015', 'edit', 'GET').allowed, true); // M
   assert.equal(routeGuard({ id: 'RT076', path: '/api/research/news-evidence', method: 'GET', requiredRole: 'V' }, 'view', 'GET').allowed, false);
   assert.equal(routeGuard({ path: '/api/holdings', requiredRole: 'V' }, 'view', 'GET').allowed, false);
   assert.equal(routeGuard('/api/kline', 'view', 'GET').allowed, false); // 裸 path 不接受
@@ -50,9 +51,11 @@ test('batch13 routeGuard: 只认 id 查真源,自定义对象/未知路由自报
   for (const alias of ['v', 'e', 'm', 'EDIT', ' edit '])
     assert.equal(routeGuard('RT022', alias, 'GET').allowed, false, alias);
   assert.equal(routeGuard('RT022', 'view', ['GET']).allowed, false);
-  assert.equal(routeGuard('RT022', 'view', ' get ').allowed, true);
+  assert.equal(routeGuard('RT022', 'view', ' get ').allowed, false);
+  assert.equal(routeGuard('RT022', 'edit', ' get ').allowed, true);
   assert.equal(routeGuard('RT095', 'view', 'GET').allowed, false); // 不擅自放开
-  assert.equal(routeGuard(RT_ROUTES[0], 'view', 'GET').allowed, true); // 与真源逐字段一致的对象按 id 解析
+  assert.equal(routeGuard(RT_ROUTES[0], 'view', 'GET').allowed, false);
+  assert.equal(routeGuard(RT_ROUTES[0], 'edit', 'GET').allowed, true); // 与真源逐字段一致的对象按 id 解析
 });
 
 test('C14: edit + steps 非空完整顺序才 partial,空 steps/owner 不通过', () => {
@@ -98,9 +101,13 @@ test('SYS07/35 身份门改值域,SYS11/25/26 实质检查(handler 层)', () => 
   assert.equal(handler('SYS35')({ bindingId: '  ', templateReadback: true }).state, 'rejected');
   assert.notEqual(d('SYS11', { backgroundRunning: false, lastScanAt: 1 }).state, 'executed');
   assert.equal(d('SYS11', { backgroundRunning: false, lastScanAt: 1 }).state, 'rejected');
-  assert.equal(d('SYS25', { editSession: 's1', viewSession: 's1' }).state, 'rejected');
-  assert.equal(d('SYS25', { editSession: 'expired', viewSession: 'expired' }).state, 'rejected');
-  assert.equal(d('SYS25', { editSession: 's1', viewSession: 's2' }).state, 'executed');
+  for (const [editSession, viewSession] of [['s1', 's1'], ['expired', 'expired'], ['s1', 's2']]) {
+    assert.equal(d('SYS25', { editSession, viewSession }).state, 'missing');
+    assert.equal(d('SYS25', { editSession, viewSession, sessionIsolationVerified: true }).state, 'rejected');
+  }
+  assert.equal(d('SYS25', { editSession: 'expired', sessionIsolationVerified: true }).state, 'rejected');
+  assert.equal(d('SYS25', { editSession: 's1', sessionIsolationVerified: false }).state, 'rejected');
+  assert.equal(d('SYS25', { editSession: 's1', sessionIsolationVerified: true }).state, 'executed');
   const denied = handler('SYS26')({ deviceA: 'a', deviceB: 'b', decision: 'denied' });
   assert.equal(denied.state, 'executed'); // denied 为合法证据,不误杀
   assert.equal(handler('SYS26')({ deviceA: 'a', deviceB: 'a', decision: 'denied' }).state, 'rejected');

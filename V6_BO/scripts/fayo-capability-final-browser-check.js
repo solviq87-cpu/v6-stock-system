@@ -3,6 +3,17 @@
 // credential belongs to a disposable fixture. No publisher consumes this queue.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {createPrivateMailboxFixture}=require('../tests/helpers/v6-private-mailbox-fixture');
+async function verifyPrivateOtp(page,server,purpose){
+ const form=page.locator('[data-auth-purpose="'+purpose+'"]');
+ const count=()=>server.readDeliveries().filter(r=>r.kind==='otp').length,before=count();
+ await form.getByRole('button',{name:'请求验证码',exact:true}).click();
+ for(let i=0;i<240&&count()===before;i++)await new Promise(resolve=>setTimeout(resolve,50));
+ assert.equal(count(),before+1);
+ await form.getByLabel('六位验证码').fill(server.readCode());
+ await form.getByRole('button',{name:'验证身份',exact:true}).click();
+ await form.getByText('身份已核验，可继续本次操作。',{exact:true}).waitFor();
+}
 const report={completed:false,scope:'original native/local HTTP; synthetic transport and disposable authorization/release state; no real notification, publishing or market certification',cases:[],pageErrors:[],externalRequests:[]};
 async function reveal(target){for(let n=0;n<8&&!await target.isVisible();n++){const d=target.locator('xpath=ancestor::details[not(@open)]').last();if(!await d.count())break;await d.locator(':scope > summary').click();}await target.waitFor();}
 (async()=>{let browser,f,recoveryFixture,dir;const saved={};for(const key of ['RELEASE_BOX','RELEASE_LIST_DIR','CHANGES_STATE_FILE'])saved[key]=process.env[key];try{
@@ -13,11 +24,11 @@ async function reveal(target){for(let n=0;n<8&&!await target.isVisible();n++){co
  const seed=`const priorTransport=global.fetch;global.fetch=async(target,...args)=>{const u=new URL(target);if(u.origin+u.pathname==='https://push2.eastmoney.com/api/qt/clist/get')return new Response(${JSON.stringify(JSON.stringify(bytes))},{status:200,headers:{'content-type':'application/json'}});return priorTransport(target,...args);};for(const [code,k]of S.klines)klineSet(code,{...k,receivedAt:Date.now(),rows:k.rows.filter(r=>r.date<='2026-12-01')});`;
  for(const width of [1366,390]){
   dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-release-capability-'));process.env.RELEASE_BOX=path.join(dir,'box');process.env.RELEASE_LIST_DIR=path.join(dir,'boards');process.env.CHANGES_STATE_FILE=path.join(dir,'changes.json');fs.mkdirSync(process.env.RELEASE_BOX);fs.writeFileSync(path.join(process.env.RELEASE_BOX,'fixture-row.md'),'- 状态：pending\n- 改动摘要：隔离功能验收\n');
-  const clockOffsetMs=fixed-Date.now();f=await createFixture({count:3,clockOffsetMs,serverSource:source.replace(anchor,anchor+seed)});
+  const clockOffsetMs=fixed-Date.now();f=await createPrivateMailboxFixture({count:3,clockOffsetMs,serverSource:source.replace(anchor,anchor+seed)});
   const origin='http://127.0.0.1:'+f.port;
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
   await context.addInitScript(({token,clockOffsetMs})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:[D.now()+clockOffsetMs]));}static now(){return D.now()+clockOffsetMs;}};},{token:f.token,clockOffsetMs});
-  const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+  const page=await context.newPage();page.setDefaultTimeout(60000);page.on('pageerror',e=>report.pageErrors.push(e.name));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   const main=page.locator('.fy-main'),panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
   const record=(id,data)=>{report.cases.push({id,width,...data});if(process.env.V6_UI_QA_DIR)fs.writeFileSync(path.join(process.env.V6_UI_QA_DIR,'final-path-progress.json'),JSON.stringify(report,null,2));};
   const pending=(endpoint,method='POST')=>page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()===method);
@@ -62,7 +73,18 @@ async function reveal(target){for(let n=0;n<8&&!await target.isVisible();n++){co
   await main.getByRole('checkbox',{name:'选择发布请求 另一独立待处理项',exact:true}).check();
   const published=await reviewed(main.getByRole('button',{name:'发布所选请求',exact:true}),'/api/release/publish');assert.equal(published.queued,true);const commands=fs.readdirSync(path.join(f.tmp,'release_command.d'));assert.equal(commands.length,1);assert.equal(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).status,'pending');assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).files,[alternate.file]);
   record('releasePublish',{blockedReviewed:true,queued:1,executed:0,isolatedQueueHasNoPublisher:true,notDeployed:true});
-  await go('#/settings/channels');const probe=pending('/api/test-push');await main.getByRole('button',{name:'发送通道自检',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const blocked=await(await probe).json();assert.equal(blocked.ok,false);assert.match(blocked.error,/私密通道尚未配置/);await page.getByRole('alertdialog').getByText(blocked.error,{exact:true}).waitFor();await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();record('testPush',{blockedBeforeSend:true,noConfiguredChannel:true,deliveryNotClaimed:true});
+  const attempted=[];
+  page.on('request',r=>{if(new URL(r.url()).pathname==='/api/test-push')attempted.push(true);});
+  const channel=pending('/api/settings/feishu','GET');
+  await go('#/settings/channels');
+  const readout=await (await channel).json();
+  assert.ok(readout.private.configured&&readout.private.ownerBound);
+  assert.equal(Object.hasOwn(readout,'public'),false);
+  await main.locator('[data-channel-kind=private][data-channel-health=configured]').waitFor();
+  assert.equal(await main.locator('[data-channel-kind=public],[data-channel-config-kind]').count(),0);
+  assert.doesNotMatch(await main.innerText(),/发送通道自检|发送测试消息|公共飞书/);
+  assert.deepEqual(attempted,[]);
+  record('testPush',{retiredUiDenied:true,privateBindingVerified:true,deliveryNotClaimed:true});
   await go('#/lab/backtest');const cache=panel('服务端历史库');const capabilities=await action(cache,'读取数据能力','/api/research/capabilities','GET');assert.equal(capabilities.capabilities.liveProviderVerified,false);assert.equal(capabilities.memoryKlineCount,3);const capacity=cache.locator('section').filter({has:page.getByRole('heading',{name:'研究容量',exact:true})}).last();
   await capacity.getByText('内存 K 线条目',{exact:true}).waitFor();
   assert.equal(await capacity.locator('dt').filter({hasText:'内存 K 线条目'}).locator('xpath=following-sibling::dd[1]').innerText(),'3');
@@ -77,13 +99,59 @@ async function reveal(target){for(let n=0;n<8&&!await target.isVisible();n++){co
   await go('#/lab/learning');await main.getByRole('button',{name:'已有学习进度',exact:true}).click();const runtime=panel('本地研究运行条件'),runtimeResult=await action(runtime,'核对本地模型摘要','/api/research/learning-runtime');assert.equal(runtimeResult.result.configuration.status,'unconfigured');assert.equal(runtimeResult.result.model.inferenceVerified,false);await runtime.getByRole('heading',{name:'运行预检',exact:true}).waitFor();
    await runtime.getByText('推理验证 · 未验证',{exact:true}).waitFor();
    await runtime.getByText('生产就绪 · 未验证',{exact:true}).waitFor();record('runtimeProbe',{configuration:'unconfigured',inferenceVerified:false,noModelInferenceRequested:true});
-  await go('#/settings/security');const viewForm=main.locator('form').filter({has:page.getByRole('heading',{name:'更换只读口令',exact:true})});for(const [label,value]of [['当前编辑口令',f.password],['新的只读口令','isolated-view-password'],['再次输入新口令','isolated-view-password']])await viewForm.getByLabel(label,{exact:true}).fill(value);await viewForm.getByRole('button',{name:'保存',exact:true}).click();const viewChanged=pending('/api/lock/change');await viewForm.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();const viewChange=await(await viewChanged).json();assert.equal(viewChange.ok,true);assert.equal(viewChange.role,'view');assert.notEqual((await f.request('/api/state','GET',null,f.viewerToken)).body.role,'view');record('viewPassword',{changed:true,oldViewerRevoked:true,isolatedOnly:true});
-  const auth=(await f.request('/api/auth/code','POST',{role:'view'})).body;assert.equal(auth.ok,true);const guest=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});await guest.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));const guestPage=await guest.newPage();guestPage.setDefaultTimeout(15000);await guestPage.goto(origin+'/nova/index.html');await guestPage.getByText('使用设备授权码',{exact:true}).click();await guestPage.getByLabel('设备授权码',{exact:true}).fill(auth.code);const redeemed=guestPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/redeem');await guestPage.getByRole('button',{name:'兑换并登录',exact:true}).click();const grant=await(await redeemed).json();assert.equal(grant.ok,true);assert.equal(grant.role,'view');await guestPage.locator('.fy-main').waitFor();assert.equal((await f.request('/api/auth/redeem','POST',{code:auth.code,fp:'isolated-replay'},'')).body.ok,false);record('redeem',{role:'view',singleUse:true,nativeLogin:true,codeOmitted:true});await guest.close();
-  const editorForm=main.locator('form').filter({has:page.getByRole('heading',{name:'更换编辑口令',exact:true})});for(const [label,value]of [['当前编辑口令',f.password],['新的编辑口令','isolated-new-editor-password'],['再次输入新口令','isolated-new-editor-password']])await editorForm.getByLabel(label,{exact:true}).fill(value);await editorForm.getByRole('button',{name:'保存',exact:true}).click();const editorChanged=pending('/api/lock/change');await editorForm.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();assert.equal((await(await editorChanged).json()).ok,true);await page.getByLabel('访问口令',{exact:true}).waitFor();assert.notEqual((await f.request('/api/state')).body.role,'edit');await page.getByLabel('访问口令',{exact:true}).fill('isolated-new-editor-password');const login=pending('/api/lock/unlock');await page.getByRole('button',{name:'进入绯曜',exact:true}).click();assert.equal((await(await login).json()).role,'edit');await main.waitFor();record('password',{changed:true,oldEditorRevoked:true,newNativeLogin:true});
+  await go('#/settings/security');
+  const editorForm=main.locator('form').filter({has:page.getByRole('heading',{name:'更换所有者口令',exact:true})});
+  await editorForm.waitFor();
+  assert.doesNotMatch(await main.innerText(),/更换只读口令|访客登录|只读密码/);
+  const deniedChange=(await f.request('/api/lock/change','POST',{role:'view',password:f.password,newPassword:'isolated-view-password'})).body;
+  assert.equal(deniedChange.ok,false);
+  const rejected=(await f.request('/api/state','GET',null,f.viewerToken)).body;
+  assert.ok(rejected.locked&&!rejected.authenticated);
+  record('viewPassword',{retired:true,changeDenied:true,oldViewerDenied:true});
+  const deniedCode=(await f.request('/api/auth/code','POST',{role:'view',confirm:true})).body;
+  assert.equal(deniedCode.ok,false);assert.equal(deniedCode.code,undefined);
+  const auth=(await f.request('/api/auth/code','POST',{role:'edit',confirm:true})).body;
+  assert.equal(auth.ok,true);assert.equal(auth.role,'edit');
+  const peer=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+  try{
+   await peer.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
+   const peerPage=await peer.newPage();peerPage.setDefaultTimeout(60000);
+   await peerPage.goto(origin+'/nova/index.html');
+   await peerPage.getByText('使用设备授权码',{exact:true}).click();
+   await peerPage.getByLabel('设备授权码',{exact:true}).fill(auth.code);
+   const redeem=peerPage.getByRole('button',{name:'兑换并登录',exact:true});
+   await redeem.click();await verifyPrivateOtp(peerPage,f,'new-device');
+   const redeemed=peerPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/redeem');
+   await redeem.click();const grant=await(await redeemed).json();
+   assert.equal(grant.ok,true);assert.equal(grant.role,'edit');await peerPage.locator('.fy-main').waitFor();
+   assert.equal((await f.request('/api/auth/redeem','POST',{code:auth.code,fp:'isolated-replay'},'')).body.ok,false);
+   record('redeem',{role:'edit',viewerDenied:true,singleUse:true,nativeLogin:true,codeOmitted:true});
+  }finally{await peer.close();}
+  const replacement=require('node:crypto').randomBytes(20).toString('hex');
+  for(const [label,value]of [['当前所有者口令',f.password],['新的所有者口令',replacement],['再次输入新口令',replacement]])
+   await editorForm.getByLabel(label,{exact:true}).fill(value);
+  await verifyPrivateOtp(page,f,'change-password');
+  await editorForm.getByRole('button',{name:'保存',exact:true}).click();
+  const editorChanged=pending('/api/lock/change');
+  await editorForm.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();
+  assert.equal((await(await editorChanged).json()).ok,true);
+  await page.getByLabel('访问口令',{exact:true}).waitFor();
+  assert.equal((await f.request('/api/state')).body.locked,true);
+  await page.getByLabel('访问口令',{exact:true}).fill(replacement);
+  const enter=page.getByRole('button',{name:'进入绯曜',exact:true});
+  await enter.click();await verifyPrivateOtp(page,f,'new-device');
+  const login=pending('/api/lock/unlock');
+  await enter.click();assert.equal((await(await login).json()).role,'edit');
+  await main.waitFor();assert.deepEqual(attempted,[]);
+  record('password',{changed:true,oldEditorRevoked:true,newNativeLogin:true});
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.tmp,'release_command.d',commands[0]))).status,'pending');
   await context.close();await f.close();f=null;
-  recoveryFixture=await createFixture({count:1});const recoveryOrigin='http://127.0.0.1:'+recoveryFixture.port;const owner=require('../src/server/owner-recovery').enroll(path.join(recoveryFixture.tmp,'access.json'),'reset-password');const recover=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});await recover.route('**/*',r=>new URL(r.request().url()).origin===recoveryOrigin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));const recoveryPage=await recover.newPage();recoveryPage.setDefaultTimeout(15000);await recoveryPage.goto(recoveryOrigin+'/nova/index.html');await recoveryPage.getByText('找回访问口令',{exact:true}).click();await recoveryPage.getByText('部署方应急恢复',{exact:true}).click();await recoveryPage.getByLabel('一次性找回凭证',{exact:true}).fill(owner.code);await recoveryPage.getByLabel('新口令',{exact:true}).fill('isolated-recovered-password');await recoveryPage.getByLabel('再次输入新口令',{exact:true}).fill('isolated-recovered-password');const reset=recoveryPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/reset-pwd');await recoveryPage.getByRole('button',{name:'重设口令',exact:true}).click();const resetResult=await(await reset).json();assert.equal(resetResult.ok,true);await recoveryPage.locator('.fy-main').waitFor();assert.notEqual((await recoveryFixture.request('/api/state')).body.role,'edit');assert.equal((await recoveryFixture.request('/api/lock/reset-pwd','POST',{recoveryCode:owner.code,newPassword:'isolated-other-password'},'')).body.ok,false);record('resetPassword',{nativeOwnerRecovery:true,oldGrantRevoked:true,singleUse:true,codeOmitted:true});await recover.close();await recoveryFixture.close();recoveryFixture=null;fs.rmSync(dir,{recursive:true,force:true});dir=null;
+  recoveryFixture=await createFixture({count:1});const recoveryOrigin='http://127.0.0.1:'+recoveryFixture.port;const owner=require('../src/server/owner-recovery').enroll(path.join(recoveryFixture.tmp,'access.json'),'reset-password');const recover=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});await recover.route('**/*',r=>new URL(r.request().url()).origin===recoveryOrigin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));const recoveryPage=await recover.newPage();recoveryPage.setDefaultTimeout(60000);await recoveryPage.goto(recoveryOrigin+'/nova/index.html');await recoveryPage.getByText('找回访问口令',{exact:true}).click();await recoveryPage.getByText('应急恢复',{exact:true}).click();await recoveryPage.getByLabel('一次性找回凭证',{exact:true}).fill(owner.code);await recoveryPage.getByLabel('新口令',{exact:true}).fill('isolated-recovered-password');await recoveryPage.getByLabel('再次输入新口令',{exact:true}).fill('isolated-recovered-password');const reset=recoveryPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/reset-pwd');await recoveryPage.getByRole('button',{name:'重设口令',exact:true}).click();const resetResult=await(await reset).json();assert.equal(resetResult.ok,true);await recoveryPage.locator('.fy-main').waitFor();assert.equal((await recoveryFixture.request('/api/state')).body.locked,true);assert.equal((await recoveryFixture.request('/api/lock/reset-pwd','POST',{recoveryCode:owner.code,newPassword:'isolated-other-password'},'')).body.ok,false);record('resetPassword',{nativeOwnerRecovery:true,oldGrantRevoked:true,singleUse:true,codeOmitted:true});await recover.close();await recoveryFixture.close();recoveryFixture=null;fs.rmSync(dir,{recursive:true,force:true});dir=null;
  }
  assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.completed=true;
 }finally{await browser?.close();await f?.close();await recoveryFixture?.close();if(dir)fs.rmSync(dir,{recursive:true,force:true});for(const [key,value]of Object.entries(saved))if(value===undefined)delete process.env[key];else process.env[key]=value;if(process.env.FAYO_CAPABILITY_FINAL_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_FINAL_OUTPUT,JSON.stringify(report,null,2)+'\n');}
-console.log(JSON.stringify(report,null,2));})().catch(e=>{console.error(e);process.exitCode=1;});
+console.log(JSON.stringify(report,null,2));})().catch(e=>{
+ const frames=e.stack?.split('\n').filter(line=>line.includes('fayo-capability-final-browser-check.js:'));
+ console.error('Private capabilities failed',e.name,frames?.map(line=>line.match(/\.js:(\d+)/)?.[1]).join(','));
+ process.exitCode=1;
+});

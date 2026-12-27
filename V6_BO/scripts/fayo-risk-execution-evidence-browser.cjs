@@ -78,9 +78,10 @@ async function run(){
   const picks=(await app.request('/api/decision-center/pick-review?day='+day)).body;assert.equal(picks.ok,true);
   const byCode=new Map(picks.result.rows.map(r=>[r.code,r.execution.observationExecution]));assert.equal(byCode.get('600000').manualSettlement.netPnlCny,67);assert.equal(byCode.get('600000').paperFill,null);
   assert.equal(byCode.get('000001').paperFill.price,10);assert.equal(byCode.get('000001').paperFill.feeCny,null);assert.equal(byCode.get('000001').manualSettlement,null);assert.ok(byCode.get('600002').intent);assert.equal(byCode.get('000002').submission,null);
-  const pending=await app.request('/api/lock/unlock','POST',{role:'view',password:app.password+'-viewer',fp:'typed-execution-viewer',name:'已审批观察者夹具'},'');assert.equal(pending.body.pending,true);
-  assert.equal((await app.request('/api/lock/pending-approve','POST',{req:pending.body.req,allow:true})).body.state,'allowed');
-  const granted=await app.request('/api/lock/pending-status?req='+encodeURIComponent(pending.body.req),'GET',null,'');assert.ok(granted.body.token);const viewToken=granted.body.token;
+  const retired=await app.request('/api/lock/unlock','POST',{role:'view',password:app.password+'-viewer',fp:'typed-execution-viewer'},'');
+  assert.equal(retired.body.ok,false);assert.equal(retired.body.pending,undefined);assert.equal(retired.body.token,undefined);
+  const viewToken=app.viewerToken;
+  assert.equal((await app.request('/api/state','GET',null,viewToken)).status,403);
   for(const url of ['/api/research/deep','/api/decision-center/pick-review?day='+day])for(const token of ['',viewToken]){const denied=await app.request(url,'GET',null,token);assert.notEqual(denied.body.ok,true);assert.equal(denied.body.result,undefined);}
   const publicState=JSON.stringify((await app.request('/api/state','GET',null,viewToken)).body);assert.equal(publicState.includes('covarianceDiagnostics'),false);assert.equal(publicState.includes('observationExecution'),false);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});const origin='http://127.0.0.1:'+app.port;
@@ -143,22 +144,19 @@ async function run(){
      if(['/api/research/deep','/api/decision-center/pick-review'].includes(path))privateReads.push(path);
     });
     await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
-    if(authorization.role==='view'){
-     // The viewer no longer mounts the editor-only subtree, even disabled.
-     await restricted.locator('.fy-main').waitFor();
-     assert.equal(await restricted.locator('[data-deep-research],[data-covariance-diagnostics]').count(),0);
-     assert.equal(await restricted.getByRole('button',{name:'读取当前证据',exact:true}).count(),0);
-    }else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    await restricted.locator('.fy-gate input[name=password]').waitFor();
+    assert.equal(await restricted.locator('[data-deep-research],[data-covariance-diagnostics]').count(),0);
+    assert.equal(await restricted.getByRole('button',{name:'读取当前证据',exact:true}).count(),0);
     assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67|original-calendar-aligned-gross/);
     await restricted.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
-    if(authorization.role==='view')await restricted.getByRole('region',{name:'盘中新机会'}).waitFor();else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    await restricted.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await restricted.locator('[data-observation-execution]').count(),0);assert.equal(await restricted.getByLabel('冻结名单日期',{exact:true}).count(),0);assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67/);
     assert.deepEqual(privateReads,[]);
-    negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'private-deep-unmounted-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();
+    negativeViews.push({width,role:authorization.role,mountedBoundary:'owner-login-gate',privateFieldsAbsent:true});await denied.close();
    }
   }
   const sourceRevision=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:path.join(__dirname,'../..'),encoding:'utf8'}).trim(),consumerSha256=Object.fromEntries(['deep-research.js','daily-pick-review.mjs'].map(name=>[name,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(app.tmp,'public/nova',name))).digest('hex')]));
-  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:true,viewerAndAnonymousDenied:negativeViews.length===4,negativeViews,missingCovarianceDualWidth:missingViews.length===2,missingViews,foldAddedPrivateReads:results.reduce((sum,r)=>sum+r.foldAddedPrivateReads,0),externalMessages:0,realTrades:0,results};
+  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:false,retiredViewerDenied:true,viewerAndAnonymousDenied:negativeViews.length===4,negativeViews,missingCovarianceDualWidth:missingViews.length===2,missingViews,foldAddedPrivateReads:results.reduce((sum,r)=>sum+r.foldAddedPrivateReads,0),externalMessages:0,realTrades:0,results};
   if(out)fs.writeFileSync(path.join(out,'risk-execution-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }finally{await browser?.close();await app?.close();fs.rmSync(base,{recursive:true,force:true});}
 }

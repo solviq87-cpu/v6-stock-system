@@ -42,7 +42,7 @@ assert.ok(html.includes('学习日报 · 影子状态'), 'C23 agent 失败未标
 
 // 4. C37 非编辑说明态，不整卡 hidden
 assert.ok(!html.includes('<article id="card-C37" class="card" hidden>'), 'C37 仍整卡 hidden');
-assert.ok(html.includes('id="c37GateNote"') && html.includes('决策中心需编辑身份'), 'C37 说明态缺失');
+assert.ok(html.includes('id="c37GateNote"') && html.includes('每日选股复盘含私人决策与账户摘要，请先核验所有者身份。'), 'C37 说明态缺失');
 assert.ok(!html.includes('$("#card-C37").hidden=!editorMenu()'), 'C37 仍按身份隐藏');
 
 // 5. 顶部状态栏一行 40-48px：市场状态/更新时间/倒计时，诊断在抽屉

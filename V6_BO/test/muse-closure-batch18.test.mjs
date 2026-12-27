@@ -18,7 +18,7 @@ const SECRET = 'b18-auth-secret-9f27c1a84e6d4052b7a19c3e58f06d24';
 const watch = { route: '/api/fast-stock-moves/watch', body: { code: '600519', enabled: true },
   readback: async () => ({ items: [{ code: '600519', enabled: true }] }) };
 function setup(store = createMemoryIdempotencyStore(), opts = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { session } = auth.createSession({ sub: 'alice', role: 'edit' });
   const ex = createWriteExecutor({ store, sessionAuthority: auth.sessionAuthority, ...opts });
   return { auth, session, ex, store };
@@ -121,7 +121,7 @@ test('H2 模拟标记 mode/kind/environment 形态全拦', () => {
 test('H4 writeReadback 未知路由/paper无账户/夹带token拒绝不发请求', async () => {
   let calls = 0;
   const layer = { api: async () => { calls++; return { ok: true, id: 'a1' }; } };
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { session } = auth.createSession({ sub: 'alice', role: 'edit', accountIds: ['A'] });
   const base = { role: 'edit', confirm: true, session, sessionAuthority: auth.sessionAuthority };
   assert.equal((await writeReadback(layer, { ...base, route: '/api/evil-write', body: { x: 1 } })).ok, false);
@@ -138,8 +138,8 @@ test('H5 请求层去重键含 headers 跨账户不串用', async () => {
     return { account: o.headers['x-account'] };
   } });
   const [a, b] = await Promise.all([
-    layer.api('/api/state', { role: 'view', headers: { 'x-account': 'A' } }),
-    layer.api('/api/state', { role: 'view', headers: { 'x-account': 'B' } })]);
+    layer.api('/api/state', { role: 'edit', headers: { 'x-account': 'A' } }),
+    layer.api('/api/state', { role: 'edit', headers: { 'x-account': 'B' } })]);
   assert.equal(a.account, 'A'); assert.equal(b.account, 'B'); assert.equal(calls, 2);
 });
 
@@ -173,13 +173,13 @@ test('中风险 敏感同义词键与文本形态脱敏', () => {
 
 test('中风险 auth store 静默写失败吊销/降级如实 false、签发抛错', () => {
   const store = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore: store });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store });
   const { token, session } = auth.createSession({ sub: 'alice', role: 'edit' });
   const realSet = store.set;
   store.set = () => {}; // 静默 no-op
   assert.equal(auth.revokeSession(session.sid), false);
-  assert.equal(auth.setSessionRole(session.sid, 'view'), false);
-  assert.throws(() => auth.createSession({ sub: 'bob', role: 'edit' }), /未落盘/);
+  assert.equal(auth.setSessionRole, undefined);
+  assert.throws(() => auth.createSession({ sub: 'alice', role: 'edit' }), /未落盘/);
   store.set = realSet;
   assert.equal(auth.revokeSession(session.sid), true);
   assert.equal(auth.verifyToken(token).ok, false);
@@ -200,8 +200,8 @@ test('中风险 隔离写 receiver read/paper无账户不 verified', async () =>
 });
 
 test('中风险 handler 绝对URL拒绝、BigInt响应可序列化', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { token } = auth.createSession({ sub: 'alice', role: 'view' });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
+  const { token } = auth.createSession({ sub: 'alice', role: 'edit' });
   const { ex } = setup();
   const h = createServerHandler({ auth, writeExecutor: ex,
     readHandlers: { '/api/state': async () => ({ ok: true, big: 10n }) } });

@@ -19,7 +19,7 @@ test('batch17c extractRows simulated rows not usable', () => {
 
 test('batch17c executeCardQuery simulated route not 数据正常', async () => {
   const client = { api: async () => ({ simulated: true, rows: [{ code: '600000', price: 10 }] }) };
-  const r = await executeCardQuery(client, 'C01', { role: 'view' });
+  const r = await executeCardQuery(client, 'C01', { role: 'edit' });
   assert.equal(r.routeStates['/api/state'].state, 'simulated');
   assert.notEqual(r.routeStates['/api/state'].label, '数据正常');
 });

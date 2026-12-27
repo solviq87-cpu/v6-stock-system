@@ -34,6 +34,19 @@ const server=http.createServer((req,res)=>{
     const meta={tradeDate:'2026-11-13',status:'ready',uniqueCount:97,intersectionCount:96,eastmoneyOnlyCount:0,clsOnlyCount:1,heldRecordCount:1,retainedSources:['cls'],sources:[{source:'eastmoney',tradeDate:'2026-11-13',totalCount:96,fetchedCount:96,providerComplete:true,includesST:false},{source:'cls',tradeDate:'2026-11-13',totalCount:97,fetchedCount:97,providerComplete:true,includesST:true,status:'retained'}]};
     const abort=new AbortController();window.calls=[];window.listeners=[];window.selected=null;
     window.context={state:{ztDay:'20261113',ztReviewPool:rows,ztReviewPoolMeta:meta,review:{date:'20261113',items:rows.slice(0,2)}},role:'view',signal:abort.signal,selectStock:(code,row)=>window.selected={code,row},navigate:()=>{},refresh:async()=>{},onState:fn=>window.listeners.push(fn),api:async url=>{window.calls.push(url);throw Error('source review must not request API');}};
+    const mount=document.getElementById('mount');
+    mount.replaceChildren(renderDailyReview(window.context));
+   });
+   const blocked=page.locator('#mount');
+   assert.match(await blocked.innerText(),/请先验证本人身份/);
+   assert.doesNotMatch(await blocked.innerText(),/合成样本|完整来源原因|600096/);
+   assert.equal(await blocked.locator('[data-source-review]').count(),0);
+   assert.deepEqual(await page.evaluate(()=>[window.calls.length,window.listeners.length]),[0,0]);
+   await page.evaluate(async()=>{
+    const {renderDailyReview}=await import('/nova/market.js');
+    window.context.role='edit';
+    window.context.canEdit=false;
+    window.context.readOnlyPreview=true;
     document.getElementById('mount').replaceChildren(renderDailyReview(window.context));
    });
    const source=page.locator('[data-source-review]');

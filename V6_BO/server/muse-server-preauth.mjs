@@ -13,7 +13,7 @@
 //    未知键/role 等自报字段全拒）；credential 只透传给注入的
 //    handler 做服务端校验（口令/验证码/授权码真源、恒定时间
 //    比较、真实短信通道均归主工程），本模块不存、不回显、
-//    不进审计。handler 回包严格键白名单：role 只许 edit/view、
+//    不进审计。handler 回包严格键白名单：role 只许 edit、
 //    subject 须合法 id，token/session/executed 等自报结论
 //    出现即整包无效；本模块不签会话，成功只回经校验的
 //    subject/role 供主工程 createSession（sessionIssued:false）。
@@ -424,7 +424,7 @@ export function createPreauthGate(rawOpts = {}) {
     const allowed = new Set(['ok', 'subject', 'role']);
     for (const k of Object.keys(r)) if (!allowed.has(k)) return null;
     if (r.subject !== undefined && !validId(r.subject)) return null;
-    if (r.role !== undefined && !['edit', 'view'].includes(r.role))
+    if (r.role !== undefined && r.role !== 'edit')
       return null;
     if (ticketSubject !== undefined && r.subject !== undefined &&
         r.subject !== ticketSubject)

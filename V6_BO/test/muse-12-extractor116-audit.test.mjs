@@ -27,16 +27,17 @@ test('A1 116逐项审计：缺提取器0，空供数全missing不假绿', () => 
   assert.equal(P1A_ALL_EXTRACTOR_IDS.length, 116);
   assert.equal(new Set(P1A_ALL_EXTRACTOR_IDS).size, 116);
   const a = auditP1aRealPayloads({ sourceKind: 'fetched' }, D);
-  assert.equal(a.extractorWired, 116);
+  assert.equal(a.extractorWired, 115);
+  assert.deepEqual(a.retired, ['FN072']);
   assert.deepEqual(a.extractorMissing, []);
   assert.equal(a.dedicated, 53);
   assert.equal(a.spec63, 63);
-  assert.deepEqual(a.byState, { missing: 116 });
+  assert.deepEqual(a.byState, { missing: 115, retired: 1 });
   assert.equal(a.realPayloadVerified, 0);
   assert.equal(a.realPayloadUnverified, 116);
   assert.equal(a.formallyAcceptedNew, 0);
   // 每条都有供数需求登记，宿主可按清单取数
-  assert.equal(a.supplyNeeds.length, 116);
+  assert.equal(a.supplyNeeds.length, 115);
   assert.ok(a.items.every(i => i.supplyNeed && !i.ok
     && i.acceptance === 'not-formally-accepted'));
 });
@@ -100,7 +101,9 @@ test('A4 专用53直供兜底：无路由条目supplyById到达提取器，不�
   // 路由表缺本条路由时supplyById兜底（FN072专用）
   const fn072 = dispatchP1a('FN072', { '/api/state': {} }, { ...D,
     supplyById: { FN072: { pendingCount: 0 } } });
-  assert.equal(fn072.payloadSource, 'opts.supplyById');
+  assert.equal(fn072.payloadSource, 'none');
+  assert.equal(fn072.state, 'retired');
+  assert.equal(fn072.ok, false);
   assert.ok(!fn072.missing
     .some(m => m.startsWith('route:')));
 });

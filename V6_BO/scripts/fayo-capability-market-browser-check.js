@@ -48,7 +48,7 @@ async function revealEvidence(target){
  try{
   // The governor loads its cooldown file when the temporary server imports em.
   const isolateState="process.env.V6_MARKET_REQUEST_STATE_DIR = require('node:path').join(__dirname, 'market-request-state');\n";
-  f=await createFixture({count:250,withQuoteClock:true,barEndAtLatestSession:true,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
+  f=await createFixture({enrolled:['dividend-native-1366','dividend-native-390'],count:250,withQuoteClock:true,barEndAtLatestSession:true,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
   require('node:child_process').execFileSync(process.execPath,['--require',path.join(f.tmp,'deny-external.cjs'),path.join(__dirname,'../tests/helpers/dividend-archive-fixture.cjs'),path.resolve(__dirname,'../..'),f.tmp],{encoding:'utf8',timeout:15000});
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify([{code:'600000',date:'20261130',name:'synthetic-auction',score:88}]));
   const scanned=(await f.scan()).body;assert.equal(scanned.items.length,50);assert.equal(scanned.count,250);

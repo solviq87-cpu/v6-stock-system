@@ -44,10 +44,10 @@ function fixture({preferences,reason=''}={}){
     console:{log(){},warn(){},error(){}}});
   require('./helpers/news-known-empty-fixture').install(c);
   for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
-    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
+    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority',
     'signalCondition','annotateSignalConditions','ztSealPush'])vm.runInContext(fn(name),c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
-  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+  vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
   vm.runInContext(section('const _fmtSealY =','function ztSealPush'),c);
   c._fsQueue=queue((text,done)=>{f.publicSent.push(text);done(f.transport.ok,f.transport.msg);});
   f.dispatch=async()=>{

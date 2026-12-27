@@ -24,5 +24,5 @@ test('valid same-origin browser, proxy, native and one-channel setup contracts r
  assert.equal(sameOriginOk(req({'sec-fetch-site':'cross-site'}),{}),false);
  assert.equal(initialSetupAuthorized(req(),{setupToken:secret},env),true);
  assert.equal(initialSetupAuthorized(req({'x-v6-setup-token':secret}),{},env),true);
- assert.equal(initialSetupAuthorized(req(),{},{}),true);
+ assert.equal(initialSetupAuthorized(req(),{},{}),false,'explicit initial owner capability required, even on loopback');
 });

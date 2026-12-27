@@ -1,141 +1,180 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {change,channelValues}=require('../src/server/feishu-settings');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {ownerRoute,view}=require('../src/server/feishu-settings');
 const {openUserConfigStore}=require('../src/server/user-config-store');
-const {readPrincipalIdentity,preparePrincipalIdentity,verifyPrivateChannelOwnerBinding}=require('../src/server/assistant-principal-identity');
-const hook=id=>'https://open.feishu.cn/open-apis/bot/v2/hook/'+id;
+const {preparePrincipalIdentity,preparePrivateChannelOwnerBinding}=require('../src/server/assistant-principal-identity');
 
-function fixture(t,{identity=false}={}){
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-principal-channel-'));
+function fixture(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-owner-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const file=path.join(dir,'config.json'),store=openUserConfigStore(file,file),config=store.initial;
-  let at=1800000000000,access={},confirmations=0,invalidations=0,allowed=true;
-  if(identity)access.identity=preparePrincipalIdentity(access,{verifiedAction:'initial-setup',verifiedAt:at-1000,verify:()=>true}).identity;
-  const commits=[],calls=[],env={V6_FEISHU_PRIVATE_WEBHOOK:hook('previous-private-bot')};
-  const deps={config,env,now:()=>at,authorized:()=>allowed,binding:()=> 'current-native-session',revision:()=>store.verify(),
-    verifyIdentity(){assert.equal(allowed,true);},
-    readPrincipal(){return readPrincipalIdentity(access,{now:at});},
-    confirmPrincipal(){confirmations++;const prepared=preparePrincipalIdentity(access,{verifiedAction:'private-channel-confirm',verifiedAt:at,verify:()=>allowed});access={...access,identity:prepared.identity};return prepared.identity;},
-    commit(patch,{expectedRevision}){const revision=store.persist({...config,...patch},expectedRevision);commits.push(structuredClone(patch));Object.assign(config,patch,{userSettingsRevision:revision});return {revision};},
-    probe:async(id,secret,text)=>{calls.push({id,secret,text});return {ok:true,status:'accepted'};},
-    invalidateOtp(){invalidations++;}
-  };
-  const stage=()=>change({channel:'private',action:'save',webhook:hook('candidate-private-bot'),secret:'isolated-signature',expectedRevision:deps.revision()},deps);
-  const confirm=staged=>({channel:'private',action:'confirm',ticket:staged.pending.ticket,code:/确认码 ([0-9]{6})/.exec(calls.at(-1).text)[1],expectedRevision:deps.revision()});
-  return {file,deps,commits,calls,stage,confirm,access:()=>access,replace:value=>access=value,advance:ms=>at+=ms,
-    confirmations:()=>confirmations,invalidations:()=>invalidations,deny:()=>allowed=false};
+  const accessFile=path.join(dir,'access.json'),file=path.join(dir,'config.json');
+  const now=Date.now(),verifiedAt=now-50,verify=()=>true;
+  const create=()=>preparePrincipalIdentity({},{verifiedAction:'initial-setup',verifiedAt,verify}).identity;
+  const access={identity:create()},channelId=crypto.randomUUID();
+  const env={V6_FEISHU_PRIVATE_WEBHOOK:new URL('/open-apis/bot/v2/hook/'+channelId,'https://open.feishu.cn').href,
+    V6_FEISHU_PRIVATE_SECRET:crypto.randomUUID()};
+  const binding=preparePrivateChannelOwnerBinding(access.identity,{channelId,channelRevision:3,verifiedAt,verify});
+  fs.writeFileSync(accessFile,JSON.stringify(access),{mode:0o600});
+  const store=openUserConfigStore(file,file);
+  const config={pushRole:'primary',feishuPrivateRevision:3,feishuPrivateOwnerBinding:binding};
+  store.persist(config,0);
+  const options={access,accessFile,env,store,now};
+  return {options,config,file,create,read:changes=>ownerRoute({...options,...changes})};
+}
+test('guarded owner survives reload and preserves the original temporal scope',t=>{
+  const {read,file,options,config}=fixture(t);
+  const before=read();
+  assert.equal(before.configRevision,1);
+  assert.equal(before.channel.revision,3);
+  assert.deepEqual(read({store:openUserConfigStore(file,file)}),before);
+  assert.equal(read({eventAt:before.validFrom-1}),null);
+  assert.ok(read({eventAt:before.validFrom}));
+  assert.equal(read({eventAt:options.now+1}),null);
+  const output=view(config,options.env,1,true);
+  assert.equal(output.private.ownerBound,true);
+  assert.equal(output.private.configured,true);
+  assert.equal(output.diagnostics.private.deviceReceipt,'unknown');
+  for(const value of [before.channel.id,before.channel.secret,before.identity.systemId,before.identity.principalId,before.binding.channelDigest]){
+    assert.equal(JSON.stringify(output).includes(value),false);
+    assert.equal(fs.readFileSync(file,'utf8').includes(before.channel.secret),false);
+  }
+});
+test('unverified or swapped identity cannot use a saved channel',t=>{
+  const {read,create,options}=fixture(t);
+  assert.equal(read({access:{}}),null);
+  assert.equal(read({access:{identity:create()}}),null);
+  fs.writeFileSync(options.accessFile,JSON.stringify({identity:create()}));
+  assert.equal(read(),null);
+  fs.unlinkSync(options.accessFile);
+  assert.equal(read(),null);
+});
+test('address replacement, replica, stale revision and broken binding all block delivery',t=>{
+  const {options,read,config}=fixture(t);
+  const {env,store}=options;
+  assert.equal(read({env:{...env,V6_FEISHU_PRIVATE_WEBHOOK:env.V6_FEISHU_PRIVATE_WEBHOOK+'x'}}),null);
+  for(const change of [{pushRole:'replica'},{feishuPrivateRevision:4},{feishuPrivateOwnerBinding:null},
+    {feishuWebhook:env.V6_FEISHU_PRIVATE_WEBHOOK},{feishuPrivateOwnerBinding:{...config.feishuPrivateOwnerBinding,verifiedAt:options.now+1}}]){
+    store.persist({...config,...change},store.verify());
+    assert.equal(read(),null);
+  }
+  store.persist(config,store.verify());
+  assert.ok(read());
+});
+test('external mutation of the durable configuration cannot redirect a queued item',t=>{
+  const {read,file,config}=fixture(t);
+  assert.ok(read());
+  fs.writeFileSync(file,JSON.stringify({...config,feishuPrivateRevision:9}));
+  assert.throws(()=>read(),{code:'CONFIG_UNAVAILABLE'});
+});
+
+test('changes during route verification cannot authorize a stale owner, destination or unknown instance',t=>{
+  const {read,create,options,config}=fixture(t);
+  const {store,access,accessFile,env}=options;
+  for(const role of ['standby','PRIMARY',false,null]){
+    store.persist({...config,pushRole:role},store.verify());
+    assert.equal(read(),null);
+  }
+  store.persist(config,store.verify());
+  for(const operation of [
+    ()=>{access.identity=create();},
+    ()=>fs.writeFileSync(accessFile,JSON.stringify({identity:create()})),
+    ()=>{env.V6_FEISHU_PRIVATE_SECRET=crypto.randomUUID();},
+    ()=>{env.V6_FEISHU_PRIVATE_WEBHOOK+='x';}
+  ]){
+    const prior={...env},id=access.identity;
+    assert.equal(read({store:{...store,verify(){operation();return store.verify();}}}),null);
+    access.identity=id;fs.writeFileSync(accessFile,JSON.stringify(access));Object.assign(env,prior);
+    assert.ok(read());
+  }
+});
+
+function localRiskFixture(t){
+  const {options,config,file,create}=fixture(t);
+  const dir=path.dirname(file),watch=path.join(dir,'watch.json'),receipt=path.join(dir,'receipt.json');
+  fs.writeFileSync(options.accessFile+'.guard','',{mode:0o600});
+  fs.writeFileSync(watch,JSON.stringify({schemaVersion:1,mode:'manual-holding-watch',
+    positions:[{symbol:'600001',name:'isolated',cost:10,shares:100,weightPct:40}],
+    quotes:[{symbol:'600001',price:8,quoteAt:Date.now(),quoteSource:'eastmoney'}]}),{mode:0o600});
+  const env={...options.env,V6_USER_SETTINGS_DIR:dir,V6_REQUIRE_EXISTING_USER_SETTINGS:'1',V6_RISK_NOTIFY_CONSENT:'YES'};
+  const run=require('../scripts/private-risk-notify').run;
+  const send=(transport,args=['--send'])=>run([watch,receipt,...args],env,transport);
+  const change=patch=>options.store.persist({...config,...patch},options.store.verify());
+  return {options,env,create,receipt,send,change};
+}
+test('the optional risk observer refuses missing consent, an unguarded volume, legacy hooks and unverified owners',async t=>{
+  const {send,env,change,options,create,receipt}=localRiskFixture(t);
+  let calls=0;const transport=async()=>{calls++;};
+  assert.equal((await send(transport,[])).status,'dry-run');
+  delete env.V6_RISK_NOTIFY_CONSENT;await assert.rejects(send(transport),/显式同意/);
+  env.V6_RISK_NOTIFY_CONSENT='YES';
+  env.V6_REQUIRE_EXISTING_USER_SETTINGS='0';await assert.rejects(send(transport),/绑定未核验/);
+  env.V6_REQUIRE_EXISTING_USER_SETTINGS='1';
+  for(const patch of [{pushRole:'replica'},{feishuWebhook:env.V6_FEISHU_PRIVATE_WEBHOOK},
+    {feishuPrivateRevision:4},{feishuPrivateOwnerBinding:null}]){
+    change(patch);await assert.rejects(send(transport),/绑定未核验/);
+  }
+  change({});fs.writeFileSync(options.accessFile,JSON.stringify({identity:create()}));
+  await assert.rejects(send(transport),/绑定未核验/);
+  assert.equal(calls,0);assert.equal(fs.existsSync(receipt),false);
+});
+for(const result of ['gateway-accepted','gateway-rejected','pending-unknown']){
+  test('private risk observer uses only the verified signed channel and keeps the '+result+' reservation',async t=>{
+    const {send,env,receipt}=localRiskFixture(t);
+    const requests=[];
+    const transport=async(url,opts)=>{
+      requests.push({url,opts});
+      if(result==='pending-unknown')throw Error('isolated socket timeout');
+      const accepted=result==='gateway-accepted';
+      return {status:accepted?200:429,json:async()=>({code:accepted?0:19021})};
+    };
+    const a=await send(transport),b=await send(transport);
+    assert.equal(a.status,result);assert.equal(b.status,'deduplicated-'+result);
+    assert.equal(a.deliveredToDevice,false);assert.equal(b.deliveredToDevice,false);
+    assert.equal(requests.length,1);
+    const {url,opts}=requests[0],body=JSON.parse(opts.body);
+    assert.ok(url===env.V6_FEISHU_PRIVATE_WEBHOOK);assert.equal(opts.redirect,'error');
+    assert.match(body.timestamp,/^\d+$/);
+    const expected=crypto.createHmac('sha256',body.timestamp+'\n'+env.V6_FEISHU_PRIVATE_SECRET).update('').digest('base64');
+    assert.ok(body.sign===expected);
+    assert.doesNotMatch(body.content.text,/600001|isolated/);
+    const history=fs.readFileSync(receipt,'utf8');
+    for(const privateValue of [env.V6_FEISHU_PRIVATE_SECRET,env.V6_FEISHU_PRIVATE_WEBHOOK,body.sign,'600001']){
+      assert.ok(!history.includes(privateValue)&&!JSON.stringify({a,b}).includes(privateValue));
+    }
+  });
 }
 
-test('private owner is established only by candidate code confirmation and shares the original route commit',async t=>{
-  const f=fixture(t),staged=await f.stage();
-  assert.equal(readPrincipalIdentity(f.access()),null);assert.equal(f.confirmations(),0);
-  assert.equal(f.deps.config.feishuPrivateOwnerBinding,undefined);
-  assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'previous-private-bot');
-  const result=await change(f.confirm(staged),f.deps);
-  assert.equal(result.stage,'saved');assert.equal(f.confirmations(),1);
-  const identity=readPrincipalIdentity(f.access()),binding=f.deps.config.feishuPrivateOwnerBinding;
-  assert.ok(identity);assert.ok(binding);
-  assert.equal(f.commits.length,2);assert.deepEqual(f.commits[1].feishuPrivateOwnerBinding,binding);
-  assert.equal(f.commits[1].feishuSecWebhook,hook('candidate-private-bot'));
-  assert.equal(f.commits[1].feishuPendingPrivate,null);
-  assert.equal(verifyPrivateChannelOwnerBinding(binding,identity,{channelId:'candidate-private-bot',channelRevision:1,now:f.deps.now(),eventAt:f.deps.now()}).ok,true);
-  assert.equal(verifyPrivateChannelOwnerBinding(binding,identity,{channelId:'candidate-private-bot',channelRevision:1,now:f.deps.now(),eventAt:f.deps.now()-1}).ok,false);
-  const persisted=JSON.parse(fs.readFileSync(f.file,'utf8'));
-  assert.deepEqual(persisted.feishuPrivateOwnerBinding,binding);
-  for(const secret of ['isolated-signature','candidate-private-bot',identity.principalId,identity.systemId])assert.ok(!JSON.stringify(result).includes(secret));
-  assert.ok(!JSON.stringify(binding).includes('isolated-signature'));assert.equal(f.invalidations(),1);
-});
-
-test('wrong code, probe-only and public changes cannot enroll a principal or bind a private recipient',async t=>{
-  const f=fixture(t),staged=await f.stage(),confirmation=f.confirm(staged);
-  await assert.rejects(change({...confirmation,code:'000000'},f.deps),{code:'FEISHU_CONFIRMATION_FAILED'});
-  assert.equal(readPrincipalIdentity(f.access()),null);assert.equal(f.confirmations(),0);
-  await change({channel:'private',action:'test'},f.deps);
-  await change({channel:'public',action:'save',webhook:hook('separate-public-bot'),expectedRevision:f.deps.revision()},f.deps);
-  assert.equal(readPrincipalIdentity(f.access()),null);assert.equal(f.confirmations(),0);
-  assert.equal(f.deps.config.feishuPrivateOwnerBinding,undefined);
-});
-
-test('principal changes while the gateway waits prevent staging despite an unchanged session token',async t=>{
-  const f=fixture(t,{identity:true}),original=f.deps.probe;
-  f.deps.probe=async(...args)=>{f.replace({identity:preparePrincipalIdentity({}, {verifiedAction:'initial-setup',verifiedAt:f.deps.now(),verify:()=>true}).identity});return original(...args);};
-  await assert.rejects(f.stage(),{code:'FEISHU_PRINCIPAL_CHANGED'});
-  assert.equal(f.deps.config.feishuPendingPrivate,undefined);assert.equal(f.commits.length,0);
-  assert.equal(f.confirmations(),0);assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'previous-private-bot');
-});
-
-test('confirmation cannot attach a staged challenge to another stable principal',async t=>{
-  const f=fixture(t,{identity:true}),staged=await f.stage();
-  f.replace({identity:preparePrincipalIdentity({}, {verifiedAction:'initial-setup',verifiedAt:f.deps.now(),verify:()=>true}).identity});
-  await assert.rejects(change(f.confirm(staged),f.deps),{code:'FEISHU_PRINCIPAL_CHANGED'});
-  assert.equal(f.confirmations(),0);assert.equal(f.commits.length,1);
-  assert.equal(f.deps.config.feishuPrivateOwnerBinding,undefined);
-});
-
-test('an older unscoped candidate challenge cannot become a trusted owner during an upgrade',async t=>{
-  const f=fixture(t),staged=await f.stage();delete f.deps.config.feishuPendingPrivate.principal;
-  await assert.rejects(change(f.confirm(staged),f.deps),{code:'FEISHU_PRINCIPAL_CHANGED'});
-  assert.equal(f.confirmations(),0);assert.equal(f.deps.config.feishuPrivateOwnerBinding,undefined);
-  assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'previous-private-bot');
-});
-
-test('failed identity persistence retains the original recipient and the original challenge',async t=>{
-  const f=fixture(t),staged=await f.stage(),before=fs.readFileSync(f.file,'utf8');
-  f.deps.confirmPrincipal=()=>{throw Object.assign(Error('private access storage failed'),{code:'ACCESS_PERSIST_FAILED'});};
-  await assert.rejects(change(f.confirm(staged),f.deps),{code:'ACCESS_PERSIST_FAILED'});
-  assert.equal(fs.readFileSync(f.file,'utf8'),before);assert.equal(f.invalidations(),0);
-  assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'previous-private-bot');
-});
-
-test('failed route persistence never publishes a partial owner binding or replaces the old recipient',async t=>{
-  const f=fixture(t),staged=await f.stage(),before=fs.readFileSync(f.file,'utf8');
-  f.deps.commit=()=>{throw Error('private config storage failed');};
-  await assert.rejects(change(f.confirm(staged),f.deps),/private config storage failed/);
-  assert.ok(readPrincipalIdentity(f.access()),'successfully established identity remains stable after route save failure');
-  assert.equal(fs.readFileSync(f.file,'utf8'),before);assert.equal(f.deps.config.feishuPrivateOwnerBinding,undefined);
-  assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'previous-private-bot');assert.equal(f.invalidations(),0);
-});
-
-test('disabling a private route clears only that route binding and preserves its stable principal',async t=>{
-  const f=fixture(t),staged=await f.stage();await change(f.confirm(staged),f.deps);
-  const identity=readPrincipalIdentity(f.access());
-  await change({channel:'private',action:'disable',expectedRevision:f.deps.revision()},f.deps);
-  assert.deepEqual(readPrincipalIdentity(f.access()),identity);assert.equal(f.confirmations(),1);
-  assert.equal(f.deps.config.feishuPrivateOwnerBinding,null);assert.equal(channelValues(f.deps.config,f.deps.env,'private').id,'');
-});
-
-test('partial principal dependencies cannot downgrade a private confirmation to the legacy unowned path',async t=>{
-  const f=fixture(t);delete f.deps.confirmPrincipal;
-  await assert.rejects(f.stage(),{code:'FEISHU_PRINCIPAL_UNAVAILABLE'});
-  assert.equal(f.calls.length,0);assert.equal(f.commits.length,0);
-});
-
-test('channel settings UI binds local write receipts to the channel, operation and next persisted revision',async t=>{
-  const {channelReceiptMatches}=await import('../public/nova/push-log-readout.mjs');
-  const {view}=require('../src/server/feishu-settings');
-  const f=fixture(t),d=f.deps;
-  const read=()=>view(d.config,d.env,d.revision(),d.binding(),d.now());
-  const check=async(channel,action,fields={})=>{
-    const before=read();
-    const r=await change({channel,action,expectedRevision:before.revision,...fields},d);
-    const after=read();
-    const valid=(reply,current=after)=>channelReceiptMatches(before,channel,action,reply,current);
-    assert.equal(valid(r),true,channel+' '+action);
-    for(const patch of [{ok:false},{testedChannel:null},{gatewayStatus:'unknown'},{stage:null},{revision:-1}])
-      assert.equal(valid({...r,...patch}),false);
-    if(action!=='test'){
-      assert.equal(valid(r,before),false);
-      assert.equal(valid(r,{...after,[channel]:{...after[channel],masked:'ABCD****5678'}}),false);
-      assert.equal(valid({...r,revision:before.revision},before),false);
-    }
-    return r;
-  };
-  await check('public','save',{webhook:hook('separate-public-bot')});
-  await check('public','test');
-  const staged=await check('private','save',{webhook:hook('candidate-private-bot')});
-  await check('private','confirm',f.confirm(staged));
-  await check('private','disable');
-  await check('public','disable');
-  assert.equal(f.calls.length,3);
-});
+for(const expected of ['accepted','rejected','unknown']){
+  test('standalone account check shares the verified route and cannot repeat a '+expected+' attempt after restart',async t=>{
+    const {env,change}=localRiskFixture(t);
+    const {sendDailySelfCheck}=require('../src/server/feishu-private-deployment');
+    const root=env.V6_USER_SETTINGS_DIR;
+    const input={root,anyBad:false,holdOk:true,needRepair:false};
+    const requests=[];
+    const transport=async(url,opts)=>{
+      requests.push({url,opts});
+      if(expected==='unknown')throw Error('isolated interruption');
+      return {status:expected==='accepted'?200:429,json:async()=>({code:expected==='accepted'?0:19021})};
+    };
+    change({pushRole:'replica'});
+    assert.equal(await sendDailySelfCheck(input,env,transport),'blocked');
+    change({feishuWebhook:env.V6_FEISHU_PRIVATE_WEBHOOK});
+    assert.equal(await sendDailySelfCheck(input,env,transport),'blocked');
+    assert.equal(requests.length,0);
+    change({});
+    assert.equal(await sendDailySelfCheck(input,env,transport),expected);
+    assert.equal(await sendDailySelfCheck(input,env,transport),'duplicate');
+    assert.equal(requests.length,1);
+    const {url,opts}=requests[0];
+    assert.ok(url===env.V6_FEISHU_PRIVATE_WEBHOOK);
+    assert.equal(opts.redirect,'error');assert.ok(!opts.body.includes(root));
+    const payload=JSON.parse(opts.body);
+    assert.ok(payload.sign===crypto.createHmac('sha256',payload.timestamp+'\n'+env.V6_FEISHU_PRIVATE_SECRET).update('').digest('base64'));
+    const archive=require('../src/server/pushlog-original-archive').createPushLogArchive(path.join(root,'durable','pushlog-original-audit.json'));
+    const entries=[];archive.scanRecords(row=>entries.push(row));
+    assert.equal(entries.filter(row=>row.extra.deliveryReservation.phase==='reserved').length,1);
+    assert.equal(entries.at(-1).extra.deliveryReservation.gatewayStatus,expected);
+    for(const value of [env.V6_FEISHU_PRIVATE_WEBHOOK,env.V6_FEISHU_PRIVATE_SECRET,payload.sign,root])assert.ok(!JSON.stringify(entries).includes(value));
+  });
+}

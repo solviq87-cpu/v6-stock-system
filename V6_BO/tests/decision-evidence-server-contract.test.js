@@ -319,7 +319,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
       return {canRecommend: newsAllowed, status: newsAllowed ? 'clear' : 'blocked', reason: newsAllowed ? '已核对' : '原新闻闸拒绝',
         reviews: [{code: '600000', status: newsAllowed ? 'clear' : 'blocked', reason: '核验回执', matches: []}]};
     },
-    feishuChannel:()=>({secret:'',revision:0}), feishuSecId: () => 'isolated-private-queue',
+    feishuChannel:()=>({id:'isolated-private-queue',secret:'',revision:0}), feishuSecId: () => 'isolated-private-queue',
     _fsPrivateQueue: {send(job, callback, options) {
       assert.notEqual(options.onQueued(),false,'mock queue must confirm its original archive admission');
       const item={text:job.text,job,reviewed:false};
@@ -376,7 +376,7 @@ test('real factory hook survives actual pushAll composition and reaches the priv
   assert.equal(stopped.releases(), 1);
 });
 
-test('actual pushAll preserves original news rejection before the caller hook, both at enqueue and queue retry', async () => {
+test('actual pushAll preserves original news rejection before the caller hook, both at enqueue and dispatch, without retry', async () => {
   const push = privatePushHarness({requiresNewsReview: true}); let callerAllowed = true;
   const caller = () => { push.checks.push('caller'); return {ok: callerAllowed, why: callerAllowed ? '' : '原计划已过期'}; };
   assert.equal(push.context.pushAll('600000 计划条件观察', false, {private: true, beforeSend: caller}), true);
@@ -385,8 +385,12 @@ test('actual pushAll preserves original news rejection before the caller hook, b
   assert.equal(push.queued[0].job.archiveAdmission.transportStarting(),true);
   push.queued[0].job.archiveAdmission.attemptResult(false,'HTTP 429 too many requests');
   push.setNews(false); push.checks.length = 0;
-  const denied = queued.beforeSend();
-  assert.equal(denied.ok, false); assert.match(denied.why, /新闻避险/); assert.deepEqual(push.checks, ['news']);
+  assert.equal(queued.beforeSend().ok,false);assert.deepEqual(push.checks,[],'a refusal cannot obtain a second dispatch');
+  const waiting=privatePushHarness({requiresNewsReview:true});
+  assert.equal(waiting.context.pushAll('600000 原计划观察',false,{private:true,beforeSend:caller}),true);
+  waiting.setNews(false);waiting.checks.length=0;
+  const denied=waiting.queued[0].options.beforeSend();
+  assert.equal(denied.ok,false);assert.match(denied.why,/新闻避险/);assert.deepEqual(waiting.checks,['news']);
   assert.equal(callerAllowed, true); // A caller's true result cannot override the news gate.
   const next=privatePushHarness({requiresNewsReview:true});let nextAllowed=true;
   const nextCaller=()=>{next.checks.push('caller');return {ok:nextAllowed,why:'原计划已过期'};};

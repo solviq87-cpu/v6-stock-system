@@ -113,11 +113,11 @@ export function renderKlineLearning(ctx){
   const editPanel=block('人工修正自动信号','同一战法可连续纠错，报告保留每次动作及理由；不会写入生产模型。',target,wrap('div','fy-grid',field('战法',correctionStrategy),field('动作',actionType),field('修正依据',reason)));
   const save=button('保存本次人工修正',()=>{
     if(ctx.signal?.aborted||busy)return;
-    if(!selected||!canEdit()){status.textContent='先选择样本，并以编辑身份操作。';return;}
+    if(!selected||!canEdit()){status.textContent='请登录后选择样本。';return;}
     const text=reason.value.trim();if(!text){status.textContent='修正必须填写依据。';return;}
     const c={id:selected.id,strategy:correctionStrategy.value,action:actionType.value,reason:text,recordedAt:new Date().toISOString(),evidence:'user-asserted'};
     corrections=corrections.concat(c);reason.value='';status.textContent=`已记录 ${c.id} ${c.strategy} 的人工修正（仅当前会话）。`;refresh();
-  });if(!canEdit()){save.disabled=true;save.title='仅编辑身份能修改'}
+  });if(!canEdit()){save.disabled=true;save.title='需要本人验证才能修改'}
   editPanel.append(wrap('div','fy-toolbar',save));root.append(editPanel);
   const analytics=block('回测分布与研究权重','本页展示收盘价观察收益，中间停牌记未知。自动候选用于研究统计，人工修正单独保留在案例和导出文件中。正式信号、成交成本与次日开盘收益由上方正式回测入口计算。',wrap('div','fy-grid',field('跟踪期限',horizon),field('战法筛选',strategy),field('大盘状态',environment),field('样本质量',quality),field('样本范围',sampleScope),field('代码搜索',symbol),field('信号日期',sampleDate)));
   const metrics=node('div',null,'fy-grid'),factor=node('div',null,'fy-stack'),cases=node('div',null,'fy-stack'),detail=node('div',null,'fy-stack');analytics.append(metrics,factor,cases,detail);root.append(analytics);

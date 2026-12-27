@@ -5,6 +5,7 @@
  * Enable only after confirming the destination belongs to the user.
  */
 const path=require('node:path');
+const {deploymentTransport}=require('../src/server/feishu-private-deployment');
 const {readManualHoldingWatchFile}=require('../src/core/manual-holding-risk-watch');
 const {sendPrivateRiskSummary}=require('../src/core/private-risk-feishu-delivery');
 
@@ -20,8 +21,8 @@ async function run(argv,env=process.env,fetchImpl=globalThis.fetch){
  const send=argv[2]==='--send';
  if(send&&env.V6_RISK_NOTIFY_CONSENT!=='YES')
   throw Error('未设置显式同意发送开关 V6_RISK_NOTIFY_CONSENT=YES');
- return sendPrivateRiskSummary({report,webhookUrl:env.V6_FEISHU_WEBHOOK,
-  stateFile,fetchImpl,enableDelivery:send});
+ return sendPrivateRiskSummary({report,stateFile,enableDelivery:send,
+  ...(send ? deploymentTransport(env,fetchImpl) : {})});
 }
 if(require.main===module){run(process.argv.slice(2)).then(x=>{
  console.log(JSON.stringify(x,null,2));

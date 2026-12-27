@@ -63,12 +63,12 @@ const PAYLOADS = {
       price: 10.41, priceType: 'frozen-close',
       windows: [{ days: 1, change: 1.2, state: 'observed' },
         { days: 5, change: null, state: 'pending' }] }] } },
-  '/api/lock/status': { role: 'view', hasPassword: true,
+  '/api/lock/status': { role: 'edit', hasPassword: true,
     hasViewPassword: false, hasBoundPhone: true,
     boundPhone: '138****0000', appVer: '1.2.3' },
   '/api/lock/phone': { bound: true, masked: '138****0000',
     ownershipVerified: false },
-  '/api/lock/devices': { items: [{ id: 'd1', role: 'view', ts: NOW,
+  '/api/lock/devices': { items: [{ id: 'd1', role: 'edit', ts: NOW,
     idleLeftHours: 1 }], viewIdleHours: 24 },
   '/api/config': { revision: 1, writable: true,
     investmentAssistant: { enabled: true },
@@ -79,10 +79,10 @@ test('40卡接线：复杂字段落卡聚合，缺样本卡未判定不冒充通
   const r = consumeP2A52Cards(PAYLOADS, CTX);
   assert.equal(r.total, 52);
   assert.equal(r.cards, 40);
-  assert.deepEqual(r.byState, { consumed: 45, 'ok-null': 1,
+  assert.deepEqual(r.byState, { consumed: 42, retired: 3, 'ok-null': 1,
     'needs-backend': 5, missing: 1 });
   assert.deepEqual([...r.remainingIds].sort(),
-    ['FD004', 'FD005', 'FD017', 'FD091', 'FD118', 'FD119', 'FD261']);
+    ['FD004', 'FD005', 'FD017', 'FD050', 'FD083', 'FD084', 'FD091', 'FD118', 'FD119', 'FD261']);
   // 每条复杂字段至少落一张卡；无复杂字段的卡如实标注而非通过
   const covered = new Set(r.perCard.flatMap(c =>
     [...c.consumedIds, ...c.undeterminedIds, ...c.invalidIds]));
@@ -118,7 +118,7 @@ test('候选接线：逐代码多源证据、无分数排名、持仓不冒充�
 
 test('空回包全未判定；invalid行codes不进候选证据', () => {
   const emptyCards = consumeP2A52Cards({}, CTX);
-  assert.deepEqual(emptyCards.byState, { missing: 52 });
+  assert.deepEqual(emptyCards.byState, { missing: 49, retired: 3 });
   assert.deepEqual(emptyCards.verdicts,
     { undetermined: 21, 'no-complex-fields': 19 });
   const emptyCand = consumeP2A52Candidates({}, CTX);
@@ -134,8 +134,8 @@ test('空回包全未判定；invalid行codes不进候选证据', () => {
   assert.equal(dup.candidateCount, 0);
   assert.equal(dup.gate.usable, false);
   const s = summarizeP2A52(PAYLOADS, CTX);
-  assert.equal(s.consumed, 45);
-  assert.equal(s.remaining.length, 7);
+  assert.equal(s.consumed, 42);
+  assert.equal(s.remaining.length, 10);
   assert.equal(s.candidateVerdict, 'consumed-offline');
   assert.equal(s.success, false);
 });

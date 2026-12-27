@@ -134,7 +134,8 @@ test('original durable publisher reaches the existing authenticated public resea
    Date.now=previous.now;
   }
  };
- async function read(route,token=f.viewerToken){const r=await f.request('/api/'+route+'?board=all&max=20','GET',null,token);assert.equal(r.status,200);return r.body;}
+ assert.equal((await f.request('/api/mobile-digest','GET',null,f.viewerToken)).status,403);
+ async function read(route,token=f.deviceToken){const r=await f.request('/api/'+route+'?board=all&max=20','GET',null,token);assert.equal(r.status,200);return r.body;}
  const initial=f.commit();
  assert.equal(initial.rows.find(r=>r.code===stock).price,14.56);
  assert.equal(initial.rows.find(r=>r.code===stock).pct,0);
@@ -153,7 +154,7 @@ test('original durable publisher reaches the existing authenticated public resea
   assert.match(live,/14\.56.*0(?:\.00)?%/);assert.match(hist,new RegExp(['8\\.25','8\\.50','8\\.75'][idx]));
   assert.doesNotMatch(JSON.stringify(result.items),/600000|600002/);
  }
- assert.equal((await read('wash-trend')).locked,true);
+ assert.equal((await f.request('/api/wash-trend?board=all&max=20','GET',null,f.viewerToken)).status,403);
  const oldRow=rowsFrom((await read(routes[0])).items)[0];
  await f.publish({price:99,failWrite:true});
  assert.equal(f.receipt().saved,false);

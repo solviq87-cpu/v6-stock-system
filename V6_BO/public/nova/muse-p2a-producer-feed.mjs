@@ -21,7 +21,7 @@ import { normalizeRow, normalizeObject, priceCondition, focusList,
   PRODUCER_REGISTRY, P2A7_IDS } from './muse-backend-producers.mjs';
 import { consumeComplex52, P2A_COMPLEX52_IDS }
   from './muse-p2a-complex52.mjs';
-import { extractField, P2A_FDGET158, isSixRulePage } from './muse-p2a-fdget158.mjs';
+import { RETIRED_OWNER_FIELDS, extractField, P2A_FDGET158, isSixRulePage } from './muse-p2a-fdget158.mjs';
 import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs';
 
 // B4 45（深消费已成立、缺供数）逐组 + C3 7（内键真值）一组。
@@ -83,7 +83,7 @@ function presentRow(kind, raw, keep = []) {
 //       dayGuard{tradingDay,calendarDay,isTradingDay,reason,checkedAt}},
 //     timing{tradeDay,phase,observedAt,nextPhaseAt,source},
 //     lockStatus{role,hasPassword,...}, lockPhone{bound,...},
-//     devices[], viewIdleHours, config{revision,cfgSet,cfgRange,
+//     devices[], config{revision,cfgSet,cfgRange,
 //       investmentAssistant}, role } }
 export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   // batch92:ctx=null 此前读 .now 抛错，降为空 ctx 如实缺失。
@@ -515,7 +515,6 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
       put('/api/lock/status', r.value);
       if (!('role' in f)) miss('FD048', 'backend.lockStatus.role');
       if (!('hasPassword' in f)) miss('FD049', 'backend.lockStatus.hasPassword');
-      if (!('hasViewPassword' in f)) miss('FD050', 'backend.lockStatus.hasViewPassword');
       if (typeof f.hasBoundPhone !== 'boolean' &&
           (f.hasBoundPhone !== undefined || (!r.value.boundPhone && f.boundPhone !== null)))
         miss(['FD051', 'FD052'], 'backend.lockStatus.hasBoundPhone 或有效掩码');
@@ -553,27 +552,17 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
     }
   } else miss(['FD077', 'FD078', 'FD079'], 'backend.lockPhone 标志');
 
-  // ---- lock/devices：FD080-084 ----
+  // ---- lock/devices：FD080–082；旧只读字段只保留审计编号 ----
   const devices = Array.isArray(back.devices) ? back.devices : back.devices?.items;
-  const idleHours = back.viewIdleHours === undefined ? back.devices?.viewIdleHours : back.viewIdleHours;
-  if (Array.isArray(devices) && !payloadRejection(back.devices) && !simulatedMarker(back.devices)
-      && (back.devices.viewIdleHours === undefined || back.devices.viewIdleHours === idleHours)) {
-    const r = lockDevices(devices, idleHours, now);
-    if (!r.value || r.missing.length) miss(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
+  if (Array.isArray(devices) && !payloadRejection(back.devices) && !simulatedMarker(back.devices)) {
+    const r = lockDevices(devices, now);
+    if (!r.value || r.missing.length) miss(['FD080', 'FD081', 'FD082'],
       `devices ${r.missing.join('/')}`);
     else {
       put('/api/lock/devices', r.value);
-      devices.forEach((d, i) => {
-        if (!isObj(d) || !d.id) miss('FD080', `backend.devices[${i}].id`);
-        if (!isObj(d) || !d.role) miss('FD081', `backend.devices[${i}].role`);
-        if (!isObj(d) || !fin(d.ts)) miss(['FD082', 'FD083'], `backend.devices[${i}].ts`);
-      });
-      if (!fin(idleHours)) miss(['FD083', 'FD084'], 'backend.viewIdleHours');
-      note(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
-        'backend.devices + idleLeftHours 派生');
+      note(['FD080', 'FD081', 'FD082'], 'backend.devices 已授权所有者设备');
     }
-  } else miss(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
-    'backend.devices + viewIdleHours');
+  } else miss(['FD080', 'FD081', 'FD082'], 'backend.devices');
 
   // ---- config：FD259/FD260/FD262/FD263 + C3 FD261 ----
   if (isObj(back.config)) {
@@ -611,7 +600,8 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   } else miss(['FD259', 'FD260', 'FD262', 'FD263', 'FD261'],
     'backend.config');
 
-  const suppliedIds = P2A_COMPLEX52_IDS.filter(id => !missing.has(id));
+  for (const id of RETIRED_OWNER_FIELDS) missing.delete(id);
+  const suppliedIds = P2A_COMPLEX52_IDS.filter(id => !RETIRED_OWNER_FIELDS.includes(id) && !missing.has(id));
   return { payloadByRoute: P, suppliedIds,
     missingInputs: Object.fromEntries(missing),
     producerTrace: Object.fromEntries(trace),
@@ -647,7 +637,7 @@ export function feedP2A52FromProducers(sources = {}, rawCtx = {}) {
       produced.payloadByRoute[spec.route] ?? {}, id, judgeCtx);
     const d = deepById.get(id);
     const missIn = produced.missingInputs[id] || [];
-    const supplied = missIn.length === 0;
+    const supplied = !RETIRED_OWNER_FIELDS.includes(id) && missIn.length === 0;
     // FD161 condition 契约可省略：部分行无 condition 时 fdget158
     // 展开提取记 missing，属合法省略，深消费 consumed 为准，
     // 不作形状阻断；其余字段形状 missing/invalid 一律阻断。
@@ -655,6 +645,7 @@ export function feedP2A52FromProducers(sources = {}, rawCtx = {}) {
       .includes(shape.state)
       && !(id === 'FD161' && shape.state === 'missing');
     const blockers = [
+      ...(RETIRED_OWNER_FIELDS.includes(id) ? ['已取消的只读字段，不计通过'] : []),
       ...missIn.map(m => `缺供数输入：${m}`),
       ...(supplied && !['consumed', 'ok-null'].includes(d.state)
         ? [`深消费 ${d.state}：${d.issues.join('；')}`] : []),

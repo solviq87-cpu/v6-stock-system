@@ -31,7 +31,9 @@ function isolatedFixture(){
   for(const name of ['data-source-catalog.json','six-photo-sources.json'])fs.copyFileSync(path.join(source,'config',name),path.join(root,'config',name));
   const account=password=>{const salt=crypto.randomBytes(16).toString('hex');return {salt,hash:crypto.scryptSync(password,salt,32).toString('hex'),devices:{}};};
   // Fixture-only credentials; the isolated server cannot read real accounts or call the network.
-  const access=account('V6-FIXTURE-EDIT-ONLY-20261114');access.view=account('V6-FIXTURE-VIEW-ONLY-20261114');fs.writeFileSync(path.join(root,'access.json'),JSON.stringify(access),{mode:0o600});
+  const access=account('V6-FIXTURE-EDIT-ONLY-20261114');const device=crypto.randomBytes(32).toString('hex');
+  access.devices[crypto.createHash('sha256').update(device).digest('hex')]={role:'edit',fp:'fixture-device-1'};
+  fs.writeFileSync(path.join(root,'access.json'),JSON.stringify(access),{mode:0o600});
   const guard=path.join(root,'smoke-isolation.cjs'),violations=path.join(root,'isolation-violations.log');
   fs.writeFileSync(guard,`'use strict';
 const fs=require('node:fs'),path=require('node:path'),{fileURLToPath}=require('node:url');
@@ -61,7 +63,7 @@ cp.spawnSync=(command,args,options)=>{
 };
 }
 `);
-  return {root,guard,violations};
+  return {root,guard,violations,device};
  }catch(error){fs.rmSync(root,{recursive:true,force:true});throw error;}
 }
 async function stop(child){
@@ -191,12 +193,12 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   assert.notEqual(JSON.parse(revoke.body).ok,true);
   // Exercise the REAL password handler with a synthetic account in the isolated
   // copy. HTTP 200 without a valid role/token is not a successful login.
-  const wrongLogin=await post('/api/lock/unlock',{password:'wrong-fixture-password',role:'auto',fp:'fixture-device-1'});
+  const wrongLogin=await post('/api/lock/unlock',{password:'wrong-fixture-password',role:'auto',fp:'fixture-device-1'},{Authorization:'Bearer '+fixture.device});
   const wrong=JSON.parse(wrongLogin.body);
   assert.notEqual(wrong.ok,true,'wrong password granted an edit session');
   assert.equal(wrong.token,undefined);
   assert.equal(wrong.deviceToken,undefined);
-  const goodLogin=await post('/api/lock/unlock',{password:'V6-FIXTURE-EDIT-ONLY-20261114',role:'auto',fp:'fixture-device-1',name:'CI synthetic only'});
+  const goodLogin=await post('/api/lock/unlock',{password:'V6-FIXTURE-EDIT-ONLY-20261114',role:'auto',fp:'fixture-device-1',name:'CI synthetic only'},{Authorization:'Bearer '+fixture.device});
   const authenticated=JSON.parse(goodLogin.body);
   assert.equal(authenticated.ok,true,'isolated server rejected correct synthetic edit password');
   assert.equal(authenticated.role,'edit');

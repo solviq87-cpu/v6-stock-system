@@ -14,7 +14,7 @@ import {checkedIndexClose} from './reference-index-read.mjs';
 //   对象类           -> 仅键名/计数证据（financial.error、closeSession.tradeDate/
 //                       cards 键、capital-policy 安全三件为已有依据，其余待后端样本）
 // consumed 只表示离线子键消费成立；真实回包未验，success/responseVerified 恒 false。
-import { P2A_FDGET158, P2A_REMAINING_COMPLEX_IDS, isSixRulePage } from './muse-p2a-fdget158.mjs';
+import { RETIRED_OWNER_FIELDS, P2A_FDGET158, P2A_REMAINING_COMPLEX_IDS, isSixRulePage } from './muse-p2a-fdget158.mjs';
 import { adaptWire08, WIRE08_IDS } from './muse-batch72-wire08.mjs';
 import { p2aSpecsForCard, p2aSnapshotIssue, p2aRosterIssue,
   p2aCountIssue, p2aCoverageIssue, p2aBareCandidateRow,
@@ -961,8 +961,8 @@ function scalarRow(spec, payload, ctx) {
     : typeof v !== 'string' || !v.includes('*') || /^1\d{10}$/.test(v.replace(/\s/g, ''))
       ? '须为含 * 的脱敏字符串，未脱敏拒绝' : null;
   switch (spec.id) {
-    case 'FD048': return simple('role', v => v === null || ['edit', 'view'].includes(v) ? null : '须为 edit/view/null');
-    case 'FD049': case 'FD050': return simple(spec.path, bool);
+    case 'FD048': return simple('role', v => v === null || v === 'edit' ? null : '须为 edit/null');
+    case 'FD049': return simple(spec.path, bool);
     case 'FD051': return simple('hasBoundPhone', v => bool(v)
       || (v === true && p.boundPhone == null ? 'hasBoundPhone=true 但 boundPhone 为空，不一致' : null)
       || (Object.is(v, false) && p.boundPhone != null ? 'hasBoundPhone=false 但 boundPhone 有值，不一致' : null));
@@ -974,10 +974,9 @@ function scalarRow(spec, payload, ctx) {
       || (Object.is(v, false) && p.masked != null ? 'bound=false 但 masked 有值，不一致' : null));
     case 'FD078': return simple('masked', masked);
     case 'FD079': return simple('ownershipVerified', v => Object.is(v, false) ? null : '契约恒 false，绑定不等于所有权核验');
-    case 'FD084': return simple('viewIdleHours', v => fin(v) && v > 0 ? null : '须为正数小时');
     case 'FD259': return simple('revision', v => Number.isInteger(v) && v >= 0 ? null : '须为非负整数');
     case 'FD260': return simple('writable', bool);
-    case 'FD080': case 'FD081': case 'FD082': case 'FD083': {
+    case 'FD080': case 'FD081': case 'FD082': {
       const items = p.items;
       if (!Array.isArray(items)) return missing(spec, 'items 缺失');
       if (items.length === 0)
@@ -992,11 +991,9 @@ function scalarRow(spec, payload, ctx) {
           if (typeof v !== 'string' || !v) issues.push(`第${i + 1}行 id 须为非空字符串`);
           else if (seen.has(v)) issues.push(`设备 id 重复`); else seen.add(v);
         } else if (spec.id === 'FD081') {
-          if (!['edit', 'view'].includes(v)) issues.push(`第${i + 1}行 role 须为 edit/view`);
+          if (v !== 'edit') issues.push(`第${i + 1}行 role 须为 edit`);
         } else if (spec.id === 'FD082') {
           if (!fin(v) || v <= 0 || v > now + 60000) issues.push(`第${i + 1}行 ts 须为不晚于现在的 epoch ms`);
-        } else if (v !== null && v !== undefined && !fin(v)) {
-          issues.push(`第${i + 1}行 idleLeftHours 须为有限数值或 null`);
         }
       });
       const ev = { rowCount: items.length, values, viewState: view.state };
@@ -1018,6 +1015,7 @@ export function consumeComplex52(payloadByRoute = {}, ctx = {}) {
   const P = isObj(payloadByRoute) ? payloadByRoute : {};
   const wire = (() => { try { return wire08Rows(P, ctx); } catch { return new Map(); } })();
   const rows = SPECS.map(spec => {
+    if (RETIRED_OWNER_FIELDS.includes(spec.id)) return row(spec, 'retired', {}, ['只读身份已取消，保留历史编号']);
     let payload;
     try { payload = P[spec.route]; } catch {
       return invalid(spec, ['回包读取异常（getter）']); }

@@ -22,6 +22,11 @@ test('接线条数：134/134 入共享派发，守卫65+契约51，剩余18', ()
   let guard = 0, contract = 0, blocked = 0;
   for (const id of hub.P2B_IDS) {
     const r = hub.dispatchIntegrated(id, { role: 'edit', executed: true });
+    if (['FN056','FN060','RT032','RT033'].includes(id)) {
+      assert.equal(r.wired, false); assert.equal(r.state, 'retired');
+      assert.equal(r.executed, false); assert.equal(r.calls, 0);
+      assert.equal(r.acceptance, 'not-formally-accepted'); continue;
+    }
     assert.equal(r.wired, true, id);
     assert.equal(r.authoritative, true, id);
     assert.equal(r.p2bClass, g.P2B_CLASSIFICATION[id], id);
@@ -33,13 +38,14 @@ test('接线条数：134/134 入共享派发，守卫65+契约51，剩余18', ()
     else if (r.route === 'p2b69-contract') contract++;
     else { assert.equal(r.route, 'p2b69-blocked', id); blocked++; }
   }
-  assert.equal(guard, 65); assert.equal(contract, 51); assert.equal(blocked, 18);
+  assert.equal(guard, 65); assert.equal(contract, 47); assert.equal(blocked, 18);
 });
 
 test('原反例经共享派发拒绝，不落回 dispatch423 假通过', () => {
   const route = '/api/reference-strategy-stats';
   assert.equal(hub.dispatchIntegrated('RT052', { role: 'edit', route, method: 'DELETE' }).state, 'rejected');
-  assert.equal(hub.dispatchIntegrated('RT052', { role: 'view', route, method: 'GET' }).state, 'partial');
+  assert.equal(hub.dispatchIntegrated('RT052', { role: 'view', route, method: 'GET' }).state, 'rejected');
+  assert.equal(hub.dispatchIntegrated('RT052', { role: 'edit', route, method: 'GET' }).state, 'partial');
   assert.equal(hub.dispatchIntegrated('RT025', { role: 'edit', route: '/api/state', method: 'GET' }).state, 'rejected');
   assert.equal(hub.dispatchIntegrated('C13', { role: 'view' }).state, 'rejected');
   assert.equal(hub.dispatchIntegrated('SYS30', { cpuPct: 9999, memMb: -1, diskMb: 0, uptimeMs: -5 }).state, 'rejected');
@@ -59,7 +65,7 @@ const SPECIAL = {
   FN054: { role: 'edit', action: 'devicePrune', confirm: true },
   FN056: { role: 'edit', action: 'pendingApprove', req: 'r1', decision: 'denied', confirm: true },
   FN057: { role: 'edit', action: 'revoke', deviceId: 'device-123', confirm: true },
-  FN058: { role: 'edit', action: 'authCode', targetRole: 'view' },
+  FN058: { role: 'edit', action: 'authCode', targetRole: 'edit', confirm: true },
   FN059: { role: 'edit', action: 'password', purpose: 'change-password', ticket: 'ticket-123' },
   FN060: { role: 'edit', action: 'viewPassword', purpose: 'change-password', targetRole: 'view', ticket: 'ticket-123' },
   FN061: { role: 'edit', action: 'bindPhone', masked: '138****0000' },
@@ -70,9 +76,11 @@ const SPECIAL = {
   SYS26: { deviceA: 'dev-a', deviceB: 'dev-b', decision: 'denied' },
   SYS27: { deviceId: 'device-123', actorRole: 'edit' },
   REPORT09: { checks: ['security', 'permission', 'risk', 'recovery'].map(area => ({ area, passed: true, evidenceRef: 'ev-' + area, at: 1766100000000 })) },
-  STATE07: { injectedState: 'permission-denied', role: 'view', route: '/api/config', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] },
+  STATE07: { injectedState: 'permission-denied', role: 'unknown', route: '/api/config', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] },
 };
-test('中等契约51：合法载荷最高 partial（ok=false，不冒充签收）', () => {
+test('原51项中5个共享条件已取消并拒绝，余46项最高 partial（不冒充签收）', () => {
+  const retired = new Set(['RT032','RT033','FN056','FN060','SYS25']);
+  assert.equal(hub.dispatchIntegrated('FN058', { ...SPECIAL.FN058, targetRole: 'view' }, { now: NOW }).state, 'rejected');
   const byId = new Map(rt.C329_BINDINGS.map(b => [b.id, b.title]));
   for (const id of g.P2B_CONTRACT_IDS) {
     let p = SPECIAL[id];
@@ -82,7 +90,11 @@ test('中等契约51：合法载荷最高 partial（ok=false，不冒充签收�
       p = { role: 'edit', route: m[1], method: m[2] };
     }
     const r = hub.dispatchIntegrated(id, p, { now: NOW });
-    assert.equal(r.state, 'partial', id + ' ' + r.reason);
+    if (retired.has(id) && id !== 'SYS25') {
+      assert.equal(r.state, 'retired', id); assert.equal(r.calls, 0);
+      assert.equal(r.ok, false); assert.equal(r.signoffDelta, 0); continue;
+    }
+    assert.equal(r.state, id === 'SYS25' ? 'rejected' : 'partial', id + ' ' + r.reason);
     assert.equal(r.route, 'p2b69-contract', id);
     assert.equal(r.clock, 'trusted', id);
     assert.equal(r.ok, false, id);
@@ -94,7 +106,7 @@ test('中等契约反例 fail-closed：越权/串项/自报/过期确认/明文�
     ['RT073', { role: 'view', route: '/api/research/history-refresh', method: 'POST' }],
     ['RT073', { role: 'edit', route: '/api/state', method: 'POST' }],
     ['RT073', { role: 'edit', route: '/api/research/history-refresh', method: ['POST'] }],
-    ['RT003', { role: 'view', route: '/api/auction-resonance', method: 'POST' }], // M 读可达、E 写不可
+    ['RT003', { role: 'view', route: '/api/auction-resonance', method: 'POST' }], // 原共享读取和写入均不可达
     ['RT054', { role: 'edit', sessionRole: 'view', route: '/api/release/publish', method: 'POST' }],
     ['RT097', { role: 'edit', route: '/api/source', method: 'GET', authenticated: false }],
     ['RT077', { role: 'edit', code: '600000', source: 'x', observedAt: 9999999999999, now: 1766100000000 }],
@@ -119,19 +131,19 @@ test('中等契约反例 fail-closed：越权/串项/自报/过期确认/明文�
     ['SYS27', { deviceId: 12345678, actorRole: 'edit' }],
     ['REPORT09', { checks: ['security', 'permission', 'risk', 'recovery'].map(area => ({ area, passed: true })) }],
     ['STATE07', { injectedState: 'permission-denied', role: 'edit', route: '/api/config', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] }],
-    ['STATE07', { injectedState: 'permission-denied', role: 'view', route: '/api/config', method: 'GET', denied: true, leakedFields: ['holdings'], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] }],
+    ['STATE07', { injectedState: 'permission-denied', role: 'unknown', route: '/api/config', method: 'GET', denied: true, leakedFields: ['holdings'], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] }],
   ];
   for (const [id, p] of cases) {
     // 注入可信时钟：RT077/FN056 等时点反例按原判定拒绝，
     // 不靠载荷 now 与系统时钟偏差过大误拒掩盖原口径。
     const r = hub.dispatchIntegrated(id, p, { now: NOW });
-    assert.equal(r.state, 'rejected', id + ' ' + JSON.stringify(p) + ' -> ' + r.reason);
+    assert.equal(r.state, ['FN056','FN060','RT032','RT033'].includes(id) ? 'retired' : 'rejected', id + ' ' + JSON.stringify(p) + ' -> ' + r.reason);
     assert.ok(!JSON.stringify(r).includes('SECRET-CANARY'), id);
   }
-  // M 类 view 读合法 partial
+  // 原 M 类 view 读取也须拒绝
   assert.equal(hub.dispatchIntegrated('RT003',
     { role: 'view', route: '/api/auction-resonance', method: 'GET' },
-    { now: NOW }).state, 'partial');
+    { now: NOW }).state, 'rejected');
 });
 
 test('剩余18 fail-closed：T类/预认证/复杂自报也不放行，RT095 不擅自放开', () => {
@@ -172,16 +184,16 @@ test('中央集成1 防双路：hub 无直调判定、加固层反例经 hub 全
     hub.dispatchIntegrated(id, p, opts);
   // 身份声明变体（直调时代经 hub 为 partial）现经加固层拒绝：
   // 契约类与守卫类同口径，合法对照仍 partial 不误杀。
-  const contractBase = { role: 'view', route: '/api/auction-resonance', method: 'GET' };
+  const contractBase = { role: 'edit', route: '/api/auction-resonance', method: 'GET' };
   assert.equal(via('RT003', contractBase).state, 'partial');
   assert.equal(via('RT003', { ...contractBase, executed: 'true' }).state, 'rejected');
   assert.equal(via('RT003', { ...contractBase, authenticated: 0 }).state, 'rejected');
-  const guardBase = { role: 'view', route: '/api/reference-strategy-stats', method: 'GET' };
+  const guardBase = { role: 'edit', route: '/api/reference-strategy-stats', method: 'GET' };
   assert.equal(via('RT052', guardBase).state, 'partial');
   assert.equal(via('RT052', { ...guardBase, executed: 'true' }).state, 'rejected');
   // 继承 role 不作身份证据（快照只取自有属性）
   assert.notEqual(via('RT003',
-    Object.assign(Object.create({ role: 'view' }),
+    Object.assign(Object.create({ role: 'edit' }),
       { route: '/api/auction-resonance', method: 'GET' })).state, 'partial');
   // 明文口令变体键/嵌套经 hub 拒绝且不回显
   const pw = via('FN062', { role: 'edit', revision: 1,

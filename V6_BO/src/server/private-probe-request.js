@@ -13,18 +13,20 @@ function acquirePrivateProbe(scheduler) {
   };
 }
 
-// Original clients send an empty POST or {token}. This endpoint never
-// supports a target override, payload forwarding or a declined confirmation.
+// A private self-test is a real outbound action. Require one explicit
+// confirmation. No URL credentials, payload, channel selection or retries.
 function validPrivateProbe(body,params,token) {
+  if(typeof body!=='string'||body.length>1024||typeof token!=='string'||!token||params.size!==0)return false;
   let input;
-  try { input=JSON.parse(body||'{}'); } catch { return false; }
+  try { input=JSON.parse(body); } catch { return false; }
   if (!input||typeof input!=='object'||Array.isArray(input)||
+      !Object.hasOwn(input,'confirm')||input.confirm!==true||
       Object.keys(input).some(key=>!['token','confirm'].includes(key))||
-      Object.hasOwn(input,'confirm')&&input.confirm!==true||
-      [...params.keys()].some(key=>key!=='token'||params.getAll(key).length!==1)) return false;
-  const matches=value=>typeof value==='string'&&value.length>0&&value===token;
-  return (!Object.hasOwn(input,'token')||matches(input.token))&&
-    (!params.has('token')||matches(params.get('token')));
+      (Object.hasOwn(input,'token')&&input.token!==token))return false;
+  // In this flat body a second key, including one spelled with JSON escapes,
+  // cannot replace an earlier refusal or a conflicting principal.
+  const keys=body.match(/"(?:[^"\\]|\\[\s\S])*"\s*:/g);
+  return keys?.length===Object.keys(input).length;
 }
 
 module.exports={validPrivateProbe,acquirePrivateProbe};

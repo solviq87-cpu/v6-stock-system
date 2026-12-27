@@ -67,7 +67,7 @@ export function archivedDividendPanel(ctx,{symbol,signal,isCurrent=()=>true}={})
  }
  async function read(){
   clear();if(!details.open)return;
-  if(!allowed()){status.textContent='需要当前原编辑身份才能读取私人研究档案。';return;}
+  if(!allowed()){status.textContent='请先验证本人身份，再读取私人研究档案。';return;}
   const turn=generation,selected=provider.value;request=new AbortController();const activeRequest=request;
   status.textContent='正在读取 '+(selected==='eastmoney'?'东方财富':'腾讯历史')+' 路径的既有档案…';
   try{

@@ -52,9 +52,9 @@ group('[1] /api/config：先算后写（校验通过之前不许碰 S.config）'
     CFG_BODY.includes('cfgRangeErrors(_cfgIn)') && CFG_BODY.includes('cfgSetErrors(_setIn)'));
   ok('检查未知字段与版本前不会落盘',CFG_BODY.includes('!supported.has(k)') && CFG_BODY.includes('c.expectedRevision !== editorConfigRevision()') &&
     CFG_BODY.indexOf('!supported.has(k)')<commit && CFG_BODY.indexOf('c.expectedRevision !== editorConfigRevision()')<commit);
-  ok('历史飞书四项及停用均交同一通道校验后提交',CFG_BODY.includes('feishuWebhook') && CFG_BODY.includes('feishuSecret') &&
-    CFG_BODY.includes('feishuSecWebhook') && CFG_BODY.includes('feishuSecSecret') && CFG_BODY.includes("'disable' : 'save'") &&
-    CFG_BODY.includes('return handleFeishuSettings('));
+  const supported=CFG_BODY.match(/const supported = new Set\(.*?;/)?.[0]||'';
+  ok('通用配置不能提交旧通道、私密地址或签名',supported.includes('expectedRevision') &&
+    !/feishu|webhook|secret/i.test(supported)&&!CFG_BODY.includes('return handleFeishuSettings('));
 }
 group('[2] 成功落盘之前，内存配置保留原值');
 {

@@ -18,7 +18,7 @@ export function tierOf(audit) {
 }
 
 function skippedKind(reason = '') {
-  if (reason.includes('仅编辑角色')) return 'skipped-role';
+  if (reason.startsWith('权限拒绝（')) return 'skipped-role';
   if (reason.includes('缺少参数') || reason.includes('代码须')) return 'skipped-param';
   return 'skipped-write-or-unconfirmed';
 }
@@ -28,11 +28,11 @@ export function classifyCard(cardId) {
   const audit = auditCard(cardId);
   const tier = tierOf(audit);
   if (tier === 'unknown') return { cardId, tier, audit, blockers: ['卡片不存在'] };
-  // edit 探针隔离写/未确认路由；view 探针隔离仅编辑可读路由
+  // 通过本人和缺失身份的两个离线计划区分写操作和受保护读取。
   const editPlan = planCardQuery(cardId, { ...PROBE }, 'edit');
-  const viewPlan = planCardQuery(cardId, { ...PROBE }, 'view');
+  const deniedPlan = planCardQuery(cardId, { ...PROBE }, null);
   const writeOrUnconfirmed = editPlan.skipped.map(s => s.path);
-  const editOnly = viewPlan.skipped
+  const editOnly = deniedPlan.skipped
     .filter(s => skippedKind(s.reason) === 'skipped-role').map(s => s.path);
   const blockers = [];
   if (audit.routesWithoutFields.length)

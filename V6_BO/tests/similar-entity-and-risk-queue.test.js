@@ -17,7 +17,7 @@ test('47.c sector query requires classification version and member timing known 
  assert.equal(validateSimilarEntityQuery({...base,classificationVersion:'v1',membersKnownAt:'2026-01-02',membersEffectiveAt:'2026-01-01'}).status,'accepted-pending-qs-dat');
 });
 
-test('62.f ordinary retry defers behind waiting P0 risk alert',()=>{
+test('62.f rate-limited ordinary job settles before waiting P0 without replay',()=>{
  let time=1000,seq=0;const timers=new Map(),calls=[];
  const later=(delay,run)=>{const id=++seq;timers.set(id,{at:time+delay,run});return id;};
  let ordinaryAttempts=0;
@@ -27,11 +27,11 @@ test('62.f ordinary retry defers behind waiting P0 risk alert',()=>{
   {minGap:10,guardMs:5000,now:()=>time,sleep:later,setTimer:(run,delay)=>later(delay,run),clearTimer:id=>timers.delete(id)});
  const receipts=[];
  queue.send('ordinary',(ok)=>receipts.push(['ordinary',ok]),{priority:'P2'});
- // P0 arrives while ordinary is active/about to retry
+ // P0 arrives while ordinary is active
  queue.send('risk',(ok)=>receipts.push(['risk',ok]),{priority:'P0'});
  for(let n=0;timers.size&&n<100;n++){const [id,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(id);time=t.at;t.run();}
- assert.deepEqual(calls,['ordinary','risk','ordinary']);
- assert.deepEqual(receipts,[['risk',true],['ordinary',true]]);
+ assert.deepEqual(calls,['ordinary','risk']);
+ assert.deepEqual(receipts,[['ordinary',false],['risk',true]]);
 });
 
 test('47.c code-shaped sector/market entity must declare index identity; self-reported false does not admit',()=>{

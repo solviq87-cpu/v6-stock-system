@@ -295,9 +295,6 @@ td.r,th.r{text-align:right}
   background:var(--text);color:var(--bg);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:500;
   opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:min(92vw,560px);text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.locked{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;place-items:center;padding:24px;text-align:center}
-.locked.open{display:grid}
-.locked h2{font-family:var(--serif);font-weight:900;font-size:34px;margin-bottom:10px}
 
 .bottomnav{display:none}
 @media (max-width:900px){
@@ -1026,7 +1023,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
   <div class="desk-groups">
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">安</span><span class="lb">账户与安全</span><span class="cnt">C13–C16</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="account" data-anchor="pwdCard"><span class="cid">C14</span>修改密码<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="phoneCard"><span class="cid">C16</span>找回手机<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="deviceCard"><span class="cid">C15</span>设备授权与管理<span class="arr">›</span></button><button class="ditem" data-go="account"><span class="cid">C13</span>身份与访问<span class="arr">›</span></button></div></div>
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">检</span><span class="lb">检测中心</span><span class="cnt">C12</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="detect"><span class="cid">C12</span>全面检测<span class="arr">›</span></button><button class="ditem" data-go="detect" data-anchor="detectList"><span class="cid">C12</span>单项检测<span class="arr">›</span></button></div></div>
-    <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">推</span><span class="lb">推送记录与偏好</span><span class="cnt">C07·C11·C25</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="push"><span class="cid">C07</span>自动推送偏好<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="logCard"><span class="cid">C11</span>推送记录与回执<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="channelCard"><span class="cid">C25</span>通知路由与通道<span class="arr">›</span></button></div></div>
+    <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">推</span><span class="lb">推送记录与偏好</span><span class="cnt">C07·C11·C25</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="push"><span class="cid">C07</span>自动推送偏好<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="logCard"><span class="cid">C11</span>推送记录与回执<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="channelCard"><span class="cid">C25</span>私密飞书状态<span class="arr">›</span></button></div></div>
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">机</span><span class="lb">机会与市场</span><span class="cnt">C17–C19</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="opp" data-anchor="card-C17"><span class="cid">C17</span>板块主线<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C18"><span class="cid">C18</span>ETF大资金<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C19"><span class="cid">C19</span>政策新闻<span class="arr">›</span></button></div></div>
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">研</span><span class="lb">研究工具</span><span class="cnt">C20–C24</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C20"><span class="cid">C20</span>策略竞争<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C21"><span class="cid">C21</span>AI 研究与因子<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C22"><span class="cid">C22</span>历史回测<span class="arr">›</span></button><button class="ditem" data-go="review"><span class="cid">C23</span>次日成绩单 · 复盘<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C23"><span class="cid">C23</span>复盘进化与学习<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C24"><span class="cid">C24</span>研究档案<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C26"><span class="cid">C26</span>数据采集<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C39"><span class="cid">C39</span>投资助手<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C40"><span class="cid">C40</span>证据工作台<span class="arr">›</span></button></div></div>
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">系</span><span class="lb">系统与高级</span><span class="cnt">C26–C36</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="advanced" data-anchor="card-C33"><span class="cid">C33</span>系统就绪与版本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C27"><span class="cid">C27</span>权威账本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C28"><span class="cid">C28</span>风险证据导入<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C29"><span class="cid">C29</span>36 规则<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C30"><span class="cid">C30</span>自适应实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C31"><span class="cid">C31</span>缓存磁盘<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C32"><span class="cid">C32</span>模型容量<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C34"><span class="cid">C34</span>受控源码<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C35"><span class="cid">C35</span>发布收件箱<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="themeCard"><span class="cid">C36</span>外观与本机偏好<span class="arr">›</span></button><button class="ditem" data-go="more"><span class="cid">C01–C40</span>全部 40 张功能卡<span class="arr">›</span></button><button class="ditem danger" data-go="advanced" data-anchor="dangerZone">危险区<span class="arr">›</span></button></div></div>
@@ -1181,7 +1178,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
       <div class="card-head"><span class="card-id p0">C37</span><span class="card-title">决策中心与每日选股复盘</span><span class="stamp warn" id="stamp-C37">待读取</span></div>
       <button class="btn small" data-card-load="C37">读取决策与复盘</button>
       <button class="btn small" data-go="review" data-anchor="reviewArchive">按交易日复盘</button>
-      <div class="notice" id="c37GateNote" hidden style="margin-top:10px">决策中心需编辑身份：每日选股复盘含私人决策与账户摘要，只读身份不读取、不展示；请以编辑身份登录后读取。按交易日复盘入口仍可打开核对公开口径。</div><div id="cardData-C37"></div>
+      <div class="notice" id="c37GateNote" hidden style="margin-top:10px">每日选股复盘含私人决策与账户摘要，请先核验所有者身份。</div><div id="cardData-C37"></div>
     </article>
   </section>
 
@@ -1202,7 +1199,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
         <button class="btn small" data-scan-trigger="trend">触发趋势扫描</button>
         <button class="btn small" data-scan-trigger="steady">触发连续收涨扫描</button>
         <button class="btn small" data-scan-trigger="ztpre">触发涨停前形态扫描</button>
-        <span class="small muted" id="scanTriggerNote">扫描触发为编辑身份动作；只读身份禁用。</span>
+        <span class="small muted" id="scanTriggerNote">触发扫描需要所有者授权。</span>
       </div>
       <div id="poolDetailEntry"></div>
       <div id="poolList"></div>
@@ -1371,8 +1368,8 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
 <article class="card"><div class="card-head"><span class="card-title">复盘中心 · 13 项</span></div><div class="track-grid"><button class="track-card" data-pool-review="REVIEW01" data-go="home" style="text-align:left;cursor:pointer"><h3>每日市场复盘</h3><p>市场情绪/指数/板块</p></button><button class="track-card" data-pool-review="REVIEW02" data-go="opp" style="text-align:left;cursor:pointer"><h3>涨停池</h3><p>原因/题材/连板/封板时间</p></button><button class="track-card" data-pool-review="REVIEW03" data-go="opp" style="text-align:left;cursor:pointer"><h3>炸板池</h3><p>封板率/炸板率</p></button><button class="track-card" data-pool-review="REVIEW04" data-go="home" style="text-align:left;cursor:pointer"><h3>跌停分析</h3><p>跌停家数与原因</p></button><button class="track-card" data-pool-review="REVIEW05" data-go="opp" style="text-align:left;cursor:pointer"><h3>连板梯队</h3><p>一进二/二进三/连板接力</p></button><button class="track-card" data-pool-review="REVIEW06" data-go="opp" style="text-align:left;cursor:pointer"><h3>题材主线</h3><p>板块强度与持续性</p></button><button class="track-card" data-pool-review="REVIEW07" data-go="opp" style="text-align:left;cursor:pointer"><h3>龙头榜</h3><p>龙头/核心/补涨/跟风及依据</p></button><button class="track-card" data-go="opp" data-anchor="card-C04" style="text-align:left;cursor:pointer"><h3>竞价复盘</h3><p>竞价引力与开盘表现</p></button><button class="track-card" data-go="review" data-anchor="reviewSelections" style="text-align:left;cursor:pointer"><h3>选股复盘</h3><p>入选/淘汰/推送/失效/跟踪</p></button><button class="track-card" data-go="review" data-anchor="reviewContinuity" style="text-align:left;cursor:pointer"><h3>持续性复盘</h3><p>增强/转弱/失效/退出</p></button><button class="track-card" data-go="review" data-anchor="reviewStrategies" style="text-align:left;cursor:pointer"><h3>策略复盘</h3><p>样本/胜率/收益/回撤/失败原因</p></button><button class="track-card" data-go="review" data-anchor="reviewWatch" style="text-align:left;cursor:pointer"><h3>明日观察计划</h3><p>观察条件与失效条件</p></button><button class="track-card" data-go="review" data-anchor="reviewArchive" style="text-align:left;cursor:pointer"><h3>历史复盘</h3><p>按实际交易日期查询</p></button></div></article>
     <article class="card" id="reviewDigestCard">
       <div class="card-head"><span class="card-title">每日复盘补发</span>
-        <span class="stamp warn">编辑身份</span></div>
-      <p class="small muted">dry 试算只计算不发送；真实补发将真实发送到飞书，须二次确认。只读身份禁用。</p>
+        <span class="stamp warn">所有者身份</span></div>
+      <p class="small muted">dry 试算只计算不发送；真实补发将真实发送到飞书，须二次确认。仅限所有者操作。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button class="btn small" id="reviewDigestDry">复盘试算（dry，不发送）</button>
         <button class="btn small danger" id="reviewDigestSend">真实补发复盘…</button>
@@ -1413,13 +1410,13 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
     </div>
 
     <div class="notice red" id="pushNotice" style="margin-bottom:16px">
-      <b>原型边界：</b>本页未接真实飞书通道，下面是完整模拟链路，<b>不会真的发到你的飞书</b>。接入真实系统后默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。
+      <b>原型边界：</b>本页未接真实飞书通道，下面是完整模拟链路，<b>不会真的发到你的飞书</b>。正式通知仅通过本人私密飞书发送。
     </div>
 
     <div class="track-grid">
       <div class="track-card formal">
         <h3>正式自动推送 <span class="tag green">默认开启</span></h3>
-        <p>正式选股沿原公共 / 私密通道自动及时推送：<b style="color:var(--text)">不要求先订阅、不要求打开网页、不设发送前预览确认</b>。去重、冷却、配额与队列沿原规则。</p>
+        <p>正式选股由本人私密飞书自动推送：<b style="color:var(--text)">不要求先订阅、不要求打开网页、不设发送前预览确认</b>。去重、冷却、配额与队列沿原规则。</p>
       </div>
       <div class="track-card">
         <h3>自选订阅 <span class="tag">可选</span></h3>
@@ -1468,8 +1465,6 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
                 <option>冷却 5 分钟</option><option>冷却 0 分钟</option><option>冷却 60 分钟</option>
               </select></div>
           </div>
-          <div class="field"><label for="prefChannel">发送通道</label>
-            <select class="input" id="prefChannel"><option>私密通道（默认）</option><option>公共通道（明确选择才进）</option></select></div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px">
             <button type="submit" class="btn primary">保存推送偏好</button>
             <button type="button" class="btn" id="simTrigger">模拟一次自动触发</button>
@@ -1484,30 +1479,29 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
           <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 冷却</h4><p>普通提醒按规则核对质量、冷却和每日上限。冷却结束不会自动补发摘要。申报持仓静音与其他账户的风险通知独立。正式信号不设发送前预览确认。</p></div></div>
           <div class="chain-step" data-step="4"><div class="step-no">4</div><div><h4>入队发送</h4><p>串行队列、最小间隔 1.2 秒、队列上限 200；P0 风险通知可抢占普通回执。</p></div></div>
           <div class="chain-step" data-step="5"><div class="step-no">5</div><div><h4>回执确认</h4><p>平台受理 ≠ 送达 ≠ 已读：能证明到哪一步就标到哪一步。超时 / 断网属结果未知，先查幂等与日志，不盲目重发防重复。</p></div></div>
-          <div class="chain-step" data-step="6"><div class="step-no">6</div><div><h4>失败重试</h4><p>只有明确未发送的失败才退避补发（原型示例 2 次，生产沿原规则）；结果未知不提供不受保护的立即重发。</p></div></div>
+          <div class="chain-step" data-step="6"><div class="step-no">6</div><div><h4>异常处理</h4><p>明确失败和结果未知分别记录，不转发、不重复发送。</p></div></div>
         </div>
-        <div class="card-src">数据入口：TianShuAPI.pushPrefs() · 队列与双通道沿原系统，live 走 investmentAssistant（/api/config 部分更新）</div>
+        <div class="card-src">数据入口：TianShuAPI.pushPrefs() · 仅通过本人私密飞书发送，偏好沿用 investmentAssistant（/api/config 部分更新）</div>
       </article>
 
       <div style="display:flex;flex-direction:column;gap:16px">
         <article class="card" id="channelCard">
-          <div class="card-head"><span class="card-id p1">C25</span><span class="card-title">通知路由与通道</span>
-            <span class="stamp warn">密钥掩码</span></div>
+          <div class="card-head"><span class="card-id p1">C25</span><span class="card-title">私密飞书状态</span>
+            <span class="stamp warn">待核验</span></div>
           <dl class="kv">
-            <dt>私密通道</dt><dd>已绑定 <span class="demo-inline">演示</span> · ••••（不回显）</dd>
-            <dt>公共通道</dt><dd>已绑定 <span class="demo-inline">演示</span> · 仅明确 public 才进</dd>
-            <dt>变更通道</dt><dd>需旧密码或验证码</dd>
-            <dt>新机器人确认</dt><dd>先发 5 分钟确认码</dd>
+            <dt>私密飞书</dt><dd>待核验</dd>
+            <dt>所有者绑定</dt><dd>待核验</dd>
+            <dt>签名</dt><dd>待核验</dd>
+            <dt>配置来源</dt><dd>待核验</dd>
+            <dt>连接状态</dt><dd>待核验</dd>
             <dt>今日外发与普通提醒上限</dt><dd id="capUsage">未知</dd>
           </dl>
         <details data-policy="25" hidden><summary></summary><div class="small muted" style="white-space:pre-line;overflow-wrap:anywhere"></div></details>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-            <button class="btn small danger" id="testPush">测试推送（真实系统为实发 · 原型模拟）</button>
-            <button class="btn small" id="changeChannel">变更通道</button>
+            <button class="btn small" id="readChannel">重新读取通道状态</button>
           </div>
-          <p class="small muted" style="margin-top:10px">测试推送在真实系统里是真发一条，必须二次确认；原型里只模拟并标注未发送。</p>
-          <div class="small" id="privateProbeReceipt" role="status" hidden></div>
-          <div class="card-src">数据入口：TianShuAPI.pushPrefs() · 已知线索 /api/config（飞书配置）、/api/test-push（通道自检）</div>
+          <p class="small muted" style="margin-top:10px">仅显示状态，通道由私有部署环境管理。</p>
+          <div class="card-src">数据入口：TianShuAPI.pushPrefs() · /api/settings/feishu</div>
         </article>
 
         <article class="card" id="exceptionCard">
@@ -1654,7 +1648,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
   <section class="view" id="view-account">
     <div class="view-head">
       <h1>账户与<em>安全</em></h1>
-      <p>编辑口令与只读口令分开管理；明文显示密码是历史不安全功能，新界面不做、不回显、不缓存。</p>
+      <p>手机和电脑共用同一所有者账户。请只为本人设备授权。</p>
       <div class="rule"></div>
     </div>
     <div id="pwdLiveNotice" class="notice" style="margin-bottom:16px"><b>原型提醒：请勿在此输入真实密码。</b>下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。</div>
@@ -1663,26 +1657,22 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
       <article class="card" id="pwdCard">
         <div class="card-head"><span class="card-id p0">C14</span><span class="card-title">修改密码</span>
           <span class="stamp warn">高敏感</span></div>
-        <div class="tabs" id="pwdTabs">
-          <button class="active" data-pwd="编辑口令" data-secret-role="edit">修改编辑口令</button>
-          <button data-pwd="只读观看口令" data-secret-role="view">修改只读口令</button>
-        </div>
         <form id="pwdForm" autocomplete="off">
-          <div class="field"><label for="pwdCur">当前<span class="pwdKind">编辑口令</span>（演示，勿输真实）</label>
+          <div class="field"><label for="pwdCur">当前<span class="pwdKind">所有者口令</span>（演示，勿输真实）</label>
             <input class="input" id="pwdCur" type="password" autocomplete="off" placeholder="••••••••"></div>
           <div class="form-row">
-            <div class="field"><label for="pwdNew">新<span class="pwdKind">编辑口令</span></label>
+            <div class="field"><label for="pwdNew">新<span class="pwdKind">所有者口令</span></label>
               <input class="input" id="pwdNew" type="password" autocomplete="off" placeholder="至少 8 位（演示）"></div>
             <div class="field"><label for="pwdNew2">再次确认</label>
               <input class="input" id="pwdNew2" type="password" autocomplete="off" placeholder="再输一遍"></div>
           </div>
-          <div class="field"><label for="pwdCode">验证码挑战（找回手机接收）</label>
+          <div class="field"><label for="pwdCode">私密飞书验证码</label>
             <div style="display:flex;gap:8px">
-              <input class="input num" id="pwdCode" inputmode="numeric" placeholder="6 位验证码（演示任意）">
+              <input class="input num" id="pwdCode" type="password" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码（演示任意）">
               <button type="button" class="btn" id="sendCode" style="flex:none">发送验证码</button>
             </div></div>
-          <p class="small muted">修改后已有设备授权可能失效，需要重新批准；真实版成功后会撤权并要求重新登录。</p>
-          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">编辑口令</span><span id="pwdMockOnly">（模拟）</span></button>
+          <p class="small muted">修改成功后会撤销已有设备授权，请重新登录。</p>
+          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">所有者口令</span><span id="pwdMockOnly">（模拟）</span></button>
         </form>
         <div class="card-src">数据入口：TianShuAPI.auth.changePassword() · 后端路径待核 · edit 角色</div>
       </article>
@@ -1693,7 +1683,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
             <span class="stamp">待核对</span></div>
           <dl class="kv">
             <dt>绑定号码</dt><dd>待核对</dd>
-            <dt>用途</dt><dd>找回验证码 · 改密挑战 · 通道变更</dd>
+            <dt>用途</dt><dd>找回口令时核对身份</dd>
           </dl>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
             <button class="btn small" disabled data-sim="更换找回手机号需验证码挑战（原型模拟）">更换手机号…</button>
@@ -1708,7 +1698,6 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
           <dl class="kv" id="sessionFacts"></dl>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
             <button class="btn small" id="sessionReload">重读身份</button>
-            <button class="btn small" id="switchIdentity2">切换登录身份</button>
             <button class="btn small danger" id="logoutBtn2">退出当前会话</button>
             <span class="small muted" id="sessionReadAt">读取时点：演示</span>
           </div>
@@ -1730,15 +1719,11 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
 
     <article class="card" id="deviceCard" style="margin-top:16px">
       <div class="card-head"><span class="card-id p0">C15</span><span class="card-title">设备授权与管理</span>
-        <span class="stamp warn">1 台待批准</span></div>
+        <span class="stamp warn">待读取设备列表</span></div>
       <div class="grid cols-2">
         <div>
           <h4 style="margin-bottom:10px">生成一次性授权码</h4>
-          <div class="form-row">
-            <div class="field"><label for="authRole">授权角色</label>
-              <select class="input" id="authRole"><option value="view">只读观看</option><option value="edit">编辑</option></select></div>
-            <div class="field"><label>有效期</label><input class="input" value="5 分钟 · 一次有效" disabled></div>
-          </div>
+          <p class="small muted" style="margin-bottom:12px">仅供本人的另一台设备登录。五分钟内有效，只能使用一次。</p>
           <button class="btn primary" id="genAuthCode">生成授权码（模拟）</button>
           <div id="authCodeBox" style="margin-top:14px;display:none">
             <div class="preview-box num" style="font-size:26px;letter-spacing:.3em;text-align:center" id="authCodeVal">—</div>
@@ -1768,7 +1753,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
   <section class="view" id="view-advanced">
     <div class="view-head">
       <h1>系统与<em>高级</em></h1>
-      <p>只读角色不暴露编辑控件（服务端鉴权为准，界面隐藏只是呈现）。危险动作冻结计划、二次确认、留审计。</p>
+      <p>所有者权限由服务端核验，敏感操作需要二次确认并留存审计。</p>
       <div class="rule"></div>
     </div>
     <div class="grid cols-2" id="advancedGrid"></div>
@@ -1780,9 +1765,8 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
     <article class="card" style="margin-top:16px">
       <div class="card-head"><span class="card-title">明确不做的事</span><span class="stamp error">不该做清单</span></div>
       <div class="grid cols-2 small muted" style="gap:8px 22px">
-        <div>· 明文显示 / 回显开发者与只读密码（历史功能，建议核实下线）</div>
         <div>· 真实下单、操作真实账户</div>
-        <div>· 无确认群发飞书、私密信息进公共群、失败不回执</div>
+        <div>· 未核验所有者绑定时发送飞书、重复投递、失败不记录</div>
         <div>· 直接编辑正式策略权重 / 阈值（只做研究比较与提案）</div>
         <div>· 为旧页面（index / mobile / picks 等）重复做卡</div>
         <div>· 合成数据冒充真实行情、缺数填 0、凭据进 URL / 本地存储</div>
@@ -1849,7 +1833,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
   refresh: { focus: 5000, sector: 60000, market: 90000 },
   endpoints: {
     state: "/api/state", mobileDigest: "/api/mobile-digest",
-    testPush: "/api/test-push", config: "/api/config",
+    config: "/api/config",
     capitalPolicy: "/api/research/deep/capital-policy",
     opportunities: "/api/quant-picks", auctionPool: "/api/auction-resonance",
     intraday: "/api/intraday-strong", wash: "/api/wash-trend", preseal: "/api/preseal",
@@ -1874,7 +1858,6 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
     lockChange: "/api/lock/change", lockDevices: "/api/lock/devices",
     lockRevoke: "/api/lock/revoke", lockPhone: "/api/lock/phone",
     bindPhone: "/api/lock/bind-phone", authCode: "/api/auth/code",
-    pendingList: "/api/lock/pending-list", pendingApprove: "/api/lock/pending-approve",
     forgot: "/api/lock/forgot", verifyCode: "/api/lock/verify-code",
     otpDelivery: "/api/lock/otp-delivery", lockTrust: "/api/lock/trust",
     lockUnlock: "/api/lock/unlock",
@@ -2072,7 +2055,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
     <span class="side-demo"><i></i>原型 · 演示数据，未接真实行情 / 账户</span>
   </div>
   <div class="side-scroll">
-<div class="dgroup"><button class="dgroup-head" aria-expanded="false">账户与安全<span class="cnt">6 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="account" data-anchor="pwdCard"><span class="cid">C14</span>修改密码（编辑 / 只读口令）<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="phoneCard"><span class="cid">C16</span>找回手机<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="deviceCard"><span class="cid">C15</span>设备授权与管理<span class="arr">›</span></button><button class="ditem" data-go="account"><span class="cid">C13</span>身份与访问<span class="arr">›</span></button><button class="ditem" id="switchIdentity">切换登录身份<span class="arr">›</span></button><button class="ditem danger" id="logoutBtn">退出当前会话<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">检测中心<span class="cnt">2 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="detect"><span class="cid">C12</span>全面检测<span class="arr">›</span></button><button class="ditem" data-go="detect" data-anchor="detectList"><span class="cid">C12</span>单项检测（逐项看原因）<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">推送记录与偏好<span class="cnt">3 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="push"><span class="cid">C07</span>自动推送偏好<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="logCard"><span class="cid">C11</span>推送记录与回执<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="channelCard"><span class="cid">C25</span>通知路由与通道<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">机会与市场<span class="cnt">3 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="opp" data-anchor="card-C17"><span class="cid">C17</span>板块主线<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C18"><span class="cid">C18</span>ETF大资金<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C19"><span class="cid">C19</span>政策新闻<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">研究工具<span class="cnt">8 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C20"><span class="cid">C20</span>策略竞争<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C21"><span class="cid">C21</span>AI 研究与因子<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C22"><span class="cid">C22</span>历史回测<span class="arr">›</span></button><button class="ditem" data-go="review"><span class="cid">C23</span>次日成绩单 · 复盘<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C23"><span class="cid">C23</span>复盘进化与学习<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C24"><span class="cid">C24</span>研究档案<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C39"><span class="cid">C39</span>投资助手<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C40"><span class="cid">C40</span>证据工作台与深度研究<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">系统与高级<span class="cnt">13 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C26"><span class="cid">C26</span>数据采集与研究证据<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C33"><span class="cid">C33</span>系统就绪与版本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C27"><span class="cid">C27</span>权威账本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C28"><span class="cid">C28</span>风险证据导入<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C29"><span class="cid">C29</span>36 规则<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C30"><span class="cid">C30</span>自适应与完整实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C31"><span class="cid">C31</span>缓存磁盘实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C32"><span class="cid">C32</span>模型运行与容量检测<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C34"><span class="cid">C34</span>受控源码<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C35"><span class="cid">C35</span>发布收件箱<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="themeCard"><span class="cid">C36</span>外观与本机偏好<span class="arr">›</span></button><button class="ditem" data-go="more"><span class="cid">C01–C40</span>全部 40 张功能卡<span class="arr">›</span></button><button class="ditem danger" data-go="advanced" data-anchor="dangerZone">危险区<span class="arr">›</span></button></div></div>
+<div class="dgroup"><button class="dgroup-head" aria-expanded="false">账户与安全<span class="cnt">5 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="account" data-anchor="pwdCard"><span class="cid">C14</span>修改密码<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="phoneCard"><span class="cid">C16</span>找回手机<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="deviceCard"><span class="cid">C15</span>设备授权与管理<span class="arr">›</span></button><button class="ditem" data-go="account"><span class="cid">C13</span>身份与访问<span class="arr">›</span></button><button class="ditem danger" id="logoutBtn">退出当前会话<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">检测中心<span class="cnt">2 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="detect"><span class="cid">C12</span>全面检测<span class="arr">›</span></button><button class="ditem" data-go="detect" data-anchor="detectList"><span class="cid">C12</span>单项检测（逐项看原因）<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">推送记录与偏好<span class="cnt">3 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="push"><span class="cid">C07</span>自动推送偏好<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="logCard"><span class="cid">C11</span>推送记录与回执<span class="arr">›</span></button><button class="ditem" data-go="push" data-anchor="channelCard"><span class="cid">C25</span>私密飞书状态<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">机会与市场<span class="cnt">3 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="opp" data-anchor="card-C17"><span class="cid">C17</span>板块主线<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C18"><span class="cid">C18</span>ETF大资金<span class="arr">›</span></button><button class="ditem" data-go="opp" data-anchor="card-C19"><span class="cid">C19</span>政策新闻<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">研究工具<span class="cnt">8 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C20"><span class="cid">C20</span>策略竞争<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C21"><span class="cid">C21</span>AI 研究与因子<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C22"><span class="cid">C22</span>历史回测<span class="arr">›</span></button><button class="ditem" data-go="review"><span class="cid">C23</span>次日成绩单 · 复盘<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C23"><span class="cid">C23</span>复盘进化与学习<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C24"><span class="cid">C24</span>研究档案<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C39"><span class="cid">C39</span>投资助手<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C40"><span class="cid">C40</span>证据工作台与深度研究<span class="arr">›</span></button></div></div><div class="dgroup"><button class="dgroup-head" aria-expanded="false">系统与高级<span class="cnt">13 项</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C26"><span class="cid">C26</span>数据采集与研究证据<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C33"><span class="cid">C33</span>系统就绪与版本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C27"><span class="cid">C27</span>权威账本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C28"><span class="cid">C28</span>风险证据导入<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C29"><span class="cid">C29</span>36 规则<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C30"><span class="cid">C30</span>自适应与完整实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C31"><span class="cid">C31</span>缓存磁盘实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C32"><span class="cid">C32</span>模型运行与容量检测<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C34"><span class="cid">C34</span>受控源码<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C35"><span class="cid">C35</span>发布收件箱<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="themeCard"><span class="cid">C36</span>外观与本机偏好<span class="arr">›</span></button><button class="ditem" data-go="more"><span class="cid">C01–C40</span>全部 40 张功能卡<span class="arr">›</span></button><button class="ditem danger" data-go="advanced" data-anchor="dangerZone">危险区<span class="arr">›</span></button></div></div>
   </div>
 </aside>
 
@@ -2088,16 +2071,6 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-
-<!-- 退出后的锁定屏（演示） -->
-<div class="locked" id="lockedScreen">
-  <div>
-    <div style="font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.06em;margin-bottom:14px">天枢<span style="color:var(--accent)">智策</span></div>
-    <h2>已退出当前会话</h2>
-    <p class="muted" style="margin-bottom:20px">私有视图已清理（演示）。真实版在此进入身份验证：密码登录 / 设备授权码 / 找回重置。</p>
-    <button class="btn primary" id="relogin">以编辑身份重新进入（演示）</button>
-  </div>
-</div>
 
 <script>
 "use strict";
@@ -2121,7 +2094,7 @@ window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {
   refresh: { focus: 5000, sector: 60000, market: 90000 },
   endpoints: {
     state: "/api/state", mobileDigest: "/api/mobile-digest",
-    testPush: "/api/test-push", config: "/api/config",
+    config: "/api/config",
     capitalPolicy: "/api/research/deep/capital-policy",
     opportunities: "/api/quant-picks", auctionPool: "/api/auction-resonance",
     intraday: "/api/intraday-strong", wash: "/api/wash-trend", preseal: "/api/preseal",
@@ -2146,7 +2119,6 @@ window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {
     lockChange: "/api/lock/change", lockDevices: "/api/lock/devices",
     lockRevoke: "/api/lock/revoke", lockPhone: "/api/lock/phone",
     bindPhone: "/api/lock/bind-phone", authCode: "/api/auth/code",
-    pendingList: "/api/lock/pending-list", pendingApprove: "/api/lock/pending-approve",
     forgot: "/api/lock/forgot", verifyCode: "/api/lock/verify-code",
     otpDelivery: "/api/lock/otp-delivery", lockTrust: "/api/lock/trust",
     lockUnlock: "/api/lock/unlock",
@@ -2241,13 +2213,13 @@ var TIANSHU_MOCK = {
  ["演示能源 C 缩量回踩支撑","洗盘池观察 · 未触发推送","warn"]
 ],
   pools: [
-{id:"quant",name:"量化候选",fresh:"12秒前",role:"view",idx:[3,0,4]},
-{id:"auction",name:"竞价共振",fresh:"竞价时段",role:"view",idx:[1,4]},
-{id:"intraday",name:"盘中强势",fresh:"5秒前",role:"view",idx:[4,0,1]},
+{id:"quant",name:"量化候选",fresh:"12秒前",role:"edit",idx:[3,0,4]},
+{id:"auction",name:"竞价共振",fresh:"竞价时段",role:"edit",idx:[1,4]},
+{id:"intraday",name:"盘中强势",fresh:"5秒前",role:"edit",idx:[4,0,1]},
 {id:"wash",name:"洗盘趋势",fresh:"1分钟前",role:"edit",idx:[2,5]},
 {id:"preseal",name:"封板前哨",fresh:"5秒前",role:"edit",idx:[1]},
 {id:"shortline",name:"短线速览",fresh:"已过期 3 分钟",role:"edit",idx:[5,3],stale:true},
-{id:"matches",name:"全部命中",fresh:"90秒扫描",role:"view",idx:[0,1,2,3,4,5]}
+{id:"matches",name:"全部命中",fresh:"90秒扫描",role:"edit",idx:[0,1,2,3,4,5]}
 ],
   sectors: [["半导体（演示）",3.42],["机器人（演示）",2.87],["医药（演示）",1.15],["地产（演示）",-0.92]],
   forms: [
@@ -2264,28 +2236,27 @@ var TIANSHU_MOCK = {
  {s:2,cost:9.10,sel:8.62,state:"已锁仓",tag:""}
 ],
   detects: [
- {name:"连接与身份",obj:"会话 / 角色 / 撤权状态",result:"ok",why:"编辑身份有效，本机受信。",act:"重新登录 / 切换身份"},
+ {name:"连接与身份",obj:"会话 / 角色 / 撤权状态",result:"ok",why:"所有者身份有效，本机受信。",act:"重新登录"},
  {name:"行情数据源",obj:"来源、最近交易日、原始时点",result:"ok",why:"重点行情 5 秒周期正常，年龄在 15 秒门禁内。",act:"标过期，禁止冒充实时"},
  {name:"数据完整性",obj:"机会池 / 指数 / K线覆盖与缺数",result:"warn",why:"短线速览池结果已过期 3 分钟，其余覆盖完整。",act:"查看缺口清单"},
  {name:"机会池扫描",obj:"七池最近扫描时间与状态",result:"ok",why:"六池新鲜，短线池待下一轮 90 秒扫描。",act:"重读最新结果（不自动重扫写入）"},
  {name:"策略 / 因子",obj:"策略仪表盘、因子计算、规则目录",result:"ok",why:"因子健康检查通过（模拟）。",act:"查看归属与证据"},
  {name:"持仓风控巡检",obj:"holdings.check 结果",result:"warn",why:"1 只持仓接近单票上限。",act:"查看风险列表"},
  {name:"模拟账本一致性",obj:"模拟盘账实 / 虚假交易",result:"ok",why:"双盘账实一致（模拟）。",act:"危险区修复（确认后）"},
- {name:"飞书通道",obj:"绑定状态、最近回执、重试队列",result:"bad",why:"1 条推送通道超时失败，正在退避重试；原型未接真实通道。",act:"查推送日志 / 立即重试"},
+ {name:"飞书通道",obj:"绑定状态、最近回执",result:"bad",why:"1 条私密通知超时，结果未知；原型未接真实通道。",act:"查推送日志"},
  {name:"模型运行条件",obj:"本地模型与研究容量",result:"unk",why:"原型未接运行环境，结果未知，不冒充通过。",act:"查看缺失依赖"},
- {name:"设备与账户安全",obj:"待批准设备、找回手机、口令状态",result:"warn",why:"1 台设备待批准；找回手机已绑定。",act:"去账户安全处理"},
+ {name:"设备与账户安全",obj:"授权设备、找回手机、口令状态",result:"warn",why:"已授权本人设备；找回手机已绑定。",act:"去账户安全处理"},
  {name:"系统就绪与版本",obj:"readiness 诊断、版本一致性",result:"ok",why:"只读诊断契约正常（模拟）。",act:"查看诊断详情"}
 ],
   devices: [
- {name:"本机 · 当前浏览器",meta:"受信 · 在线 · 编辑",st:"ok",act:""},
- {name:"演示手机",meta:"受信 · 只读 · 2 小时前在线",st:"ok",act:"revoke"},
- {name:"新设备请求",meta:"待批准 · 申请只读访问",st:"warn",act:"pending"}
+ {name:"本机 · 当前浏览器",meta:"受信 · 在线 · 所有者",st:"ok",act:""},
+ {name:"演示手机",meta:"受信 · 所有者 · 2 小时前在线",st:"ok",act:"revoke"}
 ],
   logs: [
 {t:"10:24:11",stock:"演示科技 B",msg:"自动触发 · 竞价异动 / 封板前哨",ch:"私密",st:"ok",stText:"平台已受理（演示回执 · 非送达证明）"},
 {t:"10:19:03",stock:"演示股份 A",msg:"自动触发 · 新入选盘中强势池",ch:"私密",st:"ok",stText:"平台已受理（演示回执 · 非送达证明）"},
 {t:"10:11:47",stock:"演示制造 E",msg:"自动触发 · 持仓异动 / 突破前高",ch:"私密",st:"unknown",stText:"结果未知 · 通道超时（可能已发送）"},
-{t:"10:08:02",stock:"演示能源 C",msg:"自动触发 · 风险触发 / 跌破支撑",ch:"私密",st:"fail",stText:"明确失败 · 通道拒绝 · 可退避重试"},
+{t:"10:08:02",stock:"演示能源 C",msg:"自动触发 · 风险触发 / 跌破支撑",ch:"私密",st:"fail",stText:"明确失败 · 通道拒绝 · 不重发"},
 {t:"10:05:30",stock:"演示医药 D",msg:"自动触发 · 量化候选入选",ch:"私密",st:"queue",stText:"排队中 · 去重检查"}
 ],
   reviewDays: [
@@ -2315,7 +2286,7 @@ var TIANSHU_MOCK = {
       sig:(window.__TS_STATUS__||[])[i]+" · 证据 "+st.evTime+" 冻结（演示）",note:"到期后按交易日历成熟"};
   })}
 ],
-  pushPrefs: {on:true,level:"只推重要",quiet:"夜间静默（22:00–08:00）",cap:40,digest:"冷却 5 分钟",channel:"私密通道（默认）"},
+  pushPrefs: {on:true,level:"只推重要",quiet:"夜间静默（22:00–08:00）",cap:40,digest:"冷却 5 分钟"},
   muted: {5:true},
   starred: {1:true},
   dashboard: {
@@ -2351,7 +2322,7 @@ var TIANSHU_MOCK = {
   ],
   risk: { capital: "¥ 500,000", singleCap: "25%", totalCap: "80%", exposure: "74% · 接近边界" },
   sim: { a: "+6.4% · 运行中", b: "−1.8% · 运行中" },
-  identity: { name: "李保", role: "编辑身份", trusted: true },
+  identity: { name: "李保", role: "所有者", trusted: true },
   selfSubs: [],
 };
 
@@ -2385,7 +2356,7 @@ window.TIANSHU_BINDINGS = [
  ["C12","diagnostics()","手动","编辑","无（只读检测）","/api/diag · /api/system/readiness · /api/research/capabilities"],
  ["C13","auth.me()","手动","只读","退出确认","/api/lock/status"],
  ["C14","auth.changePassword()","手动","编辑 · 高敏感","验证码 + 二次确认","/api/lock/change · /api/lock/forgot · /api/lock/verify-code"],
- ["C15","auth.devices()","手动","编辑 · 高敏感","撤销/清理确认","/api/lock/devices · /api/lock/pending-list · /api/lock/pending-approve · /api/lock/revoke"],
+ ["C15","auth.devices()","手动","编辑 · 高敏感","撤销/清理确认","/api/lock/devices · /api/lock/revoke"],
  ["C16","auth.phone()","手动","编辑 · 高敏感","验证码挑战","/api/lock/phone · /api/lock/bind-phone"],
  ["C17","market() + card(C17)","板块 60s","只读","无","/api/state · /api/reference-indexes · /api/decision-sector-context"],
  ["C18","research.capitalPolicy()","手动","只读（edit 角色）","无","/api/research/deep/capital-policy"],
@@ -2395,7 +2366,7 @@ window.TIANSHU_BINDINGS = [
  ["C22","research.backtest()","手动","编辑","启动检验 / 停止本页等待","/api/backtest · /api/backtest/result · /api/research/paper-account"],
  ["C23","review(date)","手动","编辑","学习处理确认","/api/decision-center/pick-review · /api/learn-status · /api/learnall-status · /api/learn-fused"],
  ["C24","research.archive()","手动","编辑","导出/封存确认","/api/research/workspace · /api/research/shortline · /api/research/evidence-workbench"],
- ["C25","pushPrefs() + card(C25)","手动","编辑 · 高敏感","验证码 + 确认","/api/settings/feishu · /api/config · /api/test-push"],
+ ["C25","pushPrefs() + card(C25)","手动","所有者 · 只读","无","/api/settings/feishu · /api/config"],
  ["C26","research.collect()","手动","编辑","确认（导航不触发）","/api/research/decision-pipeline · /api/research/eastmoney-breadth · /api/research/public-sectors · /api/research/stock-memory"],
  ["C27","ledger()","手动","编辑 · 高敏感","冻结计划 + 二次确认","/api/paper/ledger · /api/research/order-account · /api/holdings/ops"],
  ["C28","ledger.riskEvidence()","手动","编辑 · 高敏感","预检 + 确认","/api/research/order-account"],
@@ -2420,7 +2391,6 @@ window.TIANSHU_CLUES = [
  ["/api/decision-center/pick-review","入选复盘 T+1/3/5/10/20 窗口","review() 读 windows[]，未到期/缺价保留分母"],
  ["/api/push-log","飞书推送日志与今日已发","pushLog() 读 log[]，受理≠送达"],
  ["/api/config + /api/settings/feishu","investmentAssistant 偏好与通道状态","pushPrefs()，保存带 expectedRevision"],
- ["/api/test-push","飞书通道自检（实发）","必须二次确认，未配置不冒充已发送"],
  ["/api/research/deep/capital-policy","ETF / 政策研究（edit，只读）","researchOnly，不发信号"]
 ];
 
@@ -2550,7 +2520,7 @@ window.TIANSHU_CLUES = [
     var locked=!readOnly&&(body&&(body.locked===true||body.needPassword===true)||err&&err.status===401);
     var uncertain=write&&(!body||body.gatewayStatus==="unknown");
     return envelope(body,"error",{code:readOnly?"READ_ONLY":locked?"LOCKED":body&&body.code|| (uncertain?"UNCONFIRMED":"UNREACHABLE"),
-      message:readOnly?what+" 需要编辑权限，当前只读会话仍有效":locked?what+" 已锁定：请重新登录，未保存":uncertain?what+" 结果未确认，请先回读状态，勿盲目重试":body&&(body.error||body.message)||what+" 未完成，请核对状态",
+      message:readOnly?what+" 需要编辑权限，请核对当前授权":locked?what+" 已锁定：请重新登录，未保存":uncertain?what+" 结果未确认，请先回读状态，勿盲目重试":body&&(body.error||body.message)||what+" 未完成，请核对状态",
       purpose:body&&body.purpose||null});
   }
   /* live 请求：只走已核实路径；超时/非 2xx/形状不符都返回 error 信封 */
@@ -2680,14 +2650,14 @@ window.TIANSHU_CLUES = [
     intraday:CFG.endpoints.intraday,wash:CFG.endpoints.wash,preseal:CFG.endpoints.preseal,
     shortline:CFG.endpoints.shortline,matches:CFG.endpoints.matches};
   /* 原22池中15池数据源在 /api/state 顶层字段（原 market.js POOLS 定义） */
-  var STATE_POOLS={ranked:["系统精选","pool","view"],'relay-first':["一进二","yierList","edit"],
+  var STATE_POOLS={ranked:["系统精选","pool","edit"],'relay-first':["一进二","yierList","edit"],
     'relay-second':["二进三","lianbanList","edit"],'relay-next':["连板接力","lianbanList","edit"],
-    movement:["异动轨迹","abMove","view"],conditions:["十四条件","myrules","view"],
-    focused:["重点跟踪","focused","view"],trend:["趋势轨道","trendPool","view"],
-    ztpre:["形态前沿","ztPre","view"],scan:["全市场扫描","trendScan","view"],
-    steady:["稳态上行","steadyUp","view"],smallyang:["小阳线","smallyang","view"],
-    pre:["蓄势池","pre","view"],buzhang:["补涨链","buzhang","view"],
-    limits:["涨停图谱","ztPool","view"]};
+    movement:["异动轨迹","abMove","edit"],conditions:["十四条件","myrules","edit"],
+    focused:["重点跟踪","focused","edit"],trend:["趋势轨道","trendPool","edit"],
+    ztpre:["形态前沿","ztPre","edit"],scan:["全市场扫描","trendScan","edit"],
+    steady:["稳态上行","steadyUp","edit"],smallyang:["小阳线","smallyang","edit"],
+    pre:["蓄势池","pre","edit"],buzhang:["补涨链","buzhang","edit"],
+    limits:["涨停图谱","ztPool","edit"]};
   function num(v){
     if(typeof v==="number")return isFinite(v)?v:null;
     if(typeof v==="string"&&v.trim()!==""&&isFinite(Number(v)))return Number(v);
@@ -2957,9 +2927,9 @@ window.TIANSHU_CLUES = [
     if(!pool.verifiedEmpty&&pool.count===0)pool.count=null;
   }
   function poolMeta(id,fresh,stale){
-    var base={quant:["量化候选","view"],auction:["竞价共振","view"],intraday:["盘中强势","view"],
-      wash:["洗盘趋势","edit"],preseal:["封板前哨","edit"],shortline:["短线速览","edit"],matches:["全部命中","view"]}[id]||
-      (STATE_POOLS[id]?[STATE_POOLS[id][0],STATE_POOLS[id][2]]:[id,"view"]);
+    var base={quant:["量化候选","edit"],auction:["竞价共振","edit"],intraday:["盘中强势","edit"],
+      wash:["洗盘趋势","edit"],preseal:["封板前哨","edit"],shortline:["短线速览","edit"],matches:["全部命中","edit"]}[id]||
+      (STATE_POOLS[id]?[STATE_POOLS[id][0],STATE_POOLS[id][2]]:[id,"edit"]);
     return {id:id,name:base[0],role:base[1],fresh:fresh||"live",stale:!!stale,idx:[],evidence:{}};
   }
   var POOL_ORDER=["ranked","quant","matches","scan","conditions",
@@ -2978,7 +2948,7 @@ window.TIANSHU_CLUES = [
   // Only return configuration flags. Never forward a phone number or private
   // editor diagnostics to the card summary, even when the receipt is malformed.
   function sessionFacts(d){
-    const role=d?.role==="edit"?"编辑身份":d?.role==="view"?"只读身份":"身份未确认";
+    const role=d?.role==="edit"?"所有者":"身份未确认";
     const flag=v=>typeof v==="boolean"?v:null;
     const phone=d?.boundPhone,bound=flag(d?.hasBoundPhone);
     const consistent=bound===true&&d.role==="edit"?
@@ -2987,9 +2957,9 @@ window.TIANSHU_CLUES = [
     const set=v=>v===true?"已设置":v===false?"未设置":"待核对";
     const hasBoundPhone=consistent?bound:null;
     return {identity:{name:"当前会话",role,trusted:d?.role==="edit"},
-      hasPassword:flag(d?.hasPassword),hasViewPassword:flag(d?.hasViewPassword),
-      hasBoundPhone,appVer,rows:[["当前会话",role],["编辑口令",set(d?.hasPassword)],
-        ["只读口令",set(d?.hasViewPassword)],["找回手机",hasBoundPhone===true?"已配置，归属未验证":hasBoundPhone===false?"未配置":"待核对"],
+      hasPassword:flag(d?.hasPassword),
+      hasBoundPhone,appVer,rows:[["当前会话",role],["所有者口令",set(d?.hasPassword)],
+        ["找回手机",hasBoundPhone===true?"已配置，归属未验证":hasBoundPhone===false?"未配置":"待核对"],
         ["服务端版本",appVer||"未知"]]};
   }
   // 普通键下敏感字符串值脱敏（与 phoenix-sensitive.mjs 同口径的内联版）。
@@ -3525,9 +3495,9 @@ window.TIANSHU_CLUES = [
     var statusRows=[
       [trading?"ok":"warn",trading?"交易时段 · 重点行情拉取中":"非交易时段 · 保留最近交易日结果",
        "交易日 "+(tradeDate||"未知")+" · 指数时点 "+timeText(at)],
-      [d.wecomReady||d.feishuSecReady?"ok":"warn",
-       (d.wecomReady||d.feishuSecReady)?"飞书通道已配置":"飞书通道未确认配置",
-       "私密 "+(d.feishuSecMask||"未配置")+" · 公共 "+(d.feishuMask||"未配置")+"（掩码）"],
+      [d.feishuSecReady===true?"ok":"warn",
+       d.feishuSecReady===true?"私密飞书运行就绪":"私密飞书未确认就绪",
+       "所有者绑定与投递记录请在推送页核对"],
       ["ok","推送节流状态","今日已发 "+fmtNum(d.pushGov&&d.pushGov.sentToday!=null?d.pushGov.sentToday:
         d.pushGov&&d.pushGov.today)+" · 上限 "+fmtNum(d.pushGov&&(d.pushGov.cap!=null?d.pushGov.cap:d.pushGov.limit))],
       [funded.length?"ok":"warn","板块资金","资金已核 "+funded.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
@@ -3648,7 +3618,7 @@ window.TIANSHU_CLUES = [
     return {limit:data.limit,starred:starred,selfSubs:subs};
   }
   var watchContext={
-    get role(){var x=readSelection();return x.market?.raw?.sessionRole||(x.identity?.trusted?"edit":"view")},
+    get role(){var x=readSelection();return x.market?.raw?.sessionRole||(x.identity?.trusted?"edit":null)},
     api:sessionRequest
   };
   var watchPending=false;
@@ -4180,7 +4150,7 @@ window.TIANSHU_CLUES = [
             workbench:wb,positionEvidence,raw:d,
             riskCenter:(function(){
               var rc=r[6];
-              if(rc.status==="empty")return {state:"unjudged",reason:"只读身份不读取交叉风险证据"};
+              if(rc.status==="empty")return {state:"unjudged",reason:"所有者身份未确认，未读取交叉风险证据"};
               if(rc.status==="error")return {state:"unjudged",reason:rc.error&&rc.error.message||"交叉风险证据未接通"};
               var v=rc.data&&rc.data.result;
               if(!v||v.mode!=="research-risk-center-readonly"||v.canTrade!==false||v.canNotify!==false||
@@ -4201,7 +4171,7 @@ window.TIANSHU_CLUES = [
               var rc=r[6];
               if(rc.status!=="error"){
                 var v=rc.data&&rc.data.result;
-                if(rc.status==="empty")errs.push("交叉风险证据未判定：只读身份不读取");
+                if(rc.status==="empty")errs.push("交叉风险证据未判定：所有者身份未确认，未读取");
                 else if(!v||v.mode!=="research-risk-center-readonly"||v.canTrade!==false||
                   v.canNotify!==false||!Array.isArray(v.supports)||!Array.isArray(v.contra)||
                   !Array.isArray(v.missing))errs.push("交叉风险证据未判定：格式待核对");
@@ -4437,8 +4407,7 @@ window.TIANSHU_CLUES = [
             level:a.minimumPriority==="P3"?"全部信号":"只推重要（"+(a.minimumPriority||"P3")+" 及以上）",
             quiet:q.enabled?("夜间静默（"+q.start+"–"+q.end+"）"):"不静默",
             cap:a.maxOrdinaryPerDay!=null?a.maxOrdinaryPerDay:40,
-            digest:"冷却 "+a.cooldownMinutes+" 分钟",
-            channel:"按通道路由设置"},
+            digest:"冷却 "+a.cooldownMinutes+" 分钟"},
           policy,assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:watchView?.starred,selfSubs:watchView?.selfSubs,watchLimit:watchView?.limit,
           feishu:channelSummary(feishu),assistantState:r[4].status!=="error"?r[4].data:null,
@@ -4615,21 +4584,16 @@ window.TIANSHU_CLUES = [
           env.status, env.error, env.sourceAt);
       });
     },
-    bootstrap: function(){
-      var auth=API.auth.me();
-      // The server remains authoritative. A missing or read-only identity must
-      // not start private work or turn expected denials into startup errors.
-      function editorRead(read){
-        return auth.then(function(r){
-          return CFG.mode!=="live"||r.data?.identity?.trusted===true?read(r.data?.identity):
-            envelope(null,"empty",{code:"READ_ONLY",message:"需要编辑身份"});
-        });
-      }
-      return Promise.all([API.market(), API.opportunities(), editorRead(()=>API.holdings()),
-        editorRead(identity=>API.risk(identity)), editorRead(()=>API.review()),
-        editorRead(()=>API.pushLog()), editorRead(()=>API.pushPrefs()),
-        auth.then(r=>API.diagnostics(r.data?.identity)),auth,
-        API.auctionReview(),editorRead(()=>API.research.news())])
+    bootstrap: async function(){
+      // The demo is a display option for an authenticated owner. It must not
+      // bypass the login gate or turn a missing credential into an identity.
+      var auth=CFG.mode==="live"?await API.auth.me():
+        await liveGet(CFG.endpoints.auth,"auth.me()",sessionFacts);
+      if(auth.status!=="ok"||auth.data?.identity?.trusted!==true)return null;
+      if(CFG.mode!=="live")auth=await API.auth.me();
+      return Promise.all([API.market(),API.opportunities(),API.holdings(),
+        API.risk(auth.data.identity),API.review(),API.pushLog(),API.pushPrefs(),
+        API.diagnostics(auth.data.identity),auth,API.auctionReview(),API.research.news()])
         .then(function(r){
           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
             review: r[4], pushLog: r[5], pushPrefs: r[6], diagnostics: r[7], auth: r[8],
@@ -4749,19 +4713,6 @@ window.TIANSHU_CLUES = [
       if (CFG.mode !== "live") MOCK.logs.unshift(entry);
       return writeResult("addPushLog()");
     },
-    testPush: function(){
-      if (CFG.mode === "live")
-        return livePost(CFG.endpoints.testPush,{confirm:true},"testPush").then(function(r){
-          // A tab read started during the POST may still have the pre-test log.
-          for(const suffix of ["?n=200","?n=200&only=accepted"])
-            pendingReads.delete((CFG.apiBase||"")+CFG.endpoints.pushLog+suffix);
-          if(r.status==="error")return r;
-          if(r.data.ok!==true||r.data.gatewayStatus!=="accepted")
-            return envelope(r.data,"error",{code:"UNCONFIRMED",message:"测试推送结果未确认，请先回读日志，勿盲目重发"});
-          return r;
-        });
-      return mockEnv({ ok: true, simulated: true, note: "原型模拟，未真实发送" }, 400);
-    },
     riskCheck: function(confirmed){
       if (CFG.mode !== "live") return mockEnv({ warnings: 1, simulated: true }, 1200);
       if(!confirmed)return API.risk().then(function(env){
@@ -4793,15 +4744,15 @@ window.TIANSHU_CLUES = [
       me: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.me()", function(d){
           if(!d||typeof d!=="object")return null;
-          return {...sessionFacts(d),feishuReady:d.feishuReady===true,devices:[]};
+          return {...sessionFacts(d),feishuSecReady:d.feishuSecReady===true,devices:[]};
         });
         return mockEnv({ identity: MOCK.identity, devices: MOCK.devices });
       },
       /* 改密：沿原机制 POST /api/lock/change {password,newPassword,role,otpToken?}；
-         非本机且私密飞书就绪时后端回 OTP_REQUIRED，须先 forgot(purpose=change-password)+verifyCode 取 otpToken */
+         改密必须通过私密飞书验证，须先 forgot(purpose=change-password)+verifyCode 取 otpToken */
       changePassword: function(kind, cur, next, otpToken){
+        if(kind!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"所有者身份未核验"}));
         if (CFG.mode !== "live") return writeResult("auth.changePassword(" + kind + ")");
-        if(kind!=="view"&&kind!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效口令身份"}));
         var body={ role: kind, password: cur||"", newPassword: next||"" };
         if(otpToken)body.otpToken=otpToken;
         return livePost(CFG.endpoints.lockChange, body, "auth.changePassword()");
@@ -4831,44 +4782,35 @@ window.TIANSHU_CLUES = [
         });
       },
       devices: function(){
-        if (CFG.mode === "live")
-          return Promise.all([liveGet(CFG.endpoints.lockDevices,"auth.devices()"),
-                              livePost(CFG.endpoints.pendingList,{},"auth.pendingList()")])
-          .then(function(r){
-            if(r[0].status==="error")return r[0];
-            if(!Array.isArray(r[0].data?.items))return envelope(null,"error",{message:"设备列表未确认"});
-            var items=r[0].data.items;
-            var devs=items.map(function(d){return { id:d.id, name:d.name||"未命名设备",
-              meta:(d.role==="edit"?"编辑":"只读")+" · "+(d.ip||"IP未知")+" · "+(d.at||(d.ts?new Date(d.ts).toLocaleString("zh-CN"):"时间未知")),
-              st:"ok", act:"revoke" };});
-            var pendingKnown=r[1].status!=="error"&&Array.isArray(r[1].data?.list);
-            var pend=pendingKnown?r[1].data.list:[];
-            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, ts:d.ts, name:d.name,
-              meta:"待批准 · "+(d.ip||"IP未知")+" · "+(d.at||""), st:"warn", act:"pending" });});
-            return envelope({ devices:devs, pendingKnown:pendingKnown }, "ok");
-          });
-        return mockEnv({ devices: MOCK.devices });
+        if(CFG.mode!=="live")return mockEnv({devices:MOCK.devices});
+        return liveGet(CFG.endpoints.lockDevices,"auth.devices()").then(function(r){
+          if(r.status==="error")return r;
+          const items=r.data?.items;
+          if(r.data?.ok!==true||!Array.isArray(items)||items.some(d=>d?.role!=="edit"||
+            typeof d.id!=="string"||!/^[a-f0-9]{8}(?:[a-f0-9]{8})?$/.test(d.id))||
+            new Set(items.map(d=>d.id)).size!==items.length)
+            return envelope(null,"error",{message:"设备列表未确认"});
+          const devices=items.map(d=>({id:d.id,name:d.name||"未命名设备",
+            meta:"所有者 · "+(d.ip||"IP未知")+" · "+(d.at||(d.ts?new Date(d.ts).toLocaleString("zh-CN"):"时间未知")),
+            st:"ok",act:"revoke"}));
+          return envelope({devices},"ok");
+        });
       },
-      deviceAction: function(action, i, dev){
-        if (CFG.mode !== "live") {
-          var d = MOCK.devices[i];
-          if (action === "approve" && d) { d.meta = "受信 · 只读 · 刚刚批准（模拟）"; d.st = "ok"; d.act = "revoke"; }
-          if (action === "reject" || action === "revoke") MOCK.devices.splice(i, 1);
-          return writeResult("auth.deviceAction(" + action + ")");
+      deviceAction: function(action,i,dev){
+        if(CFG.mode!=="live"){
+          if(action==="revoke")MOCK.devices.splice(i,1);
+          return writeResult("auth.deviceAction("+action+")");
         }
-        if(!dev||!dev.id)return Promise.resolve(envelope(null,"error",{code:"NO_ID",message:"设备 id 缺失，未执行"}));
-        if(action==="revoke")return livePost(CFG.endpoints.lockRevoke,{id:dev.id},"auth.revoke()");
-        if(action==="approve"||action==="reject")
-          return livePost(CFG.endpoints.pendingApprove,{req:dev.req,allow:action==="approve",expectedTs:dev.ts,expectedName:dev.name},"auth.pendingApprove()");
-        if(action==="prune")return livePost(CFG.endpoints.lockDevices,{action:"prune",days:30},"auth.prune()");
+        if(action==="revoke"&&dev?.id)return livePost(CFG.endpoints.lockRevoke,{id:dev.id,confirm:true},"auth.revoke()");
+        if(action==="prune")return livePost(CFG.endpoints.lockDevices,{action:"prune",days:30,confirm:true},"auth.prune()");
         return Promise.resolve(notWired("auth.deviceAction("+action+")"));
       },
       genAuthCode: function(role){
+        if(role!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"所有者身份未核验"}));
         if (CFG.mode !== "live")
           return mockEnv({ code: String(Math.floor(100000 + Math.random() * 900000)),
             role: role, expiresInSec: 300, simulated: true });
-        if(role!=="view"&&role!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效授权身份"}));
-        return livePost(CFG.endpoints.authCode,{role:role},"auth.genAuthCode()").then(function(r){
+        return livePost(CFG.endpoints.authCode,{role:role,confirm:true},"auth.genAuthCode()").then(function(r){
           if(r.status==="error")return r;
           var d=r.data;
           if(d.role!==role||d.expMin!==5||typeof d.code!=="string"||!/^[1-9]\d{5}$/.test(d.code))
@@ -4890,9 +4832,7 @@ window.TIANSHU_CLUES = [
         if(otpToken)body.otpToken=otpToken;
         return livePost(CFG.endpoints.bindPhone,body,"auth.bindPhone()");
       },
-      switchIdentity: function(){return this.logout()},
       logout: function(){
-        if(CFG.mode!=="live")return writeResult("auth.logout()");
         return nativeSession().then(function(session){session.end();return envelope({ok:true},"ok")});
       }
     },
@@ -5004,7 +4944,7 @@ window.TIANSHU_CLUES = [
       scorePanel:async function(signal,editable){
         var module=await import("/nova/research-extensions.js");
         if(signal.aborted)return null;
-        return module.legacyBacktest({role:editable?"edit":"view",signal:signal,api:sessionRequest});
+        return module.legacyBacktest({role:editable?"edit":null,signal:signal,api:sessionRequest});
       },
       backtest: function(action){
         if(CFG.mode!=="live")return writeResult("research.backtest()");
@@ -5092,7 +5032,7 @@ window.TIANSHU_CLUES = [
           stock:readSelection().symbol,get state(){return readSelection().market?.raw},signal:signal});
       },
       collectExtra: function(kind){
-        // 三个已登记接口均为编辑身份 POST、会触发取数/计算：只在卡内显式点击时调用，导航/开卡不自动触发。
+        // 三个已登记接口均为所有者身份 POST、会触发取数/计算：只在卡内显式点击时调用，导航/开卡不自动触发。
         var spec={decision:[CFG.endpoints.decisionPipeline,{},"决策链"],
           breadth:[CFG.endpoints.eastmoneyBreadth,{},"市场宽度"],
           sector:[CFG.endpoints.sectorCapture,{directoryOnly:true},"板块关联目录"]}[kind];
@@ -5329,14 +5269,6 @@ window.TIANSHU_CLUES = [
     system: {
       readiness: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
-        const selection=readSelection();
-        if(selection.market?.raw?.sessionRole==="view"||selection.identity?.role==="只读身份"){
-          return liveGet(CFG.endpoints.auth,"lockStatus()").then(function(status){
-            if(status.status==="error")return status;
-            const message="只读会话仅核对身份与版本，系统就绪诊断需要编辑权限";
-            return envelope({session:status.data,partialErrors:[message]},"stale",{code:"INCOMPLETE",message});
-          });
-        }
         return Promise.all([
           liveGet(CFG.endpoints.readiness,"readiness()"),
           liveGet(CFG.endpoints.auth,"lockStatus()")
@@ -5519,7 +5451,7 @@ window.TIANSHU_CLUES = [
         C29:async function(){
           var selection=readSelection(),state=selection.market?.raw;
           // The authenticated state receipt survives an empty quote, but cannot supply a close batch.
-          if(selection.stateRole!=="edit"||(state&&state.sessionRole!=="edit"))return envelope(null,"empty",{message:"规则观察记录仅编辑身份可读。未运行规则。"});
+          if(selection.stateRole!=="edit"||(state&&state.sessionRole!=="edit"))return envelope(null,"empty",{message:"规则观察记录仅所有者身份可读。未运行规则。"});
           var scan=matchedCloseMarket(state);
           if(!scan?.historicalOnly||!/^[a-f0-9]{24}$/.test(scan.snapshotId)||!scan.day)
             return envelope(null,"empty",{message:"没有可核对的收盘批次，未运行规则。"});
@@ -5545,7 +5477,7 @@ window.TIANSHU_CLUES = [
           return liveGet(CFG.endpoints.auth,"lockStatus()").then(function(status){
             if(status.status==="error")return status;
             const d=status.data,files=d?.editableFiles,expected=readSelection().market?.raw?.sessionRole;
-            if(!["view","edit"].includes(d?.role)||expected&&expected!==d.role)
+            if(d?.role!=="edit"||expected&&expected!==d.role)
               return envelope(null,"error",{code:"IDENTITY",message:"会话身份发生变化，请刷新后核对"});
             const count=d.role==="edit"&&Array.isArray(files)&&files.every(f=>typeof f==="string"&&f.trim())&&new Set(files).size===files.length?files.length:null;
             return envelope({role:d.role,count},status.status);
@@ -5554,7 +5486,16 @@ window.TIANSHU_CLUES = [
         C35:function(){return API.system.releases()},
         C36:function(){return Promise.resolve(envelope({note:"外观与本机偏好仅本机保存（live 真实本机读取，非演示信封；不进后端、未同步云端）"},"ok"))},
         C37:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
-        C38:function(){return researchContext({day:"trade"}).then(function(ctx){
+        C38:function(){
+          function authorized(){
+            const selection=readSelection(),raw=selection.market?.raw;
+            return selection.stateRole==="edit"&&watchContext.role==="edit"&&
+              (!raw||raw.sessionRole==="edit");
+          }
+          function denied(){return envelope(null,"error",{code:"READ_ONLY",message:"请验证本人身份后读取雷达与异动"});}
+          if(!authorized())return Promise.resolve(denied());
+          return researchContext({day:"trade"}).then(function(ctx){
+          if(!authorized())return [denied()];
           return Promise.all([
             ctx.status!=="error"?
               liveGet(CFG.endpoints.radar+"?view=market-frame&day="+
@@ -5570,11 +5511,9 @@ window.TIANSHU_CLUES = [
             }),
             ctx.status!=="error"?liveGet(CFG.endpoints.radarReceiver+"?day="+
               encodeURIComponent(ctx.data.day),"radarReceiver()"):ctx,
-            // The editor-only endpoint returns locked:true for viewers. Never
-            // send that request from a public Radar view or retire its session.
-            readSelection().stateRole==="edit"&&watchContext.role==="edit"?liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()"):
-              Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"涨幅异动明细仅编辑身份可见"}))]);
+            liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()")]);
         }).then(function(r){
+            if(!authorized())return denied();
             if(r.every(function(e){return e.status==="error"}))return r[0];
             return partialEnvelope({radar:r[0].status!=="error"?r[0].data:null,
               fastMoves:r[1].status!=="error"?r[1].data:null,
@@ -5591,11 +5530,9 @@ window.TIANSHU_CLUES = [
       // C22, C33 and C34 keep the public part of their own readouts.
       if(["C21","C30","C31","C32","C35","C39"].includes(cardId)){
         var selected=readSelection(),role=selected.market?.raw?.sessionRole;
-        if(selected.stateRole!=="edit"||(role&&role!=="edit")||selected.identity?.role==="只读身份"){
+        if(selected.stateRole!=="edit"||(role&&role!=="edit")||selected.identity?.trusted!==true){
           const label=({"C31":"缓存记录","C32":"模型运行预检","C35":"发布收件箱","C39":"投资助手记录"})[cardId]||"研究记录";
-          const view=selected.stateRole==="view"||role==="view"||selected.identity?.role==="只读身份";
-          return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:label+"需要编辑权限，"+
-            (view?"当前只读会话仍有效":"请先刷新确认当前身份")}));
+          return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:label+"需要所有者权限，请先刷新确认当前身份"}));
         }
       }
       return fn().then(async function(env){
@@ -5722,10 +5659,10 @@ window.TIANSHU_CLUES = [
           /* 安全状态摘要：只显口令是否已设置等配置旗，不回显口令本身。 */
           rows=arr(env.data?.rows).slice();
           if(!rows.length)rows.push(["口令状态","未判定 · 身份回包未提供口令配置状态"]);
-          rows.push(["改密入口","账户安全 · 修改密码卡（编辑口令与只读口令分开修改）"],
-            ["验证码挑战",env.data?.feishuReady===true?
-              "私密通道已就绪，非本机改密须先过验证码挑战":
-              "未判定 · 私密通道未确认就绪，非本机改密可能无法完成验证码挑战"],
+          rows.push(["改密入口","账户安全 · 修改所有者口令"],
+            ["验证码挑战",env.data?.feishuSecReady===true?
+              "私密通道已就绪，改密须先通过验证码挑战":
+              "未判定 · 私密通道未确认就绪，无法完成改密验证码挑战"],
             ["口令回显","不回显、不缓存明文口令"]);
         // A large first child must not crowd all remaining receipts out of a 28-row summary.
         }else if(cardId==="C21"&&env.data.runtimeFacts){
@@ -5808,7 +5745,7 @@ window.TIANSHU_CLUES = [
           const installed=session?.installedSource;
           rows=sessionFacts(session).rows.concat([
             ["页面版本",pageVersion||"未知"],
-            ["部署提交",session?.role==="view"?"仅编辑可见":
+            ["部署提交",session?.role!=="edit"?"未核验":
               typeof installed==="string"&&/^(?!0{40}$)[a-f0-9]{40}$/.test(installed)?installed+"（启动清单声明）":"未知"]
           ]);
           if(env.data.readiness){
@@ -5913,6 +5850,11 @@ await TianShuAPI.prepareMarket();
 var boot = await TianShuAPI.bootstrap();
 // A locked/expired bootstrap can clear the view before navigation commits.
 if(!bootView || !bootView.isConnected)return;
+if(!boot){
+  document.body.textContent="所有者身份未核验，请重新登录。";
+  location.replace("/nova/index.html?fayoReturn=tianshu");
+  return;
+}
 function bootData(env, fallback){ return (env && env.status !== "error" && env.data) ? env.data : fallback; }
 var currentReceipt=boot.market?.stateReceipt||boot.market?.data?.raw;
 // The full-market publication clock is independent of index ticks and
@@ -6046,7 +5988,7 @@ var _risk = bootData(boot.risk, {}), RISK = _risk.risk || null, SIM = _risk.sim 
 var REVIEW_DAYS = bootData(boot.review, {}).days || [], reviewCases=bootData(boot.review,{}).cases;
 var logs = bootData(boot.pushLog, {}).logs || [];
 var _pp = bootData(boot.pushPrefs, {});
-var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "冷却 5 分钟", channel: "私密通道（默认）" });
+var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "冷却 5 分钟" });
 var mutedStocks = _pp.muted || {}, starredStocks = _pp.starred || {};
 var muteRevision=null,muteBusy=false;
 if(isLive()){
@@ -6196,9 +6138,9 @@ document.addEventListener("click",function(e){
 function openRecoveryPhone(){
   const controller=new AbortController(),signal=controller.signal,auth=TianShuAPI.auth;
   openModal("更换找回手机号（真实接口）",
-    "<p>仅更新找回标识，不验证号码所有权。需要核验时请通过私密飞书获取验证码。</p>"+
+    "<p>仅更新找回标识，不验证号码所有权。请通过私密飞书获取验证码。</p>"+
     "<fieldset id='bindFields' style='border:0;min-width:0'><div class='field'><label for='bindPhoneNum'>新手机号</label><input class='input num' type='tel' id='bindPhoneNum' maxlength='11' autocomplete='off'></div>"+
-    "<div class='field'><label for='bindPhonePwd'>当前编辑口令</label><input class='input' id='bindPhonePwd' type='password' autocomplete='off'></div></fieldset>"+
+    "<div class='field'><label for='bindPhonePwd'>当前所有者口令</label><input class='input' id='bindPhonePwd' type='password' autocomplete='off'></div></fieldset>"+
     "<p role='status' id='bindStatus'></p>","确认更换",null,true);
   const ok=$("#modalOk"),fields=$("#bindFields"),number=$("#bindPhoneNum"),password=$("#bindPhonePwd"),status=$("#bindStatus");
   let challenge=null,busy=false,uncertain=false;
@@ -6217,7 +6159,7 @@ function openRecoveryPhone(){
     try{
       const me=await auth.me();
       if(signal.aborted)return;
-      if(me.status!=="ok"||me.data?.identity?.trusted!==true){status.textContent="仅已登录的编辑可换绑，未提交";return}
+      if(me.status!=="ok"||me.data?.identity?.trusted!==true){status.textContent="请核验所有者身份后换绑，未提交";return}
       const token=challenge?.take();
       if(challenge&&!token){status.textContent="请先完成验证码核验";return}
       const phone=number.value;
@@ -6311,7 +6253,7 @@ document.addEventListener("click",function(e){
     var label=s.getAttribute("data-sim")||"";
     if(!isLive()){toast(label);return}
     if(label.indexOf("新增持仓")===0){
-      if(!editorMenu()){toast("仅编辑身份可新增持仓，未打开表单、未写入");return}
+      if(!editorMenu()){toast("仅所有者身份可新增持仓，未打开表单、未写入");return}
       openModal("新增持仓（真实接口）",
         "<p>写入 /api/holdings action=add。只登记申报持仓，不下单、不碰真实账户。</p>"+
         "<div class='field' style='margin-top:10px'><label>股票代码（6位）</label><input class='input num' id='addHoldCode' maxlength='6' placeholder='例如 600000'></div>"+
@@ -6321,7 +6263,7 @@ document.addEventListener("click",function(e){
           var code=($("#addHoldCode")||{}).value||"",cost=+((($("#addHoldCost")||{}).value)||0),
               shares=+((($("#addHoldShares")||{}).value)||0);
           if(!/^\d{6}$/.test(code)||!(cost>0)||!(shares>0)){toast("请填 6 位代码、正成本价与股数，未写入");return}
-          if(!editorMenu()){toast("身份已变化为只读，未写入");return}
+          if(!editorMenu()){toast("身份已失效，未写入");return}
           beginNewsBookRead();
           var env=await TianShuAPI.holdingsAction("add",{code:code,cost:cost,shares:shares});
           if(env.status==="error"){toast(env.error.message);return}
@@ -6330,7 +6272,7 @@ document.addEventListener("click",function(e){
       return;
     }
     if(label.indexOf("静默")===0){
-      if(!editorMenu()||!muteRevision||muteBusy){toast("请以编辑身份刷新申报资产簿");return}
+      if(!editorMenu()||!muteRevision||muteBusy){toast("请以所有者身份刷新申报资产簿");return}
       const revision=muteRevision;
       if(!HOLDINGS.length){quickDeclaration(revision);return}
       var opts=HOLDINGS.map(function(hh){var st=STOCKS[hh.s];
@@ -6371,10 +6313,10 @@ document.addEventListener("click",function(e){
       return;
     }
     if(name.indexOf("清空")===0){
-      if(!editorMenu()){toast("仅编辑身份可清空持仓资产簿，未执行");return}
+      if(!editorMenu()){toast("仅所有者身份可清空持仓资产簿，未执行");return}
       confirmWrite("清空持仓资产簿","调用 /api/holdings action=clear，清空全部申报持仓登记。不下单、不碰真实账户，但登记不可轻易恢复。",
         "确认清空",function(){
-          if(!editorMenu())return {status:"error",error:{message:"身份已变化为只读，未清空"}};
+          if(!editorMenu())return {status:"error",error:{message:"身份已失效，未清空"}};
           beginNewsBookRead();
           return TianShuAPI.holdingsAction("clear",{})});return;
     }
@@ -6383,11 +6325,10 @@ document.addEventListener("click",function(e){
     }
     if(name.indexOf("撤销设备")===0){go("account","deviceList");return}
     if(name.indexOf("清理旧设备")===0){
-      confirmWrite("清理旧设备","清理30天未活跃设备、重复指纹和重复占位记录，待批准与撤销请在设备列表逐台确认。",
+      confirmWrite("清理旧设备","清理30天未活跃设备、重复指纹和重复占位记录，撤销请在设备列表逐台确认。",
         "确认清理",function(){return TianShuAPI.auth.deviceAction("prune",-1,{id:"prune"})});return;
     }
     if(name.indexOf("更换口令")===0){go("account","pwdCard");toast("在修改密码卡完成验证码挑战后提交");return}
-    if(name.indexOf("测试推送")===0){go("push","channelCard");toast("测试推送在通道卡二次确认后实发");return}
     if(name.indexOf("保存源码")===0||name.indexOf("确认发布")===0||
        name.indexOf("写磁盘缓存")===0||name.indexOf("导入")===0){
       var cardId=name.indexOf("保存源码")===0?"C34":name.indexOf("确认发布")===0?"C35":
@@ -6545,7 +6486,7 @@ function renderPaperSummary(sim){
 }
 function openPaperBook(maintenance){
   var key=$("#paperChoice").value;
-  if(!editorMenu()||!["pool","pre"].includes(key)){toast("请以编辑身份重新读取模拟账户");return}
+  if(!editorMenu()||!["pool","pre"].includes(key)){toast("请以所有者身份重新读取模拟账户");return}
   location.href="/nova/index.html#/assets/paper?focus="+(maintenance?"maintenance-":"")+key;
 }
 function applyQuoteData(data){
@@ -6554,7 +6495,7 @@ function applyQuoteData(data){
     if(data.raw?.sessionRole!=="edit"){showHoldingCheck("");showDeclarationTerms("")}
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
       RISK=null;_risk={};HOLDINGS=[];riskReloadSeq++;$("#riskReload").disabled=false;renderOpeningRisk09();
-      newsBookTurn++;newsBook=null;newsTurn++;newsPanel=null;clearNewsLinks();$("#card-C19 .list").textContent="仅编辑可见";$("#reviewNews")?.remove();muteRevision=null;mutedStocks={};
+      newsBookTurn++;newsBook=null;newsTurn++;newsPanel=null;clearNewsLinks();$("#card-C19 .list").textContent="仅所有者可见";$("#reviewNews")?.remove();muteRevision=null;mutedStocks={};
       $("#muteStatus").textContent="";$("#exceptionList").textContent="";renderMutedHoldings();
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskCenterBox","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
     }
@@ -6774,7 +6715,7 @@ function syncPushButtons(){
 async function toggleMute(si){
   if(isLive()){
     if(muteBusy)return;
-    if(!editorMenu()||!muteRevision){toast("请以编辑身份刷新申报资产簿");return}
+    if(!editorMenu()||!muteRevision){toast("请以所有者身份刷新申报资产簿");return}
     var row=HOLDINGS.find(h=>h.code===STOCKS[si]?.code);
     if(!row){toast("仅能调整已申报持仓的提醒");return}
     muteBusy=true;
@@ -7199,7 +7140,7 @@ async function renderPools(append){
   if(!current())return; /* 晚响应不得覆盖新选择 */
   if(env.status==="error"){
     if(prior&&env.data?.status==="snapshot-changed")return renderPools();
-    $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅编辑可见":env.error.code==="LOCKED"?"已锁定":
+    $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅所有者可见":env.error.code==="LOCKED"?"已锁定":
       env.data?.status==="not-ready"?"未发布":env.error.code==="NOT_READY"?"未判定":"读取失败";
     if(env.error.code==="ARCHIVE_INVALID")$("#poolStamp").textContent="原档异常";
     var withdrawn=prior&&p.id==="matches"&&["ARCHIVE_INVALID","NOT_READY","REJECTED"].includes(env.error.code);
@@ -7799,7 +7740,7 @@ function renderPrefState(){
     node.querySelector("div").textContent=policy?policy.details:"";
   });
   if(isLive()&&(!editorMenu()||!_pp.prefs)){
-    $("#prefStamp").textContent=editorMenu()?"设置未读取":"仅编辑可见";
+    $("#prefStamp").textContent=editorMenu()?"设置未读取":"仅所有者可见";
     $("#prefStamp").className="stamp";
     $("#prefStateText").textContent=editorMenu()?"未取得推送偏好，请重新读取。":"当前身份不读取推送设置。";
     $("#capUsage").textContent="未知";
@@ -7828,9 +7769,8 @@ $("#prefForm").addEventListener("submit",async function(e){
   if(prefUnavailable())return;
   var next={level:$("#prefLevel").value,quiet:$("#prefQuiet").value,
     cap:$("#prefCap").valueAsNumber,
-    digest:$("#prefDigest").value,channel:$("#prefChannel").value};
+    digest:$("#prefDigest").value};
   if(isLive()){
-    delete next.channel;
     Object.keys(next).forEach(k=>{if(next[k]===pushPrefs[k])delete next[k]});
     if(!Object.keys(next).length){toast("设置未变化");return}
   }
@@ -7842,13 +7782,12 @@ $("#prefForm").addEventListener("submit",async function(e){
   toast("推送偏好已保存"+(TIANSHU_CONFIG.mode==="live"?"（investmentAssistant）":"（模拟）")+"："+pushPrefs.level+" · "+pushPrefs.quiet+" · 每日上限 "+pushPrefs.cap+" 条");
 });
 function initPrefForm(){
-  var lv=$("#prefLevel"),qt=$("#prefQuiet"),cp=$("#prefCap"),dg=$("#prefDigest"),ch=$("#prefChannel"),on=$("#prefOn");
+  var lv=$("#prefLevel"),qt=$("#prefQuiet"),cp=$("#prefCap"),dg=$("#prefDigest"),on=$("#prefOn");
   function setSel(el,val){if(!el)return;for(var i=0;i<el.options.length;i++)if(el.options[i].value===val||el.options[i].text===val){el.selectedIndex=i;return}
     if(isLive()&&val){var option=new Option(val,val,true,true);option.disabled=true;option.dataset.stored="1";el.add(option);el.selectedIndex=el.options.length-1;}
   }
   if(isLive()){
     $("#prefForm").querySelectorAll("option[data-stored]").forEach(el=>el.remove());
-    ch.disabled=true;
     for(var opt of qt.options)if(opt.value==="仅交易时段发送")opt.disabled=true;
   }
   if(prefUnavailable()){
@@ -7856,13 +7795,13 @@ function initPrefForm(){
     if(on)on.disabled=true;
     if(!editorMenu()||!_pp.prefs){
       if(on){on.checked=false;on.indeterminate=true}
-      [lv,qt,dg,ch].forEach(function(el){if(el)el.selectedIndex=-1});
+      [lv,qt,dg].forEach(function(el){if(el)el.selectedIndex=-1});
       if(cp)cp.value="";
       return;
     }
   }
   if(on){on.disabled=prefSaving||prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
-  setSel(lv,pushPrefs.level);setSel(qt,pushPrefs.quiet);setSel(dg,pushPrefs.digest);setSel(ch,pushPrefs.channel);
+  setSel(lv,pushPrefs.level);setSel(qt,pushPrefs.quiet);setSel(dg,pushPrefs.digest);
   if(cp&&pushPrefs.cap!=null)cp.value=pushPrefs.cap;
 }
 initPrefForm();
@@ -7886,7 +7825,7 @@ if(isLive()){
 f=f||"all";
 var rows=visible.filter(function(l){return f==="all"||l.st===f}).map(function(l,i){
 var tag=l.st==="ok"?"green":l.st==="fail"?"red":"amber";
-var act=isLive()?(l.noticeId?"<button class='btn small' data-plan-receipt='"+visible.indexOf(l)+"'>核对原计划</button>":""):l.st==="fail"?"<button class='btn small' data-retry='"+logs.indexOf(l)+"'>明确失败 · 退避重试</button>":
+var act=isLive()?(l.noticeId?"<button class='btn small' data-plan-receipt='"+visible.indexOf(l)+"'>核对原计划</button>":""):
   l.st==="unknown"?"<button class='btn small' data-check='"+logs.indexOf(l)+"'>查状态（不重发）</button>":"";
 return "<tr><td class='num'>"+esc(l.t)+"</td><td><b>"+esc(l.stock)+"</b><div class='small muted'>"+esc(l.msg)+"</div></td>"+
 "<td>"+esc(l.ch)+"</td><td><span class='tag "+tag+"'>"+esc(l.stText)+"</span></td>"+
@@ -7921,7 +7860,7 @@ renderLogs(b.getAttribute("data-f"),logs,boot.pushLog?.error?.message);
 });
 async function readActiveLog(b){
  const filter=b.getAttribute("data-f"),version=++logReadVersion;
- if(!editorMenu()||!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
+ if(!editorMenu()||!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要所有者身份");return;}
  const accepted=filter==="ok";
  renderLogs(filter,[],accepted?"正在核对网关受理记录…":"正在核对推送流水…");
  const fresh=await TianShuAPI.pushLog(accepted,true);
@@ -7937,19 +7876,12 @@ async function readActiveLog(b){
  renderPrefState();return fresh.status!=="error";
 }
 $("#logRows").addEventListener("click",function(e){
-  if(TIANSHU_CONFIG.mode==="live"&&(e.target.closest("[data-retry]")||e.target.closest("[data-check]"))){
-    toast("live：未知/失败不盲目重发，请查后端推送日志状态（受理≠送达）");return}
 var chk=e.target.closest("[data-check]");
 if(chk){
   openModal("结果未知：先查状态，不重发","<p>超时 / 断网不必然证明未发送，消息可能已经发出。</p>"+
-   "<p style='margin-top:8px'>正式流程先查原幂等键、发送日志与平台回执确认结果；确认明确未发送后才按原规则补发，避免重复消息。此处不提供不受保护的立即重发。</p>","知道了",null);
+   "<p style='margin-top:8px'>正式流程先查原幂等键、发送日志与平台回执确认结果；不重复发送。</p>","知道了",null);
   return;
 }
-var b=e.target.closest("[data-retry]");if(!b)return;
-var l=logs[+b.getAttribute("data-retry")];
-l.st="queue";l.stText="重试排队中 · 第 1 次退避补发（明确失败才补发）";renderLogs();
-toast("明确失败已进入退避重试队列（模拟）");
-setTimeout(function(){l.st="ok";l.stText="平台已受理（重试后 · 演示回执，非送达证明）";renderLogs();toast("重试后平台已受理（模拟），受理不等于送达")},2600);
 });
 
 function setChain(step){
@@ -7991,7 +7923,7 @@ $("#simTrigger").addEventListener("click",function(){
     setTimeout(function(){
       setChain(4);
       var entry={t:clock(new Date()),stock:s.name,msg:"自动触发 · "+sc.msg,
-        ch:pushPrefs.channel.indexOf("公共")>-1?"公共":"私密",
+        ch:"私密",
         st:"queue",stText:"排队中 · 串行发送"};
       TianShuAPI.addPushLog(entry);if(logs.indexOf(entry)<0)logs.unshift(entry);renderLogs();
       setTimeout(function(){
@@ -8003,51 +7935,8 @@ $("#simTrigger").addEventListener("click",function(){
     },700);
   },700);
 });
-$("#testPush").addEventListener("click",function(){
-  var live=TIANSHU_CONFIG.mode==="live";
-  if(live&&!editorMenu()){toast("测试推送需要编辑权限");return}
-  openModal("测试推送确认",live?
-    "<p>确认后将尝试向飞书私密通道实发一条测试消息。通道未配置时无法发送。取消不会发送。</p><p>如果结果未知，请先核对推送记录，避免重复发送。</p>":
-    "<p>演示模式只在模拟记录中留痕，不发送飞书消息。</p>",
-  live?"确认实发一条":"确认测试（模拟）",async function(){
-    if(live){
-      const button=$("#testPush"),receipt=$("#privateProbeReceipt");
-      const current=()=>button?.isConnected&&receipt?.isConnected&&editorMenu()&&BOOT_AUTH.identity?.trusted===true;
-      if(!current()||button.disabled)return;
-      button.disabled=true;
-      receipt.hidden=false;
-      receipt.textContent="正在等待私密通道回执，请勿重复发送。";
-      try{
-        const {privateProbeReadout}=await import("/nova/push-log-readout.mjs");
-        if(!current())return;
-        const env=await TianShuAPI.testPush();
-        if(!current())return;
-        const view=privateProbeReadout(env.data,env.status==="ok");
-        receipt.textContent=view.line;
-        toast(view.msg);
-        // A refusal and a lost response can also create a durable record.
-        const refreshed=await readActiveLog($("#logTabs button.active"));
-        if(current()&&refreshed===false)receipt.textContent+=" 流水更新失败，请重新读取，勿重复发送。";
-      }catch{
-        if(current())receipt.textContent="自检回执或流水未核实，请先核对飞书和投递记录，勿重复发送。";
-      }finally{
-        if(current())button.disabled=false;
-      }
-    }else{
-      const env=await TianShuAPI.testPush();
-      if(env.status==="error"){toast(env.error.message);return}
-      var entry={t:clock(new Date()),stock:"通道自检",msg:"测试推送",ch:"私密",st:"ok",
-        stText:"平台已受理（模拟 · 未真实发送）"};
-      TianShuAPI.addPushLog(entry);if(logs.indexOf(entry)<0)logs.unshift(entry);
-      renderLogs();toast("测试推送已模拟完成，未真实发送");
-    }
-  },true);
-});
-$("#changeChannel").addEventListener("click",async function(){
-if(!isLive()){
- openModal("变更飞书通道","<p>变更需旧密码或验证码证明；新私密机器人先发 5 分钟确认码，确认后才落盘。密钥不回显。</p>"+
- "<p style='margin-top:8px'>演示模式仅演示流程，不收集真实通道信息。</p>","知道了",null);return;
-}
+$("#readChannel").addEventListener("click",async function(){
+if(!isLive()){toast("演示模式不读取通道状态。");return}
 if(!editorMenu()||this.disabled)return;
 this.disabled=true;
 try{
@@ -8057,16 +7946,13 @@ try{
   _pp.feishu=status;
   renderChannels(status);
   if(status?.revision==null){toast("通道配置待核验，请重新读取。");return}
-  var rows=status.rows.map(([label,value])=>esc(label)+"："+esc(value)).join("<br>");
-  openModal("飞书通道 · 版本 "+status.revision,"<p>"+rows+"</p>"+
-    "<p>配置状态不代表送达。进入原设置页后重新读取，变更需单独验证和确认。</p>",
-    "进入通道设置",function(){if(editorMenu())location.assign("/nova/index.html#/settings/channels")});
+  toast("已读取私密飞书配置状态");
 }finally{this.disabled=!editorMenu()}
 });
 
 function renderChannels(status){
   var card=$("#channelCard"),dds=card.querySelectorAll("dl.kv dd");
-  for(var i=0;i<2;i++)dds[i].textContent=editorMenu()?(status?.rows[i][1]||"配置状态待核验"):"仅编辑可见";
+  for(var i=0;i<dds.length-1;i++)dds[i].textContent=editorMenu()?(status?.rows?.[i]?.[1]||"配置状态待核验"):"身份待核验";
   card.querySelector(".stamp").textContent=editorMenu()&&status?.revision!=null?"配置版本 "+status.revision:"未核验";
 }
 
@@ -8386,35 +8272,25 @@ $("#runAllDetect").addEventListener("click",function(){
 });
 
 /* ---------- 账户安全 ---------- */
-var pwdKind="编辑口令",pwdRole="edit",pwdBusy=false,pwdTurn=0,_otpTicket=null;
+var pwdBusy=false,pwdTurn=0,_otpTicket=null;
 function clearPasswordInputs(){
   ["pwdCur","pwdNew","pwdNew2","pwdCode"].forEach(function(id){$("#"+id).value=""});
 }
 if(isLive()){
   const form=$("#pwdForm"),notice=$("#pwdLiveNotice");
   notice.querySelector("b").textContent="口令安全提醒：";
-  notice.lastChild.nodeValue="确认后将向服务端提交口令变更。只读口令也须用当前编辑口令验证。";
-  form.querySelector("label[for=pwdCur]").textContent="当前编辑口令";
+  notice.lastChild.nodeValue="修改口令需要当前口令和私密飞书验证码。";
+  form.querySelector("label[for=pwdCur]").textContent="当前所有者口令";
   form.querySelector("label[for=pwdCode]").textContent="私密飞书验证码（按服务端要求）";
   $("#pwdNew").placeholder="至少 8 位";
   $("#pwdCode").placeholder="6 位验证码";
   $("#pwdMockOnly").hidden=true;
-  $("#pwdCard .card-src").textContent="数据入口：POST /api/lock/change · 编辑身份";
+  $("#pwdCard .card-src").textContent="数据入口：POST /api/lock/change · 所有者身份";
   if(!editorMenu()){
     $$("#pwdCard input,#pwdCard button").forEach(function(el){el.disabled=true});
-    notice.lastChild.nodeValue="只有编辑身份可修改口令。";
+    notice.lastChild.nodeValue="只有所有者身份可修改口令。";
   }
 }
-$("#pwdTabs").addEventListener("click",function(e){
-  var b=e.target.closest("[data-pwd]");if(!b||pwdBusy||b.disabled)return;
-  var role=b.dataset.secretRole;
-  if(role!=="edit"&&role!=="view")return;
-  if(role!==pwdRole){clearPasswordInputs();_otpTicket=null;pwdTurn++;}
-  pwdRole=role;
-  $$("#pwdTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
-  pwdKind=b.getAttribute("data-pwd");
-  $$(".pwdKind").forEach(function(el){el.textContent=pwdKind});
-});
 $("#sendCode").addEventListener("click",async function(){
   if(pwdBusy||isLive()&&!editorMenu())return;
   var btn=this,left=60,turn=++pwdTurn;btn.disabled=true;
@@ -8427,7 +8303,7 @@ $("#sendCode").addEventListener("click",async function(){
     var delivery=await TianShuAPI.auth.otpDelivery("change-password",_otpTicket);
     if(turn!==pwdTurn){btn.disabled=false;return}
     toast(delivery.status==="error"?"验证码投递状态未知":"验证码请求已提交，送达请核对私密飞书");
-  }else toast("验证码已发送到找回手机（模拟，未真实发送）");
+  }else toast("验证码请求已模拟，未真实发送");
   var iv=setInterval(function(){
     btn.textContent=left+" 秒后重发";left--;
     if(left<0){clearInterval(iv);btn.disabled=false;btn.textContent="发送验证码"}
@@ -8435,20 +8311,20 @@ $("#sendCode").addEventListener("click",async function(){
 });
 $("#pwdForm").addEventListener("submit",function(e){
   e.preventDefault();
-  var live=isLive(),role=pwdRole,label=pwdKind,turn=pwdTurn,ticket=_otpTicket;
+  var live=isLive(),role="edit",label="所有者口令",turn=pwdTurn,ticket=_otpTicket;
   if(pwdBusy||live&&!editorMenu())return;
   var cur=$("#pwdCur").value,n1=$("#pwdNew").value,n2=$("#pwdNew2").value,code=$("#pwdCode").value;
   if(!cur||!n1||!live&&!code){toast("请填写当前口令与新口令");return}
   if(n1.length<8){toast("新口令至少 8 位");return}
   if(n1!==n2){toast("两次输入的新口令不一致");return}
-  if(live&&(ticket||code||BOOT_AUTH.feishuReady)&&(!ticket||!/^\d{6}$/.test(code))){
+  if(live&&(!ticket||!/^\d{6}$/.test(code))){
     toast("请先请求并填写有效的私密飞书验证码");return;
   }
   clearPasswordInputs();_otpTicket=null;
   openModal("确认修改"+label,"<p>修改后已有设备授权可能失效。</p>"+
    (live?"<p>本次将向服务端提交口令变更。</p>":"<p>原型只模拟，不发送、不保存。</p>"),
    live?"确认修改":"确认修改（模拟）",async function(){
-     if(pwdBusy||turn!==pwdTurn||role!==pwdRole||live&&!editorMenu())return;
+     if(pwdBusy||turn!==pwdTurn||live&&!editorMenu())return;
      pwdBusy=true;
      try{
        var otpToken=null;
@@ -8465,11 +8341,7 @@ $("#pwdForm").addEventListener("submit",function(e){
        if(saved?.ok!==true||saved.role!==role||saved.purpose!=="change-password"||typeof saved.unchanged!=="boolean"){
          toast("口令变更回执不符，请重新核对账户");return;
        }
-       if(role==="edit"&&!saved.unchanged){await TianShuAPI.auth.logout();return}
-       if(role==="view"){
-         var latest=await TianShuAPI.auth.me();
-         if(!latest.data?.identity?.trusted||latest.data.hasViewPassword!==true){toast("只读口令设置状态未确认");return}
-       }
+       if(!saved.unchanged){await TianShuAPI.auth.logout();return}
        toast(saved.unchanged?label+"未变化":label+"已更新");
      }finally{pwdBusy=false}
    },true);
@@ -8477,26 +8349,24 @@ $("#pwdForm").addEventListener("submit",function(e){
 
 var deviceRead=0,deviceBusy=false;
 function deviceStamp(unknown){
-  var stamp=$("#deviceCard .stamp"),pending=devices.filter(function(d){return d.act==="pending"}).length;
-  stamp.textContent=unknown?unknown:pending?pending+" 台待批准":"无待批准";
-  stamp.className="stamp "+(unknown||pending?"warn":"ready");
+  var stamp=$("#deviceCard .stamp");
+  stamp.textContent=unknown||("已授权 "+devices.length+" 台");
+  stamp.className="stamp "+(unknown?"warn":"ready");
 }
 function resetDevices(message){
   devices=[];
-  deviceStamp(editorMenu()?"待审批未确认":"需要编辑身份");
-  $("#deviceList").textContent=editorMenu()?message:"需要编辑身份";
+  deviceStamp(editorMenu()?"设备待核验":"需要所有者身份");
+  $("#deviceList").textContent=editorMenu()?message:"需要所有者身份";
 }
-function renderDevices(pendingUnknown){
-  deviceStamp(pendingUnknown?"待审批未确认":"");
-  if(isLive()&&!editorMenu()){$("#deviceList").textContent="需要编辑身份";return}
+function renderDevices(){
+  deviceStamp();
+  if(isLive()&&!editorMenu()){$("#deviceList").textContent="需要所有者身份";return}
   $("#deviceList").innerHTML=devices.map(function(d,i){
     var btns="";
-    if(d.act==="pending")btns="<button class='btn small primary' data-dev-ok='"+i+"'>批准</button> <button class='btn small danger' data-dev-no='"+i+"'>拒绝</button>";
     if(d.act==="revoke")btns="<button class='btn small danger' data-dev-revoke='"+i+"'>撤销</button>";
     return "<div class='list-item'><span class='dot "+d.st+"'></span><div style='flex:1'><b>"+esc(d.name)+
      "</b><div class='small muted'>"+esc(d.meta)+"</div></div><div style='display:flex;gap:6px'>"+btns+"</div></div>";
   }).join("")+
-  (pendingUnknown?"<p>待审批列表未确认，请重新读取</p>":"")+
   "<div style='margin-top:12px'><button class='btn small danger' data-danger='清理旧设备'>清理旧设备…</button></div>";
 }
 if(isLive())resetDevices("进入账户页读取设备列表");
@@ -8538,19 +8408,16 @@ async function readDevices(){
   if(!env||env.status==="error"){
     resetDevices("设备列表未确认，请重新进入本页");return;
   }
-  devices=env.data.devices;renderDevices(!env.data.pendingKnown);
+  devices=env.data.devices;renderDevices();
   return env.data;
 }
 $("#deviceList").addEventListener("click",function(e){
-  var btn=e.target.closest("[data-dev-ok],[data-dev-no],[data-dev-revoke]");
+  var btn=e.target.closest("[data-dev-revoke]");
   if(!btn||deviceBusy)return;
-  var live=isLive(),action=btn.hasAttribute("data-dev-ok")?"approve":btn.hasAttribute("data-dev-no")?"reject":"revoke";
-  var i=Number(btn.dataset.devOk??btn.dataset.devNo??btn.dataset.devRevoke),dev=devices[i];
+  var live=isLive(),i=Number(btn.dataset.devRevoke),dev=devices[i],label="撤销设备授权";
   if(!dev||live&&!editorMenu())return;
-  var revoke=action==="revoke",label=revoke?"撤销设备授权":action==="approve"?"批准只读访问":"拒绝只读访问";
-  if(live&&(!dev.id||devices.filter(function(d){return d.id===dev.id}).length!==1||
-     (!revoke&&(!dev.req||!Number.isSafeInteger(dev.ts)||typeof dev.name!=="string")))){
-    toast("设备或申请身份不明确，请重新读取");return;
+  if(live&&(!dev.id||devices.filter(d=>d.id===dev.id).length!==1)){
+    toast("设备身份不明确，请重新读取");return;
   }
   openModal(label,"<p>"+esc(dev.name)+" · "+esc(dev.meta)+"</p><p>"+
     (live?"将提交至服务端，请确认目标设备。":"原型只模拟。")+"</p>",live?"确认"+label:"确认（模拟）",
@@ -8558,12 +8425,11 @@ $("#deviceList").addEventListener("click",function(e){
       if(deviceBusy||devices[i]!==dev||live&&!editorMenu()){toast("状态已变化，请重新核对设备");return}
       deviceBusy=true;
       try{
-        var env=await TianShuAPI.auth.deviceAction(action,i,dev);
+        var env=await TianShuAPI.auth.deviceAction("revoke",i,dev);
         if(env.status==="error"){toast(env.error.message);return}
         if(!live){renderDevices();toast(label+"（模拟）");return}
-        var r=env.data,valid=revoke?r.revoked===1:r.state===(action==="approve"?"allowed":"denied")&&r.name===dev.name;
         var fresh=await readDevices();
-        if(!valid||!fresh||(!revoke&&!fresh.pendingKnown)||fresh.devices.some(function(d){return d.id===dev.id})){
+        if(env.data?.revoked!==1||!fresh||fresh.devices.some(d=>d.id===dev.id)){
           toast("操作结果未确认，请重新读取设备列表");return;
         }
         toast(label+"已完成，已回读列表");
@@ -8578,15 +8444,14 @@ function clearDeviceCode(){
   if(box)box.style.display="none";
   if(value)value.textContent="";
 }
-$("#authRole").addEventListener("change",clearDeviceCode);
 window.addEventListener("pagehide",clearDeviceCode);
-if(isLive()&&!editorMenu())$("#genAuthCode").disabled=$("#authRole").disabled=true;
+if(isLive()&&!editorMenu())$("#genAuthCode").disabled=true;
 $("#genAuthCode").addEventListener("click",function(){
-  var live=isLive(),role=$("#authRole").value,btn=this;
-  if(grantBusy||live&&!editorMenu()||role!=="view"&&role!=="edit")return;
+  var live=isLive(),role="edit",btn=this;
+  if(grantBusy||live&&!editorMenu())return;
   clearDeviceCode();
-  var turn=authTurn,label=role==="edit"?"编辑":"只读观看";
-  function current(){return turn===authTurn&&$("#authRole")?.value===role&&(!live||editorMenu())}
+  var turn=authTurn,label="本人设备";
+  function current(){return turn===authTurn&&btn.isConnected&&(!live||editorMenu())}
   async function issue(){
     if(!current()||grantBusy)return;
     var start=performance.now(),wall=Date.now();
@@ -8609,31 +8474,13 @@ $("#genAuthCode").addEventListener("click",function(){
     }finally{grantBusy=false;btn.disabled=live&&!editorMenu()}
   }
   if(!live){issue();return}
-  openModal("确认生成"+label+"授权码","<p>新设备将获得"+label+"权限。授权码五分钟内可用一次，可能经私密通道发送。请勿外传。</p>","确认生成",issue,true);
+  openModal("确认生成"+label+"授权码","<p>新设备将登录同一个所有者账户。授权码五分钟内可用一次，请勿外传。</p>","确认生成",issue,true);
 });
-function switchIdentity(){
-  if(TIANSHU_CONFIG.mode==="live"){openModal("切换登录身份","<p>结束本页会话，并使用原安全入口重新验证身份。</p>","重新登录",function(){void TianShuAPI.auth.switchIdentity()});return}
-  openModal("切换登录身份","<p>当前：<b style='color:var(--text)'>编辑身份</b>。切换到只读观看后，持仓、推送、运维等编辑控件将隐藏（服务端鉴权为准）。</p>"+
-   "<p style='margin-top:8px'>原型演示切换效果，可随时切回。</p>","切换为只读（演示）",function(){
-     $("#identityName").textContent="李保 · 只读身份";
-     toast("已切换为只读身份（演示），编辑入口在真实版会被服务端拒绝");
-   });
-}
-$("#switchIdentity").addEventListener("click",switchIdentity);
-$("#switchIdentity2").addEventListener("click",switchIdentity);
 function logout(){
-  if(TIANSHU_CONFIG.mode==="live"){openModal("退出当前会话","<p>退出后清理本页私人视图，回到原安全验证入口。</p>","确认退出",function(){void TianShuAPI.auth.logout()},true);return}
-  openModal("退出当前会话","<p>退出后私有视图立即清理，迟到响应不会回填。原型演示锁定屏。</p>","确认退出（演示）",function(){
-    $("#lockedScreen").classList.add("open");
-  },true);
+  openModal("退出当前会话","<p>退出后清理本页私人视图，回到安全验证入口。</p>","确认退出",function(){void TianShuAPI.auth.logout()},true);
 }
 $("#logoutBtn").addEventListener("click",logout);
 $("#logoutBtn2").addEventListener("click",logout);
-$("#relogin").addEventListener("click",function(){
-  $("#lockedScreen").classList.remove("open");
-  $("#identityName").textContent="李保 · 编辑身份";
-  toast("已重新进入（演示）");
-});
 $("#themeTabs").addEventListener("click",function(e){
   var b=e.target.closest("[data-theme-set]");if(!b)return;
   themeMode=b.getAttribute("data-theme-set");applyTheme();
@@ -8668,7 +8515,7 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
     "<button class='btn small' data-c26-read='decision'>运行决策链</button>"+
     "<button class='btn small' data-c26-read='breadth'>读取市场宽度</button>"+
     "<button class='btn small' data-c26-read='sector'>读取板块关联目录</button>"+
-    "<div class='small muted' style='width:100%'>以上三项为编辑身份显式读取，会触发后端取数/计算；开卡与导航不自动调用。</div>"+
+    "<div class='small muted' style='width:100%'>以上三项为所有者身份显式读取，会触发后端取数/计算；开卡与导航不自动调用。</div>"+
     "<div id='c26Extra' style='width:100%'></div>":"")+
    (isLive()&&["C24","C40"].includes(r[0])&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/evidence?focus=templates'>共享选股条件模板</a>":"")+
@@ -8683,15 +8530,15 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
   "<article class='card' id='card-shortline-hub'><div class='card-head'>"+
   "<span class='card-id p1'>短线</span><span class='card-title'>短线研究入口</span>"+
   "<span class='stamp warn'>编辑工作区</span></div>"+
-  "<p class='small muted'>95 战法因子、参数验证审批、题材梯队、公告压力、错题/日志等短线体系在原工作区运行；本卡只做入口深链，不搬渲染器、不新增后端。只读身份按原工作区 edit 门禁显示说明态。</p>"+
+  "<p class='small muted'>95 战法因子、参数验证审批、题材梯队、公告压力、错题/日志等短线体系在原工作区运行；本卡只做入口深链，不搬渲染器、不新增后端。需核验所有者权限。</p>"+
   "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap' id='shortlineHubLinks'></div>"+
-  "<div class='card-src'>数据入口：既有 nova lab/shortline-* 路由 · 编辑身份</div></article>";
+  "<div class='card-src'>数据入口：既有 nova lab/shortline-* 路由 · 所有者身份</div></article>";
 import("/nova/phoenix-card-readouts.mjs").then(function(readout){
   var box=$("#shortlineHubLinks");if(!box)return;
   box.innerHTML=readout.SHORTLINE_HUB_LINKS.map(function(link){
     return isLive()&&editorMenu()
       ?"<a class='btn small' href='/nova/index.html#/"+link[1]+"'>"+esc(link[0])+"</a>"
-      :"<button class='btn small' disabled title='短线研究需编辑身份，请到编辑工作区'>"+esc(link[0])+"（编辑）</button>";
+      :"<button class='btn small' disabled title='短线研究需所有者身份，请到编辑工作区'>"+esc(link[0])+"（编辑）</button>";
   }).join("");
 }).catch(function(){
   var box=$("#shortlineHubLinks");
@@ -8710,7 +8557,7 @@ var ADVANCED=[
  ["C35","发布收件箱","发布请求列表、确认发布、复核阶段。不等于生产部署授权。","高"]
 ];
 function editorMenu(){
-  return _mkt.raw?.sessionRole==="edit"||(!_mkt.raw?.sessionRole&&BOOT_AUTH.identity?.trusted===true);
+  return BOOT_AUTH.identity?.trusted===true&&(!_mkt.raw||_mkt.raw.sessionRole==="edit"&&_mkt.raw.authenticated===true);
 }
 function syncC37Gate(){
   var card=$("#card-C37");if(!card)return;
@@ -8718,7 +8565,7 @@ function syncC37Gate(){
   card.hidden=false;
   var note=$("#c37GateNote");if(note)note.hidden=!gated;
   var stamp=$("#stamp-C37");
-  if(gated&&stamp){stamp.textContent="需编辑身份";stamp.className="stamp warn"}
+  if(gated&&stamp){stamp.textContent="需所有者身份";stamp.className="stamp warn"}
   var btn=card.querySelector("[data-card-load='C37']");
   if(btn)btn.disabled=gated;
 }
@@ -8916,7 +8763,7 @@ document.addEventListener("click",async function(e){
   var c26=e.target.closest("[data-c26-read]");
   if(c26){
     var out=$("#c26Extra");
-    if(!isLive()||!editorMenu()){if(out)out.innerHTML="<div class='state-box'>需编辑身份显式读取，当前身份未调用。</div>";return}
+    if(!isLive()||!editorMenu()){if(out)out.innerHTML="<div class='state-box'>需所有者身份显式读取，当前身份未调用。</div>";return}
     c26.disabled=true;var old26=c26.textContent;c26.textContent="读取中…";
     try{
       var env26=await TianShuAPI.research.collectExtra(c26.getAttribute("data-c26-read"));
@@ -8931,7 +8778,7 @@ document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
   if(isLive()&&["C23","C37","C24","C26","C27","C28"].includes(cardId)&&!editorMenu()){
-    renderCardRows(cardId,{status:"error",error:{code:"READ_ONLY",message:cardId==="C23"||cardId==="C37"?"复盘与学习仅限编辑身份读取":cardId==="C24"?"研究档案仅限编辑身份读取":cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
+    renderCardRows(cardId,{status:"error",error:{code:"READ_ONLY",message:cardId==="C23"||cardId==="C37"?"复盘与学习仅限所有者身份读取":cardId==="C24"?"研究档案仅限所有者身份读取":cardId==="C26"?"研究采集仅限所有者身份使用":"私人模拟账本仅限所有者身份读取"}});
     return;
   }
   if(isLive()&&cardId==="C22"){
@@ -8961,7 +8808,7 @@ document.addEventListener("click",async function(e){
   }
   if(cardId==="C30"&&isLive()&&!editorMenu()){
     leaveExperiments();
-    renderCardRows(cardId,{status:"error",error:{code:"READ_ONLY",message:"研究记录需要编辑权限，当前只读会话仍有效"}});
+    renderCardRows(cardId,{status:"error",error:{code:"READ_ONLY",message:"研究记录需要编辑权限，请核对当前授权"}});
     return;
   }
   if(cardId==="C30"&&isLive()&&$("#experimentTasks")){
@@ -9018,7 +8865,7 @@ document.addEventListener("click",async function(e){
   }
   if(env.status==="error")toast(env.error.message);
 });
-$("#dangerBtns").innerHTML=["清空 / 批量删持仓","重置模拟盘","撤销设备","更换口令","测试推送实发","保存源码","确认发布","写磁盘缓存","导入结算 / 证据批次"]
+$("#dangerBtns").innerHTML=["清空 / 批量删持仓","重置模拟盘","撤销设备","更换口令","保存源码","确认发布","写磁盘缓存","导入结算 / 证据批次"]
  .map(function(n){return "<button class='btn danger' data-danger='"+n+"'>"+n+"…</button>"}).join("");
 
 var HUB=[
@@ -9049,7 +8896,7 @@ var CARDS=[
  ["C19","政策事件与新闻公告","P1","机会与市场","opp"],["C20","策略竞争","P1","研究工作台","research"],
  ["C21","AI 研究与因子","P1","研究工作台","research"],["C22","历史回测","P1","研究工作台","research"],
  ["C23","复盘进化与学习","P1","研究工作台","research"],["C24","研究档案","P1","研究工作台","research"],
- ["C25","通知路由与通道","P1","飞书推送","push"],["C26","数据采集与研究证据","P1","研究工作台","research"],
+ ["C25","私密飞书状态","P1","飞书推送","push"],["C26","数据采集与研究证据","P1","研究工作台","research"],
  ["C27","权威账本","P2","高级区","advanced"],["C28","风险证据导入","P2","高级区","advanced"],
  ["C29","36 规则","P2","高级区","advanced"],["C30","自适应与完整实验","P2","高级区","advanced"],
  ["C31","缓存磁盘实验","P2","高级区","advanced"],["C32","模型运行与容量检测","P2","高级区","advanced"],
@@ -9105,10 +8952,7 @@ $$(".dgroup-head").forEach(function(h){
     h.setAttribute("aria-expanded",open?"true":"false");
   });
 });
-["switchIdentity","logoutBtn"].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el)el.addEventListener("click",function(){setSideDrawer(false)});
-});
+$("#logoutBtn").addEventListener("click",function(){setSideDrawer(false)});
 $("#searchBtn").addEventListener("click",function(){
   go("stock");
   $("#searchFold").open=true;
@@ -9408,7 +9252,7 @@ async function loadReviewDay(selected){
   try{
     const allowed=!isLive()||editorMenu();
     var result=await Promise.all([TianShuAPI.closeReport(day,_mkt.raw||{}),allowed?TianShuAPI.review(day):
-      {status:"error",error:{message:"冻结名单与策略复盘仅限编辑身份读取"}}]);
+      {status:"error",error:{message:"冻结名单与策略复盘仅限所有者身份读取"}}]);
     if(seq!==reviewSeq)return;
     var picks=result[1];
     if(picks.status!=="error")reviewCases=picks.data?.cases;
@@ -9944,7 +9788,7 @@ function stateObservationLines(state){
 }
 function renderStateReceipt(anchor,card,state,observations){
   let box=anchor.parentElement.querySelector('[data-state-card="'+card+'"]');
-  if(!state?.authenticated||state.snapshotSchemaVersion!==1||!["edit","view"].includes(state.sessionRole)){
+  if(state?.authenticated!==true||state.snapshotSchemaVersion!==1||state.sessionRole!=="edit"){
     box?.remove();return;
   }
   const clock=state.marketClock,day=clock?.day,edit=state.sessionRole==="edit";
@@ -9954,7 +9798,7 @@ function renderStateReceipt(anchor,card,state,observations){
     new Date(observed+28800000).toISOString().slice(0,23).replace("T"," ")+" 北京时间":null;
   const lines=[
     ["snapshotSchemaVersion","快照结构",state.snapshotSchemaVersion],
-    ["sessionRole","当前权限",edit?"编辑":"只读"],
+    ["sessionRole","当前权限","所有者"],
     ["marketClock.day","服务端日期（北京）",/^\d{4}-\d{2}-\d{2}$/.test(day)?day:null],
     ["marketClock.trading","交易时段",clock?.trading===true?"是":clock?.trading===false?"否":null],
     ["dashboard.observedAt","面板采集（非个股报价）",captured],
@@ -10207,7 +10051,7 @@ function renderScanStatus(){
   var note=$("#scanTriggerNote");
   if(note)note.textContent=editorMenu()
     ?"趋势和连续收涨异步执行。扫描状态随行情回读，也可点刷新查看。"
-    :"只读身份禁用扫描触发，请到编辑工作区触发。";
+    :"请验证所有者身份后触发扫描。";
 }
 renderScanStatus();
 document.addEventListener("click",async function(e){
@@ -10354,15 +10198,13 @@ document.addEventListener("click",async function(e){
   if(!isLive())return;
   // This notice contains inline markup. Replace it as a whole, never by a
   // substring that would have to span several browser text nodes.
-  $("#pushNotice").textContent=editorMenu()
-    ?"私密通道可用时，确认测试会实发一条飞书消息。取消不会发送。平台受理不代表收件人已收到。"
-    :"只读身份不能发送测试消息。平台受理不代表收件人已收到。";
+  $("#pushNotice").textContent="仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。";
   $("#view-push .view-head p").textContent="普通提醒由偏好、通道和风控设置决定。风险和安全通知按各自规则执行。";
   $("#view-push .track-card.formal h3").textContent="正式信号推送规则";
   $("#view-push .track-card.formal p").textContent="无需逐只订阅。触发条件、通道、去重和配额以实际配置为准。";
   $("#view-push .track-card:not(.formal) p").textContent=editorMenu()
     ?"可在下方设置个股价格提醒。正式信号无需逐只订阅。"
-    :"自选提醒由编辑身份管理。";
+    :"自选提醒由所有者身份管理。";
   $$("#view-push .card-id").forEach(function(el){el.textContent=el.textContent.replace(/^原型(?=C\d{2}$)/,"")});
   $("#prefOn").setAttribute("aria-label","普通提醒开关");
   $("#view-push .switch-row b").textContent="普通提醒开关";
@@ -10378,9 +10220,6 @@ document.addEventListener("click",async function(e){
   firstStep.querySelector("h4").textContent="核对设置与通道";
   $("#sendChain [data-step='2'] p").textContent="按实际规则核对触发条件，命中不代表已发送。";
   $("#sendChain [data-step='4'] p").textContent="进入发送队列后仍可能被限流或拦截，实际结果请查推送记录。";
-  $("#channelCard > p").textContent=editorMenu()
-    ?"测试需要二次确认。私密通道未配置时无法发送，配置状态待核验可点「变更通道」重读。"
-    :"仅编辑身份可核对通道及测试推送。";
   var repl=[
     ["演示快照","live 快照"],["未接真实行情 / 账户 / 飞书","真实接口 · 未接通处标未接通"],
     ["情绪偏暖但宽度收窄：只做强势股回踩，不追高位一致（演示判断）。","情绪判断以后端 mood 为准，缺失时显未知。"],
@@ -10416,8 +10255,6 @@ document.addEventListener("click",async function(e){
     ["依据：原 T+1/T+3/T+5/T+10/T+20 交易日历与成熟窗口 · 真实复盘接口",
      "依据：/api/decision-center/pick-review windows[] · T+1/T+3/T+5/T+10/T+20 成熟窗口"],
     ["自动发送链路（实时演示）","自动发送链路（流程说明）"],
-    ["（原型示例 2 次，生产沿原规则）","（沿原规则）"],
-    ["测试推送（真实系统为实发 · 原型模拟）","测试推送（实发 · 二次确认）"],
     ["数据入口：TianShuAPI.pushLog() · 后端路径待核 · 状态口径：入队 / 平台受理 / 送达 / 已读互不冒充，无投递回调证据时只标受理 · 原型记录为模拟",
      "数据入口：TianShuAPI.pushLog() · /api/push-log · 状态口径：入队 / 平台受理 / 送达 / 已读互不冒充，无投递回调证据时只标受理"],
     ["成本价、选中价、现价与浮动盈亏分开看；演示持仓未接真实账户。危险动作进危险区确认。",
@@ -10436,7 +10273,7 @@ document.addEventListener("click",async function(e){
     ["原型提醒：请勿在此输入真实密码。下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。",
      "live 提醒：改密沿原机制提交后端并需验证码挑战；输入只用于本次提交，提交后立即清空。"],
     ["（演示，勿输真实）",""],["至少 8 位（演示）","至少 8 位"],["6 位验证码（演示任意）","6 位验证码"],
-    ["确认修改编辑口令（模拟）","确认修改编辑口令"],
+    ["确认修改所有者口令（模拟）","确认修改所有者口令"],
     ["数据入口：TianShuAPI.auth.changePassword() · 后端路径待核 · edit 角色",
      "数据入口：TianShuAPI.auth.changePassword() · /api/lock/change · edit 角色"],
     ["数据入口：TianShuAPI.auth.me() · 后端路径待核","数据入口：TianShuAPI.auth.me() · /api/lock/status"],
@@ -10454,7 +10291,7 @@ document.addEventListener("click",async function(e){
     ["现在切过去试试，就是集成前最真实的状态。","接不通处标未接通，缺字段显未知。"],
     ["例如 https://正式系统地址（演示勿填真实密钥）","例如 https://正式系统地址（勿填密钥）"],
     ["保存自选订阅（模拟）","保存自选订阅"],
-    ["李保 · 编辑身份","当前会话"],["李保 · 只读身份","当前会话 · 只读"],
+    ["李保 · 所有者身份","当前会话"],
     ["原型 · 演示数据，未接真实行情 / 账户","live · 真实接口，未接通处标未接通"],
     ["原型C01–C40 · 供集成逐卡核对","C01–C40 · 逐卡真实接通"],
     ["原型编号仅作索引，不代表正式功能完成数。","编号为功能卡索引。"],
@@ -10472,10 +10309,6 @@ document.addEventListener("click",async function(e){
     ["演示 · 与页面刷新分开","与页面刷新分开"],
     ["5 / 60 / 90 秒是原型演示周期，正式系统以生产有效配置与回执为准，前端不硬编码生产频率。",
      "5 / 60 / 90 秒为页面拉取层级，生产有效配置与回执为准。"],
-    ["私有视图已清理（演示）。真实版在此进入身份验证：密码登录 / 设备授权码 / 找回重置。",
-     "私有视图已清理。重新进入将回原身份验证入口：密码登录 / 设备授权码 / 找回重置。"],
-    ["以编辑身份重新进入（演示）","重新进入身份验证"],
-    ["退出后的锁定屏（演示）","退出后的锁定屏"]
   ];
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -10519,7 +10352,7 @@ document.addEventListener("click",async function(e){
       const dl=card.querySelector("dl.kv"),stamp=card.querySelector(".stamp"),note=card.querySelector("p.muted");
       const editor=editorMenu();
       dl?.replaceChildren();
-      if(stamp)stamp.textContent=editor?"待读取":"仅编辑可见";
+      if(stamp)stamp.textContent=editor?"待读取":"仅所有者可见";
       if(note)note.textContent=editor?"进入机会池后核对资金研究。":"当前身份不能读取资金研究。";
       if(!editor)return;
       let busy=false,lastRead=0;
@@ -10572,8 +10405,8 @@ document.addEventListener("click",async function(e){
       // 缺字段未判定），重读并读 capital-policy 政策阶段；不打 ready 绿。
       var list=card.querySelector(".list"),stamp2=card.querySelector(".stamp");
       if(!editorMenu()){
-        if(list)list.innerHTML="<div class='state-box'>政策事件与新闻公告仅编辑身份可见，当前未读取。</div>";
-        if(stamp2){stamp2.textContent="仅编辑可见";stamp2.className="stamp warn"}
+        if(list)list.innerHTML="<div class='state-box'>政策事件与新闻公告仅所有者身份可见，当前未读取。</div>";
+        if(stamp2){stamp2.textContent="仅所有者可见";stamp2.className="stamp warn"}
       }else{
         var paintNews=function(newsReply,policyReply,readAt){
           const turn=++newsTurn;
@@ -10658,13 +10491,13 @@ document.addEventListener("click",async function(e){
   renderChannels(_pp.feishu);
   if(channelCard&&!editorMenu()){
     channelCard.querySelectorAll("button").forEach(el=>el.disabled=true);
-    channelCard.querySelectorAll("dl.kv dd").forEach(el=>{if(el.id!=="capUsage")el.textContent="仅编辑可见"});
+    channelCard.querySelectorAll("dl.kv dd").forEach(el=>{if(el.id!=="capUsage")el.textContent="仅所有者可见"});
   }
   /* 账户：手机 / 身份 / 设备 stamp */
   const phoneCard=$("#phoneCard");
   if(phoneCard&&!editorMenu()){
-    phoneCard.querySelector(".stamp").textContent="仅编辑可见";
-    phoneCard.querySelector("dl.kv dd").textContent="仅编辑可见";
+    phoneCard.querySelector(".stamp").textContent="仅所有者可见";
+    phoneCard.querySelector("dl.kv dd").textContent="仅所有者可见";
     phoneCard.querySelector("button[data-sim]").disabled=true;
   }else if(phoneCard)TianShuAPI.auth.phone().then(function(env){
     if(!editorMenu())return;

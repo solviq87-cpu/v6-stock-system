@@ -1,3 +1,4 @@
+import { retiredOwnerItem } from './muse-wiring-permissions.mjs';
 // 回包信封 schema 单一真源（架构收敛第二/三轮）。
 // 根因：各模块各自猜回包形态——标量/数组/矛盾信封（ok:true+error）/
 // 类型错位（items 是对象、total 与行数矛盾、时间垃圾）都被当正常数据。
@@ -548,6 +549,7 @@ function probeAllKeys(obj) {
   return out;
 }
 export function semanticsEntryGate(id, payload) {
+  if (retiredOwnerItem(id)) return {ok:false,state:'retired',reason:'原共享条件已取消，不计通过'};
   // batch73 信封重名单一真源：编号+顶层精确字段+值域合法才剔除
   // （FN080 failed 计数、EV10 invalidatedCount 等 21 编号），其余照常全量。
   payload = stripValidatedCollisions(id, payload).payload;
@@ -726,6 +728,9 @@ const safeJson = (v) => { try { return JSON.stringify(v); } catch { return undef
 
 export function writePostcondition(route, body = {}, back, opts = {}) {
   const fail = (reason) => ({ ok: false, reason });
+  if (typeof route==='string' && (route.startsWith('/api/lock/pending-') ||
+      route==='/api/settings/feishu' || route==='/api/feishu/probe'))
+    return fail('该写入口已撤销，不接受历史回读');
   const pass = (checked, sufficient = true) => ({ ok: true, checked, sufficient });
   if (!isPlain(back) && !Array.isArray(back)) return fail('回读缺失，后置条件无从核对');
   const env = validateEnvelope(Array.isArray(back) ? { items: back } : back);
@@ -920,11 +925,6 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       return bad ? fail('设备集合含非设备行（疑似 echo），不报成功')
         : pass('设备集合为权威集合（严格回读核对）', false);
     }
-    case '/api/lock/pending-approve': {
-      if (body.req == null || body.req === '') return fail('待审批缺 req，无从核对');
-      const rows = auth.rows.filter((n) => idEqCanon(n.req ?? n.id ?? n.requestId, body.req));
-      return rows.length === 0 ? absenceOk('待审批已处理') : fail('权威集合仍含待审批请求');
-    }
     case '/api/backtest': {
       const neg = (v) => typeof v === 'string' && /failed|failure|error|失败|错误/i.test(v);
       const metricsOf = (n) => {
@@ -952,15 +952,19 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
 
 // executor 会话信任（第三轮）：登记权收归服务端权威对象（闭包 WeakMap 快照），
 // 公开 registerTrustedSession 自登记已废弃；登记后改 role/sub 视为篡改拒绝。
+const sessionAuthorities = new WeakSet();
+const sessionField = (session, key) => Object.getOwnPropertyDescriptor(session, key)?.value;
 export function createSessionTrustAuthority() {
   const snapshots = new WeakMap();
-  return Object.freeze({
+  let owner = null;
+  const authority = Object.freeze({
     register(session) {
       if (!isPlain(session)) throw new Error('session-authority: 会话必须是普通对象');
-      if (typeof session.sub !== 'string' || !session.sub)
-        throw new Error('session-authority: 会话缺 sub');
-      if (!['edit', 'view'].includes(session.role))
-        throw new Error('session-authority: 会话角色非法');
+      const sub = sessionField(session, 'sub');
+      if (typeof sub !== 'string' || !sub.trim() || sub !== sub.trim() || (owner !== null && sub !== owner))
+        throw new Error('session-authority: 本人身份不一致');
+      if (sessionField(session, 'role') !== 'edit')
+        throw new Error('session-authority: 仅接受本人会话');
       if (!Number.isFinite(session.expiresAt))
         throw new Error('session-authority: 会话缺过期时间');
       // accountIds（服务端会话归属账户清单，第五轮）：登记时快照冻结，
@@ -975,9 +979,10 @@ export function createSessionTrustAuthority() {
         accountIds = Object.freeze([...new Set(session.accountIds)]);
       }
       snapshots.set(session, Object.freeze({
-        sub: session.sub, role: session.role, sid: session.sid ?? null,
+        sub, role: 'edit', sid: session.sid ?? null,
         expiresAt: session.expiresAt, accountIds,
       }));
+      owner = sub;
       return session;
     },
     revoke(session) { snapshots.delete(session); },
@@ -988,7 +993,7 @@ export function createSessionTrustAuthority() {
         return { ok: false, reason: '会话形态非法' };
       const snap = snapshots.get(session);
       if (!snap) return { ok: false, reason: '会话未经服务端权威登记，不可信' };
-      if (session.role !== snap.role || session.sub !== snap.sub ||
+      if (sessionField(session, 'role') !== snap.role || sessionField(session, 'sub') !== snap.sub ||
           ((session.sid ?? null) !== snap.sid))
         return { ok: false, reason: '会话登记后被篡改，拒绝执行' };
       // batch26b：登记后 accountIds 被换成稀疏大数组时先查长度，
@@ -1011,6 +1016,8 @@ export function createSessionTrustAuthority() {
         sub: snap.sub, accountIds: snap.accountIds };
     },
   });
+  sessionAuthorities.add(authority);
+  return authority;
 }
 /** 已废弃：公开自登记等于无信任。保留导出仅为旧导入 fail-closed 报错。 */
 export function registerTrustedSession() {
@@ -1019,24 +1026,20 @@ export function registerTrustedSession() {
 export function executorSessionGate(input = {}) {
   // batch94: null 入参解构 TypeError 掩盖 fail-closed;authority
   // 抛错/返回弱 ok('yes') 此前直通,统一收紧为严格判定。
-  const { role, session, authority, allowUntrusted = false,
+  const { role, session, authority,
     now = Date.now() } =
     input && typeof input === 'object' && !Array.isArray(input)
       ? input : {};
   if (typeof now !== 'number' || !Number.isFinite(now))
     return { ok: false, reason: '会话核验时间非法（now 非有限数），fail-closed' };
-  if (session == null) {
-    return allowUntrusted === true
-      ? { ok: true, role, trusted: false, registered: false }
-      : { ok: false, reason: '无服务端会话，自报角色不执行' };
-  }
-  if (!authority || typeof authority.gate !== 'function')
-    return { ok: false, reason: '会话无服务端权威核验，不可信' };
+  if (session == null) return { ok: false, reason: '无服务端会话，自报角色不执行' };
+  if (!sessionAuthorities.has(authority))
+    return { ok: false, reason: '会话无登记核验，不可信' };
   let verdict;
   try { verdict = authority.gate({ role, session, now }); }
   catch { return { ok: false, reason: '服务端权威核验异常，fail-closed' }; }
   if (!verdict || typeof verdict !== 'object' ||
-      !Object.is(verdict.ok, true))
+      verdict.ok !== true || verdict.role !== 'edit' || verdict.registered !== true)
     return { ok: false,
       reason: typeof verdict?.reason === 'string' ? verdict.reason
         : '服务端权威核验未严格通过，fail-closed' };

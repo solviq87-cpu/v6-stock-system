@@ -23,7 +23,7 @@ import { createServerHandler } from '../server/muse-server-handler.mjs';
 import { createAtomicClaimStore } from '../server/muse-atomic-claim.mjs';
 
 const SECRET = 'batch14-test-secret-0123456789abcdef-XYZ!';
-const mkAuth = () => createServerAuth({ secret: SECRET });
+const mkAuth = () => createServerAuth({ ownerSubject: 'u1', secret: SECRET });
 
 test('红A致命：中文敏感键名/标签脱敏', () => {
   for (const k of ['密码', '用户验证码', '密钥', '令牌', '身份证号', '银行卡号'])
@@ -98,8 +98,9 @@ test('红A高：脱敏缺口（ssn/passport/同形字/空格形态/连字符卡�
 test('红A高：会话自登记废弃，登记后改 role 拒绝', () => {
   assert.throws(() => registerTrustedSession({ sub: 'u', role: 'edit' }));
   const authority = createSessionTrustAuthority();
-  const sess = authority.register({ sub: 'u1', role: 'view', expiresAt: Date.now() + 60000 });
-  sess.role = 'edit';
+  assert.throws(() => authority.register({ sub: 'u1', role: 'view', expiresAt: Date.now() + 60000 }));
+  const sess = authority.register({ sub: 'u1', role: 'edit', expiresAt: Date.now() + 60000 });
+  sess.role = 'view';
   assert.equal(executorSessionGate({ session: sess, authority }).ok, false);
   const sess2 = authority.register({ sub: 'u1', role: 'edit', expiresAt: Date.now() + 60000 });
   assert.equal(executorSessionGate({ session: sess2, authority }).role, 'edit');
@@ -287,7 +288,7 @@ test('红B高：权限 Set.prototype.delete 绕不过不可变门面', () => {
 test('红B高：候选链 simulated/成员串池/负面推荐不放行', async () => {
   const D = '2026-12-18';
   const bar = { date: D, open: 10, high: 11, low: 9, close: 10.5, volume: 100 };
-  const mk = (patch) => createCandidateChain({ role: 'view', expectedDate: D, fetchers: {
+  const mk = (patch) => createCandidateChain({ role: 'edit', expectedDate: D, fetchers: {
     market: async () => ({ ok: true, date: D, summary: 'm' }),
     pool: async () => ({ ok: true, date: D, poolId: 'p1', members: ['600000'] }),
     stock: async () => ({ ok: true, date: D, code: '600000', bars: [bar] }),

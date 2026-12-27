@@ -289,10 +289,18 @@ test('后端：RT5 逐方法字母矩阵（错方法/错字母/错路由全拒�
   const rt = (id, method, perms) => { const k = p1b82Contract(id);
     return be.dispatch(id, { method, route: k.route },
       { accountId: 'a', permissions: perms }); };
-  assert.equal(rt('RT041', 'GET', ['M']).state, 'allowed-isolated');
+  assert.equal(rt('RT041', 'GET', ['M']).error, 'permission-denied');
+  assert.equal(rt('RT041', 'GET', ['E', 'M']).state, 'allowed-isolated');
   assert.equal(rt('RT041', 'GET', ['E']).error, 'permission-denied');
   assert.equal(rt('RT041', 'POST', ['E']).state, 'allowed-isolated');
-  assert.equal(rt('RT042', 'POST', ['V']).state, 'allowed-isolated');
+  for (const method of ['GET', 'POST']) {
+    assert.equal(rt('RT042', method, ['V']).error, 'permission-denied');
+    assert.equal(rt('RT042', method, ['E']).state, 'allowed-isolated');
+  }
+  for (const invalid of [{ accountId: 'acct-a', permissions: ['V'] }, { accountId: 'acct-a' }]) {
+    assert.equal(be.readback('r1', invalid).error, 'permission-denied');
+    assert.equal(be.snapshot(invalid).error, 'permission-denied');
+  }
   assert.equal(rt('RT011', 'GET', ['E']).state, 'allowed-isolated');
   assert.equal(rt('RT011', 'POST', ['E']).error, 'method-not-allowed');
   assert.equal(rt('RT065', 'POST', ['V']).error, 'permission-denied');

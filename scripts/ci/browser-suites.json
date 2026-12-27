@@ -140,6 +140,9 @@
     "scripts/fayo-settings-browser-check.js"
   ],
   [
+    "scripts/fayo-owner-private-browser-check.js"
+  ],
+  [
     "scripts/shortline-notice-history-browser-check.js"
   ],
   [

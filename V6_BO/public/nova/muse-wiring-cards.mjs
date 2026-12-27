@@ -7,7 +7,7 @@ import {
 } from './muse-wiring-batch1.mjs';
 
 // 权限白名单单一真源在 muse-wiring-permissions.mjs，此处仅转发共用。
-import { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
+import { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor, retiredOwnerRoute } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
 export { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor };
@@ -80,7 +80,7 @@ export function planCardQuery(cardId, params = {}, role = null) {
     if (!READ_ONLY_ROUTES.has(path)) {
       skipped.push({
         path,
-        reason: '非只读或待后台确认，不自动调用',
+        reason: retiredOwnerRoute(path) ? '原共享操作已撤销，不发请求，不计通过' : '非只读或待后台确认，不自动调用',
       });
       continue;
     }
@@ -88,9 +88,7 @@ export function planCardQuery(cardId, params = {}, role = null) {
     if (!perm.allow) {
       skipped.push({
         path,
-        reason: perm.reason === 'edit-only-route'
-          ? '仅编辑角色可读，查看者不发请求'
-          : `权限拒绝（${perm.reason}），不发请求`,
+        reason: `权限拒绝（${perm.reason}），不发请求`,
       });
       continue;
     }

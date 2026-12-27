@@ -1,4 +1,5 @@
 import {registry} from './muse-wiring-registry.mjs';
+import {retiredOwnerItem,retiredOwnerField} from './muse-wiring-permissions.mjs';
 import {fieldSemantic} from './muse-wiring-field-semantics.mjs';
 import {auditMarketTimeliness} from './muse-batch82-market-timeliness.mjs';
 
@@ -32,8 +33,12 @@ export function fieldDependencies(){
  const rows=registry.fields.map((f,i)=>{
   const id='FD'+String(i+1).padStart(3,'0'),cards=bindings.get(f);
   const meta=fieldSemantic({id,method:f.method,route:f.path,path:f.field});
-  if(!cards?.length||meta.typeSource!=='registry'||meta.meaningSource!=='dictionary')throw Error('字段定义缺失');
-  return {id,method:f.method,route:f.path,field:f.field,interface:f.method+' '+f.path,
+  // Keep the original graph and numbers. Only an exact retired binding may
+  // lack a live dictionary entry. A mismatch still invalidates the lookup.
+  const retired=retiredOwnerItem(id);
+  if(!cards?.length||meta.typeSource!=='registry'||retired!==retiredOwnerField(f.path,f.field)||
+    meta.meaningSource!==(retired?'retired':'dictionary'))throw Error('字段定义缺失');
+  return {id,retired,method:f.method,route:f.path,field:f.field,interface:f.method+' '+f.path,
     cards,impact:cards.join('、'),calc:meta.calc,meaning:meta.meaning,unit:meta.unit,
     type:f.type,permission:f.permission,timing:meta.freshness.note};
  });

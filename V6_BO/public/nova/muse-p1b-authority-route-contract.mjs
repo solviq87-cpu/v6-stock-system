@@ -28,9 +28,9 @@
 //  5) FN097 历史研究账户：逐行 date/code6/qty/price + 逐日
 //     cash/equity 勾稽 + 同日同股去重冲突拒绝；与权威结算/真实
 //     持仓物理隔离存储，重复导入同指纹拒绝。
-//  6) RT 五条：精确字母匹配（不发明 M/V/E 层级：RT041 GET 只认
-//     M、E 不代 M；RT042 POST 只认 V 且载荷限非变更 ack/query；
-//     RT011 GET 只认 E）；accountId 可信 ctx 必备；逐路由载荷
+//  6) RT 五条：原字母仅用于契约比对。现行访问一律须 E，RT041
+//     GET 另须 M。RT042 POST 仅限不改变状态的 ack/query。
+//     accountId 可信 ctx 必备，逐路由载荷
 //     校验（雷达 intent/代码、决策管线阶段顺序、东财宽度家数
 //     勾稽且 source 不得冒充）。路由+方法不能唯一确定编号时
 //     （如 POST /api/research/decision-pipeline 同属 RT065 与
@@ -38,16 +38,14 @@
 //  7) 审计哈希链：每次真实变更 append {seq,id,revision,载荷指纹,
 //     prevHash,hash(SHA-256)}，verifyChain 可重算；读/快照不回显
 //     证据 ref 原文与密钥，只给 kind 计数+指纹。
-// 已知契约冲突（登记待主工程裁决，不在本层擅自解决）：FN040/
-// FN046 为 V 类读动作，但其 POST 路由 /api/research/order-account
-// 的路由级字母为 E（RT078，非本任务范围）。本层按动作字母判定
-// 并在 contractFor 中标 routeLetterConflict，主工程接线时须确认
-// 路由层是否对 read/status 动作放行 V。
+// FN040/FN046 的 V 动作字母与 RT078 的 E 路由字母按原表留档。
+// contractFor 仍显示原冲突。现行派发和回读均仅接受本人 E 权限。
 // 红线：isolated=true、countsAsReal=false、formallyAcceptedNew=0、
 // acceptance 恒 not-formally-accepted；不操作真实账户、不发通知、
 // 不落真实账。真实回包/正式入口/主工程签收仍属外部层。
 // 中央集成判定真源：拒绝信封（ok=false/success=false/error）
 // 零执行/不报正常，业务字段不误杀。
+import { isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { sha256Hex } from './muse-p3bc21-authority.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
@@ -584,6 +582,22 @@ export function createAuthorityLedger() {
   // idempotencyKey?,expectedRevision?}；ctx={accountId,permissions[],
   // nowMs?,today?} 为可信注入（服务端真值，非载荷自报）。
   function dispatch(id, req = {}, ctx = {}) {
+    return evaluate(id, req, ctx, false);
+  }
+
+  // Only recompute a pre-change, non-mutating receipt. Do not issue a
+  // session, return its contents or alter any stored data or permissions.
+  function matchesArchivedRead(id, req, ctx, receipt) {
+    const original = id === 'RT041' && req?.method === 'GET' ? 'M'
+      : ['RT042', 'FN040', 'FN046'].includes(id) ? 'V' : null;
+    if (!original || !req || typeof req !== 'object' || !Array.isArray(ctx?.permissions) ||
+        !ctx.permissions.includes(original)) return false;
+    const actual = evaluate(id, req, ctx, true);
+    return ['allowed-isolated', 'executed-isolated'].includes(actual.state)
+      && canon(actual) === canon(receipt);
+  }
+
+  function evaluate(id, req, ctx, archivedRead) {
     if (!str(ctx.accountId)) return reject(id, 'account-context-missing');
     // 可信 ctx 给了坏 today/nowMs 不得静默回退系统时钟（会把
     // 未来日/过期判定悄悄改口径）：明示拒绝。
@@ -591,8 +605,8 @@ export function createAuthorityLedger() {
       return reject(id, 'trusted-today-invalid');
     if (ctx.nowMs !== undefined && !fin(ctx.nowMs))
       return reject(id, 'trusted-now-invalid');
+    const perms = isolatedOwnerPermissions(ctx);
     ctx = { ...ctx, accountId: ctx.accountId.trim() };
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
     const envPayload = req.payload && typeof req.payload === 'object' && !Array.isArray(req.payload) ? req.payload : {};
     const env = {}; for (const k of ['ok', 'success', 'error']) if (k in envPayload) env[k] = envPayload[k];
     if (payloadRejection(env)) return reject(id, 'envelope-rejected-by-truth-source');
@@ -604,8 +618,9 @@ export function createAuthorityLedger() {
       if (req.route !== route) return reject(id, 'route-mismatch');
       const letter = methods[req.method]; // 精确字母，不设层级代偿
       if (!letter) return reject(id, 'method-not-allowed');
-      if (!perms.includes(letter))
-        return reject(id, 'permission-denied', { requiredLetter: letter });
+      const requiredLetter = letter === 'V' ? 'E' : letter;
+      if (!archivedRead && !perms.includes(requiredLetter))
+        return reject(id, 'permission-denied', { requiredLetter });
       const applied = applyRoute(id, req, ctx);
       if (applied.error) return reject(id, applied.error);
       return { id, ...BASE, state: 'allowed-isolated', route,
@@ -619,10 +634,8 @@ export function createAuthorityLedger() {
     if (req.method !== 'POST') return reject(id, 'method-not-allowed');
     if (req.route !== route) return reject(id, 'route-mismatch');
     if (req.action !== action) return reject(id, 'action-mismatch');
-    // 写必须 E；读（V 动作）V 或 E，M 不代偿（语义未明示不发明）。
-    if (write ? !perms.includes('E')
-      : !(perms.includes('V') || perms.includes('E')))
-      return reject(id, 'permission-denied', { requiredLetter: letter });
+    if (!archivedRead && !perms.includes('E'))
+      return reject(id, 'permission-denied', { requiredLetter: 'E' });
     if (req.payload !== undefined && !isObj(req.payload))
       return reject(id, 'payload-not-object');
     const payload = req.payload ?? {};
@@ -676,12 +689,14 @@ export function createAuthorityLedger() {
 
   function readback(receiptId, ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const r = accounts.get(ctx.accountId.trim())?.receipts.get(receiptId);
     return r ? { ...clone(r), readback: true }
       : reject(null, 'receipt-not-found');
   }
   function snapshot(ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const st = stateOf(ctx.accountId.trim());
     return { ...BASE, state: 'snapshot-isolated', revision: st.revision,
       limits: clone(st.limits), settlements: clone(st.settlements),
@@ -692,6 +707,7 @@ export function createAuthorityLedger() {
   }
   function verifyChain(ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
+    if (!isolatedOwnerPermissions(ctx).length) return reject(null, 'permission-denied');
     const st = stateOf(ctx.accountId.trim());
     let prevHash = 'genesis';
     for (const e of st.chain) {
@@ -705,7 +721,7 @@ export function createAuthorityLedger() {
     return { ...BASE, ok: true, chainLength: st.chain.length,
       chainHead: prevHash === 'genesis' ? null : prevHash };
   }
-  return { dispatch, readback, snapshot, verifyChain };
+  return { dispatch, readback, snapshot, verifyChain, matchesArchivedRead };
 }
 
 export function authorityRouteStatus() {

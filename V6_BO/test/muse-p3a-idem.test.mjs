@@ -12,7 +12,7 @@ test('P3AIDEM-1 子集边界:恰 simple12 且与 medium/complex 互斥', async (
   const rest = [...P3A_GROUPS.medium, ...P3A_GROUPS.complex];
   assert.ok(P3A_IDEM_IDS.every((id) => !rest.includes(id)));
   // 非 simple（lock/敏感/未知）不借本子集扩围，零调用
-  for (const id of ['FD064', 'FD264', 'FD999']) {
+  for (const id of ['FD085', 'FD264', 'FD999']) {
     const r = await runP3aIdem(id, 'ok', { role: 'edit' });
     assert.equal(r.state, 'not-simple', id);
     assert.equal(r.calls.length, 0, id);
@@ -103,7 +103,7 @@ test('P3AIDEM-6 回读绑定复核:重复行/revision递增/runId漂移判失败
   const bt = P3A_SIMPLE_CASES.FN019;
   assert.equal(verifyIdemReadback('FN019', bt.ack, bt.mismatchReadback).ok,
     false);
-  assert.equal(verifyIdemReadback('FD064', { ok: true }, { ok: true }).ok,
+  assert.equal(verifyIdemReadback('FD085', { ok: true }, { ok: true }).ok,
     false);
 });
 

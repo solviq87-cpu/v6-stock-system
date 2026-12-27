@@ -18,7 +18,7 @@ const badGenAt=(v,now)=>v!==undefined&&v!==null&&(!Number.isFinite(Date.parse(v)
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
-export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&((role==='edit')||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
+export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&role==='edit';return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法或非所有者'};}
 export function radarView(p={},opts={}){
  if(badPayload(p))return{state:'error',batches:[],rows:[],count:null,rejected:0};
  opts=isObj(opts)?opts:{};

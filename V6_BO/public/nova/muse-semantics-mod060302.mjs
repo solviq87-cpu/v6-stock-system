@@ -455,7 +455,7 @@ const MOD06 = {
     const versions = [...new Set(p.hits.map(h => `${h.strategyId}@${h.strategyVersion}`))];
     return passed(id, level, { total: p.hits.length, uniqueCount, versions });
   } },
-  // R10 私密证据隔离：私密证据不得共享给查看角色/进入公开清单，公开载荷无敏感键。
+  // R10 私密证据隔离：证据不得授权共享，私密证据不得进入公开清单，公开载荷无敏感键。
   R10: { level: 'partial', check(spec, p) {
     const id = 'R10', level = 'partial';
     const g = guard(id, level, spec, p); if (g) return g;
@@ -467,8 +467,9 @@ const MOD06 = {
       !Array.isArray(e?.sharedWith));
     if (bad.length) return rejected(id, level, '证据须 id+visibility(private/public)+sharedWith[]');
     if (new Set(p.evidence.map(e => e.id)).size !== p.evidence.length) return rejected(id, level, '证据 id 重复');
-    const leaked = p.evidence.filter(e => e.visibility === 'private' &&
-      (p.publicIds.includes(e.id) || e.sharedWith.some(r => ['view', 'public', 'anonymous'].includes(r))));
+    if (p.evidence.some(e => e.sharedWith.length))
+      return rejected(id, level, '不再支持向其他账号授权证据');
+    const leaked = p.evidence.filter(e => e.visibility === 'private' && p.publicIds.includes(e.id));
     if (leaked.length)
       return rejected(id, level, `私密证据泄漏：${leaked.map(e => e.id).join('、')}`);
     if (isObj(p.publicPayload)) {

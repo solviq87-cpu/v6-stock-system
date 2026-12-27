@@ -83,7 +83,8 @@ test('16 条逐条真执行+落盘+回读核心全等+同键重放不重复', ()
     assert.equal(r.acceptance, 'not-formally-accepted', id);
     assert.equal(r.route, research16Contract(id).route, id);
     receipts[id] = r;
-    const back = ex.readback(r.executionReceiptId, V);
+    assert.equal(ex.readback(r.executionReceiptId, V).error, 'permission-denied');
+    const back = ex.readback(r.executionReceiptId, E);
     assert.equal(back.readback, true, id);
     assert.equal(back.executed, false, id);
     assert.deepEqual(back.result, r.result, id);
@@ -113,7 +114,7 @@ test('16 条逐条真执行+落盘+回读核心全等+同键重放不重复', ()
   assert.equal(conflict.state, 'rejected');
   assert.equal(conflict.error, 'idempotency-key-conflict');
   assert.equal(ex.status().journalEntries, 16);
-  const snap = ex.snapshot(V);
+  const snap = ex.snapshot(E);
   assert.equal(snap.research16.receiptCount, 16);
   assert.equal(Object.keys(snap.research16.byHandler).length, 16);
 });
@@ -129,7 +130,7 @@ test('重启恢复：16 条日志重放重建不 corrupt，回读/幂等延续',
   assert.equal(ex2.status().state, 'ready');
   assert.equal(ex2.status().journalEntries, 16);
   for (const id of RESEARCH16_IDS) {
-    const back = ex2.readback(receipts[id].executionReceiptId, V);
+    const back = ex2.readback(receipts[id].executionReceiptId, E);
     assert.equal(back.readback, true, id);
     assert.deepEqual(back.result, receipts[id].result, id);
     const again = ex2.dispatch(id,
@@ -139,7 +140,7 @@ test('重启恢复：16 条日志重放重建不 corrupt，回读/幂等延续',
   assert.equal(ex2.status().journalEntries, 16);
   // 跨账号回读与不存在同报，不泄露存在性
   assert.equal(ex2.readback(receipts.FN095.executionReceiptId,
-    { accountId: 'acct-b', permissions: ['V'] }).error,
+    { accountId: 'acct-b', permissions: ['E'] }).error,
     'receipt-not-found');
 });
 

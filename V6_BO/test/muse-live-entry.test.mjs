@@ -11,7 +11,7 @@ import { createLiveEntryMount }
 
 const TODAY = new Intl.DateTimeFormat('en-CA',
   { timeZone: 'Asia/Shanghai' }).format(new Date());
-const mount = (role = 'view', ctx = {}) => createLiveEntryMount({
+const mount = (role = 'edit', ctx = {}) => createLiveEntryMount({
   getSessionRole: () => role,
   getCtx: () => ({ now: Date.now(), tradeDay: TODAY,
     roster: { '600000': '浦发银行' }, ...ctx }),
@@ -113,17 +113,24 @@ test('载荷优先级：手动>注入>页面已取>空，手动非法不静默�
 });
 
 test('role 只认会话：载荷/注入自报 edit 不提权，路由表不注入 role', () => {
+  // FD064 已取消。由仍有效的 FD058 核验原有会话来源与防提权条件。
+  const retired = mount('edit').dispatchLive('FD064', {manualText:'{}'});
+  assert.equal(retired.ownerResult.ok,false);
+  assert.equal(retired.ownerResult.calls,0);
+  assert.equal(retired.ownerResult.applyCount,0);
+  assert.equal(retired.ownerResult.state,'retired');
   const view = mount('view');
-  assert.equal(view.dispatchLive('FD064',
+  assert.equal(view.dispatchLive('FD058',
     { manualText: '{"role":"edit"}' }).countingVerdict, 'rejected');
-  assert.equal(mount('edit').dispatchLive('FD064',
+  assert.equal(mount('edit').dispatchLive('FD058',
     { manualText: '{}' }).countingVerdict, 'classified');
-  assert.equal(mount(null).dispatchLive('FD064',
+  assert.equal(mount(null).dispatchLive('FD058',
     { manualText: '{"role":"edit"}' }).countingVerdict, 'rejected');
   // 纯路由表不注入 role：FD160 经注入回包+roster 正常判 invalid
-  view.injectRealPayloads(structuredClone(wrongName),
+  const owner = mount('edit');
+  owner.injectRealPayloads(structuredClone(wrongName),
     { source: 'host', tradeDay: TODAY });
-  assert.equal(view.dispatchLive('FD160', {}).countingVerdict, 'invalid');
+  assert.equal(owner.dispatchLive('FD160', {}).countingVerdict, 'invalid');
 });
 
 // ---- 候选页挂载 e2e（假 DOM + fetch 桩，合成回包不计签收）----
@@ -169,18 +176,19 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
     globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-candidate.html', search: '' };
     globalThis.history = { replaceState() {} };
-    const stateOk = { sessionRole: 'view',
+    const stateOk = { sessionRole: 'edit', authenticated:true,
       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    // 主工程 client.js 传 URL，独立页传相对路径。仅同源 /api/state 命中。
+    // 身份与业务数据须经同源客户端核验。
     const fetchCalls = [];
     globalThis.fetch = async (route) => {
       const url = new URL(route, location.origin);
       assert.equal(url.origin, location.origin);
       const key = url.pathname + url.search;
       fetchCalls.push(key);
+      if(key==='/api/lock/status')return {status:200,ok:true,json:async()=>({role:'edit',hasPassword:true,local:false})};
       return key === '/api/state'
         ? { status: 200, ok: true, json: async () => stateOk }
         : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
@@ -197,7 +205,7 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       if (/^22 池：|^市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
-    assert.ok(fetchCalls.includes('/api/state'));
+    assert.deepEqual(fetchCalls.slice(0,2),['/api/lock/status','/api/state']);
     assert.match(el('metaPools').textContent, /^22 池：/);
     const live = globalThis.window.__FAYO_LIVE_ENTRY__;
     assert.ok(live, '注入接口须暴露');

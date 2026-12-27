@@ -5,7 +5,7 @@ const m = await import('../public/nova/muse-p2b-route.mjs');
 const { p2bRouteContract: c } = m;
 const base = (over = {}) => ({
   route: '/api/reference-strategy-stats', method: 'GET',
-  role: 'view', sessionRole: 'view', authenticated: true, ...over,
+  role: 'edit', sessionRole: 'edit', authenticated: true, ...over,
 });
 
 test('覆盖：简单45+中等34=79 互斥，RT095 与非路由条目不在表内', () => {
@@ -18,26 +18,29 @@ test('覆盖：简单45+中等34=79 互斥，RT095 与非路由条目不在表�
     assert.equal(c(id, base()).state, 'rejected', String(id));
 });
 
-test('合法载荷最高 partial：V/E/M 字母与 T 字母待裁决', () => {
+test('仅所有者最高 partial，原查看条件已取消，T 字母仍待裁决', () => {
+  const view = (over = {}) => base({ role: 'view', sessionRole: 'view', ...over });
+  assert.equal(c('RT052', view()).state, 'rejected');
   const ok = c('RT052', base());
   assert.equal(ok.state, 'partial'); assert.equal(ok.ok, false);
   assert.equal(ok.acceptance, 'not-formally-accepted');
   assert.equal(ok.contract, 'p2b-route-v1');
   // E 类：view 拒绝、edit partial
   const e = { route: '/api/research/news-evidence', method: 'GET' };
-  assert.equal(c('RT076', base(e)).state, 'rejected');
+  assert.equal(c('RT076', view(e)).state, 'rejected');
   assert.equal(c('RT076', base({ ...e, role: 'edit', sessionRole: 'edit' })).state, 'partial');
-  // M/E 同路由按 method 分字母：GET view 可、POST view 拒、POST edit partial
+  // M/E 同路由按 method 分字母：原 view 读写均拒绝，所有者保留读写
   const mm = { route: '/api/auction-resonance' };
   assert.equal(c('RT003', base(mm)).state, 'partial');
-  assert.equal(c('RT003', base({ ...mm, method: 'POST' })).state, 'rejected');
+  assert.equal(c('RT003', view(mm)).state, 'rejected');
+  assert.equal(c('RT003', view({ ...mm, method: 'POST' })).state, 'rejected');
   assert.equal(c('RT003', base({ ...mm, method: 'POST', role: 'edit', sessionRole: 'edit' })).state, 'partial');
   // T 字母不擅自等同 edit，fail-closed
   const t = c('RT094', base({ route: '/api/settings/feishu', role: 'edit', sessionRole: 'edit' }));
   assert.equal(t.state, 'rejected'); assert.equal(t.computed.pending, 'letter-definition');
   // mod0912 路由：对载荷 partial（未入白名单如实），view 拒绝
   assert.equal(c('RT025', base({ route: '/api/learn-status', role: 'edit', sessionRole: 'edit' })).state, 'partial');
-  assert.equal(c('RT025', base({ route: '/api/learn-status' })).state, 'rejected');
+  assert.equal(c('RT025', view({ route: '/api/learn-status' })).state, 'rejected');
 });
 
 test('五字段必填不推定：逐一缺失即 missing', () => {
@@ -53,8 +56,8 @@ test('五字段必填不推定：逐一缺失即 missing', () => {
 test('身份 fail-closed：authenticated 非 true、session 不一致、角色非规范形', () => {
   for (const v of [false, 'true', 1, null])
     assert.equal(c('RT052', base({ authenticated: v })).state, 'rejected', String(v));
-  assert.equal(c('RT052', base({ sessionRole: 'edit' })).state, 'rejected');
-  for (const role of ['EDIT', ' edit', 'edit ', 'admin', 'unknown', '', 1, ['view']])
+  assert.equal(c('RT052', base({ sessionRole: 'view' })).state, 'rejected');
+  for (const role of ['EDIT', ' edit', 'edit ', 'view', 'admin', 'unknown', '', 1, ['view']])
     assert.equal(c('RT052', base({ role, sessionRole: role })).state, 'rejected', String(role));
 });
 
@@ -102,6 +105,7 @@ test('专用业务路由 RT077/RT103：业务字段白名单内可判，白名�
   const push = base({ route: '/api/test-push', method: 'POST', role: 'edit', sessionRole: 'edit',
     channelId: 'ch1', channelKind: 'private', confirm: true, idempotencyKey: 'k1' });
   assert.equal(c('RT103', push).state, 'partial');
+  assert.equal(c('RT103', { ...push, channelKind: 'public' }).state, 'rejected');
   assert.equal(c('RT103', { ...push, confirm: false }).state, 'rejected');
   // 业务字段串到普通路由同样拒绝
   assert.equal(c('RT052', base({ code: '600000' })).state, 'rejected');

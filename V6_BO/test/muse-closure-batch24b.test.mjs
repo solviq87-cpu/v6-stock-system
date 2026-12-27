@@ -59,8 +59,8 @@ test('请求层 opts 快照：调用后改写 body/getter 翻转不串户', asyn
 });
 
 test('前端写闭环写期间吊销：executeWrite/writeReadback 不报成功', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { session } = auth.createSession({ sub: 'u2', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const client = { api: async (route, o) => {
     if (o.method === 'POST') { auth.revokeSession(session.sid); return { ok: true, id: 'h1' }; }
     return { items: [{ id: 'h1', code: '600000', qty: 1, accountId: 'A' }] }; } };
@@ -71,8 +71,8 @@ test('前端写闭环写期间吊销：executeWrite/writeReadback 不报成功',
   assert.equal(r.state, 'error-unknown');
   assert.equal(r.reason, 'session-revoked-mid-write');
 
-  const auth2 = createServerAuth({ secret: SECRET });
-  const s2 = auth2.createSession({ sub: 'u3', role: 'edit', accountIds: ['A'] }).session;
+  const auth2 = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s2 = auth2.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] }).session;
   const layer = { api: async (route, o) => {
     if (o?.method === 'POST') { auth2.revokeSession(s2.sid); return { ok: true, id: 'h1' }; }
     return { items: [{ id: 'h1', code: '600000', qty: 1, accountId: 'A' }] }; } };
@@ -84,7 +84,7 @@ test('前端写闭环写期间吊销：executeWrite/writeReadback 不报成功',
 });
 
 test('服务端重入同键在 accountAuthority 前拦截，不递归放大', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   let authCalls = 0, applies = 0, inner;
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),
@@ -111,8 +111,8 @@ test('服务端重入同键在 accountAuthority 前拦截，不递归放大', as
 });
 
 test('服务端 session 身份 getter 翻转拒绝，apply 不见伪 sid', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { session } = auth.createSession({ sub: 'u4', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const realSid = session.sid;
   let reads = 0;
   Object.defineProperty(session, 'sid', { configurable: true,
@@ -130,8 +130,8 @@ test('服务端 session 身份 getter 翻转拒绝，apply 不见伪 sid', async
 });
 
 test('服务端 body 嵌套 getter 翻转：校验与 apply 同一份克隆', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { session } = auth.createSession({ sub: 'u5', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const { session } = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),
     sessionAuthority: auth.sessionAuthority });
   let reads = 0;
@@ -149,8 +149,8 @@ test('服务端 body 嵌套 getter 翻转：校验与 apply 同一份克隆', as
 });
 
 test('handler 正文/头快照：apply 期间改写不影响复核口径', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { token } = auth.createSession({ sub: 'u6', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const { token } = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),
     sessionAuthority: auth.sessionAuthority });
   const body = { ...BODY, idempotencyKey: 'key-24b-handler' };
@@ -198,8 +198,8 @@ test('原子占键 gen/epoch 非法 held-unknown，fencing 不复位', async () 
 });
 
 test('吊销墓碑只记合法 sid，合法会话吊销仍生效', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { token, session } = auth.createSession({ sub: 'u7', role: 'edit' });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const { token, session } = auth.createSession({ sub: 'u1', role: 'edit' });
   assert.equal(auth.revokeSession('x'.repeat(100000)), false);
   assert.equal(auth.revokeSession('bad sid with spaces'), false);
   assert.equal(auth.verifyToken(token).ok, true);

@@ -26,7 +26,7 @@ const readPath = (obj, path) => path.split('.')
     ? a[k.replace(/\[\]$/, '')] : undefined), obj);
 
 function skippedKind(reason = '') {
-  if (reason.includes('仅编辑角色')) return 'skipped-role';
+  if (reason.startsWith('权限拒绝（')) return 'skipped-role';
   if (reason.includes('缺少参数') || reason.includes('代码须'))
     return 'skipped-param';
   return 'skipped-write-or-unconfirmed';
@@ -64,7 +64,7 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctxInput = {}) {
   }
 
   const role = typeof ctx.role === 'string' && ctx.role.length <= 32
-    ? ctx.role : 'view';
+    ? ctx.role : 'unknown';
   const plan = planCardQuery(cardId,
     { code: ctx.code ?? '600000', keyword: ctx.keyword ?? 'x' }, role);
   const skippedByPath = new Map(plan.skipped.map(s => [s.path, s]));

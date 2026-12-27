@@ -67,7 +67,7 @@ test('batch12 绑定卡嵌套拒绝/新浪HTTP矛盾/权限集不可变', async 
 test('batch12 候选链依据/身份/零量', async () => {
   const D = '2026-12-18';
   const bar = { date: D, open: 10, high: 11, low: 9, close: 10.5, volume: 100 };
-  const mk = (evidence) => createCandidateChain({ role: 'view', expectedDate: D, fetchers: {
+  const mk = (evidence) => createCandidateChain({ role: 'edit', expectedDate: D, fetchers: {
     market: async () => ({ ok: true, date: D, summary: 'm' }),
     pool: async () => ({ ok: true, date: D, poolId: 'p1', members: ['600000'] }),
     stock: async () => ({ ok: true, date: D, code: '600000', bars: [bar] }),
@@ -80,7 +80,7 @@ test('batch12 候选链依据/身份/零量', async () => {
 });
 
 test('batch12 服务端伪造会话/配置/存储失败', async () => {
-  const auth = createServerAuth({ secret: 'arch-test-secret-0123456789abcdef-XYZ!' });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: 'arch-test-secret-0123456789abcdef-XYZ!' });
   assert.equal(auth.authorize({ role: 'edit' }, 'POST', '/api/holdings').allow, false);
   const s = auth.createSession({ sub: 'u1', role: 'edit' });
   assert.equal(auth.authorize(s.session, 'POST', '/api/holdings').allow, true);

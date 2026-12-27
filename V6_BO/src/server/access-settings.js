@@ -20,7 +20,19 @@ function readAccess(file) {
   try {
     const data = JSON.parse(source);
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
-    for (const entry of [data, data.view, data.phone]) {
+    // Never import retired credentials, approval requests or devices into
+    // the active owner record. Historical backups are left untouched.
+    delete data.view;
+    if (Object.hasOwn(data,'role') && data.role !== 'edit') throw Error();
+    if (data.devices != null) {
+      if (typeof data.devices !== 'object' || Array.isArray(data.devices)) throw Error();
+      // An obsolete or untyped record must not participate in same-fingerprint
+      // deduplication, supersede the real owner, or become a grace grant.
+      for (const [key, device] of Object.entries(data.devices))
+        if (device?.role !== 'edit') delete data.devices[key];
+    }
+    if (data.revoked != null && (typeof data.revoked !== 'object' || Array.isArray(data.revoked))) throw Error();
+    for (const entry of [data, data.phone]) {
       if (entry == null) continue;
       if (typeof entry !== 'object' || Array.isArray(entry) || Boolean(entry.salt) !== Boolean(entry.hash)) throw Error();
     }

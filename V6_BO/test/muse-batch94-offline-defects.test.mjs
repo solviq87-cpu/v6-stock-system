@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // batch94 原反例回归:核心链/隔离执行/审计层红队探针实证缺陷。
 // 对象为 batch88-93 未覆盖的 core-order/freshness/radar/
 // closure3/5/64 裁决/板块指数取数/role-gate/backoff/p3bc
@@ -77,11 +78,11 @@ test('batch94-5 closure5 null 降空/run null 拒绝/fetchers 畸形', async () 
 
 test('batch94-6 64 裁决 null/字符串载荷降空可达不误降', async () => {
   const a = await summarizeAdjudication64(null);
-  assert.equal(a.entryReachable, 64);
+  assert.equal(a.entryReachable, 53); assert.equal(a.retired, 11);
   assert.equal(a.signoffDelta, 0);
   const b = await summarizeAdjudication64(
     { payloadByRoute: 'x', ctx: null });
-  assert.equal(b.entryReachable, 64);
+  assert.equal(b.entryReachable, 53); assert.equal(b.retired, 11);
   assert.equal(b.convertsToComplete, 0);
 });
 
@@ -141,7 +142,9 @@ test('batch94-12 会话门 null/权威抛错/弱 ok 均 fail-closed', () => {
   assert.equal(executorSessionGate({ role: 'edit', session: {},
     authority: { gate: () => ({ ok: 'yes' }) } }).ok, false);
   assert.equal(executorSessionGate({ role: 'edit', session: {},
-    authority: { gate: () => ({ ok: true, role: 'edit' }) } }).ok, true);
+    authority: { gate: () => ({ ok: true, role: 'edit' }) } }).ok, false);
+  const { session, sessionAuthority } = ownerWriteSession();
+  assert.equal(executorSessionGate({ role: 'edit', session, authority: sessionAuthority }).ok, true);
 });
 
 test('batch94-13 前端写 null 入参 disabled 不抛', async () => {

@@ -3,12 +3,11 @@ export function assertAuthoritySnapshot(value){
  if(!record(value)||!Object.keys(value).length)throw Error('服务端没有返回可用状态');
  if(Object.hasOwn(value,'snapshotSchemaVersion')){
   const day=value.marketClock?.day;
-  if(value.snapshotSchemaVersion!==1||!['edit','view'].includes(value.sessionRole)||!record(value.dashboard)||
+  if(value.snapshotSchemaVersion!==1||value.sessionRole!=='edit'||value.authenticated!==true||!record(value.dashboard)||
    !record(value.marketClock)||typeof value.marketClock.trading!=='boolean'||
    typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
    !Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(Date.parse(day+'T00:00:00Z')).toISOString().slice(0,10)!==day)
    throw Error('状态协议版本或必要字段无法核验');
-  if(value.sessionRole==='view'&&['systemReadiness','learningRevision','pushLogRevision'].some(key=>Object.hasOwn(value,key)))throw Error('状态权限投影无法核验');
  }
  return value;
 }
@@ -54,8 +53,23 @@ export function createSnapshotPoller({read,resume,signal,page=document,network=g
  return stop;
 }
 
-export function getSession(){try{return localStorage.getItem('qd_device')||localStorage.getItem('qd_token')||'';}catch{return '';}}
-export function saveSession(token,role){try{localStorage.removeItem('qd_token');if(token)localStorage.setItem('qd_device',token);else localStorage.removeItem('qd_device');if(role)localStorage.setItem('qd_role',role);else localStorage.removeItem('qd_role');}catch{}}
+export function getSession(){
+ try{
+  // Old approval requests and viewer credentials cannot resume a session.
+  if(localStorage.getItem('qd_pending_req'))localStorage.removeItem('qd_pending_req');
+  if(localStorage.getItem('qd_role')==='view'){saveSession('','');return '';}
+  return localStorage.getItem('qd_device')||localStorage.getItem('qd_token')||'';
+ }catch{return '';}
+}
+export function saveSession(token,role){
+ if(token&&role!=='edit')throw Error('未确认所有者授权');
+ try{
+  localStorage.removeItem('qd_pending_req');
+  localStorage.removeItem('qd_token');
+  if(token){localStorage.setItem('qd_role',role);localStorage.setItem('qd_device',token);}
+  else{localStorage.removeItem('qd_device');localStorage.removeItem('qd_role');}
+ }catch{}
+}
 export function deviceId(){try{let id=localStorage.getItem('fayo.device');if(!id){id=crypto.randomUUID();localStorage.setItem('fayo.device',id);}return id;}catch{return 'fayo-'+Math.random().toString(36).slice(2);}}
 export function createClient({onUnauthorized=()=>{},onReplacement,getToken=getSession,monitor}={}) {
   let generation=0,identity;
@@ -76,7 +90,7 @@ export function createClient({onUnauthorized=()=>{},onReplacement,getToken=getSe
   }
   if(shared){
     window.addEventListener('storage',event=>{
-      if(event.storageArea!==window.localStorage||![null,'qd_device','qd_token'].includes(event.key))return;
+      if(event.storageArea!==window.localStorage||![null,'qd_device','qd_token','qd_role'].includes(event.key))return;
       changed();
     });
     window.addEventListener('pageshow',()=>changed());

@@ -6,7 +6,8 @@ from pathlib import Path
 import shutil
 import sys
 from urllib.parse import urlsplit
-from verify_brief58 import main, local_pair, expect
+from verify_wash55 import owner_pair
+from verify_brief58 import main, expect
 
 base_dir=Path(sys.argv[2])
 manifest=json.loads((base_dir/'journal-index.json').read_bytes())
@@ -28,7 +29,7 @@ def bj(ms):
     return dt.datetime.fromtimestamp(ms/1000,dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S')
 
 def verify(browser,base,password,root):
-    editor,viewer,key,visitor,origin,headers=local_pair(browser,base,password)
+    editor,phone,key,mobile_token,origin,headers=owner_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
     path='/api/research/news-evidence'
@@ -48,7 +49,7 @@ def verify(browser,base,password,root):
     assert new['eventHash']==last['eventHash'] and not new['eligibleForResearchSupport']
     assert not any(x['current'] and x['eventHash']==old['eventHash'] for x in after['rows'])
     views=[]
-    for role,token in [('edit',key),('view',visitor)]:
+    for device,role,token in [('desktop','edit',key),('mobile','edit',mobile_token)]:
         for width in [1440,390]:
             page=browser.new_page(service_workers='block',viewport=dict(width=width,height=930),has_touch=width==390)
             page.route('**/*',lambda r:r.fallback() if r.request.url.startswith(base+'/') else r.abort())
@@ -60,22 +61,18 @@ def verify(browser,base,password,root):
             page.locator('[data-go=opp]:visible').first.click()
             card=page.locator('#card-C19')
             expect(card).to_be_visible()
-            if role=='view':
-                expect(card).to_contain_text('仅编辑身份可见')
-                assert not requests
-            else:
-                with page.expect_response(lambda r:urlsplit(r.url).path==path) as pending:
-                    card.get_by_role('button',name='重读政策与新闻证据').click()
-                assert pending.value.status==200
-                ret=pending.value.json()['result']
-                assert ret['total']==len(rows) and not ret['canTrade'] and not ret['canNotify']
-                item=card.locator('.list-item').filter(has_text=new['evidence']['title']).filter(has_text='已修订').first
-                expect(item).to_be_visible()
-                for v in ['未知 · 不作研究支持','来源修订时间未知',bj(new['recordedAt']),bj(new['evidence']['publishedAt']),bj(new['evidence']['receivedAt'])]:
-                    expect(item).to_contain_text(v)
-                assert set(requests)=={'GET'}
+            with page.expect_response(lambda r:urlsplit(r.url).path==path) as pending:
+                card.get_by_role('button',name='重读政策与新闻证据').click()
+            assert pending.value.status==200
+            ret=pending.value.json()['result']
+            assert ret['total']==len(rows) and not ret['canTrade'] and not ret['canNotify']
+            item=card.locator('.list-item').filter(has_text=new['evidence']['title']).filter(has_text='已修订').first
+            expect(item).to_be_visible()
+            for v in ['未知 · 不作研究支持','来源修订时间未知',bj(new['recordedAt']),bj(new['evidence']['publishedAt']),bj(new['evidence']['receivedAt'])]:
+                expect(item).to_contain_text(v)
+            assert set(requests)=={'GET'}
             print(role,width,requests)
-            views.append(dict(role=role,width=width,reads=len(requests)))
+            views.append(dict(device=device,role=role,width=width,reads=len(requests)))
             page.close()
     assert not events.read_text()
     return dict(views=views,live=False,original=old['eventHash'],revision=new['eventHash'],cutoff=new['recordedAt'],prior=old['recordedAt'],provider=new['evidence']['source'],rows=len(rows),summary=after['summary'],notifications=0,physicalDevice=False)

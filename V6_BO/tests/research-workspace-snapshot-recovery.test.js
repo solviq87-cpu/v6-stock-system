@@ -66,7 +66,7 @@ test('a lookalike filesystem error code cannot opt arbitrary failures into retry
 
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function httpFixture(t){
- const app=await require('./helpers/v6-studio-fixture').createFixture({count:0});t.after(()=>app.close());const root=path.join(app.tmp,'data/research-workspace'),now=Date.now()-10000;
+ const app=await require('./helpers/v6-studio-fixture').createFixture({enrolled:['snapshot-recovery-device'],count:0});t.after(()=>app.close());const root=path.join(app.tmp,'data/research-workspace'),now=Date.now()-10000;
  S.appendEvent(root,'diagnostic',{asOf:now,status:'completed'},{requestId:'snapshot_http_original',now});
  const mode=path.join(app.tmp,'snapshot-test-mode'),held=path.join(app.tmp,'snapshot-test-held'),release=path.join(app.tmp,'snapshot-test-release');fs.writeFileSync(mode,'recover');
  fs.appendFileSync(path.join(app.tmp,'deny-external.cjs'),`\n{const{isMainThread,workerData}=require('node:worker_threads');if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob&&workerData.action==='view'){const fs=require('node:fs'),path=require('node:path'),old=fs.readdirSync;let calls=0,count=0,nested=false;fs.readdirSync=function(dir,...args){if(String(dir)===workerData.root&&!nested){calls++;const mode=fs.readFileSync(${JSON.stringify(mode)},'utf8');if(calls%2===0&&mode!=='off'&&(mode==='exhaust'||count===0)){nested=true;try{count++;require(path.join(process.cwd(),'src/core/research-workspace-store')).appendEvent(dir,'diagnostic',{status:'synthetic-concurrent-receipt'},{requestId:'snapshot_http_append_'+process.threadId+'_'+count+'_'+workerData.now});if(mode==='hold'){fs.writeFileSync(${JSON.stringify(held)},'started');for(let i=0;i<300&&!fs.existsSync(${JSON.stringify(release)});i++)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);}}finally{nested=false;}}}return old.call(this,dir,...args);};}}\n`);
@@ -81,9 +81,9 @@ test('original HTTP maps only exhausted append contention to409 and old generic 
  fs.writeFileSync(mode,'off');const file=path.join(root,'000001.json'),before=fs.readFileSync(file,'utf8'),e=JSON.parse(before);e.data.status='damaged';fs.writeFileSync(file,JSON.stringify(e));r=await app.request(query);assert.equal(r.status,422);assert.equal(r.body.retryable,undefined);assert.equal(r.body.code,undefined);assert.equal(fs.readFileSync(file,'utf8'),JSON.stringify(e));
 });
 test('native device revocation during append recovery blocks the original delayed HTTP result', {timeout:20000},async t=>{
- const{app,now,mode,held,release}=await httpFixture(t);const login=(await app.request('/api/lock/unlock','POST',{password:app.password,role:'edit',fp:'snapshot-recovery-device'},'')).body;assert.equal(login.ok,true);fs.writeFileSync(mode,'hold');
+ const{app,now,mode,held,release}=await httpFixture(t);const login=(await app.relogin('snapshot-recovery-device')).body;assert.equal(login.ok,true);fs.writeFileSync(mode,'hold');
  const pending=app.request('/api/research/workspace?limit=20&asOf='+now,'GET',null,login.token);
  let started=false;for(let i=0;i<200;i++){if(fs.existsSync(held)){started=true;break;}await pause(10);}assert.equal(started,true);
- const revoked=await app.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(login.deviceToken).digest('hex')});assert.equal(revoked.body.revoked,1);fs.writeFileSync(release,'release');
+ const revoked=await app.request('/api/lock/revoke','POST',{confirm:true,id:crypto.createHash('sha256').update(login.deviceToken).digest('hex')});assert.equal(revoked.body.revoked,1);fs.writeFileSync(release,'release');
  const r=await pending;assert.equal(r.status,403);assert.equal(r.body.result,undefined);assert.equal(r.body.ok,false);assert.equal(r.body.error,'研究授权已失效，请重新登录');assert.equal(r.body.retryable,undefined);
 });

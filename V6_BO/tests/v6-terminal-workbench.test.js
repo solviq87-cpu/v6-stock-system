@@ -369,7 +369,7 @@ test('decision panel shows real dated good/bad evidence, watch counts and no aut
   quoteSource:'existing-source',aboveMa5:true,hit:['已有策略条件'],
   issuerEvidence:{events:[{category:'risk-clue',title:'明确利空公告标题',publishedAt:'2026-11-16T00:00:00Z'},
    {category:'strength-clue',title:'明确利好公告标题',publishedAt:'2026-11-16T00:00:00Z'}]}}];
- const ctx=context(s,'view'),view=renderTerminalOverview(ctx);
+ const ctx=context(s),view=renderTerminalOverview(ctx);
  const panel=locate(view,node=>node?.['data-v6-decision-brief']==='true');
  assert.ok(panel,'dashboard is part of the original terminal, not a second application');
  const display=textOf(panel);
@@ -382,7 +382,26 @@ test('decision panel shows real dated good/bad evidence, watch counts and no aut
  assert.match(display,/历史 \/ 未知 \/ 异常时点/);
  assert.match(display,/已有策略条件/);
  assert.ok(ctx.calls.every(call=>!['POST','PUT','DELETE'].includes(call.options?.method)));
+ ctx.role=null;
+ for(const update of ctx.listeners)update();
+ assert.match(textOf(view),/请先验证本人身份/);
+ assert.doesNotMatch(textOf(view),/真实复盘候选|明确利空公告标题|逐股决策仪表盘/);
  ctx.controller.abort();
+});
+
+test('former and unverified roles cannot mount a dashboard or review even with cached state',async()=>{
+ dom();const {renderTerminalOverview,renderReferenceReview}=await api;
+ for(const role of [null,'view','admin']){
+  const ctx=context(fixture(3),role);
+  ctx.canEdit=true;
+  for(const render of [renderTerminalOverview,renderReferenceReview]){
+   const shown=textOf(render(ctx));
+   assert.match(shown,/请先验证本人身份/);
+   assert.doesNotMatch(shown,/逐股决策仪表盘|测试龙头|账户回执|收盘复盘/);
+  }
+  await tick();assert.deepEqual(ctx.calls,[]);assert.deepEqual(ctx.listeners,[]);
+  ctx.controller.abort();
+ }
 });
 
 test('homepage dates compact and full sector evidence without dating an undated report',async()=>{

@@ -64,7 +64,7 @@ test('tiers: 执行汇总 skipped不计完成,note只记名', async () => {
   const c05 = await executeTieredCard(
     { api: async () => ({ ok: true,
       items: [{ code: '600000', name: 'x', price: 1, pct: 0 }] }) },
-    'C05', { role: 'view', keyword: 'x' });
+    'C05', { role: 'edit', keyword: 'x' });
   assert.equal(c05.wiringState, 'wiring-complete-offline');
   assert.equal(c05.fieldPresent, 5);
   assert.equal(c05.responseVerified, false);

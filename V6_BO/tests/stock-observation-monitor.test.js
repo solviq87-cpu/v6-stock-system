@@ -40,8 +40,8 @@ test('production push observer is admitted after gates and observer failure cann
    inManualPush:()=>false,isReplica:()=>mode==='replica',msgGate:()=>({ok:mode!=='quota',kind:'fixture',why:'fixture'}),MSG_STAT:{blocked:0},
    inQuietHours:()=>mode==='quiet',quietWindow:()=>({start:0,end:360}),_hhmm:v=>v,sseSend(){},sseSendEdit(){},
    queuePushedStockObservations:(text,codes)=>{observed.push({text,codes});if(mode==='throw')throw Error('fixture disk full');},
-   mailReady:()=>true,feishuReady:()=>true,feishuSend:(_text,cb)=>cb(true,'fixture receipt'),sendResultUnknown:()=>false,
-   sendQQMail:()=>Promise.resolve(),pushLog:(status,text,extra)=>logs.push({status,text,extra}),_pushLast:null,console:{log(){},error(){}}};
+   privReady:()=>true,feishuSecMask:()=> 'masked',feishuSendPrivate:async()=>({ok:true,msg:'ok'}),sendResultUnknown:()=>false,
+   pushLog:(status,text,extra)=>logs.push({status,text,extra}),_pushLast:null,console:{log(){},error(){}}};
   require('./helpers/notice-archive-fixture').createContext(ctx);vm.runInContext(releaseSrc+'\n'+src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),ctx);ctx.pushAll('600000 fixture stock',false,{public:true});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(observed.length,['allowed','throw'].includes(mode)?1:0,mode);

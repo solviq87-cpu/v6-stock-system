@@ -10,16 +10,20 @@ test('desktop and mobile share original server authority, current permission pro
   const [desktop,mobile,status]=await Promise.all([f.request('/'),f.request('/m'),f.request('/api/lock/status')]);
   assert.equal(desktop.status,200);assert.equal(mobile.status,200);assert.ok(version(desktop.raw));
   assert.equal(version(desktop.raw),version(mobile.raw));assert.equal(version(desktop.raw),status.body.appVer);
-  for(const [token,expected]of [[f.token,'edit'],[f.viewerToken,'view']]){
+  for(const p of ['/api/state','/api/mobile-digest']){
+   const denied=await f.request(p,'GET',null,f.viewerToken);
+   assert.equal(denied.status,403);assert.equal(denied.body.systemReadiness,undefined);
+   assert.equal(denied.body.marketClock,undefined);assert.equal(denied.body.sessionRole,undefined);
+  }
+  for(const token of [f.token,f.deviceToken]){
    const [a,b]=await Promise.all(['/api/state','/api/mobile-digest'].map(p=>f.request(p,'GET',null,token)));
    for(const r of [a,b]){
-    assert.equal(r.status,200);assert.equal(r.body.sessionRole,expected);assert.ok(r.body.marketClock);
-    if(expected==='edit'){assert.ok(readonly(r.body.systemReadiness));assert.equal(r.body.systemReadiness.version,status.body.appVer);}
-    else assert.equal(r.body.systemReadiness,undefined);
+    assert.equal(r.status,200);assert.equal(r.body.sessionRole,'edit');assert.ok(r.body.marketClock);
+    assert.ok(readonly(r.body.systemReadiness));assert.equal(r.body.systemReadiness.version,status.body.appVer);
    }
    assert.equal(a.body.marketClock.day,b.body.marketClock.day);
    assert.equal(a.body.marketClock.trading,b.body.marketClock.trading);
-   if(expected==='edit'){
+   {
     const ids=r=>r.components.map(c=>c.id).sort();
     assert.deepEqual(ids(a.body.systemReadiness),ids(b.body.systemReadiness));
     const direct=await f.request('/api/system/readiness','GET',null,token);
@@ -47,7 +51,7 @@ test('desktop and mobile share original server authority, current permission pro
   for(const path of ['/api/paper','/api/paper/ledger','/api/paper/execution-report','/api/paper/execution-score','/api/paper/conditional-orders']){
    for(const suffix of ['?token='+f.viewerToken,'?token='+f.token+'&token='+f.token]){
     const r=await f.request(path+suffix,'GET',null,f.token);
-    assert.equal(r.body.ok,false);assert.match(r.body.error,/同一会话/);
+    assert.equal(r.body.ok,false);assert.equal(r.status,400);assert.equal(r.body.locked,true);
     for(const key of ['paper','dailyReport','reportHistory','engine'])assert.equal(r.body[key],undefined);
    }
   }
@@ -105,7 +109,7 @@ test('desktop and mobile share original server authority, current permission pro
     assert.equal(denied.body.marketClock,undefined);
    }
    const recovered=await f.request(path,'GET',null,f.viewerToken);
-   assert.equal(recovered.body.sessionRole,'view');
+   assert.equal(recovered.status,403);assert.equal(recovered.body.sessionRole,undefined);
    assert.equal(recovered.body.pushLogRevision,undefined);
    const result=await f.request(path,'GET',null,'');
    assert.notEqual(result.body?.sessionRole,'edit');assert.equal(result.body?.systemReadiness,undefined);
@@ -114,9 +118,9 @@ test('desktop and mobile share original server authority, current permission pro
 });
 
 test('L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote',{timeout:90000},async()=>{
- const f=await createPublishedMarketFixture();
+ const f=await createPublishedMarketFixture({enrolled:['l38-second-reader']});
  try{
-  const second=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-second-reader',name:'second-reader'},'');
+  const second=await f.relogin('l38-second-reader','second-reader');
   assert.equal(second.body?.ok,true);assert.notEqual(second.body.token,f.token);
   const clients=[['/api/state',f.token],['/api/mobile-digest',second.body.token]];
   const read=async()=>Promise.all(clients.map(([endpoint,token])=>f.request(endpoint,'GET',null,token)));
@@ -193,7 +197,7 @@ test('market reads recheck the admitted device after compression before writing 
  const f=await createOpenFixture({serverSource,count:0});
  t.after(()=>f.close());
  for(const url of ['/api/state','/api/mobile-digest','/api/diag']){
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const login=await f.relogin('studio-fixture-admin','fixture-admin');
   const session=login.body.token;
   assert.ok(session&&login.body.ok);
   const r=await fetch('http://127.0.0.1:'+f.port+url,{headers:{
@@ -221,10 +225,13 @@ test('original evidence reads reject mixed sessions and ambiguous identities wit
    signal+'&limit=1&limit=10',days+'&date=2026-12-18',days+'&list=1',days+'&retained=1']){
    const r=await f.request(target);assert.equal(r.status,400);assert.equal(r.body.records,undefined);
  }
- const diagnostic=await f.request('/api/diag','GET',null,f.viewerToken);
+ for(const route of ['/api/diag',signal,days]){
+  const denied=await f.request(route,'GET',null,f.viewerToken);
+  assert.equal(denied.status,403);assert.equal(denied.body.dayGuard,undefined);assert.equal(denied.body.records,undefined);
+ }
+ const diagnostic=await f.request('/api/diag');
  assert.ok(diagnostic.body.dayGuard);assert.equal(diagnostic.body.notificationArchive.receiverDeliveryCertified,false);
- assert.equal((await f.request(days,'GET',null,f.viewerToken)).body.ok,true);
- assert.equal((await f.request(signal,'GET',null,f.viewerToken)).body.records,undefined);
+ assert.equal((await f.request(days)).body.ok,true);
  assert.equal((await f.request(signal)).body.ok,true);
 });
 
@@ -242,7 +249,7 @@ test('RT024 RT052 recheck the original device before returning even small report
  t.after(()=>f.close());
  for(const url of ['/api/reference-strategy-stats','/api/learn-fused']){
   for(const when of ['plain','gzip']){
-   const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+   const login=await f.relogin('studio-fixture-admin','fixture-admin');
    assert.ok(login.body.token);
    const response=await fetch('http://127.0.0.1:'+f.port+url,{headers:{
     Authorization:'Bearer '+login.body.token,'Accept-Encoding':when==='plain'?'identity':'gzip','X-Expire-Test':when
@@ -252,7 +259,7 @@ test('RT024 RT052 recheck the original device before returning even small report
    assert.equal(result.locked,true);
    for(const key of ['items','report','emp','la','closeReview'])assert.equal(result[key],undefined);
   }
-  const retry=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const retry=await f.relogin('studio-fixture-admin','fixture-admin');
   assert.ok(retry.body.token);
   assert.equal((await f.request(url,'GET',null,retry.body.token)).body.ok,true);
  }
@@ -272,7 +279,7 @@ test('C03 all four manual scans recheck editor and instance authority through re
  const f=await createOpenFixture({serverSource,count:0});
  t.after(()=>f.close());
  const login=async()=>{
-  const r=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const r=await f.relogin('studio-fixture-admin','fixture-admin');
   assert.ok(r.body.token);return r.body.token;
  };
  for(const name of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){

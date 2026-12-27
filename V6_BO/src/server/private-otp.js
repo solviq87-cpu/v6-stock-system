@@ -6,9 +6,7 @@ const PURPOSES = Object.freeze({
   'new-device': '授权新设备',
   'change-password': '修改密码',
   'reset-password': '找回密码',
-  'bind-phone': '绑定或更换手机号',
-  'change-feishu': '变更私密飞书通道',
-  'sensitive-settings': '变更敏感安全设置'
+  'bind-phone': '绑定或更换手机号'
 });
 
 function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.now,

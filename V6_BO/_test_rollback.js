@@ -1,41 +1,11 @@
-// 错误分支里的资源与状态回滚（本轮新角度）。
-//
-// 前面几轮盯的是"正常路径写得对不对"，这一轮盯的是**失败那一步之后**：
-//   借出去的资源还了没有？改到一半的状态撤了没有？
-//
-// 实测四处，每一处都不报错、不崩溃，只是"从此再也不动"或"救不回来"：
-//
-//  ① **飞书发送队列被一次"永不回调"永久锁死**（最严重）：feishuq 用 st.running 做互斥，
-//     取出任务置 true、**回调里**才置回 false。而 sendOnce 是外部传进来的 ——
-//     未配置机器人地址时 feishuSendOnce 直接 return（连回调都不调）、https 请求没设超时
-//     （对端接了不回话就永远没有下文）、sendOnce 内部抛异常，这三条路都会让 running 永远停在 true。
-//     从此整个飞书通道一条都发不出去，而且静悄悄：pushAll 照样回 true，
-//     推送流水里一条"已送达/失败"都没有（那是回调里才写的）。实测：3 条只飞出去第 1 条。
-//
-//  ② **一键还原的快照存的是"删完之后"**（用户两次"持仓又没有了"的救命按钮是坏的）：
-//     commit() 一律在 HOLD.items 已经改掉之后才被调用，而 snapshot 直接写 JSON.stringify(HOLD)。
-//     删除一只票 → 快照里只剩剩下的；一键清空 → 快照是空列表。
-//     按钮能点、流程走通、提示也说"已从备份恢复 N 条"，但数据一条都回不来 ——
-//     比没有快照更糟：它会让人以为存过档了，从而不再去找别的补救办法。
-//
-//  ③ **双通道部分成功被当成完全失败**：飞书失败就在回调里把额度/冷却/去重退回，
-//     可邮箱那条可能已经送到本人手上了 → 下一轮照原样再推一遍，邮箱收到两条一模一样的。
-//     回滚判据必须是"所有启用的通道都没送到"。
-//
-//  ④ **改了内存、落盘失败却不撤回**：只读设备放行改了三处内存（台账多一台 + 状态改 allowed +
-//     挂上令牌），saveAccess 失败时旧代码照样回 ok —— 面板显示"已放行"、对方也真能进
-//     （自证令牌不查台账），而磁盘上根本没有这台设备：重启后面板看不见、也永远撤销不掉。
-//     取走令牌那条更直接：删了内存没落盘 = 重启后同一个申请号能再取一次同一枚令牌。
-//
-// 测试尽量做成交叉校验：能真跑的就真跑（队列看门狗 + 快照内容 + 双通道结算表），
-// 不能真跑的判源码顺序，并一律配旧写法反证。
+// 私密派发卡住时必须释放队列，保留尝试过的占位。派发前拦截可撤回。
+// 保留设备签发失败与持仓快照的实际回归。旧设备共享审批和邮件补发已撤销。
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ROOT = __dirname;
 const SV = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
 const HJ = fs.readFileSync(path.join(ROOT, 'holdings.js'), 'utf8');
-const FQ = fs.readFileSync(path.join(ROOT, 'feishuq.js'), 'utf8');
 // ⛔ 一律在剥掉注释的版本上判"活代码"：本项目注释里会逐字引用旧写法来解释历史 bug（已踩 12 次）
 const { stripNoise } = require('./_codescan.js');
 const CODE_K = stripNoise(SV, { keepStrings: true });
@@ -127,104 +97,26 @@ function block(startMarker, endMarker) {
   }
 
   // ============================================================
-  group('[2] feishuSendOnce：每一条出口都必须给回调');
+  group('[2] 私密派发的占位与归档');
   {
-    const fn = block('function feishuSendOnce(text, cb) {');
-    ok('取到 feishuSendOnce 源码块', fn.length > 0);
-    ok('统一走 done() 结算（只认第一次）', /const done = \(ok, info\) => \{ if \(_settled\) return;/.test(fn));
-    // ⛔ 未配置机器人地址那条路：旧代码是「配了但格式错才回调，压根没配就直接 return」
-    const noId = fn.slice(fn.indexOf('if (!id) {'), fn.indexOf('const payload'));
-    ok('未配置分支也给了回调', /return done\(false, '未配置飞书机器人地址'\)/.test(noId));
-    ok('格式错分支同样给了回调', /return done\(false, '机器人地址无效/.test(noId));
-    ok('不再有裸 return（那种出口会让队列永久锁死）',
-      !/^\s*return;\s*$/m.test(noId), (noId.match(/^\s*return;\s*$/m) || [''])[0]);
-    ok('https 请求设了超时', /req\.setTimeout\(\s*\d+/.test(fn));
-    ok('超时分支按失败结算并销毁请求', /req\.destroy\(\)/.test(fn) && /done\(false, '请求超时/.test(fn));
-    ok('error 分支走 done', /req\.on\('error'[\s\S]{0,120}done\(false/.test(fn));
-    // 反证
-    const old = "if (!id) {\n    if (S.config && S.config.feishuWebhook) {\n      if (cb) cb(false, 'x');\n    }\n    return;\n  }";
-    ok('反证：旧写法（未配置时裸 return）应当判不合格',
-      /return;/.test(old) && !/未配置飞书机器人地址/.test(old));
+    const send=block('function feishuSendPrivate(');
+    ok('缺少路由也返回可结算回执',send.includes('if (!job.id) return Promise.resolve('));
+    ok('必须先有原始归档才允许入队',send.indexOf('if(!job.archiveAdmission)return Promise.resolve(')>0 &&
+      send.indexOf('_fsPrivateQueue.send(')>send.indexOf('if(!job.archiveAdmission)return Promise.resolve('));
+    ok('只用私密队列并保存回执',send.includes("feishuChannel('private')")&&send.includes('job.archiveAdmission.settle(ok,msg)'));
+    const push=block('function pushAll(text, force, opts) {','const pushWecom = pushAll;');
+    ok('零外发才允许从回执释放占位',/if \(deliveryAudit\?\.attemptCount===0\) \{[^{}]*?(?:\{[^{}]*\}[^{}]*)?_release\(/s.test(push));
+    ok('无旧通道和邮件补发',!/\b(?:feishuSend|sendQQMail|qqMail)\s*\(/.test(push));
+  }
+  // Reuse the actual isolated publisher/receipt replay. No alternate sender
+  // or simulated success condition is maintained in this legacy entry.
+  group('[3] 已尝试、超时和网关拒绝均不得释放占位');
+  {
+    const result=require('node:child_process').spawnSync(process.execPath,['--test','tests/producer-claim-recovery.test.js'],
+      {cwd:ROOT,encoding:'utf8',timeout:90000});
+    ok('原业务发送端的实际异步结算',result.status===0&&/^# fail 0$/m.test(result.stdout||''));
   }
 
-  // ============================================================
-  group('[3] 双通道：任一通道送到就不许退占位（否则邮箱会收到两份）');
-  {
-    const push = block('function pushAll(text, force, opts) {');
-    const seg0 = push.indexOf('const m = S.config.qqMail;');
-    const seg1 = push.indexOf('if (!feishuReady()', seg0);
-    const seg = push.slice(seg0, seg1 > 0 ? seg1 : undefined);
-    ok('取到双通道结算段', seg.length > 0 && /_settle/.test(seg));
-    ok('先判两个通道都有结论', /if \(_fsOk === null \|\| _mailOk === null\) return;/.test(seg));
-    // ⛔ dl 轮改判据：钉语义（_release 必须排在「任一通道送到」之后，该分支里有 return），
-    //    不再钉 `if (_fsOk || _mailOk) return;` 的字面量 —— 该分支现在多记一条 _pushLast。
-    {
-      const p1 = seg.indexOf('_fsOk || _mailOk'), p2 = seg.indexOf('_release');
-      ok('任一通道送到就不回滚', p1 >= 0 && p2 > p1 && /return/.test(seg.slice(p1, p2)));
-    }
-
-    // stripNoise 供静态扫描，会抹掉正则字面量；执行分类器须使用原始源码。
-    const unknownSource = (SV.match(/function sendResultUnknown\(info\) \{[\s\S]*?\n\}/) || [])[0];
-    ok('取得实际未知态分类器（不以恒 false 替代）', !!unknownSource);
-    const classifyUnknown = unknownSource ? new Function('return ' + unknownSource)() : () => false;
-    // 真跑四种原组合，并通过真实飞书队列验证发送前守门和未知态结算。
-    const run = async (fsOk, mailOn, mailOk, options = {}) => {
-      const released = [];
-      const attempts = { feishu: 0, mail: 0 };
-      let reviewCalls = 0;
-      let fsCb = null;
-      // ⚠️ 段里会用到外层的 text —— 一并作为参数注入，否则 ReferenceError
-      // ⚠️ 段里用到 mailReady()（2026-10-07 收口的邮箱唯一判据）—— 必须一并注入，
-      //    否则 ReferenceError 直接把套件打崩（node --check 查不出来）。
-      const cfg = { qqMail: mailOn ? { user: 'a', authCode: 'b', to: 'c' } : {} };
-      const _mr = () => { const m = cfg.qqMail; return !!(m && m.user && m.authCode && m.to); };
-      // _newsBeforeSend 是外层绑定，不注入就会掩盖后续所有回滚测试。
-      // 原四组不适用新闻审核时显式为 null；审核组运行真实队列的 beforeSend。
-      const beforeSend = options.review ? () => { reviewCalls++; return options.review(); } : null;
-      const queue = require('./feishuq.js').createQueue((text, cb) => {
-        attempts.feishu++; fsCb = cb;
-      }, { minGap: 0, retry: 0, guardMs: 1000, sleep: (ms, fn) => fn(), log: { warn() {}, error() {} } });
-      const f = new Function('text', 'S', 'feishuSend', 'sendQQMail', 'pushLog', '_release',
-        'mailReady', 'sendResultUnknown', '_extra', '_newsBeforeSend',
-        'let _pushLast;\n' + seg + '\nreturn () => _pushLast;');
-      const last = f('测试消息', { config: cfg },
-        (text, cb, opts) => queue.send(text, cb, opts),
-        async () => { attempts.mail++; if (!mailOk) throw new Error(options.mailInfo || 'mail fail'); },
-        () => {}, (why) => released.push(why), _mr, classifyUnknown, x => x, beforeSend);
-      if (fsCb) fsCb(!!fsOk, options.fsInfo || (fsOk ? 'ok' : 'feishu fail'));
-      await new Promise(resolve => setImmediate(resolve));
-      return { released, attempts, reviewCalls, last: last(), queueRunning: queue.running };
-    };
-    const r1 = await run(false, true, true);    // 飞书失败 + 邮箱成功
-    ok('飞书失败但邮箱送到 → 不退占位（否则邮箱会收到两份）', r1.released.length === 0, JSON.stringify(r1));
-    const r2 = await run(false, true, false);   // 两条都失败
-    ok('飞书与邮箱都没送到 → 退占位（下轮补推）', r2.released.length === 1 && /都没送到/.test(r2.released[0]), JSON.stringify(r2));
-    const r3 = await run(false, false, false);  // 只开飞书且失败
-    ok('只开飞书且失败 → 退占位', r3.released.length === 1 && /飞书未送达/.test(r3.released[0]), JSON.stringify(r3));
-    const r4 = await run(true, true, false);    // 飞书成功
-    ok('飞书送到 → 不退占位', r4.released.length === 0, JSON.stringify(r4));
-    const r5 = await run(false, true, false, { fsInfo: '送达结果未知：发送请求异常' });
-    ok('飞书结果未知、邮箱明确失败 → 保留占位且不谎称成功',
-      r5.released.length === 0 && r5.last.sent === false && /结果未知/.test(r5.last.why), JSON.stringify(r5));
-    const r6 = await run(false, true, false, { mailInfo: 'ETIMEDOUT' });
-    ok('飞书明确失败、邮箱结果未知 → 同样保留占位',
-      r6.released.length === 0 && /结果未知/.test(r6.last.why), JSON.stringify(r6));
-    const blocked = await run(true, true, true, { review: () => ({ ok: false, why: '审核已撤销' }) });
-    ok('发送前审核撤销 → 真实队列与邮箱都不调用传输',
-      blocked.reviewCalls === 2 && blocked.attempts.feishu === 0 && blocked.attempts.mail === 0 &&
-      blocked.queueRunning === false, JSON.stringify(blocked));
-    ok('审核明确拒绝按两通道未发送结算一次',
-      blocked.released.length === 1 && blocked.last.sent === false, JSON.stringify(blocked));
-    const allowed = await run(true, true, true, { review: () => ({ ok: true }) });
-    ok('反证：同一真实守门允许时两个传输各执行一次',
-      allowed.reviewCalls === 2 && allowed.attempts.feishu === 1 && allowed.attempts.mail === 1 &&
-      allowed.released.length === 0 && allowed.last.sent === true, JSON.stringify(allowed));
-    // 反证：旧写法在飞书回调里直接 _release，邮箱送到也会被误退
-    const old = "feishuSend(text, (ok, info) => { if (ok) pushLog('ok'); else { pushLog('fail'); _release('飞书未送达'); } });";
-    ok('反证：旧写法（飞书一失败就退）确实会在邮箱已送达时误退', /_release\('飞书未送达'\)/.test(old));
-  }
-
-  // ============================================================
   group('[4] 授权码：先签发、后烧码（签不出来就把码还回去）');
   {
     const rd = block("if (p === '/api/auth/redeem' && req.method === 'POST') {");
@@ -242,25 +134,9 @@ function block(startMarker, endMarker) {
   }
 
   // ============================================================
-  group('[5] 改了内存没落盘必须撤回（放行 / 取走令牌 / 拒绝）');
-  {
-    const appr = block("if (p === '/api/lock/pending-approve' && req.method === 'POST') {");
-    const stat = block("if (p === '/api/lock/pending-status' && req.method === 'GET') {");
-    ok('放行分支检查了 saveAccess 结果', /if \(!saveAccess\(\)\)/.test(appr));
-    ok('放行失败撤回了台账里新加的那台设备', /delete vs\.devices\[_dkey\]/.test(appr));
-    ok('放行失败撤回了申请状态与令牌', /it\.state = _pv2\.state; it\.token = _pv2\.token/.test(appr));
-    ok('拒绝分支检查了 saveAccess 结果', /if \(!saveAccess\(\)\)/.test(appr));
-    ok('拒绝失败撤回了状态', /it\.state = _pv; it\.doneAt = _pd;/.test(appr));
-    ok('取走令牌分支检查了 saveAccess 结果', /if \(!saveAccess\(\)\)/.test(stat));
-    ok('取走失败把申请原样还回内存（否则重启后同一枚令牌能被取两次）',
-      /bag\[id\] = it;/.test(stat));
-    // 反证：旧写法删了就删了，落盘失败也照样回成功
-    const old = "delete bag[id];\n      saveAccess();\n      return json(res, { ok: true, state: 'allowed', token: tok, role: 'view' });";
-    ok('反证：旧写法（删了内存就回成功，不看落盘结果）应当判不合格',
-      !/if \(!saveAccess\(\)\)/.test(old));
-  }
+  group('[5] 旧共享审批不可再签发令牌');
+  ok('不存在分享设备处理器',!CODE_K.includes('/api/lock/pending-')&&!CODE_K.includes('_vpGet('));
 
-  // ============================================================
   group('[6] 快照必须存"操作之前"的持仓（一键还原的救命按钮）');
   {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rollback-snap-'));
@@ -279,13 +155,13 @@ function block(startMarker, endMarker) {
       em: { emit() {}, fetchBatchSnapshot: async () => [] },
       sseSend() {}, sseSendEdit() {}, pushAll: async () => ({ ok: true })
     });
-    const ops0 = HD.ops(50);
+    const snapshotPath=file=>path.join(tmp,'.holdings_bak',path.basename(file));
     ok('起点两条持仓', (HD.raw.items || []).length === 2, String((HD.raw.items || []).length));
     HD.remove('601398');
     const rec = HD.ops(50).slice(-1)[0];
     ok('删除留了快照文件名', !!(rec && rec.snapshot), rec && String(rec.snapshot));
-    ok('快照文件真的存在', !!(rec && rec.snapshot && fs.existsSync(rec.snapshot)));
-    const snapItems = JSON.parse(fs.readFileSync(rec.snapshot, 'utf8')).items || [];
+    ok('快照文件真的存在', !!(rec && rec.snapshot && rec.snapshot===path.basename(rec.snapshot)&&fs.existsSync(snapshotPath(rec.snapshot))));
+    const snapItems = JSON.parse(fs.readFileSync(snapshotPath(rec.snapshot), 'utf8')).items || [];
     const codes = snapItems.map(x => x.code);
     // ⛔ 这就是本轮最要命的一条：旧写法快照里只有"删剩下的"，被删的那只根本不在
     ok('⛔ 快照里含被删掉的那只（否则一键还原救不回来）',
@@ -301,7 +177,7 @@ function block(startMarker, endMarker) {
     HD.clearAll();
     const recC = HD.ops(50).slice(-1)[0];
     ok('清空也留了快照', !!(recC && recC.snapshot));
-    const snapC = JSON.parse(fs.readFileSync(recC.snapshot, 'utf8')).items || [];
+    const snapC = JSON.parse(fs.readFileSync(snapshotPath(recC.snapshot), 'utf8')).items || [];
     ok('⛔ 清空的快照不是空列表（旧的写法下它恒为空，还原出来还是空的）',
       snapC.length >= 1, '快照条数=' + snapC.length);
     ok('清空的快照里含被清掉的那只', snapC.some(x => x.code === '601398') || snapC.some(x => x.code === '600905'),
@@ -310,7 +186,7 @@ function block(startMarker, endMarker) {
     // 源码层面：snapshot 必须接受要保存的那一份，commit 必须传 before
     ok('snapshot 接受 items 参数', /function snapshot\(reason, items\)/.test(HJ));
     ok('快照写的是传入的那一份而不是当前 HOLD',
-      /const snap = Object\.assign\(\{\}, HOLD, \{ items: Array\.isArray\(items\) \? items : HOLD\.items \}\)/.test(HJ));
+      HJ.includes('const snap = {...HOLD, items};'));
     ok('commit 传的是 before', /snapshot\(act, before\)/.test(HJ));
     // 反证
     // ⚠️ 只能在 snapshot 这一段里判：saveHold() 本来就写 JSON.stringify(HOLD)（那是落当前持仓，正确）

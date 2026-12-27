@@ -3,7 +3,7 @@ import {h,button,section,field,note,empty} from './ui.js';
 import {parseStockList,parseStockJson,normalizeCode,workbookPayload,MAX_BYTES,MAX_WORKBOOK_BYTES} from './workbook.js';
 
 export function renderWorkbookImport(ctx,{onSelect}={}) {
-  if(ctx.role!=='edit')return section('导入股票清单','使用已认证的编辑身份预览清单。',empty('此功能需要编辑身份'));
+  if(ctx.role!=='edit')return section('导入股票清单','请先验证本人身份，再预览清单。',empty('需要本人登录'));
   let generation=0,active=null;
   const text=h('textarea',{class:'fy-input',rows:5,placeholder:'粘贴六位代码、CSV/TSV，或JSON股票数组','aria-label':'股票清单文本'});
   const file=h('input',{type:'file',accept:'.csv,.tsv,.txt,.json,.xlsx','aria-label':'股票清单文件'});

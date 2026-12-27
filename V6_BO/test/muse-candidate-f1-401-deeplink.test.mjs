@@ -1,5 +1,6 @@
 // F1 独立审查整改复跑:候选页 401 深链/初始化复活/角色失效。
 // 假 DOM + fetch 桩,合成回包非真实回包,不计签收。
+import { installOwnerPageFixture } from './muse-candidate-owner-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -46,17 +47,7 @@ async function loadPage(routes, hash) {
     pathname: '/nova/muse-candidate.html', search: '' };
   globalThis.history = { replaceState() {} };
   const fetchCalls = [];
-  globalThis.fetch = async (route) => {
-    const url = new URL(route, location.origin);
-    route = url.pathname + url.search;
-    fetchCalls.push(route);
-    const body = routes[route] ?? routes[url.pathname];
-    if (body === 401) return { status: 401, ok: false,
-      json: async () => ({ error: 'unauthorized' }) };
-    if (body === undefined) return { status: 500, ok: false,
-      json: async () => ({ error: 'stub-500' }) };
-    return { status: 200, ok: true, json: async () => body };
-  };
+  installOwnerPageFixture(FakeEl, routes, fetchCalls, { fallbackPath: true });
   const script = /<script type="module">([\s\S]*?)<\/script>/.exec(html)[1]
     .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)
     .replaceAll("import('./", `import('${pathToFileURL(novaDir).href}/`);
@@ -76,7 +67,7 @@ async function loadPage(routes, hash) {
 test('F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活', async () => {
   const { el, fetchCalls } = await loadPage(
     { '/api/state': 401 }, '#code=600000');
-  assert.deepEqual(fetchCalls, ['/api/state']);
+  assert.deepEqual(fetchCalls, ['/api/lock/status', '/api/state']);
   assert.equal(el('inCode').value, '');
   assert.match(el('metaMarket').textContent, /401/);
   assert.match(el('globalMeta').textContent, /身份失效/);
@@ -85,7 +76,7 @@ test('F1:带证券 hash 打开且市场 401,只发一次 state,代码不复活',
 test('F1:深链成功时刷新后按记录选择取个股,不在初始化末尾另发', async () => {
   const pool = { items: [], count: 0 };
   const { el, fetchCalls } = await loadPage({
-    '/api/state': { sessionRole: 'view',
+    '/api/state': { authenticated: true, sessionRole: 'edit',
       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
       dashboard: { indices: [], mood: {}, rows: [] },
       opportunityRadar: { items: [] } },
@@ -100,4 +91,13 @@ test('F1:深链成功时刷新后按记录选择取个股,不在初始化末尾�
   assert.equal(fetchCalls.filter((r) => r.startsWith('/api/kline')).length, 1);
   assert.ok(fetchCalls.indexOf('/api/state') <
     fetchCalls.findIndex((r) => r.startsWith('/api/analyze')));
+});
+
+test('F1: 已撤销的查看身份不能请求快照或深链个股', async () => {
+  const { el, fetchCalls } = await loadPage({
+    '/api/lock/status': { role: 'view', local: false, hasPassword: true },
+  }, '#code=600000');
+  assert.deepEqual(fetchCalls, ['/api/lock/status']);
+  assert.equal(el('inCode').value, '');
+  assert.equal(location.pathname, '/nova/index.html');
 });

@@ -13,7 +13,7 @@ test('P3A-1 分类互斥合计 89', () => {
     ...P3A_GROUPS.complex];
   assert.equal(new Set(all).size, 89);
   assert.equal(classifyP3a('FD163').tier, 'simple');
-  assert.equal(classifyP3a('FD064').tier, 'medium');
+  assert.equal(classifyP3a('FD085').tier, 'medium');
   assert.equal(classifyP3a('FD187').tier, 'complex');
   assert.equal(classifyP3a('XX000'), null);
 });
@@ -48,7 +48,7 @@ test('P3A-3 失败终态不报成功（每路由抽 1 条）', async () => {
 });
 
 test('P3A-4 非简单条不干跑、不调用', async () => {
-  for (const id of ['FD187', 'FD064', 'FN055', 'FD264']) {
+  for (const id of ['FD187', 'FD085', 'FN086', 'FD264']) {
     const r = await runP3aDryRun(id, 'ok', { role: 'edit' });
     assert.equal(r.ok, false, id);
     assert.equal(r.state, 'not-simple', id);

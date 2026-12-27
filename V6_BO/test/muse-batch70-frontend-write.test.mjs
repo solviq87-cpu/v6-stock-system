@@ -1,3 +1,4 @@
+import { ownerWriteSession } from './muse-owner-session.mjs';
 // batch70 P2-B/P3 前端写闭环永久回归（line09 F1/F2/F3/F4、line10
 // L10-01/04/06 原反例）。真实签收新增 0：均为离线 mock，不接生产、
 // 不发真实通知、不操作真实账户。
@@ -76,7 +77,7 @@ test('batch70-2 传输异常 error-unknown 与显式键保留', async () => {
     throw Object.assign(new Error('socket reset'), { code: 'ECONNRESET' });
   } };
   const base = { client: bad, route: '/api/paper', role: 'edit',
-    confirmed: true, writeEnabled: true, allowUntrusted: true };
+    confirmed: true, writeEnabled: true, ...ownerWriteSession() };
   const r1 = await executeWrite({ ...base,
     body: { action: 'toggle', accountId: 'paper-b70b',
       idempotencyKey: 'explicit-key-123' } });
@@ -90,7 +91,7 @@ test('batch70-2 传输异常 error-unknown 与显式键保留', async () => {
   // writeReadback 同口径
   const wr = await writeReadback(
     { api: async () => { throw new Error('down'); } },
-    { route: '/local/pref', body: { theme: 'b70-down' },
+    { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70-down' },
       role: 'edit', confirm: true });
   assert.equal(wr.state, 'error-unknown');
   assert.match(wr.note, /禁止换键/);
@@ -110,7 +111,7 @@ test('batch70-2b stale-generation error-unknown', async () => {
   } });
   const r = await executeWrite({ client: layer, route: '/api/paper',
     role: 'edit', body: { action: 'start', accountId: 'paper-b70c' },
-    confirmed: true, writeEnabled: true, allowUntrusted: true });
+    confirmed: true, writeEnabled: true, ...ownerWriteSession() });
   assert.equal(applied, 1);
   assert.equal(r.state, 'error-unknown');
   assert.match(r.note, /禁止换键/);
@@ -126,10 +127,10 @@ test('batch70-2c 显式幂等键格式预检', async () => {
     const r = await executeWrite({ client, route: '/api/paper',
       role: 'edit', body: { action: 'start', accountId: 'paper-b70d',
         idempotencyKey: key },
-      confirmed: true, writeEnabled: true, allowUntrusted: true });
+      confirmed: true, writeEnabled: true, ...ownerWriteSession() });
     assert.equal(r.state, 'invalid', String(key));
     const wr = await writeReadback(client,
-      { route: '/local/pref', body: { theme: 'b70k', idempotencyKey: key },
+      { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70k', idempotencyKey: key },
         role: 'edit', confirm: true });
     assert.equal(wr.state, 'invalid', String(key));
   }
@@ -144,13 +145,13 @@ test('batch70-3 服务端终态透传', async () => {
       o.method === 'POST' ? { ok: false, state: st } : {} };
     const r = await executeWrite({ client, route: '/api/paper',
       role: 'edit', body: { action: 'toggle', accountId: 'paper-' + st },
-      confirmed: true, writeEnabled: true, allowUntrusted: true });
+      confirmed: true, writeEnabled: true, ...ownerWriteSession() });
     assert.equal(r.ok, false, st);
     assert.equal(r.state, st, st);
     assert.match(r.note, /禁止换键|同键/, st);
     assert.ok(r.idempotencyKey, st);
     const wr = await writeReadback(client,
-      { route: '/local/pref', body: { theme: 'b70-' + st },
+      { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70-' + st },
         role: 'edit', confirm: true });
     assert.equal(wr.state, st, 'writeReadback ' + st);
   }
@@ -159,7 +160,7 @@ test('batch70-3 服务端终态透传', async () => {
   const ru = await executeWrite({ client: unknownClient,
     route: '/api/paper', role: 'edit',
     body: { action: 'toggle', accountId: 'paper-b70-unknown' },
-    confirmed: true, writeEnabled: true, allowUntrusted: true });
+    confirmed: true, writeEnabled: true, ...ownerWriteSession() });
   assert.equal(ru.state, 'error-unknown');
   assert.match(ru.note, /禁止换键/);
 });
@@ -178,7 +179,7 @@ test('batch70-4 writeReadback 路由与回读口径', async () => {
       '/api%2fholdings', '/api/./holdings']) {
     const r = await writeReadback(layer,
       { route, body: { action: 'start', accountId: 'a' },
-        role: 'edit', confirm: true, allowUntrusted: true });
+        role: 'edit', confirm: true, ...ownerWriteSession() });
     assert.equal(r.ok, false, String(route));
     assert.equal(r.state, 'invalid', String(route));
   }
@@ -192,7 +193,7 @@ test('batch70-4 writeReadback 路由与回读口径', async () => {
     return data;
   } });
   const ok = await writeReadback(local,
-    { route: '/local/pref', body: { theme: 'b70-dark' },
+    { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70-dark' },
       role: 'edit', confirm: true, verify: (b) => b.theme === 'b70-dark' });
   assert.equal(ok.ok, true);
   assert.equal(seen[0][1], 'POST');
@@ -206,13 +207,13 @@ test('batch70-4 writeReadback 路由与回读口径', async () => {
     : (() => { const p = dag(d - 1); return { a: p, b: p }; })();
   const dagAck = await writeReadback(
     { api: async () => ({ ok: true, data: dag(14) }) },
-    { route: '/local/pref', body: { theme: 'b70-dag1' },
+    { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70-dag1' },
       role: 'edit', confirm: true });
   assert.equal(dagAck.state, 'invalid-ack');
   const dagBack = await writeReadback(
     { api: async (r, o) => o.method === 'POST'
         ? { ok: true } : { ok: true, data: dag(14) } },
-    { route: '/local/pref', body: { theme: 'b70-dag2' },
+    { ...ownerWriteSession(), route: '/local/pref', body: { theme: 'b70-dag2' },
       role: 'edit', confirm: true });
   assert.equal(dagBack.state, 'readback-failed');
 });
@@ -298,6 +299,55 @@ test('batch70-5 runtime.api 写守卫', async () => {
     layer.api('/api/state', { role: 'view', method: ['GET'] }),
     /permission-denied/);
   // GET 出口大写归一
-  const got = await layer.api('/api/state', { role: 'view', method: ' get ' });
+  const got = await layer.api('/api/state', { role: 'edit', method: ' get ' });
   assert.equal(got.method, 'GET');
+});
+
+test('自报角色、旧测试开关和撤销会话不能执行写入或读取确认', async () => {
+  for (const name of ['executeWrite', 'writeReadback']) {
+    let calls = 0;
+    const args = { route: '/api/holdings', role: 'edit',
+      body: { action: 'add', code: '600000', qty: 1 },
+      confirmed: true, writeEnabled: true, confirm: true };
+    const run = (opts, api) => name === 'executeWrite'
+      ? executeWrite({ client: { api }, ...args, ...opts })
+      : writeReadback({ api }, { ...args, ...opts });
+    const api = async () => { calls++; return { ok: true }; };
+    for (const opts of [{}, { allowUntrusted: true }, { role: 'view', allowUntrusted: true },
+      { session: { role: 'edit' }, sessionAuthority: {
+        gate: () => ({ ok: true, registered: true, role: 'edit', sub: 'owner' }) } }]) {
+      const result = await run(opts, api);
+      assert.equal(result.state, 'unauthorized', name);
+    }
+    const before = ownerWriteSession('before-' + name);
+    const pending = run(before, api);
+    before.sessionAuthority.revoke(before.session);
+    assert.equal((await pending).state, 'unauthorized', name);
+    assert.equal(calls, 0);
+    const after = ownerWriteSession('after-' + name);
+    const result = await run(after, async () => {
+      calls++;
+      after.sessionAuthority.revoke(after.session);
+      return { ok: true, id: 'unavailable-after-revocation' };
+    });
+    assert.equal(calls, 1);
+    assert.equal(result.state, 'error-unknown');
+    assert.equal(result.reason, 'session-revoked-mid-write');
+    assert.equal('result' in result || 'readback' in result, false);
+    assert.equal(JSON.stringify(result).includes('unavailable-after-revocation'), false);
+  }
+});
+
+test('每个会话登记实例仅关联同一主体的设备，本地偏好不绕过会话', async () => {
+  const { sessionAuthority } = ownerWriteSession('principal');
+  const device = { sub: 'principal', role: 'edit', sid: 'other-device', expiresAt: Date.now() + 60000 };
+  assert.equal(sessionAuthority.gate({ session: sessionAuthority.register(device) }).ok, true);
+  assert.throws(() => sessionAuthority.register({ ...device, sub: 'other' }));
+  assert.throws(() => sessionAuthority.register({ ...device, role: 'view' }));
+  let calls = 0;
+  const denied = await writeReadback({ api: async () => { calls++; } }, {
+    route: '/local/pref', role: 'edit', confirm: true, body: { theme: 'local' }, allowUntrusted: true,
+  });
+  assert.equal(denied.state, 'unauthorized');
+  assert.equal(calls, 0);
 });

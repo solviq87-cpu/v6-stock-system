@@ -22,8 +22,7 @@ async function harness(t) {
   async function next() {
     day = '2026-11-17';
     fs.writeFileSync(clockFile, String(now()));
-    const login = await f.request('/api/lock/unlock', 'POST',
-      {role:'edit', password:f.password, fp:'studio-fixture-admin', name:'fixture-admin'}, '');
+    const login = await f.relogin('studio-fixture-admin','fixture-admin');
     assert.equal(login.status, 200);
     f.token = login.body.token;
   }

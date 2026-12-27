@@ -31,7 +31,7 @@
 //     写类（research38/handler16/账本写/权威写/RT POST）强制
 //     idempotencyKey；纯读可缺省（缺省则无重放保护并明示）。
 //     拒绝/样本不足不占键、不入日志，修正后同键可重试。
-//     readback 须同账号+V/E 权限，跨账号与不存在同报 not-found。
+//     readback 须同一所有者账号+E 权限，跨账号与不存在同报 not-found。
 // wave13 账本面（C2d holdings/paper 16，2026-12-19）：只改账本段
 // + snapshot 毒化/分歧最小守卫（与 12 路 handler 面同文件，共享段
 // 改动仅此守卫，特此声明）：①账本委托收据此前被 payloadRejection
@@ -62,6 +62,7 @@ import { P1B_LEDGER_IDS, createP1bLedgerIsolation }
 import { P1B_AUTHORITY_ROUTE_IDS, createAuthorityLedger }
   from './muse-p1b-authority-route-contract.mjs';
 import { sha256Hex } from './muse-p3bc21-authority.mjs';
+import { isolatedOwnerPermissions } from './muse-wiring-permissions.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 
 export const P1B82_HANDLER16_IDS = RESEARCH16_IDS;
@@ -223,8 +224,9 @@ export function createP1b82Execution(rawOpts = {}) {
         || e.group !== GROUP_OF.get(e.id)) {
         corrupt = `journal-chain-invalid:${i + 1}`; return; }
       const got = delegate(e.id, clone(e.req), clone(e.ctx));
-      if (!ACCEPTED.has(got.state)
-        || canon(coreOf(got)) !== canon(coreOf(e.receipt))) {
+      const matched = ACCEPTED.has(got.state)
+        && canon(coreOf(got)) === canon(coreOf(e.receipt));
+      if (!matched && !authority.matchesArchivedRead(e.id, e.req, e.ctx, e.receipt)) {
         corrupt = `journal-replay-mismatch:${e.seq}`; return; }
       prevHash = hash;
       journal.push(e); indexEntry(e);
@@ -268,18 +270,18 @@ export function createP1b82Execution(rawOpts = {}) {
     if (!isObj(ctx)) ctx = {};
     if (!str(ctx.accountId))
       return reject(id, 'account-context-missing');
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    // research38 委托层无权限门，执行层补 V|E（落盘即写日志）；
-    // 其余三组权限判定归委托层，不重复也不放宽。
-    if (group === 'research38'
-      && !(perms.includes('V') || perms.includes('E')))
-      return reject(id, 'permission-denied',
-        { requiredLetter: 'V|E' });
+    const perms = isolatedOwnerPermissions(ctx);
+    // Gate all groups before even looking up a prior receipt. A replay
+    // cannot substitute the previous caller's authorization for this one.
+    if (!perms.includes('E'))
+      return reject(id, 'permission-denied', { requiredLetter: 'E' });
     const contract = p1b82Contract(id);
     const isRoute = contract?.group === 'route';
     if (isRoute && !str(req.method))
       return reject(id, 'method-required-for-route-contract');
     const method = str(req.method) ?? contract?.method ?? 'POST';
+    if (isRoute && contract.methods[method] === 'M' && !perms.includes('M'))
+      return reject(id, 'permission-denied', { requiredLetter: 'M' });
     const route = str(req.route) ?? contract?.route ?? null;
     const action = str(req.action) ?? contract?.action;
     const payload = req.payload ?? {};
@@ -370,15 +372,15 @@ export function createP1b82Execution(rawOpts = {}) {
     return envelope(entry, { replayed: false });
   }
 
-  // 回读：同账号+V/E，验据存在于日志；跨账号/不存在同报。
+  // 回读：同一所有者账号+E，验据存在于日志；跨账号/不存在同报。
   function readback(executionReceiptId, ctx = {}) {
     if (corrupt) return reject(null, 'execution-journal-corrupt',
       { corruptReason: corrupt });
     if (!isObj(ctx)) ctx = {};
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    if (!(perms.includes('V') || perms.includes('E')))
+    const perms = isolatedOwnerPermissions(ctx);
+    if (!perms.includes('E'))
       return reject(null, 'permission-denied',
-        { requiredLetter: 'V|E' });
+        { requiredLetter: 'E' });
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');
     const entry = byReceipt.get(executionReceiptId);
@@ -401,10 +403,10 @@ export function createP1b82Execution(rawOpts = {}) {
       'execution-journal-diverged',
       { reason: '存储已被另一实例写入，快照已过期，须以存储重建实例' });
     if (!isObj(ctx)) ctx = {};
-    const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
-    if (!(perms.includes('V') || perms.includes('E')))
+    const perms = isolatedOwnerPermissions(ctx);
+    if (!perms.includes('E'))
       return reject(null, 'permission-denied',
-        { requiredLetter: 'V|E' });
+        { requiredLetter: 'E' });
     if (!str(ctx.accountId))
       return reject(null, 'account-context-missing');
     const mine = journal.filter(e => e.accountId === ctx.accountId);

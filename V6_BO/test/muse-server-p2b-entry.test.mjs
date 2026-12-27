@@ -21,9 +21,9 @@ const preauthHandlers = (over = {}) => ({
   FN068: async ({ credential }) => credential === 'iso-pass'
     ? { ok: true, subject: 'iso-edit', role: 'edit' }
     : { ok: false },
-  FN069: async () => ({ ok: true, subject: 'iso-view', role: 'view' }),
+  FN069: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
   FN070: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
-  FN071: async () => ({ ok: true, subject: 'iso-view', role: 'view' }),
+  FN071: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
   FN073: async ({ masked }) => masked === '138****0000'
     ? { ok: true, subject: 'iso-edit' } : { ok: false },
   FN074: async ({ credential }) => ({ ok: credential === '123456' }),
@@ -33,7 +33,7 @@ const preauthHandlers = (over = {}) => ({
 function makeEntry({ handlers, accountResolver, proof, preauthOver,
   whitelist = { entries: finalizedEntries(), version: 'test-v1' },
 } = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   const gate = pre.createPreauthGate(
     { handlers: preauthHandlers(preauthOver) });
   const calls = [];
@@ -60,15 +60,15 @@ const login = async (e, clientKey = 'iso-client') => {
 };
 const bearer = token => ({ authorization: `Bearer ${token}` });
 
-test('计数/碰撞真源：58=51+7，9 组碰撞+9 条无路由只走 dispatch', () => {
+test('计数/碰撞真源：58=51+7，7 组碰撞，13 条无路由含退役项', () => {
   assert.deepEqual(entry.P2B58_COUNTS, { contract51: 51, preauth7: 7,
     total: 58, acceptance: 'not-formally-accepted' });
-  assert.equal(entry.P2B_AMBIGUOUS_ROUTES.length, 9);
+  assert.equal(entry.P2B_AMBIGUOUS_ROUTES.length, 7);
   assert.ok(entry.P2B_AMBIGUOUS_ROUTES.some(r =>
     r.route === '/api/config' && r.method === 'POST' &&
     r.ids.join() === 'FN062,RT009'));
   assert.deepEqual([...entry.P2B_NON_ROUTE_IDS],
-    ['C14', 'C34', 'C35', 'SYS11', 'SYS25', 'SYS26', 'SYS27',
+    ['C14', 'C34', 'C35', 'FN056', 'FN060', 'RT032', 'RT033', 'SYS11', 'SYS25', 'SYS26', 'SYS27',
      'REPORT09', 'STATE07']);
 });
 
@@ -81,15 +81,22 @@ test('闭环：预认证登录签服务端会话（隔离账户）-> 51 authoriz
   const info = e.sessionInfo(bearer(body.token));
   assert.equal(info.status, 200);
   assert.equal(info.body.session.sub, 'iso-edit');
-  // 自报 x-role/body.id 不参与：view 会话 + x-role edit 仍拒绝
-  const view = await e.dispatch('FN069', { clientKey: 'c2',
-    body: { purpose: 'trust', deviceId: 'device-123' } });
-  assert.equal(view.body.role, 'view');
-  const denied = await e.dispatch('RT073', {
-    headers: { ...bearer(view.body.token), 'x-role': 'edit' },
-    body: { id: 'RT003', role: 'edit' } });
-  assert.equal(denied.status, 403);
-  assert.equal(calls.length, 0);
+  // 旧角色或非本人返回值都不签发会话，也不将身份交给账户解析器。
+  for (const identity of [{ subject: 'iso-edit', role: 'view' },
+      { subject: 'another-account', role: 'edit' }]) {
+    let resolved = false;
+    const other = makeEntry({ preauthOver: { FN069: async () => ({ ok: true, ...identity }) },
+      accountResolver: async () => { resolved = true; return { accountIds: ['foreign'] }; } });
+    const view = await other.e.dispatch('FN069', { clientKey: 'c2',
+      body: { purpose: 'trust', deviceId: 'device-123' } });
+    assert.equal(view.body.token, undefined);
+    assert.equal(resolved, false);
+    const denied = await e.dispatch('RT073', {
+      headers: { ...bearer('retired-view'), 'x-role': 'edit' },
+      body: { id: 'RT003', role: 'edit' } });
+    assert.equal(denied.status, 401);
+    assert.equal(calls.length, 0);
+  }
   const ok = await e.dispatch('RT073',
     { headers: bearer(body.token), body: {} });
   assert.equal(ok.status, 200);
@@ -104,7 +111,7 @@ test('闭环：预认证登录签服务端会话（隔离账户）-> 51 authoriz
   assert.equal(calls.length, 1);
 });
 
-test('58 全覆盖：51 逐条 dispatch 进 handler，7 逐条承接', async () => {
+test('58 全覆盖：51 逐条 dispatch 含退役拒绝，7 逐条承接', async () => {
   const { e, gate, calls } = makeEntry();
   const { token } = await login(e);
   const headers = bearer(token);
@@ -121,11 +128,14 @@ test('58 全覆盖：51 逐条 dispatch 进 handler，7 逐条承接', async () 
     const r = await e.dispatch(spec.id,
       { headers, route: pair.route, method: pair.method,
         body: {}, stepUpTicket });
-    assert.equal(r.status, 200, spec.id + ' ' + JSON.stringify(r.body));
+    if (spec.kind === 'retired') {
+      assert.equal(r.status, 403, spec.id);
+      assert.equal(r.body.error, 'retired', spec.id);
+    } else assert.equal(r.status, 200, spec.id + ' ' + JSON.stringify(r.body));
   }
-  assert.equal(calls.length, 51);
+  assert.equal(calls.length, 46);
   assert.deepEqual(calls.map(c => c.id),
-    [...perm.BACKEND_PERMISSION_IDS]);
+    perm.BACKEND_PERMISSION_SPECS.filter(s => s.kind !== 'retired').map(s => s.id));
   // 预认证 7：登录类 4 签会话、forgot 链 3 不签
   for (const id of ['FN069', 'FN070', 'FN071']) {
     const spec = pre.PREAUTH_SPEC_BY_ID[id];
@@ -194,7 +204,7 @@ test('碰撞路由 handleHttp 501 不烧票，dispatch 按 id 走 step-up', asyn
 
 test('step-up 签票承接：无 verifier 501、错 proof 403、无票 403', async () => {
   // 直构造无 verifier 入口
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   const bare = entry.createP2bServerEntry({ auth,
     whitelist: { entries: finalizedEntries(), version: 'test-v1' },
     preauth: pre.createPreauthGate({ handlers: preauthHandlers() }),
@@ -217,7 +227,7 @@ test('step-up 签票承接：无 verifier 501、错 proof 403、无票 403', asy
 });
 
 test('handler 未注册在 authorize 前 501，不烧 step-up 票', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   const shared = {
     auth,
     backendPermission: perm.createBackendPermission({ auth,
@@ -243,19 +253,19 @@ test('handler 未注册在 authorize 前 501，不烧 step-up 票', async () => 
   assert.equal(ok.status, 200);
 });
 
-test('session 真源：降级/吊销/登出下一请求生效，中途吊销不透传', async () => {
+test('session 真源：吊销/登出下一请求生效，中途吊销不透传', async () => {
   const { auth, e } = makeEntry();
   const body = await login(e);
   const sid = body.session.sid;
-  assert.equal(auth.setSessionRole(sid, 'view'), true);
-  assert.equal(e.sessionInfo(bearer(body.token)).body.session.role,
-    'view');
+  assert.equal(auth.setSessionRole, undefined);
+  assert.equal(auth.revokeSession(sid), true);
   const denied = await e.dispatch('RT073',
     { headers: bearer(body.token), body: {} });
-  assert.equal(denied.status, 403);
-  const out = e.logout(bearer(body.token));
-  assert.equal(out.status, 200);
+  assert.equal(denied.status, 401);
   assert.equal(e.sessionInfo(bearer(body.token)).status, 401);
+  const next = await login(e, 'another-device');
+  assert.equal(e.logout(bearer(next.token)).status, 200);
+  assert.equal(e.sessionInfo(bearer(next.token)).status, 401);
   // 中途吊销：handler 内吊销，结果不透传且 POST state unknown
   const m = makeEntry({ handlers: {
     RT073: async (ctx) => {
@@ -284,7 +294,7 @@ test('accountResolver 串主体/畸形 503 不签会话；无 resolver 账户空
     assert.equal(r.status, 503, JSON.stringify(r.body));
     assert.equal(r.body.token, undefined);
   }
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   const bare = entry.createP2bServerEntry({ auth,
     whitelist: { entries: finalizedEntries(), version: 'test-v1' },
     preauth: pre.createPreauthGate({ handlers: preauthHandlers() }),
@@ -303,16 +313,15 @@ test('RT095/T/A/未知恒拒不调 handler；handlers 扩面构造抛错', async
     assert.equal(r.status, status, String(id));
   }
   assert.equal(calls.length, 0);
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   for (const bad of ['RT095', 'FN068', 'RT094'])
     assert.throws(() => entry.createP2bServerEntry(
       { auth, handlers: { [bad]: async () => ({}) } }), /51 外编号/);
 });
 
 test('07后台权限：伪造 auth/permission/preauth 构造期拒绝，handler 不进', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const { session } = auth.createSession(
-    { sub: 'iso-view', role: 'view', accountIds: [] });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
+  const session = { sid: 'forged', sub: 'iso-view', role: 'view', accountIds: [] };
   let called = 0;
   // 原反例：fakePerm 自报 allow 且 sub/sid/role 与 view 会话对齐，
   // 此前绕过定版白名单/角色/step-up 执行 handler 返回 200。
@@ -422,7 +431,7 @@ test('describe/acceptanceReport 缺口如实，签收增量恒 0', async () => {
 });
 
 test('wave04/07：伪造 preauth 不再入场，真实门登录签会话，RT095 三面恒拒', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   // 此前以 fake attempt 回包逐项测形状守卫；07 品牌化后伪造门
   // 构造期即拒绝，形状守卫保留为纵深防御，真实门回包恒合规。
   for (const fake of [

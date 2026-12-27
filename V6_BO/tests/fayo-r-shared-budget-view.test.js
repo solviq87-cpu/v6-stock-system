@@ -19,7 +19,7 @@ class Element{
 function render(batch,{viewer=false,budgetOnly=false}={}){
  const input={mode:'original-account-portfolio-evidence',canTrade:false,writesAccount:false,previews:[],batchPreview:batch};
  const sandbox={Node:Element,document:{createElement:tag=>new Element(tag),createTextNode:value=>new Element('#text',String(value))},input};
- const call=viewer?"renderAdvancedAccountRisk({role:'view',canEdit:false},{mode:'advanced-account-risk-readonly',canTrade:false,writesAccount:false,accounts:[{portfolioEvidence:input}]})":budgetOnly?"typeof batchBudgetView==='function'?batchBudgetView(input.batchPreview):portfolioView(input)":"portfolioView(input)";
+ const call=viewer?"renderAdvancedAccountRisk({role:'view',canEdit:true},{mode:'advanced-account-risk-readonly',canTrade:false,writesAccount:false,accounts:[{portfolioEvidence:input}]})":budgetOnly?"typeof batchBudgetView==='function'?batchBudgetView(input.batchPreview):portfolioView(input)":"portfolioView(input)";
  vm.runInNewContext(ui+'\n'+view+'\nglobalThis.output='+call+';',sandbox);
  return sandbox.output.textContent;
 }
@@ -73,7 +73,7 @@ test('a report claiming execution or joint approval cannot manufacture a budget 
 });
 test('the original viewer restriction hides private shared budget evidence without requests or mutations',()=>{
  const batch=calculate([plan(1),plan(2)]),before=JSON.stringify(batch),text=render(batch,{viewer:true});
- assert.match(text,/需要原编辑身份/);assert.doesNotMatch(text,/共同资金与风险预算|7,500\.00/);assert.equal(JSON.stringify(batch),before);
+ assert.match(text,/请先验证本人身份/);assert.doesNotMatch(text,/共同资金与风险预算|7,500\.00/);assert.equal(JSON.stringify(batch),before);
 });
 
 test('reverse concentration displays percentage points and separates account versions and zero from unavailable',()=>{

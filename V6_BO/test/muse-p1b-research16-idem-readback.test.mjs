@@ -117,16 +117,18 @@ test('错身份全拒：无账号/无 E/自报权限/跨账号回读与复核', 
   assert.equal(ok.state, 'executed-isolated');
   assert.ok(ok.strippedSelfReported.includes('apiKey'));
   assert.ok(!JSON.stringify(ok).includes('should-strip'));
-  // 跨账号回读/复核与不存在同报；无 V/E 不得回读
+  // 跨账号回读/复核与不存在同报；缺本人权限不得回读
   const other = { accountId: 'acct-b', permissions: ['E'] };
   assert.equal(readback(svc, r, other).error, 'receipt-not-found');
   assert.equal(svc.verifyReceipt(r, other).error,
     'receipt-not-in-account-ledger');
   assert.equal(readback(svc, r,
     { accountId: 'acct-a', permissions: [] }).error, 'permission-denied');
-  assert.equal(readback(svc, r,
-    { accountId: 'acct-a', permissions: ['V'] }).state,
-    'readback-isolated');
+  const former = { accountId: 'acct-a', permissions: ['V'] };
+  assert.equal(readback(svc, r, former).error, 'permission-denied');
+  assert.equal(svc.verifyReceipt(r, former).error, 'permission-denied');
+  assert.equal(svc.snapshot(former).error, 'permission-denied');
+  assert.equal(readback(svc, r, CTX).state, 'readback-isolated');
   // 同键同载荷在另一账号是独立账本、独立收据
   const rB = post(svc, 'FN095', 'k1', PAYLOAD.FN095, other);
   assert.equal(rB.state, 'executed-isolated');

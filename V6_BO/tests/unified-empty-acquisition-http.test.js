@@ -5,12 +5,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createFixture} = require('./helpers/v6-studio-fixture');
 
-test('cold boot serves both roles without a published market acquisition', async t => {
+test('cold boot serves the owner without a market publication and rejects historical viewers', async t => {
   const fixture = await createFixture({count: 3});
   t.after(() => fixture.close());
   for (const [role, token] of [['edit', fixture.token], ['view', fixture.viewerToken]]) {
     for (const path of ['/api/state', '/api/diag']) {
       const {status, body, headers} = await fixture.request(path, 'GET', null, token);
+      if(role==='view'){
+        assert.equal(status,403);assert.equal(body.locked,true);assert.equal(body.systemReadiness,undefined);
+        assert.equal(body.marketAcquisition,undefined);assert.equal(body.notificationArchive,undefined);
+        assert.match(headers['cache-control'],/no-store/);
+        continue;
+      }
       assert.equal(status, 200, role + ' ' + path);
       assert.match(headers['cache-control'], /no-store/);
       assert.ok(!Object.hasOwn(body, 'marketQuoteGovernance'));
@@ -18,7 +24,6 @@ test('cold boot serves both roles without a published market acquisition', async
         assert.equal(body.authenticated, true);
         assert.equal(body.sessionRole, role);
         assert.equal(body.marketAcquisition == null, true);
-        if (role === 'view') assert.ok(!Object.hasOwn(body, 'systemReadiness'));
       } else {
         assert.equal(body.ok, true);
         assert.ok(Number.isSafeInteger(body.at));

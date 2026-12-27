@@ -31,7 +31,8 @@ test('actual legacy research HTTP route enforces historical dates, membership an
  }
  for(const name of fs.readdirSync(source))if(name.endsWith('.js')&&name!=='server.js')fs.copyFileSync(path.join(source,name),path.join(tmp,name));
  const salt='ledger-http-test-only-salt';
- fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-ledger-password',salt,32).toString('hex'),devices:{}}));
+ let device=crypto.randomBytes(32).toString('hex');
+ fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-ledger-password',salt,32).toString('hex'),devices:{[crypto.createHash('sha256').update(device).digest('hex')]:{role:'edit',fp:'ledger-test'}}}));
  const networkGuard=path.join(tmp,'deny-external.cjs');
  fs.writeFileSync(networkGuard,`for(const name of ['http','https']){const m=require(name);for(const key of ['request','get']){const original=m[key];m[key]=function(...args){const value=args[0];const host=typeof value==='string'?new URL(value).hostname:value?.hostname||value?.host||'localhost';if(!['127.0.0.1','localhost','::1'].includes(host))throw Error('external network disabled by ledger fixture');return original.apply(this,args);};}}`);
  const child=spawn(process.execPath,['--require',networkGuard,'server.js'],{cwd:tmp,
@@ -51,7 +52,7 @@ test('actual legacy research HTTP route enforces historical dates, membership an
   await pause(100);
  }
  assert.ok(ready,'fixture server not ready '+logs.slice(-1000));
- const login=await request(port,'/api/lock/unlock',{password:'isolated-ledger-password',role:'edit',fp:'ledger-test'});
+ const login=await request(port,'/api/lock/unlock',{password:'isolated-ledger-password',role:'edit',fp:'ledger-test'},device);
  assert.equal(login.ok,true);const token=login.token;
  const bars=Array.from({length:40},(_,i)=>({date:new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),
   open:10,high:10.1,low:9.9,close:10,volume:1000,amount:10000,

@@ -164,7 +164,8 @@ async function run(){
     viewerPage.on('request',req=>{if(isCohort(req.url()))viewerRequests.push(req.url());});
     await viewerPage.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
     const viewerRadar=viewerPage.locator('.fy-opportunity-radar [data-radar-receipt-panel]').last();
-    await viewerRadar.waitFor({state:'visible'});
+    await viewerPage.locator('.fy-gate input[name=password]').waitFor();
+    assert.equal(await viewerRadar.count(),0);
     assert.equal(await viewerRadar.getByText('每日战绩、跨日策略与历史表现观察',{exact:true}).isVisible(),false,'viewer must not see editor cohort panel');
     assert.equal(viewerRequests.length,0,'viewer must not query the private research worker');
    }finally{await viewerContext.close();}

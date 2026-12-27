@@ -64,7 +64,7 @@ function radar(validation){
 }
 function context(state){
  const controller=new AbortController();
- return {state,role:'view',signal:controller.signal,
+ return {state,role:'edit',readOnlyPreview:true,signal:controller.signal,
   api:async()=>({items:[]}),readPool:(_k,loader)=>loader(),refresh:async()=>true,
   navigate:()=>{},selectStock:()=>{},notify:()=>{},onState:()=>{},controller};
 }
@@ -96,6 +96,21 @@ test('源码门：既有 details 链两条逐字保留，只读投影仅追加�
  assert.ok(lines.findIndex(l=>l.includes('...(reversal?['))>projection);
  assert.ok(lines.findIndex(l=>l.includes('...row.history.map('))>projection);
  assert.ok(lines.findIndex(l=>l.includes("'提醒记录 '"))>projection);
+});
+
+test('retired and missing roles cannot read cached radar rows or register refresh callbacks',async()=>{
+ dom();
+ const {opportunityRadarPanel}=await import('../public/nova/opportunity-radar.js');
+ for(const role of ['view',null]){
+  const ctx=context({opportunityRadar:radar(null)});
+  ctx.role=role;ctx.canEdit=true;
+  ctx.onState=()=>assert.fail('unauthorized subscription');
+  ctx.api=()=>assert.fail('unauthorized read');
+  const view=opportunityRadarPanel(ctx,{preview:true});
+  assert.match(textOf(view),/请先验证本人身份/);
+  assert.doesNotMatch(textOf(view),/当日涨跌幅|隔夜、连续下跌及冻结买单压力|雷达关注代码/);
+  ctx.controller.abort();
+ }
 });
 
 test('G3 三态：未验证/已验证/证据不足均从传入数据读取，缺数据写证据不足',async()=>{

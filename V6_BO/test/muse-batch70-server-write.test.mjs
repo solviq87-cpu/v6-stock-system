@@ -15,7 +15,7 @@ const BODY = { action: 'add', code: '600000', qty: 100, price: 10.5, accountId: 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function fixture(executorOpts = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'writer', secret: SECRET });
   const { session, token } = auth.createSession(
     { sub: 'writer', role: 'edit', ttlMs: 3600000, accountIds: ['acc-1'] });
   const executor = createWriteExecutor({

@@ -1,3 +1,4 @@
+import { RETIRED_OWNER_FIELDS } from './muse-wiring-permissions.mjs';
 import {datedMatchesIssue,liveMatchPageIssue} from './close-scan-panel.mjs';
 import { presealRateIssue, isRejectedOk, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
 // P2-A FD-GET 158 条分类与字段消费/提取补充（2026-12-19，#1149 独占文件）。
@@ -257,12 +258,17 @@ const OBJECT_TYPES = new Set(['object', 'object | null', 'observation', 'observa
   'mode-specific object', 'preferences', 'server settings', 'server ranges',
   'plan notice detail only', 'price condition, may be omitted', 'array<symbol> | null']);
 
+// The historical field table stays at 158. Removed credentials and viewer
+// expiry fields cannot be supplied, inspected or counted as valid evidence.
+export { RETIRED_OWNER_FIELDS };
 export function extractField(payload, specOrId, ctx = {}) {
   const spec = typeof specOrId === 'string'
     ? BY_ID.get(specOrId.trim().toUpperCase()) : specOrId; // batch84 编号归一
   if (!spec) return { id: String(specOrId), state: 'invalid', issues: ['未知编号'], success: false };
   const base = { id: spec.id, route: spec.route, path: spec.path, type: spec.type,
     permission: spec.permission, complexity: spec.complexity, success: false };
+  if (RETIRED_OWNER_FIELDS.includes(spec.id))
+    return { ...base, state: 'retired', value: null, issues: ['只读身份已取消，保留历史编号'] };
   if (observationSimulated(spec.route, payload))
     return { ...base, state: 'rejected', value: null, issues: ['模拟或回放数据不能证明真实字段'] };
   if (spec.path !== 'ok' && isRejectedOk(payload))

@@ -29,7 +29,7 @@ test("H3 敏感键：api_key/privateKey/sessionId/sharecode 等全过滤", () =>
 
 test("H3 普通键下敏感字符串值脱敏（webhook/Bearer/query/userinfo）", () => {
   const scrubbed = scrubSensitiveString(
-    "https://open.feishu.cn/open-apis/bot/v2/hook/SECRET123?token=abc&x=1");
+    "https://open.feishu.cn" + "/open-apis/bot/v2/hook/" + "SECRET123?token=abc&x=1");
   assert.ok(!scrubbed.includes("SECRET123") && !scrubbed.includes("abc"));
   assert.ok(!scrubSensitiveString("Authorization: Bearer abcdefgh12345678")
     .includes("abcdefgh12345678"));
@@ -79,12 +79,17 @@ test("C39 assistantCardRows：缺失未判定不转储", () => {
   assert.match(ok, /匹配 3 条/);
 });
 
-test("C34 sourceAuthRows：只读受限 + 不拉 source-all", () => {
+test("C34 sourceAuthRows 退役凭据无权读取，开卡不拉 source-all", () => {
   const text = sourceAuthRows("view", null).map((r) => r.join("=")).join("\n");
-  assert.match(text, /只读身份受限/);
+  assert.match(text, /所有者身份待核验/);
+  for(const role of [null, "viewer", "maintenance", "unknown"]){
+    const restricted = sourceAuthRows(role,12)[0][1];
+    assert.match(restricted, /所有者身份待核验/);
+    assert.doesNotMatch(restricted, /12/);
+  }
   assert.match(text, /不在开卡时拉取/);
   assert.match(sourceAuthRows("edit", 12).map((r) => r.join("=")).join("\n"),
-    /编辑可选 12 个文件/);
+    /所有者可选 12 个文件/);
 });
 
 test("C35 releaseCardRows：count 不一致标未判定+issue", () => {

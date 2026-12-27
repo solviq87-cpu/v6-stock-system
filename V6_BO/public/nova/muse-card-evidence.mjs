@@ -39,7 +39,7 @@ export function auditCard(cardId) {
   else if (evidenceLevel === 'none') gaps.push('无字段证据，待主工程补契约');
   if (evidenceLevel === 'note') gaps.push('仅 note 字段名证据，无字段契约（类型/权限/时效未定）');
   if (routesWithoutFields.length) gaps.push(`${routesWithoutFields.length} 条路由无契约字段: ${routesWithoutFields.join(',')}`);
-  const unknownMeaning = semantics.filter(s => s.meaningSource !== 'dictionary').length;
+  const unknownMeaning = semantics.filter(s => s.meaningSource === 'inferred').length;
   if (unknownMeaning) gaps.push(`${unknownMeaning} 个字段含义未收录，按原值展示不作判定`);
   if (routes.length) gaps.push('真实回包逐卡未验（须正式入口登录）');
   return {
@@ -48,6 +48,7 @@ export function auditCard(cardId) {
     contractFieldCount: contract.length,
     noteFieldCount: noteFields.length, noteFields: [...noteFields],
     semanticKnown: semantics.filter(s => s.meaningSource === 'dictionary').length,
+    retired: semantics.filter(s => s.meaningSource === 'retired').length,
     semanticUnknown: unknownMeaning,
     sensitiveFieldCount: semantics.filter(s => s.sensitive).length,
     routesWithFields, routesWithoutFields,
@@ -78,8 +79,12 @@ export function auditAllCards() {
     semanticKnownIsLabelRateOnly: true, // 标注率≠已验证,responseVerified 恒 false
     noteFieldTotal: cards.reduce((n, c) => n + c.noteFieldCount, 0),
     semanticKnown: semantics.filter(s => s.meaningSource === 'dictionary').length,
+    retired: semantics.filter(s => s.meaningSource === 'retired').length,
+    retiredFields: FIELD_BINDINGS
+      .filter((b, i) => semantics[i].meaningSource === 'retired')
+      .map(b => `${b.path} ${b.field}`),
     semanticUnknownFields: FIELD_BINDINGS
-      .filter((b, i) => semantics[i].meaningSource !== 'dictionary')
+      .filter((b, i) => semantics[i].meaningSource === 'inferred')
       .map(b => `${b.path} ${b.field}`),
     sensitiveFieldCount: semantics.filter(s => s.sensitive).length,
     uniqueRoutes: allRoutes.length,

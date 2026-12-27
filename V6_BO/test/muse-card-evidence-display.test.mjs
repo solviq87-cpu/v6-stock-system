@@ -15,8 +15,10 @@ test('evidence-display: 40卡空载荷离线归档,缺字段逐项可数', () =>
   assert.equal(a.byVerdict.missing, 22);
   assert.equal(a.byVerdict['blocked-no-contract'], 17);
   assert.equal(a.byVerdict['local-only'], 1);
-  // 逐卡缺字段实例合计 = 逐卡契约合计297（共享路由重复计，与唯一268分开）
-  assert.equal(a.missingFieldInstances, 297);
+  // 逐卡缺字段实例与撤销字段之和 = 逐卡契约合计297（共享路由重复计，与唯一268分开）
+  assert.equal(a.missingFieldInstances, 293);
+  assert.equal(a.retiredInstances, 4);
+  assert.equal(a.retiredUniqueFields, 10);
   assert.equal(a.perCardContractFieldSum, 297);
   assert.equal(a.uniqueContractBindings, 268);
   assert.equal(a.noteFieldsAbsentTotal, 31);
@@ -56,14 +58,14 @@ test('evidence-display: 全见/拒绝/敏感值口径', () => {
   const full = evidenceDisplay('C05',
     { '/api/search': { ok: true,
       items: [{ code: '600000', name: 'x', price: 1, pct: 0 }] } },
-    { role: 'view' });
+    { role: 'edit' });
   assert.equal(full.verdict, 'wiring-complete-offline');
   assert.deepEqual(full.missingFields, []);
   assert.ok(formatEvidenceDisplay(full).includes('仍非真实回包验收'));
   // 拒绝载荷字段单列不计证据，不冒充已见/缺失
   const rej = evidenceDisplay('C05',
     { '/api/search': { ok: false, items: [{ code: '600000' }] } },
-    { role: 'view' });
+    { role: 'edit' });
   assert.equal(rej.verdict, 'rejected');
   assert.equal(rej.rejectedFields.length, 5);
   assert.deepEqual(rej.missingFields, []);
@@ -102,9 +104,9 @@ test('跳过的只读字段和分母待核的池行不展示为离线全见', ()
   assert.ok(!formatEvidenceDisplay(r).includes('离线全见'));
   const p = { '/api/v6/matches': { items: [
     { code: '600000', name: '浦发银行', price: 10, pct: 0 } ] } };
-  const c = evidenceDisplay('C03', p, { role: 'view' });
+  const c = evidenceDisplay('C03', p, { role: 'edit' });
   assert.ok(formatEvidenceDisplay(c).includes('未判定'));
   assert.ok(formatEvidenceDisplay(c).includes('/api/v6/matches items[]'));
   assert.ok(!formatEvidenceDisplay(c).includes('浦发银行'));
-  assert.equal(evidenceDisplayAll({ C03: p }).undeterminedFieldInstances, 1);
+  assert.equal(evidenceDisplayAll({ C03: p }, {role:'edit'}).undeterminedFieldInstances, 1);
 });

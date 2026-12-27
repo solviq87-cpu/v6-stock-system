@@ -50,10 +50,7 @@ const guardOf = (v, f, src) => (GUARDS.find(g => g[0](v, f, src)) || [null, ''])
 // 之所以明写在这里而不是改判定规则去"猜"，是因为这类安全性来自**别处的代码**，
 // 扫描器看不见，靠正则硬凑只会给出假的安全感。
 const NOTES = {
-  '/api/feishu/probe|body|secret': '只用于体检一次推送，不入配置；地址另有格式校验',
   '/api/smallyang|query|n': '已钳：Math.max(1, Math.min(60, Number(...)))',
-  '/api/lock/pending-status|query|req': '走 _vpGet（只认自有属性）',
-  '/api/lock/pending-approve|body|req': '走 _vpGet（只认自有属性）',
   '/api/holdings|body|_noSync': '内部标记，只判真值',
   '/api/holdings|body|capital': 'holdings.js 内 num() 转数并 Math.max(0, …)',
   '/api/holdings|body|tags': 'holdings.js 内 normTags 去重去空、限量 6 个、每个截 6 字',

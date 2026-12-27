@@ -33,7 +33,7 @@ function fixture(t,{deferPrivate=false}={}){
   ensureSectorStocks:async()=>{},saveNews(){},
   sectorOfStock:row=>row?.sector||c.S.stocks.find(s=>s.code===row?.code)?.sector||'未知',
   redactSecrets:value=>value,inManualPush:()=>false,isReplica:()=>false,msgGate:()=>({ok:true}),inQuietHours:()=>false,
-  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'fixture-only',feishuSecMask:()=> 'fixture-only',
+  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({id:'fixture-only',secret:'',revision:0}), feishuSecId:()=> 'fixture-only',feishuSecMask:()=> 'fixture-only',
   feishuReady:()=>true,mailReady:()=>false,
   feishuProbeSend:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},
   feishuSend:(text,callback)=>{sends.push(text);callback(true,'memory-only');},
@@ -47,7 +47,7 @@ function fixture(t,{deferPrivate=false}={}){
  vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),c);
  for(const name of ['reviewRecommendation','reviewSnapshotFields','freezeRecommendationRows','freezeNewsRecommendationRows','newsRecommendationSendOptions','recommendationSendOptions',
   'recommendationNewsReview','prepareRecommendationDelivery','extractStockCodes','sendResultUnknown','pushAll','govTake','nextPlanNewsOptions','feishuProbeAuthority'])vm.runInContext(fn(name),c);
- vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+ vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
  const raw=(patch={})=>({code:'event-1',title:'利空减持',summary:'原始消息摘要',showTime:new Date(clock-1000).toISOString(),stockList:['0.000001'],...patch});
  const row=(patch={})=>({code:'000001',name:'正常股票',sector:'其他板块',price:10,quoteAt:clock-1000,receivedAt:clock,
   mode:'public-live-unverified',quoteSource:'vendor-original',canNotify:true,amount:1e8,volume:10000,ts:clock,
@@ -60,13 +60,9 @@ function fixture(t,{deferPrivate=false}={}){
   return Journal.appendBatch(root,[{...evidence,sourceRevisionId:'test-revision-'+Journal.readJournal(root,{now:clock}).length,
    supersedes:current.eventHash,kind:'revised',revisedAt:clock,receivedAt:clock,...patch}],{now:clock});
  };
- const queued=()=>{
-  const timers=[],dispatches=[];
-  const q=Queue.createQueue((text,callback)=>{dispatches.push(text);callback(true,'memory-only');},
-   {minGap:0,retry:2,sleep:(_ms,run)=>timers.push(run)});
-  c.feishuSend=(text,callback,options)=>q.send(text,callback,options);
-  return {q,timers,dispatches,run:()=>{assert.ok(timers.length,'one scheduled dispatch expected');timers.shift()();}};
- };
+ const queued=()=>({q:privateQueues[0],dispatches:sends,run:()=>{
+   assert.ok(privateTimers.length,'one scheduled private dispatch expected');privateTimers.shift()();
+ }});
  return {c,root,raw,row,sends,logs,releases,quotaCalls,refresh,append,queued,privateQueues,
   dispatchPrivate:()=>{assert.ok(privateTimers.length,'one scheduled private dispatch expected');privateTimers.shift()();},
   advance:ms=>{clock+=ms;},now:()=>clock,fail:column=>{failColumn=column;}};
@@ -204,24 +200,23 @@ test('the central reservation gate rejects current news before modifying stock o
  assert.equal(result.ok,false);assert.equal(x.quotaCalls.length,0);assert.equal(x.c.PUSH_GOV.total,0);
 });
 
-test('an actual queued public recommendation rechecks news at dispatch and drops a newly negative row',async t=>{
- const x=fixture(t);await x.refresh([]);const queue=x.queued();
+test('a retired public flag still enters the private queue and rechecks news at dispatch and drops a newly negative row',async t=>{
+ const x=fixture(t,{deferPrivate:true});await x.refresh([]);const queue=x.queued();
  const options=x.c.recommendationSendOptions([x.row()],{public:true,undo:[{code:'000001'}],modDay:'pool'});
  assert.equal(x.c.pushAll('当前可买 正常股票(000001)',false,options),true);
  await x.refresh([x.raw()]);queue.run();await new Promise(setImmediate);
  assert.equal(queue.dispatches.length,0);assert.equal(queue.q.running,false);assert.equal(x.releases.length,2);
 });
 
-test('the actual queue rechecks the same news guard before a rate-limit retry',async t=>{
- const x=fixture(t);await x.refresh([]);const timers=[],dispatches=[];
- const queue=Queue.createQueue((text,cb)=>{dispatches.push(text);cb(false,'9499 too many request');},
-  {minGap:0,retry:2,sleep:(_ms,run)=>timers.push(run)});
- x.c.feishuSend=(text,cb,options)=>queue.send(text,cb,options);
+test('rate limiting never replays an existing recommendation',async t=>{
+ const x=fixture(t,{deferPrivate:true});await x.refresh([]);const queue=x.queued();
+ let attempts=0;
+ x.c.feishuProbeSend=async()=>{attempts++;return {ok:false,status:'rejected',msg:'HTTP 429'};};
  const options=x.c.recommendationSendOptions([x.row()],{public:true,undo:[{code:'000001'}],modDay:'pool'});
  assert.equal(x.c.pushAll('当前可买 正常股票(000001)',false,options),true);
- assert.ok(timers.length);timers.shift()();assert.equal(dispatches.length,1);assert.ok(timers.length);
- await x.refresh([x.raw()]);timers.shift()();await new Promise(setImmediate);
- assert.equal(dispatches.length,1,'a newly negative retry must not reach the sender again');assert.equal(queue.running,false);
+ queue.run();await new Promise(setImmediate);
+ assert.equal(attempts,1);assert.equal(queue.q.running,false);assert.equal(queue.q.stats().retried,0);
+ assert.equal(x.releases.length,0);
 });
 
 test('risk warnings, holding sells and news broadcasts retain their non-recommendation purpose even with unknown news',async t=>{
@@ -285,15 +280,15 @@ test('a local dispatch refusal is never retried merely because its explanation c
  assert.equal(results.length,1);assert.equal(results[0].ok,false);
 });
 
-test('a later queued-news veto does not release reservations for a batch already delivered by email',async t=>{
- const x=fixture(t);await x.refresh([]);const queue=x.queued(),mail=[];
+test('a queued-news veto never falls back to a configured legacy email',async t=>{
+ const x=fixture(t,{deferPrivate:true});await x.refresh([]);const queue=x.queued(),mail=[];
  x.c.S.config.qqMail={user:'fixture-user',authCode:'fixture-only-code',to:'fixture-recipient'};
  x.c.mailReady=()=>true;x.c.sendQQMail=async request=>{mail.push(request.text);};
  const options=x.c.recommendationSendOptions([x.row()],{public:true,undo:[{code:'000001'}],modDay:'pool'});
  assert.equal(x.c.pushAll('当前观察 正常股票(000001)',false,options),true);await new Promise(setImmediate);
- assert.equal(mail.length,1);await x.refresh([x.raw()]);queue.run();await new Promise(setImmediate);
- assert.equal(queue.dispatches.length,0);assert.equal(x.releases.length,0,'one confirmed channel delivery owns the original reservations');
- assert.equal(x.c._pushLast.sent,true);
+ assert.equal(mail.length,0);await x.refresh([x.raw()]);queue.run();await new Promise(setImmediate);
+ assert.equal(queue.dispatches.length,0);assert.equal(x.releases.length,2);assert.equal(mail.length,0);
+ assert.equal(x.c._pushLast.sent,false);
 });
 
 test('a named bank company adverse event is not generalized to every bank stock',async t=>{
@@ -311,7 +306,7 @@ test('an electrical-equipment sector warning is not generalized to the shorter e
 });
 
 for(const affectedCode of ['000001','600000'])test('queued immutable news identity stays attached to its original message after options replacement: '+affectedCode,async t=>{
- const x=fixture(t);await x.refresh([]);const queue=x.queued();
+ const x=fixture(t,{deferPrivate:true});await x.refresh([]);const queue=x.queued();
  const options=x.c.recommendationSendOptions([x.row()],{public:true});
  assert.equal(x.c.pushAll('原始股票(000001)当前观察',false,options),true);
  options.newsRecommendationRows=[{code:'600000',name:'被替换证券',sector:'其他板块'}];

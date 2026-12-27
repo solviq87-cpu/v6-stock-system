@@ -3592,7 +3592,7 @@ const CHECKS={
     const unknown=permissionFor('unknown',s.method,s.route).allow;
     if(unknown)return '未知角色可达：默认拒绝失效';
     if(s.letter==='E'&&view)return `期望仅编辑(E)但查看角色可达：${s.route} 越权泄漏`;
-    if(s.letter==='V'&&!view)return `期望查看可达(V)但查看角色被拒：${s.route} 过度拦截`;
+    if(s.letter==='V'&&!view)return `原查看条件已取消，历史结论不计通过（${s.route}）`;
     if(!edit)return `编辑角色不可达：${s.route}`;
     const role=normalizeRole(p.role);
     if(role==='unknown')return '入参角色未知，默认拒绝';
@@ -3720,7 +3720,7 @@ const CHECKS={
   onlineOnly:(s,p)=>(p.devices||[]).every(d=>d.online===true)?null:'在线设备含离线行',
   maskedOnly:(s,p)=>typeof p.phoneMasked==='string'&&p.phoneMasked.includes('*')&&!/1[3-9]\d{9}/.test(p.phoneMasked)?null:'手机号未脱敏',
   authStates:(s,p)=>p.authenticated===true&&p.expiresAt<=p.nowAt?'会话已过期仍称已认证':
-    p.authenticated===true&&!['view','edit'].includes(p.role)?'已认证但角色无效':null,
+    p.authenticated===true&&p.role!=='edit'?'已认证但所有者身份无效':null,
   writePlan:(s,p)=>p.confirmed!==true?'写动作未经二次确认':
     !p.idempotencyKey?'写动作缺幂等键':
     p.readbackCode!==undefined&&p.readbackCode!==p.code?'回读代码与写入不一致':null,
@@ -3792,6 +3792,7 @@ function runCheck(spec,p,chk){
 export function dispatch423(id,payload){
   const spec=SPECS_423.find(s=>s.id===id);
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
+  if(['FN055','FN072'].includes(id))return res(spec,'rejected','原待审批设备功能已取消，历史结论不计通过');
   const p=isObj(payload)?payload:{};
   // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过。
   // batch73：信封重名豁免（ACT16 failed、FN080 failed 计数、EV10

@@ -5,8 +5,8 @@ const http=require('node:http'),net=require('node:net'),assert=require('node:ass
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 // SSE 是长连接：只读取首个响应块，不等待连接结束。
 const streamProbe=(port,token='')=>new Promise((resolve,reject)=>{
- const suffix=token?'?token='+encodeURIComponent(token):'';
- const req=http.get({hostname:'127.0.0.1',port,path:'/api/stream'+suffix,timeout:3000},res=>{
+ const headers=token?{Authorization:'Bearer '+token}:{};
+ const req=http.get({hostname:'127.0.0.1',port,path:'/api/stream',headers,timeout:3000},res=>{
   const status=res.statusCode,contentType=res.headers['content-type']||'';
   res.once('data',chunk=>{resolve({status,contentType,chunk:String(chunk)});res.destroy();});
   res.once('end',()=>resolve({status,contentType,chunk:''}));
@@ -30,7 +30,11 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
  for(const rel of ['server.js','src','strategies','public','package.json'])if(fs.existsSync(path.join(source,rel)))copy(rel);
  for(const f of fs.readdirSync(source))if(f.endsWith('.js')&&f!=='server.js')copy(f);
  const salt=crypto.randomBytes(16).toString('hex');
- fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{}}));
+ const generate=()=>crypto.randomBytes(32).toString('hex'),digest=t=>crypto.createHash('sha256').update(t).digest('hex');
+ const desktop=generate(),mobile=generate(),viewToken=generate();
+ const devicesForOwner={[digest(desktop)]:{role:'edit',fp:'isolated-http-test'},[digest(mobile)]:{role:'edit',fp:'phone-http-test'}};
+ const view={salt,hash:crypto.scryptSync('isolated-view-password',salt,32).toString('hex'),devices:{[digest(viewToken)]:{role:'view'}}};
+ fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:devicesForOwner,view}));
  const calendarDate=new Date(Date.now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
  const monitorRoot=path.join(tmp,'adaptive-runs'),monitorInput=path.join(tmp,'adaptive-input.json');
  fs.writeFileSync(monitorInput,JSON.stringify(require('./helpers/adaptive-fixture').fixture(65)));
@@ -45,7 +49,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const endpoints=['/api/research/adaptive-latest','/api/research/adaptive-market','/api/lock/devices','/api/research/capabilities','/api/research/scan','/api/research/ledger','/api/research/cache-scan','/api/research/cache-ledger','/api/research/disk-save','/api/research/disk-scan','/api/research/disk-ledger'];
   let checks=0;
   for(const url of endpoints){const r=await request(p,url,(url.endsWith('capabilities')||url.endsWith('adaptive-latest'))?'GET':'POST',url.endsWith('capabilities')?null:{});assert.notEqual(r.body?.ok,true,'anonymous allowed '+url);checks++;}
-  const login=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'isolated-http-test'});assert.equal(login.body?.ok,true,JSON.stringify(login.body));checks++;
+  const login=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'isolated-http-test'},desktop);assert.equal(login.body?.ok,true,JSON.stringify(login.body));checks++;
   const token=login.body.token;assert.ok(token);checks++;
   const orderAccount=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'initialize',initialCash:100000},token);assert.equal(orderAccount.body?.ok,true,JSON.stringify(orderAccount.body));checks++;
   const submitOrder=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'submit',order:{orderId:'httporder',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:'2026-11-05'}},token);assert.equal(submitOrder.body?.ok,true,JSON.stringify(submitOrder.body));checks++;
@@ -107,15 +111,11 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
    assert.equal(r.body.verifiedLive,false);checks++;
   }
   const viewSetup=await request(p,'/api/lock/change','POST',{role:'view',password:'isolated-test-password',newPassword:'isolated-view-password',token},token);
-  assert.equal(viewSetup.body?.ok,true,'view password setup '+JSON.stringify(viewSetup.body));checks++;
-  const viewLogin=await request(p,'/api/lock/unlock','POST',{role:'view',password:'isolated-view-password',fp:'viewer-test-device',name:'isolated viewer'});
-  assert.equal(viewLogin.body?.pending,true,'view must await approval: '+JSON.stringify(viewLogin.body));checks++;
-  const requestId=viewLogin.body.req;assert.ok(requestId);checks++;
-  const before=await request(p,'/api/lock/pending-status?req='+encodeURIComponent(requestId));assert.equal(before.body?.state,'pending');checks++;
-  const pending=await request(p,'/api/lock/pending-list','POST',{},token);assert.equal(pending.body?.ok,true);checks++;
-  const approve=await request(p,'/api/lock/pending-approve','POST',{req:requestId,allow:true},token);assert.equal(approve.body?.state,'allowed',JSON.stringify(approve.body));checks++;
-  const poll=await request(p,'/api/lock/pending-status?req='+encodeURIComponent(requestId));assert.equal(poll.body?.state,'allowed');checks++;
-  const viewToken=poll.body.token;assert.ok(viewToken);checks++;
+  assert.equal(viewSetup.body?.ok,false,'private credentials cannot reactivate a viewer password');checks++;
+  const viewLogin=await request(p,'/api/lock/unlock','POST',{role:'view',password:'isolated-view-password',fp:'viewer-test-device'});
+  assert.equal(viewLogin.body?.ok,false);assert.equal(viewLogin.body?.token,undefined);checks++;
+  const pending=await request(p,'/api/lock/pending-list','POST',{},token);assert.equal(pending.status,404);checks++;
+  const approve=await request(p,'/api/lock/pending-approve','POST',{req:'historical',allow:true},token);assert.equal(approve.status,404);checks++;
   const auditDenied=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'audit'},viewToken);assert.notEqual(auditDenied.body?.ok,true);checks++;
   const previewViewerDenied=await evidenceCall({action:'preview-risk-evidence-import',expectedRevision:evidenceImport.body.result.revision,evidenceList:[evidence]},viewToken);assert.notEqual(previewViewerDenied.body?.ok,true);checks++;
   const latestViewerDenied=await request(p,'/api/research/adaptive-latest','GET',null,viewToken);assert.notEqual(latestViewerDenied.body?.ok,true);checks++;
@@ -123,14 +123,14 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const evidenceViewerDenied=await evidenceCall({action:'risk-evidence-status',query:evidenceQuery},viewToken);assert.notEqual(evidenceViewerDenied.body?.ok,true);checks++;
   const orderDenied=await request(p,'/api/research/order-account','POST',{accountId:'unified',action:'read'},viewToken);assert.notEqual(orderDenied.body?.ok,true);checks++;
 
-  const viewerStream=await streamProbe(p,viewToken);assert.equal(viewerStream.status,200,'已批准只读设备可连接 SSE');
-  const once=await request(p,'/api/lock/pending-status?req='+encodeURIComponent(requestId));assert.notEqual(once.body?.ok,true);checks++;
+  const viewerStream=await streamProbe(p,viewToken);assert.equal(viewerStream.status,403,'原只读设备不可连接 SSE');
+  const once=await request(p,'/api/lock/pending-status?req=historical');assert.notEqual(once.body?.ok,true);checks++;
   const denied=await request(p,'/api/research/scan','POST',payload,viewToken);assert.notEqual(denied.body?.ok,true,'viewer cannot scan');checks++;
   const deniedDevices=await request(p,'/api/lock/devices','GET',null,viewToken);assert.notEqual(deniedDevices.body?.ok,true,'viewer cannot list devices');checks++;
   const listing=await request(p,'/api/lock/devices','GET',null,token);assert.equal(listing.body?.ok,true);checks++;
-  const viewDevice=listing.body.items.find(x=>x.role==='view');assert.ok(viewDevice,'view device missing');checks++;
+  const phone=listing.body.items.find(x=>x.fp==='phone-http-test');assert.ok(phone,'phone device missing');checks++;
   const heldStream=await new Promise((resolve,reject)=>{
-    const r=http.get({host:'127.0.0.1',port:p,path:'/api/stream?token='+encodeURIComponent(viewToken)},response=>{
+    const r=http.get({host:'127.0.0.1',port:p,path:'/api/stream',headers:{Authorization:'Bearer '+mobile}},response=>{
       if(response.statusCode!==200){response.resume();reject(new Error('held SSE status '+response.statusCode));return;}
       response.on('data',()=>{});
       let settled=false;
@@ -139,7 +139,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
     });
     r.on('error',reject);
   });
-  const revoked=await request(p,'/api/lock/revoke','POST',{id:viewDevice.id},token);assert.equal(revoked.body?.revoked,1,JSON.stringify(revoked.body));checks++;
+  const revoked=await request(p,'/api/lock/revoke','POST',{confirm:true,id:phone.id},token);assert.equal(revoked.body?.revoked,1,JSON.stringify(revoked.body));checks++;
   // Never leave the 29-second watchdog timer open after an immediate revoke.
   const heldClosed=await new Promise(resolve=>{
     const watchdog=setTimeout(()=>resolve(false),29000);
@@ -148,8 +148,8 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   heldStream.request.destroy();
   assert.equal(heldClosed,true,'已建立的 SSE 应在撤权后立即关闭');checks++;
 
-  const revokedStream=await streamProbe(p,viewToken);assert.ok(!/text\/event-stream/.test(revokedStream.contentType),'已撤销设备不可新建 SSE');
-  const afterRevoke=await request(p,'/api/research/scan','POST',payload,viewToken);assert.notEqual(afterRevoke.body?.ok,true,'revoked viewer should be blocked');checks++;
+  const revokedStream=await streamProbe(p,mobile);assert.ok(!/text\/event-stream/.test(revokedStream.contentType),'已撤销设备不可新建 SSE');
+  const afterRevoke=await request(p,'/api/research/scan','POST',payload,mobile);assert.notEqual(afterRevoke.body?.ok,true,'revoked phone should be blocked');checks++;
   const refreshDenied=await request(p,'/api/research/history-refresh','POST',{codes:['000001']});assert.notEqual(refreshDenied.body?.ok,true,'historical refresh requires developer');checks++;
   const refreshInvalid=await request(p,'/api/research/history-refresh','POST',{codes:['bad-code']},token);assert.equal(refreshInvalid.body?.ok,false,'historical refresh rejects bad codes');checks++;
   const spoof=await request(p,'/api/research/scan','POST',{stocks:[{...payload.stocks[0],feed:{source:'eastmoney',timestamp:Date.now()}}]},token);
@@ -175,7 +175,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   assert.match(String(rateLimited.body?.error||''),/尝试次数过多/,'XFF spoof must not bypass auth throttle');checks++;
   // Permission failure must not leave an in-memory-only revoked session. A normal
   // non-writable tmp directory emulates a failed atomic access.json commit.
-  const editorId=devices.body.items.find(x=>x.role==='edit')?.id;
+  const editorId=devices.body.items.find(x=>x.fp==='isolated-http-test')?.id;
   assert.ok(editorId);checks++;
   const originalMode=fs.statSync(tmp).mode & 0o777;
   fs.chmodSync(tmp,0o500);
@@ -183,7 +183,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
     // root can bypass chmod. The rollback is always covered by the injected
     // failure unit test; do the real HTTP disk-failure simulation where possible.
     if(process.getuid?.()!==0){
-      const failure=await request(p,'/api/lock/revoke','POST',{id:editorId},token);
+      const failure=await request(p,'/api/lock/revoke','POST',{confirm:true,id:editorId},token);
       assert.equal(failure.body?.ok,false,'write failure must not report a persisted revoke: '+JSON.stringify(failure.body));checks++;
       const unchanged=await request(p,'/api/lock/devices','GET',null,token);
       assert.equal(unchanged.body?.ok,true,'failed revoke should preserve valid editor session');checks++;

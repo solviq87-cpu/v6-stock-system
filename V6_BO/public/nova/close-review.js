@@ -103,7 +103,7 @@ export function reviewDigestReadout(reply,log){
 function reviewDigestPanel(ctx){
   const editable=ctx.role==='edit';
   const status=h('p',{class:'fy-muted',role:'status','data-review-digest-status':true},
-    editable?'尚未读取生成状态。':'需要编辑身份才能生成或补发自动复盘报告；只读身份不外发。');
+    editable?'尚未读取生成状态。':'生成或发送复盘报告需验证所有者身份。');
   const confirmBox=h('div',{class:'fy-stack','data-review-digest-confirm':true,hidden:true},
     h('p',{},'确认后将调用 POST /api/review-digest 生成自动复盘，并按原通道推送到手机。不点击确认不会外发；网关受理≠手机送达。'));
   let busy=false;

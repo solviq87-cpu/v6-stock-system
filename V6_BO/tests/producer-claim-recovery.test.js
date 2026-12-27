@@ -27,8 +27,8 @@ function fixture({kind='pre',result=true,receipt=null,cap=true,rows=1,hour=10,go
 for(const kind of ['pre','buzhang','bigmoney']){
  test('actual '+kind+' restores only its own confirmed non-send markers and keeps newer claims',async()=>{
   for(const mode of ['sync','async','inline']){
-   const f=fixture({kind,result:mode!=='sync',receipt:mode==='inline'?{ok:false,msg:'code=9499'}:null});await f.run();assert.equal(f.deliveries.length,1);
-   if(mode==='async'){assert.equal(typeof f.deliveries[0][2].onReceipt,'function');f.deliveries[0][2].onReceipt({ok:false,msg:'code=9499'});f.deliveries[0][2].onReceipt({ok:false,msg:'code=9499'});}
+   const f=fixture({kind,result:mode!=='sync',receipt:mode==='inline'?{ok:false,notSent:true,msg:'blocked before transport'}:null});await f.run();assert.equal(f.deliveries.length,1);
+   if(mode==='async'){assert.equal(typeof f.deliveries[0][2].onReceipt,'function');f.deliveries[0][2].onReceipt({ok:false,notSent:true,msg:'blocked before transport'});f.deliveries[0][2].onReceipt({ok:false,notSent:true,msg:'blocked before transport'});}
    assert.equal(f.map().get('000001'),prior,mode);
    if(kind==='buzhang')assert.equal(f.c.S.bzLastPush,prior,mode);
    if(kind==='bigmoney')assert.equal(f.c.bigMoneyLastPush.normal,prior,mode);
@@ -39,8 +39,8 @@ for(const kind of ['pre','buzhang','bigmoney']){
   newer.deliveries[0][2].onReceipt({notSent:true});assert.equal(newer.map().get('000001'),now+1);
   if(kind==='buzhang')assert.equal(newer.c.S.bzLastPush,now+1);if(kind==='bigmoney')assert.equal(newer.c.bigMoneyLastPush.normal,now+1);
  });
- test('actual '+kind+' preserves unknown, accepted, contradictory and incomplete delivery claims',async()=>{
-  for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},{status:'unknown',notSent:true},{ok:true,status:'rejected'},
+ test('actual '+kind+' preserves rejected, unknown, accepted, contradictory and incomplete delivery claims',async()=>{
+  for(const receipt of [{ok:false,msg:'code=9499'},{ok:false,status:'rejected',notSent:true,deliveryAudit:{attemptCount:1,events:[{gatewayStatus:'rejected'}]}},{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},{status:'unknown',notSent:true},{ok:true,status:'rejected'},
    {status:'rejected',deliveryAudit:{truncated:true,events:[]}},{ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'accepted'}]}},
    {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'unknown'}]}},{}]){
    const f=fixture({kind});await f.run();assert.equal(typeof f.deliveries[0][2].onReceipt,'function');f.deliveries[0][2].onReceipt(receipt);
@@ -49,12 +49,12 @@ for(const kind of ['pre','buzhang','bigmoney']){
  });
 }
 test('actual big-money shared interval survives one accepted or unresolved card and releases only an entirely unsent batch',async()=>{
- for(const other of ['accepted','unknown','rejected']){
+ for(const other of ['accepted','unknown','rejected','local']){
   const f=fixture({kind:'bigmoney',rows:2});await f.run();assert.equal(f.deliveries.length,2);
-  f.deliveries[0][2].onReceipt({ok:false,msg:'code=9499'});
+  f.deliveries[0][2].onReceipt({ok:false,notSent:true,msg:'blocked before transport'});
   assert.equal(f.c.bigMoneyLastPush.normal,now,'second unresolved card retains interval');
-  f.deliveries[1][2].onReceipt(other==='accepted'?{ok:true,msg:'ok'}:other==='unknown'?{ok:false,msg:'timeout'}:{ok:false,msg:'code=9499'});
-  assert.equal(f.c.bigMoneyLastPush.normal,other==='rejected'?prior:now);
+  f.deliveries[1][2].onReceipt(other==='accepted'?{ok:true,msg:'ok'}:other==='unknown'?{ok:false,msg:'timeout'}:other==='rejected'?{ok:false,msg:'code=9499'}:{ok:false,notSent:true,msg:'blocked before transport'});
+  assert.equal(f.c.bigMoneyLastPush.normal,other==='local'?prior:now);
  }
 });
 test('actual pre-selection big-money module cap does not leave a never-sent stock marked delivered',async()=>{

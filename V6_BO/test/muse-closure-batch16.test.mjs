@@ -21,7 +21,7 @@ const P = (route, body) => planWrite({ route, role: 'edit', body });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function mkExec(store, opts = {}, sessionOpts = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit', ...sessionOpts });
   const ex = createWriteExecutor({ store, sessionAuthority: auth.sessionAuthority,
     ...('accountAuthority' in opts ? {} : { accountAuthority: async () => true }), ...opts });
@@ -159,11 +159,13 @@ test('红方16 前端信任自铸：trusted 恒 false/未验证不报 done', asy
   assert.equal(r.authorityRegistered, true);
   const gate = authority.gate({ session: sess, role: 'edit' });
   assert.equal(gate.trusted, false); assert.equal(gate.registered, true);
-  // allowUntrusted 无会话：回读一致也不报 done
-  const r2 = await executeWrite({ client, route: '/api/paper', role: 'edit',
+  // 旧开关不能授权发起请求。
+  let calls = 0;
+  const r2 = await executeWrite({ client: { api: async () => { calls++; } }, route: '/api/paper', role: 'edit',
     body: { action: 'start', accountId: 'paper-a' }, confirmed: true,
     writeEnabled: true, allowUntrusted: true });
-  assert.equal(r2.ok, false); assert.equal(r2.state, 'done-unverified');
+  assert.equal(calls, 0);
+  assert.equal(r2.ok, false); assert.equal(r2.state, 'unauthorized');
   assert.equal(r2.trusted, false);
 });
 
@@ -292,7 +294,7 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
 });
 
 test('红方16 跨模块：handler 头体幂等键不一致/自报角色仍拒绝', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const { token } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['paper-a'] });
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),

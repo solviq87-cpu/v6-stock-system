@@ -4,7 +4,7 @@ import { verifyCardWithTier, verifyAllCardsWithTier, summarizeTierVerify }
   from '../public/nova/muse-card-tier-verify.mjs';
 
 test('tier-verify: 40卡空载荷逐卡核验,无一冒充完成', () => {
-  const a = verifyAllCardsWithTier({}, { role: 'view' });
+  const a = verifyAllCardsWithTier({}, { role: 'edit' });
   assert.equal(a.cards, 40);
   assert.equal(a.tiers.simple.length, 5);
   assert.equal(a.tiers.medium.length, 17);
@@ -26,7 +26,7 @@ test('tier-verify: 简单卡全字段ok才离线齐全,C18查看者skipped不计
   const c05 = verifyCardWithTier('C05',
     { '/api/search': { ok: true,
       items: [{ code: '600000', name: 'x', price: 1, pct: 0 }] } },
-    { role: 'view' });
+    { role: 'edit' });
   assert.equal(c05.verdict, 'wiring-complete-offline');
   assert.equal(c05.fieldSummary.ok, 5);
   assert.equal(c05.responseVerified, false);
@@ -48,7 +48,7 @@ test('tier-verify: 复杂/本地/写路由/串卡/敏感值口径', () => {
   // C04 note 卡载荷再全也 blocked，note 只记名
   const c04 = verifyCardWithTier('C04',
     { '/api/auction-review': { code: '600000', date: '2026-12-19',
-      signal: 's', outcome: 'o' } }, { role: 'view', code: '600000' });
+      signal: 's', outcome: 'o' } }, { role: 'edit', code: '600000' });
   assert.equal(c04.tier, 'complex');
   assert.equal(c04.verdict, 'blocked-no-contract');
   assert.deepEqual(c04.noteFieldsPresent.sort(),
@@ -61,11 +61,11 @@ test('tier-verify: 复杂/本地/写路由/串卡/敏感值口径', () => {
   assert.ok(!JSON.stringify(c14).includes('SECRET'));
   // C13 写路由贴载荷不计，中等卡封顶 partial-wiring
   const c13 = verifyCardWithTier('C13',
-    { '/api/lock/status': { role: 'view', hasPassword: true,
+    { '/api/lock/status': { role: 'edit', hasPassword: true,
         hasViewPassword: true, hasBoundPhone: false,
         boundPhone: null, appVer: '1' },
       '/api/lock/unlock': { ok: true }, '/api/lock/trust': { ok: true } },
-    { role: 'view' });
+    { role: 'edit' });
   assert.equal(c13.tier, 'medium');
   assert.equal(c13.verdict, 'partial-wiring');
   assert.deepEqual(c13.payloadNotCountedRoutes.sort(),
@@ -75,13 +75,13 @@ test('tier-verify: 复杂/本地/写路由/串卡/敏感值口径', () => {
   assert.equal(c36.verdict, 'local-only');
   assert.deepEqual(c36.payloadNotCountedRoutes, ['/api/state']);
   const c05x = verifyCardWithTier('C05',
-    { '/api/diag': { ok: true } }, { role: 'view' });
+    { '/api/diag': { ok: true } }, { role: 'edit' });
   assert.deepEqual(c05x.extraRoutes, ['/api/diag']);
   assert.equal(c05x.verdict, 'missing');
   assert.equal(verifyCardWithTier('C99', {}).verdict, 'unknown-card');
   // 拒绝载荷不显正常；摘要不含载荷值
   const rej = verifyCardWithTier('C05',
-    { '/api/search': { ok: false, error: 'x' } }, { role: 'view' });
+    { '/api/search': { ok: false, error: 'x' } }, { role: 'edit' });
   assert.equal(rej.verdict, 'rejected');
   assert.ok(summarizeTierVerify(c04).includes('responseVerified=false'));
 });
@@ -113,7 +113,7 @@ test('只读跳过的路由不贡献契约字段或 note，编辑可读与写操
 
 test('C03 子项与 FD173 统一核分母、时间和身份，不把有行当作覆盖完整', () => {
   const route = '/api/v6/matches';
-  const ctx = { role: 'view', now: Date.parse('2026-12-18T12:00:00+08:00'),
+  const ctx = { role: 'edit', now: Date.parse('2026-12-18T12:00:00+08:00'),
     tradeDay: '2026-12-18' };
   const item = { code: '600000', name: '浦发银行', hit: [{ id: '1', text: 'x' }] };
   const valid = { items: [item], totalSignals: 1, totalStocks: 2,
@@ -142,7 +142,7 @@ test('原六条件生产者的扫描数、命中股数与信号数可不同，�
   const { consumeRoute } = await import('../public/nova/muse-p2a-fdget158.mjs');
   const { validateFieldSet } = await import('../public/nova/muse-wiring-field-semantics.mjs');
   const now = Date.parse('2026-12-18T10:12:23+08:00');
-  const ctx = { role: 'view', now: now + 1500, tradeDay: '2026-12-18' };
+  const ctx = { role: 'edit', now: now + 1500, tradeDay: '2026-12-18' };
   const route = '/api/v6/matches';
   const store = createV6MatchesSnapshotStore();
   const items = ['600000', '000001', '000002'].map(code => ({
@@ -192,7 +192,7 @@ test('原六条件生产者的扫描数、命中股数与信号数可不同，�
 
 test('FD173 缺命中依据、空行计数矛盾与模拟包不作正向证据', () => {
   const route = '/api/v6/matches';
-  const ctx = { role: 'view', now: Date.parse('2026-12-18T11:00:00+08:00'),
+  const ctx = { role: 'edit', now: Date.parse('2026-12-18T11:00:00+08:00'),
     tradeDay: '2026-12-18' };
   const item = { code: '600000', name: '浦发银行', hit: [{ id: '1', text: 'x' }] };
   const p = { items: [item], totalSignals: 1, totalStocks: 2,
@@ -211,7 +211,7 @@ test('FD173 缺命中依据、空行计数矛盾与模拟包不作正向证据',
     assert.equal(r.fieldStates.find(f => f.route === route && f.field === 'items[]').state, expected);
     if (expected === 'rejected') {
       assert.equal(r.routeOutcomes.find(o => o.path === route).payloadCounted, false);
-      assert.equal(r.missingRoutes, 3);
+      assert.equal(r.missingRoutes, 6);
       assert.ok(r.fieldStates.filter(f => f.route === route).every(f => f.state === 'rejected'));
     }
   }

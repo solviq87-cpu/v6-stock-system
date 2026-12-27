@@ -39,7 +39,7 @@ const auditWith = (supplyById, sourceKind = 'fetched') => {
   return auditP1aRealPayloads({ routeTable: baseline,
     poolDenominators: s.poolDenominators,
     payloadById: supplyById, sourceKind },
-    { tradeDay: D, role: 'view' });
+    { tradeDay: D, role: 'edit' });
 };
 const jsonRes = obj => ({ ok: true, status: 200,
   arrayBuffer: async () =>
@@ -125,7 +125,7 @@ test('D1 ready5裁决：全集广度闭环4转完整，题材1差最后一步', 
   assert.deepEqual(r.suppliedIds, P1A_PUBLIC14_IDS);
   const a = auditWith(r.supplyById);
   assert.deepEqual(a.byState,
-    { missing: 89, ready: 5, partial: 16, rejected: 6 });
+    { missing: 94, retired: 1, ready: 5, partial: 16 });
   const c = adjudicateP1a116Closure(a, r.supplyById);
   // FN084 巨潮公告证据、REVIEW07 龙头榜（score 口径明示）
   // 字段齐+真实已验+无口径阻断 → 真正完整
@@ -137,7 +137,8 @@ test('D1 ready5裁决：全集广度闭环4转完整，题材1差最后一步', 
     c.lastStep.map(v => [v.id, v.lacking]));
   assert.match(last.REVIEW06, /行业聚合口径≠题材/);
   assert.deepEqual(c.byVerdict, { complete: 4, 'last-step': 17,
-    'external-blocked': 58, incomplete: 37 });
+    'external-blocked': 57, retired: 1, incomplete: 37 });
+  assert.deepEqual(c.retiredIds, ['FN072']);
   assert.equal(c.total, 116);
   assert.equal(c.formallyAcceptedNew, 0);
   assert.equal(c.signoffDelta, 0);

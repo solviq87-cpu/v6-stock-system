@@ -13,6 +13,10 @@ async function inspect(path,response){
   calls.push(url);
   return response;
  };
+ let attempted=false;
+ await assert.rejects(readCardEvidence({api:async()=>{attempted=true;},role:'view',code,
+  signal:new AbortController().signal,onlyPaths:[path]}),/请登录/);
+ assert.equal(attempted,false);
  const {cards}=await readCardEvidence({api,role:'edit',code,signal:new AbortController().signal,onlyPaths:[path]});
  assert.deepEqual(calls,[path+(path===risk?'?account=pool&code='+code:path===news?'?code='+code:'')]);
  const reasons=cards.flatMap(c=>c.routes.filter(r=>r.path===path).map(r=>r.reason));

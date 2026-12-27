@@ -96,6 +96,14 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
+  // Retired entry points must not use a controller left in an offline cache.
+  let pathname;
+  try { pathname = decodeURIComponent(url.pathname).replace(/\\/g, '/').toLowerCase(); }
+  catch (_) { event.respondWith(networkOnly(request)); return; }
+  if (/^\/+(?:legacy(?:\/|$)|assets\/+app\.js$|nova\/+muse-wiring-preview\.html$)/.test(pathname)) {
+    event.respondWith(networkOnly(request));
+    return;
+  }
   // Credentials and source downloads are never offline resources, even when
   // the filename appears static.
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/srcpkg/') || request.headers.has('Authorization') || request.headers.has('X-QD-Token') ||
@@ -118,28 +126,4 @@ self.addEventListener('fetch', event => {
     const versionOnly = [...url.searchParams.keys()].every(key => key === 'v');
     event.respondWith(shellPath && versionOnly ? publicShell(request) : networkOnly(request));
   }
-});
-
-// Push requests have empty bodies. Device banners never include private market
-// or research details; the application retrieves these after editor login.
-self.addEventListener('push',event=>{
-  event.waitUntil(self.registration.showNotification('绯曜研究提醒',{
-    body:'登录研究台查看最新复盘与提醒。',tag:'fayo-shortline-research',data:{researchNotice:true}
-  }));
-});
-self.addEventListener('notificationclick',event=>{
-  if(event.notification?.data?.researchNotice!==true)return;
-  event.notification.close();
-  const target=new URL('/#/lab/shortline-settings',self.location.origin).href;
-  event.waitUntil((async()=>{
-    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-    const tab=windows.find(w=>new URL(w.url).origin===self.location.origin&&['/','/m','/index.html','/mobile.html'].includes(new URL(w.url).pathname));
-    if(tab){
-      const entry=new URL(tab.url);
-      const mobile=entry.pathname==='/m'||entry.pathname==='/mobile.html';
-      const next=await tab.navigate(mobile?new URL('/m#/lab/shortline-settings',self.location.origin).href:target);
-      return (next||tab).focus();
-    }
-    return self.clients.openWindow(target);
-  })());
 });

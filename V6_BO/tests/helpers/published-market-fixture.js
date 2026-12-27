@@ -4,7 +4,7 @@
 // clock/control file. There is no fixture route or switch in production.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {createFixture}=require('./v6-studio-fixture');
-async function createPublishedMarketFixture({researchCards=false}={}){
+async function createPublishedMarketFixture({enrolled=[],researchCards=false}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-published-market-'));
  const clock=path.join(dir,'clock'),control=path.join(dir,'control.json'),receipt=path.join(dir,'receipt.json');
  let now=Date.parse('2026-11-16T14:00:00+08:00'),revision=1;
@@ -55,7 +55,7 @@ setImmediate(applyFixturePublication);
  }
  let f;
  try{
-  f=await createFixture({count:0,clockFile:clock,serverSource});
+  f=await createFixture({enrolled,count:0,clockFile:clock,serverSource});
   await f.request('/api/state');
   const close=f.close;
   return {...f,get now(){return now;},

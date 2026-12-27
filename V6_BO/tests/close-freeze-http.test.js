@@ -16,22 +16,24 @@ test(
     assert.equal(first.body.trading, true);
     assert.equal(first.body.fastStockMoves.items[0].code, '600009');
     const viewer = await f.request('/api/state', 'GET', null, f.viewerToken);
-    assert.equal(viewer.body.fastStockMoves.items[0].code, '600000');
-    assert.equal(viewer.body.fastStockMoves.requested, 1);
+    assert.equal(viewer.status,403);
+    assert.equal(viewer.body.fastStockMoves,undefined);
     const fastRoute='/api/fast-stock-moves',watchRoute=fastRoute+'/watch';
-    const light=await f.request(fastRoute,'GET',null,f.viewerToken);
-    assert.deepEqual(light.body.fastStockMoves,viewer.body.fastStockMoves);
+    const denied=await f.request(fastRoute,'GET',null,f.viewerToken);
+    assert.equal(denied.status,403);assert.equal(denied.body.fastStockMoves,undefined);
+    const light=await f.request(fastRoute);
+    assert.deepEqual(light.body.fastStockMoves,first.body.fastStockMoves);
     assert.equal(light.body.schemaVersion,1);
     assert.equal(light.body.pool,undefined);
-    assert.ok(Buffer.byteLength(light.raw)<Buffer.byteLength(viewer.raw)/3);
-    assert.equal(light.body.providerLimits,undefined);
+    assert.ok(Buffer.byteLength(light.raw)<Buffer.byteLength(first.raw)/3);
+    assert.ok(light.body.providerLimits);
     assert.equal(light.headers['cache-control'],'no-store');
     assert.equal((await f.request(fastRoute)).body.fastStockMoves.items[0].code,'600009');
-    assert.equal((await f.request(watchRoute,'POST',{code:'600000',enabled:true},f.viewerToken)).body.readOnly,true);
+    assert.equal((await f.request(watchRoute,'POST',{code:'600000',enabled:true},f.viewerToken)).status,403);
     const follow=await f.request(watchRoute,'POST',{code:'600000',enabled:true,name:'篡改简称'});
     assert.deepEqual(follow.body.items,[{code:'600000',name:'隔离测试0'}]);
     assert.deepEqual((await f.request(watchRoute)).body.items,follow.body.items);
-    assert.equal((await f.request(watchRoute,'GET',null,f.viewerToken)).body.readOnly,true);
+    assert.equal((await f.request(watchRoute,'GET',null,f.viewerToken)).status,403);
     assert.equal((fs.statSync(path.join(f.tmp,'data','fast-stock-watch.json')).mode&0o777),0o600);
     assert.deepEqual((await f.request(watchRoute,'POST',{code:'600000',enabled:false})).body.items,[]);
     const mobile = await f.request('/api/mobile-digest');
@@ -83,11 +85,12 @@ test(
     assert.equal(phone.body.snapshotDay, '20261116');
     assert.equal(closed.body.fastStockMoves.items[0].code, '600009');
     const closedViewer = await f.request('/api/state', 'GET', null, f.viewerToken);
-    assert.equal(closedViewer.body.fastStockMoves.items[0].code, '600000');
-    assert.equal(closedViewer.body.fastStockMoves.requested, 1);
+    assert.equal(closedViewer.status,403);
+    assert.equal(closedViewer.body.fastStockMoves, undefined);
     assert.equal(closedViewer.body.privateFastStockMoves, undefined);
-    const lightClosed=await f.request(fastRoute,'GET',null,f.viewerToken);
-    assert.deepEqual(lightClosed.body.fastStockMoves,closedViewer.body.fastStockMoves);
+    assert.equal((await f.request(fastRoute,'GET',null,f.viewerToken)).status,403);
+    const lightClosed=await f.request(fastRoute);
+    assert.deepEqual(lightClosed.body.fastStockMoves,closed.body.fastStockMoves);
     assert.equal(lightClosed.body.isSnapshot,true);
     for (const route of [
       'quant-picks',
@@ -170,7 +173,7 @@ test('C03 archive-only board, count, role and source time survive an isolated HT
   }
   assert.equal((await f.request(url)).body.items.length,4);
   const viewed=(await f.request(url+'&board=gem&max=1','GET',null,f.viewerToken)).body;
-  if(kind==='wash')assert.equal(viewed.locked,true);else assert.equal(viewed.items[0].code,kind==='quant'?'300008':'300001');
+  assert.equal(viewed.locked,true);assert.equal(viewed.items,undefined);
   for(const invalid of ['board=other','board=main&board=gem','max=1&max=2','archiveOnly=1']){
    const reply=await f.request(url+'&'+invalid);
    assert.equal(reply.status,400);assert.equal(reply.body.items,undefined);

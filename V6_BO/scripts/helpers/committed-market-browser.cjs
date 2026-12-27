@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {createPublishedMarketFixture}=require('../../tests/helpers/published-market-fixture');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 module.exports=async function committedMarketBrowser(browser){
- const f=await createPublishedMarketFixture(),readers=[],cases=[],requests={};
+ const f=await createPublishedMarketFixture({enrolled:['l38-browser-second']}),readers=[],cases=[],requests={};
  const origin='http://127.0.0.1:'+f.port,assets=new Map(),assetReads=[];
  const out=process.env.V6_UI_QA_DIR;
  async function openReader(width,token){
@@ -58,7 +58,11 @@ module.exports=async function committedMarketBrowser(browser){
   return {version:state.dashboard.snapshotVersion,stocksAt:state.stocksAt,row:state.dashboard.rows.find(r=>r.code==='600000')};
  }
  try{
-  const second=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-browser-second',name:'isolated-second'},'');
+  const unconfirmed=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-browser-second',name:'isolated-second'},'');
+  assert.equal(unconfirmed.body.ok,false);
+  assert.equal(unconfirmed.body.code,'OTP_CHANNEL_UNAVAILABLE');
+  assert.equal(unconfirmed.body.token,undefined);
+  const second=await f.relogin('l38-browser-second','isolated-second');
   assert.equal(second.body?.ok,true);assert.notEqual(second.body.token,f.token);
   const mobile=await openReader(390,f.token),desktop=await openReader(1440,second.body.token);
   const first=await Promise.all(readers.map(r=>verify(r,'14.56')));assert.deepEqual(first[0],first[1]);

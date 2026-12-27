@@ -7,7 +7,7 @@
 //    版本前缀 v1 钉死，未知版本拒绝。签名比较用 timingSafeEqual。
 // 3. 无默认密钥：secret 缺失或过短直接抛错（fail closed），绝不内置兜底密钥。
 // 4. 过期双闸：token exp 与服务端会话 expiresAt 任一过期即拒绝；会话可吊销、
-//    可降级角色，下一请求立即生效（token 本身不缓存角色）。
+//    仅接受主工程绑定的唯一所有者。
 // 5. 权限判定复用前端同一真源 permissionFor（白名单默认拒绝），不另抄一份口径。
 // 6. 本模块不写日志、不落存储敏感值；错误只回机器码，不回显 token/密钥/载荷。
 
@@ -59,7 +59,7 @@ export function createMemorySessionStore() {
 
 export function createServerAuth(rawOpts = {}) {
   const {
-  secret,
+  secret, ownerSubject,
   sessionStore = createMemorySessionStore(),
   now = () => Date.now(),
   maxTtlMs = DEFAULT_MAX_TTL_MS,
@@ -84,6 +84,10 @@ export function createServerAuth(rawOpts = {}) {
       new Set(secretBuf).size < 16 || /^(..+)\1+$/.test(secretBuf.toString('latin1'))) { // 低熵/周期密钥拒绝
     throw new Error(`server-auth: secret 必须由集成方注入且不少于 ${MIN_SECRET_BYTES} 字节（无默认密钥，fail closed）`);
   }
+  // Never learn an owner from the first request, a bearer, or a stored session.
+  if (!validId(ownerSubject))
+    throw new Error('server-auth: ownerSubject 必须由主工程注入已核验的所有者身份');
+  const isOwnerSubject = sub => sub === ownerSubject;
   if (!sessionStore || typeof sessionStore.get !== 'function' ||
       typeof sessionStore.set !== 'function' || typeof sessionStore.delete !== 'function') {
     throw new Error('server-auth: sessionStore 必须实现 get/set/delete');
@@ -137,8 +141,8 @@ export function createServerAuth(rawOpts = {}) {
         mac: record.mac,
       };
     } catch { return null; }
-    if (!validId(snap.sid) || !validId(snap.sub)) return null;
-    if (normalizeRole(snap.role) === 'unknown') return null;
+    if (!validId(snap.sid) || !isOwnerSubject(snap.sub)) return null;
+    if (snap.role !== 'edit') return null;
     if (!Number.isFinite(snap.createdAt) || !Number.isFinite(snap.expiresAt))
       return null;
     if (snap.accountIds === 'invalid' ||
@@ -155,12 +159,13 @@ export function createServerAuth(rawOpts = {}) {
   };
 
   /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
-   *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
+   *  role 只接受 edit，其余抛错——未知角色不建会话。 */
   function createSession(rawArgs = {}) {
     const { sub, role, ttlMs, accountIds } = rawArgs ?? {};
     if (!validId(sub)) throw new Error('server-auth: sub 必须为 1..128 字符无空白字符串');
     const r = normalizeRole(role);
-    if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
+    if (r !== 'edit') throw new Error('server-auth: role 只接受 edit');
+    if (!isOwnerSubject(sub)) throw new Error('server-auth: sub 必须是已绑定的唯一所有者');
     const ttl = ttlMs ?? maxTtlMs;
     if (!Number.isFinite(ttl) || ttl <= 0 || ttl > maxTtlMs) {
       throw new Error(`server-auth: ttlMs 必须在 (0, ${maxTtlMs}] 内`);
@@ -298,7 +303,7 @@ export function createServerAuth(rawOpts = {}) {
     try { payload = JSON.parse(payloadBuf.toString('utf8')); } catch { return invalid; }
     if (!isPlainObject(payload)) return invalid;
     const { sub, sid, iat, exp, acct } = payload;
-    if (!validId(sub) || !validId(sid)) return invalid;
+    if (!isOwnerSubject(sub) || !validId(sid)) return invalid;
     if (!Number.isFinite(iat) || !Number.isFinite(exp) || exp <= iat) return invalid;
     if (exp - iat > maxTtlMs) return invalid; // 签发口径之外的超长 token 一律拒绝
     const t = now();
@@ -430,42 +435,6 @@ export function createServerAuth(rawOpts = {}) {
     return !!backSnap && backSnap.revoked && backSnap.sid === sid;
   }
 
-  /** 服务端调整角色（如降级 edit->view）：下一请求立即按新角色判定。 */
-  function setSessionRole(sid, role) {
-    const r = normalizeRole(role);
-    if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
-    const tombstone = () => {
-      if (validId(sid)) revokedSids.set(sid, now()); // batch24b：墓碑只记合法 sid，任意长串不撑内存（签发/验签同口径 validId）
-      revokeIssued(sid);
-    };
-    if (typeof sid === 'string' && revokedSids.has(sid)) return false;
-    let record;
-    try { record = sessionStore.get(sid); } catch { tombstone(); return false; }
-    const snap = snapshotRecord(record);
-    if (!snap || snap.revoked || snap.sid !== sid) {
-      // 无 MAC/篡改记录不升级不续用，墓碑 fail-closed
-      if (snap?.revoked) return false;
-      tombstone();
-      return false;
-    }
-    try { sessionStore.set(sid, withMac({ ...snap, role: r })); }
-    catch {
-      // 降级落盘失败：墓碑吊销整会话 fail-closed，不以旧角色继续放行
-      tombstone();
-      return false;
-    }
-    // 角色变更同步失效全部已签发快照
-    revokeIssued(sid);
-    let back; try { back = sessionStore.get(sid); } catch { back = null; }
-    const backSnap = snapshotRecord(back);
-    if (!backSnap || backSnap.role !== r || backSnap.sid !== sid) {
-      // batch23b M2：静默 no-op/写坏验读失败同样墓碑，不以旧角色放行
-      tombstone();
-      return false;
-    }
-    return true;
-  }
-
   function pruneExpired() {
     if (typeof sessionStore.entries !== 'function') return 0;
     const t = now();
@@ -492,7 +461,7 @@ export function createServerAuth(rawOpts = {}) {
 
   const instance = Object.freeze({
     createSession, verifyToken, authenticate, authorize,
-    authenticateAndAuthorize, revokeSession, setSessionRole, pruneExpired,
+    authenticateAndAuthorize, revokeSession, isOwnerSubject, pruneExpired,
     sessionAuthority,
   });
   SERVER_AUTH_BRAND.add(instance);

@@ -22,7 +22,7 @@ import { createServerHandler }
   from '../server/muse-server-handler.mjs';
 
 const SECRET = 'kX9$mQ2!vR7#zL4&pW8@nB5%tY3^hJ6*';
-const mkAuth = (extra = {}) => createServerAuth({
+const mkAuth = (extra = {}) => createServerAuth({ ownerSubject: 'u1',
   secret: SECRET, sessionStore: createMemorySessionStore(), ...extra });
 
 test('batch93-1 auth 配置域:maxTtlMs 1e15 此前会话 31688 年', () => {
@@ -31,7 +31,7 @@ test('batch93-1 auth 配置域:maxTtlMs 1e15 此前会话 31688 年', () => {
   assert.throws(() => mkAuth({ maxIssuedSessionsPerSid: 1e15 }),
     /maxIssuedSessionsPerSid/);
   assert.throws(() => mkAuth({ now: 'x' }), /now 必须为函数/);
-  const s = mkAuth().createSession({ sub: 'u1', role: 'view' });
+  const s = mkAuth().createSession({ sub: 'u1', role: 'edit' });
   assert.ok(s.session.expiresAt - s.session.createdAt <= 43200000);
 });
 

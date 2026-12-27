@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ackOk = async () => ({ ok: true });
 
 function setup(opts = {}, sessionOpts = { accountIds: ['acct-A'] }) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { token, session } = auth.createSession(
     { sub: 'alice', role: 'edit', ...sessionOpts });
   const store = opts.store || createMemoryIdempotencyStore();
@@ -124,7 +124,7 @@ test('H2 缺席类须 ack 绑定/存在性证明，echo 路由真实后置条件
   ]) {
     const r = await run(route, body, ackOk, async () => ({ items: [] }));
     assert.equal(r.ok, false, route);
-    assert.match(r.reason, /binding|绑定|存在性|postcondition/);
+    assert.match(r.reason, route === '/api/lock/pending-approve' ? /unknown-route/ : /binding|绑定|存在性|postcondition/);
   }
   // ack 绑定 id / 存在性证明：verified
   assert.equal((await run('/api/lock/revoke', { id: 'd1' },
@@ -133,8 +133,8 @@ test('H2 缺席类须 ack 绑定/存在性证明，echo 路由真实后置条件
     async () => ({ ok: true, existed: true }), async () => ({ items: [] }))).ok, true);
   assert.equal((await run('/api/lock/pending-approve', { req: 'r1', allow: false },
     async () => ({ ok: true, req: 'r1', allow: false }),
-    async () => ({ items: [] }))).ok, true);
-  // ack allow 与写入矛盾不 verified
+    async () => ({ items: [] }))).ok, false);
+  // 已退役的审批路由对任何载荷均拒绝
   assert.equal((await run('/api/lock/pending-approve', { req: 'r2', allow: true },
     async () => ({ ok: true, req: 'r2', allow: false }),
     async () => ({ items: [] }))).ok, false);
@@ -197,18 +197,18 @@ test('H2 缺席类须 ack 绑定/存在性证明，echo 路由真实后置条件
 test('H3 revoked 非布尔真值按吊销判定，publicSession 透传归一化', async () => {
   for (const v of [1, 'true', 'yes', 'revoked', -1]) {
     const ss = createMemorySessionStore();
-    const auth = createServerAuth({ secret: SECRET, sessionStore: ss });
+    const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: ss });
     const { token, session } = auth.createSession({ sub: 'alice', role: 'edit' });
     assert.equal(session.revoked, false);
     const rec = ss.get(session.sid);
     ss.set(session.sid, { ...rec, revoked: v });
     assert.equal(auth.verifyToken(token).ok, false, JSON.stringify(v));
     assert.equal(auth.authorize(session, 'POST', '/api/holdings').allow, false);
-    assert.equal(auth.setSessionRole(session.sid, 'view'), false);
+    assert.equal(auth.setSessionRole, undefined);
   }
   for (const v of [false, 0, 'false', 'no', null]) {
     const ss = createMemorySessionStore();
-    const auth = createServerAuth({ secret: SECRET, sessionStore: ss });
+    const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: ss });
     const { token, session } = auth.createSession({ sub: 'alice', role: 'edit' });
     ss.set(session.sid, { ...ss.get(session.sid), revoked: v });
     assert.equal(auth.verifyToken(token).ok, true, JSON.stringify(v));
@@ -301,7 +301,7 @@ test('H5 prune 不删损坏记录，recordSecret MAC 防伪造', async () => {
 });
 
 test('H6 issuedSessions 弱引用有界，verifyToken 不泄漏', async () => {
-  const auth = createServerAuth({ secret: SECRET, maxIssuedSessionsPerSid: 8 });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, maxIssuedSessionsPerSid: 8 });
   const { token, session } = auth.createSession({ sub: 'alice', role: 'edit' });
   const refs = [];
   for (let i = 0; i < 500; i++) refs.push(new WeakRef(auth.verifyToken(token).session));
@@ -396,7 +396,7 @@ test('中风险 accountAuthority/claim 超时截止，readback-failed 带禁换�
 
 test('中风险 handler recheck 归属，verifyToken store 抛错 503 不穿透', async () => {
   const ss = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore: ss });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: ss });
   const { token, session } = auth.createSession(
     { sub: 'alice', role: 'edit', accountIds: ['acct-A'] });
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority,
@@ -418,7 +418,7 @@ test('中风险 handler recheck 归属，verifyToken store 抛错 503 不穿透'
   // session store 抛错：verifyToken 不抛、handler 503 不 400
   const badStore = { get: () => { throw new Error('db down'); },
     set: () => {}, delete: () => {} };
-  const auth2 = createServerAuth({ secret: SECRET, sessionStore: badStore });
+  const auth2 = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: badStore });
   const v = auth2.verifyToken(token);
   assert.equal(v.ok, false);
   assert.equal(v.reason, 'session-store-unavailable');

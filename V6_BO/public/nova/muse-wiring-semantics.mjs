@@ -15,7 +15,7 @@ import * as T2 from './takeover-02.mjs';
 import * as T3 from './takeover-03.mjs';
 import * as T4 from './takeover-04.mjs';
 import * as T6 from './takeover-06.mjs';
-import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
+import { permissionFor, normalizeRole, retiredOwnerItem } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 import { MOD0912_SPECS, isOriginalTaskId } from './muse-semantics-mod0912.mjs';
 import { MOD060302_SPECS } from './muse-semantics-mod060302.mjs';
@@ -200,14 +200,10 @@ const ACTION_DOMAIN = {
     ? null : '完整源码须 confirm=true 且 path（如给出）在白名单前缀内',
   sourceSave: p => typeof p.path === 'string' && hash64(p.hash) ? null : 'sourceSave 须 path+sha256 hash',
   devicePrune: p => p.confirm === true ? null : '清理设备须 confirm=true',
-  pendingApprove: p => !!p.req && ['allowed', 'denied'].includes(p.decision) && p.confirm === true
-    ? null : '审批须 req+decision(allowed/denied)+confirm',
   revoke: p => typeof p.deviceId === 'string' && p.deviceId.length >= 8 && p.confirm === true
     ? null : '撤销须完整 deviceId（禁短前缀）+confirm',
-  authCode: p => ['edit', 'view'].includes(p.targetRole) ? null : '授权码须 targetRole edit/view',
+  authCode: p => p.targetRole === 'edit' ? null : '授权码仅限本人设备',
   password: p => p.purpose === 'change-password' && !!p.ticket ? null : '改密须 purpose=change-password+ticket',
-  viewPassword: p => p.purpose === 'change-password' && p.targetRole === 'view' && !!p.ticket
-    ? null : '观看密码须 purpose+targetRole=view+ticket',
   bindPhone: p => typeof p.masked === 'string' && p.masked.includes('*') ? null : '绑手机只收脱敏 masked',
   config: p => Number.isSafeInteger(p.revision) && p.revision >= 0 && isObj(p.cfg)
     ? null : '保存配置须 revision(非负整数)+cfg 对象',
@@ -621,9 +617,10 @@ const CUSTOM = {
     return result(s, 'partial', '改密步骤顺序与角色校验通过；真实改密未执行/未回读', { stepsDone: p.steps.length });
   }),
   C15: V('partial', (s, p) => {
-    if (!['approve', 'deny', 'revoke', 'prune'].includes(p.action)) return missing(s, ['action']);
+    if (p.action === 'approve' || p.action === 'deny') return rejected(s, '旧共享审批已取消');
+    if (!['revoke', 'prune'].includes(p.action)) return missing(s, ['action']);
     if (p.confirm !== true) return rejected(s, '设备变更须二次确认');
-    if (!p.targetId || (p.action === 'revoke' && String(p.targetId).length < 8))
+    if (!p.targetId || (p.action === 'revoke' && (typeof p.targetId !== 'string' || !/^[0-9a-f]{64}$/.test(p.targetId))))
       return rejected(s, '目标标识缺失/短前缀');
     if (!Number.isSafeInteger(p.affectedCount) || p.affectedCount !== 1)
       return rejected(s, '返回计数应为1且须回读');
@@ -674,7 +671,7 @@ const SYS11 = {
   SYS16: ['schemaVersion', 'slowQueries'], SYS17: ['archiveCount', 'capacityLimit', 'deduped'],
   SYS18: ['manifest'], SYS19: ['restoredAccount', 'restoredDevices'],
   SYS20: ['restoredRecords', 'restoredStrategies'], SYS21: ['seen', 'key', 'digest'],
-  SYS22: ['writeConsistent', 'recoveredAt'], SYS25: ['editSession', 'viewSession'],
+  SYS22: ['writeConsistent', 'recoveredAt'], SYS25: ['editSession', 'sessionIsolationVerified'],
   SYS26: ['deviceA', 'deviceB', 'decision'], SYS27: ['deviceId', 'actorRole'],
   SYS28: ['realAccountIsolated', 'paperIsolated', 'notifyIsolated'],
   SYS30: ['cpuPct', 'memMb', 'diskMb', 'uptimeMs'], SYS31: ['entry', 'now'],
@@ -688,7 +685,7 @@ function sys11Check(spec, p) {
   const miss = need.filter(k => p[k] === undefined || p[k] === null || p[k] === '');
   if (miss.length) return missing(spec, miss);
   // batch70 值域：SYS07/SYS35 业务记录 ID 只验非空字符串（不再要求等于编号）；
-  // SYS11 后台未运行不通过；SYS25 edit/view 会话须不同且非 expired。
+  // SYS11 后台未运行不通过；SYS25 只核本人会话和失效拒绝。
   if (spec.id === 'SYS07' && !(typeof p.recordId === 'string' && p.recordId.trim()))
     return rejected(spec, 'recordId 须为非空字符串');
   if (spec.id === 'SYS35' && !(typeof p.bindingId === 'string' && p.bindingId.trim()))
@@ -697,10 +694,8 @@ function sys11Check(spec, p) {
     return rejected(spec, 'backgroundRunning=false：关两端后后台未运行，不通过');
   if (spec.id === 'SYS25') {
     const okSess = v => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'expired';
-    if (!okSess(p.editSession) || !okSess(p.viewSession))
-      return rejected(spec, 'edit/view 会话须为非空且非 expired');
-    if (p.editSession === p.viewSession)
-      return rejected(spec, 'edit/view 同一会话，角色隔离未证');
+    if (!okSess(p.editSession) || p.viewSession !== undefined || p.sessionIsolationVerified !== true)
+      return rejected(spec, '需要有效本人会话及失效会话拒绝证据');
   }
   switch (spec.id) {
     case 'SYS09': {
@@ -726,7 +721,7 @@ function sys11Check(spec, p) {
     }
     case 'SYS26':
       if (p.deviceA === p.deviceB) return rejected(spec, '同出口设备未隔离');
-      if (!['allowed', 'denied'].includes(p.decision)) return rejected(spec, '审批缺决策应拒绝');
+      if (!['allowed', 'denied'].includes(p.decision)) return rejected(spec, '设备授权缺决策应拒绝');
       return passed(spec, { isolated: true, decision: p.decision });
     case 'SYS27':
       if (String(p.deviceId).length < 8) return rejected(spec, '禁止短前缀跨设备撤销');
@@ -791,6 +786,7 @@ export function semanticHandlerFor(binding) {
   const spec = semanticSpecFor(binding);
   if (!spec) return null;
   const handler = (payload = {}) => {
+    if (retiredOwnerItem(spec.id)) return rejected(spec, '旧共享条件已取消，不计通过');
     // batch21 B-H2：handler 内置 gate，不可绕过 dispatch 直调 handler
     // 喂信封拒绝/串项/模拟/矛盾载荷判通过。
     // batch70 窄豁免：SYS07.recordId/SYS35.bindingId 是业务记录 ID（非任务

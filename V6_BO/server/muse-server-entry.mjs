@@ -3,13 +3,13 @@
 //
 // 断点：createServerHandler 先验身份，登录类路由无 token 恒
 // 401，预认证承接（muse-server-p2b-entry）无 HTTP 消费者；
-// FN072/FN048 承接处理器（muse-server-auth-routes）亦无人挂载。
+// FN048 承接处理器（muse-server-auth-routes）亦无人挂载。
 // 本模块组装统一入口，只复用既有模块，不另抄口径：
 //   FN068/069/070/071/073/074/075（POST 预认证 7 路由）
 //     -> p2bEntry.dispatch(id)（id 由本注册表按 method+path
 //        唯一映射供给，绝不取 body/query/header 自报 id）
 //     -> 登录类成功签服务端会话回 token。
-//   FN072 GET /api/lock/pending-status、FN048 GET /api/devices
+//   FN072 已取消，FN048 GET /api/devices
 //     -> auth-route 处理器挂 readHandlers，经 handler 身份+
 //        edit 白名单门（view/无 token 拒绝）。
 //   其余 /api/* -> createServerHandler 原样（身份→权限→
@@ -22,8 +22,7 @@
 // 参与限速分桶；缺失时如实 400，不用共享桶冒充（共享桶会让
 // 一人触发限速锁死全员，且掩盖宿主未接连接信息）。
 // 未注入 preauth 时预认证路由恒 501 preauth-not-configured，
-// 不回退 handler 的 401 掩盖未配置；loadPending/
-// loadOnlineDevices 未注入时 FN072/FN048 如实 500/501 不造数。
+// 不回退 handler 的 401 掩盖未配置；loadOnlineDevices 未注入时 FN048 如实 500/501 不造数。
 // acceptance 恒 not-formally-accepted，隔离通过不销账：真实
 // 验证码/口令真源、持久化 store、正式入口集成归主工程。
 
@@ -36,7 +35,7 @@ import { createAuthRouteHandlers, authRoutesReport }
 import { isServerAuthInstance } from './muse-server-auth.mjs';
 
 const ACCEPTANCE = 'not-formally-accepted';
-// FN068–FN075 全集（FN072 为登录后只读，非预认证）。
+// FN068–FN075 全集（FN072 已退役，仅保留编号）。
 export const C4_IDS = Object.freeze(
   ['FN068', 'FN069', 'FN070', 'FN071', 'FN072', 'FN073',
    'FN074', 'FN075']);
@@ -53,7 +52,7 @@ export function createServerEntry(rawOpts = {}) {
     preauth = null, whitelist, stepUpLedger,
     contractHandlers = {}, accountResolver = null,
     stepUpProofVerifier = null,
-    loadPending, loadOnlineDevices,
+    loadOnlineDevices,
     clientKeyResolver = null } = opts;
   if (!isServerAuthInstance(auth))
     throw new Error('server-entry: 必须注入 createServerAuth 实例（伪造 authenticate 拒绝）');
@@ -67,13 +66,15 @@ export function createServerEntry(rawOpts = {}) {
       ['contractHandlers', contractHandlers]])
     if (!table || typeof table !== 'object' || Array.isArray(table))
       throw new Error(`server-entry: ${name} 须为普通对象`);
-  // FN072/FN048 处理器不得被 readHandlers 同名覆盖静默替换：
+  if (Object.hasOwn(readHandlers, '/api/lock/pending-status'))
+    throw new Error('server-entry: 不得覆盖已退役的 FN072 路由');
+  // FN048 处理器不得被 readHandlers 同名覆盖静默替换：
   // 宿主自带同路由即构造期明确冲突，不猜优先级。
   const authRoutes = createAuthRouteHandlers(
-    { loadPending, loadOnlineDevices });
+    { loadOnlineDevices });
   for (const route of Object.keys(authRoutes))
     if (Object.hasOwn(readHandlers, route))
-      throw new Error(`server-entry: readHandlers 不得覆盖 ${route}（FN072/FN048 承接真源）`);
+      throw new Error(`server-entry: readHandlers 不得覆盖 ${route}（FN048 承接真源）`);
 
   const p2bEntry = createP2bServerEntry({
     auth, whitelist, stepUpLedger, preauth,
@@ -121,8 +122,7 @@ export function createServerEntry(rawOpts = {}) {
       preauthRoutes: PREAUTH_SPECS.map(s =>
         ({ id: s.id, method: s.method, route: s.route })),
       preauthConfigured: preauth != null,
-      fn072: { route: '/api/lock/pending-status',
-        loadPendingConfigured: typeof loadPending === 'function' },
+      fn072: { retired: true },
       fn048: { route: '/api/devices',
         loadOnlineDevicesConfigured:
           typeof loadOnlineDevices === 'function' },

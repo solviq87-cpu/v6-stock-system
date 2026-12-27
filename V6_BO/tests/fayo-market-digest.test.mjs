@@ -43,13 +43,14 @@ test('unsupported signals, contradictory values, future dates, missing records a
  assert.match(f.details.textContent,/读取失败/);assert.doesNotMatch(f.details.textContent,/fixture private/);
  f.toggle(false);f.toggle(true);f.calls.at(-1).resolve({ok:false,error:'fixture'});await settled();assert.match(f.details.textContent,/读取失败/);
 });
-test('closing, identity changes and route abort discard late data; a viewer only reads the explicit projection',async t=>{
+test('closing, identity changes and route abort discard late data; old viewers receive no read before the owner reauthenticates',async t=>{
  const f=fixture(t);
  f.toggle(true);const closed=f.calls[0];f.toggle(false);assert.equal(closed.signal.aborted,true);f.toggle(true);
  const beforeSwitch=f.calls[1];f.role('view');assert.equal(beforeSwitch.signal.aborted,true);
  closed.resolve({mainline:[{sector:'closed fixture'}]});beforeSwitch.resolve({mainline:[{sector:'old editor'}]});await settled();
  assert.doesNotMatch(f.details.textContent,/closed fixture|old editor/);
- f.toggle(true);f.calls[2].resolve({idxDisc:historical,mainline:[{sector:'行业样本'}],account:'private sentinel'});await settled();
+ f.toggle(true);assert.equal(f.calls.length,2);f.toggle(false);
+ f.role('edit');f.toggle(true);f.calls[2].resolve({idxDisc:historical,mainline:[{sector:'行业样本'}],account:'private sentinel'});await settled();
  assert.match(f.details.textContent,/行业样本/);assert.doesNotMatch(f.details.textContent,/private sentinel/);
  f.role(null);assert.doesNotMatch(f.details.textContent,/行业样本/);f.toggle(true);assert.equal(f.calls.length,3);
  f.role('edit');f.toggle(true);const unmounted=f.calls[3];f.abort.abort();assert.equal(unmounted.signal.aborted,true);

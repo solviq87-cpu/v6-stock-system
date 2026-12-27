@@ -17,33 +17,34 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pages = ['muse-live.html', 'muse-candidate.html'].map(f =>
   [f, readFileSync(join(here, '../public/nova', f), 'utf8')]);
 
-test('双页统一：未知角色不再冒充 view（仅模拟链显式 view 保留）', () => {
+test('双页统一：原查看条件已取消，首读状态核验本人且拒绝旧会话', () => {
   for (const [f, html] of pages) {
     assert.doesNotMatch(html, /sessionRole \?\? 'view'/, f);
     assert.doesNotMatch(html, /roleSnap \?\? 'view'/, f);
-    // apiGet：未知只探 /api/state，其余 unknown-role-probe-only 拒绝
-    assert.match(html, /probePath === '\/api\/state'/, f);
-    assert.match(html, /unknown-role-probe-only/, f);
-    // 双页分叉统一：401 清理带身份代际守卫，旧请求不清新身份
-    assert.match(html, /requestIdentity === gen\.identity\) clearAll\('401'\)/, f);
+    // 首次业务快照前必须由同源服务确认所有者，并拦截身份切换后的旧回包。
+    assert.match(html, /if \(route !== '\/api\/state'\) throw new Error\('owner-session-required'\)/, f);
+    assert.match(html, /const status = await clientApi\('\/api\/lock\/status'/, f);
+    assert.match(html, /if \(requestIdentity !== gen\.identity\) throw new Error\('session-changed'\)/, f);
+    assert.match(html, /status\?\.role !== 'edit' \|\| status.local !== false \|\| status.hasPassword !== true/, f);
+    assert.match(html, /data\?\.sessionRole !== 'edit' \|\| data.authenticated !== true/, f);
+    assert.match(html, /clearAll\('401'\);location.replace\('\/nova\/index.html'\)/, f);
     assert.match(html, /role: roleSnap \?\? 'unknown'/, f); // UI05
     assert.match(html, /role: sessionRole \?\? 'unknown',/, f); // 核心链
-    // 模拟链显式 view 为标注模拟数据（simulated:true），不冒充身份
-    assert.match(html, /createCandidateChain\(\{ role: 'view',/, f);
+    assert.doesNotMatch(html, /createCandidateChain\(\{ role: 'view',/, f);
+    assert.match(html, /createCandidateChain\(\{ role: 'edit',[\s\S]*?fetchers: \{ simulated: true,/, f);
   }
 });
 
-test('行为依据：view 与 unknown 在核心链/apiGet 不等价，须 fail-closed', () => {
-  // pipeline 入口守卫：view 放行 read，unknown 默认拒绝
-  assert.equal(rolePermission('view', 'read').allowed, true);
-  assert.equal(rolePermission('unknown', 'read').allowed, false);
-  // apiGet 旧口径未知可读查看路由；新口径仅 /api/state 探活
-  assert.equal(permissionFor('view', 'GET', '/api/search').allow, true);
-  assert.equal(permissionFor('unknown', 'GET', '/api/state').allow, false,
-    'unknown 直传会连探活都拒致身份无法发现，故探活单列');
-  assert.equal(permissionFor('view', 'GET', '/api/state').allow, true);
-  assert.equal(permissionFor('view', 'GET', '/api/paper').allow, false,
-    '探活口径仍不放编辑路由');
+test('行为依据：原查看角色和未知身份均无动作权限或读取权限', () => {
+  for (const role of ['unknown','view']) {
+    for (const action of ['read','write','confirm'])
+      assert.equal(rolePermission(role, action).allowed, false);
+    for (const route of ['/api/search','/api/state','/api/paper'])
+      assert.equal(permissionFor(role, 'GET', route).allow, false);
+  }
+  assert.equal(rolePermission('edit', 'read').allowed, true);
+  assert.equal(permissionFor('edit', 'GET', '/api/search').allow, true);
+  assert.equal(permissionFor('edit', 'GET', '/api/state').allow, true);
 });
 
 test('UI05 缺省 role=unknown 与显式 unknown/view 步骤等价不回退', () => {

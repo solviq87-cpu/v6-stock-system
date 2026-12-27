@@ -48,14 +48,14 @@ def verify(work,browser):
     source=work/'original'
     source.mkdir(mode=0o700)
     tokens={}
-    with instance(source) as (base,password):
+    with instance(source,restore_log=True) as (base,password):
         editor,_,_,_,_,headers=local_pair(browser,base,password,devices=tokens)
         def read():
             return editor.request.get(base+'/api/push-log?n=200',headers=headers).json()
         before=read()
         assert before['sentToday']==0 and before['count']==len(before['log'])>0
         state=editor.request.get(base+'/api/config',headers=headers).json()
-        assert not state['mailReady']
+        assert not state.get('mailReady') and 'feishuWebhook' not in state.get('cfgSet',{})
         assert editor.request.post(base+'/api/config',headers=headers,
             data=dict(expectedRevision=state['revision'],digestSilent=True)).json()['ok']
         # Wait for the production log writer's throttled flush.

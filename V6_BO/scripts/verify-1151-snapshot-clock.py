@@ -1,5 +1,6 @@
 """C01. Restore an original retained batch without claiming an index quote or a live scan."""
-from verify_brief58 import main,local_pair,expect
+from verify_wash55 import owner_pair
+from verify_brief58 import main, expect
 from pathlib import Path
 import json,sys,datetime,hashlib
 raw=Path(sys.argv[2]).read_bytes()
@@ -10,13 +11,13 @@ def prepare(launch):
         return launch(root,*args,**kw)
     return run
 def verify(browser,base,password,root):
-    edit,view,key,visitor,*_=local_pair(browser,base,password)
+    edit,phone,key,mobile_token,*_=owner_pair(browser,base,password)
     log=root/'wash-events'
     log.write_text('')
     at=snap['at']
     text=datetime.datetime.fromtimestamp(at/1000,datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S')
     results=[]
-    for p,role,token,path,w in [(edit,'edit',key,'/',1440),(view,'view',visitor,'/m',390)]:
+    for p,role,token,path,w in [(edit,'edit',key,'/',1440),(phone,'edit',mobile_token,'/m',390)]:
         p.set_viewport_size(dict(width=w,height=910))
         p.add_init_script("localStorage.qd_device="+json.dumps(token)+";localStorage.qd_role="+json.dumps(role))
         p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())

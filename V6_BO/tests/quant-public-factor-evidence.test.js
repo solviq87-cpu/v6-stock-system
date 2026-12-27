@@ -41,11 +41,9 @@ test('original private HTTP and worker return actual factor values, then reject 
   const bad=await server.request('/api/research/public-factors','POST',payload);assert.equal(bad.status,200,bad.raw);assert.equal(bad.body.result.observations.length,1);assert.equal(bad.body.result.observations[0].status,'unavailable');assert.ok(Object.values(bad.body.result.observations[0].values).every(v=>v===null));
   delete f.stock.factorMetadata.recordedAt;f.stock.bars[10].code='600002';
   const wrong=await server.request('/api/research/public-factors','POST',payload);assert.equal(wrong.body.result.observations[0].status,'unavailable');
-  // The original global write guard intentionally keeps its legacy HTTP 200
-  // error envelope. Verify denial and absence of factor data, not an invented
-  // replacement status contract.
+  // A historical viewer is blocked before invoking the factor worker.
   const denied=await server.request('/api/research/public-factors','POST',payload,server.viewerToken);
-  assert.equal(denied.status,200);assert.equal(denied.body.ok,false);assert.match(denied.body.error,/只读|观看/);assert.equal(Object.hasOwn(denied.body,'result'),false);
+  assert.equal(denied.status,403);assert.equal(denied.body.ok,false);assert.equal(denied.body.locked,true);assert.equal(Object.hasOwn(denied.body,'result'),false);
  }finally{await server.close();}
 });
 function model(){

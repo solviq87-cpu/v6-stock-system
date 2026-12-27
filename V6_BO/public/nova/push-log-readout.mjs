@@ -20,7 +20,7 @@ function envelopeRejected(data,businessKeys){
  }catch{return true;}
 }
 const settingsRejected=settings=>envelopeRejected(settings,
- ['public','private','diagnostics','continuity']);
+ ['private','diagnostics','continuity']);
 export function pushLogTimestamp(value) {
  if (typeof value==='number') return Number.isSafeInteger(value)&&value>0&&value<8e15?value:null;
  const parts=typeof value==='string'&&/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
@@ -62,7 +62,7 @@ export function privateProbeReadout(data,completed){
  if(!data||typeof data!=='object'||Array.isArray(data))return result(unknown);
  if(!completed&&data.ok===false&&!Object.hasOwn(data,'gatewayStatus')){
   if(data.code==='PROBE_IN_PROGRESS')return result('已有私密自检进行中，请先核对原回执，勿重复发送。');
-  if(data.error==='私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。')
+  if(data.error==='私密通道尚未配置，无法自检。')
     return result('私密通道尚未配置，本次未发送。','error');
  }
  if(Object.keys(data).some(k=>!['ok','channel','mask','time','gatewayStatus','detail','tip'].includes(k))||
@@ -151,34 +151,37 @@ export async function readPushHistorySlices(read,onlySent=false){
  return {overview:all,list};
 }
 
+// A configured transport is unusable until the server confirms its owner.
+// Do not infer a binding from a runtime flag, historical receipt or masked URL.
+function verifiedChannel(settings){
+ if(settings?.ok!==true||settingsRejected(settings)||!Number.isSafeInteger(settings.revision)||settings.revision<0)return null;
+ const raw=settings.private;
+ if(typeof raw?.configured!=='boolean'||typeof raw.ownerBound!=='boolean')return null;
+ if(raw.configured)return raw.status===(raw.ownerBound?'configured':'unverified')?raw:null;
+ return !raw.ownerBound&&['unconfigured','invalid'].includes(raw.status)?raw:null;
+}
 export function projectPrivateChannel(settings,replica) {
- const channel=settings?.private;
- if(settings?.ok!==true||settingsRejected(settings)||!Number.isSafeInteger(settings.revision)||typeof channel?.configured!=='boolean'){
-  return {status:'unknown',label:'当前私密通道配置待核验',writable:false};
- }
- const status=channel.status==='invalid'?'invalid':channel.configured?'configured':'missing';
- const label=status==='configured'?'当前私密通道已配置':status==='invalid'?'当前私密通道配置待核对':'当前实例私密通道未配置';
- return {status,label:label+(replica===true?' · 副本不外发':''),writable:replica===false&&settings.writable===true};
+ const {status,label}=projectChannelOverview(settings,'private',replica);
+ return {status,label:'当前私密通道'+label+(replica===true?' · 副本不外发':''),writable:false};
 }
 
-const configReasons={missing:'未发现有效配置', 'explicit-disabled':'曾明确停用，不自动恢复旧链接',
- 'invalid-url':'配置格式异常', 'same-bot-conflict':'主通道与私密通道指向同一机器人，私密发送已阻止',
- 'mixed-signature-origin':'地址与签名来自不同配置来源，需核对', 'configured-unverified':'已读取配置，尚无本次连接验证'};
-const configSources={environment:'环境变量', 'user-config':'用户保存配置', 'runtime-config':'运行配置字段',
- 'explicit-disabled':'已明确停用', missing:'未找到配置'};
+const configReasons={missing:'未发现有效配置', 'explicit-disabled':'已明确停用',
+ 'invalid-url':'配置格式异常', 'invalid-signature':'签名配置异常', 'same-bot-conflict':'与历史通道指向同一机器人，私密发送已阻止',
+ 'owner-unverified':'所有者绑定未核验，已禁止发送', 'configured-unverified':'已读取配置，尚无本次连接验证'};
+const configSources={environment:'部署环境', 'private-volume':'私有部署卷', missing:'未找到配置'};
 export function projectChannelOverview(settings,kind,replica,rows=[]){
- const valid=settings?.ok===true&&!settingsRejected(settings)&&Number.isSafeInteger(settings.revision)&&settings.revision>=0&&typeof settings[kind]?.configured==='boolean';
- const raw=valid?settings[kind]:null, diagnostic=valid?settings.diagnostics?.[kind]:null;
- const status=!valid?'unknown':raw.status==='invalid'?'invalid':raw.configured?'configured':'missing';
- // Recognize only explicit Feishu channel identities, never infer from arbitrary message text.
- const names=kind==='private'?['飞书·私密','飞书(私密)','私密飞书']:['飞书','飞书·公共','公共飞书'];
+ const raw=kind==='private'?verifiedChannel(settings):null;
+ const valid=!!raw,diagnostic=valid?settings.diagnostics?.private:null;
+ const status=!valid?'unknown':raw.status==='unconfigured'?'missing':raw.status;
+ // A historical alternate-channel receipt never establishes private delivery.
+ const names=kind==='private'?['飞书·私密','飞书(私密)','私密飞书']:[];
  const scoped=rows.filter(row=>names.includes(row?.channel)).map(row=>({row,view:projectPushLogReadout(row)}))
   .filter(item=>item.view.recordedAt!==null).sort((a,b)=>b.view.recordedAt-a.view.recordedAt);
  const accepted=scoped.find(item=>item.view.category==='accepted'), failed=scoped.find(item=>item.view.category==='failed');
  const probe=scoped.find(item=>item.row.title==='推送通道自检'&&item.view.category==='accepted');
- return {status,label:({unknown:'配置状态待核验',invalid:'配置异常',configured:'已配置',missing:'未配置'})[status],
+ return {status,ownerBound:raw?.ownerBound??null,label:({unknown:'配置状态待核验',invalid:'配置异常',configured:'已配置 · 所有者绑定已核验',unverified:'所有者绑定未核验',missing:'未配置'})[status],
   read:valid?'已读取配置接口':'配置读取待核验',source:Object.hasOwn(configSources,diagnostic?.source)?configSources[diagnostic.source]:'来源未知',
-  reason:Object.hasOwn(configReasons,diagnostic?.reason)?configReasons[diagnostic.reason]:'当前连接未核验',
+  reason:status==='unverified'?configReasons['owner-unverified']:Object.hasOwn(configReasons,diagnostic?.reason)?configReasons[diagnostic.reason]:'当前连接未核验',
   connection:'尚未验证当前连接',persistence:valid&&settings.continuity?.strictRequired===true?'已启用连续性门禁；生产卷生命周期待核验':'生产卷生命周期待核验',migration:'迁移结果待核验',
   instance:replica===true?'副本（禁止外发）':replica===false?'主实例':'实例身份待核验',
   lastAcceptedLogAt:accepted?.view.recordedAt??null,lastProbeLogAt:probe?.view.recordedAt??null,
@@ -187,57 +190,52 @@ export function projectChannelOverview(settings,kind,replica,rows=[]){
 }
 
 export function projectConfigurationHealth(settings,state,replica){
- const pub=projectChannelOverview(settings,'public',replica),priv=projectChannelOverview(settings,'private',replica);
+ const priv=projectChannelOverview(settings,'private',replica);
  const ready=typeof state?.feishuSecReady==='boolean'?state.feishuSecReady:null;
  const conflict=ready!==null&&priv.status!=='unknown'&&(ready!==(priv.status==='configured'));
  const issues=[];
- if(pub.status!=='configured')issues.push('主推送 · '+pub.label);
  if(priv.status!=='configured')issues.push('私密推送 · '+priv.label);
  if(conflict)issues.push('共享运行状态与当前配置读取不一致，需核对实例、存储和配置修订');
- return {public:pub,private:priv,conflict,issues,ready,healthy:false,
+ return {private:priv,conflict,issues,ready,healthy:false,
   label:issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'};
 }
 
 const bool=value=>typeof value==='boolean'?value:null;
-const runtimeFlag=(state,kind)=>bool(kind==='private'?state?.feishuSecReady:state?.wecomReady);
+const runtimeFlag=(state,kind)=>kind==='private'?bool(state?.feishuSecReady):null;
 export const channelFlag=value=>value==='configured'?true:value==='unconfigured'?false:null;
-// The old /api/state contract uses wecomReady and feishuSecReady. A readiness
-// flag is a separate observation, not a settings write receipt or delivery.
+// Runtime readiness is a separate observation, never evidence of delivery.
 export function channelReadout(snapshot,state,kind,replica,rows=[],alternate=null){
  const settings=snapshot?.status==='ready'?snapshot.settings:null;
  const v=projectChannelOverview(settings,kind,replica,rows);
- const runtime=runtimeFlag(state,kind),other=bool(alternate);
+ const runtime=runtimeFlag(state,kind),other=kind==='private'?bool(alternate):null;
  const observed=runtime??other,configured=v.status==='configured';
  const mismatch=(v.status!=='unknown'&&[runtime,other].some(x=>x!==null&&x!==configured))||
    (runtime!==null&&other!==null&&runtime!==other);
  if(v.status==='unknown'){
-  const changing=snapshot?.status==='changing';
-  v.label=changing?'配置更新待核验':observed===true?'已配置（运行状态报告）':observed===false?'运行状态未就绪':'配置状态待核验';
-  v.read=changing?'等待更新后的配置读回':snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
+  v.label=observed===true?'运行状态就绪，所有者绑定待核验':observed===false?'运行状态未就绪':'配置状态待核验';
+  v.read=snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
   v.reason=snapshot?.reason||'未取得当前配置接口的有效回执';
  }
  if(mismatch){
-  v.reason='配置接口与运行状态不一致：配置 '+(v.status==='unknown'?'未知':configured?'已配置':v.status==='invalid'?'异常':'未配置')+
+  v.reason='配置接口与运行状态不一致：配置 '+(v.status==='unknown'?'未知':configured?'已配置':v.status==='invalid'?'异常':v.status==='unverified'?'所有者绑定未核验':'未配置')+
    '，共享状态 '+(runtime===null?'未知':runtime?'已配置':'未就绪')+
    (other===null?'':'，业务状态 '+(other?'已配置':'未就绪'))+'；需核对实例及配置修订。';
  }
  return {...v,conflict:mismatch,runtime,alternate:other};
 }
 function safeSettings(value){
- if(value?.ok!==true||settingsRejected(value)||!Number.isSafeInteger(value.revision)||value.revision<0)return null;
- const safe={ok:true,revision:value.revision,diagnostics:{},continuity:{strictRequired:value.continuity?.strictRequired===true}};
- for(const kind of ['public','private']){
-  const c=value[kind];if(typeof c?.configured!=='boolean')continue;
-  safe[kind]={configured:c.configured,status:c.status==='invalid'?'invalid':c.configured?'configured':'unconfigured'};
-  const d=value.diagnostics?.[kind];
-  safe.diagnostics[kind]={source:Object.hasOwn(configSources,d?.source)?d.source:null,reason:Object.hasOwn(configReasons,d?.reason)?d.reason:null};
- }
- return safe.public||safe.private?safe:null;
+ const c=verifiedChannel(value);
+ if(!c)return null;
+ const d=value.diagnostics?.private;
+ return {ok:true,revision:value.revision,continuity:{strictRequired:value.continuity?.strictRequired===true},
+  private:{configured:c.configured,ownerBound:c.ownerBound,status:c.status},
+  diagnostics:{private:{source:Object.hasOwn(configSources,d?.source)?d.source:null,
+    reason:Object.hasOwn(configReasons,d?.reason)?d.reason:null}}};
 }
 // One in-memory, editor-session reader. Never persist this projection, store
 // webhook/OTP fields, or derive sending permission from it.
 export function createChannelStatusReader({read,active=()=>true,clock=Date.now,interval=60000}){
- let current={status:'unread',settings:null,reason:'尚未读取配置接口'},epoch=0,revision=-1,last=-Infinity,flight=null,paused=0;
+ let current={status:'unread',settings:null,reason:'尚未读取配置接口'},epoch=0,revision=-1,last=-Infinity,flight=null;
  const subscribers=new Set();
  function runtimeChanged(){
   for(const fn of [...subscribers])try{fn();}catch{/* a detached consumer cannot block other consumers */}
@@ -250,7 +248,7 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
   epoch++;flight?.controller.abort();flight=null;last=-Infinity;return publish('unavailable',null,reason);
  }
  function refresh(force=false){
-  if(!active()||paused)return Promise.resolve(current);
+  if(!active())return Promise.resolve(current);
   if(flight&&!force)return flight.promise;
   if(!force&&clock()-last<interval)return Promise.resolve(current);
   flight?.controller.abort();const controller=new AbortController(),turn=++epoch;
@@ -279,12 +277,7 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
   try{fn();}catch{/* one detached consumer must not block configuration reads */}
   if(subscribers.has(fn)&&!signal?.aborted)void refresh(reenter&&!flight);return stop;
  }
- function beginChange(){
-  paused++;invalidate('配置正在更新，等待新的读回回执');
-  publish('changing',null,'配置正在更新，等待新的读回回执');let ended=false;
-  return ()=>{if(ended)return;ended=true;paused--;if(!paused&&active()&&subscribers.size)void refresh(true);};
- }
- return {snapshot:()=>current,refresh,subscribe,invalidate,beginChange,runtimeChanged,hasSubscribers:()=>subscribers.size>0};
+ return {snapshot:()=>current,refresh,subscribe,invalidate,runtimeChanged,hasSubscribers:()=>subscribers.size>0};
 }
 export function channelReplica(ctx){return ctx.auth?.pushRole==='replica'?true:ctx.auth?.pushRole==='primary'?false:null;}
 export function channelRuntime(ctx){return 'channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state;}
@@ -378,15 +371,6 @@ export function createPushHistoryFilter(rows){
 export function filterPushHistoryRows(rows,options={}){
  const filter=createPushHistoryFilter(rows);return filter?filter(options):null;
 }
-export function validateFeishuDraft(webhook,secret,configured){
- const hook=webhook===undefined?'':webhook,sig=shortText(secret);
- if(typeof hook!=='string'||/\s/u.test(hook))return '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。';
- if(!hook&&!configured)return '请输入完整机器人地址';
- if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请复制完整的飞书机器人 HTTPS 地址（完整 HTTPS Webhook 地址），不要填写机器人名称或确认码。';
- if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
- return null;
-}
-
 // The diagnostic window is always unfiltered. A sent-only list must not erase
 // failed/blocked history from the channel summary or alter its instance proof.
 // The cache is page-local and read-only; explicit refresh replaces it.
@@ -484,41 +468,17 @@ export function checkedNoticeReview(reply,row){
  return r;
 }
 
-// The frozen card never needs a pending challenge ticket or an unmasked address.
+// C25 displays verified status only. Never expose a robot identifier, a
+// signature value or a challenge ticket, even if the backend echoes one.
 export function channelSummary(settings){
- const rows=[];
- let verified=true;
- for(const [kind,label] of [['private','私密通道'],['public','公共通道']]){
-  const view=projectChannelOverview(settings,kind,null);
-  const row=settings?.[kind],configured=view.status==='configured';
-  const valid=view.status!=='unknown'&&typeof row.hasSecret==='boolean'&&
-   row.status===(configured?'configured':view.status==='missing'?'unconfigured':'invalid')&&
-   (configured?typeof row.masked==='string'&&/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(row.masked):row.masked==='');
-  if(!valid)verified=false;
-  rows.push([label,valid?view.label+(configured?' '+row.masked:'')+' · '+view.reason+
-    ' · 签名密钥'+(row.hasSecret?'已设置':'未设置'):'配置状态待核验']);
- }
- return {card:'C25',revision:verified?settings.revision:null,rows};
-}
-
-export function channelReceiptMatches(previous,kind,action,reply,fresh){
- if(!['public','private'].includes(kind)||!['test','disable','save','confirm'].includes(action)||
-    !Number.isSafeInteger(previous?.revision)||previous.revision<0||reply?.ok!==true||
-    reply.testedChannel!==kind||reply.gatewayStatus!==(action==='disable'?'not_sent':'accepted')||
-    settingsRejected(reply))return false;
- if(action==='test')return reply.stage==='tested'&&reply.revision===previous.revision;
- const revision=previous.revision+1;
- if(channelSummary(reply).revision!==revision||channelSummary(fresh).revision!==revision)return false;
- for(const channel of ['private','public']){
-  if(['configured','status','masked','hasSecret'].some(k=>fresh[channel][k]!==reply[channel][k]))return false;
- }
- if(action==='save'&&kind==='private'){
-  const p=reply.pending;
-  return reply.stage==='awaiting_confirmation'&&typeof p?.ticket==='string'&&!!p.ticket&&
-    p.ticket===fresh.pending?.ticket&&p.masked===fresh.pending.masked&&!!p.masked&&
-    Number.isSafeInteger(p.expiresAt)&&p.expiresAt===fresh.pending.expiresAt;
- }
- if(action==='confirm'&&(kind!=='private'||previous.pending?.masked!==reply.private.masked))return false;
- return reply.stage==='saved'&&reply.pending===null&&fresh.pending===null&&
-   fresh[kind].status===(action==='disable'?'unconfigured':'configured');
+ const view=projectChannelOverview(settings,'private',null);
+ const row=verifiedChannel(settings);
+ const valid=!!row&&typeof row.hasSecret==='boolean'&&(row.configured?
+   typeof row.masked==='string'&&/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(row.masked):row.masked==='');
+ const rows=[['私密飞书',valid?view.label:'配置状态待核验'],
+   ['所有者绑定',valid?(row.ownerBound?'已核验':'未核验 · 禁止发送'):'待核验'],
+   ['签名',valid?(row.hasSecret?'已设置':'未设置'):'待核验'],
+   ['配置来源',valid?view.source:'待核验'],
+   ['连接状态',valid?view.reason:'未取得有效配置回执']];
+ return {card:'C25',revision:valid?settings.revision:null,rows};
 }

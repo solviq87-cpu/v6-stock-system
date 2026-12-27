@@ -120,7 +120,7 @@ test('身份/时钟只认集成方opts:载荷自报expected/now不自证', () =>
 });
 
 function fixture(readHandlers) {
-  const auth = createServerAuth({
+  const auth = createServerAuth({ ownerSubject: 'ed',
     secret: 'test-only-secret-0123456789abcdef-0123456789abcdef',
     sessionStore: createMemorySessionStore() });
   const writeExecutor = createWriteExecutor({
@@ -129,13 +129,14 @@ function fixture(readHandlers) {
     accountAuthority: async () => true });
   const handler = createServerHandler({ auth, writeExecutor, readHandlers });
   const edit = auth.createSession({ sub: 'ed', role: 'edit', ttlMs: 60000 });
-  const view = auth.createSession({ sub: 'vw', role: 'view', ttlMs: 60000 });
+  assert.throws(() => auth.createSession({ sub: 'ed', role: 'view' }), /role/);
+  const view = { token: 'retired-view' };
   const get = (url, token) => handler.handle({ method: 'GET', url,
     headers: { authorization: `Bearer ${token}` } });
   return { edit, view, get };
 }
 
-test('server注入闭环:严格清单200/view403零调用/篡改与强制缺清单422', async () => {
+test('server注入闭环:严格清单200/旧角色401零调用/篡改与强制缺清单422', async () => {
   const rows = rows11a();
   const manifest = strictManifest(rows);
   let calls = 0;
@@ -153,7 +154,7 @@ test('server注入闭环:严格清单200/view403零调用/篡改与强制缺清�
   assert.equal(calls, 2); // 首读+回读
   calls = 0;
   assert.equal((await good.get(
-    `${RECON_HEALTH_READBACK_ROUTE}?id=11.a`, good.view.token)).status, 403);
+    `${RECON_HEALTH_READBACK_ROUTE}?id=11.a`, good.view.token)).status, 401);
   assert.equal(calls, 0);
   // 篡改行集（双读一致）仍 422，分母停显
   const tampered = rows.map((r, i) =>

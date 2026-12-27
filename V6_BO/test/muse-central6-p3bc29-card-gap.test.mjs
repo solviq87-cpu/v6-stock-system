@@ -159,9 +159,10 @@ test('40卡 gap+evidence+tier 合并出口：对账/分布/归属全列', () => 
   assert.deepEqual(s.ownerQueue['login-real-response'],
     ['C01','C03','C05','C12','C18']);
   assert.deepEqual(s.ownerQueue['owner-confirm'], ['C36']);
-  assert.equal(s.totals.missingFieldInstances, 297);
+  assert.equal(s.totals.missingFieldInstances, 293);
+  assert.equal(s.totals.retiredInstances, 4);
   assert.equal(s.totals.noteFieldsAbsentTotal, 31);
-  assert.equal(s.totals.skippedRouteInstances, 96);
+  assert.equal(s.totals.skippedRouteInstances, 126);
   assert.equal(s.totals.semanticUnknownInstances, 0);
   assert.equal(s.totals.semanticUnknownUniqueFields, 0);
   assert.deepEqual(s.totals.cardsWithSemanticUnknown, []);
@@ -198,7 +199,7 @@ test('display 整改：卡号归一/C36归属/语义未知/敏感/ok-total', () 
   assert.ok(!formatEvidenceDisplay(c06).includes('字段含义未收录'));
   assert.ok(formatEvidenceDisplay(c06).includes('契约字段已见'));
   const all = evidenceDisplayAll({}, { role: 'view' });
-  assert.equal(all.skippedRouteInstances, 96);
+  assert.equal(all.skippedRouteInstances, 126);
   assert.equal(all.semanticUnknownUniqueFields, 0);
   // 贴载荷不计：skipped 路由带载荷须列名（view 角色找一卡实测）
   const c03 = evidenceDisplay('C03',

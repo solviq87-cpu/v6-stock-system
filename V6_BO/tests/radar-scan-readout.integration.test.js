@@ -16,7 +16,7 @@ test('original radar keeps the public batch distinct from later private observat
     radar.observe({publicOnly:true,quotes:[{code:'600001'}]});
     now+=1000;
     radar.observe({publicOnly:false,quotes:[{code:'600002'},{code:'600003'}]});
-    const r=radar.view({day,now,publicOnly:false});
+    const r=radar.view({day,now,publicOnly:false,actor:'edit'});
     assert.equal(r.scanReceipt.received,2);
     assert.equal(radar.view({day,now,publicOnly:true}).scanReceipt.received,1);
     assert.equal(r.scanProgress.lastBatch.received,1);

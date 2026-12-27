@@ -6,7 +6,7 @@ const {createFixture}=require('./v6-studio-fixture');
 // Private disposable mailbox only. The ordinary fixture still denies every
 // external HTTP/HTTPS/fetch request; production never imports this helper.
 async function createPrivateMailboxFixture(options={}){
-  const source=fs.readFileSync(path.resolve(__dirname,'../../server.js'),'utf8');
+  const source=options.serverSource??fs.readFileSync(path.resolve(__dirname,'../../server.js'),'utf8');
   // Both the authorized probe wrapper and the OTP queue reach this raw
   // provider. Keep their real authority checks and shared scheduling intact.
   const declaration='function feishuProbeSend(';
@@ -17,11 +17,11 @@ async function createPrivateMailboxFixture(options={}){
     const code=/(?:确认码 |本次验证码：)([0-9]{6})/.exec(text)?.[1];
     if(code)fs.writeFileSync(path.join(__dirname,'qa-mailbox'),code,{mode:0o600});
     fs.appendFileSync(path.join(__dirname,'qa-mailbox-deliveries.jsonl'),JSON.stringify({
-      at:Date.now(),kind:/确认码 /.test(text)?'candidate':/本次验证码：/.test(text)?'otp':'notice'
+      at:Date.now(),kind:/授权码登录/.test(text)?'device-code':/确认码 /.test(text)?'candidate':/本次验证码：/.test(text)?'otp':'notice'
     })+'\\n',{mode:0o600});
     return Promise.resolve({ok:true,status:'accepted'});
   }`;
-  const server=await createFixture({...options,count:0,
+  const server=await createFixture({privateRoute:true,count:0,...options,
     serverSource:source.slice(0,start)+transport+source.slice(end+2)});
   const mailbox=path.join(server.tmp,'qa-mailbox');
   return {...server,
@@ -53,4 +53,35 @@ function createMailboxHttpClient(server){
   }};
 }
 
-module.exports={createPrivateMailboxFixture,createMailboxHttpClient};
+// Preserve the actual HTTP requester's cookie. Only the terminal provider
+// is replaced above. Waiting for its receipt prevents stale-code reuse.
+async function privateGrant(server, client, request, token=''){
+  const {purpose,fp}=request;
+  const start=server.readDeliveries().filter(d=>d.kind==='otp').length;
+  const issued=await client.request('/api/lock/forgot','POST',request,token);
+  assert.equal(issued.body.ok,true,'private OTP admitted: '+(issued.body.error || ''));
+  const until=Date.now()+10000;
+  let status;
+  do {
+    status=await client.request('/api/lock/otp-delivery','POST',{purpose,fp,ticket:issued.body.ticket},token);
+    if(status.body.deliveryStatus!=='pending')break;
+    await new Promise(resolve=>setTimeout(resolve,30));
+  } while(Date.now()<until);
+  assert.equal(status.body.deliveryStatus,'accepted');
+  assert.equal(server.readDeliveries().filter(d=>d.kind==='otp').length,start+1,'exactly one private challenge');
+  const reply=await client.request('/api/lock/verify-code','POST',
+    {purpose,fp,ticket:issued.body.ticket,code:server.readCode()},token);
+  assert.equal(reply.body.ok,true,'private grant for original requester');
+  return reply.body.otpToken;
+}
+async function authorizeDevice(server,fp,password=server.password){
+  const client=createMailboxHttpClient(server);
+  const body={role:'edit',fp,password,name:fp};
+  const first=await client.request('/api/lock/unlock','POST',body);
+  assert.equal(first.body.code,'OTP_REQUIRED');
+  const otpToken=await privateGrant(server,client,{purpose:'new-device',password,fp});
+  const result=await client.request('/api/lock/unlock','POST',{...body,otpToken});
+  assert.equal(result.body.ok,true,'verified device enrollment');
+  return result.body;
+}
+module.exports={createPrivateMailboxFixture,createMailboxHttpClient,privateGrant,authorizeDevice};

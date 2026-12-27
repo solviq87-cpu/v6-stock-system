@@ -184,13 +184,14 @@ test('every audited technical reservation type survives missing broad news cover
 });
 
 test('actual sentinel terminal receipts release only confirmed non-send claims and protect newer or uncertain outcomes',()=>{
- for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{notSent:true},{status:'rejected'},{ok:false,msg:'code=9499'}]){
+ for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{notSent:true},{status:'rejected',deliveryAudit:{attemptCount:0,events:[]}}]){
   const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];
   const prior=now-3600000;c._rushCool.set('000001',prior);c[name]();
   c.outbound[0][2].onReceipt(receipt);c.outbound[0][2].onReceipt(receipt);
   assert.equal(c._rushCool.get('000001'),prior);assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),false);
  }
- for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},
+ for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{status:'rejected'},{ok:false,msg:'code=9499'},
+  {notSent:true,deliveryAudit:{attemptCount:1,events:[{gatewayStatus:'rejected'}]}},{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},
   {status:'unknown',notSent:true},{ok:true,status:'rejected'},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
   {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'unknown'}]}},{}]){
   const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];c[name]();c.outbound[0][2].onReceipt(receipt);
@@ -213,10 +214,11 @@ async function actualSimilarCase(immediateFalse=false){
 }
 test('actual similar scanner restores its own one-hour marker on synchronous and confirmed asynchronous non-send',async()=>{
  const immediate=await actualSimilarCase(true);assert.equal(immediate.S.simPushed.get('000001'),now-7200000);
- for(const receipt of [{notSent:true},{status:'rejected'},{ok:false,msg:'code=9499'}]){
+ for(const receipt of [{notSent:true},{status:'rejected',deliveryAudit:{attemptCount:0,events:[]}}]){
   const c=await actualSimilarCase();c.outbound[0][2].onReceipt(receipt);assert.equal(c.S.simPushed.get('000001'),now-7200000);
  }
- for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},{status:'unknown',notSent:true},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
+ for(const receipt of [{status:'rejected'},{ok:false,msg:'code=9499'},
+  {notSent:true,deliveryAudit:{attemptCount:1,events:[{gatewayStatus:'rejected'}]}},{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},{status:'unknown',notSent:true},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
   {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'accepted'}]}},{}]){
   const c=await actualSimilarCase();c.outbound[0][2].onReceipt(receipt);assert.equal(c.S.simPushed.get('000001'),now);
  }

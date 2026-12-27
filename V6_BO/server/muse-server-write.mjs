@@ -438,7 +438,7 @@ export function createWriteExecutor(rawOpts = {}) {
         expiresAt: session?.expiresAt, revoked: session?.revoked };
       sessionSane = !!session && typeof cap.sub === 'string' && !!cap.sub &&
         typeof cap.sid === 'string' && !!cap.sid &&
-        ['edit', 'view'].includes(cap.role) &&
+        cap.role === 'edit' &&
         Number.isFinite(cap.expiresAt) && now() < cap.expiresAt &&
         !isTruthyFlag(cap.revoked);
     } catch { sessionSane = false; }
@@ -580,7 +580,7 @@ export function createWriteExecutor(rawOpts = {}) {
     if (route === '/api/opportunity-radar/receiver' && frozenBody.action === 'read')
       return deny(400, 'invalid', 'receiver-read-not-a-write');
     // 跨账户归属（第六轮收敛省略绕过）：id 类资源（holdings remove/update
-    // 的 id、alerts ack/update 等的 id、lock revoke id、pending req）与
+    // 的 id、alerts ack/update 等的 id、lock revoke id）与
     // 无 accountId 的账户动作（holdings 全动作、paper 全动作、lock prune）
     // 必须有核定来源——accountAuthority 传 id 资源核定，或会话 accountIds
     // 清单核 accountId。requireAccountOwnership 时无核定来源一律拒绝
@@ -590,7 +590,7 @@ export function createWriteExecutor(rawOpts = {}) {
     const idResource =
       (route === '/api/holdings' && frozenBody.id != null) ||
       (route === '/api/risk-workbench/alerts' && frozenBody.id != null) ||
-      route === '/api/lock/revoke' || route === '/api/lock/pending-approve';
+      route === '/api/lock/revoke';
     const accountScoped =
       route === '/api/holdings' || route === '/api/paper' ||
       route === '/api/lock/devices' || idResource;

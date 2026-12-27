@@ -17,7 +17,7 @@ function fixture(response){
 
 test('manual composer previews exact private content and displays a queued receipt without a delivery claim',async()=>{
   const f=fixture({ok:true,status:'queued',gatewayAccepted:null,receiverConfirmed:false});await f.open();
-  assert.equal(f.calls.length,0);assert.equal(f.preview.title,'发送到私密通道');assert.equal(f.preview.description,'原标题\n\n原正文');
+  assert.equal(f.calls.length,0);assert.equal(f.preview.title,'发送到本人私密飞书');assert.equal(f.preview.description,'原标题\n\n原正文');
   const response=await f.preview.run();assert.equal(f.calls.length,1);assert.equal(f.calls[0].body.private,true);
   assert.equal(f.calls[0].body.force,false);assert.match(response.msg,/已排队.*尚未确认网关受理/);
   assert.doesNotMatch(response.msg,/已送达|发送成功/);
@@ -37,6 +37,15 @@ test('an already-known gateway acceptance is shown without upgrading it to a pho
 test('lost or ambiguous manual-note responses close the send confirmation with no automatic resend',async()=>{
   for(const response of [new Error('network disconnected'),undefined,{ok:true},{ok:true,status:'queued',gatewayAccepted:true}]){
     const f=fixture(response);await f.open();const result=await f.preview.run();
-    assert.match(result.msg,/状态待核对.*勿重复发送/);assert.equal(f.calls.length,1);
+    assert.match(result.msg,/状态待核对.*勿重复发送/);
+    await f.preview.run();assert.equal(f.calls.length,1);
   }
+});
+
+test('the same manual confirmation cannot resend after known rejection or duplicate activation',async()=>{
+  const failure=Object.assign(new Error('blocked'),{body:{ok:false,status:'rejected'}});
+  const f=fixture(failure);await f.open();
+  const [first,second]=await Promise.all([f.preview.run(),f.preview.run()]);
+  assert.match(first.msg,/网关已拒绝/);assert.match(second.msg,/勿重复发送/);
+  assert.equal(f.calls.length,1);
 });

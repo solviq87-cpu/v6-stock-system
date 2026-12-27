@@ -102,10 +102,10 @@ test('壳真可点：11 类导航/40 卡目录/全局搜索/全屏年线/401 清
       documentElement: { outerHTML: liveHtml },
       visibilityState: 'visible', addEventListener() {} };
     globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-    globalThis.location = { hash: '',
+    globalThis.location = { origin:'https://fayo.test', replace() {}, hash: '',
       pathname: '/nova/muse-live.html', search: '' };
     globalThis.history = { replaceState() {} };
-    const stateOk = { sessionRole: 'view',
+    const stateOk = { sessionRole: 'edit', authenticated:true,
       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
       dashboard: { indices: [], mood: {}, rows: [] },
       opportunityRadar: { items: [] } };
@@ -115,9 +115,16 @@ test('壳真可点：11 类导航/40 卡目录/全局搜索/全屏年线/401 清
       { date: '2025-01-02', open: 12, high: 14, low: 11, close: 13, volume: 300, amount: 3000 },
     ];
     let unauthorized = false;
-    globalThis.fetch = async (route) => {
+    const reads=[];
+    globalThis.fetch = async (request) => {
+      const url=new URL(request,location.origin);
+      assert.equal(url.origin,location.origin);
+      const route=url.pathname+url.search;
+      reads.push(route);
       if (unauthorized)
         return { status: 401, ok: false, json: async () => ({}) };
+      if (route === '/api/lock/status')
+        return {status:200,ok:true,json:async()=>({role:'edit',hasPassword:true,local:false})};
       if (route === '/api/state')
         return { status: 200, ok: true, json: async () => stateOk };
       if (route.startsWith('/api/kline'))
@@ -139,6 +146,7 @@ test('壳真可点：11 类导航/40 卡目录/全局搜索/全屏年线/401 清
       if (/22 池|市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
+    assert.deepEqual(reads.slice(0,2),['/api/lock/status','/api/state']);
     const shell = globalThis.window.__FAYO_UI_SHELL__;
     assert.ok(shell, '须暴露壳句柄');
     assert.equal(shell.CARD_CATALOG.length, 40);

@@ -105,9 +105,9 @@ test('2 P3A69入口展示69/69：内部50经hub注入隔离环，零真实POST',
   assert.equal(view.ok, false);
   assert.equal(view.state, 'rejected');
   const guard = createP3a69DisplayGuard();
-  const token = guard.begin(P3A69_IDS[0]);
+  const token = guard.begin(P3A69_INTERNAL50_IDS[0]);
   guard.invalidate();
-  const stale = await dispatchP3a69EntryDisplay(P3A69_IDS[0],
+  const stale = await dispatchP3a69EntryDisplay(P3A69_INTERNAL50_IDS[0],
     { role: 'edit', guard, token });
   assert.equal(stale.state, 'stale');
   assert.match(html, /dispatchP3a69EntryDisplay\(id,/);
@@ -137,8 +137,12 @@ test('3 backend10 owner10登记 + batch72-only20唯一owner防双判定', () => 
   assert.equal(dispatchP1bBackend10Isolated('R02', {}, {}).state,
     'rejected');
   const be = createP1bBackend10HubBackend({});
-  const r02 = dispatchP1bBackend10Isolated('R02', {},
+  const former = dispatchP1bBackend10Isolated('R02', {},
     { backend10: be, ctx: { accountId: 'a1', role: 'view' } });
+  assert.equal(former.state, 'rejected');
+  assert.equal(former.executed, false);
+  const r02 = dispatchP1bBackend10Isolated('R02', {},
+    { backend10: be, ctx: { accountId: 'a1', role: 'edit' } });
   // C2b中央验收：空注册表R02降missing不假绿（wave11语义）
   assert.equal(r02.state, 'missing');
   assert.equal(r02.countsAsReal, false);

@@ -113,7 +113,8 @@ async function workspaceSamples(root,now){
 async function checkRadarWorkspace(browser,f,out,errors){
  const origin='http://127.0.0.1:'+f.port,now=Date.now()+offset;
  const samples=await workspaceSamples(path.join(f.tmp,'workspace-presentation'),now);
- const snapshots={edit:(await f.request('/api/state')).body,view:(await f.request('/api/state','GET',null,f.viewerToken)).body};
+ const snapshots={edit:(await f.request('/api/state')).body};
+ assert.equal((await f.request('/api/state','GET',null,f.viewerToken)).status,403);
  const results=[];
  for(const width of [1440,390])for(const role of ['edit','view']){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
@@ -129,6 +130,10 @@ async function checkRadarWorkspace(browser,f,out,errors){
    const request=route.request(),url=new URL(request.url());
    if(url.origin!==origin){external.push(url.origin);return route.abort();}
    if(request.method()!=='GET')writes.push(url.pathname);
+   if(role==='view'){
+    if(url.pathname.startsWith('/api/opportunity-radar'))reads.push(url.pathname);
+    return route.continue();
+   }
    if(url.pathname==='/api/stream')return route.abort(); // Freeze presentation input; the original journey already tests real SSE.
    if(url.pathname==='/api/state')return route.fulfill({json:{...snapshots[role],opportunityRadar:samples.radar(samples.today,role)}});
    if(url.pathname==='/api/opportunity-radar/receiver'&&request.method()==='GET'){
@@ -148,6 +153,15 @@ async function checkRadarWorkspace(browser,f,out,errors){
   try{
    await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday',{waitUntil:'domcontentloaded',timeout:30000});
    const panel=page.getByRole('region',{name:'盘中新机会',exact:true}),receipt=panel.locator('[data-radar-receipt-panel]');
+   if(role==='view'){
+    await page.locator('.fy-gate input[name=password]').waitFor();
+    assert.equal(await panel.count(),0);
+    assert.equal(await page.getByRole('button',{name:'读取本股次日复盘',exact:true}).count(),0);
+    assert.equal(await page.locator('[data-radar-receipt-panel]').count(),0);
+    assert.deepEqual(reads,[]);assert.deepEqual(writes,[]);assert.deepEqual(external,[]);
+    results.push({width,role,retiredViewerDenied:true,viewerResearchHidden:true,reads,externalRequests:0,writes:0});
+    continue;
+   }
    await panel.getByRole('heading',{name:'实时机会雷达',exact:true}).waitFor();
    const progress=panel.getByLabel('名册实算覆盖',{exact:true});await progress.waitFor();
    assert.deepEqual(await progress.evaluate(e=>({value:e.value,max:e.max})),{value:1,max:3});
@@ -166,17 +180,10 @@ async function checkRadarWorkspace(browser,f,out,errors){
    if(out)await scan.screenshot({path:path.join(out,'six-pattern-'+role+'-'+width+'.png')});
    const cohort=receipt.locator('details').filter({has:page.locator('summary').filter({hasText:'每日战绩、跨日策略与历史表现观察'})});
    const review=receipt.locator('details').filter({has:page.locator('summary').filter({hasText:'雷达次日复盘 · 原始价格与策略版本'})});
-   if(role==='view'){
-    assert.equal(await cohort.isVisible(),false);assert.equal(await review.isVisible(),false);
-    assert.equal(await panel.getByRole('button',{name:'读取本股次日复盘',exact:true}).count(),0);
-    assert.equal(await panel.getByText('飞书双通道与原通知回执',{exact:true}).count(),0);
-    await panel.getByLabel('雷达历史日期',{exact:true}).fill(samples.historyDay);await panel.getByRole('button',{name:'查询历史机会',exact:true}).click();
-    await log.getByText('公开运行日志不可用；本进程不提供历史日志。',{exact:true}).waitFor();
-    assert.equal(await progress.count(),0);assert.equal(reads.length,0);assert.equal(await cohort.isVisible(),false);
-   }else{
+   {
     const row=panel.locator('[data-radar-code="'+samples.code+'"]');
     await expand(row.getByText('依据、条件与跟踪历史',{exact:true}));
-    await expand(row.getByText('飞书双通道与原通知回执',{exact:true}));
+    await expand(row.getByText('飞书与历史通知回执',{exact:true}));
     await row.getByText(/飞书公共 · 网关受理/).waitFor();await row.getByText(/飞书私密 · 网关受理/).waitFor();
     assert.ok((await row.innerText()).includes('不代表手机收到或用户查看'));
     assert.match(await row.innerText(),/流水已关联 1\/1 项同股信号.*飞书网关受理 1 项/);

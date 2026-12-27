@@ -3,6 +3,7 @@
 // 假设账非真实标注恒显,真实声明/畸形 JSON 零回放,改输入清旧。
 // 行情唯一来源同 replay 专项:batch71 双源真实日K样本,不抄价;
 // 初始现金为隔离模拟假设,非真实账户。假 DOM 真点击,不计签收。
+import { installOwnerPageFixture } from './muse-candidate-owner-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -72,15 +73,12 @@ test('模拟区回放真点击:逐笔展示+假设账标注,拒绝/畸形/清旧
   globalThis.location = { origin: 'https://fayo.test', hash: '',
     pathname: '/nova/muse-live.html', search: '' };
   globalThis.history = { replaceState() {} };
-  const stateOk = { sessionRole: 'view',
+  const stateOk = { authenticated: true, sessionRole: 'edit',
     marketClock: { day: TODAY, trading: true }, snapshotDay: null,
     dashboard: { indices: [], mood: {}, rows: [] },
     opportunityRadar: { items: [] } };
-  globalThis.fetch = async (route) =>
-    new URL(route, location.origin).href ===
-      location.origin + '/api/state'
-      ? { status: 200, ok: true, json: async () => stateOk }
-      : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
+  const fetchCalls = [];
+  installOwnerPageFixture(FakeEl, { '/api/state': stateOk }, fetchCalls);
   const script = /<script type="module">([\s\S]*?)<\/script>/
     .exec(liveHtml)[1]
     .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)

@@ -10,7 +10,7 @@ const resp=text=>{const b=new TextEncoder().encode(text);return{ok:true,status:2
   arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
 const line=(date,time)=>`var hq_str_sh600000="PF,10.00,9.90,10.10,10.20,9.80,10.09,10.10,123456,1234567.89,${'0,'.repeat(20)}${date},${time},00";`;
 const NOW=Date.parse('2026-12-19T10:00:00+08:00');
-const base={code:'600000',market:'sh',now:NOW,role:'view',
+const base={code:'600000',market:'sh',now:NOW,role:'edit',
   targetDay:'2026-12-19',isTradingDay:true,minutes:600,
   pools:{'系统精选':{rows:[{code:'600000',date:'2026-12-19',
     dateSource:'row',poolTradeDate:'2026-12-19'}],tradeDate:'2026-12-19'}},
@@ -117,11 +117,14 @@ test('pipeline:自报七票/可升级的多周期证据隔离,不挂辅助位',(
     byScale[s]=parseSinaKline(rowsFor(s),'sh600000',s,
       {now:'2026-12-19 10:00:00'}).bars;
   const ev=multiTimeframeEvidence(byScale,'600000','2026-12-19 09:59:55');
-  const input={provenance:'real',now:NOW,code:'600000',role:'view',
+  const input={provenance:'real',now:NOW,code:'600000',role:'edit',
     dataDay:'2026-12-19',targetDay:'2026-12-19',isTradingDay:true,
     minutes:600,quotes:[{code:'600000',price:10.10,prevClose:9.90,
       at:NOW-5000,source:'sina',kind:'native'}],
     pools:base.pools,radar:base.radar};
+  const denied=runPipeline({...input,multiTimeframeNative:ev,role:'view'});
+  assert.equal(denied.stages.guard.detail.permission.allowed,false);
+  assert.equal(denied.stages.market.status,'skipped');
   const ok=runPipeline({...input,multiTimeframeNative:ev});
   assert.equal(ok.stages.evidence.detail.multiTimeframeAuxiliary
     .structureVotes,1);

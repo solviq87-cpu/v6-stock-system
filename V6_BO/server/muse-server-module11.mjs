@@ -3,7 +3,7 @@
 // 无 /api/lock/status|phone|devices、/api/config 只读处理器注册，真实回包
 // 恒缺失（空载荷 rejected）。本模块补齐该供数层：角色只认服务端会话，
 // 手机号只出掩码，ownershipVerified 恒 false（绑定≠所有权核验），
-// 设备 idleLeftHours 由 ts+viewIdleHours 服务端计算，配置 revision/writable/
+// 仅投影授权所有者设备及其时间戳，配置 revision/writable/
 // investmentAssistant/cfgSet/cfgRange 只认注入的服务端配置真源。
 // 其余21项（pending-list6/lock写4/change4/auth-code2/config写5 中
 // FN055+FD059-065+FD085/086+FD054-056/058+FD088/089+FD264-268）
@@ -42,8 +42,7 @@ export function maskPhone(value) {
 
 function requireSecurity(raw) {
   if (!isObj(raw)) throw new Error('module11: loadSecurity 未注入或回包非对象');
-  for (const k of ['hasPassword', 'hasViewPassword'])
-    if (!bool(raw[k])) throw new Error(`module11: security.${k} 须为布尔真值`);
+  if (!bool(raw.hasPassword)) throw new Error('module11: security.hasPassword 须为布尔真值');
   const phone = isObj(raw.phone) ? raw.phone : {};
   if (!bool(phone.bound)) throw new Error('module11: security.phone.bound 须为布尔真值');
   const masked = maskPhone(phone.masked ?? phone.number ?? null);
@@ -53,18 +52,18 @@ function requireSecurity(raw) {
   const devices = raw.devices ?? [];
   if (!Array.isArray(devices)) throw new Error('module11: security.devices 须为数组');
   const seen = new Set();
-  const items = devices.map((d, i) => {
+  const items = devices.flatMap((d, i) => {
     if (!isObj(d) || typeof d.id !== 'string' || !d.id)
       throw new Error(`module11: devices[${i}].id 须为非空字符串`);
     if (seen.has(d.id)) throw new Error('module11: 设备 id 重复');
     seen.add(d.id);
-    if (!['edit', 'view'].includes(d.role))
-      throw new Error(`module11: devices[${i}].role 须为 edit/view`);
+    if (d.role === 'view') return [];
+    if (d.role !== 'edit') throw new Error(`module11: devices[${i}].role 须为 edit`);
     if (!Number.isFinite(d.ts) || d.ts <= 0)
       throw new Error(`module11: devices[${i}].ts 须为 epoch ms`);
     return { id: d.id, role: d.role, ts: d.ts };
   });
-  return { hasPassword: raw.hasPassword, hasViewPassword: raw.hasViewPassword,
+  return { hasPassword: raw.hasPassword,
     bound: phone.bound, masked, items };
 }
 
@@ -91,18 +90,17 @@ function requireConfig(raw) {
 
 /**
  * 生成可直接并入 createServerHandler({readHandlers}) 的模块11只读处理器。
- * opts: { loadSecurity(session), loadConfig(session), appVer, viewIdleHours, now }
+ * opts: { loadSecurity(session), loadConfig(session), appVer, now }
  * loadSecurity/loadConfig 为主工程服务端真源（按 session.sub 查本人记录），
  * 未注入时对应路由抛错（handler 映射 500），不返回假数据。
  */
 export function createModule11ReadHandlers(opts = {}) {
-  const { loadSecurity, loadConfig, appVer, viewIdleHours = 24,
+  const { loadSecurity, loadConfig, appVer,
     now = () => Date.now() } = opts ?? {};
   if (typeof appVer !== 'string' || !appVer)
     throw new Error('module11: appVer 须由集成方注入非空字符串');
-  if (!Number.isFinite(viewIdleHours) || viewIdleHours <= 0)
-    throw new Error('module11: viewIdleHours 须为正数小时');
   const security = async (session) => {
+    if (session?.role !== 'edit') throw new Error('module11: 需要已授权所有者会话');
     if (typeof loadSecurity !== 'function')
       throw new Error('module11: loadSecurity 未注入');
     return requireSecurity(await loadSecurity(session));
@@ -111,7 +109,7 @@ export function createModule11ReadHandlers(opts = {}) {
     '/api/lock/status': async ({ session }) => {
       const s = await security(session);
       return { ok: true, role: session.role, hasPassword: s.hasPassword,
-        hasViewPassword: s.hasViewPassword, hasBoundPhone: s.bound,
+        hasBoundPhone: s.bound,
         boundPhone: s.masked, appVer };
     },
     '/api/lock/phone': async ({ session }) => {
@@ -121,15 +119,10 @@ export function createModule11ReadHandlers(opts = {}) {
     },
     '/api/lock/devices': async ({ session }) => {
       const s = await security(session);
-      const t = now();
-      return { ok: true, viewIdleHours, items: s.items.map(d => ({
-        ...d,
-        idleLeftHours: d.role === 'view'
-          ? Math.max(0, viewIdleHours - (t - d.ts) / 3600000)
-          : null,
-      })) };
+      return { ok: true, idleAsOf: now(), items: s.items };
     },
     '/api/config': async ({ session }) => {
+      if (session?.role !== 'edit') throw new Error('module11: 需要已授权所有者会话');
       if (typeof loadConfig !== 'function')
         throw new Error('module11: loadConfig 未注入');
       const c = requireConfig(await loadConfig(session));
@@ -147,6 +140,6 @@ export function module11Report() {
     routes: ['/api/lock/status', '/api/lock/phone',
       '/api/lock/devices', '/api/config'],
     acceptance: 'not-formally-accepted', signoffDelta: 0,
-    note: '只读19项服务端供数已承接，待主工程注入真实 loadSecurity/' +
+    note: '历史编号保留，原共享身份条件已取消，待主工程注入真实 loadSecurity/' +
       'loadConfig 并挂正式入口后以登录回包转完整；写21项不扩白名单' };
 }

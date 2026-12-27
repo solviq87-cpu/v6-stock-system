@@ -37,7 +37,7 @@ test('A47 original hotspot samples reach the authenticated HTTP replay and rotat
  assert.equal(trail[0].up,2);assert.equal(trail[0].flow,null,'missing flow is not inferred from a rising price');
  assert.deepEqual(trail[0].leaders.map(row=>row.code),['600001','600002']);
  const view=await app.request(url(start+1000),'GET',null,app.viewerToken);
- assert.deepEqual(view.body.result.frames,frames);
+ assert.equal(view.status,403);assert.equal(view.body.locked,true);assert.equal(view.body.result,undefined);
  const anonymous=await app.request(url(start+1000),'GET',null,'');
  assert.equal(anonymous.body?.result,undefined);
  assert.equal((await app.request(url(start+4000))).status,400);

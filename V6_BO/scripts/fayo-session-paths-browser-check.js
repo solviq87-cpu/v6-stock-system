@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+const { createPrivateMailboxFixture } = require('../tests/helpers/v6-private-mailbox-fixture');
 const { checkCommandFocus } = require('./helpers/command-focus-browser.cjs');
 const output = process.env.FAYO_USER_PATH_OUTPUT;
 const report = {fixture:'isolated-server',physicalDevices:false,paths:[],externalRequests:[],pageErrors:[]};
@@ -29,8 +29,8 @@ async function exercise(browser, server, width, expectedPreference) {
       responses.push([response.request().method(),url.pathname,response.status()]);
     }
   });
-  page.setDefaultTimeout(8000);
-  page.on('pageerror', error => report.pageErrors.push(error.message));
+  page.setDefaultTimeout(60000);
+  page.on('pageerror', error => report.pageErrors.push(error.name));
   const main = page.locator('.fy-main');
   const button = label => main.getByRole('button',{name:label,exact:true}).first();
   const entry = '/nova/index.html';
@@ -61,7 +61,17 @@ async function exercise(browser, server, width, expectedPreference) {
     await step('登录',async()=>{
       await page.goto(origin+entry+'?symbol=600000');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
-      await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      const enter=page.getByRole('button',{name:'信任本设备并登录',exact:true});
+      await enter.click();
+      const otp=page.locator('[data-auth-purpose="new-device"]');
+      const count=()=>server.readDeliveries().filter(d=>d.kind==='otp').length,before=count();
+      await otp.getByRole('button',{name:'请求验证码'}).click();
+      for(let i=0;i<240&&count()===before;i++)await new Promise(resolve=>setTimeout(resolve,50));
+      assert.equal(count(),before+1);
+      await otp.getByLabel('六位验证码').fill(server.readCode());
+      await otp.getByRole('button',{name:'验证身份'}).click();
+      await otp.getByText('身份已核验，可继续本次操作。',{exact:true}).waitFor();
+      await enter.click();
       await page.locator('.fy-product-title h1').waitFor();
     });
     await step('全局搜索键盘与迟到收藏',()=>checkCommandFocus(page));
@@ -173,7 +183,7 @@ async function exercise(browser, server, width, expectedPreference) {
 }
 (async()=>{
   if(output)fs.mkdirSync(output,{recursive:true});
-  const server=await createFixture({count:10,barEndAtLatestSession:true});
+  const server=await createPrivateMailboxFixture({count:10,barEndAtLatestSession:true});
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -185,4 +195,8 @@ async function exercise(browser, server, width, expectedPreference) {
     await browser?.close();await server.close();
     if(output)fs.writeFileSync(path.join(output,'native-paths.json'),JSON.stringify(report,null,2)+'\n');
   }
-})().catch(error=>{console.error(error);process.exitCode=1;});
+})().catch(error=>{
+  const lines=error.stack?.split('\n').filter(line=>line.includes('fayo-session-paths-browser-check.js:'));
+  console.error('Native paths failed',error.name,lines?.map(line=>line.match(/\.js:(\d+)/)?.[1]).join(','));
+  process.exitCode=1;
+});

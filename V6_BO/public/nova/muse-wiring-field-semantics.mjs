@@ -1,3 +1,4 @@
+import { retiredOwnerItem, retiredOwnerField } from './muse-wiring-permissions.mjs';
 // 字段语义层（306/FD235 深化）：给每个 FD 字段挂来源/计算逻辑/业务含义/类型/单位/时效，
 // 渲染前校验类型、值域、单位与时效；类型异常不展示原值冒充正常，缺失显—不填零。
 // 类型真源：registry FIELD_BINDINGS（268 条契约，235 条 FD 全部命中）；未命中时按路径推断并标注 inferred。
@@ -90,8 +91,8 @@ const MEANING = {
   cards: ['收盘卡片对象', '对象', '按卡展示'],
   configRevisionHint: ['配置版本提示', '整数', '与 config revision 不一致须重读'],
   snapshotSchemaVersion: ['快照结构版本', '整数（契约 1）', '非 1 即结构变更，须停显并报警'],
-  sessionRole: ['会话角色', '枚举 edit/view', '权限判定真源之一'],
-  role: ['角色', '枚举 edit/view', '权限判定真源之一'],
+  sessionRole: ['会话角色', '本人 edit', '权限判定真源之一'],
+  role: ['角色', '本人 edit', '权限判定真源之一'],
   trading: ['是否交易时段', '布尔', '控制轮询，休市不扫'],
   limit: ['关注列表上限', '条（契约 20）', '超限须拒绝新增'],
   condition: ['触发条件', '对象/字符串', '价格条件，缺失表示无条件关注'],
@@ -113,7 +114,6 @@ const MEANING = {
   boundPhone: ['绑定手机脱敏值', '脱敏字符串', '只显脱敏'],
   ownershipVerified: ['所有权是否核验', '布尔（恒 false）', '绑定不等于所有权核验'],
   hasPassword: ['是否已设编辑密码', '布尔', '只显有无'],
-  hasViewPassword: ['是否已设观看密码', '布尔', '只显有无'],
   hasBoundPhone: ['是否已绑手机', '布尔', '只显有无'],
   appVer: ['页面版本串', '字符串', '不证明运行进程与源码一致'],
   unchanged: ['密码是否未变化', '布尔', '改密响应'],
@@ -126,8 +126,6 @@ const MEANING = {
   resendAfter: ['可重发等待', '秒', '未到时不得重发'],
   deliveryStatus: ['投递状态', '字符串', '受理≠实收'],
   deliveryChannel: ['投递通道', '枚举', '私密通道标识'],
-  idleLeftHours: ['空闲剩余时长', '小时', '≤0 即过期'],
-  viewIdleHours: ['观看空闲上限', '小时', '配置原值'],
   removed: ['已移除设备数', '条', '须回读设备列表复核'],
   revoked: ['已撤销数', '条', '须回读复核受影响计数'],
   expMin: ['授权码有效期', '分钟（契约 5）', '过期失效'],
@@ -184,6 +182,7 @@ export function fieldSemantic(spec = {}) {
   const method = String(spec.method || 'GET').toUpperCase();
   const route = spec.route || spec.pathRoute || '';
   const path = spec.path || spec.field || '';
+  const retired = retiredOwnerItem(spec.id) || retiredOwnerField(route, path);
   const reg = REG.get(`${method} ${route} ${path}`);
   const tail = tailKey(path);
   const m = SOURCE_FIELDS.get(`${method} ${route} ${path}`) ?? MEANING[tail];
@@ -192,10 +191,10 @@ export function fieldSemantic(spec = {}) {
   return {
     id: spec.id ?? null, method, route, path, tail,
     source: `${method} ${route} → ${path}`,
-    meaning: m ? m[0] : `${tail}（后端字段，含义未收录，按原值展示不作判定）`,
-    meaningSource: m ? 'dictionary' : 'inferred',
+    meaning: retired ? '原共享字段已撤销，仅保留历史编号' : m ? m[0] : `${tail}（后端字段，含义未收录，按原值展示不作判定）`,
+    meaningSource: retired ? 'retired' : m ? 'dictionary' : 'inferred',
     unit: m ? m[1] : '—',
-    calc: m ? m[2] : '后端返回原值，前端不重算',
+    calc: retired ? '不执行，不计通过' : m ? m[2] : '后端返回原值，前端不重算',
     type: reg ? reg.type : 'unknown',
     typeSource: reg ? 'registry' : 'inferred',
     permission: reg ? reg.permission : null,
@@ -232,6 +231,8 @@ export function validateFieldValue(spec, value, ctx = {}) {
     issues: patch.issues ?? issues, meta,
     ...(patch.counts ? { counts: patch.counts } : {}),
   });
+  if (retiredOwnerItem(meta.id) || retiredOwnerField(meta.route,meta.path))
+    return done('retired',{present:false,issues:['原共享字段已撤销，不计通过']});
   if (value === undefined)
     return done('missing', { present: false, nullValue: false, issues: ['字段值缺失'] });
   if (value === null) {
@@ -323,7 +324,7 @@ export function validateFieldValue(spec, value, ctx = {}) {
   } else if (t === '1 | 2 | 3') {
     if (![1, 2, 3].includes(value)) issues.push('优先级应为 1/2/3');
   } else if (t.includes('edit | view')) {
-    if (!['edit', 'view'].includes(value)) issues.push('角色应为 edit/view');
+    if (value!=='edit') issues.push('角色应为本人 edit');
   } else if (t.includes('masked')) {
     if (typeof value !== 'string' || !value.includes('*')) issues.push('应为脱敏字符串（含 *），原值不得展示');
   } else if (['candidate', 'holding', 'signal', 'observation', 'window', 'delivery'].includes(t) ||
@@ -440,6 +441,8 @@ export function validateFieldValue(spec, value, ctx = {}) {
 export function validateFieldValues(spec, values, ctx = {}) {
   if (!Array.isArray(values)) return validateFieldValue(spec, values, ctx);
   const meta = fieldSemantic(spec);
+  if (retiredOwnerItem(meta.id) || retiredOwnerField(meta.route,meta.path))
+    return validateFieldValue(spec,undefined,ctx);
   const counts = { total: values.length, ok: 0, okNull: 0, missing: 0, invalid: 0, stale: 0, future: 0 };
   if (values.length === 0)
     return { state: 'missing', valid: false, present: false, nullValue: false, issues: ['空数组无行值'], meta, counts };
@@ -670,6 +673,7 @@ export function fieldSemanticSummary(specs = []) {
     total: metas.length,
     registryTyped: metas.filter(m => m.typeSource === 'registry').length,
     meaningKnown: metas.filter(m => m.meaningSource === 'dictionary').length,
+    retired: metas.filter(m => m.meaningSource === 'retired').length,
     sensitive: metas.filter(m => m.sensitive).length,
     level: 'partial',
     note: '字段渲染语义（类型/单位/时效/跨字段复核）已挂载；后端数值真伪与写路由实发未验，不冒充 full',

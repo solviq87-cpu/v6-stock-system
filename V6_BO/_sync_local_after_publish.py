@@ -13,7 +13,7 @@
   ② 重启本机 8787（taskkill → 看门狗 start_daemon.py 约 10 秒自动拉起）
   ③ 轮询校验本机 appVer 与磁盘 server.js 的 APP_VER 一致
 
-可单独跑：python _sync_local_after_publish.py
+由安全部署环境提供 QD_REPLICA_TOKEN，或沿用本站点既有的同步配置。
 """
 import json
 import os
@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.parse
+from _fetch_online_data import read_sync_export
 import urllib.request
 
 ROOT = r"C:\Users\28957\WorkBuddy\2026-09-25-13-40-58\stock-dashboard"
@@ -32,18 +32,6 @@ PORT = 8787
 # 只用线上覆盖这些业务数据。config/access 单独处理（见下）。
 DATA_FILES = ["holdings.json", "paper.json", "stats.json", "news.json",
               "learnall.json", "pushlog.json", ".holdings_ops.json"]
-
-
-def _post(path, obj):
-    req = urllib.request.Request(ONLINE + path, data=json.dumps(obj).encode("utf-8"),
-                                 method="POST", headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
-
-
-def _get(path):
-    with urllib.request.urlopen(ONLINE + path, timeout=60) as r:
-        return json.load(r)
 
 
 def _local_get(path):
@@ -58,18 +46,25 @@ def disk_ver():
         return ""
 
 
-def login(pwd):
-    r = _post("/api/lock/unlock", {"password": pwd, "role": "auto", "fp": "FPUB_SYNC02", "name": "本机副本同步"})
-    if not r.get("ok"):
-        raise SystemExit("线上登录失败：%s" % (r.get("error") or r))
-    return r.get("deviceToken") or r.get("token")
+def replica_token():
+    token = os.environ.get("QD_REPLICA_TOKEN")
+    if token:
+        return token
+    try:
+        with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+            sync = json.load(f).get("syncUpstream", {})
+        if sync.get("enabled") is True and sync.get("url", "").rstrip("/") == ONLINE:
+            return sync.get("token")
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None
 
 
 def cover_local(tok):
     """① 线上业务数据覆盖本地（每个文件先留 .bak）"""
-    exp = _get("/api/sync/export?token=" + urllib.parse.quote(tok))
+    exp = read_sync_export(ONLINE, tok)
     if not exp.get("ok"):
-        print("   ⚠️ 线上数据导出失败，跳过覆盖：%s" % (exp.get("error") or ""))
+        print("   线上数据导出失败，请核对已登记的同步凭据。")
         return 0
     files = exp.get("files") or {}
     n = 0
@@ -143,22 +138,10 @@ def main():
     ver = disk_ver()
     print(" 磁盘版本：%s" % ver)
 
-    pwd = os.environ.get("QD_DEV_PWD") or (sys.argv[1] if len(sys.argv) > 1 else "")
-    if not pwd:
-        # 复用发版脚本里那份明文口令，避免每次手输
-        try:
-            src = open(os.path.join(ROOT, "_post_publish.py"), encoding="utf-8").read()
-            pwd = src.split('DEV_PWD = "')[1].split('"')[0]
-        except Exception:
-            pwd = ""
-    if not pwd:
-        print(" ⚠️ 拿不到开发者口令，跳过数据覆盖（加参数：python _sync_local_after_publish.py <口令>）")
-        tok = None
-    else:
-        tok = login(pwd)
-
-    if tok:
-        cover_local(tok)
+    tok = replica_token()
+    if not tok:
+        raise SystemExit("缺少已登记的同步令牌，不进行数据覆盖或服务重启")
+    cover_local(tok)
 
     if restart_local():
         wait_ready(ver)

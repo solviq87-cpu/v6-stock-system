@@ -112,12 +112,9 @@ test('6 离线绿降 partial:success=false/隔离/level=partial/issues', () => {
 });
 
 test('7 真绿可达:ok真值+有证据 ready 判定通过但不等于签收', () => {
-  // 裁决A：dispatchP1a 统一派生 ok（ready 且无外部剩余/非隔离/
-  // 闭环非 open），FN072 与其它同规则条目一致转离线绿；
-  // acceptance/signoff 恒封顶，不等于真实回包已验或签收。
-  const r = dispatchHubShape('FN072',
-    { pendingCount: 1, oldestPendingAt: '2026-12-19T09:00:00Z' },
-    { nowAt: '2026-12-19T10:00:00Z' });
+  const retired = dispatchHubShape('FN072', { pendingCount: 1 });
+  assert.equal(retired.green, false);
+  const r = dispatchHubShape('FN048', { count: 0, devices: [] });
   assert.equal(r.verdict, 'ok');
   assert.equal(r.green, true);
   assert.equal(r.ok, true);

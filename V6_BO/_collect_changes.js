@@ -3,9 +3,8 @@
 // 📬 修改请求收箱器 _collect_changes.js（2026-10-27）
 // 定时（计划任务 QuantChanges-Collector 每 15 分钟）扫描共享收件箱
 //   C:\Users\28957\WorkBuddy\任务同步\修改请求\pending\
-// ① 新请求 → 私密推送通知用户（线上 /api/push-note，token 读 config.json syncUpstream.token）
-// ② 重新生成当日「待发布清单」HTML（全部 pending 汇总，交用户确认后发布）
-// 已通知名单落盘 .notified.json；通知失败的下次重试，绝不丢请求。
+// 新请求只进入联检及发布看板，维护凭据仅向已登记收箱接口同步快照。
+// 历史 .notified.json 仅作去重依据。新请求在原事件时间线记 collected。
 // 守门测试：_test_collect_changes.js
 // ============================================================
 const fs = require("fs");
@@ -139,11 +138,13 @@ async function linkageCheckFor(filesStr) {
 }
 
 // POST JSON 到线上（可注入 postImpl 供测试）
-function postJson(host, pth, obj, postImpl) {
-  if (postImpl) return postImpl(host, pth, obj);
+function syncInbox(requests, token, postImpl) {
+  const host = ONLINE, pth = "/api/release/sync-box", obj = { requests };
+  const headers = { "X-QD-Token": token, "Content-Type": "application/json" };
+  if (postImpl) return postImpl(host, pth, obj, headers);
   return new Promise((resolve) => {
     const data = JSON.stringify(obj);
-    const req = https.request({ host, path: pth, method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) } }, (res) => {
+    const req = https.request({ host, path: pth, method: "POST", headers: { ...headers, "Content-Length": Buffer.byteLength(data) } }, (res) => {
       let buf = "";
       res.on("data", c => buf += c);
       res.on("end", () => { try { resolve({ ok: res.statusCode === 200, body: JSON.parse(buf) }); } catch (e) { resolve({ ok: false, body: null }); } });
@@ -154,16 +155,10 @@ function postJson(host, pth, obj, postImpl) {
   });
 }
 
-// 汇总通知新请求（2026-10-28 联动升级④改）：一轮收箱合并成**一条**推送，
-// 每条请求带各自的影响图谱，不再 N 条刷屏。返回 {ok:[], fail:[]}
-// ⛔ 联动升级②（2026-10-28）：联检红灯时自动创建修复任务扔进收箱——
-//    对应模块的空间收到推送后自己修，修完重新提交，自动闭环（互相通知+自己跑修改）。
+// 联检和复验保留原有行为，收箱凭据不触发通知。
 const _autoFixStamp = {};   // 防循环：同模块 30 分钟内只自动创建一次修复请求
-async function notifyNew(ones, token, postImpl) {
-  const okList = [], failList = [];
-  const tracker = require("./_change_tracker.js");
-  const BOX = opts_box();
-  const items = [];
+async function checkNew(ones, box) {
+  const BOX = box;
   for (const r of ones) {
     const chk = await linkageCheckFor(r.files);
     let graphData = null;
@@ -171,10 +166,6 @@ async function notifyNew(ones, token, postImpl) {
       graphData = chk.moduleDetail.map(m => ({ m: m.module, ok: m.ok, tests: m.tests, red: m.red }));
       try { tracker.logEvent(r.file, "link_check", JSON.stringify(graphData)); } catch (_) {}
     }
-    const graphTxt = (chk && Array.isArray(chk.moduleDetail))
-      ? chk.moduleDetail.map(m => (m.ok ? "🟢" : m.tests === 0 ? "⚪" : "🔴") + m.module + (m.tests ? "(" + m.tests + ")" : "")).join(" ")
-      : "";
-    items.push({ r, chk, graphTxt });
     // ⛔ 红灯 → 自动创建修复任务（对应模块自治修复的入口）
     if (chk && chk.ok === false) {
       try { tracker.logEvent(r.file, "link_check_fail", (chk.red || []).join(",")); } catch (_) {}
@@ -223,24 +214,8 @@ async function notifyNew(ones, token, postImpl) {
         } catch (e) { console.warn("[collect] 自动修复任务创建失败:", e.message); }
       }
     }
-    const res = await postJson(ONLINE, "/api/push-note", { token: token, title: "📬 " + r.space + (r.urgent ? "·急修" : ""), text: "改动：" + r.summary + "\n" + (graphTxt ? "联动：" + graphTxt : ""), private: true }, postImpl);
-    if (res.ok && res.body && res.body.ok) okList.push(r.file); else failList.push(r.file);
+    tracker.ensureEvent(r.file, "collected", "已收箱");
   }
-  // 汇总一条（≥2 个新请求时）
-  if (items.length >= 2) {
-    const sum = items.map((it, i) =>
-      (i + 1) + ".【" + it.r.space + "】" + it.r.summary.slice(0, 30) + "  " + it.graphTxt
-    ).join("\n");
-    await postJson(ONLINE, "/api/push-note", {
-      token: token, title: "📬 今日待确认汇总（" + items.length + " 个新请求）",
-      text: sum + "\n📱 面板「🚀 发布看板」逐条确认", private: true
-    }, postImpl);
-  }
-  return { ok: okList, fail: failList };
-}
-
-function opts_box() {
-  return process.env.RELEASE_BOX || "C:////Users////28957////WorkBuddy////任务同步////修改请求////pending";
 }
 
 // ---------- 主流程 ----------
@@ -260,10 +235,11 @@ async function main(opts) {
   const mds = fs.readdirSync(box).filter(f => f.endsWith(".md"));
   const all = mds.map(f => { const r = parseRequest(fs.readFileSync(path.join(box, f), "utf8"), f); r.dateStr = dateStr; return r; });
   all.sort((a, b) => a.file < b.file ? -1 : 1);
-  const fresh = diffNew(all, notified);
+  const fresh = diffNew(all, notified).filter(r =>
+    !tracker.hasStage(tracker.getTimeline(r.file), "collected"));
 
   // 无论如何都刷新当日清单（含全部 pending）——清单刷新无副作用；
-  // dry 只控制「不推送 + 不写 .notified.json」
+  // dry 不同步、不联检、不写事件、不发布。
   const listDir = opts.listDir || LIST_DIR;
   fs.mkdirSync(listDir, { recursive: true });
   const listFile = path.join(listDir, "待发布清单-" + dateStr + ".html");
@@ -274,9 +250,8 @@ async function main(opts) {
   fs.writeFileSync(linkageFile, tracker.buildLinkageBoardHtml(all, dateStr), "utf8");
 
   if (!dry) {
-    // 老请求初始化 submitted；已通知过的补 notified；幂等
+    // 补收箱事件，不伪造历史通知回执。
     for (const r of all) tracker.ensureEvent(r.file, "submitted", r.urgent ? "急修" : "");
-    for (const fname of notified) tracker.ensureEvent(fname, "notified", "用户私密推送");
   }
 
   // ⛔ 快照同步到线上（2026-10-28）：手机端发布看板读这份快照（线上容器读不到 Windows pending 目录）。
@@ -287,18 +262,16 @@ async function main(opts) {
   }
   if (!dry && token) {
     try {
-      const syncRes = await postJson(ONLINE, "/api/release/sync-box", { token: token, requests: all }, opts.postImpl);
+      const syncRes = await syncInbox(all, token, opts.postImpl);
       if (!(syncRes.ok && syncRes.body && syncRes.body.ok)) {
-        console.warn("[collect] ⚠️ 快照同步线上失败：", syncRes.ok ? JSON.stringify(syncRes.body).slice(0, 120) : "网络错误");
+        console.warn("[collect] ⚠️ 快照同步线上失败：", syncRes.ok ? "收箱接口拒绝" : "网络错误");
       }
     } catch (e) {
-      console.warn("[collect] ⚠️ 快照同步线上异常：", e.message);
+      console.warn("[collect] 快照同步异常，请检查已登记的维护凭据和收箱接口");
     }
   }
 
-  // ── 全自动驾驶（2026-10-29 用户定调：不用确认直接发布，取消确认环节）──
-  //    待发名单 + 本轮全绿新请求 → 直接发布；红灯不自动发（notifyNew 已推送提醒）。
-  //    任何时刻都发（发版不吵人；推送静默窗只进流水，早上自然可见）。
+  // 既有发布队列和联检规则保持不变。
   const autoFile = path.join(box, ".auto_publish.json");
   let autoList = [];
   try { autoList = JSON.parse(fs.readFileSync(autoFile, "utf8")).files || []; } catch (e) {}
@@ -311,13 +284,7 @@ async function main(opts) {
     return { newCount: fresh.length, total: all.length, listFile: listFile, boardFile: boardFile, notified: [], failed: fresh.concat(autoList.map(f => ({ file: f }))).map(r => r.file), error: "无可用令牌（config.json syncUpstream.token 缺失）" };
   }
 
-  const res = dry ? { ok: [], fail: fresh.map(r => r.file) } : await notifyNew(fresh, token, opts.postImpl);
-  const done = notified.concat(res.ok);
-
-  if (!dry) {
-    fs.writeFileSync(stateFile, JSON.stringify({ files: done }), "utf8");
-    for (const fname of res.ok) tracker.logEvent(fname, "notified", "用户私密推送");
-  }
+  if (!dry) await checkNew(fresh, box);
 
   let autoPub = { published: 0, version: null };
   if (!dry && !opts.noAutoPublish) {
@@ -326,27 +293,17 @@ async function main(opts) {
     if (candidates.length) {
       try {
         const rpub = require(path.join(ROOT, "_release_publish.js"));
-        const publishRes = await rpub.publish(candidates, (t) => {
-          postJson(ONLINE, "/api/push-note", { token: token, title: t.split("\n")[0].slice(0, 40), text: t, private: true }, opts.postImpl).catch(() => {});
-        }, null, false);
+        const publishRes = await rpub.publish(candidates, null, null, false);
         autoPub.published = publishRes.count || candidates.length;
         autoPub.version = publishRes.version;
         fs.writeFileSync(autoFile, JSON.stringify({ files: [] }), "utf8");
-        postJson(ONLINE, "/api/push-note", {
-          token: token, title: "📦 已自动发布 v" + publishRes.version,
-          text: "🤖 全自动驾驶：联检全绿，无需确认已直接发布。\n" +
-            candidates.length + " 个请求：\n" + candidates.map(f => "· " + f.slice(15, -3)).join("\n") +
-            "\n改动明细见「📦 发布完成」与「🔍 模块验证」推送。红灯请求未自动发，见单独提醒。",
-          private: true
-        }, opts.postImpl).catch(() => {});
         for (const f of candidates) { try { tracker.logEvent(f, "confirmed", "自动驾驶·免确认"); tracker.logEvent(f, "published", String(publishRes.version)); } catch (_) {} }
       } catch (e) {
         autoPub.error = String(e.message || e).slice(0, 200);
-        postJson(ONLINE, "/api/push-note", { token: token, title: "⚠️ 自动发布失败", text: "自动发布 " + candidates.length + " 个请求失败：\n" + String(e.message || e).slice(0, 300) + "\n请求保留，下轮收箱重试。", private: true }, opts.postImpl).catch(() => {});
       }
     }
   }
-  return { newCount: fresh.length, total: all.length, listFile: listFile, boardFile: boardFile, linkageFile: linkageFile, notified: res.ok, failed: res.fail, autoPub: autoPub };
+  return { newCount: fresh.length, total: all.length, listFile: listFile, boardFile: boardFile, linkageFile: linkageFile, collected: dry ? [] : fresh.map(r => r.file), notified: [], failed: [], autoPub: autoPub };
 }
 
 if (require.main === module) {
@@ -356,7 +313,7 @@ if (require.main === module) {
     console.log("联动看板：" + r.linkageFile);
     console.log("当日清单：" + r.listFile + "（共 " + r.total + " 个请求）");
     if (r.newCount > 0) {
-      console.log("新请求 " + r.newCount + " 个：已通知 " + r.notified.length + (r.failed.length ? "，通知失败 " + r.failed.length + "（下轮重试）" : ""));
+      console.log("新请求 " + r.newCount + " 个，已收箱 " + (r.collected || []).length + " 个");
     } else {
       console.log("无新请求。");
     }
@@ -364,4 +321,4 @@ if (require.main === module) {
   }).catch(e => { console.error("⛔ 收箱失败：" + e.message); process.exit(1); });
 }
 
-module.exports = { parseRequest, diffNew, buildListHtml, buildBoardHtml, notifyNew, main };
+module.exports = { parseRequest, diffNew, buildListHtml, buildBoardHtml, main };

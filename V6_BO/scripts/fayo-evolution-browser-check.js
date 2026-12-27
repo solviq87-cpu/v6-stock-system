@@ -163,7 +163,7 @@ async function main(){
   }
   await require('../tests/helpers/evolution-layout-draft-browser.cjs')({browser,fixture});
   const viewer=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);
-  const p=await viewer.newPage();await p.goto(origin+'/nova/index.html#/lab/evolution');await p.getByText('需要研究编辑权限',{exact:true}).waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
+  const p=await viewer.newPage();await p.goto(origin+'/nova/index.html#/lab/evolution');await p.locator('.fy-gate input[name=password]').waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));report.checks.push('viewer cannot render or export private report','real desktop/mobile diagnostic and export','stale CAS preserves local draft','private report never put into URL credentials');
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({ok:true,output,...report}));
  }catch(error){if(pageAtFailure&&!pageAtFailure.isClosed()){await pageAtFailure.screenshot({path:path.join(output,'failure.png'),fullPage:false});fs.writeFileSync(path.join(output,'failure.html'),await pageAtFailure.content());}fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,report,server:fixture?.logs().slice(-1800)},null,2));throw error;}

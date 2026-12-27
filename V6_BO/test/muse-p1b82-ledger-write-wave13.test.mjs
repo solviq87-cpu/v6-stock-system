@@ -124,7 +124,8 @@ test('16 条逐条写链+幂等重放/冲突+重启恢复延续', () => {
   const ex2 = createP1b82Execution({ storage });
   assert.equal(ex2.status().state, 'ready');
   assert.equal(ex2.status().journalEntries, journal);
-  const snap = ex2.snapshot(V);
+  assert.equal(ex2.snapshot(V).error, 'permission-denied');
+  const snap = ex2.snapshot(E);
   assert.equal(snap.ok, true);
   assert.equal(snap.ledger.holdings.revision, 14);
   assert.deepEqual(snap.ledger.holdings.rows,
@@ -138,19 +139,20 @@ test('16 条逐条写链+幂等重放/冲突+重启恢复延续', () => {
   assert.equal(snap.ledger.paper.archivedTrades.length, 1);
   // 旧收据回读 + 跨账号 not-found
   const first = receipts.get('FN022@0');
-  assert.equal(ex2.readback(first.executionReceiptId, V).readback,
+  assert.equal(ex2.readback(first.executionReceiptId, V).error, 'permission-denied');
+  assert.equal(ex2.readback(first.executionReceiptId, E).readback,
     true);
-  assert.equal(ex2.readback(patrolInc.executionReceiptId, V)
+  assert.equal(ex2.readback(patrolInc.executionReceiptId, E)
     .result.status, 'incomplete'); // incomplete 收据重启后可回读
   assert.equal(ex2.readback(first.executionReceiptId,
-    { accountId: 'acct-b', permissions: ['V'] }).error,
+    { accountId: 'acct-b', permissions: ['E'] }).error,
     'receipt-not-found');
   // 重启后同键重放不重复执行（持仓不翻倍）
   const again = ex2.dispatch('FN022',
     { payload: { code: '600000', qty: 100, cost: 10 },
       idempotencyKey: 'w13-FN022-13', expectedRevision: 13 }, E);
   assert.equal(again.replayed, true);
-  assert.equal(ex2.snapshot(V).ledger.holdings.rows[0].qty, 100);
+  assert.equal(ex2.snapshot(E).ledger.holdings.rows[0].qty, 100);
   // revision 延续：过期拒绝、当前 revision 可写
   assert.equal(ex2.dispatch('FN023',
     { payload: { code: '600000', qty: 200 },
@@ -162,8 +164,8 @@ test('16 条逐条写链+幂等重放/冲突+重启恢复延续', () => {
   assert.equal(cont.state, 'executed-isolated', cont.error);
   // 再重启一次仍延续
   const ex3 = createP1b82Execution({ storage });
-  assert.equal(ex3.snapshot(V).ledger.holdings.rows[0].qty, 200);
-  assert.equal(ex3.snapshot(V).ledger.holdings.revision, 15);
+  assert.equal(ex3.snapshot(E).ledger.holdings.rows[0].qty, 200);
+  assert.equal(ex3.snapshot(E).ledger.holdings.revision, 15);
 });
 
 test('双实例同 storage：过期实例账本写 fail-closed 不覆盖丢账', () => {
@@ -182,11 +184,11 @@ test('双实例同 storage：过期实例账本写 fail-closed 不覆盖丢账',
   assert.equal(stale.error, 'execution-journal-diverged');
   assert.equal(stale.persisted, false);
   // 过期实例快照同样拒绝，不回显过期账面
-  assert.equal(x2.snapshot(V).error,
+  assert.equal(x2.snapshot(E).error,
     'persistence-failed-instance-poisoned');
   // 重启只见 x1 的账，未丢、未被覆盖
   const x3 = createP1b82Execution({ storage });
-  assert.deepEqual(x3.snapshot(V).ledger.holdings.rows.map(r => r.code),
+  assert.deepEqual(x3.snapshot(E).ledger.holdings.rows.map(r => r.code),
     ['600000']);
   assert.equal(x3.status().journalEntries, 1);
   // 以存储重建后可正常续写
@@ -205,7 +207,7 @@ test('落盘失败毒化：snapshot 不回显未落盘持仓', () => {
     { payload: { code: '600000', qty: 100, cost: 10 },
       idempotencyKey: 'k', expectedRevision: 0 }, E);
   assert.equal(r.error, 'persistence-write-failed');
-  const snap = ex.snapshot(V);
+  const snap = ex.snapshot(E);
   assert.equal(snap.ok, false);
   assert.equal(snap.error, 'persistence-failed-instance-poisoned');
   assert.equal(snap.ledger, undefined);

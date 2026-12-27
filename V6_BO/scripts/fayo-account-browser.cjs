@@ -63,16 +63,14 @@ async function verify(browser,f,width,role='edit'){
   await p.waitForURL(origin+href);
  }
  if(role==='view'){
-  const state=p.waitForResponse(r=>r.url()===origin+'/api/state',{timeout:40000});
-  await home();
-  assert.equal((await (await state).json()).sessionRole,'view');
-  const section=await card('C30');
-  await click(section.locator('[data-card-load=C30]'));
-  await section.getByText('研究记录需要编辑权限，当前只读会话仍有效',{exact:true}).waitFor();
-  assert.equal(await section.getByText('取消本次计算',{exact:true}).count(),0);
-  assert.equal(await section.getByText('查询任务状态',{exact:true}).count(),0);
-  assert.deepEqual(taskRequests,[]);assert.deepEqual(errors,[]);
-  console.log(width,'C30 viewer has no task reads or cancellation controls');
+  await p.goto(entry);
+  await p.locator('.fy-gate input[name=password]').waitFor({timeout:40000});
+  assert.equal((await f.request('/api/state','GET',null,f.viewerToken)).status,403);
+  assert.equal(await p.locator('[data-card-load=C30]').count(),0);
+  assert.equal(await p.getByText('取消本次计算',{exact:true}).count(),0);
+  assert.equal(await p.getByText('查询任务状态',{exact:true}).count(),0);
+  assert.deepEqual(taskRequests,[]);assert.deepEqual(views,[]);assert.deepEqual(errors,[]);
+  console.log(width,'C30 retired viewer denied before task reads or cancellation controls');
   await p.close();return;
  }
  const diagnostic=p.waitForResponse(r=>r.url()===origin+'/api/diag'&&r.request().method()==='GET',{timeout:40000});

@@ -14,12 +14,12 @@ test('two authenticated clients share persisted settings across app replacement 
   fs.writeFileSync(path.join(dir,'config.json'), JSON.stringify({
     qqMail:{authCode:'mail-credential-only-in-isolated-volume'},custom:{enabled:false},pushRole:'primary'
   }), {mode:0o600});
-  app = await createFixture({count:1,privateSettingsDir:dir});
+  app = await createFixture({enrolled:['other-settings-editor'],count:1,privateSettingsDir:dir});
   const base=(await app.request('/api/config')).body;
   assert.equal(base.writable,true);
   assert.deepEqual(base.favoriteWorkspaces,[]);
   assert.equal(JSON.stringify(base).includes('mail-credential-only-in-isolated-volume'),false);
-  const second=await app.request('/api/lock/unlock','POST',{password:app.password,role:'edit',fp:'other-settings-editor',name:'second settings client'},'');
+  const second=await app.relogin('other-settings-editor','second settings client');
   assert.ok(second.body.token);
   const update=await app.request('/api/config','POST',{expectedRevision:base.revision,favoriteWorkspaces:['portfolio','stock','ops']});
   assert.equal(update.status,200);

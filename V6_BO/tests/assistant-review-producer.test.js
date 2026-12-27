@@ -45,7 +45,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
   require('./helpers/news-known-empty-fixture').install(c);
   // 云端补充将这两个原入口接到共享锁；执行真实guard/helper，只隔离外部板块供数，不能以总是成功的替身放行。
   for(const name of ['guard','guardedSectorRefresh','reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
-    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
+    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority',
     'pushTitle','pushIsOutStatus','pushLogCoversToday','pushedToday','dayKeyOf','sentToday','poolConfirmedEmpty',
     'prevTradeDay','reviewDataDay','reviewIsStale','boardHeight','todayHead','learnFusedReport','fusedEvoLine','buzhangItems'])vm.runInContext(fn(name),c);
   vm.runInContext(section('function buildReviewMessage(', '// ---------------- 次日作战计划'),c);
@@ -55,7 +55,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
   vm.runInContext(source.match(/^const EMP_BUCKETS =[^\n]+/m)[0],c);
   vm.runInContext("let _pushLogCapWarnDate='';const _bootAt=Date.now()-3600000,_bootMin=900,BOOT_EVIDENCE_MS=1800000,LATE_BOOT_GRACE_MIN=30,_bootHadTodayLog=true;let _bootNoEvidenceWarn='';const pushWecom=pushAll;let reviewSentDate='';",c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
-  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+  vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
   // The original automatic callback and original startup callbacks, registered
   // through isolated timers; no real interval or external computation is run.
   vm.runInContext(section("  let reviewBusy = false, reviewTries = 0, _rtDay = '';",'  // 一进二启动补发'),c);

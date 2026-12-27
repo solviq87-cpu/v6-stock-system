@@ -357,7 +357,8 @@ async function run(){
    }finally{if(held)try{await held.route.abort();}catch{}await context.close();}
   }
   const viewerDecision=(await fixture.request('/api/decision-center','GET',null,fixture.viewerToken)).body;
-  assert.equal(Object.hasOwn(viewerDecision,'executionChecklist'),false,'the real public decision endpoint omits private execution facts');
+  assert.equal(viewerDecision.locked,true);
+  assert.equal(Object.hasOwn(viewerDecision,'executionChecklist'),false,'retired viewers have no access to decisions');
   for(const endpoint of ['/api/paper/execution-score?date='+day,'/api/paper/execution-report?date='+day]){
    const denied=await fixture.request(endpoint,'GET',null,fixture.viewerToken);
    assert.equal(denied.body?.ok,false,'the original editor gate denies '+endpoint);
@@ -374,11 +375,11 @@ async function run(){
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    try{
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
-    await page.getByText('编辑身份可查看执行状态',{exact:true}).waitFor();
+    await page.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await page.locator('[data-execution-code]').count(),0,'viewer home has no private stock states');
-    assert.equal(await page.getByRole('button',{name:/确认成交持仓.*仅编辑可见/}).isDisabled(),true);
+    assert.equal(await page.getByRole('button',{name:/确认成交持仓/}).count(),0);
     await page.goto(origin+viewport.path+'#/assets/paper',{waitUntil:'domcontentloaded'});
-    await page.getByText('这是你的私人工作区',{exact:true}).waitFor();
+    await page.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await page.locator('[data-execution-evidence]').count(),0);
     assert.deepEqual(privateReads,[],'viewer navigation never requests private paper evidence');
     report.privateViews.push({path:viewport.path,width:viewport.width,privateReads:0,privateExecutionRows:0});

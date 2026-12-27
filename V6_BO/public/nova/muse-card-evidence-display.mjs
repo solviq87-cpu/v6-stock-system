@@ -50,6 +50,7 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     contractFieldCount: audit.contractFieldCount,
     noteFieldCount: audit.noteFieldCount,
     fieldSummary: v.fieldSummary ?? null,
+    retiredFields: byState(fields, ['retired']),
     missingFields: byState(counted, ['missing']),
     emptyFields: byState(counted, ['ok-empty']),
     undeterminedFields: byState(counted, ['undetermined']),
@@ -68,6 +69,7 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
       .map(o => ({ path: o.path, outcome: o.outcome })),
     payloadNotCountedRoutes: v.payloadNotCountedRoutes || [],
     extraRoutes: v.extraRoutes || [],
+    retired: audit.retired,
     semanticUnknown: audit.semanticUnknown,
     sensitiveFieldCount: audit.sensitiveFieldCount ?? 0,
     // 本地卡（C36）gaps 纠正：audit 原文「待主工程补契约」对无路由
@@ -149,6 +151,8 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
         listText(d.routesWithoutFields, limit, r => r));
   }
   // 中央集成路6 G6：语义未知/贴载荷不计/敏感字段此前模型有、文本不显。
+  if (Number.isSafeInteger(d.retired) && d.retired > 0) parts.push(
+    `原共享字段已取消${d.retired}项，不执行，不计通过`);
   if (Number.isSafeInteger(d.semanticUnknown) && d.semanticUnknown > 0) parts.push(
     `字段含义未收录${d.semanticUnknown}项（按原值展示不作判定，待前端语义字典）`);
   if (d.payloadNotCountedRoutes?.length) parts.push(
@@ -202,6 +206,8 @@ export function evidenceDisplayAll(payloadByCard = {}, ctx = {}) {
       .reduce((n, c) => n + (c.semanticUnknown ?? 0), 0),
     sensitiveFieldInstances: perCard
       .reduce((n, c) => n + (c.sensitiveFieldCount ?? 0), 0),
+    retiredUniqueFields: all.retiredFields.length,
+    retiredInstances: perCard.reduce((n, c) => n + (c.retired ?? 0), 0),
     semanticUnknownUniqueFields: all.semanticUnknownFields.length,
     cardsWithSemanticUnknown: perCard
       .filter(c => c.semanticUnknown).map(c => c.cardId),

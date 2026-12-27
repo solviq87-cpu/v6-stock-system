@@ -13,9 +13,7 @@ const destinations=Object.freeze({
  C37:'pulse/review',C38:'opportunities/intraday',C39:'inbox/assistant',C40:'lab/evidence'
 });
 export function cardWorkspace(id,role){
- if(typeof id!=='string'||!Object.hasOwn(destinations,id)||!['edit','view'].includes(role))return null;
- const path=id==='C26'&&role==='edit'?'lab/sources?focus=workbook':destinations[id];
- if(role!=='edit'&&(/^(assets|settings)\//.test(path)||path.startsWith('inbox/')||
-   ['C24','C29','C30','C31','C32','C40'].includes(id)))return null;
+ if(typeof id!=='string'||!Object.hasOwn(destinations,id)||role!=='edit')return null;
+ const path=id==='C26'?'lab/sources?focus=workbook':destinations[id];
  return '/nova/index.html#/'+path;
 }

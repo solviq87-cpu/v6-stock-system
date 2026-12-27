@@ -7,7 +7,6 @@ const vm = require('node:vm');
 const net = require('node:net');
 const http = require('node:http');
 const {createOpenFixture:createFixture}=require('./helpers/v6-studio-fixture');
-const crypto=require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const pages = ['public/v6-studio.html','public/v6-matches.html'];
@@ -62,7 +61,7 @@ test('V6 studio is responsive, accessible and does not include old terminal them
   }
 });
 
-test('isolated real HTTP serves prototypes and enforces read-only pinned snapshot authorization', {timeout:25000}, async t=>{
+test('isolated real HTTP serves protected entry aliases and allows only owner access to pinned snapshots', {timeout:25000}, async t=>{
   // Keep the generated bars inside the fixture trading day, independent of the runner date.
   const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
   const input=fs.readFileSync(require.resolve('../server.js'),'utf8');
@@ -93,16 +92,14 @@ test('isolated real HTTP serves prototypes and enforces read-only pinned snapsho
   assert.equal(codes.length,250);assert.equal(new Set(codes).size,250);assert.equal(signals,500);
   assert.equal((await server.request('/api/v6/matches?limit=101')).body.status,'invalid-limit');
   const write=await server.request('/api/v6/matches','POST',{items:[]});assert.notEqual(write.body?.ok,true);
-  const viewSetup=await server.request('/api/lock/change','POST',{role:'view',password:server.password,newPassword:'studio-only-view-password',token:server.token});assert.equal(viewSetup.body.ok,true);
+  const viewSetup=await server.request('/api/lock/change','POST',{role:'view',password:server.password,newPassword:'studio-only-view-password',token:server.token});assert.equal(viewSetup.body.ok,false);
   const login=await server.request('/api/lock/unlock','POST',{role:'view',password:'studio-only-view-password',fp:'studio-viewer',name:'studio-viewer'},'');
-  assert.equal(login.body.pending,true);
-  const approved=await server.request('/api/lock/pending-approve','POST',{req:login.body.req,allow:true});assert.equal(approved.body.state,'allowed');
-  const view=(await server.request('/api/lock/pending-status?req='+login.body.req,'GET',null,'')).body.token;assert.ok(view);
-  assert.equal((await server.request('/api/v6/matches','GET',null,view)).body.ok,true);
-  assert.notEqual((await server.request('/api/paper','GET',null,view)).body.ok,true,'viewer cannot read private paper balances');
+  assert.equal(login.body.ok,false);assert.equal(login.body.pending,undefined);assert.equal(login.body.token,undefined);
+  for(const route of ['/api/v6/matches','/api/paper']){
+    const denied=await server.request(route,'GET',null,server.viewerToken);
+    assert.equal(denied.status,403);assert.equal(denied.body.locked,true);assert.equal(denied.body.items,undefined);
+  }
   assert.equal((await server.request('/api/paper')).body.ok,true);
-  const revoke=await server.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(view).digest('hex')});assert.equal(revoke.body.ok,true);
-  assert.equal((await server.request('/api/v6/matches','GET',null,view)).body.locked,true,'revoked viewers lose the new API too');
   assert.equal((await server.request('/api/v6/matches')).body.snapshotId,id,'read paging and permission checks never republish the snapshot');
 });
 
@@ -144,9 +141,10 @@ test('new full-match API is routed after the existing token gate and sourced fro
   assert.match(source, /p === '\/api\/v6\/matches' && req\.method === 'GET'/);
   assert.match(source, /v6MatchesSnapshotStore\.page\(\{ limit, cursor \}\)/);
   assert.match(source, /v6MatchesSnapshotStore\.publish\(\{ items: uniq, asOf: now,/);
-  assert.match(source, /p === '\/v6-studio\.html'/);
-  assert.match(source, /p === '\/v6-matches\.html'/);
-  assert.ok(source.indexOf("if (!isAsset && !isAuth && !isLocalReq(req))") <
+  assert.match(source,/const fayoEntries = new Set.*'\/v6-studio\.html'.*'\/v6-matches\.html'/);
+  const gate=source.indexOf("if (!isAsset && !isAuth)");
+  assert.match(source.slice(gate,source.indexOf("p === '/api/v6/matches'")),/!checkToken\(tok\)/);
+  assert.ok(gate>=0&&gate<
     source.indexOf("p === '/api/v6/matches'"), 'new read API cannot bypass authentication');
   assert.ok(source.indexOf("uniq.sort((a, b)") <
     source.indexOf("v6MatchesSnapshotStore.publish"),'publish after complete sorted scan, before limit');
@@ -174,5 +172,5 @@ test('daily workspaces share complete navigation while their controllers expose 
   assert.doesNotMatch(controller,/method\s*:\s*['"]POST['"]|\/api\/trade|force=1|\/api\/release/);
   const srv=read('server.js');
   for(const p of ['/v6-research.html','/v6-validation.html','/v6-paper.html'])
-    assert.ok(srv.includes("p === '"+p+"'"),p+' static route not allowed');
+    assert.ok(srv.match(/const fayoEntries = new Set.*$/m)[0].includes("'"+p+"'"),p+' static route not allowed');
 });
