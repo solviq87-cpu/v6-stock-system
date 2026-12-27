@@ -17,9 +17,11 @@ const source=fs.readFileSync(path.join(__dirname,'../src/core/factor-shadow-evol
 function data(n=150){const x=fixture(n);for(const s of x.stocks)s.bars.forEach((b,i)=>{const c=(s.symbol==='600000'?20:30)*1.01**i;Object.assign(b,{close:c,open:c*.9998,high:c*1.0005,low:c*.9995});});x.simulation={initialCash:100000,topN:2,holdDays:1,feeBps:8,slippageBps:10,sellTaxBps:5};return x;}
 function review(){
  return {candidateFingerprint:'a'.repeat(64),packFingerprint:'b'.repeat(64),
-  preregistrationStatus:'preregistered',trialStatus:'matured',
+  inputsObservedAt:Date.parse('2026-01-05T16:00:00+08:00'),
+  reviewedAt:Date.parse('2026-01-05T16:01:00+08:00'),rollbackReviewSuggested:true,
+  preregistrationStatus:'cooldown-monitoring-no-candidate-promoted',trialStatus:'not-evaluated',
   holdoutFirstDay:null,holdoutLastDay:null,
-  originalShadowOutcome:'shadow-updated',shadowResearchUse:'original-shadow-research-only',
+  originalShadowOutcome:'shadow-unchanged',shadowResearchUse:'not-approved-for-new-shadow-weights',
   approvedUses:[],independentEconomicValueVerified:false,requiresOriginalHumanApproval:true,
   canTrade:false,canNotify:false,productionWeightsChanged:false,
   note:'原影子晋级不等同正式批准；不复制权重到正式四体系。'};
@@ -115,7 +117,9 @@ test('any production-approval or weight change in the receipt is rejected',t=>{
   r=>r.productionWeightsChanged=true,r=>r.independentEconomicValueVerified=true,
   r=>r.canTrade=true,r=>r.canNotify=true,r=>delete r.note,
   r=>r.note='可复制权重到正式四体系',r=>r.candidateFingerprint='xyz',
-  r=>{r.approvedUses=null;}];
+  r=>{r.approvedUses=null;},r=>delete r.inputsObservedAt,r=>delete r.reviewedAt,
+  r=>r.reviewedAt=r.inputsObservedAt-1,r=>r.rollbackReviewSuggested=false,
+  r=>r.shadowResearchUse='approved-for-production'];
  for(const change of changes){
   const x=setup(t),r=review();change(r);
   assert.throws(()=>executeShadowRollback({...x.args,review:r}));
@@ -142,4 +146,21 @@ test('a registry that never promoted cannot yield a vacuous rollback receipt',t=
  const x=setup(t,{promote:false});
  assert.throws(()=>executeShadowRollback(x.args),/未产生新的原子回退事件/);
  assert.equal(fs.existsSync(x.receiptRoot),false);
+});
+
+test('rollback must follow the original input and review and cannot reuse an unclocked review',t=>{
+ const x=setup(t),r=x.args.review;
+ const old={...r,originalShadowOutcome:'shadow-updated',shadowResearchUse:'original-shadow-research-only',
+  preregistrationStatus:'preregistered',trialStatus:'matured'};
+ for(const k of ['inputsObservedAt','reviewedAt','rollbackReviewSuggested'])delete old[k];
+ assert.throws(()=>validateShadowReview(old),/时钟/);
+ assert.throws(()=>executeShadowRollback({...x.args,clock:()=>r.reviewedAt-1}),/早于/);
+ assert.equal(x.r.status().revision,x.expectedRevision);
+ assert.equal(fs.existsSync(x.receiptRoot),false);
+ const fingerprint=validateShadowReview(r);
+ assert.notEqual(fingerprint,validateShadowReview({...r,reviewedAt:r.reviewedAt+1}));
+ assert.notEqual(fingerprint,validateShadowReview({...r,inputsObservedAt:r.inputsObservedAt-1}));
+ const record=executeShadowRollback({...x.args,clock:()=>r.reviewedAt});
+ assert.equal(record.observedAt,r.reviewedAt);
+ assert.equal(record.reviewFingerprint,fingerprint);
 });

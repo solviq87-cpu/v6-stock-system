@@ -67,3 +67,20 @@ test('第3交易日缺档或公司行动仅影响跨过该日的窗口，保留�
     for (const row of labels(data, 5)) assert.equal(row.returnPct, null);
   }
 });
+
+test('STR13 mature label audits retain raw returns without assuming no corporate action',()=>{
+ const day=dates[i+1],at=Date.parse(day+'T15:00:00+08:00');
+ const check=patch=>R.maturedLabelsForDay(i+1,dates,syms,cloneAt(1,patch),cohort)
+   .engineChecks.find(x=>x.symbol===code&&x.horizon===1);
+ const declared=check({corporateAction:false,corporateActionKnownAt:at});
+ assert.equal(declared.status,'observed');
+ assert.equal(declared.changePct,declared.rawChangePct);
+ assert.ok(Number.isFinite(declared.changePct));
+ for(const patch of [{},{corporateAction:false},{corporateAction:false,corporateActionKnownAt:at+1001}]){
+  const row=check(patch);
+  assert.equal(row.status,'corporate-action-unknown');
+  assert.equal(row.changePct,null);
+  assert.equal(row.rawChangePct,declared.rawChangePct);
+  assert.equal(row.arithmeticConsistent,true);
+ }
+});

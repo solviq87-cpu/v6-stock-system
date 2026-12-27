@@ -26703,7 +26703,17 @@ function handle(req, res, u, body) {
     // ⛔ 多槽队列（2026-10-29）：返回最早一条待执行指令 + 队列概况
     try {
       const qdir = path.join(__dirname, 'release_command.d');
-      const pending=checkedReleaseCommands(qdir).filter(c=>c.status==='pending').sort((a,b)=>a.at-b.at);
+      const queued=checkedReleaseCommands(qdir).filter(c=>c.status==='pending').sort((a,b)=>a.at-b.at);
+      let pending=queued;
+      if(queued.length){
+        // Match publish eligibility again before offering a whole batch.
+        // Retain stale files for review without blocking unrelated batches.
+        const rows=isReplica()?checkedInbox(require('./_release_api.js').loadRequests()):readSyncedInbox().requests;
+        const eligible=new Set(rows.filter(r=>r.status==='pending'&&!r.statusConflict).map(r=>r.file));
+        pending=queued.filter(c=>c.files.every(f=>eligible.has(f)));
+        if(!pending.length)return json(res,{ok:false,pending:false,status:'needs-review',queue:0,
+          error:'原请求状态已变化，请核对待处理指令，未领取任何指令'});
+      }
       const pend=pending[0],pendN=pending.length;
       if (!pend) return json(res, { ok: true, pending: false, status: 'none', queue: pendN });
       return json(res, { ok: true, pending: true, files: pend.files, at: pend.at, from: pend.from, force: !!pend.force, status: pend.status || 'pending', id: pend.id || null, queue: pendN });

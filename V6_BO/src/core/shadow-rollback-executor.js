@@ -35,6 +35,14 @@ function validateShadowReview(review){
   throw Error('影子回执缺少候选/因子包指纹');
  if(typeof review.note!=='string'||!review.note.includes('不复制权重到正式四体系'))
   throw Error('影子回执未声明不复制权重到正式四体系');
+ if(!Number.isSafeInteger(review.inputsObservedAt)||review.inputsObservedAt<=0||
+    !Number.isSafeInteger(review.reviewedAt)||review.reviewedAt<review.inputsObservedAt||
+    review.reviewedAt>8640000000000000||typeof review.rollbackReviewSuggested!=='boolean')
+  throw Error('影子审阅缺少可核的输入、审阅时钟或回退建议');
+ const updated=review.originalShadowOutcome==='shadow-updated';
+ if((!updated&&review.originalShadowOutcome!=='shadow-unchanged')||
+    review.shadowResearchUse!==(updated?'original-shadow-research-only':'not-approved-for-new-shadow-weights')||
+    (updated&&review.rollbackReviewSuggested))throw Error('影子回执用途或回退建议冲突');
  return hash(review);
 }
 function rollbackReceiptFile(root,at,candidateFingerprint){
@@ -59,7 +67,9 @@ function executeShadowRollback({environment,registryRoot,receiptRoot,review,
  const receipts=assertPrivateAbsolute(receiptRoot,'影子回执目录');
  const reviewFingerprint=validateShadowReview(review);
  const at=clock();
- if(!Number.isSafeInteger(at)||at<=0)throw Error('影子回滚时钟无效');
+ if(!Number.isSafeInteger(at)||at<review.reviewedAt||at>8640000000000000)
+  throw Error('影子回滚时钟无效或早于原审阅');
+ if(!review.rollbackReviewSuggested)throw Error('原影子审阅没有回退建议');
  const registry=createRegistry(root);
  const before=registry.status();
  if(before.canTrade!==false||before.mode!=='research-learning-registry')throw Error('注册档案不是只读研究注册器');

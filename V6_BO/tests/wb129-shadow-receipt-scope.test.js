@@ -44,3 +44,31 @@ test('budget only sees its date prefix and counts the inspection day once, not e
  assert.deepEqual(day(81).files,['first','monitor']);
  assert.throws(()=>trialWindow([...archives,archives[0]],dates,packFingerprint),/重复/);
 });
+
+test('STR08 STR13 a shadow review joins the ledger only when both evidence clocks are known',t=>{
+ const {root,docs}=isolated(t);
+ const day='2026-12-14',cut=Date.parse(day+'T16:00:00+08:00');
+ const packHash=hash('study-pack'),candidateFingerprint=hash('candidate');
+ const review={candidateFingerprint,packFingerprint:packHash,
+  inputsObservedAt:cut,reviewedAt:cut+1,rollbackReviewSuggested:true,
+  originalShadowOutcome:'shadow-unchanged',shadowResearchUse:'not-approved-for-new-shadow-weights',
+  approvedUses:[],independentEconomicValueVerified:false,requiresOriginalHumanApproval:true,
+  canTrade:false,canNotify:false,productionWeightsChanged:false,note:'不复制权重到正式四体系'};
+ function publish(delta={}){
+  const payload={schemaVersion:1,mode:'v6-factor-shadow-evolution-v1',
+   shadowOnly:true,canTrade:false,productionWeightsChanged:false,packFingerprint:packHash,
+   lastObservationDay:day,rollbackReviewSuggested:true,trialAudit:{candidateFingerprint},
+   factorPromotionReview:{...review,...delta}};
+  fs.writeFileSync(path.join(docs,'shadow-clock.json'),JSON.stringify({...payload,fingerprint:hash(payload)}));
+ }
+ const count=lastRealDay=>persistentRecords({root,packHash,lastRealDay}).promotionReviews.length;
+ publish();
+ assert.equal(count(day),0);
+ assert.equal(count('2026-12-15'),1);
+ publish({reviewedAt:cut});
+ assert.equal(count(day),1);
+ for(const delta of [{rollbackReviewSuggested:false},{inputsObservedAt:cut-1},{reviewedAt:cut-1}]){
+  publish(delta);
+  assert.equal(count('2026-12-15'),0);
+ }
+});

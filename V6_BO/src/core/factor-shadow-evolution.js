@@ -779,6 +779,9 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
   shadowDecay,cooldown,modelComparison,sizeStyleComparison,factorMarginalContribution,trialAudit,
   factorPromotionReview:{candidateFingerprint:trialAudit.candidateFingerprint,packFingerprint:PACK_HASH,
+   // lastObservationDay belongs to the signal and budget, not to a mature review.
+   inputsObservedAt:Math.max(...episodes.map(e=>e.report.observedAt)),reviewedAt:now,
+   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
    preregistrationStatus:preregistration.status,trialStatus:trialAudit.status,
    holdoutFirstDay:trialAudit.firstHoldoutDay,holdoutLastDay:trialAudit.lastHoldoutDay,
    originalShadowOutcome:accepted?'shadow-updated':'shadow-unchanged',
@@ -872,7 +875,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
     &&(pair.claimedDifferencePct==null
       ||(fin(pair.claimedDifferencePct)
         &&Math.abs(pair.claimedDifferencePct-(pair.withValuePct-pair.withoutValuePct))<=1e-9));
-   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases)){invalid++;continue;}
+   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases,asOf)){invalid++;continue;}
    pairIds.add(pair.pairId);sampleIds.add(sampleKey);
    diffs.push(pair.withValuePct-pair.withoutValuePct);}
   if(invalid||!diffs.length)

@@ -484,7 +484,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
       const proof=confirmations.get(entryKey(row));
       const failures=row.publicMarketDiscovery===true?failedWrites.public:failedWrites.private;
       const versionEligible=activeVersion===undefined||!row.publicMarketDiscovery||versionState(row)==='same';
-      const currentConfirmed=versionEligible&&!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
+      const revisionKnown=!row.publicMarketDiscovery||Number.isSafeInteger(row.observedAt)&&
+        row.observedAt<=now&&dayOf(row.observedAt)===day;
+      const currentConfirmed=revisionKnown&&versionEligible&&!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
       const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
       const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':conflict?'conflict':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
       const sourceConclusions=[{rootSignalId:row.rootSignalId,stateEvidenceId:row.stateEvidenceId||null,kind,revision:row.revision,scope:row.publicMarketDiscovery?'public':'private',

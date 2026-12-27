@@ -110,3 +110,16 @@ test('R20 an individual strategy cannot contain more negative outcomes than the 
  for(const s of [g,g.early,p,p.early])Object.assign(s,{positive:0,negative:1,averagePriceChangePct:-7,positiveRatePct:0});
  a.deepEqual(cohortReadout(r,f.request),['跨日战绩回执待核验']);
 });
+
+test('R18 R19 R20 SYS06 public radar confirmation waits for the actual revision clock',t=>{
+ const {view}=fixture(t);
+ for(const time of [second-200,second-1]){
+  const row=view(time);
+  a.equal(row.currentValid,false);
+  a.equal(row.kind,'waiting');
+  a.equal(row.canTrade,false);
+ }
+ a.equal(view(second).currentValid,true);
+ a.equal(view(second).kind,'observed');
+ a.equal(view(second+14501).currentValid,false);
+});

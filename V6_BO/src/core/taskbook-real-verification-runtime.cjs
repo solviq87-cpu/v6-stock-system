@@ -760,7 +760,7 @@ function maturedLabelsForDay(dayIdx, dates, syms, bySym, chain) {
         const bars = sessions.map(d => {
           const b = bySym.get(s.symbol).get(d);
           return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
-            knownAt: closeOf(d) + 1000, corporateAction: false, corporateActionKnownAt: closeOf(d),
+            knownAt: closeOf(d) + 1000, ...datedActionEvidence(b, d),
             declaredOriginalQuoteFirstKnownAt: Date.parse(b.knownAt),
             declaredOriginalQuoteObservedAt: Date.parse(b.observedAt),
             declaredSourceTimeRole: 'frozen-archive-replay', localReplayReceiptAt: closeOf(d) + 1000,
@@ -779,10 +779,11 @@ function maturedLabelsForDay(dayIdx, dates, syms, bySym, chain) {
         engineChecks.push({ horizon: h, symbol: s.symbol, status: w.status,
           changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
           recomputedChangePct: round(recomputed, 6),
-          arithmeticConsistent: w.status === 'observed' && finite(w.changePct)
-            ? Math.abs(w.changePct - recomputed) < 1e-8 : true,
+          // Verify raw arithmetic separately. Unknown actions cannot certify an attributed return.
+          rawChangePct: finite(w.rawChangePct) ? round(w.rawChangePct, 6) : null,
+          arithmeticConsistent: finite(w.rawChangePct) ? Math.abs(w.rawChangePct - recomputed) < 1e-8 : null,
           corporateActionEvidence: w.corporateActionEvidence ?? null,
-          corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
+          corporateActionDeclaration: 'archive-explicit-fields-only',
           engine: 'daily-pick-review.reviewOriginalPriceWindow' });
       }
     }

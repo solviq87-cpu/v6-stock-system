@@ -440,6 +440,8 @@ function persistentRecords(ctx) {
           review.candidateFingerprint !== d.trialAudit?.candidateFingerprint) continue;
       try {
         validateShadowReview(review);
+        if (!(cutoff(d.lastObservationDay) <= review.inputsObservedAt) ||
+            d.rollbackReviewSuggested !== review.rollbackReviewSuggested) continue;
         promotionReviews.push({ file: rel, review, day: d.lastObservationDay });
       } catch { /* an unverified fragment does not prove a shadow review */ }
     }
@@ -450,7 +452,9 @@ function persistentRecords(ctx) {
   try { verifySeedRegistrationMetadata({}); } catch (e) { preregRefusal = e.message; }
   try { validateShadowReview({}); } catch (e) { reviewRefusal = e.message; }
   // An executor receipt alone does not identify a daily research trial.
-  const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ report }) => {
+  const verifiedReviews = new Set(promotionReviews.map(r => r.file));
+  const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ file, report }) => {
+    if (!verifiedReviews.has(file) || report.factorPromotionReview.reviewedAt > record.observedAt) return false;
     if (report.rollbackReviewSuggested !== true || report.packFingerprint !== record.packFingerprint ||
         report.trialAudit?.candidateFingerprint !== record.candidateFingerprint ||
         hash(Object.fromEntries(Object.entries(report).filter(([key]) => key !== 'fingerprint'))) !== report.fingerprint ||
@@ -472,7 +476,7 @@ function archivePrefix(inventory, day) {
     (r.mode !== SEED_MODE || (Number.isSafeInteger(r.recordedAt) && r.recordedAt >= r.registeredAt && r.recordedAt <= at)));
   return { ...inventory, preregistrations,
     trialArchives: inventory.trialArchives.filter(({report}) => !(cutoff(report.lastObservationDay) > at)),
-    promotionReviews: inventory.promotionReviews.filter(x => cutoff(x.day) <= at),
+    promotionReviews: inventory.promotionReviews.filter(x => cutoff(x.day) <= at && x.review.reviewedAt <= at),
     rollbackReceipts: inventory.rollbackReceipts.filter(x => x.record.observedAt <= at) };
 
 }
