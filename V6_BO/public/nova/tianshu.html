@@ -5328,7 +5328,16 @@ window.TIANSHU_CLUES = [
         C35:function(){return API.system.releases()},
         C36:function(){return Promise.resolve(envelope({note:"外观与本机偏好仅本机保存（live 真实本机读取，非演示信封；不进后端、未同步云端）"},"ok"))},
         C37:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
-        C38:function(){return researchContext({day:"trade"}).then(function(ctx){
+        C38:function(){
+          function authorized(){
+            const selection=readSelection(),raw=selection.market?.raw;
+            return selection.stateRole==="edit"&&watchContext.role==="edit"&&
+              (!raw||raw.sessionRole==="edit");
+          }
+          function denied(){return envelope(null,"error",{code:"READ_ONLY",message:"请验证本人身份后读取雷达与异动"});}
+          if(!authorized())return Promise.resolve(denied());
+          return researchContext({day:"trade"}).then(function(ctx){
+          if(!authorized())return [denied()];
           return Promise.all([
             ctx.status!=="error"?
               liveGet(CFG.endpoints.radar+"?view=market-frame&day="+
@@ -5344,11 +5353,9 @@ window.TIANSHU_CLUES = [
             }),
             ctx.status!=="error"?liveGet(CFG.endpoints.radarReceiver+"?day="+
               encodeURIComponent(ctx.data.day),"radarReceiver()"):ctx,
-            // The editor-only endpoint returns locked:true for viewers. Never
-            // send that request from a public Radar view or retire its session.
-            readSelection().stateRole==="edit"&&watchContext.role==="edit"?liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()"):
-              Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"涨幅异动明细仅所有者身份可见"}))]);
+            liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()")]);
         }).then(function(r){
+            if(!authorized())return denied();
             if(r.every(function(e){return e.status==="error"}))return r[0];
             return partialEnvelope({radar:r[0].status!=="error"?r[0].data:null,
               fastMoves:r[1].status!=="error"?r[1].data:null,

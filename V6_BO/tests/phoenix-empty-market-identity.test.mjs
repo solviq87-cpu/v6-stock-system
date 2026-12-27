@@ -8,13 +8,13 @@ const html=readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'
 const start=html.indexOf('C29:async function()'),end=html.indexOf('C39:function()',start);
 assert.ok(start>0&&end>start);
 
-function cards(stateRole,raw,watchRole='edit'){
+function cards(stateRole,raw,watchRole='edit',onRead=()=>{}){
  const calls=[];
  const routes=runInNewContext('({'+html.slice(start,end)+'})',{
   readSelection:()=>({stateRole,market:{raw}}),matchedCloseMarket,
   watchContext:{role:watchRole},CFG:{endpoints:{fastMoves:'fast',abnormalMove:'private'}},
   researchContext:async()=>({status:'error'}),envelope:(data,status,error)=>({data,status,error}),
-  liveGet:async path=>{calls.push(path);return {status:'error'};}
+  liveGet:async path=>{calls.push(path);onRead(path);return {status:'error'};}
  });
  return {routes,calls};
 }
@@ -31,11 +31,24 @@ test('C29 never uses an old editor quote or cached watch identity as current edi
   assert.deepEqual(calls,[]);
  }
 });
-test('C38 checks both current authenticated role and watch permission before private details',async()=>{
- for(const [role,watchRole] of [['view','edit'],[null,'edit'],['edit','view'],['edit','edit']]){
-  const {routes,calls}=cards(role,undefined,watchRole);
-  await routes.C38();
-  assert.deepEqual(calls,role==='edit'&&watchRole==='edit'?['fast','private?max=100']:['fast']);
+test('C38 checks the owner and watch permission before any market or private read',async()=>{
+ for(const [role,watchRole,raw] of [['view','edit'],[null,'edit'],['edit','view'],['edit','edit',{sessionRole:'view'}],['edit','edit',{sessionRole:'edit'}],['edit','edit']]){
+  const {routes,calls}=cards(role,raw,watchRole);
+  const result=await routes.C38();
+  const admitted=role==='edit'&&watchRole==='edit'&&(!raw||raw.sessionRole==='edit');
+  assert.deepEqual(calls,admitted?['fast','private?max=100']:[]);
+  if(!admitted)assert.equal(result.error.code,'READ_ONLY');
+ }
+});
+test('C38 stops if the current session changes while the day or receipts are loading',async()=>{
+ for(const stage of ['day','receipts']){
+  const raw={sessionRole:'edit'};
+  const {routes,calls}=cards('edit',raw,'edit',()=>queueMicrotask(()=>{raw.sessionRole=null;}));
+  const pending=routes.C38();
+  if(stage==='day')raw.sessionRole=null;
+  const result=await pending;
+  assert.equal(result.error.code,'READ_ONLY');
+  assert.deepEqual(calls,stage==='day'?[]:['fast','private?max=100']);
  }
 });
 
