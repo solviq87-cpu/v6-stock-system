@@ -178,3 +178,36 @@ test('A25 public research factor uses the original volume contract and a dense e
  const future=fixture();future.stock.bars[21].vol=-1;
  assert.deepEqual(run(future),expected,'future values cannot contaminate the causal prefix');
 });
+
+test('FN093 matching declarations including an equivalent adjustment instant preserve values and provenance',()=>{
+  const f=fixture(),expected=run(f),meta=f.stock.factorMetadata;
+  for(const key of ['priceAdjustment','volumeAdjustment','volumeUnit','amountUnit','amountBasis'])
+    f.stock[key]=meta[key];
+  f.stock.adjustmentAsOf=Date.parse(meta.adjustmentAsOf);
+  assert.equal(expected.status,'available');
+  assert.deepEqual(run(f),expected);
+});
+
+test('FN093 conflicting stock price, share or adjustment vintage invalidates the whole observation',()=>{
+  const adjustmentAt=Date.parse(fixture().stock.factorMetadata.adjustmentAsOf);
+  for(const [key,conflict] of Object.entries({priceAdjustment:'unadjusted',volumeAdjustment:'unadjusted',
+    volumeUnit:'lots',adjustmentAsOf:adjustmentAt+1})){
+    for(const value of [conflict,null])reject(f=>f.stock[key]=value,'MIXED_BAR_METADATA');
+  }
+});
+
+test('FN093 stock amount conflicts isolate Amihud and bind the rejected declaration to the input',()=>{
+  const f=fixture(),first=run(f),hashes=new Set([first.provenance.inputSha256]);
+  for(const [key,conflict] of Object.entries({amountUnit:'wan',amountBasis:'estimated'})){
+    for(const value of [conflict,null]){
+      const g=fixture();g.stock[key]=value;
+      const r=run(g);
+      assert.equal(r.status,'partial');
+      assert.deepEqual(r.reasons,['MIXED_AMOUNT_METADATA']);
+      assert.deepEqual(r.values,{...first.values,amihud_illiq20_rmb:null});
+      assert.equal(r.canTrade,false);
+      hashes.add(r.provenance.inputSha256);
+    }
+  }
+  assert.equal(hashes.size,5);
+});

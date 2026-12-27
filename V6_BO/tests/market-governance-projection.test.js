@@ -122,3 +122,21 @@ test('WB05 rejects repeated rows from one source without confusing them with leg
  assert.equal(g.duplicateRows,1);assert.equal(g.coverage.reason,'DUPLICATE_SOURCE_ROW');
  assert.equal(g.coverage.crossSourceAgreements,0);assert.equal(g.complete,false);
 });
+
+test('MD08 a later publication cannot report two expired prices as cross-source agreement',()=>{
+ const rows=[quote(),quote('600000',{quoteSource:'tencent'})];
+ const g=project(rows,['600000'],{publishedAt:at+600001});
+ assert.equal(g.coverage.states.stale,2);assert.equal(g.coverage.covered,0);
+ assert.equal(g.coverage.crossSourceAgreements,0);assert.equal(g.complete,false);
+ assert.equal(g.verifiedIndependent,false);assert.equal(g.canTrade,false);
+});
+
+test('MD08 observed pairs expire one millisecond beyond the original quote window',()=>{
+ const rows=[quote(),quote('600000',{quoteSource:'tencent'})];
+ for(const [age,pairs] of [[15000,1],[15001,0]]){
+  const g=project(rows,['600000'],{publishedAt:at+age});
+  assert.equal(g.coverage.crossSourceAgreements,pairs);
+  assert.equal(g.coverage.covered,pairs);
+  assert.equal(g.verifiedIndependent,false);assert.equal(g.canTrade,false);assert.equal(g.canNotify,false);
+ }
+});

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node
 const {requestResearchBytes}=require('../core/research-curl-bytes');
 const cutoffArchive=require('./auction-cutoff');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
-const {timestamp,quoteTransportFailureKind}=require('../core/public-market');
+const {timestamp,quoteTransportFailureKind,tencentVolumeUnit}=require('../core/public-market');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const symbol=code=>/^(?:60|68)\d{4}$/.test(code)?'sh'+code:/^(?:00|30)\d{4}$/.test(code)?'sz'+code:null;
 const finitePositive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -13,7 +13,7 @@ const cutoff=day=>Date.parse(day+'T09:25:00+08:00');
 const wire=url=>requestResearchBytes(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
 
 // A transaction page contains a time but no date. Pair its opening print with
-// the dated minute ledger (symbol, opening price, cumulative lots and yuan).
+// the dated minute ledger (symbol, opening price, native quantity and yuan).
 // A 09:30 minute on its own can never establish a 09:25 transaction.
 function openingPrint(code,day,details,minute,knownAt){
   const id=symbol(code),source=minute?.data?.[id],at=cutoff(day);
@@ -27,12 +27,16 @@ function openingPrint(code,day,details,minute,knownAt){
   if(!line)return null;
   const [seq,time,px,,lots,yuan]=line[1].split('|',1)[0].split('/'),[minuteTime,opening,volume,amount]=first.split(/\s+/);
   const price=number(px),prev=number(quote[4]),size=number(lots),cash=number(yuan);
+  const minuteSize=number(volume),shares=tencentVolumeUnit(code)==='shares';
+  const volumeFields=shares?{volumeShares:minuteSize}:{};
   if(seq!=='0'||time!=='09:25:00'||minuteTime!=='0930'||!finitePositive(prev)||!finitePositive(price)||
     !Number.isSafeInteger(size)||size<=0||!Number.isSafeInteger(cash)||cash<=0||price!==number(quote[5])||
-    price!==number(opening)||size!==number(volume)||!finitePositive(number(amount))||
+    price!==number(opening)||!finitePositive(number(amount))||
+    (shares?(!cutoffArchive.openingUnits({code,price,lots:size,amountYuan:cash,...volumeFields})||
+      Math.abs(cash-number(amount))>1):size!==minuteSize)||
     Math.abs(cash-number(amount))>price*100||Math.abs(cash-size*100*price)>price*100)return null;
   return {code,name:quote[1].trim(),day,quoteAt:at,knownAt,price,openPct:Math.round((price/prev-1)*10000)/100,
-    amountYuan:cash,lots:size,source:'腾讯逐笔成交与当日分时'};
+    amountYuan:cash,lots:size,...volumeFields,source:'腾讯逐笔成交与当日分时'};
 }
 async function fetchPrint(code,day){
   const id=symbol(code);
@@ -63,7 +67,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
   function valid(r,day){
     const seal=['同花顺涨停聚焦','打板客连板梯队'].includes(r?.sealSource);
     const print=r?.source==='腾讯逐笔成交与当日分时'&&finitePositive(r.price)&&Number.isFinite(r.openPct)&&
-      Number.isSafeInteger(r.amountYuan)&&r.amountYuan>0&&Number.isSafeInteger(r.lots)&&r.lots>0;
+      Number.isSafeInteger(r.amountYuan)&&r.amountYuan>0&&Number.isSafeInteger(r.lots)&&r.lots>0&&cutoffArchive.openingUnits(r);
     return (seal||print)&&(!r.sealSource||seal)&&(!r.source||print)&&symbol(r.code)&&nameOk(r.name)&&r.day===day&&r.quoteAt===cutoff(day)&&
       Number.isSafeInteger(r.knownAt)&&r.quoteAt<=r.knownAt&&r.knownAt<=clock();
   }

@@ -104,9 +104,24 @@ function auditQuoteCoverage(input){
    else if(!sameObservation)conflicts.push({key,reason:'OBSERVATION_IDENTITY_CONFLICT'});
    else if(prior.sourceId===id.sourceId||
    (prior.upstreamGroup!==null&&prior.upstreamGroup===id.upstreamGroup))duplicates++;
-   else if(prior.upstreamKnown&&id.upstreamKnown)crossSourceAgreements++;
   }
   byKey.set(key,[...priors,id]);
+ }
+ // Only observed prices can corroborate one another. Give each registered
+ // upstream at most one vote per stock, batch and day, regardless of aliases.
+ for(const observations of byKey.values()){
+  if(observations.length<2)continue;
+  const votes=new Map(),counts=new Map();
+  for(const row of observations){
+   if(!row.upstreamKnown)continue;
+   const group=row.upstreamGroup;
+   const tick=row.state==='observed'?JSON.stringify([row.originClock,row.unit,row.adjust,row.price]):null;
+   votes.set(group,votes.has(group)&&votes.get(group)!==tick?null:tick);
+  }
+  for(const tick of votes.values())if(tick!==null){
+   const prior=counts.get(tick)||0;
+   crossSourceAgreements+=prior;counts.set(tick,prior+1);
+  }
  }
  const covered=new Set(identities.filter(x=>x.state==='observed'&&x.upstreamKnown).map(x=>x.symbol)).size;
  const dispatch=Array.isArray(input.dispatchLog)?input.dispatchLog:[];

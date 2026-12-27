@@ -565,23 +565,28 @@ function ablationNetGain(frame, fit, ids, horizon, business) {
     acceptedWeights, proposedWeights, score });
   // 四变体：原策略 / 简单对照 / 无该因子 / 加该因子（真实模拟/描述性，不宣称盈利）。
   const topKReturn = (weights, list) => {
-    const days = [], gross = [];
+    const days = [], gross = [], missingSelectedLabelDays = [];
     for (const p of frame.panels) {
       if (!p.targetDates[horizon]) continue;
       const s = syntheticScores(p.rows, list, fit.orientation, weights);
-      if (!s) continue;
-      const labels = s.rows.map(r => r.labels[horizon]);
-      const usable = s.scores.map((v, i) => ({ v, l: labels[i] })).filter(x => finite(x.v) && finite(x.l));
-      if (usable.length < inferMinimumPairRows()) continue;
-      const selection = RED.frozenTopKSelection(usable.map(x => x.v), Math.min(TOP_K, usable.length));
-      const r = usable.reduce((n, x, i) => n + x.l * selection.weights[i], 0) / Math.min(TOP_K, usable.length);
+      if (!s || s.scores.length < inferMinimumPairRows() || !s.scores.every(finite)) continue;
+      // Freeze the same-day membership before consulting any future outcome.
+      const k = Math.min(TOP_K, s.scores.length);
+      const selection = RED.frozenTopKSelection(s.scores, k);
+      const members = s.rows.map((row, i) => ({ row, weight: selection.weights[i] })).filter(x => x.weight > 0);
+      if (members.some(({row}) => !finite(row.labels?.[horizon]))) {
+        missingSelectedLabelDays.push(p.day);
+        continue;
+      }
+      const r = members.reduce((n, x) => n + x.row.labels[horizon] * x.weight, 0) / k;
       days.push({ day: p.day, grossReturnPct: round(r * 100, 6) });
       gross.push(r);
     }
     const costRatePerRebalance = (2 * business.candidate.feeBps + business.candidate.sellTaxBps) / 10000;
-    return { evaluatedDays: days.length, cumulativeGrossReturnPct: round(gross.reduce((s, x) => s + x, 0) * 100, 4),
-      meanGrossReturnPct: round(mean(gross) * 100), costRatePerRebalance,
-      cumulativeNetReturnPct: round((gross.reduce((s, x) => s + x, 0) - gross.length * costRatePerRebalance) * 100, 4),
+    return { evaluatedDays: days.length, ...(missingSelectedLabelDays.length ? {missingSelectedLabelDays} : {}),
+      cumulativeGrossReturnPct: !gross.length ? null : round(gross.reduce((s, x) => s + x, 0) * 100, 4),
+      meanGrossReturnPct: !gross.length ? null : round(mean(gross) * 100), costRatePerRebalance,
+      cumulativeNetReturnPct: !gross.length ? null : round((gross.reduce((s, x) => s + x, 0) - gross.length * costRatePerRebalance) * 100, 4),
       days, declaration: 'Top-K 同分边界按原模块 fractional membership；净成本用原账本费率；描述性模拟非实盘收益' };
   };
   const withoutList = ids.slice(0, Math.max(1, ids.length - 1));
@@ -755,7 +760,11 @@ function buildResearchEvidence(root) {
   const admission = admissionGate(archives, defs, frame, availableIds, cost, business);
   // 独立增益的真实裁定：需要残差 IC 稳定正、消融与净成本后仍为正、多折/多阶段稳定、过拟合门禁与正控制均不降级。
   const residualStable = residual.pairs.length > 0 && residual.pairs.every(p => p.evaluatedDays > 0 && p.meanResidualIC > 0 && !p.numericalNoiseSuspect && !p.belowEmpiricalNoiseFloor);
-  const ablationPositive = ablation.marginal.status === 'paired-evaluated' && ablation.marginal.supportedFactorIds.length === availableIds.length &&
+  const withSeries = ablation.variants.withCandidateFactor, withoutSeries = ablation.variants.withoutCandidateFactor;
+  const paired = withSeries.days.length > 0 && withSeries.days.length === withoutSeries.days.length &&
+    withSeries.days.every((v,i) => v.day === withoutSeries.days[i].day) &&
+    !withSeries.missingSelectedLabelDays && !withoutSeries.missingSelectedLabelDays;
+  const ablationPositive = paired && ablation.marginal.status === 'paired-evaluated' && ablation.marginal.supportedFactorIds.length === availableIds.length &&
     ablation.variants.withCandidateFactor.cumulativeNetReturnPct > ablation.variants.withoutCandidateFactor.cumulativeNetReturnPct &&
     ablation.variants.withCandidateFactor.cumulativeNetReturnPct > 0;
   const stableFolds = rolling.folds.length > 0 && rolling.folds.every(f => f.meanIC !== null && f.meanIC > 0) && rolling.boundaryViolations.length === 0;
@@ -779,6 +788,9 @@ function buildResearchEvidence(root) {
     rankIC: daily, training: fit, preregistration: prereg, rolling, redundancy, residual,
     ablation, cost, stability, overfitting, causality, menu, admission,
     business: { engine: 'total-taskbook-closure-runtime.cjs::businessLoop',
+      archiveWarning: business.legacyWarning,
+      fixedHorizon: { candidate: business.fixedHorizon.candidate, baseline: business.fixedHorizon.baseline,
+        cost: costStressAndDrawdown(business.fixedHorizon), performanceCertified: false },
       candidate: { totalFills: business.candidate.totalFills, buyFills: business.candidate.buyFills,
         executionMode: business.candidate.executionMode, feeTotal: business.candidate.feeTotal,
         realizedPnl: business.candidate.realizedPnl, maxDrawdownPct: business.candidate.maxDrawdownPct,

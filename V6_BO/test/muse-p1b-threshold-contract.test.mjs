@@ -80,7 +80,7 @@ test('原反例:导出自报 minSamples=1/恐慌-0.1 自证,注入后被覆盖',
 test('40.a/STR09:容量与名册时点只认注入,缺必填拒绝不回落自报', () => {
   const rows = Array.from({ length: 40 }, (_, i) => base(i, {
     code: String(600000 + i), plannedAmount: i < 20 ? 1e6 : 2e7,
-    avgDailyAmount: 1e8 }));
+    avgDailyAmount: 1e8, price: 10, limitUp: 11, limitDown: 9, volume: 1e7 }));
   const loose = { rows, ctx: { maxParticipationPct: 100, minSamples: 1 } };
   assert.equal(dispatchReconHealth('40.a', loose)
     .computed.numerator, 40);

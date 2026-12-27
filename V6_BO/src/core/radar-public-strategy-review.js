@@ -38,6 +38,10 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  // A fresh quote may predate the revision carrying a renewed rule hit.
  // firstSeenAt survives such revisions and cannot substitute for observedAt.
  if(Object.hasOwn(p,'observedAt')&&!atDay(p.observedAt))return base;
+ if(Object.hasOwn(row,'observedAt')&&(!atDay(row.observedAt)||
+    Object.hasOwn(p,'observedAt')&&p.observedAt!==row.observedAt))return {...base,familyReview:null};
+ if(Object.hasOwn(p,'firstDiscoveredAt')&&(!atDay(p.firstDiscoveredAt)||p.firstDiscoveredAt>(p.observedAt??now))||
+    Object.hasOwn(p,'firstQuoteAt')&&(!atDay(p.firstQuoteAt)||p.firstQuoteAt>(p.firstDiscoveredAt??p.observedAt??now)))return {...base,familyReview:null};
  const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
  let missing=0;
  if(raw.length&&(!str(p.strategyVersion)||Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==p.strategyVersion))

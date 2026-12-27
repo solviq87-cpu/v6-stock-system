@@ -217,7 +217,7 @@ function factorPanel(bySym, dates, syms, endIndex, minBars = 21) {
     const prefix = [];
     for (let k = Math.max(0, endIndex - minBars + 1); k <= endIndex; k++) {
       const b = m.get(dates[k]);
-      if (!b) { prefix.length = 0; break; }
+      if (!replayBarUsable(b, dates[k])) { prefix.length = 0; break; }
       prefix.push(b);
     }
     if (prefix.length !== minBars) { rows.push({ symbol: sym, values: null, unavailable: 'INSUFFICIENT_REAL_BAR_PREFIX' }); continue; }
@@ -485,7 +485,17 @@ function replayBarUsable(bar, day) {
   const known = Date.parse(bar.knownAt), observed = Date.parse(bar.observedAt);
   return known >= Date.parse(day + 'T15:00:00+08:00') && known <= observed && observed <= closeOf(day) + 1000;
 }
-function nextSessionReview(root, business, dates, bySym, syms) {
+// Missing company-action declarations are unknown. The dated WB128
+// calculation remains available for exact reproduction of its old assumptions.
+function datedActionEvidence(bar, day) {
+  const value = bar?.corporateActionKnownAt;
+  const at = Number.isSafeInteger(value) ? value : replayClockValid(value) ? Date.parse(value) : NaN;
+  if (typeof bar?.corporateAction !== 'boolean' || !Number.isSafeInteger(at) || at <= 0 ||
+      at > closeOf(day) + 1000 || !(at <= Date.parse(bar.observedAt))) return {};
+  return { corporateAction: bar.corporateAction, corporateActionKnownAt: at };
+}
+function nextSessionReview(root, business, dates, bySym, syms, { requireActionEvidence = false } = {}) {
+  const declaration = requireActionEvidence ? 'archive-explicit-fields-only' : 'archive-declared-empty-not-independent-source';
   const bu = business.candidate;
   const buys = bu.fillsDetail.filter(f => f.side === 'BUY');
   const detail = [], horizonDetail = [];
@@ -521,7 +531,8 @@ function nextSessionReview(root, business, dates, bySym, syms) {
       const b = stock.get(d);
       // 档案真实声明的原始报价首次可知时点单独保留；knownAt 是本地回看回执，不是首次可知时点。
       return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
-        knownAt: closeOf(d) + 1000, corporateAction: false, corporateActionKnownAt: closeOf(d),
+        knownAt: closeOf(d) + 1000, ...(requireActionEvidence ? datedActionEvidence(b, d) :
+          { corporateAction: false, corporateActionKnownAt: closeOf(d) }),
         declaredOriginalQuoteFirstKnownAt: Date.parse(b.knownAt), declaredOriginalQuoteObservedAt: Date.parse(b.observedAt),
         declaredSourceTimeRole: 'frozen-archive-replay', localReplayReceiptAt: closeOf(d) + 1000,
         independentSameDaySourceArchive: false };
@@ -553,16 +564,18 @@ function nextSessionReview(root, business, dates, bySym, syms) {
       catch (e) { w = { status: 'engine-error', reason: e.message }; }
       const target = sessions[days - 1], bar = bySym.get(f.code).get(target);
       const recomputed = (bar.close / f.price - 1) * 100;
-      const consistent = w.status === 'observed' && finite(w.changePct)
-        ? Math.abs(w.changePct - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : true;
-      if (!consistent) { horizonStats.find(h => h.days === days).mismatches++; arithmeticMismatches++; }
+      const comparable = finite(w.changePct) ? w.changePct : w.rawChangePct;
+      const consistent = finite(comparable)
+        ? Math.abs(comparable - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : null;
+      if (consistent === false || (w.status === 'observed' && !consistent)) { horizonStats.find(h => h.days === days).mismatches++; arithmeticMismatches++; }
       if (w.status === 'observed') horizonStats.find(h => h.days === days).observed++;
       else horizonStats.find(h => h.days === days).unavailable++;
       windows[days] = { status: w.status, targetDay: w.target ?? target,
         changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
+        rawChangePct: finite(w.rawChangePct) ? round(w.rawChangePct, 6) : null,
         targetClose: w.ohlc?.close ?? null, recomputedChangePct: round(recomputed, 6),
         corporateActionEvidence: w.corporateActionEvidence ?? null,
-        corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
+        corporateActionDeclaration: declaration,
         windowEvidenceVersion: w.windowEvidenceVersion ?? null, arithmeticConsistent: consistent };
     }
     horizonDetail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
@@ -571,10 +584,10 @@ function nextSessionReview(root, business, dates, bySym, syms) {
     if (w1.status === 'observed') observed++; else unavailable++;
     detail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
       buyPrice: f.price, targetDay: w1.targetDay, status: w1.status,
-      changePct: w1.changePct, targetClose: w1.targetClose, recomputedChangePct: w1.recomputedChangePct,
+      changePct: w1.changePct, rawChangePct: w1.rawChangePct ?? null, targetClose: w1.targetClose, recomputedChangePct: w1.recomputedChangePct,
       engine: 'daily-pick-review.reviewOriginalPriceWindow',
       corporateActionEvidence: w1.corporateActionEvidence,
-      corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
+      corporateActionDeclaration: declaration,
       windowEvidenceVersion: w1.windowEvidenceVersion, arithmeticConsistent: w1.arithmeticConsistent });
   }
   const audit = archiveDeclarationAudit(dates, syms, bySym);
@@ -585,21 +598,21 @@ function nextSessionReview(root, business, dates, bySym, syms) {
     simulatedFillsReviewed: buys.length, closedTradesNotUsedAsReview: bu.reviewCount,
     horizons: REVIEW_HORIZONS, horizonStats, horizonDetail,
     observed, unavailable, arithmeticMismatches, detail,
-    sourceIdentity: { ...audit,
+    sourceIdentity: { ...audit, corporateActionDeclaration: declaration,
       legalSourceLiveCall: false, frozenArchiveReplay: true,
       formalDecisionAdmitted: false,
-      note: '原复盘引擎的 knownAt/corporateAction:false 是本地冻结档案回看声明，不冒充当日独立源档；档案 declared knownAt/observedAt 为原始报价首次可知时点的真实声明，与回执严格分离' },
+      note: requireActionEvidence ? '只采信原档当时已有的公司行动声明，缺失时仅保留原价变化。' : '原复盘引擎的 knownAt/corporateAction:false 是本地冻结档案回看声明，不冒充当日独立源档；档案 declared knownAt/observedAt 为原始报价首次可知时点的真实声明，与回执严格分离' },
     pitReview: { mode: 'original-trading-limit-and-pit-semantics-review',
       declaredSt: audit.declaredIsSt, declaredSuspended: audit.declaredSuspended,
       declaredTradable: audit.declaredTradable, declaredCorporateAction: audit.declaredCorporateAction,
       declaredAmountCny: audit.declaredAmountCny, declaredAdjustment: audit.declaredAdjustment,
       declaredSecurityEligibility: audit.declaredSecurityEligibility,
       historicalStSuspensionCorporateAction: 'unavailable-not-declared-in-archive',
-      corporateActionEvidence: 'declared-empty-not-independent-source',
+      corporateActionEvidence: requireActionEvidence ? declaration : 'declared-empty-not-independent-source',
       priceLimitConsumer: 'V6_BO/src/core/a-share-price-limit.js::exactLimitPrices',
       priceLimitStDeclaration: 'st:false-assumed-by-original-businessLoop-not-historical-security-eligibility',
       declaration: '历史 ST/停牌/除权/公司行动与 PIT 名册资格未取得真实声明，不得用 false/空数组/回看时点冒充；成交限制仅按原 businessLoop 既有逐笔 constraintChecks 与 exactLimitPrices 结果核对' },
-    declaration: '对每笔模拟买入逐笔调用原复盘引擎价格窗口，按原任务书五期限 [1,3,5,10,20] 用真实历史未复权收盘核对后效；132 笔平仓仅为账本结果，不作为次日复盘；不补零、不拿模拟撮合冒充真实后效标签；后续交易日不足的期限如实 unavailable',
+    declaration: requireActionEvidence ? '五期限原价回看，未知公司行动时不可归因。' : '对每笔模拟买入逐笔调用原复盘引擎价格窗口，按原任务书五期限 [1,3,5,10,20] 用真实历史未复权收盘核对后效；132 笔平仓仅为账本结果，不作为次日复盘；不补零、不拿模拟撮合冒充真实后效标签；后续交易日不足的期限如实 unavailable',
   };
 }
 
@@ -826,8 +839,19 @@ function dailyLearning(root, dates, syms, bySym, split, factorIds) {
     const panel = factorPanel(bySym, dates, syms, idx);
     const futureHere = panel.rows.some(r => r.inputLastDay && r.inputLastDay > day);
     const { labels, engineChecks, forwardConsumerCalls } = maturedLabelsForDay(idx, dates, syms, bySym, chain);
-    const matured = labels.filter(l => l.status === 'observed' && finite(l.returnPct));
-    const excluded = labels.filter(l => !(l.status === 'observed' && finite(l.returnPct)));
+    // Keep both protocol receipts. Count the same security, signal and target only once.
+    const byTarget = new Map();
+    for (const label of labels) {
+      const key = JSON.stringify([label.signalId, label.symbol, label.horizon, label.targetDay]);
+      const prior = byTarget.get(key);
+      if (prior && ((prior.status === 'observed') !== (label.status === 'observed') ||
+                    prior.returnPct !== label.returnPct)) {
+        byTarget.set(key, { ...prior, status: 'protocol-conflict', returnPct: null });
+      } else if (!prior) byTarget.set(key, label);
+    }
+    const unique = [...byTarget.values()];
+    const matured = unique.filter(l => l.status === 'observed' && finite(l.returnPct));
+    const excluded = unique.filter(l => !(l.status === 'observed' && finite(l.returnPct)));
     if (futureHere || labels.some(l => l.targetDay && l.targetDay > day)) futureLeakDays++;
     // 质量（输入）与收益（成熟后验）漂移分离：两套不同真实输入，不共用数值。
     const quality = researchIds.map(id => {
@@ -930,8 +954,9 @@ function dailyLearning(root, dates, syms, bySym, split, factorIds) {
     const noFutureData = !futureHere && !labels.some(l => l.targetDay && l.targetDay > day) &&
       !engineChecks.some(c => c.status === 'engine-error');
     reports.push({ day, asOfKnownData: day, noFutureData,
-      newSamples: { maturedLabels: matured.length, forwardConsumerCalls, engineChecks: engineChecks.length,
-        signalsFrozen: preRegistration?.signalCount ?? 0, distinctHorizons: [...new Set(matured.map(l => l.horizonKind + ':' + l.horizon))].length },
+      newSamples: { protocolReceipts: labels.length, repeatedTargets: labels.length - unique.length,
+        maturedLabels: matured.length, forwardConsumerCalls, engineChecks: engineChecks.length,
+        signalsFrozen: preRegistration?.signalCount ?? 0, distinctHorizons: new Set(matured.map(l => l.horizon)).size },
       dropped: { count: excluded.length, reasons: [...new Set(excluded.map(l => l.status))], noZeroFill: true },
       patternChanges: { ...dailyPatternChanges(reports.at(-1), purification.candidateStates, effect),
         qualityShift: qualityDrift.shiftFromPreviousDay, returnShift: returnDrift.shiftFromPreviousDay },

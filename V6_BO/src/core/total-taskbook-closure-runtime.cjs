@@ -120,7 +120,9 @@ function businessLoop(root) {
     const pre = bySym.get(code).get(dates[i - 1]);
     return pre ? exactLimitPrices({ code, preClose: pre.close, st: false, asOf: dates[i] }) : null;
   }
-  function run(useSignal) {
+  // WB127/128 are immutable replay contracts. Re-run both on the same
+  // bars and ledger. Never use a terminal liquidation as a fixed-horizon exit.
+  function run(useSignal, liquidateAtEnd) {
     const ledger = createPaperOrderLedger({ initialCash, feeBps, sellTaxBps, lotSize });
     const pending = new Map(), constraints = [], constraintChecks = [], reviews = [], equity = [], signals = [];
     const check = (code, day, side, name, passed, reason) => {
@@ -140,10 +142,10 @@ function businessLoop(root) {
       const day = dates[i];
       if (first) first = false; else ledger.advanceTradingDay(day);
       for (const [code, pos] of [...pending]) {
-        if (pos.sellDay > day) continue;
+        if (pos.sellDay == null || pos.sellDay > day) continue;
         const bar = bySym.get(code).get(day), lim = limitFor(code, i), oc = priceToTickCents(bar.open);
         if (lim?.status === 'ok' && isLimitDown(oc, lim.limitDownCents)) {
-          pos.sellDay = dates[Math.min(i + 1, dates.length - 1)];
+          pos.sellDay = dates[i + 1] ?? null;
           check(code, day, 'SELL', 'limit-down-no-execution-deferred', false, '跌停不可成交，顺延下一交易日');
           continue;
         }
@@ -190,7 +192,7 @@ function businessLoop(root) {
           ledger.fill(oid, { quantity: shares, price: bar.open, tradingDay: day });
         } catch (e) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'ledger-rejected:' + e.message }); continue; }
         const buy = receipt(oid, 'BUY', c.sym, shares);
-        pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buy, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
+        pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buy, mom: c.mom, sellDay: dates[i + holdDays] ?? (liquidateAtEnd ? dates.at(-1) : null) });
       }
       const snap = ledger.snapshot();
       let marketValue = 0;
@@ -209,6 +211,10 @@ function businessLoop(root) {
     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
     return {
       useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
+      exitPolicy: liquidateAtEnd ? 'legacy-end-of-archive' : 'full-sessions-only',
+      earlyExitCount: reviews.filter(t => t.holdDays < holdDays).length,
+      openAtEnd: [...pending].map(([code, p]) => ({ code, buyDay: p.buyDay, shares: p.shares,
+        sessionsHeld: dates.length - 1 - dates.indexOf(p.buyDay), realizedPnl: null })),
       executionMode: 'paper-simulated', fillsAreRealTrades: false,
       simulatedFillDeclaration: fills.length + ' 笔为 createPaperOrderLedger 在真实历史未复权日线上的模拟撮合，明确非真实成交、非实盘、非券商回执',
       sampleDays: dates.length - split, firstDay: dates[split], lastDay: dates[dates.length - 1],
@@ -232,7 +238,18 @@ function businessLoop(root) {
       descriptiveOnly: true, formalWeightsChanged: false,
     };
   }
-  const candidate = run(true), baseline = run(false);
+  const candidate = run(true, true), baseline = run(false, true);
+  const fixed = run(true, false), control = run(false, false);
+  if (fixed.earlyExitCount || control.earlyExitCount || !fixed.auditOk || !control.auditOk)
+    throw Error('持有期或账本对账失败');
+  const review = VERIFY.nextSessionReview(root, { candidate: fixed }, dates, bySym, syms, { requireActionEvidence: true });
+  const fixedHorizon = {
+    mode: 'historical-paper-full-sessions', candidate: fixed, baseline: control,
+    nextSessionReview: review, canTrade: false, productionWeightsChanged: false,
+    performanceCertified: false,
+    limitations: ['未到期或未成交的头寸保留期末估值，未实现损益不计入平仓。',
+      '模拟价格未复权。历史除权、停牌、ST 与适用前收未全部核准，不用于真实收益或策略归因。']
+  };
   const delta = {
     realizedPnlDiff: round(candidate.realizedPnl - baseline.realizedPnl, 2),
     finalEquityDiff: round(candidate.finalEquity - baseline.finalEquity, 2),
@@ -253,10 +270,12 @@ function businessLoop(root) {
   const nextSessionReview = VERIFY.nextSessionReview(root, { candidate }, dates, bySym, syms);
   return {
     mode: 'real-history-sample-out-of-sample-paper-closure',
+    fixedHorizon, preferredReview: 'fixedHorizon', historicalContract: 'WB127-WB128',
+    legacyWarning: '原档在样本末日尝试提前平仓，且按无公司行动假设复算。仅用于历史对账。三日口径见 fixedHorizon。',
     nextSessionReview,
     inputArchive: evidence(root, REAL_INPUT),
     source: input.source, provider: input.provider, priceBasis: 'unadjusted',
-    candidateRule: '研究候选：20日跳过末5日动量排序前3 → 次日开盘限价买入 → T+1 后可卖 → 持有3个交易日卖出；不是正式策略、不晋级、不改正式权重/阈值',
+    candidateRule: '研究回放按20日跳过末5日动量排序取前3，次日开盘限价买入。原档持有3日或至样本末日，固定期限回放须足3个交易日。',
     candidate, baseline, independentGain: delta, counterEvidence: contra,
     nextDayReview: { engine: 'daily-pick-review.reviewOriginalPriceWindow',
       simulatedFillsReviewed: nextSessionReview.simulatedFillsReviewed,

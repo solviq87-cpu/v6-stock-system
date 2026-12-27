@@ -13,6 +13,13 @@ function cutoffAt(day){
  const at=Date.parse(day+'T09:25:00+08:00');
  return clock(at)&&dayAt(at)===day?at:null;
 }
+// Tencent opening detail is displayed in lots. STAR minute ledgers preserve shares.
+// Keep the source lot field intact. Validate exact shares using the matched opening price and whole-yuan receipt.
+function openingUnits({code,volumeShares,lots,price,amountYuan}){
+ if(require('../core/public-market').tencentVolumeUnit(code)!=='shares')return volumeShares===undefined;
+ return Number.isSafeInteger(volumeShares)&&volumeShares>0&&Math.round(volumeShares/100)===lots&&
+   Math.abs(volumeShares*price-amountYuan)<=1;
+}
 function validate(data,day){
  const at=cutoffAt(day);
  if(at===null||!data||data.schema!==1||data.day!==day||data.cutoffAt!==at||!clock(data.recordedAt)||data.recordedAt<at||dayAt(data.recordedAt)!==day||
@@ -32,7 +39,7 @@ function validate(data,day){
   if(!common(row)||row.quoteAt!==at||seen.has(row.code))return false;
   seen.add(row.code);
   const seal=['同花顺涨停聚焦','打板客连板梯队'].includes(row.sealSource);
-  const print=row.source==='腾讯逐笔成交与当日分时'&&positive(row.price)&&Number.isFinite(row.openPct)&&Number.isSafeInteger(row.amountYuan)&&row.amountYuan>0&&Number.isSafeInteger(row.lots)&&row.lots>0;
+  const print=row.source==='腾讯逐笔成交与当日分时'&&positive(row.price)&&Number.isFinite(row.openPct)&&Number.isSafeInteger(row.amountYuan)&&row.amountYuan>0&&Number.isSafeInteger(row.lots)&&row.lots>0&&openingUnits(row);
   if(!(seal||print)||row.sealSource&&!seal||row.source&&!print||
     ['printKnownAt','sealKnownAt'].some(k=>row[k]!=null&&(!clock(row[k])||row[k]<at||row[k]>row.knownAt)))return false;
  }
@@ -79,4 +86,4 @@ function cutoffSummary(record){
   indicativeRecords:record.indicative.length,finalEvidenceCount:record.finalEvidence.length,firstObservedAt:record.firstObservedAt,
   scope:'observed-securities-only',qualifiedCandidates:null};
 }
-module.exports={load,freeze,cutoffSummary};
+module.exports={load,freeze,cutoffSummary,openingUnits};

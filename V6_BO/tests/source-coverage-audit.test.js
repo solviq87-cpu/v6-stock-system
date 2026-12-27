@@ -245,3 +245,39 @@ test('WB08 calendar evidence is cached per operation and bounded without crossin
  const nextOperation=createQuoteEvidenceContext();assert.equal(nextOperation.calendars.size,0);
  assert.ok(quoteIdentity(base,nextOperation));assert.equal(nextOperation.calendars.size,1);
 });
+
+test('MD08 matching absences never corroborate a price',()=>{
+ for(const state of ['unknown','stale','legal-close','true-zero']){
+  const a={...base,price:undefined,state};
+  const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[a,{...a,sourceId:'sina'}]});
+  assert.equal(r.covered,0);assert.equal(r.crossSourceAgreements,0);
+  assert.equal(r.missing,1);assert.equal(r.complete,false);
+ }
+});
+
+test('MD08 repeated aliases cannot multiply upstream pairs or outvote a conflict',()=>{
+ const count=rows=>auditQuoteCoverage({denominator:1,roster:['000001'],rows});
+ const a={...base,sourceId:'tencent'},alias={...a,sourceId:'easyquotation-tencent'},b={...base,sourceId:'sina'};
+ for(const rows of [[a,alias,b],[b,alias,a],[a,b,alias]]){
+  const r=count(rows);
+  assert.equal(r.duplicates,1);assert.equal(r.crossSourceAgreements,1);
+  assert.equal(r.complete,false);assert.equal(r.reason,'DUPLICATE_SOURCE_ROW');
+ }
+ const conflict=count([a,b,{...alias,price:11}]);
+ assert.equal(conflict.reason,'SOURCE_CONFLICT');assert.equal(conflict.crossSourceAgreements,0);
+ assert.equal(count([a,b,base]).crossSourceAgreements,3);
+});
+
+test('MD08 conflicting aliases invalidate only their own upstream even if repeated last',()=>{
+ const tencent={...base,sourceId:'tencent'},sina={...base,sourceId:'sina'};
+ for(const change of [{price:10.51},{originClock:'2026-12-23T09:30:01+08:00'},{unit:'HKD'},
+    {adjust:'qfq'},{state:'stale',price:null}]){
+  const alias={...tencent,sourceId:'easyquotation-tencent',...change};
+  for(const rows of [[tencent,base,alias,sina,tencent],[alias,tencent,tencent,sina,base]]){
+   const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows});
+   assert.equal(r.reason,'SOURCE_CONFLICT');assert.equal(r.complete,false);
+   assert.equal(r.crossSourceAgreements,1); // eastmoney and sina still match
+   assert.equal(r.canTrade,false);
+  }
+ }
+});

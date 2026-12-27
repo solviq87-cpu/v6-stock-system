@@ -940,6 +940,21 @@ body.desk .idx-item .vl{font-size:19px}
  body.desk .mode-switch button{padding-inline:5px}
  body.desk .cap-market-state{max-width:8em}
 }
+
+/* Keep status and retry text inside the same 44px control. */
+body.mobi .mode-pill .mp-text{display:none}
+body.mobi .mode-pill{padding:5px 8px}
+body.mobi .refresh-capsule{display:grid;grid-template-columns:auto auto;justify-items:center;align-content:center;gap:0 4px;padding-inline:4px}
+body.mobi .refresh-capsule :is(.cap-status-dot,.cap-chev,.cap-sep){display:none}
+body.mobi .refresh-capsule .cap-state{grid-column:1/-1}
+body.mobi .brandrow{padding-inline:5px;gap:3px}
+@media(max-width:399px){
+ body.mobi .brand b{display:block}
+}
+@media(min-width:900px) and (max-width:1160px){
+ body.desk .refresh-capsule{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 6px;justify-items:center}
+ body.desk .refresh-capsule :is(.cap-status-dot,.cap-chev){display:none}
+}
 </style>
 </head>
 <body class="booting">
@@ -2481,6 +2496,21 @@ window.TIANSHU_CLUES = [
       if(status===409||body?.status==="snapshot-changed")
         return failure("CONFLICT","数据批次已变化，请重新读取",false,
           body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
+      // Preserve only the documented research refusal fields after access checks.
+      if(path===CFG.endpoints.learningRuntime&&body?.ok===false&&
+        (body.httpStatus==null||body.httpStatus===status)&&
+        (status===422&&body.reason==="invalid-evidence"||
+         status===503&&["busy","paused","capacity-unavailable","worker-error","worker-exit","timeout","start-failed"].includes(body.reason))){
+        const c=body.capacity,p=body.lastSuccessfulCheck;
+        const capacity=c?.scope==="declared-worker-v8-old-generation-only"&&c.hostCapacityCertified===false&&
+          [c.active,c.maxWorkers,c.declaredOldGenerationSizeMb].every(n=>Number.isSafeInteger(n)&&n>=0)&&c.active<=c.maxWorkers&&typeof c.paused==="boolean"?
+          {scope:c.scope,active:c.active,maxWorkers:c.maxWorkers,declaredOldGenerationSizeMb:c.declaredOldGenerationSizeMb,
+           hostCapacityCertified:false,paused:c.paused}:null;
+        const lastSuccessfulCheck=Number.isSafeInteger(p?.checkedAt)&&p.checkedAt>0&&p.checkedAt<=Date.now()&&
+          ["research-preflight","model-digest"].includes(p.kind)?{checkedAt:p.checkedAt,kind:p.kind}:null;
+        return failure("PREFLIGHT_REFUSED","研究预检未完成",false,
+          {ok:false,reason:body.reason,capacity,lastSuccessfulCheck});
+      }
       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
       // The matches store has no scan counters until its first publication.
       // Its two negative receipts must not be confused with an empty page.
@@ -3544,6 +3574,10 @@ window.TIANSHU_CLUES = [
       return summary.positionPct===0&&summary.market===0&&summary.profit===0?{marks,warnings:0}:unknown;
     for(const item of items){
       const q=item.quoteQuality;
+      // The producer already withdrew this mark. Keep other stocks' valid
+      // stops. An incomplete declaration still has no portfolio exposure.
+      if(book.valuationStatus==="incomplete"&&item.price===null&&item.market===null&&
+         item.valuationOnly===true&&q?.canNotify===false&&q.canTrade===false)continue;
       if(q&&(q.quoteAt>now||q.receivedAt>now||q.receivedAt<q.quoteAt))return unknown;
     }
     if(!marks.expiresAt)return {marks,warnings:null};
@@ -6392,7 +6426,7 @@ function renderCapsule(){
   $("#capSector").textContent=chSector.fetching?"…":Math.ceil(chSector.left);
   $("#capMarket").textContent=chMarket.fetching?"…":Math.ceil(chMarket.left);
   var state="",cls="refresh-capsule"+(cap.classList.contains("open")?" open":"");
-  $("#capKeyLabel").textContent=chKey.fails&&!paused?"重点重试":"重点";
+  $("#capKeyLabel").textContent=chKey.fails&&!paused&&!document.body.classList.contains("mobi")?"重点重试":"重点";
   if(receiptAhead()){cls+=" failed";state="行情时点异常"}
   else if(chKey.fetching)state="读取中";
   else if(chKey.fails){cls+=" failed";state=paused?"读取失败":"拉取失败 · 重试"}
@@ -6480,7 +6514,7 @@ function chanRender(c){
     $("#radarStamp").textContent=paused?"本地展示已暂停":!isLive()?"盯盘中 · "+c.period+" 秒":
       c.fails?"读取失败 · 等待重试":_mkt.trading!==true?"非实时 · 仅供回看":"页面读取间隔 "+c.period+" 秒";
   }else{
-    c.sub.textContent=c.fails?"读取失败，等待重试":"上次成功 "+(c.lastOk?clock(c.lastOk):"—")+" · 年龄 "+Math.floor(c.age)+" 秒";
+    c.sub.textContent=c.fails?"读取失败，等待重试":c.lastOk?"上次成功 "+clock(c.lastOk)+" · 年龄 "+Math.floor(c.age)+" 秒":"无成功记录 · 年龄未知";
   }
   renderCapsule();
 }

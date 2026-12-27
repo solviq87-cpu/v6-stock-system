@@ -119,3 +119,32 @@ test('frozen C04 uses verified next-close fractions only and never substitutes l
  assert.equal(auctionCardRow(s,'unknown',o).aucPrice,null);
  assert.equal(auctionCardRow({...s,date:'20260230'}),null);
 });
+
+test('Opening followup preserves precise STAR volume and rejects mismatched volume fields',async t=>{
+ const fs=await import('node:fs'),path=await import('node:path'),os=await import('node:os');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'star-auction-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const code='688002',day='2026-12-21',at=Date.parse(day+'T09:34:00+08:00');
+ const when=Date.parse(day+'T09:21:00+08:00');
+ const signal={code,date:'20261221',auctionSignalEvidence:{status:'observed-unverified',phase:2,
+   kind:'indicative-reference',source:'tencent-auction',price:121.9,quoteAt:when,receivedAt:when+1000,
+   observedAt:when+2000,recordedAt:when+3000}};
+ const q={code,tradeDate:day,quoteSource:'tencent',priceBasis:'unadjusted',
+   quoteAt:at-5000,receivedAt:at-3000,price:122,open:121.9,preClose:122.86};
+ const p={code,day,quoteAt:Date.parse(day+'T09:25:00+08:00'),knownAt:at-60000,price:q.open,
+   source:'腾讯逐笔成交与当日分时',amountYuan:2403259,lots:197,volumeShares:19715,
+   openPct:Math.round((q.open/q.preClose-1)*10000)/100};
+ const read=entry=>{
+  fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify([entry]));
+  return projection.auctionFollowups([signal],{stocks:[q],stocksAt:at,stocksVersion:'a'.repeat(64)},at,dir)[0];
+ };
+ const result=read(p);
+ assert.equal(result.status,'historical-observation');
+ assert.equal(result.matchedPrint.volumeShares,19715);
+ const render=point=>arFollowup((tag,attrs,...children)=>({text:children.filter(Boolean).map(x=>x.text??x).join(' ')}),signal,point,String,true);
+ assert.match(render(result).text,/19715 股（197.15 手/);
+ for(const volumeShares of [undefined,19700,19714,19715.1]){
+  assert.equal(read({...p,volumeShares}).reason,'print-conflict');
+  assert.match(render({...result,matchedPrint:{...result.matchedPrint,volumeShares}}).text,/不符/);
+ }
+});

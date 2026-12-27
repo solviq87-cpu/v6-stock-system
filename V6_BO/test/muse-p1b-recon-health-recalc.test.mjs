@@ -59,7 +59,11 @@ test('13.a 涨停:limitFill复算买不进,自报fillable矛盾拒绝,千股口�
   assert.equal(r.status,'recalculated-unclaimed');
   assert.equal(r.computed.metrics.limitUpCount,6);
   assert.equal(r.computed.metrics.isThousandLimitUp,false);
-  assert.equal(r.computed.numerator,3); // 命中4中3只涨停无量买不进
+  assert.equal(r.computed.numerator,3); // 无量三只，触限有量一只单列未知
+  assert.equal(r.computed.denominator,3);
+  assert.equal(r.computed.metrics.hitCount,4);
+  assert.equal(r.computed.metrics.unknownFillHitCount,1);
+  assert.equal(r.computed.metrics.fillableHitCount,0);
   const lie=rs.map((x,i)=>i===0?{...x,fillable:true}:x);
   assert.equal(recalcReconHealth9('13.a',
     {rows:lie,ctx:{tradeDate:'2026-12-18'}}).status,'rejected');
@@ -89,9 +93,20 @@ test('40.a 容量:参与率金额复算,声称不符与超门槛不可执行',()
   const rs=rows(40,i=>({code:code(i),plannedAmount:i<20?1e6:2e7,
     avgDailyAmount:1e8,floatMarketCap:5e9}));
   const r=recalcReconHealth9('40.a',{rows:rs,ctx:{maxParticipationPct:5}});
-  assert.equal(r.status,'recalculated-unclaimed');
-  assert.equal(r.computed.numerator,20); // 1%可执行,20%超门槛
+  assert.equal(r.status,'insufficient-samples');
+  assert.equal(r.computed.numerator,0);
+  assert.equal(r.computed.denominator,20);
+  assert.equal(r.computed.metrics.participationEligibleCount,20);
+  assert.equal(r.computed.metrics.ineligibleCount,20);
+  assert.equal(r.computed.metrics.unknownCount,20);
+  assert.equal(r.computed.metrics.coveragePct,50);
   assert.equal(r.computed.metrics.buckets['>5%'].n,20);
+  const priced=rs.map(r=>({...r,price:10,limitUp:11,limitDown:9,volume:1200}));
+  const available=recalcReconHealth9('40.a',{rows:priced,ctx:{maxParticipationPct:5}});
+  assert.equal(available.status,'recalculated-unclaimed');
+  assert.equal(available.computed.numerator,20);
+  assert.equal(available.computed.denominator,40);
+  assert.equal(available.computed.metrics.coveragePct,100);
   const lie=rs.map((x,i)=>i===0?{...x,participationPct:9}:x);
   assert.equal(recalcReconHealth9('40.a',
     {rows:lie,ctx:{maxParticipationPct:5}}).status,'rejected');
@@ -167,4 +182,64 @@ test('后台只读接口适配:注入导出才算,缺导出如实unknown,未知�
   const bad=await h({query:{id:'FN022'}});
   assert.equal(bad.ok,false);assert.equal(bad.state,'rejected');
   assert.throws(()=>createReconHealthReadHandler(null));
+});
+
+test('触限有量不能证明本单可成交，双向越界拒绝',async()=>{
+  const {limitFill}=await import('../public/nova/takeover-04.mjs');
+  assert.deepEqual(limitFill('buy',14.51,14.51,11.87,14673600),
+    {fillable:null,reason:'limit-up-queue-unconfirmed'});
+  assert.deepEqual(limitFill('sell',9,11,9,1200),
+    {fillable:null,reason:'limit-down-queue-unconfirmed'});
+  for(const side of ['buy','sell']){
+    assert.equal(limitFill(side,10,11,9,1200).fillable,true);
+    assert.equal(limitFill(side,8.99,11,9,1200).fillable,false);
+    assert.equal(limitFill(side,11.01,11,9,1200).fillable,false);
+  }
+  const rs=rows(1,i=>({code:'000158',tradeDate:'2024-10-08',
+    atLimitUp:true,hit:true,price:14.51,limitUp:14.51,limitDown:11.87,volume:14673600}));
+  const r=recalcReconHealth9('13.a',{rows:rs,ctx:{tradeDate:'2024-10-08'}});
+  assert.equal(r.computed.numerator,0);
+  assert.equal(r.computed.denominator,0);
+  assert.equal(r.computed.ratePct,null);
+  assert.equal(r.computed.metrics.unknownFillHitCount,1);
+});
+
+test('13.a 与 40.a 缺价量或触限有量均未知，零成交另列',()=>{
+  for(const id of ['13.a','40.a']){
+    const ctx={tradeDate:'2026-12-25',maxParticipationPct:5};
+    const run=extra=>recalcReconHealth9(id,{ctx,rows:rows(1,i=>({code:'002101',tradeDate:ctx.tradeDate,
+      plannedAmount:1066,avgDailyAmount:1e8,hit:true,atLimitUp:true,price:10.66,limitUp:10.66,
+      limitDown:8.72,volume:14620600,...extra}))});
+    for(const data of [{},{price:null},{price:undefined},{limitUp:null},{limitUp:undefined},
+                        {volume:undefined},{volume:null}]){
+      const r=run(data);
+      assert.equal(r.computed.denominator,0);
+      assert.equal(r.computed.ratePct,null);
+    }
+    const none=run({volume:0}).computed;
+    assert.equal(none.denominator,1);
+    assert.equal(none.numerator,id==='13.a'?1:0);
+  }
+});
+
+test('12.a 与 ACT15 不把缺量、相反方向触限或未知声称当已执行',async()=>{
+  const {limitFill}=await import('../public/nova/takeover-04.mjs');
+  const {semanticHandlerFor}=await import('../public/nova/muse-wiring-semantics.mjs');
+  const {C329_BINDINGS}=await import('../public/nova/muse-wiring-runtime.mjs');
+  const run=semanticHandlerFor(C329_BINDINGS.find(x=>x.id==='12.a'));
+  for(const side of ['buy','sell']){
+    assert.equal(limitFill(side,10,11,9,0).fillable,false);
+    for(const [price,volume] of [[9,100],[11,100],[10,null],[10,undefined]]){
+      const q={side,price,volume,limitUp:11,limitDown:9};
+      assert.equal(limitFill(side,price,11,9,volume).fillable,null);
+      assert.equal(run(q).state,'missing');
+    }
+  }
+  const {MOD050810_SPECS:{ACT15}}=await import('../public/nova/muse-semantics-mod050810.mjs');
+  for(const claim of [true,false,null]){
+    const orders=['desktop','mobile'].flatMap(client=>[
+      {client,orderId:'a',ruleSet:'A',side:'buy',price:11,limitUp:11,limitDown:9,volume:200,claimedFillable:claim},
+      {client,orderId:'b',ruleSet:'B',side:'sell',price:10,limitUp:11,limitDown:9,volume:200,claimedFillable:true}]);
+    assert.equal(ACT15.check(ACT15,{orders}).state,'missing');
+  }
 });

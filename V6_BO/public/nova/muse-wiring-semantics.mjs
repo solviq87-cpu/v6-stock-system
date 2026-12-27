@@ -507,6 +507,8 @@ const CUSTOM = {
   '12.a': V('partial', (s, p) => {
     if (!['buy', 'sell'].includes(p.side) || !fin(p.price)) return missing(s, ['side', 'price', 'limitUp', 'limitDown', 'volume']);
     const r = T4.limitFill(p.side, p.price, p.limitUp, p.limitDown, p.volume);
+    if (r.reason === 'input-invalid') return rejected(s, '限价或成交量无效', r);
+    if (r.fillable === null) return result(s, 'missing', '价量或成交依据不足，暂不放行', r);
     return result(s, 'executed', r.fillable ? '可成交判定通过' : `不可成交：${r.reason}`, r);
   }),
   C09: V('partial', (s, p) => {

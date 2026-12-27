@@ -118,10 +118,12 @@ function readMatchedPrints(directory,day,wanted,now){
      !Number.isSafeInteger(knownAt)||!Number.isSafeInteger(r.knownAt)||knownAt<at||knownAt>r.knownAt||r.knownAt>now||
      aShareCalendarDate(knownAt)!==day||!Number.isFinite(r.price)||r.price<=0||!Number.isFinite(r.openPct)||
      !Number.isSafeInteger(r.lots)||r.lots<=0||!Number.isSafeInteger(r.amountYuan)||r.amountYuan<=0||
+     !require('../research/auction-cutoff').openingUnits(r)||
      Math.abs(r.amountYuan-r.lots*100*r.price)>100*r.price||!require('./quote-observation-view').retainableQuote(r)){
     byCode.set(r.code,null);continue;
   }
-  byCode.set(r.code,{source:r.source,quoteAt:at,knownAt,price:r.price,lots:r.lots,amountYuan:r.amountYuan,openPct:r.openPct});
+  byCode.set(r.code,{source:r.source,quoteAt:at,knownAt,price:r.price,lots:r.lots,
+    ...(r.volumeShares===undefined?{}:{volumeShares:r.volumeShares}),amountYuan:r.amountYuan,openPct:r.openPct});
  }
  return byCode;
 }

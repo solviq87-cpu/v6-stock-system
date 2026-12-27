@@ -177,6 +177,10 @@ function followupObservation(h,row,f,dateTime,detail){
     f.open===print.price&&print.quoteAt===Date.parse(f.day+'T09:25:00+08:00')&&
     Number.isSafeInteger(print.knownAt)&&print.knownAt>=print.quoteAt&&print.knownAt<openAt+52200000&&
     Number.isSafeInteger(print.lots)&&print.lots>0&&Number.isSafeInteger(print.amountYuan)&&print.amountYuan>0&&
+    (/^68[89]\d{3}$/.test(f.code)
+      ?Number.isSafeInteger(print.volumeShares)&&print.volumeShares>0&&Math.round(print.volumeShares/100)===print.lots&&
+        Math.abs(print.volumeShares*f.open-print.amountYuan)<=1
+      :print.volumeShares===undefined)&&
     Math.abs(print.amountYuan-print.lots*100*f.open)<=100*f.open&&Math.round(gap*100)/100===print.openPct:
     e?.phase===3&&f.open===e.price&&f.source===e.source;
   if(!row||!/^\d{6}$/.test(row.code)||typeof row.date!=='string'||typeof f.day!=='string'||
@@ -200,7 +204,8 @@ function followupObservation(h,row,f,dateTime,detail){
     f.price<f.open?'低于开盘价':f.price>f.open?'高于开盘价':'与开盘价持平';
   return h('div',{'data-auction-followup':f.code},
     print&&h('p',{},'09:25 成交 '+print.price+' 元 · 逐笔取得 '+dateTime(print.knownAt)),
-    print&&detail&&h('p',{},print.source+' · '+print.lots+' 手 · '+print.amountYuan+' 元 · 合并可知 '+dateTime(f.availableAt)),
+    print&&detail&&h('p',{},print.source+' · '+(print.volumeShares===undefined?print.lots+' 手':
+      print.volumeShares+' 股（'+print.volumeShares/100+' 手，逐笔显示 '+print.lots+' 手）')+' · '+print.amountYuan+' 元 · 合并可知 '+dateTime(f.availableAt)),
     h('p',{},'历史观察 · '+dateTime(f.quoteAt)+' · '+f.price+' 元 · 较开盘 '+f.fromOpenPct.toFixed(2)+'%'),
     detail&&h('p',{},'距09:30已过'+elapsed+' · '+observation+' · 较昨收 '+((f.price/f.preClose-1)*100).toFixed(2)+'%'),
     detail&&h('p',{},'昨收 '+f.preClose+' 元 · 开盘 '+f.open+' 元 · 开盘涨跌幅 '+f.openingGapPct.toFixed(2)+'%'),

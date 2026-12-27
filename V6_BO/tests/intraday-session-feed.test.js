@@ -131,3 +131,22 @@ test('Sina label mismatch excludes only its own symbol even after a valid row',(
  const raw=Buffer.from(row('sh000001',sh)+row('sz399001',sz)+row('sh000001',sz),'latin1');
  assert.deepEqual(sinaIndices(raw,readAt).map(x=>x.code),['0.399001']);
 });
+
+test('STAR detail is in whole lots while dated opening minute is in shares, including odd lots',()=>{
+ const stock='688002',target='sh'+stock;
+ const payload=datedMinute(),src=payload.data.sh600001;
+ const quote=src.qt.sh600001;
+ Object.assign(quote,{2:stock,4:'122.86',5:'121.90'});
+ payload.data={[target]:{data:{date:'20261123',data:['0930 121.90 19715 2403259.00']},qt:{[target]:quote}}};
+ const detail='v_detail_data_sh688002=[0,"0/09:25:00/121.90/0.40/197/2403259/B"];';
+ const p=openingPrint(stock,day,detail,payload,readAt);
+ assert.equal(p.volumeShares,19715);assert.equal(p.lots,197);
+ assert.equal(p.amountYuan,2403259);assert.equal(p.knownAt,readAt);
+ for(const bad of [detail.replace('/197/','/198/'),detail.replace('09:25:00','09:25:01'),detail.replace('2403259','2403256')])
+  assert.equal(openingPrint(stock,day,bad,payload,readAt),null);
+ for(const volume of ['197','19700','19714','19715.1']){
+  const x=structuredClone(payload);
+  x.data[target].data.data[0]='0930 121.90 '+volume+' 2403259.00';
+  assert.equal(openingPrint(stock,day,detail,x,readAt),null);
+ }
+});

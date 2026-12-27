@@ -1,5 +1,5 @@
 import {h,dateTime,format,percent} from './ui.js';
-import {createRadarCohortPanel} from './radar-cohort-view.mjs';
+import {createRadarCohortPanel,radarWeekend} from './radar-cohort-view.mjs';
 // Read only the original dedicated public receipts. No new ranking or polling.
 const count=v=>Number.isSafeInteger(v)&&v>=0;
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
@@ -231,7 +231,33 @@ function publicRevisionKnown(row,d,now){
  const parts=Array.isArray(row?.sourceConclusions)?row.sourceConclusions.filter(x=>x?.scope==='public'):[];
  if(parts.length!==1||!time(now))return false;
  const p=parts[0];
- return !Object.hasOwn(p,'observedAt')||time(p.observedAt)&&p.observedAt<=now&&chinaDay(p.observedAt)===d;
+ const single=row.sourceConclusions.length===1;
+ const observed=p.observedAt??(single?row.observedAt:null)??now;
+ const known=(t,limit)=>time(t)&&t<=limit&&chinaDay(t)===d;
+ if(single&&Object.hasOwn(row,'observedAt')&&
+    (!known(row.observedAt,now)||Object.hasOwn(p,'observedAt')&&row.observedAt!==p.observedAt))return false;
+ if(Object.hasOwn(p,'observedAt')&&!known(p.observedAt,now)||
+    Object.hasOwn(p,'firstDiscoveredAt')&&!known(p.firstDiscoveredAt,observed)||
+    Object.hasOwn(p,'firstQuoteAt')&&!known(p.firstQuoteAt,p.firstDiscoveredAt??observed))return false;
+ // A projected confirmation cannot override the source evidence still in the same receipt.
+ const rules=row?.publicStrategyReview?.rules;
+ if(!Object.hasOwn(p,'strategyEvidence')||!Array.isArray(rules))return true;
+ if(!Array.isArray(p.strategyEvidence)||p.strategyEvidence.length>24||rules.length>24)return false;
+ return rules.every(x=>{
+  if(x?.state!=='current-source-time-aligned')return true;
+  const hits=p.strategyEvidence.filter(h=>h?.id===x.id);
+  if(!hits.length||p.strategyVersion!==x.version||Object.hasOwn(p,'kind')&&p.kind!=='observed')return false;
+  // Merged headers can belong to a private watch. Compare public hits only
+  // with the public projection, never an unrelated private confirmation.
+  if(single&&(Object.hasOwn(row,'currentValid')&&row.currentValid!==true||
+     Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==x.version||
+     Object.hasOwn(row,'currentPrice')&&x.price!=null&&row.currentPrice!==x.price||
+     Object.hasOwn(row,'currentQuoteAt')&&row.currentQuoteAt!==x.quoteAt||
+     Object.hasOwn(row,'currentQuoteSource')&&row.currentQuoteSource!==x.source))return false;
+  return hits.every(h=>h.version===x.version&&h.source===x.source&&h.quoteAt===x.quoteAt&&
+   known(h.quoteAt,observed)&&known(h.firstSeenAt,observed)&&
+   (x.price==null||x.price===h.price)&&['code','symbol'].every(k=>!Object.hasOwn(h,k)||h[k]===row.code));
+ });
 }
 export function strategyReadout(row,d,now){
  if(!Array.isArray(row?.sourceConclusions)||!row.sourceConclusions.some(x=>x?.scope==='public'))return [];
@@ -298,7 +324,7 @@ export function publicReadoutClocks(radar,now){
  const p=radar?.scanProgress,out=[];
  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&recent(p.work?.reportedAt,now))out.push(p.work.reportedAt);
  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&p.publicationCoverage&&recent(p.publicationCoverage.receivedAt,now)&&publicationCoverageLines(p.publicationCoverage,radar.day,radar.asOf,now).length>1)out.push(p.publicationCoverage.receivedAt);
- for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(publicRevisionKnown(row,radar.day,Math.min(now,radar.asOf))&&r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
+ for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(chinaDay(now)===radar.day&&publicRevisionKnown(row,radar.day,Math.min(now,radar.asOf))&&r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
  return out;
 }
 
@@ -386,16 +412,23 @@ function attributionMatchesRoots(r){
    (!g.observed||finite(s.averagePriceChangePct)&&Math.abs(g.sum/g.observed-s.averagePriceChangePct)<=1e-8);
  });
 }
-export function nextSessionReadout(r,{day:d,code}={}){
+export function nextSessionReadout(r,{day:d,code,origin}={}){
  const unknown=['次日复盘结果待核验'];
  if(r?.schemaVersion!==1||r.scope!=='editor-original-radar-next-session'||r.day!==d||r.code!==code||!day(d)||!codeOk(code)||!time(r.asOf)||r.asOf>Date.now()||chinaDay(r.asOf)<d||r.basis!=='first-discovery-to-next-session-close-gross-price-change'||r.canTrade!==false||r.rankingModified!==false||r.returnPct!==null||r.netReturn!==null||r.realizedProfit!==null||!['available','partial','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||r.rows.length>2000||!count(r.observedCount))return unknown;
  const ids=new Set(),rows=[];
  for(const x of r.rows){
-  if(!hash(x?.rootSignalId)||ids.has(x.rootSignalId)||!knownOriginalAnchor(x,r,code,d)||!Object.hasOwn(statuses,x.status)||x.targetDay!==null&&(!day(x.targetDay)||x.targetDay<=d))return unknown;
+  if(!hash(x?.rootSignalId)||ids.has(x.rootSignalId)||!knownOriginalAnchor(x,r,code,d)||!Object.hasOwn(statuses,x.status)||x.targetDay!==null&&(!day(x.targetDay)||x.targetDay<=d||radarWeekend(x.targetDay)))return unknown;
+  // Match only the selected public root. Other retained roots for this
+  // security can legitimately have different original providers.
+  if(x.anchor&&origin?.rootSignalId===x.rootSignalId&&
+     (origin.firstSource!==x.anchor.source||origin.firstQuoteAt!==x.anchor.quoteAt||
+      origin.firstDiscoveredAt!==x.anchor.discoveredAt))return unknown;
   ids.add(x.rootSignalId);let line='原根 '+x.rootSignalId.slice(0,12)+' · '+(x.targetDay||'目标日未知')+' · ';
   if(x.status==='observed-price-change'){
    if(x.priceObservation!=null)return unknown;
    const a=x.anchor,b=x.binding;
+   if(b&&(Object.hasOwn(b,'targetDay')&&b.targetDay!==x.targetDay||
+      Object.hasOwn(b,'source')&&b.source!==a?.source))return unknown;
    if(r.status!=='available'||a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||!positive(x.close)||!finite(x.changePct)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||!day(x.targetDay)||!time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>r.asOf||b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return unknown;
    const range=sessionRangeLine(x,a);if(range===null)return unknown;
    line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt)+range;
@@ -430,13 +463,13 @@ export function createNextSessionReader(ctx,emit){
  function sync(d,loading=false){const next=allowed()&&!loading&&day(d)?d:null;if(next===scope)return;scope=next;ticket++;emit({status:'idle',lines:['选择原公开机会读取次日复盘；未发起请求。']});}
  function stop(){if(stopped)return;stopped=true;scope=null;ticket++;emit({status:'idle',lines:[]});}
  ctx.signal?.addEventListener?.('abort',stop,{once:true});
- async function load(code,d){
+ async function load(code,d,origin){
   if(!allowed()||!scope||scope!==d||!codeOk(code))return false;
   const mine=++ticket,active=()=>allowed()&&scope===d&&ticket===mine;
   emit({status:'loading',lines:[code+' · '+d+' · 正在读取原复盘']});
   try{const params=new URLSearchParams({view:'next-session-review',day:d,code});const reply=await ctx.api('/api/opportunity-radar?'+params,{method:'GET',signal:ctx.signal});
    if(!active())return false;if(reply?.ok!==true||reply.result?.day!==d||reply.result?.code!==code)throw Error('receipt');
-   const lines=nextSessionReadout(reply.result,{day:d,code});
+   const lines=nextSessionReadout(reply.result,{day:d,code,origin});
    if(lines[0]==='次日复盘结果待核验'){emit({status:'unavailable',lines});return false;}
    emit({status:'received',lines});return true;
   }catch{if(active())emit({status:'unavailable',lines:[code+' · '+d+' · 原复盘暂不可用；不保留上次结果。']});return false;}
@@ -453,7 +486,7 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
  const progressBody=h('section',{class:'fy-stack','aria-label':'策略扫描进度','data-radar-publication-progress':true},
    h('h3',{},'策略扫描进度'),progressRows);
  const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,progressBody,logPanel,review,cohort?.host),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
- let previous=null,previousLog=null,previousProgress=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
+ let frame=null,previous=null,previousLog=null,previousProgress=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
  function sync(radar,now,loading){const lines=loading?['正在切换归档日期，原公开回执暂不显示']:scanReadout(radar,now),key=JSON.stringify(lines);
   if(previous!==key){previous=key;title.textContent='公开扫描 · '+lines[0];paint(body,lines.slice(1));}
   const events=loading?['正在切换日期，原运行日志暂不显示']:runtimeLogReadout(radar,now),logKey=JSON.stringify(events);
@@ -475,10 +508,20 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
     h('p',{class:'fy-muted'},'已处理 '+progress.processed+'/'+progress.listed),
     h('progress',{max:progress.listed,value:progress.processed,'aria-label':'名册原队列处理覆盖'})]:
     [h('p',{class:'fy-muted'},unknown)]));}
-  if(review){review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;reader.sync(radar?.day,loading);}
+  if(review){
+   review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;
+   frame=review.hidden||loading?null:radar;
+   reader.sync(radar?.day,loading);
+  }
   cohort?.sync(radar?.day,loading);}
- function load(code,d){if(!review||ctx.role!=='edit'||ctx.signal?.aborted)return;review.open=true;return reader.load(code,d);}
- ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();logBody.replaceChildren();progressRows.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
+ function load(code,d){
+  if(!review||ctx.role!=='edit'||ctx.signal?.aborted)return;
+  const row=frame?.day===d&&Array.isArray(frame.items)?frame.items.find(x=>x?.code===code):null;
+  const origin=Array.isArray(row?.sourceConclusions)?row.sourceConclusions.find(x=>x?.scope==='public'):null;
+  review.open=true;
+  return reader.load(code,d,origin);
+ }
+ ctx.signal?.addEventListener?.('abort',()=>{frame=null;host.hidden=true;body.replaceChildren();logBody.replaceChildren();progressRows.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
  return {host,sync,load};
 }
 

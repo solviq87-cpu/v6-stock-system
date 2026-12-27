@@ -89,3 +89,36 @@ test('public factor jobs bind even missing-evidence responses to the submitted b
  payload.stocks[0].code='600002';
  assert.throws(()=>run(payload),/标识冲突/);
 });
+
+test('FN093 HTTP and worker isolate mixed ten-thousand-yuan amounts and share lots from a valid peer',{timeout:120000},async()=>{
+ const server=await createFixture({count:3});
+ try{
+  const {stock,options}=observation(),other={...structuredClone(stock),symbol:'600002'};
+  const submit=async()=>{
+   const response=await server.request('/api/research/public-factors','POST',{schemaVersion:1,...options,stocks:[stock,other]});
+   assert.equal(response.status,200);
+   const result=response.body.result;
+   assert.equal(result.canTrade,false);assert.equal(result.productionWeightsChanged,false);assert.equal(result.autoPromotion,false);
+   assert.deepEqual(result.observations[0],featureObservation(stock,options));
+   return result.observations[1];
+  };
+  const baseline=await submit();
+  assert.equal(baseline.status,'available');
+  assert.ok(baseline.values.amihud_illiq20_rmb>0);
+  other.amountUnit='wan';
+  for(const bar of other.bars)bar.amount/=10000;
+  const mixed=await submit();
+  assert.deepEqual(mixed.values,{...baseline.values,amihud_illiq20_rmb:null});
+  assert.deepEqual(mixed.reasons,['MIXED_AMOUNT_METADATA']);
+  delete other.amountUnit;
+  other.bars=structuredClone(stock.bars);
+  other.volumeUnit='lots';
+  for(const bar of other.bars)bar.volume/=100;
+  const rejected=await submit();
+  assert.deepEqual(rejected.reasons,['MIXED_BAR_METADATA']);
+  assert.ok(Object.values(rejected.values).every(v=>v===null));
+  delete other.volumeUnit;
+  other.bars=structuredClone(stock.bars);
+  assert.deepEqual(await submit(),baseline);
+ }finally{await server.close();}
+});

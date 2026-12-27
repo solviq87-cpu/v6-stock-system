@@ -18,7 +18,7 @@
 //     buildSampleExport 组装 {rows,manifest,claimed?,ctx?} →
 //     loadRows(id,query,phase) 直插既有双读 handler；verify 走
 //     verifyReadbackPair+严格 manifest，并交叉核对 manifest 分母
-//     =行集全集、复算分母口径（全集/通过集/命中集）与行集一致。
+//     =行集全集、复算分母口径（全集/通过集/可判命中集/可判机会集）与行集一致。
 // 铁律：空仓如实 undetermined/unknown 不填零；合成/隔离行只证明
 // 计算链自洽，countsAsReal 恒 false、正式签收新增恒 0；真实全集
 // 导出、正式阈值、真实回包、中央裁决仍在外部，不冒充转完整。
@@ -30,7 +30,7 @@ import { dispatchP1a, P1A17_IDS, p1aSourceRouteFor }
   from './muse-p1a-closeout.mjs';
 import { buildSampleManifest, buildSampleExport,
   verifySampleManifest } from './muse-p1b-manifest.mjs';
-import { RECON_HEALTH9_IDS, recalcReconHealth9 }
+import { RECON_HEALTH9_IDS, recalcReconHealth9, observedBuyFill }
   from './muse-p1b-recon-health-recalc.mjs';
 import { verifyReadbackPair, rowsFingerprint }
   from './muse-p1b-recon-health-readback.mjs';
@@ -42,11 +42,11 @@ export const LEDGER26_C1_IDS = P1A17_IDS;
 export const LEDGER26_B1_IDS = RECON_HEALTH9_IDS;
 export const LEDGER26_IDS = Object.freeze(
   [...P1A17_IDS, ...RECON_HEALTH9_IDS]);
-// B1 复算分母口径：11.b=通过过滤集、13.a=命中集，其余=行集全集。
+// B1 复算分母口径：11.b=通过过滤集、13.a=可判命中集，40.a=可判机会集，其余=行集全集。
 // manifest 分母恒为行集全集，两者交叉核对防分母被偷换。
 export const RECON_DENOMINATOR_BASIS = Object.freeze({
-  '11.a': 'rows', '11.b': 'passed', '13.a': 'hits', '30.d': 'rows',
-  '30.f': 'rows', '30.g': 'rows', '40.a': 'rows', STR04: 'rows',
+  '11.a': 'rows', '11.b': 'passed', '13.a': 'known-hits', '30.d': 'rows',
+  '30.f': 'rows', '30.g': 'rows', '40.a': 'known-opportunities', STR04: 'rows',
   STR09: 'rows' });
 
 const isObj = v => v !== null && typeof v === 'object'
@@ -891,24 +891,43 @@ export function createReconSupplyStore() {
       thresholdOpts: opts.thresholdOpts });
     const rows = first.rows;
     const basis = RECON_DENOMINATOR_BASIS[id];
-    const basisCount = basis === 'passed'
-      ? rows.filter(r => r.passedFilter === true).length
-      : basis === 'hits' ? rows.filter(r => r.hit === true).length
-      : rows.length;
+    // 从原行及生效的门槛独立取计数，不能拿复算返回的分母给自身背书。
+    // 资格不满足的机会已知不可执行，达标但缺价量/触限的机会才是未知。
+    const hits = basis === 'known-hits';
+    const opportunities = basis === 'known-opportunities';
+    const pool = hits ? rows.filter(r => r.hit === true)
+      : basis === 'passed' ? rows.filter(r => r.passedFilter === true) : rows;
+    const threshold = pair.thresholdConfig?.appliedValues?.maxParticipationPct
+      ?? first.ctx?.maxParticipationPct;
+    const unknownCount = !hits && !opportunities ? 0 : pool.filter(r => {
+      if (opportunities && r.plannedAmount / r.avgDailyAmount * 100 > threshold)
+        return false;
+      return observedBuyFill(r, [], hits) === null;
+    }).length;
+    const basisCount = pool.length - unknownCount;
+    const metrics = pair.computed?.metrics;
+    const coverageMatches = hits
+      ? metrics?.hitCount === pool.length && metrics?.unknownFillHitCount === unknownCount
+        && metrics?.knownFillHitCount === basisCount
+      : !opportunities || metrics?.totalCount === pool.length
+        && metrics?.unknownCount === unknownCount && metrics?.knownCount === basisCount;
     const manifestDenominator = pair.manifestStrict?.denominator
       ?? null;
     const computedDenominator = pair.computed?.denominator ?? null;
     const denominatorChain = {
       basis, rowCount: rows.length, manifestDenominator,
-      computedDenominator, basisCount,
+      computedDenominator, basisCount, poolCount: pool.length, unknownCount, coverageMatches,
       manifestEqualsRows: manifestDenominator === rows.length,
-      computedEqualsBasis: computedDenominator === basisCount,
+      computedEqualsBasis: computedDenominator === basisCount && coverageMatches,
       fingerprints: first.manifest ? {
         sampleIdHash: first.manifest.sampleIdHash,
         denominatorIdHash: first.manifest.denominatorIdHash,
         contentHash: first.manifest.contentHash } : null };
     const chainOk = denominatorChain.manifestEqualsRows
       && denominatorChain.computedEqualsBasis;
+    if (pair.ok === true && chainOk && unknownCount > 0 && basisCount === 0)
+      return { ...pair, ok: false, state: 'unknown', reason: 'no-known-fill-observations',
+        denominatorChain, ...BASE };
     return { ...pair, ok: pair.ok === true && chainOk,
       state: pair.ok === true && !chainOk
         ? 'denominator-chain-mismatch' : pair.state,
@@ -1285,7 +1304,7 @@ export const LEDGER26_HANDOFF = Object.freeze([
   h26('13.a', 'B1', 'recon.appendRows(13.a)', RECON_DENOMINATOR_BASIS['13.a'],
     'ctx.tradeDate;千股涨停=limitUpCount>=1000(描述口径非正式阈值)',
     [...B1_COMMON, 'code', 'tradeDate', 'atLimitUp', 'hit',
-      'price/limitUp/volume或fillable']),
+      'price/limitUp/limitDown/volume或独立fillable回执']),
   h26('30.d', 'B1', 'recon.appendRows(30.d)', RECON_DENOMINATOR_BASIS['30.d'],
     '无正式阈值;recoverDate>=troughDate',
     [...B1_COMMON, 'sector', 'troughDate', 'recovered',
@@ -1301,7 +1320,7 @@ export const LEDGER26_HANDOFF = Object.freeze([
   h26('40.a', 'B1', 'recon.appendRows(40.a)', RECON_DENOMINATOR_BASIS['40.a'],
     'ctx.maxParticipationPct∈(0,100]+ctx.minSamples(默认30)待主工程定版',
     [...B1_COMMON, 'code', 'plannedAmount', 'avgDailyAmount',
-      'floatMarketCap?', 'price/limitUp/volume?']),
+      'floatMarketCap?', 'price/limitUp/limitDown/volume（缺失则成交性未知）']),
   h26('STR04', 'B1', 'recon.appendRows(STR04)', RECON_DENOMINATOR_BASIS.STR04,
     'ctx.minSamples(默认30/层)+regime>=2待主工程定版',
     [...B1_COMMON, 'regime', 'returnPct|buyPrice+sellPrice']),

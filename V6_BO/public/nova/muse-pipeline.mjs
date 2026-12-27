@@ -753,7 +753,8 @@ export function runPipeline(input={},opts={}){
           reasons.push('cash-unknown:可用现金未知，不判可买');
         fill=limitFill(input.order.side,price??input.order.price,input.limitUp,input.limitDown,input.volume);
         trace.push('takeover-04:limitFill');
-        if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
+        if(fill.fillable===null)reasons.push('order-fill-unconfirmed:'+fill.reason);
+        else if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
         if(!Number.isSafeInteger(orderQty)||orderQty<=0)
           reasons.push('order-qty-invalid:订单数量非正整数，T+1无从核对');
         else if(input.order.side==='sell'&&sellable!=null&&orderQty>sellable)

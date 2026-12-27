@@ -149,7 +149,7 @@ function supplyAll(L) {
       ...(i < 9 ? { recoverDate: `2026-12-${11 + i}` } : {}) })),
     '40.a': Array.from({ length: 40 }, (_, i) => ({ ...base(i),
       code: code(i), plannedAmount: 100 + i * 10,
-      avgDailyAmount: 100000 })),
+      avgDailyAmount: 100000, price: 10, limitUp: 11, limitDown: 9, volume: 10000 })),
     STR04: Array.from({ length: 70 }, (_, i) => ({ ...base(i),
       regime: i < 35 ? 'bull' : 'bear',
       returnPct: i % 2 ? 2 : -1, decisionAt: AT + i * 1000 })),

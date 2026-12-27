@@ -131,6 +131,21 @@ function recovery(rows,ctx,v,keyField){
     firstRecovered:done[0]?.key??null,lastRecovered:done.at(-1)?.key??null}};
 }
 
+// 成交量是市场合计。缺少价格、上限或成交量时不计入已知成交性分母。
+// 13.a 保留原接口允许的单独布尔回执，部分行情不得再用自报值补齐。
+export function observedBuyFill(r,v=[],allowDeclared=false){
+  const hasQuote=['price','limitUp','limitDown','volume'].some(k=>Object.hasOwn(r,k));
+  if(allowDeclared&&!hasQuote&&typeof r.fillable==='boolean')return r.fillable;
+  if(r.price==null||r.limitUp==null||r.volume==null)return null;
+  if(r.limitDown==null&&r.price<r.limitUp&&r.volume!==0)return null;
+  if(!fin(r.volume)||r.volume<0){v.push(r.sampleId+':成交量无效');return null;}
+  const f=limitFill('buy',r.price,r.limitUp,r.limitDown??0,r.volume);
+  if(f.reason==='input-invalid'){v.push(r.sampleId+':价格或上下限无效');return null;}
+  const ok=r.volume===0?false:f.fillable;
+  if(r.fillable!==undefined&&r.fillable!==ok)v.push(r.sampleId+':自报fillable与复算不符');
+  return ok;
+}
+
 const SPECS={
  '11.a':{kind:'crash-day-diffusion',title:'普跌日风险扩散与策略集体退化',statistical:true,
   compute(rows,ctx,v){
@@ -202,27 +217,20 @@ const SPECS={
     let unfillableHits=0,fillableHits=0;
     for(const r of rows){
       if(!code6(r.code))v.push(`${r.sampleId}:code须六位`);
-      // 可成交性复算：带价/涨停价/量时用既有 limitFill，不信自报 fillable
-      let fillable=null;
-      if(r.price!==undefined||r.limitUp!==undefined||r.volume!==undefined){
-        const f=limitFill('buy',r.price,r.limitUp,r.limitDown??0,r.volume);
-        fillable=f.fillable;
-        if(r.fillable!==undefined&&r.fillable!==fillable)
-          v.push(`${r.sampleId}:自报fillable与limitFill复算不符(${f.reason??'fillable'})`);
-      }else if(typeof r.fillable==='boolean')fillable=r.fillable;
-      if(r.atLimitUp&&fillable===null)
-        v.push(`${r.sampleId}:涨停行须带价量或fillable,买不进不可判`);
+      const fillable=observedBuyFill(r,v,true);
       if(r.hit&&Object.is(fillable, false))unfillableHits++;
       if(r.hit&&fillable===true)fillableHits++;
     }
     const limitUps=rows.filter(r=>r.atLimitUp).length;
     const hits=rows.filter(r=>r.hit).length;
-    return{numerator:unfillableHits,denominator:hits,metrics:{
+    const known=unfillableHits+fillableHits;
+    return{numerator:unfillableHits,denominator:known,metrics:{
       rosterCount:rows.length,limitUpCount:limitUps,
       limitUpRatePct:rate(limitUps,rows.length),
       isThousandLimitUp:limitUps>=1000,hitCount:hits,
       hitLimitUpCount:rows.filter(r=>r.hit&&r.atLimitUp).length,
-      unfillableHitRatePct:rate(unfillableHits,hits),
+      unknownFillHitCount:hits-known,knownFillHitCount:known,
+      unfillableHitRatePct:rate(unfillableHits,known),
       fillableHitCount:fillableHits}};}},
  '30.d':{kind:'sector-recovery-order',title:'板块恢复顺序',statistical:false,
   compute:(rows,ctx,v)=>recovery(rows,ctx,v,'sector')},
@@ -242,7 +250,7 @@ const SPECS={
     if(!fin(ctx.maxParticipationPct)||ctx.maxParticipationPct<=0||ctx.maxParticipationPct>100)
       v.push('ctx.maxParticipationPct须(0,100](容量门槛由调用方定)');
     const buckets={'<=1%':{n:0,exec:0},'1-5%':{n:0,exec:0},'>5%':{n:0,exec:0}};
-    let executable=0;
+    let executable=0,unknown=0,underCap=0;
     for(const r of rows){
       if(!code6(r.code))v.push(`${r.sampleId}:code须六位`);
       if(!fin(r.plannedAmount)||r.plannedAmount<=0)
@@ -256,20 +264,25 @@ const SPECS={
       if(r.participationPct!==undefined&&
          (!fin(r.participationPct)||Math.abs(r.participationPct-part)>TOL))
         v.push(`${r.sampleId}:声称参与率与金额复算不符`);
-      let fillable=true;
-      if(r.price!==undefined||r.limitUp!==undefined){
-        const f=limitFill('buy',r.price,r.limitUp,r.limitDown??0,r.volume);
-        fillable=f.fillable;
-        if(r.fillable!==undefined&&r.fillable!==fillable)
-          v.push(`${r.sampleId}:自报fillable与limitFill复算不符`);
-      }
-      const exec=fin(ctx.maxParticipationPct)&&part<=ctx.maxParticipationPct&&fillable;
+      const fillable=observedBuyFill(r,v);
       const b=part<=1?buckets['<=1%']:part<=5?buckets['1-5%']:buckets['>5%'];
-      b.n++;if(exec){b.exec++;executable++;}
+      b.n++;
+      if(!fin(ctx.maxParticipationPct)||part>ctx.maxParticipationPct)continue;
+      underCap++;
+      if(fillable===null){b.unknown=(b.unknown??0)+1;unknown++;}
+      else if(fillable){b.exec++;executable++;}
     }
-    for(const bk of Object.values(buckets))bk.executableRatePct=rate(bk.exec,bk.n);
-    return{numerator:executable,metrics:{
-      executableRatePct:rate(executable,rows.length),
+    for(const bk of Object.values(buckets)){
+      bk.unknown??=0;
+      bk.known=bk.n-bk.unknown;
+      bk.ineligible=bk.known-bk.exec;
+      bk.executableRatePct=rate(bk.exec,bk.known);
+    }
+    const known=rows.length-unknown;
+    return{numerator:executable,denominator:known,metrics:{
+      totalCount:rows.length,participationEligibleCount:underCap,knownCount:known,
+      ineligibleCount:known-executable,unknownCount:unknown,coveragePct:rate(known,rows.length),
+      executableRatePct:rate(executable,known),
       maxParticipationPct:ctx.maxParticipationPct??null,buckets}};}},
  'STR04':{kind:'regime-strata-health',title:'市场分层样本收益风险',statistical:true,
   compute(rows,ctx,v){

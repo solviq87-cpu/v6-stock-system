@@ -269,7 +269,7 @@ const rowsB1 = {
     ...(i < 9 ? { recoverDate: `2026-12-${11 + i}` } : {}) })),
   '40.a': Array.from({ length: 40 }, (_, i) => ({ ...base(i),
     code: code(i), plannedAmount: 100 + i * 10,
-    avgDailyAmount: 100000 })),
+    avgDailyAmount: 100000, price: 10, limitUp: 11, limitDown: 9, volume: 10000 })),
   STR04: Array.from({ length: 70 }, (_, i) => ({ ...base(i),
     regime: i < 35 ? 'bull' : 'bear',
     returnPct: i % 2 ? 2 : -1, decisionAt: AT + i * 1000 })),
@@ -313,7 +313,7 @@ test('B1:9条供数→双读一致+严格manifest+分母口径交叉核对ok', a
     assert.equal(r.countsAsReal, false, id);
     assert.equal(r.formallyAcceptedNew, 0, id);
   }
-  // 分母口径：11.b=通过集20、13.a=命中集8、其余=行集全集
+  // 分母口径：11.b=通过集20、13.a=可判命中集8、40.a=可判集40、其余=行集全集
   assert.equal(results['11.b'].denominatorChain.computedDenominator, 20);
   assert.equal(results['11.b'].denominatorChain.manifestDenominator, 40);
   assert.equal(results['13.a'].denominatorChain.computedDenominator, 8);
@@ -545,4 +545,48 @@ test('wave08b C1:C39预览绑配置/送达不串配置;opts不覆盖落账day', 
       { code: '600000', outcome: 'selected', arrived: true }] });
   assert.equal(T.readC37('b1', { day: '2099-01-01' }).state,
     'produced');
+});
+
+test('13.a/40.a 供数仓按已知分母复核，同时保留全量指纹和未知项', async () => {
+  const store = createReconSupplyStore();
+  const upper = { price: 11, limitUp: 11, limitDown: 9, volume: 10000 };
+  const rows = rowsB1['40.a'].map((r, i) => i === 0 ? { ...r, price: null }
+    : i === 1 ? { ...r, ...upper }
+    : i === 2 ? { ...r, plannedAmount: 6000, volume: null } : r);
+  store.appendRows('40.a', rows, { asOf: AT, ctx: { maxParticipationPct: 100 } });
+  const loose = await store.verify('40.a');
+  assert.equal(loose.ok, true);
+  assert.equal(loose.denominatorChain.basisCount, 37);
+  const pinned = await store.verify('40.a', { thresholdOpts: {
+    configVersion: 3, values: { maxParticipationPct: 5, minSamples: 30 } } });
+  assert.equal(pinned.ok, true);
+  const d = pinned.denominatorChain;
+  assert.equal(d.manifestDenominator, 40);
+  assert.equal(d.unknownCount, 2);
+  assert.equal(d.basisCount, 38);
+  assert.equal(d.computedDenominator, 38);
+  assert.equal(d.coverageMatches, true);
+  assert.equal(pinned.computed.numerator, 37);
+  const crowd = rowsB1['13.a'].map((r, i) => {
+    if (i > 1) return r;
+    const { fillable, ...rest } = r;
+    return i === 0 ? { ...rest, ...upper } : { ...rest, price: null };
+  });
+  store.appendRows('13.a', crowd, { asOf: AT, ctx: ctxB1['13.a'] });
+  const v = await store.verify('13.a');
+  assert.equal(v.ok, true);
+  assert.equal(v.denominatorChain.manifestDenominator, 40);
+  assert.equal(v.denominatorChain.poolCount, 8);
+  assert.equal(v.denominatorChain.unknownCount, 2);
+  assert.equal(v.denominatorChain.computedDenominator, 6);
+  assert.equal(v.computed.numerator, 3);
+  assert.equal(v.denominatorChain.coverageMatches, true);
+  const empty = createReconSupplyStore();
+  empty.appendRows('13.a', crowd.slice(0, 2), { asOf: AT, ctx: ctxB1['13.a'] });
+  const allMissing = await empty.verify('13.a');
+  assert.equal(allMissing.ok, false);
+  assert.equal(allMissing.state, 'unknown');
+  assert.equal(allMissing.computed.ratePct, null);
+  assert.equal(allMissing.denominatorChain.manifestDenominator, 2);
+  assert.equal(allMissing.denominatorChain.unknownCount, 2);
 });

@@ -219,13 +219,22 @@ export function sellableQty(pos={},today){
   }
   return Math.max(0,Math.min(qty,sellable));
 }
-// 涨跌停不可成交：触限且无量拒单
+// 触限时，当日成交量不能证明本单能排到。未知状态不放行，也不作为已失败的成交样本。
 export function limitFill(side,price,limitUp,limitDown,volume){
-  if(!['buy','sell'].includes(side)||!fin(price)||price<=0||!fin(limitUp)||!fin(limitDown)||limitUp<limitDown)return {fillable:false,reason:'input-invalid'};
-  if(side==='buy'&&price>limitUp)return {fillable:false,reason:'above-limit-up'};
-  if(side==='sell'&&price<limitDown)return {fillable:false,reason:'below-limit-down'};
-  if(side==='buy'&&price>=limitUp&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-up-no-volume'};
-  if(side==='sell'&&price<=limitDown&&!(fin(volume)&&volume>=100))return {fillable:false,reason:'limit-down-no-volume'};
+  if(!['buy','sell'].includes(side))return {fillable:false,reason:'input-invalid'};
+  if(price==null||limitUp==null||limitDown==null)return {fillable:null,reason:'limit-price-missing'};
+  if(!fin(price)||price<=0||!fin(limitUp)||!fin(limitDown)||limitDown<0||limitUp<=limitDown)
+    return {fillable:false,reason:'input-invalid'};
+  if(price>limitUp)return {fillable:false,reason:'above-limit-up'};
+  if(price<limitDown)return {fillable:false,reason:'below-limit-down'};
+  if(volume==null)return {fillable:null,reason:'volume-missing'};
+  if(!fin(volume)||volume<0)return {fillable:false,reason:'input-invalid'};
+  if(volume===0)return {fillable:false,reason:price===limitUp?'limit-up-no-volume':
+    price===limitDown?'limit-down-no-volume':'no-volume'};
+  if(price===limitUp)return {fillable:null,reason:side==='buy'
+    ?'limit-up-queue-unconfirmed':'limit-up-counterparty-unconfirmed'};
+  if(price===limitDown)return {fillable:null,reason:side==='sell'
+    ?'limit-down-queue-unconfirmed':'limit-down-counterparty-unconfirmed'};
   return {fillable:true};
 }
 // 交易费用滑点分项

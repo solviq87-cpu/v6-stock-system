@@ -106,9 +106,20 @@ function historicalRanking(strategies,complete){
  if(groups.length>8)out.push('共有 '+groups.length+' 个原供应商，仅展示前8个来源的独立排序。');
  return [...out,'各规则观察样本可重叠或不同；这是指定留存范围内的历史描述排序，不是可比收益认证、买卖建议或实时选股权重。'];
 }
+// A weekend can rule out an A-share close. The actual session still comes
+// from the exchange calendar, which may move the observation later.
+export function radarWeekend(d){
+ return [0,6].includes(new Date(epoch(d)).getUTCDay());
+}
+function earliestCloseAfter(d){
+ let t=Date.parse(d+'T15:10:00+08:00')+DAY;
+ while(radarWeekend(new Date(t).toISOString().slice(0,10)))t+=DAY;
+ return t;
+}
 function dailyReadout(r){
  const header='每日信号战绩（按原发现日期归集）';
  // An old backend may omit the additive field; never reconstruct it from totals.
+ if(r.counts.observed&&r.asOf<earliestCloseAfter(r.fromDay))return null;
  if(r.daily===undefined)return [header,'当前服务未提供逐日回执；每日战绩未知。'];
  const rows=r.daily,c=r.counts,keys=new Set(),cellFields=['retainedCells','readCells','unavailableCells'];
  if(!Array.isArray(rows)||rows.length>31)return null;
@@ -118,6 +129,11 @@ function dailyReadout(r){
    !d.retainedCells||d.retainedCells>r.limits.securityDayCells||d.readCells+d.unavailableCells!==d.retainedCells||
    d.unattributedRoots>d.samples||d.observedDays!==(d.observed?1:0)||
    !d.readCells&&(d.samples!==0||d.discardedDuplicateOccurrences!==0))return null;
+  if(d.observed&&r.asOf<earliestCloseAfter(d.day))return null;
+  if(Object.hasOwn(d,'latestTargetDay')||Object.hasOwn(d,'latestReceivedAt')){
+   if(!d.observed||!date(d.latestTargetDay)||d.latestTargetDay<=d.day||radarWeekend(d.latestTargetDay)||!time(d.latestReceivedAt)||
+      d.latestReceivedAt<Date.parse(d.latestTargetDay+'T15:10:00+08:00')||d.latestReceivedAt>r.asOf)return null;
+  }
   keys.add(d.day);
  }
  if(!conserve(c,rows)||rows.reduce((n,d)=>n+d.observedDays,0)!==c.observedDays||

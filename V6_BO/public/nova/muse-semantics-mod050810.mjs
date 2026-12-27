@@ -668,9 +668,12 @@ const CHECKS = {
       if (!nonEmptyStr(o?.orderId)) return H.rejected('orderId 缺失');
       if (!['desktop', 'mobile'].includes(o.client)) return H.rejected(`client 串项：${o.client}（双端）`);
       if (!['A', 'B'].includes(o.ruleSet)) return H.rejected(`ruleSet 串项：${o.ruleSet}`);
-      if (typeof o.claimedFillable !== 'boolean') return H.rejected(`${o.orderId} claimedFillable 须布尔`);
+      if (o.claimedFillable != null && typeof o.claimedFillable !== 'boolean')
+        return H.rejected(`${o.orderId} claimedFillable 须布尔`);
       const r = T4.limitFill(o.side, o.price, o.limitUp, o.limitDown, o.volume);
       if (r.reason === 'input-invalid') return H.rejected(`${o.orderId} 限价参数域异常（side/price/limitUp/limitDown）`);
+      if (r.fillable === null) return H.missing([`${o.orderId} 价量或成交依据，当前无法核验布尔声称`]);
+      if (o.claimedFillable == null) return H.missing([`${o.orderId} claimedFillable`]);
       if (o.claimedFillable !== r.fillable)
         return H.rejected(`${o.orderId}(${o.client}/${o.ruleSet}) 声称可成交=${o.claimedFillable}≠原约束复核 ${r.fillable}（${r.reason ?? 'ok'}）`,
           { orderId: o.orderId, fillable: r.fillable, reason: r.reason ?? null });
