@@ -144,7 +144,9 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    const logicalStage=path.join(parentPath,path.basename(stage));directory=directoryHandle(stage,logicalStage);
    if(directory.owned.dev!==owned.dev||directory.owned.ino!==owned.ino)throw Error('账户成交暂存目录已变化');
    directory.check();const accountFile=directory.path('account.json');fs.writeFileSync(accountFile,JSON.stringify(account),{mode:0o600,flag:'wx'});
-   const result=createPaperAccountLedger(accountFile).transact(order,event,date);
+   // This order comes from the verified combined snapshot. Its complete
+   // fill history has already passed reducePaperOrderEvents before staging.
+   const result=createPaperAccountLedger(accountFile).transact(order,event,date,()=>order);
    parent.check();directory.check();verified=true;return result;
   }finally{
    try{

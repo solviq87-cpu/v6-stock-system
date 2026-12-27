@@ -71,9 +71,12 @@ function validateAccount(account) {
 }
 // The transaction ID protects a single request, not the order's remaining
 // shares. Old API callers may omit quantity, but a recorded limit is binding.
-function checkOrderCapacity(events, order, fill) {
+function checkOrderCapacity(events, order, fill, originalOrder) {
   const limit = Object.hasOwn(order, 'quantity') ? numeric(order.quantity) : null;
   if (limit !== null && (!Number.isSafeInteger(limit) || limit <= 0)) throw Error('委托数量无效');
+  // A new journal under another transaction id is not a harmless retry.
+  // It must never become its own evidence for a legacy order limit.
+  const retry = !originalOrder && events.some(event=>event.eventId === fill.eventId);
   let total = numeric(fill.quantity);
   for (const event of events) {
     if (event.orderId !== order.orderId) continue;
@@ -81,6 +84,14 @@ function checkOrderCapacity(events, order, fill) {
         (Object.hasOwn(event, 'orderQuantity') && event.orderQuantity !== limit))
       throw Error('委托标识与已入账证券、方向或数量冲突');
     if (!Number.isSafeInteger(event.quantity) || event.quantity <= 0) throw Error('委托历史成交数量无效');
+    // A pre-upgrade fill did not store the limit. Continuing it requires
+    // the original journal or the already verified combined order snapshot.
+    if (!retry && !Object.hasOwn(event,'orderQuantity')) {
+      const prior = originalOrder?.(event);
+      if (!prior || prior.orderId !== order.orderId || prior.side !== order.side ||
+          String(prior.symbol) !== String(order.symbol) || numeric(prior.quantity) !== limit)
+        throw Error('历史委托缺少一致的原始数量，拒绝追加成交');
+    }
     if (event.eventId !== fill.eventId) total += event.quantity;
   }
   if (!Number.isSafeInteger(total) || (limit !== null && total > limit))
@@ -90,7 +101,7 @@ function checkOrderCapacity(events, order, fill) {
 function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   const file = path.resolve(filePath);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  function transact(order, fill, tradeDate) {
+  function transact(order, fill, tradeDate, originalOrder) {
     if (!plain(order) || !plain(fill) || !validId(order.orderId) || !['string','number'].includes(typeof order.symbol) || !/^\d{6}$/.test(String(order.symbol)) || !['buy', 'sell'].includes(order.side)) throw new Error('订单或成交信息无效');
     const symbol = String(order.symbol);
     if (fill.orderId !== order.orderId || !validId(fill.eventId)) throw new Error('成交事件与订单不匹配');
@@ -121,7 +132,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         checkOrderCapacity(account.events, order, fill);
         return { ...account, idempotent: true };
       }
-      const orderQuantity = checkOrderCapacity(account.events, order, fill);
+      const orderQuantity = checkOrderCapacity(account.events, order, fill, originalOrder);
       const gross = money(qty * price);
       if (gross <= 0) throw new Error('成交金额舍入后必须为正数');
       let costBasis=0;

@@ -348,3 +348,31 @@ test('Tencent auction rejects conflicting ownership, day and clock before projec
   Object.assign(good.data.sh600000,{code,exchange:'SH',tradeDate:day,knownAt:now});
   assert.equal(parseTxAuctionMinute(good,code,day,now).bars[0].price,10.1);
 });
+
+test('an outer read cannot repair evidence received before the actual minute or reference tick',async()=>{
+  for(const provider of ['tencent','eastmoney']){
+    const tick=now-5000;
+    const firstReceipt=provider==='tencent'?tick+3000:tick;
+    for(const patch of [{quoteAt:tick-86400000},{sourceAt:tick-1},{receivedAt:firstReceipt-1},
+          {knownAt:firstReceipt-1},{quoteAt:tick,receivedAt:firstReceipt,knownAt:now}]){
+      const packet=provider==='tencent'?JSON.parse(raw):structuredClone(emPacket);
+      Object.assign(provider==='tencent'?packet.data.sh600000:packet.data,patch);
+      const bytes=Buffer.from(JSON.stringify(packet)),records=[];
+      const row=await route({stage:'indicative',code},(...r)=>records.push(receipt(...r)),[provider],
+        {...restrict,clock:()=>now,wire:async()=>({raw:bytes})});
+      assert.deepEqual(records,[receipt(provider,bytes,now)]);
+      assert.equal(row?.quoteAt??null,patch.knownAt===now?tick:null);
+    }
+  }
+});
+
+test('an earlier envelope receipt cannot validate a source timestamp on a nested series',()=>{
+  const {parseTxAuctionMinute}=require('../em');
+  for(const sourceAt of [now-1500,now-1000,now-500]){
+    const packet=JSON.parse(raw);
+    packet.receivedAt=now-1000;
+    packet.data.sh600000.data.sourceAt=sourceAt;
+    const result=parseTxAuctionMinute(packet,code,day,now);
+    assert.equal(result?.bars[0].quoteAt??null,sourceAt>packet.receivedAt?null:now-5000);
+  }
+});

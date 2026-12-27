@@ -19,10 +19,10 @@ function openingPrint(code,day,details,minute,knownAt){
   const id=symbol(code),source=minute?.data?.[id],at=cutoff(day);
   if(!id||minute?.code!==0||!Number.isSafeInteger(knownAt)||at>knownAt||
     String(source?.data?.date)!==day.replaceAll('-',''))return null;
-  if(!auctionPacketMatches('tencent',minute,code,day,knownAt,id))return null;
   const quote=source.qt?.[id],first=source.data.data?.[0];
   if(!Array.isArray(quote)||quote[2]!==code||!nameOk(quote[1])||!/^0930 /.test(first))return null;
   let quoteAt;try{quoteAt=timestamp(quote[30]);}catch{return null;}
+  if(!auctionPacketMatches('tencent',minute,code,day,knownAt,at,id,quoteAt))return null;
   if(quoteAt<at||quoteAt>knownAt||new Date(quoteAt+28800000).toISOString().slice(0,10)!==day)return null;
   const line=new RegExp('^\\s*v_detail_data_'+id+'=\\[0,"([^"]+)"\\];?\\s*$').exec(details);
   if(!line)return null;

@@ -97,7 +97,11 @@ function openAccessStore(file, appDir) {
   const root = identity(directory,true);
   let saved = loadAccessSettings(file, appDir);
   let guard = saved ? identity(file+'.guard') : null;
+  function rejectLegacyWriter() {
+    if (fs.lstatSync(file+'.lock',{throwIfNoEntry:false})) throw Error('认证写入存在旧锁，需离线核验');
+  }
   function verifyStorage() {
+    rejectLegacyWriter();
     if (identity(directory,true) !== root || identity(file+'.guard') !== guard)
       throw Error('认证存储已更换，请重新核验私有卷');
   }
@@ -114,16 +118,33 @@ function openAccessStore(file, appDir) {
       throw Error('认证设置字节超限或编码无效');
     const next = JSON.parse(text);
     next.devices ||= {};
-    if (!guard) {
-      if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
-      markAccessSettingsInitialized(file,true);
-      guard = identity(file+'.guard');
-    }
-    withAccountLock(file, () => {
+    function publish() {
       verify();
       writePrivateSettings(file,text,{beforeRename:verify});
       saved = next;
-    },{expectedGuardIdentity:guard,oldLockRecovery:false});
+    }
+    if (guard) return withAccountLock(file,publish,{expectedGuardIdentity:guard,oldLockRecovery:false});
+
+    // An orphaned access.json.guard means a missing authority on restart.
+    // Lock a private inode first, then elect one owner with an exclusive link.
+    // The held lock covers the final guard through the complete first write.
+    rejectLegacyWriter();
+    if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
+    const stage = file+'.init-'+require('node:crypto').randomUUID();
+    markAccessSettingsInitialized(stage,true);
+    const staged = identity(stage+'.guard');
+    try {
+      return withAccountLock(stage,()=>{
+        rejectLegacyWriter();
+        if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
+        fs.linkSync(stage+'.guard',file+'.guard');
+        guard = staged;
+        publish();
+      },{expectedGuardIdentity:staged,oldLockRecovery:false});
+    } finally {
+      // Never remove the authority marker, even after an interrupted write.
+      try { if (identity(stage+'.guard') === staged) fs.unlinkSync(stage+'.guard'); } catch {}
+    }
   }
   return {initial:structuredClone(saved),writePrivateSettings:persist};
 }

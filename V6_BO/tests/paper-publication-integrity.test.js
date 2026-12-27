@@ -175,3 +175,46 @@ test('distinct partial fills respect the original size across reopens and idempo
   }
   assert.deepEqual(fs.readFileSync(x.file),snapshot);
 });
+
+test('pre-upgrade fills can continue only at the limit in their original journal',t=>{
+  for(const quantity of [100,200]){
+    const x=fixture(t);
+    x.tx.apply('first',{...order,quantity},fill,date);
+    const old=JSON.parse(fs.readFileSync(x.file));
+    delete old.events[0].orderQuantity;
+    const {cash,positions,events}=old;
+    old.fingerprint=crypto.createHash('sha256').update(JSON.stringify({cash,positions,events})).digest('hex');
+    fs.writeFileSync(x.file,JSON.stringify(old));
+    const before=fs.readFileSync(x.file);
+    const ledger=createPaperAccountLedger(x.file);
+    const tx=createPaperTransactionCoordinator({ledger,journalDir:x.journalDir});
+    const next={...fill,eventId:'second',sequence:2},request={...order,quantity:200};
+    assert.throws(()=>ledger.transact(request,next,date),/历史委托/);
+    assert.equal(ledger.transact({...order,quantity},fill,date).idempotent,true);
+    assert.deepEqual(fs.readFileSync(x.file),before);
+    if(quantity===100){
+      assert.throws(()=>tx.apply('duplicate',request,fill,date),/历史委托/);
+      assert.throws(()=>tx.apply('second',request,next,date),/历史委托/);
+      assert.deepEqual(fs.readFileSync(x.file),before);
+      assert.equal(tx.inspect().length,1);
+    }else{
+      assert.equal(tx.apply('second',request,next,date).account.cash,7990);
+      assert.equal(tx.apply('second',request,next,date).idempotent,true);
+    }
+    assert.equal(tx.recover().recoveredCount,0);
+    assert.equal(ledger.read().positions[order.symbol].quantity,quantity);
+  }
+});
+
+test('replaying a journal-less fill cannot establish a larger order under a new transaction id',t=>{
+  const x=fixture(t), {quantity,...unbounded}=order;
+  const posted=x.ledger.transact(unbounded,fill,date);
+  assert.equal(posted.cash,8995);
+  const before=fs.readFileSync(x.file);
+  const enlarged={...order,quantity:quantity*2};
+  assert.throws(()=>x.tx.apply('dup',enlarged,fill,date),/历史委托/);
+  assert.throws(()=>x.tx.apply('next',enlarged,{...fill,eventId:'next',sequence:2},date),/历史委托/);
+  assert.equal(x.tx.inspect().length,0);
+  assert.equal(x.tx.recover().recoveredCount,0);
+  assert.deepEqual(fs.readFileSync(x.file),before);
+});

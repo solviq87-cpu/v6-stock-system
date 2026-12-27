@@ -133,8 +133,7 @@ function eligibleTape(provider,packet,code) {
 }
 function emIndicator(packet,code,receivedAt) {
   const d=packet?.data;
-  if (!eligibleTape('eastmoney',packet,code) || !Array.isArray(d.trends) ||
-      !require('../src/core/public-market').auctionPacketMatches('eastmoney',packet,code,day,receivedAt)) return null;
+  if (!eligibleTape('eastmoney',packet,code) || !Array.isArray(d.trends)) return null;
   const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0 ? x :
     typeof x==='string'&&/^\d+(?:\.\d+)?$/.test(x)&&Number.isFinite(+x)&&+x>0 ? +x : null;
   const preClose=positive(d.preClose);
@@ -150,8 +149,10 @@ function emIndicator(packet,code,receivedAt) {
     seen.add(quoteAt);
     bars.push({quoteAt,price});
   }
-  return bars.length?{code,tradeDate:day,quoteSource:'eastmoney-auction',receivedAt,
-    preClose,bars:bars.sort((a,b)=>a.quoteAt-b.quoteAt)}:null;
+  bars.sort((a,b)=>a.quoteAt-b.quoteAt);
+  if(!bars.length||!require('../src/core/public-market').auctionPacketMatches('eastmoney',packet,code,day,
+      receivedAt,bars.at(-1).quoteAt)) return null;
+  return {code,tradeDate:day,quoteSource:'eastmoney-auction',receivedAt,preClose,bars};
 }
 async function singleRead(provider,url,save,wire,clock) {
   const {raw}=await wire(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});

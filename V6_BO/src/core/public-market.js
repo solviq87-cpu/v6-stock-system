@@ -179,8 +179,8 @@ function matchesTencentIndex(symbol,fields){
 }
 // An auction minute and a matched opening print consume the same dated
 // supplier envelope. Validate its declarations before discarding any layers.
-function auctionPacketMatches(provider,packet,code,day,receivedAt,symbol){
-  if(!Number.isSafeInteger(receivedAt)||!packet?.data||!['tencent','eastmoney'].includes(provider))return false;
+function auctionPacketMatches(provider,packet,code,day,receivedAt,quoteAt,symbol,referenceAt=quoteAt){
+  if(![receivedAt,quoteAt,referenceAt].every(Number.isSafeInteger)||!packet?.data||!['tencent','eastmoney'].includes(provider))return false;
   const {barOwnersMatch}=require('../strategy/kline-bar-validation');
   const {quoteSourceAllowsUse,quoteSourceIsLiveObservation}=require('./quote-observation-view');
   const layers=[packet,packet.data];
@@ -193,6 +193,17 @@ function auctionPacketMatches(provider,packet,code,day,receivedAt,symbol){
     layers.push(series,series.data,series.qt);
   }
   if(!barOwnersMatch({code,feed:{source:provider}},layers))return false;
+  // The envelope and its nested series describe the same observation.
+  // An outer receipt cannot precede a source timestamp on an inner row.
+  let latestSource = Math.max(quoteAt,referenceAt);
+  for(const row of layers){
+    if(!row || typeof row!=='object')return false;
+    for(const value of [row.quoteAt,row.sourceAt]){
+      if(value==null)continue;
+      if(!Number.isSafeInteger(value))return false;
+      latestSource=Math.max(latestSource,value);
+    }
+  }
   return layers.every(row=>{
     if(!quoteSourceAllowsUse({quoteSource:provider,...row})||row.ok===false||row.success===false||
        row.rc!=null&&row.rc!==0&&row.rc!=='0'||row.canNotify!==undefined&&row.canNotify!==true||
@@ -203,7 +214,10 @@ function auctionPacketMatches(provider,packet,code,day,receivedAt,symbol){
        !quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:label})))return false;
     if(provider==='eastmoney'&&row.eastmoneyMarketId!=null&&
        String(row.eastmoneyMarketId)!==(/^(?:6|9(?!2))/.test(code)?'1':'0'))return false;
-    const clocks=[row.quoteAt,row.sourceAt,row.receivedAt,row.knownAt,receivedAt].filter(v=>v!=null);
+    // Neither a later HTTP read nor an outer clock can repair a receipt
+    // that predates the minute or the dated reference used with it.
+    const clocks=[quoteAt,row.quoteAt,row.sourceAt,row.receivedAt,row.knownAt,receivedAt].filter(v=>v!=null);
+    if([row.receivedAt,row.knownAt,receivedAt].some(v=>v!=null&&v<latestSource))return false;
     return clocks.every((v,i)=>Number.isSafeInteger(v)&&v>0&&(!i||clocks[i-1]<=v));
   });
 }

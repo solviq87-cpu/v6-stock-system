@@ -45,6 +45,26 @@ function createPaperTransactionCoordinator({ledger,journalDir}) {
     if(!event||!account.eventHashes||!Object.hasOwn(account.eventHashes,id)||account.eventHashes[id]!==hash({orderId:order.orderId,fill,tradeDate})||event.orderId!==order.orderId||String(event.symbol)!==String(order.symbol)||event.side!==order.side||event.quantity!==numeric(fill.quantity)||event.price!==numeric(fill.price)||event.fee!==feeOf(fill)||event.tradeDate!==tradeDate)throw new Error('已提交事务与权威成交账本不一致，拒绝自动补写');
     checkOrderCapacity(account.events,order,fill);
   }
+  // Only pre-upgrade partial fills need the original transaction journals.
+  // Never infer an old limit from the size of a new request.
+  function legacyOrderReader() {
+    let receipts;
+    return event=>{
+      if(!receipts){
+        receipts=new Map();
+        const account=ledger.read();
+        for(const tx of inspect()){
+          if(tx.order.orderId!==event.orderId)continue;
+          if(!Object.hasOwn(account.eventHashes,tx.fill.eventId))continue;
+          assertPosted(tx,account);
+          const old=receipts.get(tx.fill.eventId);
+          if(old && numeric(old.quantity)!==numeric(tx.order.quantity))throw Error('历史委托数量存在冲突');
+          receipts.set(tx.fill.eventId,tx.order);
+        }
+      }
+      return receipts.get(event.eventId);
+    };
+  }
   function seal(x,status){
     const {transactionId,order,fill,tradeDate}=x;
     return {...x,status,fingerprint:hash({transactionId,order,fill,tradeDate,status})};
@@ -54,7 +74,7 @@ function createPaperTransactionCoordinator({ledger,journalDir}) {
     // its committed version is readable before posting anything to the ledger.
     const committed=seal(prepared,'committed');
     const encoded=encodePaperRecord(committed,MAX_BYTES);
-    const account=ledger.transact(prepared.order,prepared.fill,prepared.tradeDate);
+    const account=ledger.transact(prepared.order,prepared.fill,prepared.tradeDate,legacyOrderReader());
     assertPosted(prepared,account);
     replacePaperRecord(fileOf(prepared.transactionId),encoded);
     return {committed,account};
@@ -68,7 +88,7 @@ function createPaperTransactionCoordinator({ledger,journalDir}) {
       else {
         // Avoid creating a known-invalid recovery intent. The ledger repeats
         // the check under its writer lock, including on crash recovery.
-        checkOrderCapacity(ledger.read().events,order,fill);
+        checkOrderCapacity(ledger.read().events,order,fill,legacyOrderReader());
         const prepared=seal({schemaVersion:1,transactionId:id,order,fill,tradeDate},'prepared');
         const reserve='committed'.length-'prepared'.length;
         replacePaperRecord(file,encodePaperRecord(prepared,MAX_BYTES-reserve));

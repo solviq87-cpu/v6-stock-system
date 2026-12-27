@@ -202,3 +202,27 @@ test('owner writer detects a volume update during staging and never publishes it
   assert.deepEqual(fs.readdirSync(x.volume).sort(),['access.json','access.json.guard']);
   assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
 });
+
+test('a missing lock utility or existing legacy lock cannot mark a clean owner volume initialized', t=>{
+  const x=fixture(t), {openAccessStore}=require('../src/server/access-settings');
+  const current=openAccessStore(x.file,x.app);
+  const first=()=>current.writePrivateSettings(x.file,JSON.stringify(x.latest));
+  const prior=process.env.PATH;
+  try {
+    process.env.PATH=x.volume;
+    assert.throws(first,/flock/);
+  } finally {
+    if (prior===undefined) delete process.env.PATH;
+    else process.env.PATH=prior;
+  }
+  assert.deepEqual(fs.readdirSync(x.volume),[]);
+  assert.equal(loadAccessSettings(x.file,x.app),null);
+  fs.writeFileSync(x.file+'.lock','busy',{mode:0o600});
+  assert.throws(first,/旧锁/);
+  assert.deepEqual(fs.readdirSync(x.volume),['access.json.lock']);
+  assert.equal(fs.readFileSync(x.file+'.lock','utf8'),'busy');
+  fs.unlinkSync(x.file+'.lock');
+  first();
+  assert.deepEqual(fs.readdirSync(x.volume).sort(),['access.json','access.json.guard']);
+  assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
+});
