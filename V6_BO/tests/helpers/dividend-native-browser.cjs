@@ -14,7 +14,10 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
   const drawer=page.getByRole('dialog',{name:'股票研究面板',exact:true});await drawer.waitFor();await drawer.getByRole('button',{name:'公告',exact:true}).click();return drawer;
  }
  for(const width of [1366,390]){
-  const login=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'dividend-native-'+width,name:'隔离分红展示验收'},'');assert.equal(login.body.ok,true);assert.equal(typeof login.body.deviceToken,'string');
+  const login=await fixture.relogin('dividend-native-'+width,'隔离分红展示验收');
+  assert.equal(login.body.ok,true);assert.equal(login.body.role,'edit');
+  assert.equal(typeof login.body.deviceToken,'string');
+  assert.notEqual(login.body.token,fixture.token);
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),requests=[],failed=[],errors=[],external=[];
   try{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(external.push(new URL(route.request().url()).origin),route.abort()));
