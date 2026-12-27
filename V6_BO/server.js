@@ -27356,6 +27356,7 @@ function handle(req, res, u, body) {
         const snapshot=u.searchParams.get('snapshot');
         if(snapshot!=null&&(!prefer||!closeScanRuntime||u.searchParams.getAll('snapshot').length!==1))
           throw Error('请重新选择收盘批次');
+        if(prefer&&u.searchParams.getAll('day').length>1)throw Error('请选择唯一的收盘日期');
         const archived=prefer&&closeScanRuntime?.chart(code,u.searchParams.get('day'),snapshot);
         const {rows,history,meta}=archived||await detailBars(code,cursor);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
@@ -27368,7 +27369,8 @@ function handle(req, res, u, body) {
           series, { n: u.searchParams.get('n'), end: cursor }
         );
         const review={};
-        const current=!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),review,archived?[archived.quote]:undefined)}:{};
+        const current=!cursor&&period==='day'?{currentQuote:archived?.estimatedOnly?null:
+          detailQuote(code,history,Date.now(),review,archived?[archived.quote]:undefined)}:{};
         const dataQuality=require('./src/core/quote-observation-view').klineObservation(
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
@@ -27414,12 +27416,17 @@ function handle(req, res, u, body) {
         if(params.has('snapshot')&&(!focusDate||!closeScanRuntime||
            ['snapshot','day'].some(k=>params.getAll(k).length!==1)||params.get('day').replace(/-/g,'')<focusDate))
           throw Error('请选择包含该日的收盘批次');
-        const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):null;
+        const localMarks=!params.has('snapshot')&&params.get('prefer')==='reported';
+        if(localMarks&&(!focusDate||params.getAll('prefer').length!==1||params.getAll('day').length!==1||
+           params.get('day').replace(/-/g,'')<focusDate))throw Error('请选择包含该日的历史档案');
+        const archived=params.has('snapshot')||localMarks?
+          closeScanRuntime?.chart(code,params.get('day'),params.get('snapshot')):null;
+        if(localMarks&&!archived?.estimatedOnly)throw Error('本地日线档案已变更，请重新查询');
         if(params.has('snapshot')&&(!archived||archived.snapshotId!==params.get('snapshot')||
            archived.quote?.code!==code||archived.quote.tradeDate!==params.get('day')))
           throw Error('收盘批次已变更，请重新选择');
         const {rows,history}=archived||await detailBars(code);
-        const displayName=archived?(archived.quote.name||code):stockNameOf(code);
+        const displayName=archived?(archived.quote?.name||code):stockNameOf(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据', code });
         if(require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code)!=='matched')
           return json(res,{ok:false,code,error:'日线证券标识缺失或冲突，不能核对个股标注'});

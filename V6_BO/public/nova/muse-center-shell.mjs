@@ -1,4 +1,4 @@
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {projectSearchResults} from './search-evidence.mjs';
 // Labels and descriptions only from #1146 fd1d898 and review 8ac82ec.
 // No demo observations or account state are imported.
 import {aggregateKline} from './muse-wiring-stock.mjs';
@@ -148,8 +148,7 @@ export function mountCenterShell({$,esc,apiGet,selectStock,drawKline}){
    try{
     const data=await apiGet('/api/search?q='+encodeURIComponent(q));
     if(t!==turn)return;
-    if(payloadRejection(data) || !Array.isArray(data?.items))throw Error('股票查询结果不可用');
-    const rows=data.items.filter(x=>/^\d{6}$/.test(x?.code)).slice(0,15);
+    const {items:rows}=projectSearchResults(data,q);
     render(rows.map(x=>button('stock',x.code,x.code+' '+(x.name??''))).join('')||'<p>无股票匹配</p>');
    }catch{if(t===turn)render('<p>股票查询失败</p>');}
   },240);

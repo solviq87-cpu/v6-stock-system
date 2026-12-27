@@ -176,3 +176,44 @@ export function dailyPageLabel({learning,method,more,cursor}){
   method==='reported'?'成交额为来源实报':method==='close-times-volume-estimate'?'成交额按收盘价乘股数估算':'成交额口径待核验',
   more===true?'更早记录截止 '+cursor+'（不含）':more===false?'已到当前档案起点':'分页状态待核验'].join(' · ');
 }
+
+// Older pages are display-only. Check the exclusive cursor, history digest and
+// original receipt before interpreting a lag relative to the newest session.
+export function linkedDailyPage(data,code,previous=null,now=Date.now()){
+ const q=data?.dataQuality,rows=data?.rows;
+ if(data?.ok!==true||data.code!==code||data.symbol!=null&&data.symbol!==code||
+    data.period!=='day'||data.priceBasis!=='qfq'||q?.priceBasis!==data.priceBasis||
+    q.mode!=='historical-bars'||q.frequency!=='1d'||q.securityIdentity!=='matched'||!Number.isSafeInteger(q.receivedAt)||
+    typeof q.source!=='string'||!q.source.trim()||q.quoteAt!==null||
+    q.canTrade!==false||q.canNotify!==false||q.verifiedLive!==false||
+    data.canTrade===true||data.canNotify===true||data.canTrain===true||
+    !Array.isArray(rows)||data.n!==rows.length||data.n>240||
+    !validDailyChartPage(rows,q,code,now)||data.asOf!==rows.at(-1).date||q.tradeDate!==data.asOf||
+    rows.some(r=>r.volumeShares!=null&&(!Number.isSafeInteger(r.volumeShares)||r.volumeShares<0))||
+    !/^[a-f0-9]{64}$/.test(data.continuity?.through)||
+    data.historicalOnly===true&&data.closeSnapshotId==null&&
+     (data.canTrade!==false||data.canNotify!==false||data.currentQuote!=null||
+      q.amountMethod!=='close-times-volume-estimate'||q.amountUnit!=='CNY')||
+    data.closeSnapshotId!=null&&(!/^[a-f0-9]{24}$/.test(data.closeSnapshotId)||
+     data.historicalOnly!==true||data.canTrade!==false||data.canNotify!==false))
+  throw Error('日线身份、日期或口径无法核对');
+ dailyPageReceipt(data,rows,null,now);
+ if(!previous)return data;
+ const prior=previous.dataQuality,unit=previous.rows[0].volumeUnit;
+ if(previous.code!==code||previous.hasMore!==true||data.currentQuote!=null||
+    previous.historicalOnly!==data.historicalOnly||
+    previous.closeSnapshotId!==data.closeSnapshotId||previous.continuity.preceding!==data.continuity.through||
+    data.asOf.replaceAll('-','')>=previous.nextEnd||q.source!==prior.source||q.receivedAt!==prior.receivedAt||
+    q.targetDate!==prior.targetDate||q.amountMethod!==prior.amountMethod||q.amountUnit!==prior.amountUnit||
+    !['lots','shares'].includes(unit)||[previous.rows,rows].some(page=>page.some(r=>r.volumeUnit!==unit)))
+  throw Error('更早日线与当前记录不连续');
+ // klineObservation stamps an intentional end cutoff as behind target.
+ // Preserve this fact separately for display. Every unrelated denial,
+ // including a nested stale or locked flag, still goes to the normal guard.
+ if(q.freshness==='source-lagging'&&q.missingReason==='source-behind-target'&&
+    /^\d{4}-\d{2}-\d{2}$/.test(q.targetDate)&&q.targetDate>=previous.asOf&&!Object.hasOwn(q,'historicalFreshness')){
+  const {freshness,...quality}=q;
+  return {...data,dataQuality:{...quality,historicalFreshness:freshness}};
+ }
+ return data;
+}

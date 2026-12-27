@@ -223,7 +223,23 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(snapshotId!=null&&(!scan||scan.snapshotId!==snapshotId||scan.day!==day||!scan.reportedBars.has(code)))
    throw Error('收盘批次已变更，或该证券没有经核验的实报日线');
   if(!scan||scan.day!==day)return null;
-  return require('../core/close-market-scan').reportedHistory(scan,histories,code);
+  const {reportedHistory,selectHistory}=require('../core/close-market-scan');
+  const reported=reportedHistory(scan,histories,code);
+  if(reported||snapshotId!=null||process.env.V6_LOCAL_READONLY_MARKET!=='1')return reported;
+  // Only an unbound, closed-session chart can use the desktop's pinned
+  // price archive. Never publish it to reportedBars or the live K-line cache.
+  const ctx=require('../core/local-close-breadth').localReviewContext({
+   marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}
+  },directory);
+  const quote=ctx?.minuteReference(code);
+  if(!quote)return null;
+  const now=Date.now(),history=selectHistory(histories,quote,day,now)?.k;
+  if(history?.src!=='tx'||history.amountMethod!=='close-times-volume-estimate')return null;
+  const {comparableHistory,matchingVolume}=require('../core/local-close-review');
+  const rows=comparableHistory(quote,history,day,now),last=rows?.at(-1);
+  if(!last||!matchingVolume(quote,history,last)||['open','high','low'].some(key=>last[key]!==quote[key])||
+     read()!==scan)throw Error('本地历史日线与收盘原件不一致');
+  return {history,rows,estimatedOnly:true,meta:{cacheLayer:'disk',targetDate:day}};
  }
  return {read,refresh,chart,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;
   for(const {watcher} of watches.values())watcher?.close();

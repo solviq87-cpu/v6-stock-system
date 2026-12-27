@@ -7,10 +7,33 @@ import {payloadRejection,simulatedMarker,readableSection} from './muse-wiring-st
 // feed must not hide the session clock or become evidence for another feed.
 const feeds=new Set(['marketAcquisition','dashboard','needRule','learn','mood','taskState','remedy','doneRule','staleState',
  'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession','abMove','extLink','ztReviewVerification','ztReviewPoolMeta','closeTrendBoards','exchangeListing']);
+function inactiveEmptyLedger(r,key){
+ const audit=r?.audit,coverage=r?.valuationCoverage;
+ return r?.accountId===key&&r.enabled===false&&r.cashEvidence?.status==='unknown'&&
+  r.availableCash===null&&r.reservedCash===null&&Number.isFinite(r.initial)&&r.initial>0&&
+  r.cash===r.initial&&r.equity===r.cash&&r.marketValue===0&&r.realized===0&&r.totalPnl===0&&r.totalPct===0&&
+  [r.positions,r.trades,r.realizedSeries].every(list=>Array.isArray(list)&&!list.length)&&
+  r.tradesTotal===0&&r.tradesShown===0&&coverage?.complete===true&&coverage.positions===0&&coverage.priced===0&&
+  audit?.key===key&&audit.ok===true&&audit.incomplete===false&&audit.truncated===false&&
+  audit.cash===r.cash&&audit.cashCalc===r.cash&&audit.trades===0&&audit.settlementCount===0&&
+  audit.tradesDropped===0&&audit.dCash===0&&audit.dRealized===0&&audit.dPos===0;
+}
 export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);
  const state={...raw,dashboard:{...raw.dashboard}},excluded=[];
+ // Disabled, empty paper ledgers on first login carry an enabled flag
+ // for the simulation itself. Never treat it as a market permission, or
+ // expose those accounts as active. Other failures must still veto the read.
+ for(const key of ['pool','pre']){
+  const account=raw.paper?.[key];
+  if(!inactiveEmptyLedger(account,key))continue;
+  const {enabled,...ledger}=account;
+  if(payloadRejection({paper:{[key]:ledger}})||simulatedMarker(ledger))continue;
+  if(state.paper===raw.paper)state.paper={...raw.paper};
+  delete state.paper[key];
+  excluded.push({key:'paper.'+key,reason:'模拟账户未启用'});
+ }
  // Expired quote counts are diagnostics, not a veto on unrelated feeds.
  // Keep timings and display-only aggregate text. Leave the raw server receipt intact.
  delete state.acquisitionBinding;

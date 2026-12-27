@@ -4,7 +4,8 @@ import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
-import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
+import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference,createExpiryRepaint,scrubSensitiveString} from './ui.js';
+import {projectSearchResults,searchObservation} from './search-evidence.mjs';
 import {createClient,createWorkspaceReader,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
@@ -1015,6 +1016,40 @@ function openIdentity(){
  document.body.append(layer);dialog.querySelector('button').focus();
 }
 
+function searchQuoteValues(row){
+ const price=typeof row.price==='number'&&Number.isFinite(row.price)?row.price:null;
+ const pct=typeof row.pct==='number'&&Number.isFinite(row.pct)?row.pct:null;
+ return price===null&&pct===null?null:{price,pct};
+}
+
+function paintSearchQuote(node,row){
+ const {current,reason}=searchObservation(row);
+ const values=current&&searchQuoteValues(current);
+ node.className='fy-search-quote';
+ if(values?.price==null){
+  node.textContent=reason||'报价缺失';
+  node.removeAttribute('title');
+  return;
+ }
+ const {price,pct}=values,{quoteAt,receivedAt,source}=current;
+ if(pct>0)node.classList.add('fy-up');
+ if(pct<0)node.classList.add('fy-down');
+ const change=pct===null?'涨跌幅缺失':(pct>0?'+':'')+pct.toFixed(2)+'%';
+ node.textContent='¥'+price.toFixed(2)+' · '+change+' · 未核实 · '+scrubSensitiveString(source)+' · '+dateTime(quoteAt);
+ node.title='源端 '+dateTime(quoteAt)+' · 接收 '+dateTime(receivedAt);
+}
+
+function searchSelection(row){
+ // A click may arrive after expiry but before a pending repaint. Keep the
+ // selected security and its close archive binding independent of this price.
+ const {current}=searchObservation(row);
+ const {code,name,closeDay,closeSnapshotId,historicalOnly}=row;
+ const selection={code,name,closeDay,closeSnapshotId,historicalOnly,canTrade:false,canNotify:false};
+ if(current)Object.assign(selection,{price:current.price,pct:current.pct,quoteAt:current.quoteAt,receivedAt:current.receivedAt,
+  quoteSource:current.source,tradeDate:current.day,priceBasis:current.priceBasis,currentQuote:row.currentQuote});
+ return selection;
+}
+
 function openSearch() {
  const existing=document.querySelector('.fy-command-layer [role="dialog"][aria-label="全局搜索"]');
  // Repeated shortcuts return to the same draft and original return target.
@@ -1054,23 +1089,36 @@ function openSearch() {
   }
  }).catch(()=>{if(!controller.signal.aborted&&!input.value.trim())status.textContent='常用工作区同步失败，可重开搜索重试。';});
  input.addEventListener('focus',()=>{if(destinationsPending&&!input.value.trim())showDestinations();});
- let timer,epoch=0;
+ let timer,epoch=0,quotes=[];
+ const expiry=createExpiryRepaint({signal:controller.signal,repaint:paintQuotes});
+ function paintQuotes(){
+  // Arm before rendering so a deadline crossed during formatting is not lost.
+  expiry.watch(quotes.map(({row})=>searchObservation(row).current?.quoteAt+15001));
+  for(const {row,node} of quotes)paintSearchQuote(node,row);
+ }
  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
- input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<1)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=r?.items;
- if(r?.ok!==true||!Array.isArray(rows)||new Set(rows.map(x=>x?.code)).size!==rows.length||
-    rows.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||typeof x.name!=='string'||
-     !(x.code.includes(query)||x.name.toLowerCase().includes(query.toLowerCase()))))
-  throw Error('证券搜索回包与查询不符，请重试');
- status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>{
- const price=typeof row.price==='number'&&Number.isFinite(row.price)?row.price:null;
- const pct=typeof row.pct==='number'&&Number.isFinite(row.pct)?row.pct:null;
- const quote=price===null&&pct===null?null:h('span',{class:'fy-search-quote'+(pct===null?'':pct>0?' fy-up':pct<0?' fy-down':'')},
-  (price===null?'':'¥'+price.toFixed(2))+(price!==null&&pct!==null?' · ':'')+(pct===null?'':(pct>0?'+':'')+pct.toFixed(2)+'%'));
- // Name wraps, code never truncates: separate spans so narrow screens
- // wrap the name instead of ellipsising name/code/quote together.
- const choice=button([h('span',{class:'fy-search-main'},h('span',{class:'fy-search-name'},row.name),h('span',{class:'fy-search-code'},row.code)),quote],()=>{close();selectStock(row.code,row);},'quiet');
- choice.classList.add('fy-search-row');return choice;
-})));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
+ input.addEventListener('input',()=>{
+  const query=input.value.trim(),turn=++epoch;
+  clearTimeout(timer);quotes=[];expiry.watch([]);showDestinations(query);
+  if(query.length<1)return;
+  timer=setTimeout(async()=>{try{status.textContent='搜索中…';
+    const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});
+    if(turn!==epoch||controller.signal.aborted)return;
+    const {items:rows}=projectSearchResults(r,query);
+    status.textContent='找到 '+rows.length+' 只股票';
+    if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.map(row=>{
+     const quote=h('span',{style:'max-width:100%;white-space:normal;overflow-wrap:anywhere'});
+     quotes.push({row,node:quote});
+     const choice=button([h('span',{class:'fy-search-main'},h('span',{class:'fy-search-name'},row.name),h('span',{class:'fy-search-code'},row.code)),quote],()=>{
+      if(turn!==epoch||controller.signal.aborted)return;
+      close();selectStock(row.code,searchSelection(row));
+     },'quiet');
+     choice.classList.add('fy-search-row');return choice;
+    })));
+    paintQuotes();
+   }catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}
+  },250);
+ });
  showDestinations();document.body.append(layer);input.focus();
 }
 document.addEventListener('click',event=>{
