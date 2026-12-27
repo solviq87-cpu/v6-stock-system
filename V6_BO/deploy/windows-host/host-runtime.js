@@ -129,8 +129,15 @@ function health(port,timeoutMs=1000){
  });
 }
 function portFree(port){return new Promise(resolve=>{const server=net.createServer();server.on('error',()=>resolve(false));server.listen(port,'127.0.0.1',()=>server.close(()=>resolve(true)));});}
-async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
+function requireFreshRoot(root){
+ rootPath(root);requireThat(fs.lstatSync(path.dirname(root)).isDirectory(),'unsafe-private-path');
  try{fs.lstatSync(root);fail('installation-already-exists');}catch(e){if(e.code!=='ENOENT')throw e;}
+ // A root may be temporarily absent during update or recovery. Never offer
+ // a second account while an updater/recovery directory exists.
+ try{fs.lstatSync(root+'.updater');fail('update-recovery-required');}catch(e){if(e.code!=='ENOENT')throw e;}
+}
+async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
+ requireFreshRoot(root);
  fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(path.join(root,'app'),{mode:0o700});fs.mkdirSync(path.join(root,'run'),{mode:0o700});
  for(const f of manifest.files){const bytes=read(path.join(payload,f.path),64*1024*1024);requireThat(digest(bytes)===f.sha256,'manifest-hash-mismatch');const destination=path.join(root,'app',f.path);fs.mkdirSync(path.dirname(destination),{recursive:true,mode:0o700});writeNew(destination,bytes);}
  writeNew(path.join(root,'app/config.json'),safeConfig);writeNew(path.join(root,'app/paper.json'),{pool:{enabled:false},pre:{enabled:false}});
@@ -183,7 +190,16 @@ async function checkHost({root},deps={}){
   requireThat(after&&['pid','startTime','bootId','exe','port','sourceSha','mode'].every(key=>after[key]===state[key]),'process-record-changed');
   requireThat(ownedProcess(root,state),'server-exited');
   return {code:'running',sourceSha:meta.sourceSha,dependencies:report,mode:state.mode||null,health:healthy,phoneConnected:false};
- }catch(e){if(!fs.existsSync(root))return {code:'not-initialized',dependencies:report,health:false,phoneConnected:false};throw e;}
+ }catch(e){
+   if(e.code!=='ENOENT')throw e;
+   // Missing an installation file is not the same as an absent root.
+   try{fs.lstatSync(root);}catch(probe){
+    if(probe.code!=='ENOENT')throw probe;
+    requireFreshRoot(root);
+    return {code:'not-initialized',dependencies:report,health:false,phoneConnected:false};
+   }
+   throw e;
+  }
 }
 async function stop({root},deps={}){
  const meta=metadata(root,deps),release=lock(root);
@@ -211,5 +227,5 @@ async function stop({root},deps={}){
 function parseArgs(args){const [action,...rest]=args;requireThat(['init','start','check','stop'].includes(action),'usage');let root=path.join(os.homedir(),'.tian-shu-local'),bundle,smoke=false;const seen=new Set();for(let i=0;i<rest.length;i++){const flag=rest[i];requireThat(!seen.has(flag),'usage');seen.add(flag);if(flag==='--home')root=rest[++i];else if(flag==='--bundle'&&action==='init')bundle=rest[++i];else if(flag==='--smoke'&&action==='start')smoke=true;else fail('usage');}rootPath(root);requireThat(action!=='init'||typeof bundle==='string','usage');return {action,root,bundle,smoke};}
 const CODES=new Set(['usage','unsafe-private-path','unsafe-private-permissions','unsafe-file','unsafe-lock','unsafe-log','invalid-state','invalid-installation','invalid-process-record','process-inspection-failed','dependencies-not-ready','invalid-manifest','invalid-payload','bundle-symlink','bundle-special-file','server-missing','manifest-file-set-mismatch','manifest-hash-mismatch','installation-already-exists','installed-manifest-changed','installed-code-changed','smoke-guard-changed','external-delivery-not-disabled','paper-not-disabled','host-busy','stale-process-record','port-in-use','server-start-failed','server-exited','running-source-mismatch','process-record-changed','health-not-ready','stop-timeout','update-in-progress','update-recovery-required']);
 async function main(args,deps={}){try{process.umask(0o077);const options=parseArgs(args);return await ({init:initialize,start,check:checkHost,stop}[options.action])(options,deps);}catch(e){return {code:CODES.has(e?.code)?e.code:'host-operation-failed',phoneConnected:false};}}
-if(require.main===module)main(process.argv.slice(2)).then(result=>{process.stdout.write(JSON.stringify(result)+'\n');if(!['initialized','started','already-running','running','stopped','already-stopped'].includes(result.code))process.exitCode=2;});
+if(require.main===module)main(process.argv.slice(2)).then(result=>{process.stdout.write(JSON.stringify(result)+'\n');if(!['initialized','started','already-running','running','stopped','already-stopped'].includes(result.code)&&!(process.argv[2]==='check'&&result.code==='not-initialized'))process.exitCode=2;});
 module.exports={main,parseArgs,verifyBundle,dependencies,childEnvironment,initialize,start,checkHost,stop,processIdentity,ownedProcess,safeStartup};
