@@ -7,11 +7,11 @@ const {readBoundedJson}=require('./bounded-evidence-json');
 const {verifyDailyCapture,hash}=require('./factor-maturity-manifest');
 const {verifyAndJoin}=require('./factor-shadow-evolution');
 const {evaluateForward}=require('./forward-signal-observer');
-const {readResearchCalendar,symbolExchange,observedTime}=require('./research-calendar-source');
+const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
 const {isAShareCalendarDate:validDay,aShareCalendarDate:day}=require('./a-share-calendar');
 const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
 const {readAgentStatus}=require('./factor-research-agent');
-const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {adverse}=require('./factor-capture-provenance');
 const policy=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,autoPromotion:false,
  eligibleForPromotion:false,productionWeightsChanged:false,prospectiveCertified:false,verifiedLive:false});
 const ready='research-cycle-completed-not-certified';
@@ -28,61 +28,6 @@ function qualified(event,now){
 function target(config,event){
  need(sealed(event?.eventFingerprint));
  return localPath(path.join(config.outputDir,'forward-60',event.eventFingerprint+'.json'));
-}
-// Examine explicit provenance on the input, its feed and individual
-// securities before conversion strips those fields. Never infer a feed
-// identity from a provider name, free text or a numerical score.
-const clocks=['knownAt','firstKnownAt','firstObservedAt','receivedAt','availableAt','observedAt',
- 'recordedAt','retrievedAt','timestamp','publishedAt'];
-function contradictory(row,cutoff,symbol,bar=false){
- if(!row||typeof row!=='object'||Array.isArray(row))return false;
- if(!researchBoundary(row)||symbol&&['symbol','code'].some(k=>Object.hasOwn(row,k)&&String(row[k])!==symbol))return true;
- for(const k of clocks){
-  if(!Object.hasOwn(row,k))continue;
-  const value=row[k],at=observedTime(value);
-  if(!Number.isFinite(at)||at>cutoff||typeof value==='string'&&/\.\d{4,}/.test(value))return true;
-  if(bar&&k==='firstObservedAt'&&at<Date.parse(row.date+'T15:00:00+08:00'))return true;
- }
- return false;
-}
-// Check the actual capture fields against their own snapshot, before the
-// market adapter and hit/factor projections can omit those declarations.
-// Nested diagnostics and exchange eligibility are not execution permissions.
-function sourceMismatch(root,kind){
- const cutoff=kind==='historyFile'?root.observedAt:root.asOf;
- if(contradictory(root,cutoff)||contradictory(root.feed,cutoff))return true;
- const list=rows=>Array.isArray(rows)?rows:[];
- if(kind==='historyFile')return list(root.stocks).some(stock=>{
-  const symbol=String(stock?.symbol??stock?.code??'');
-  return contradictory(stock,cutoff,symbol)||list(stock?.bars).some(b=>contradictory(b,cutoff,symbol,true));
- });
- if(kind==='picksFile')return list(root.items).some(item=>
-  contradictory(item,cutoff,item?.code)||list(item?.hit).some(hit=>contradictory(hit,cutoff,item?.code)));
- return list(root.rows).some(row=>{
-  const symbol=String(row?.code??row?.symbol??'');
-  if(row?.feed?.datasetId!==undefined&&row.feed.datasetId!==root.feed?.datasetId)return true;
-  return [row,row?.feed,row?.industryEvidence,...Object.values(row?.factorEvidence??{})]
-   .some(proof=>contradictory(proof,cutoff,symbol));
- });
-}
-function adverse(root,kind){
- if(sourceMismatch(root,kind))return true;
- const pending=[root];
- while(pending.length){
-  const row=pending.pop();
-  if(!row||typeof row!=='object')continue;
-  if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
-    Object.hasOwn(row,'isMock')&&row.isMock!==false||
-    Object.hasOwn(row,'stale')&&row.stale!==false||
-    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
-      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
-    [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim()))))return true;
-  for(const key of Object.keys(row)){
-   const value=row[key];
-   if(value&&typeof value==='object')pending.push(value);
-  }
- }
- return false;
 }
 // Equal bars across symbols can still omit an open day or include a holiday.
 // Check each exchange before allowing either CLI to write. Missing inputs

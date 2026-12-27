@@ -117,3 +117,37 @@ test('SYS46 后续日期同值异输入的冻结回执不能继承原进度，�
  fs.writeFileSync(receipt,saved);
  assert.equal(readProgress(s.config,event,now).status,'recorded');
 });
+
+test('SYS46 前向日线终值与成交时刻分开，拒绝修订晚到、接收倒序和未经收盘确认的输入',async t=>{
+ const s=setup(t),{now,history,day}=s.prepare(0);
+ const picks=read(s.cycle.picksFile),factors=read(s.cycle.factorsFile);
+ const last=history.stocks[0].bars.at(-1),close=at(day,'15:00:00');
+ const file=path.join(s.dir,'daily-clock.json');
+ write(file,s.cycle);
+ for(const [key,change] of [
+  ['historyFile',x=>x.stocks[0].bars.at(-1).priceKnownAt=history.observedAt+1],
+  ['historyFile',x=>x.stocks[0].bars.at(-1).knownAt=close-1],
+  ['historyFile',x=>x.stocks[0].bars.at(-1).final=false],
+  ['historyFile',x=>x.stocks[0].bars.at(-1).quoteAt=history.observedAt+1],
+  ['historyFile',x=>Object.assign(x.stocks[0].bars.at(-1),{receivedAt:history.observedAt,recordedAt:history.observedAt-1})],
+  ['picksFile',x=>x.items[0].hit[0].amountKnownAt=picks.asOf+1],
+  ['factorsFile',x=>x.rows[0].industryEvidence.revisedAt=factors.asOf+1],
+  ['factorsFile',x=>x.rows[0].feed.factorsPublishedAt=factors.asOf+1]
+ ]){
+  const src=s.cycle[key],before=fs.readFileSync(src),x=JSON.parse(before);
+  change(x);write(src,x);
+  const fingerprint=fingerprintDir(s.dir);
+  for(const call of [()=>s.preview(now),()=>s.apply(now),()=>daily(['capture',file,'--apply'],{now})]){
+   const r=await call();
+   assert.equal(r.status,'blocked-research-provenance',String(change));
+   assert.equal(r.canTrade,false);
+   assert.equal(fingerprintDir(s.dir),fingerprint);
+  }
+  fs.writeFileSync(src,before);
+ }
+ assert.equal(s.captures().length,0);
+ Object.assign(last,{priceKnownAt:history.observedAt,knownAt:close,receivedAt:history.observedAt,
+  recordedAt:history.observedAt,quoteAt:close-120000,sourceTimestamp:null,closed:true,final:true});
+ write(s.cycle.historyFile,history);
+ assert.equal((await s.apply(now)).forward60.status,'recorded');
+});

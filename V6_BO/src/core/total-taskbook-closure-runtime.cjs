@@ -276,7 +276,7 @@ function businessLoop(root) {
   const fixed = run(true, false), control = run(false, false);
   if (fixed.earlyExitCount || control.earlyExitCount || !fixed.auditOk || !control.auditOk)
     throw Error('持有期或账本对账失败');
-  const review = VERIFY.nextSessionReview(root, { candidate: fixed }, dates, bySym, syms, { requireActionEvidence: true });
+  const review = VERIFY.nextSessionReview(root, { candidate: fixed }, dates, usable, syms, { requireActionEvidence: true });
   const fixedHorizon = {
     mode: 'historical-paper-full-sessions', candidate: fixed, baseline: control,
     nextSessionReview: review, canTrade: false, productionWeightsChanged: false,
@@ -1878,6 +1878,76 @@ function buildClosure(root, options = {}) {
     ],
   };
 }
+// Count a simulated order exactly once. The published summary drops the
+// details, so verify both ledgers before making the preferred status public.
+function completePaperLeg(t) {
+  if (t?.auditOk !== true || t.exitPolicy !== 'full-sessions-only' || t.earlyExitCount !== 0 ||
+      t.executionMode !== 'paper-simulated' || t.fillsAreRealTrades !== false ||
+      !Array.isArray(t.fillsDetail) || !Array.isArray(t.closedTradeDetails) || !Array.isArray(t.openAtEnd) ||
+      t.fillsDetail.length !== t.totalFills || t.closedTradeDetails.length !== t.closedTrades ||
+      t.openAtEnd.length !== t.openPositionsAtEnd || t.sellFills !== t.closedTrades ||
+      t.buyFills !== t.closedTrades + t.openPositionsAtEnd || t.totalFills !== t.buyFills + t.sellFills) return false;
+  const unpaired = new Map(), ids = new Set();
+  for (const f of t.fillsDetail) {
+    if (!f?.id || !f.tradeId || ids.has(f.id) || unpaired.has(f.tradeId) || !f.code ||
+        f.simulated !== true || f.executionMode !== t.executionMode) return false;
+    ids.add(f.id);
+    unpaired.set(f.tradeId, f);
+  }
+  for (const pair of t.closedTradeDetails) {
+    const buy = unpaired.get(pair?.buyTradeId), sell = unpaired.get(pair?.sellTradeId);
+    if (buy?.side !== 'BUY' || sell?.side !== 'SELL' || pair.code !== buy.code || pair.code !== sell.code ||
+        pair.shares !== buy.quantity || pair.shares !== sell.quantity || pair.buyDay !== buy.tradingDay ||
+        pair.sellDay !== sell.tradingDay || !Number.isInteger(pair.holdDays) || pair.holdDays < t.holdDays) return false;
+    unpaired.delete(buy.tradeId);
+    unpaired.delete(sell.tradeId);
+  }
+  // The original ledger can hold at most one open lot per symbol.
+  const open = new Map();
+  for (const f of unpaired.values()) {
+    if (f.side !== 'BUY' || open.has(f.code)) return false;
+    open.set(f.code, f);
+  }
+  for (const p of t.openAtEnd) {
+    const fill = open.get(p?.code);
+    if (!fill || fill.tradingDay !== p.buyDay || fill.quantity !== p.shares || p.realizedPnl !== null) return false;
+    open.delete(p.code);
+  }
+  return open.size === 0;
+}
+
+function completePaperWindows(t, review) {
+  const horizons = [1, 3, 5, 10, 20];
+  if (!Array.isArray(review?.detail) || !Array.isArray(review.horizonDetail) ||
+      !Array.isArray(review.horizonStats) || review.horizonStats.length !== horizons.length ||
+      review.simulatedFillsReviewed !== t.buyFills || review.detail.length !== t.buyFills ||
+      review.horizonDetail.length !== t.buyFills || review.arithmeticMismatches !== 0) return false;
+  const buys = t.fillsDetail.filter(f => f.side === 'BUY');
+  const counts = new Map(horizons.map(d => [d, 0]));
+  for (const [i, fill] of buys.entries()) {
+    const day = review.detail[i], row = review.horizonDetail[i];
+    if (row?.fillId !== fill.id || day?.fillId !== fill.id || row.code !== fill.code ||
+        row.buyDay !== fill.tradingDay || row.simulatedFill !== true ||
+        day.status !== row.windows?.[1]?.status) return false;
+    // The last day of an archive has a deliberately short next-day receipt.
+    if (day.status !== 'no-next-session' && (day.code !== fill.code || day.buyDay !== fill.tradingDay)) return false;
+    for (const d of horizons) {
+      const w = row.windows?.[d];
+      if (typeof w?.status !== 'string' || !w.status.trim() || w.arithmeticConsistent === false) return false;
+      if (w.status === 'observed') {
+        if (w.arithmeticConsistent !== true || !Number.isFinite(w.changePct)) return false;
+        counts.set(d, counts.get(d) + 1);
+      }
+    }
+  }
+  return review.observed === counts.get(1) && review.unavailable === t.buyFills - counts.get(1) &&
+    horizons.every((d,i) => {
+      const stat = review.horizonStats[i];
+      return stat?.days === d && stat.mismatches === 0 && stat.observed === counts.get(d) &&
+        stat.unavailable === t.buyFills - counts.get(d);
+    });
+}
+
 // Preserve the archived WB127/128 summary verbatim. All active HTTP reads
 // advertise the strict ledger next to it, including missing evidence by cause.
 function paperReviewSummary(business) {
@@ -1887,13 +1957,8 @@ function paperReviewSummary(business) {
   if (business?.preferredReview !== 'fixedHorizon' || fixed?.canTrade !== false ||
       fixed.performanceCertified !== false || fixed.productionWeightsChanged !== false) return missing;
   const review = fixed.nextSessionReview;
-  if (![fixed.candidate, fixed.baseline].every(t => t?.auditOk === true &&
-      t.exitPolicy === 'full-sessions-only' && t.earlyExitCount === 0 &&
-      t.fillsAreRealTrades === false && t.totalFills === t.buyFills + t.sellFills &&
-      t.buyFills === t.closedTrades + t.openPositionsAtEnd) ||
-      !Array.isArray(review?.detail) || review.simulatedFillsReviewed !== fixed.candidate.buyFills ||
-      review.detail.length !== review.simulatedFillsReviewed ||
-      review.observed + review.unavailable !== review.simulatedFillsReviewed) return missing;
+  if (!completePaperLeg(fixed.candidate) || !completePaperLeg(fixed.baseline) ||
+      !completePaperWindows(fixed.candidate, review)) return missing;
   const unavailableByReason = Object.create(null);
   for (const row of review.detail) {
     if (row.status === 'observed') continue;

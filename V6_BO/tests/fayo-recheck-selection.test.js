@@ -6,6 +6,8 @@ const I=require('../src/core/fayo-integration-runtime.cjs');
 const E=require('../src/core/wb129-research-evidence.cjs');
 const root=path.resolve(__dirname,'../..');
 const business=C.businessLoop(root);
+let readFixture;
+const readTaskbook=()=>readFixture??=C.buildClosure(root);
 
 test('fixed horizon is visible on the existing business section, without rewriting the archived ledger',()=>{
   const uri=new URL(C.ROUTE+'?section=business','http://localhost');
@@ -91,7 +93,7 @@ test('Top K is selected from frozen features, not the rows that retained future 
 });
 
 test('both default taskbook readers and the original-ID result advertise the same full-term paper ledger',()=>{
-  const book=C.buildClosure(root);
+  const book=readTaskbook();
   const read=(s,role='edit',taskbook=book)=>{
     const u=new URL(s,'http://localhost');
     return I.replyFor(root,u.pathname,u,role,{taskbook});
@@ -227,4 +229,64 @@ test('paper stress reprices both closed legs and keeps open buy fees out of real
   }
   const missing={...book,closedTradeDetails:book.closedTradeDetails.slice(1)};
   assert.ok(E.costStressAndDrawdown({...fixed,candidate:missing}).stressed.every(v=>v.netPnl===null));
+});
+
+test('fixed horizon uses the ledger bar identity for every later window, including duplicate dates',t=>{
+  const fs=require('node:fs'),dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'paper-owner-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const data='docs/validation/fayo-wb122-real-market-input-20261225.json',engine='V6_BO/src/core/daily-pick-review.js';
+  for(const file of [data,engine])fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});
+  fs.copyFileSync(path.resolve(root,engine),path.join(dir,engine));
+  const original=business.fixedHorizon,first=original.nextSessionReview.horizonDetail[0];
+  assert.equal(first.code,'688981');
+  assert.equal(first.windows[1].rawChangePct,10.344828);
+  for(const mode of ['duplicate','foreign']){
+    const input=JSON.parse(fs.readFileSync(path.resolve(root,data)));
+    const target=first.windows[1].targetDay;
+    const rows=input.stocks.find(s=>s.symbol===first.code).bars,bar=rows.find(r=>r.date===target);
+    if(mode==='duplicate')rows.push({...bar});
+    else Object.assign(bar,input.stocks.find(s=>s.symbol==='600519').bars.find(r=>r.date===target),{symbol:'600519'});
+    fs.writeFileSync(path.join(dir,data),JSON.stringify(input));
+    const book=C.businessLoop(dir),ledger=book.fixedHorizon;
+    const row=ledger.nextSessionReview.horizonDetail.find(r=>r.fillId===first.fillId);
+    assert.equal(ledger.candidate.equityCurve.find(r=>r.day===target).equity,null);
+    for(const h of [1,3,5,10,20]){
+      const w=row.windows[h];
+      assert.equal(w.status,'unavailable-archive-window',mode+' day '+h);
+      assert.equal(w.firstMissingOrInvalidDay,target);
+      assert.equal(w.targetClose,null);
+      assert.equal(w.rawChangePct??null,null);
+    }
+    assert.ok(C.paperReviewSummary(book).fixedHorizon.nextSessionReview.unavailableByReason['unavailable-archive-window']>0);
+  }
+});
+
+test('paper summary refuses incomplete, duplicated or mismatched details on the existing read routes',()=>{
+  const mutations=[
+    ({candidate:t})=>t.fillsDetail.pop(),
+    ({baseline:t})=>t.closedTradeDetails.pop(),
+    ({baseline:t})=>t.openAtEnd.pop(),
+    ({candidate:t})=>{t.sellFills--;t.totalFills--;},
+    ({candidate:t})=>{t.fillsDetail[1]=t.fillsDetail[0];},
+    ({candidate:t})=>{t.closedTradeDetails[0].buyTradeId=t.closedTradeDetails[1].buyTradeId;},
+    ({nextSessionReview:r})=>{delete r.horizonDetail[0].windows[3];},
+    ({nextSessionReview:r})=>{r.horizonDetail[0].code='600519';},
+    ({nextSessionReview:r})=>{r.horizonStats[1].unavailable--;},
+    ({nextSessionReview:r})=>{r.detail[0]=null;},
+    ({nextSessionReview:r})=>{r.detail[0].status='observed';},
+    ({nextSessionReview:r})=>{r.detail[1]=r.detail[0];r.horizonDetail[1]=r.horizonDetail[0];}
+  ];
+  const taskbook=readTaskbook();
+  for(const mutate of mutations){
+    const fixedHorizon=structuredClone(business.fixedHorizon);
+    mutate(fixedHorizon);
+    const altered={...business,fixedHorizon};
+    for(const route of [C.ROUTE,I.VERIFY_ROUTE]){
+      const reply=I.replyFor(root,route,new URL(route,'http://localhost'),'edit',{taskbook:{...taskbook,business:altered}});
+      assert.equal(reply.status,200);
+      assert.equal(reply.body.preferredReview,null,String(mutate));
+      assert.equal(reply.body.fixedHorizon,null);
+    }
+  }
+  assert.equal(C.paperReviewSummary(business).preferredReview,'fixedHorizon');
 });
