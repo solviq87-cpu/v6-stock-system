@@ -37,13 +37,7 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
  // Keep all three isolated server boots and simulated quotes on the same
  // continuous-session clock. Real timers, sockets and process exits still run.
  const calendarDate='2026-11-05';
- const offset=Date.parse(calendarDate+'T09:30:10+08:00')-Date.now();
- const clock=path.join(tmp,'restart-clock.cjs');
- fs.writeFileSync(clock,`const RealDate=Date;
- global.Date=class extends RealDate {
-  constructor(...args){super(...(args.length?args:[RealDate.now()+(${offset})]));}
-  static now(){return RealDate.now()+(${offset});}
- };`);
+ const {preload:clock,now}=require('./helpers/isolated-trading-clock')(tmp,calendarDate+'T09:30:10+08:00');
  fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
 
  let child,logs='';
@@ -63,7 +57,7 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
   await start();let token=await login();
   const command=async b=>{const r=await request(p,'/api/research/order-account','POST',{accountId:'pool',...b},token);assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.result;};
   await command({action:'submit',order:{orderId:'restart300',symbol:'600000',side:'buy',quantity:300,limitPrice:10,tradeDate:calendarDate}});
-  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:Date.now()+offset,volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
+  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:now(),volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
   const fill={action:'fill',orderId:'restart300',eventId:'restart100',quote};
   const before=await command({action:'read'});
   const denied=await request(p,'/api/research/order-account','POST',{accountId:'pool',...fill,
