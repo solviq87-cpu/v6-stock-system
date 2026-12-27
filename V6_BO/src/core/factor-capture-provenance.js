@@ -34,6 +34,9 @@ function contradictory(row,cutoff,symbol,dailyDate){
 // Check the actual capture fields against their own snapshot, before the
 // market adapter and hit/factor projections can omit those declarations.
 // Nested diagnostics and exchange eligibility are not execution permissions.
+function datasetMismatch(row,feed){
+ return row?.feed?.datasetId!==undefined&&row.feed.datasetId!==feed?.datasetId;
+}
 function sourceMismatch(root,kind){
  const cutoff=kind==='historyFile'?root.observedAt:root.asOf;
  const marketDay=kind==='historyFile'?root.asOf:null;
@@ -48,7 +51,7 @@ function sourceMismatch(root,kind){
   contradictory(item,cutoff,item?.code)||list(item?.hit).some(hit=>contradictory(hit,cutoff,item?.code)));
  return list(root.rows).some(row=>{
   const symbol=String(row?.code??row?.symbol??'');
-  if(row?.feed?.datasetId!==undefined&&row.feed.datasetId!==root.feed?.datasetId)return true;
+  if(datasetMismatch(row,root.feed))return true;
   return [row,row?.feed,row?.industryEvidence,...Object.values(row?.factorEvidence??{})]
    .some(proof=>contradictory(proof,cutoff,symbol));
  });
@@ -81,4 +84,4 @@ function adverse(root,kind){
  }
  return false;
 }
-module.exports={adverse,contradictory,adverseDeclaration};
+module.exports={adverse,contradictory,adverseDeclaration,datasetMismatch};

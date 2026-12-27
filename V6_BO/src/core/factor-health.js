@@ -4,7 +4,7 @@
 const crypto = require('node:crypto');
 const pack = require('../../strategies/extended-factor-pack.json');
 const { assessMarketShock } = require('./market-shock-learning-gate');
-const {adverseDeclaration,contradictory}=require('./factor-capture-provenance');
+const {adverseDeclaration,contradictory,datasetMismatch}=require('./factor-capture-provenance');
 const {pairedDrift}=require('./fayo-model-evidence-audit');
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -47,7 +47,9 @@ function normalizeSnapshot(input, factors, feed, now) {
     if (!row || typeof row.symbol !== 'string' || !/^\d{6}$/.test(row.symbol) || symbols.has(row.symbol)) throw Error('证券代码无效或重复');
     symbols.add(row.symbol);
     const values = {}, evidence = {};
-    const rejected = [row,row.feed,row.factorEvidence].some(layer=>layer!=null &&
+    const rejected = datasetMismatch(row,feed) ||
+      row.feed?.source!==undefined&&row.feed.source!==feed.provider ||
+      [row,row.feed,row.factorEvidence].some(layer=>layer!=null &&
       (typeof layer!=='object'||Array.isArray(layer)||adverseDeclaration(layer)||contradictory(layer,input.asOf,row.symbol)));
     for (const f of factors) {
       // Keep only the declared fields; no account data or vendor payload is exported.

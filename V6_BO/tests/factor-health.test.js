@@ -149,7 +149,8 @@ test('CLI rejects oversized inputs and symbolic output paths while preserving th
 
 test('withdrawn or ambiguously simulated inputs cannot enter matched drift or a frozen baseline',()=>{
   for(const [level,flag] of [['proof',{withdrawn:true}],['proof',{simulated:'false'}],
-    ['proof',{synthetic:true}],['evidence',{feedStatus:'withdrawn'}],['row',{revokedAt:asOf}],['proof',{mode:'mock'}],
+    ['proof',{synthetic:true}],['row',{feed:{datasetId:'other'}}],['row',{feed:{source:'other'}}],
+    ['evidence',{feedStatus:'withdrawn'}],['row',{revokedAt:asOf}],['proof',{mode:'mock'}],
     ['proof',{knownAt:asOf+1}],['proof',{code:'000001'}],['row',{withdrawn:true}]]){
     const x=fixture();
     const invalidate=row=>Object.assign(level==='proof'?row.factorEvidence.sectorHeatScore:level==='evidence'?row.factorEvidence:row,flag);
