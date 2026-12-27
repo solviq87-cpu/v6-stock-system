@@ -40,7 +40,20 @@ function read(file,limit=8*1024*1024,privateFile=false){
  }finally{if(fd!==undefined)fs.closeSync(fd);}
 }
 function json(file,limit,secret){try{return JSON.parse(read(file,limit,secret));}catch(e){if(e.code&&e.code!=='ENOENT')throw e;fail('invalid-state');}}
-function writeNew(file,value){const fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);try{fs.writeFileSync(fd,typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
+function writeNew(file,value,{removePartial=false}={}){
+ const fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
+ try{
+  fs.writeFileSync(fd,typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)+'\n');
+  fs.fsyncSync(fd);
+ }catch(error){
+  if(removePartial){
+   // Never remove a different controller's record after a write failure.
+   const held=fs.fstatSync(fd),current=fs.lstatSync(file);
+   if(held.dev===current.dev&&held.ino===current.ino)fs.unlinkSync(file);
+  }
+  throw error;
+ }finally{fs.closeSync(fd);}
+}
 function replace(file,value){const temporary=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';writeNew(temporary,value);fs.renameSync(temporary,file);}
 function dependencies(env=process.env){const major=+process.versions.node.split('.')[0],minor=+process.versions.node.split('.')[1];const result={node:{ok:major>22||major===22&&minor>=6,version:process.versions.node}};
  for(const [name,args]of [['python3',['--version']],['curl',['--version']],['flock',['--version']]]){const r=spawnSync(name,args,{encoding:'utf8',timeout:2500,maxBuffer:4096,env:{PATH:env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8'}});const match=(r.stdout||r.stderr||'').match(/\d+\.\d+(?:\.\d+)?/);result[name]={ok:!r.error&&r.status===0,version:match?match[0]:null};}return result;}
@@ -234,17 +247,31 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
  }
  if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS='--require '+JSON.stringify(guard);}
  const out=fs.openSync(path.join(root,'run/server.log'),fs.constants.O_CREAT|fs.constants.O_WRONLY|fs.constants.O_APPEND|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK,0o600);
- try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');
- child=spawn(fs.realpathSync(process.execPath),[path.join(root,'app/server.js')],{cwd:path.join(root,'app'),env:childEnv,detached:true,stdio:['ignore',out,out]});}finally{fs.closeSync(out);}
- let spawnError=false;child.on('error',()=>{spawnError=true;});child.unref();let identity,inspectionError;
- for(let i=0;i<40&&!spawnError;i++){
-  try{identity=processIdentity(child.pid);inspectionError=undefined;}
-  catch(error){if(error.code!=='process-inspection-failed')throw error;inspectionError=error;}
-  if(identity)break;await sleep(25);
- }
- if(!identity&&inspectionError)throw inspectionError;
- requireThat(identity&&!spawnError,'server-start-failed');
- const state={...identity,port,mode:smoke?'smoke':'normal',sourceSha:meta.sourceSha};delete state.cmd;delete state.cwd;delete state.uid;writeNew(path.join(root,'run/process.json'),state);
+ let state;
+ try{
+  try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');
+  child=spawn(fs.realpathSync(process.execPath),[path.join(root,'app/server.js')],{cwd:path.join(root,'app'),env:childEnv,detached:true,stdio:['ignore',out,out]});}finally{fs.closeSync(out);}
+  let spawnError=false;child.on('error',()=>{spawnError=true;});let identity,inspectionError;
+  for(let i=0;i<40&&!spawnError;i++){
+   try{identity=processIdentity(child.pid);inspectionError=undefined;}
+   catch(error){if(error.code!=='process-inspection-failed')throw error;inspectionError=error;}
+   if(identity)break;await sleep(25);
+  }
+  if(!identity&&inspectionError)throw inspectionError;
+  requireThat(identity&&!spawnError,'server-start-failed');
+  state={...identity,port,mode:smoke?'smoke':'normal',sourceSha:meta.sourceSha};delete state.cmd;delete state.cwd;delete state.uid;writeNew(path.join(root,'run/process.json'),state,{removePartial:true});
+ }catch(error){
+  // Until the record is durable only this launcher can stop its own child.
+  // Never act on a PID taken from disk or on a previously running instance.
+  if(child?.pid&&child.exitCode===null&&child.signalCode===null){
+   child.kill('SIGTERM');
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Object.assign(Error('stop-timeout'),{code:'stop-timeout'})),5000);
+    child.once('exit',()=>{clearTimeout(timer);resolve();});
+   });
+  }
+  throw error;
+ }finally{child?.unref();}
  const until=performance.now()+(deps.startupTimeoutMs||10000);while(performance.now()<until){if(!ownedProcess(root,state))fail('server-exited');if(await health(port,until-performance.now())){requireThat(ownedProcess(root,state),'server-exited');return {code:'started',sourceSha:meta.sourceSha,mode:state.mode,health:true,url:'http://127.0.0.1:'+port,phoneConnected:false};}await sleep(Math.max(0,Math.min(100,until-performance.now())));}
  fail('health-not-ready');}finally{release();}}
 async function checkHost({root},deps={}){

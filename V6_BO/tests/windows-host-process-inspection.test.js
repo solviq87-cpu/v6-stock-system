@@ -98,3 +98,38 @@ test('initial child identity acquisition retries a transient unreadable command 
  const f=await fixture(t,{starter,observedPid:()=>pid});
  assert.ok(attempts>=2);assert.equal((await host.main(['check','--home',f.root])).health,true);
 });
+for (const fault of ['identity','record-open','record-sync']) test('a start failing before publication releases only its new child: '+fault,async t=>{
+ const f=await fixture(t);
+ assert.equal((await host.main(['stop','--home',f.root])).code,'stopped');
+ let pid,recordFd,triggered=false;
+ const starter=injectedRuntime({
+  openSync(file,flags,...args){
+   const match=String(file).match(/^\/proc\/(\d+)\/cmdline$/);
+   if(match){
+    pid=Number(match[1]);
+    if(fault==='identity'){triggered=true;throw error('EACCES');}
+   }
+   const publishing=String(file).startsWith(f.file)&&!!(flags&fs.constants.O_CREAT);
+   if(publishing&&fault==='record-open'){triggered=true;throw error('ENOSPC');}
+   const fd=fs.openSync(file,flags,...args);
+   if(publishing)recordFd=fd;
+   return fd;
+  },
+  fsyncSync(fd){
+   if(fd===recordFd&&fault==='record-sync'){triggered=true;throw error('EIO');}
+   fs.fsyncSync(fd);
+  }
+ });
+ const result=await starter.main(['start','--home',f.root,'--smoke'],{port:f.port});
+ const survivor=pid&&host.processIdentity(pid);
+ if(survivor&&host.ownedProcess(f.root,survivor)){
+  process.kill(pid,'SIGTERM'); // Clean up the broken baseline fixture only.
+  await new Promise(r=>setTimeout(r,100));
+ }
+ assert.ok(triggered&&pid>1);
+ assert.equal(result.code,fault==='identity'?'process-inspection-failed':'host-operation-failed');
+ assert.equal(!!survivor,false,'the failed launch still owns a live process');
+ assert.equal(fs.existsSync(f.file),false,'failed publication left a process record');
+ assert.equal((await host.main(['start','--home',f.root,'--smoke'],{port:f.port})).code,'started');
+ assert.equal((await host.main(['stop','--home',f.root])).code,'stopped');
+});

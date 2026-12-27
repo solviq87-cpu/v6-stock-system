@@ -36,7 +36,13 @@ function Get-State {
         $s=[string]$r.Result.code
         $sha=[string]$r.Result.sourceSha
         if ($sha.Length -gt 12) { $sha=$sha.Substring(0,12) }
-        if ($s -eq 'running' -and $r.Result.health -eq $true -and $r.ExitCode -eq 0) {
+        if ($s -eq 'running' -and $r.ExitCode -eq 0 -and $r.Result.mode -cin @('normal','smoke') -and $r.Result.health -is [bool]) {
+            if (-not $r.Result.health) {
+                return [pscustomobject]@{ State='unhealthy'; Label='后台未就绪，请稍后刷新或停止后重试'; Sha=$sha }
+            }
+            if ($r.Result.mode -ceq 'smoke') {
+                return [pscustomobject]@{ State='smoke'; Label='处于安装自检模式，请继续安装或停止后正常启动'; Sha=$sha }
+            }
             return [pscustomobject]@{ State='running'; Label='服务器运行正常'; Sha=$sha }
         }
         if ($s -eq 'stopped' -and $r.ExitCode -eq 0) {
@@ -153,7 +159,7 @@ function Refresh-State {
     $status.ForeColor=if ($state.State -eq 'running') { [Drawing.Color]::ForestGreen } elseif ($state.State -eq 'stopped') { [Drawing.Color]::DarkOrange } else { [Drawing.Color]::Firebrick }
     $version.Text=if ($state.Sha) { 'Git 版本：'+$state.Sha } else { '尚未验证安装版本' }
     $start.Enabled=($state.State -eq 'stopped')
-    $stop.Enabled=($state.State -eq 'running')
+    $stop.Enabled=($state.State -in @('running','smoke','unhealthy'))
     $open.Enabled=($state.State -eq 'running')
     $setup.Enabled=(Test-Path -LiteralPath (Join-Path $installed 'TianShu-FirstRun.ps1') -PathType Leaf)
 }
@@ -169,7 +175,7 @@ function Run-Button([string]$Action) {
         return $false
     } finally { $form.UseWaitCursor=$false }
 }
-$start.Add_Click({ if (Run-Button 'Start') { Refresh-State } })
+$start.Add_Click({ $null=Run-Button 'Start'; Refresh-State })
 $stop.Add_Click({ if (Run-Button 'Stop') { Refresh-State } })
 $open.Add_Click({ $null=Run-Button 'Open' })
 $refresh.Add_Click({ Refresh-State })
