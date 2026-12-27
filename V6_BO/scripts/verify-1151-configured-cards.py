@@ -12,7 +12,8 @@ import runpy
 import time
 from urllib.parse import urlsplit, parse_qs
 
-from verify_brief58 import expect, local_pair, main
+from verify_wash55 import owner_pair
+from verify_brief58 import expect, main
 from verify_momentum200 import replay_at
 from verify_pages85 import wait_for_scan
 
@@ -51,11 +52,11 @@ def prepare(launch):
 
 def verify(browser, base, password, root):
     assert urlsplit(base).hostname == '127.0.0.1'
-    pair = local_pair(browser, base, password)
-    editor, viewer, token, visitor, _, headers = pair
+    pair = owner_pair(browser, base, password)
+    editor, phone, token, mobile_token, _, headers = pair
     clock = (root / 'replay.cjs').read_text().replace('global.Date', 'globalThis.Date')
     page = browser.new_page(service_workers='block', viewport=dict(width=1440, height=900))
-    for p in (page, editor, viewer):
+    for p in (page, editor, phone):
         p.add_init_script('(()=>{' + clock + '})();')
     events = root / 'wash-events'
     events.write_text('')
@@ -73,8 +74,8 @@ def verify(browser, base, password, root):
         assert scan['historicalOnly'] and not scan['canTrade'] and not scan['canNotify']
         assert scan['market']['observed']==len(source)
         assert json.loads((root/'stocks_snapshot.json').read_bytes())['rows']==quotes
-        second = viewer.request.get(base+'/api/state',headers=dict(headers,Authorization='Bearer '+visitor)).json()
-        assert second['sessionRole']=='view' and second['closeScan']['snapshotId']==scan['snapshotId']
+        second = phone.request.get(base+'/api/state',headers=dict(headers,Authorization='Bearer '+mobile_token)).json()
+        assert second['sessionRole']=='edit' and second['closeScan']['snapshotId']==scan['snapshotId']
     first = page.request.get(base + '/api/v6/matches?scope=close&day=' + day + '&limit=50', headers=headers).json()
     assert first['snapshotId'] == scan['snapshotId'] and first['items']
     row = source[first['items'][0]['code']]

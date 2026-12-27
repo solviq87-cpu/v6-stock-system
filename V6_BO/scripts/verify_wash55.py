@@ -1,5 +1,7 @@
 """Check wash pool reads, selector changes, retry and role boundaries in a disposable instance."""
 import argparse
+import hashlib
+import os
 import json
 from pathlib import Path
 import runpy
@@ -15,28 +17,67 @@ from playwright.sync_api import expect, sync_playwright
 HERE = Path(__file__).resolve().parent
 
 
+class DisposableOwner(str):
+    """Temporary password plus independent random device tokens, in memory only."""
+    def __repr__(self):
+        return '<disposable owner>'
+
+
+def seed_owner(directory):
+    # A new installation in a disposable directory only. Never alter a restored
+    # registry. The retired token is a real negative migration test.
+    secret = DisposableOwner(secrets.token_hex(24))
+    secret.desktop, secret.mobile, secret.retired = [secrets.token_hex(32) for _ in range(3)]
+    salt = secrets.token_hex(16)
+    def digest(token):
+        return hashlib.sha256(token.encode()).hexdigest()
+    def password_hash(value):
+        return hashlib.scrypt(value.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32).hex()
+    now = int(time.time()*1000)
+    devices = {digest(token):dict(role='edit', fp=fp, name=fp, ts=now) for token,fp in
+               [(secret.desktop,'FAYO_WASH_EDITOR'),(secret.mobile,'FAYO_OWNER_PHONE')]}
+    registry = dict(salt=salt, hash=password_hash(secret), devices=devices,
+                    view=dict(salt=salt, hash=password_hash(secrets.token_hex(24)),
+                              devices={digest(secret.retired):dict(role='view', ts=now)}))
+    with (directory/'access.json').open('x') as file:
+        os.fchmod(file.fileno(), 0o600)
+        json.dump(registry, file)
+    return secret
+
+
 def local_pair(browser, base, password, *, devices=None):
-    editor = browser.new_page(service_workers='block', viewport={'width': 1440, 'height': 900})
-    viewer = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 900},
-                              has_touch=True, is_mobile=True)
-    origin = {'Origin': base}
-
-    def post(path, data, headers=origin):
-        return editor.request.post(base + '/api/lock/' + path, data=data, headers=headers).json()
-
-    authorized = post('unlock', {'role': 'edit', 'password': password, 'fp': 'FAYO_WASH_EDITOR'})
-    token = authorized['token']
-    headers = dict(origin, Authorization='Bearer ' + token)
-    view_password = secrets.token_hex(24)
-    assert post('setup', {'role': 'view', 'password': view_password, 'currentPassword': password}, headers)['ok']
-    pending = post('unlock', {'role': 'view', 'password': view_password, 'fp': 'FAYO_WASH_VIEWER'})
-    assert pending['pending']
-    assert post('pending-approve', {'req': pending['req'], 'allow': True}, headers)['ok']
-    granted = viewer.request.get(base + '/api/lock/pending-status?req=' + pending['req'], headers=origin).json()
-    visitor = granted['token']
+    # Other probes continue to receive the prior token only as a denial probe.
+    assert base.startswith('http://127.0.0.1:') and base.rsplit(':',1)[1].isdigit()
+    editor = browser.new_page(service_workers='block', viewport={'width':1440,'height':900})
+    phone = browser.new_page(service_workers='block', viewport={'width':390,'height':900},
+                             has_touch=True, is_mobile=True)
+    origin = {'Origin':base}
+    def login(page, fp, token):
+        response = page.request.post(base+'/api/lock/unlock', data=dict(password=password, role='edit', fp=fp),
+                                     headers=dict(origin, Authorization='Bearer '+token), max_redirects=0)
+        result = response.json()
+        assert response.status == 200 and result.get('ok') and result.get('deviceToken') and result.get('token')
+        return result
+    authorized = login(editor, 'FAYO_WASH_EDITOR', password.desktop)
+    mobile = login(phone, 'FAYO_OWNER_PHONE', password.mobile)
+    assert authorized['deviceToken'] != mobile['deviceToken']
     if devices is not None:
-        devices.update(edit=authorized['deviceToken'],view=visitor)
-    return editor,viewer,token,visitor,origin,headers
+        devices.update(edit=authorized['deviceToken'], mobile=mobile['deviceToken'])
+    headers = dict(origin, Authorization='Bearer '+authorized['token'])
+    return editor,phone,authorized['token'],password.retired,origin,headers
+
+
+def owner_pair(browser, base, password):
+    """Check the retired token separately before returning two owner devices."""
+    devices = {}
+    desktop,phone,session,retired,origin,headers = local_pair(browser,base,password,devices=devices)
+    for path in ('state', 'config', 'lock/devices'):
+        response = phone.request.get(base+'/api/'+path,
+            headers=dict(origin, Authorization='Bearer '+retired), max_redirects=0)
+        denied = response.json()
+        assert response.status in (401,403) and denied.get('locked') is True
+        assert not set(denied).intersection({'dashboard','items','cfgSet','sessionRole','token','deviceToken'})
+    return desktop,phone,session,devices['mobile'],origin,headers
 
 
 def verify(browser, base, password, events):
@@ -54,7 +95,8 @@ def verify(browser, base, password, events):
         denied=response.json()
         assert denied.get('locked') and 'items' not in denied
     viewer.goto(entry)
-    expect(viewer.get_by_text('该观察池需要开发者权限',exact=True)).to_be_visible()
+    expect(viewer.locator('input[type=password]').first).to_be_visible()
+    assert not viewer.evaluate("localStorage.getItem('qd_device')")
     receipts=[]
     def is_read(response):
         return response.url.startswith(url+'?') and 'publishedOnly=1' in response.url
@@ -106,7 +148,7 @@ def verify(browser, base, password, events):
     return dict(scope='closed session, no retained wash archive, isolated loopback, counters after login',
                 boards=receipts,closedPost=closed,editorRecomputeDisabled=True,viewDenied=['GET','POST'],badSelectors=4,archivePostRejected=True,
                 publishedPostRejected=True,readsAfterRejection=4,unknownCount=True,
-                washTrendScanCalls=0,pushAllCalls=0,roles={'edit':1440,'view':390})
+                washTrendScanCalls=0,pushAllCalls=0,ownerWidth=1440,retiredDeniedWidth=390)
 
 
 def main():

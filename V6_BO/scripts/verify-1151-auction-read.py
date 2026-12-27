@@ -11,7 +11,8 @@ import time
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from verify_brief58 import main, local_pair, expect
+from verify_wash55 import owner_pair
+from verify_brief58 import main, expect
 from verify_momentum200 import replay_at
 import verify_wash185
 
@@ -62,7 +63,7 @@ def offline(original):
 
 
 def verify(browser, base, password, root):
-    editor, viewer, token, visitor, *_ = local_pair(browser,base,password)
+    editor, phone, token, mobile_token, *_ = owner_pair(browser,base,password)
     rows = json.loads((ARCHIVE/LOG).read_bytes())
     signal, = [r for r in rows if r['date']==DAY and r['code']==CODE]
     evidence = signal['auctionSignalEvidence']
@@ -75,7 +76,7 @@ def verify(browser, base, password, root):
     events = root/'wash-events'
     events.write_text('')
     views=[]
-    for page,key,role,entry in ((editor,token,'edit','/'),(viewer,visitor,'view','/m')):
+    for page,key,role,entry in ((editor,token,'edit','/'),(phone,mobile_token,'edit','/m')):
         page.set_default_timeout(30000)
         page.route('**/*',lambda r:r.fallback() if r.request.url.startswith(base+'/') else r.abort())
         errors=[]

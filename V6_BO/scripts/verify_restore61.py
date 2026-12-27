@@ -23,12 +23,12 @@ launch=runpy.run_path(str(HERE/'check-close-workbench.py'))['launch']
 
 
 @contextmanager
-def instance(root,restored=False):
+def instance(root,restored=False,*,restore_log=False):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
     base=f'http://127.0.0.1:{port}'
-    child,password=launch(root,None,None,None,port,measure_wash=True,restored=restored)
+    child,password=launch(root,None,None,None,port,measure_wash=True,restored=restored,restore_log=restore_log)
     try:
         for _ in range(120):
             assert child.poll() is None
@@ -115,23 +115,25 @@ def verify(browser,work,archive):
         for row in rows:
             counts[(row['title'],row['status'],(row['ts']+28800000)//86400000)]+=row.get('n',1)
         return counts
-    with instance(original) as (base,password):
+    with instance(original,restore_log=archive is None) as (base,password):
         devices_before={}
-        editor,viewer,session,_,_,headers=local_pair(browser,base,password,devices=devices_before)
-        edit,view=devices_before['edit'],devices_before['view']
-        # Pending device approval records local notices even with no channel.
+        editor,phone,session,retired,_,headers=local_pair(browser,base,password,devices=devices_before)
+        edit,mobile=devices_before['edit'],devices_before['mobile']
         setup=(original/'wash-events').read_text()
-        assert setup in ('push;push;','push;','')
+        assert not setup
         (original/'wash-events').write_text('')
         def read(key):return editor.request.get(base+'/api/'+key,headers=headers).json()
         settings=read('config')
+        removed=editor.request.post(base+'/api/config',headers=headers,
+            data={'expectedRevision':settings['revision'],'viewIdleHours':36})
+        assert not removed.json().get('ok') and read('config')['revision']==settings['revision']
         changed=editor.request.post(base+'/api/config',headers=headers,
-            data={'expectedRevision':settings['revision'],'viewIdleHours':36}).json()
+            data={'expectedRevision':settings['revision'],'digestSilent':True}).json()
         assert changed['ok'] and changed['revision']==settings['revision']+1
         before=read('lock/devices')
-        assert before['viewIdleHours']==36
+        assert 'viewIdleHours' not in before
         users={(d['role'],d['id']) for d in before['items']}
-        assert len(users)==2 and {x[0] for x in users}=={'edit','view'}
+        assert len(users)==2 and {x[0] for x in users}=={'edit'}
         if archive is None:
             for _ in range(80):
                 if (original/'pushlog.json').is_file():break
@@ -141,41 +143,45 @@ def verify(browser,work,archive):
         assert totals(logs)<=totals(read('push-log?n=200')['log'])
         assert not read('push-log?n=200&only=sent')['log']
         editor.close()
-        viewer.close()
+        phone.close()
     proof=roundtrip(work)
     with instance(work/'restored',True) as (base,unused):
         assert unused is None
         admin=browser.new_page(service_workers='block')
         def get(route,token):
             return admin.request.get(base+'/api/'+route,headers={'Origin':base,'Authorization':'Bearer '+token}).json()
-        # Approval returns a persistent viewer device. The editor also has a process-local session.
+        # Only the two previously authorized owner devices survive a restart.
         assert not get('state',session).get('authenticated')
         for path in ['config','push-log','lock/devices']:
-            assert not get(path,view).get('ok')
-        assert get('config',edit)['revision']==changed['revision']
+            response=admin.request.get(base+'/api/'+path,headers={'Origin':base,'Authorization':'Bearer '+retired})
+            assert response.status in (401,403) and not response.json().get('ok')
+            assert not set(response.json()).intersection({'items','log','cfgSet','revision'})
+        for token in [edit,mobile]:
+            reread=get('config',token)
+            assert reread['revision']==changed['revision'] and reread['cfgSet']['digestSilent']['value'] is True
+            assert 'viewIdleHours' not in reread['cfgSet']
         devices=get('lock/devices',edit)
-        assert devices['viewIdleHours']==36 and users=={(d['role'],d['id']) for d in devices['items']}
+        assert 'viewIdleHours' not in devices and users=={(d['role'],d['id']) for d in devices['items']}
         restored=get('push-log?n=200',edit)
         assert totals(logs)<=totals(restored['log'])
         assert not get('push-log?n=200&only=sent',edit)['log']
-        for role,token,width in [('edit',edit,1440),('view',view,390)]:
+        for role,token,width in [('edit',edit,1440),('edit',mobile,390)]:
             page=browser.new_page(service_workers='block',viewport=dict(width=width,height=960),has_touch=width==390)
             page.add_init_script(f"localStorage.setItem('qd_device',{json.dumps(token)});localStorage.setItem('qd_role',{json.dumps(role)});")
             page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
             with page.expect_response(lambda r:r.url.startswith(base+'/api/state')) as response:
-                page.goto(base+'/nova/index.html#/'+('settings/devices' if role=='edit' else 'pulse/overview'),wait_until='domcontentloaded')
+                page.goto(base+'/nova/index.html#/'+'settings/devices',wait_until='domcontentloaded')
             state=response.value.json()
             assert state['authenticated'] and state['sessionRole']==role
             expect(page.locator('.fy-main')).to_be_visible()
-            if role=='edit':
-                for _,identity in users:
-                    expect(page.locator('.fy-main tr').filter(has_text=identity).first).to_be_visible()
+            for _,identity in users:
+                expect(page.locator('.fy-main tr').filter(has_text=identity).first).to_be_visible()
             page.close()
-        login=admin.request.post(base+'/api/lock/unlock',data={'role':'edit','password':password,'fp':'FAYO_WASH_EDITOR'}).json()
+        login=admin.request.post(base+'/api/lock/unlock',headers={'Origin':base,'Authorization':'Bearer '+edit},data={'role':'edit','password':password,'fp':'FAYO_WASH_EDITOR'}).json()
         assert login['ok'] and get('config',login['token'])['revision']==changed['revision']
         proof.update(scope='disposable identities and settings, retained non-delivery logs only',
-            restoredRoles=['edit','view'],sameDevices=len(users),expiredShortSessions=1,editorLogin=True,privateReadsDenied=3,
-            originalRevision=settings['revision'],restoredRevision=changed['revision'],idleHours=devices['viewIdleHours'],
+            restoredRoles=sorted({r for r,_ in users}),ownerWidths=[390,1440],retiredCredentialDenied=True,sameDevices=len(users),expiredShortSessions=1,editorLogin=True,privateReadsDenied=3,
+            originalRevision=settings['revision'],restoredRevision=changed['revision'],ownerPreference='digestSilent',removedPreferenceDenied=True,
             sourceLogEntries=len(logs),sourceOccurrences=sum(totals(logs).values()),sent=0,setupNoticeAttempts=setup.count('push;'),restorationPushCalls=0)
     return proof
 

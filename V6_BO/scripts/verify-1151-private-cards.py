@@ -11,7 +11,8 @@ import subprocess
 import time
 from urllib.parse import urlsplit
 
-from verify_brief58 import expect, local_pair, main
+from verify_wash55 import owner_pair
+from verify_brief58 import expect, main
 from verify_momentum200 import replay_at
 from verify_pages85 import wait_for_scan
 from verify_phoenix_catalog import audit
@@ -27,12 +28,11 @@ cards = {
     'C30': 'unconfigured', 'C31': '磁盘证券文件', 'C32': '运行预检',
     'C34': '源码权限', 'C35': '收件箱来源', 'C39': '发送条件与历史覆盖',
 }
-private = {'C27', 'C28', 'C30', 'C31', 'C32', 'C35', 'C39'}
 
 
 def verify(browser, base, password, root):
     assert urlsplit(base).hostname == '127.0.0.1'
-    editor, viewer, token, visitor, *_ = local_pair(browser, base, password)
+    editor, phone, token, mobile_token, *_ = owner_pair(browser, base, password)
     clock = (root / 'replay.cjs').read_text().replace('global.Date', 'globalThis.Date')
     events = root / 'wash-events'
     events.write_text('')
@@ -44,7 +44,7 @@ def verify(browser, base, password, root):
     stock, = [r for r in json.loads(raw)['snapshot']['stocks'] if r['code'] == code]
     os.environ['FAYO_PHOENIX_ONLY'] = ','.join(cards)
     results = []
-    for page, entry, key, role in [(editor, '/', token, 'edit'), (viewer, '/m', visitor, 'view')]:
+    for page, entry, key, role in [(editor, '/', token, 'edit'), (phone, '/m', mobile_token, 'edit')]:
         errors, blocked, probes, responses = [], [], [], []
         page.on('pageerror', lambda e: errors.append(e.name))
 
@@ -66,7 +66,7 @@ def verify(browser, base, password, root):
         page.add_init_script('(()=>{' + clock + '})();')
         page.add_init_script('localStorage.qd_device=' + json.dumps(key) + ';localStorage.qd_role=' + json.dumps(role))
         page.goto(base + entry, wait_until='domcontentloaded')
-        identity = '只读身份' if role == 'view' else '当前会话'
+        identity = '当前会话'
         expect(page.locator('#identityName')).to_contain_text(identity)
         click = lambda el: el.tap() if entry == '/m' else el.click()
         click(page.locator('#searchBtn'))
@@ -83,20 +83,14 @@ def verify(browser, base, password, root):
             assert all(quote[x] == stock[x] for x in ['code', 'price', 'quoteAt', 'tradeDate', 'receivedAt'])
 
         def inspect(cid, box, text, row):
-            if role == 'view' and cid in private:
-                assert '编辑' in text and '权限' in row['status'], (cid, row['status'])
-                row['access'] = 'denied-locally'
-            else:
-                assert cards[cid] in text, (cid, text[:80])
-                row['label'] = cards[cid]
+            assert cards[cid] in text, (cid, text[:80])
+            row['label'] = cards[cid]
             if cid == 'C22':
                 button = box.get_by_role('button', name='启动历史评分检验')
                 row['startDisabled'] = button.is_disabled()
-                assert role == 'edit' or row['startDisabled']
+                assert role == 'edit'  # No backtest is started by this read pass.
             if cid == 'C32' and role == 'edit':
                 assert '未配置' in text and '未验证' in text
-            if cid == 'C34' and role == 'view':
-                assert '只读身份受限' in text
             if cid == 'C28' and role == 'edit':
                 assert '账户、证券、日期或风险检查回执不完整' not in text
                 assert '策略跟踪模拟账本 pool' in text and '未连接券商' in text
@@ -113,11 +107,9 @@ def verify(browser, base, password, root):
             path = urlsplit(r.url).path
             if path == '/api/state':
                 continue
-            if role == 'view':
-                assert path in ('/api/lock/status', '/api/backtest/result'), path
             assert r.status == 200, (r.status, path)
             receipts.append(dict(method=r.request.method, path=path, status=r.status, sha256=sha256(r.body()).hexdigest()))
-        assert probes == (['pool/risk-evidence-status'] if role == 'edit' else [])
+        assert probes == ['pool/risk-evidence-status']
         assert not errors and not blocked and not events.read_text(), (errors, blocked)
         results.append(dict(role=role, entry=entry, width=page.viewport_size['width'], historicalQuote=record,
                             riskReads=probes, cards=seen, responses=receipts))

@@ -23,7 +23,10 @@ def exercise(name, command):
             ['encrypted','verified','archiveHeadMatched','emptyTarget','overwriteRefused']):
         raise RuntimeError('server changed or incomplete restore')
     if name=='devices':
-        if result['restorationPushCalls']!=0 or result['sent']!=0 or result['privateReadsDenied']!=3:
+        if (result['restorationPushCalls']!=0 or result['sent']!=0 or result['privateReadsDenied']!=3
+            or result['restoredRoles']!=['edit'] or result['sameDevices']!=2 or result['ownerWidths']!=[390,1440]
+            or result['retiredCredentialDenied'] is not True or result['removedPreferenceDenied'] is not True
+            or result['ownerPreference']!='digestSilent' or result['expiredShortSessions']!=1):
             raise RuntimeError('device restore invariants')
     elif result['recoveryCalls']!=0 or result['externalDelivery'] is not False:
         raise RuntimeError('unexpected delivery')

@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False, current_issuer=False, background_archive=None, prior_history=None):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False, current_issuer=False, background_archive=None, prior_history=None, restore_log=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -30,6 +30,9 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
         # Do not create new credentials over a restored access registry.
         assert (directory/'access.json').is_file()  # configuration is optional on first boot
         password = None
+    elif measure_wash:
+        from verify_wash55 import seed_owner
+        password = seed_owner(directory)
     else:
         salt, password = secrets.token_hex(16), secrets.token_hex(24)
         digest = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
@@ -89,6 +92,12 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
         for signature, event in [('async function washTrendScan(opts = {}) {','scan'), ('function pushAll(text, force, opts) {','push')]:
             assert code.count(signature)==1
             code=code.replace(signature, signature+"require('node:fs').appendFileSync('wash-events', '"+event+";');")
+        if restore_log:
+            # The retired pairing flow no longer generates notices. Produce two
+            # local-only receipts through the real writer in the disposable copy.
+            assert not restored and directory.resolve()!=ROOT.resolve()
+            assert not (directory/'pushlog.json').exists()
+            code += "\npushLog('未发送','本机记录一');pushLog('未发送','本机记录二');\n"
         source.write_text(code)
     if current_issuer:
         assert measure_wash and not issuer_read and env['V6_ISOLATED_BOOT_SMOKE']=='1'
