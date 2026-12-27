@@ -23,7 +23,7 @@ function marginPanel(external){
  vm.runInNewContext(appSource.slice(start,end)+'\nrenderExternal(external);',{document,external},{timeout:1000});
  return box.innerHTML;
 }
-async function novaMarginPanel(external){
+async function novaMarginPanel(external,role='edit'){
  const {renderMarket}=await import('../public/nova/market.js');
  class Element {
   constructor(){this.children=[];this.attrs={};}
@@ -37,7 +37,7 @@ async function novaMarginPanel(external){
  global.Node=Element;global.document={createElement:()=>new Element(),createTextNode:s=>s};
  try{
   const snapshot=Object.hasOwn(external.items.margin,'note')?external:EXT.displayExternalSnapshot(external,NOW);
-  return renderMarket({sub:'global'},{state:{external:snapshot},role:'view'}).textContent;
+  return renderMarket({sub:'global'},{state:{external:snapshot},role}).textContent;
  }
  finally{global.document=document;global.Node=Node;}
 }
@@ -137,6 +137,7 @@ test('D4 renders original legacy scope and date and labels only verified two-exc
  const stale=EXT.mergeExt(previous,{time:'2026-12-15',items:{},fail:{margin:'temporary'}});
  assert.equal(stale.items.margin.rzBuy,337);assert.equal(stale.items.margin.scope,legacy.scope);
  assert.equal(stale.items.margin.rzBuyAmount,undefined);
+ assert.equal(await novaMarginPanel(stale,'view'),'请先验证本人身份。');
  const staleHtml=await novaMarginPanel(stale);
  assert.match(staleHtml,/东财历史值 · 统计范围未核 · 2026-12-11/);
  assert.match(staleHtml,/10000\.00 亿元/);assert.doesNotMatch(staleHtml,/沪\+深，不含北交所/);
