@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 SCRIPTS = Path(__file__).resolve().parents[1]/'scripts'
 capture = runpy.run_path(str(SCRIPTS/'capture-opening-1228.py'))
@@ -44,6 +44,76 @@ class Opening(unittest.TestCase):
                 intraday['seed_roster'](Path(work),Path(work)/'server',day)
             run.assert_not_called()
 
+    def test_permission_rejects_pending_missing_mismatched_and_duplicate(self):
+        grant=dict(id='tencent',adapter='public-quotes',upstream='tencent',access='enabled-private-research')
+        with tempfile.TemporaryDirectory() as w, patch.dict(capture['main'].__globals__,HERE=Path(w)/'scripts'):
+            folder=Path(w)/'config'
+            folder.mkdir()
+            path=folder/'data-source-catalog.json'
+            self.assertEqual(capture['permitted_sources'](),())
+            for rows,expected in [([grant],('tencent',)),([grant,grant],()),
+                                  ([dict(grant,upstream='other')],()),([dict(grant,access='permission-pending')],())]:
+                path.write_text(json.dumps(dict(scope='private-research',schemaVersion=1,sources=rows)))
+                self.assertEqual(capture['permitted_sources'](),expected)
+
+    def test_pending_never_calls_quote_or_session(self):
+        branch='integration/fayo-wb129-phoenix-20261226'
+        def git(*args):
+            return {'rev-parse':'abc','status':'','branch':branch}[args[0]]
+        session={'BRANCHES':[branch],'run':Mock(),'wait_until':Mock()}
+        old=os.umask(0o077)
+        self.addCleanup(os.umask,old)
+        with tempfile.TemporaryDirectory() as w, patch.dict(os.environ), patch.object(sys,'argv',['capture',w,'--live']), \
+                patch.object(capture['time'],'time',return_value=at(8,40).timestamp()), \
+                patch.object(subprocess,'check_output',return_value='node'), patch.object(subprocess,'run') as run, \
+                patch.object(runpy,'run_path',return_value=session), contextlib.redirect_stdout(io.StringIO()), \
+                patch.dict(capture['main'].__globals__,git=git,permitted_sources=lambda:(),roster_check=Mock()) as g:
+            with self.assertRaises(SystemExit) as error:
+                capture['main']()
+            self.assertEqual(error.exception.code,3)
+            self.assertFalse((Path(w)/day/'candidate.json').exists())
+            run.assert_not_called()
+            session['run'].assert_not_called()
+            session['wait_until'].assert_not_called()
+            g['roster_check'].assert_called_once()
+
+    def test_child_relaunch_uses_fresh_segment_and_stops_on_success(self):
+        call=Mock(side_effect=[False,True])
+        with tempfile.TemporaryDirectory() as w, patch.dict(capture['main'].__globals__,
+                ensure_version=Mock(),permitted_sources=lambda:capture['QUOTES']), \
+                patch.object(capture['time'],'sleep') as sleep, \
+                patch.object(capture['time'],'time',return_value=at(9,18).timestamp()):
+            capture['capture_auction'](Path(w),'branch','sha',call,Mock())
+            sleep.assert_called_once_with(3)
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(call.call_args_list[0].args[1][-1],'opening.jsonl')
+            self.assertRegex(call.call_args_list[1].args[1][-1],r'^opening-\d{19}\.jsonl$')
+
+    def test_socket_failure_does_not_claim_or_duplicate_continuous_session(self):
+        import socket
+        runner=runpy.run_path(str(SCRIPTS/'verify-1149-next-session.py'))
+        run=Mock(wraps=runner['run'])
+        with tempfile.TemporaryDirectory() as w, patch.dict(capture['main'].__globals__,
+                ensure_version=Mock(),permitted_sources=lambda:capture['QUOTES']), \
+                patch.object(capture['time'],'sleep') as sleep, \
+                patch.object(capture['time'],'time',return_value=at(9,31).timestamp()), \
+                patch.object(socket,'socket',side_effect=PermissionError):
+            dest=Path(w)/day
+            dest.mkdir()
+            args=({'run':run},Path(w),dest,'branch','sha',Mock())
+            with self.assertRaises(PermissionError):
+                capture['capture_continuous'](*args)
+            self.assertEqual(run.call_count,3)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list],[3,10])
+            self.assertFalse((dest/'am').exists())
+            def reserve(*args):
+                (dest/'am').mkdir()
+                raise PermissionError
+            run.side_effect=reserve
+            with self.assertRaises(PermissionError):
+                capture['capture_continuous'](*args)
+            self.assertEqual(run.call_count,4)
+
     def test_restart_retains_truncated_segment_and_does_not_duplicate_continuous_run(self):
         branch='integration/fayo-wb129-phoenix-20261226'
         def git(*args):
@@ -58,7 +128,7 @@ class Opening(unittest.TestCase):
         with tempfile.TemporaryDirectory() as w, patch.dict(os.environ), patch.object(sys,'argv',['capture',w,'--live']), \
                 patch.object(capture['time'],'time',return_value=at(9,21).timestamp()), \
                 patch.object(subprocess,'check_output',return_value='node'), patch.object(subprocess,'run') as run, \
-                patch.object(runpy,'run_path',return_value=session), patch.dict(capture['main'].__globals__,git=git), \
+                patch.object(runpy,'run_path',return_value=session), patch.dict(capture['main'].__globals__,git=git,permitted_sources=lambda:capture['QUOTES']), \
                 contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
             folder=Path(w)/day
             folder.mkdir()

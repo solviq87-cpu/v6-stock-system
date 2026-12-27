@@ -74,6 +74,83 @@ def ensure_version(branch, sha):
         raise RuntimeError('候选版本已变更')
 
 
+QUOTES = ('tencent', 'eastmoney', 'sina')
+# Neither a successful transport nor the rate governor grants source access.
+def permitted_sources():
+    try:
+        path = HERE.parent/'config/data-source-catalog.json'
+        if path.is_symlink():
+            return ()
+        catalog = json.loads(path.read_bytes())
+        if catalog['schemaVersion'] != 1 or catalog['scope'] != 'private-research':
+            return ()
+        rows = catalog['sources']
+        def enabled(provider):
+            matches = [r for r in rows if r['id'] == provider]
+            return (len(matches) == 1 and matches[0]['adapter'] == 'public-quotes'
+                    and matches[0]['upstream'] == provider
+                    and matches[0]['access'] == 'enabled-private-research')
+        return tuple(provider for provider in QUOTES if enabled(provider))
+    except (OSError, TypeError, KeyError, ValueError):
+        return ()
+
+
+def capture_auction(dest, branch, sha, call, log):
+    # A failed child has been reaped by subprocess.run. Never reuse a
+    # partially written segment, re-date a gap or retry a supplier denial.
+    for attempt, delay in enumerate((0, 3, 10), 1):
+        if time.time()+delay >= at(9,30).timestamp():
+            return
+        if delay:
+            time.sleep(delay)
+        ensure_version(branch,sha)
+        if not set(QUOTES[:2]).issubset(permitted_sources()):
+            log(step='opening', failure='permission-pending')
+            return
+        if time.time() >= at(9,30).timestamp():
+            return
+        fresh = attempt==1 and not (dest/'opening.jsonl').exists()
+        segment='opening.jsonl' if fresh else f'opening-{time.time_ns()}.jsonl'
+        log(step='opening-start',segment=segment,attempt=attempt)
+        ok=call('opening',['node',HERE/'capture-opening-1228.cjs',segment],960)
+        if (dest/segment).is_file():
+            with (dest/segment).open('rb') as f:
+                log(step='opening-end',segment=segment,sha256=hashlib.file_digest(f,'sha256').hexdigest())
+        if ok:
+            return
+
+
+def capture_continuous(session, work, dest, branch, sha, log):
+    for attempt, delay in enumerate((0, 3, 10), 1):
+        if delay:
+            time.sleep(delay)
+        ensure_version(branch,sha)
+        # The paired server is multi-source and cannot disable individual
+        # quote families. Do not start it on a partially permitted route.
+        if permitted_sources() != QUOTES:
+            log(step='continuous', failure='permission-pending')
+            return False
+        if time.time() >= at(9,44).timestamp():
+            break
+        log(step='continuous-start',attempt=attempt)
+        try:
+            session['run']('am',DAY,work,work,at(9,30),at(9,45),sha)
+        except Exception as error:
+            # run reserves am only after binding the loopback socket. Once
+            # reserved, a process may have started; never start a second one.
+            retry=(isinstance(error,OSError) and not (dest/'am').exists()
+                   and attempt<3 and time.time()+10<at(9,44).timestamp())
+            log(step='continuous',failure=type(error).__name__,retry=retry)
+            if not retry:
+                raise
+            continue
+        if (dest/'am/report.json').is_file():
+            log(step='continuous-end',unverified=json.loads((dest/'am/report.json').read_bytes())['unverified'])
+            return True
+        break
+    raise RuntimeError('缺连续盘报告')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
@@ -119,7 +196,9 @@ def main():
                 return False
         log(commit=sha,branch=branch,chromium=shutil.which('chromium'),live=args.live,
             node=subprocess.check_output(['node','-v'],text=True).strip())
-        if args.live:
+        allowed=permitted_sources()
+        log(step='source-access',allowed=allowed,blocked=[p for p in QUOTES if p not in allowed])
+        if args.live and set(QUOTES[:2]).issubset(allowed):
             identity = dest/'candidate.json'
             expected = dict(commit=sha, branch=branch, day=DAY)
             if not identity.exists():
@@ -130,7 +209,7 @@ def main():
         budget=preflight_seconds(args.live,30)
         if budget:
             probe=dest/f'probe-{time.time_ns()}.json'
-            if call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,'tencent,eastmoney,sina'],budget):
+            if allowed and call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,','.join(allowed)],budget):
                 try:
                     log(probe=probe.name,sources=[{k:s.get(k) for k in ('id','status','httpStatus','failureKind','receivedAt')}
                              for s in json.loads(probe.read_bytes())['sources']])
@@ -139,24 +218,17 @@ def main():
             roster_check(work,args.live,log)
         if not args.live:
             return
+        # The native auction adapter can switch between these two
+        # families internally. Both must be approved before invoking it.
+        if not set(QUOTES[:2]).issubset(allowed):
+            log(step='opening',failure='permission-pending')
+            log(step='continuous',failure='permission-pending')
+            raise SystemExit(3)
         session['wait_until'](at(9,15))
-        ensure_version(branch,sha)
-        if time.time()<at(9,30).timestamp():
-            # Resume only future slots. A truncated last line stays in its
-            # original file; no synthetic fill and no overwrite on restart.
-            segment='opening.jsonl' if not (dest/'opening.jsonl').exists() else f'opening-{time.time_ns()}.jsonl'
-            log(step='opening-start',segment=segment)
-            call('opening',['node',HERE/'capture-opening-1228.cjs',segment],960)
-            if (dest/segment).is_file():
-                with (dest/segment).open('rb') as f:
-                    log(step='opening-end',segment=segment,sha256=hashlib.file_digest(f,'sha256').hexdigest())
+        capture_auction(dest,branch,sha,call,log)
         session['wait_until'](at(9,30))
-        ensure_version(branch,sha)
-        log(step='continuous-start')
-        session['run']('am',DAY,work,work,at(9,30),at(9,45),sha)
-        if not (dest/'am/report.json').is_file():
-            raise RuntimeError('缺连续盘报告')
-        log(step='continuous-end',unverified=json.loads((dest/'am/report.json').read_bytes())['unverified'])
+        if not capture_continuous(session,work,dest,branch,sha,log):
+            raise SystemExit(3)
 
 
 if __name__=='__main__':

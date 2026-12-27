@@ -40,3 +40,15 @@ test('15 seconds inclusive, older opening evidence stays base-only and per-code 
   assert.deepEqual(openingFields(e,cutoff+300000),[]);
   assert.deepEqual(e.baseOnly,[]);
 });
+
+test('direct opening child requires both market sources, no implicit permission for fallback',()=>{
+  const {permitted}=require('../scripts/capture-opening-1228.cjs');
+  const grant=id=>({id,upstream:id,adapter:'public-quotes',access:'enabled-private-research'});
+  const a=grant('tencent'),b=grant('eastmoney');
+  const catalog={schemaVersion:1,scope:'private-research',sources:[a,b]};
+  assert.equal(permitted(catalog),true);
+  for (const sources of [[],[a],[b],[a,b,a],[a,{...b,access:'permission-pending'}],[a,{...b,upstream:'other'}]]) {
+    assert.equal(permitted({...catalog,sources}),false);
+  }
+  assert.equal(permitted({...catalog,scope:'other'}),false);
+});

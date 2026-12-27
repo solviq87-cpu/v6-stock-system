@@ -170,8 +170,6 @@ def run(block,day,work,source,start,stop,sha,prior_history=None,*,sys11=False):
     detached=sys11 and block=='pm' and time.time()<detach.timestamp()-120
     roster=work/'roster'
     dest=work/day/block
-    dest.mkdir(mode=0o700)
-    (dest/'source.json').write_text(json.dumps(dict(commit=sha,day=day,window=block,serviceStart=clock(),validationStart=start.isoformat())))
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
         if (roster/day/'roster.json').is_file():
@@ -185,6 +183,10 @@ def run(block,day,work,source,start,stop,sha,prior_history=None,*,sys11=False):
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0))
             port=sock.getsockname()[1]
+        # Bind failure leaves no claimed session. Reserve exclusively
+        # before launch, so a live/uncertain prior process cannot be duplicated.
+        dest.mkdir(mode=0o700)
+        (dest/'source.json').write_text(json.dumps(dict(commit=sha,day=day,window=block,serviceStart=clock(),validationStart=start.isoformat())))
         base='http://127.0.0.1:'+str(port)
         selected=record_prior_history(prior_history,dest)
         proc,password=probe['launch'](root,None,None,None,port,intraday=True,prior_history=selected)

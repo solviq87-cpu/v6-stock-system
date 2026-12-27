@@ -100,7 +100,20 @@ async function observe(out,stage,code) {
   fs.writeFileSync(out,JSON.stringify(event)+'\n');
   fs.fsyncSync(out);
 }
+function permitted(catalog) {
+  if (catalog?.schemaVersion!==1 || catalog.scope!=='private-research' || !Array.isArray(catalog.sources)) return false;
+  return ['tencent','eastmoney'].every(id=>{
+    const rows=catalog.sources.filter(r=>r?.id===id);
+    return rows.length===1 && rows[0].upstream===id && rows[0].adapter==='public-quotes' &&
+      rows[0].access==='enabled-private-research';
+  });
+}
+function requirePermission() {
+  const file=require('node:path').join(__dirname,'../config/data-source-catalog.json');
+  if (!fs.lstatSync(file).isFile() || !permitted(JSON.parse(fs.readFileSync(file)))) throw Error('permission-pending');
+}
 async function main() {
+  requirePermission();
   const now=Date.now();
   if(now<start || now>=end || !process.env.V6_MARKET_REQUEST_STATE_DIR) throw Error('outside opening window or missing governor');
   const segment=process.argv[2]||'opening.jsonl';
@@ -112,12 +125,16 @@ async function main() {
       await sleep(interval-(now-start)%interval);
     }
     while(Date.now()>=start && Date.now()<end) {
+      requirePermission();
       const t=Date.now(), before=t<cutoff;
       await observe(out,before?'indicative':'opening-field',before?codes[Math.floor((t-start)/30000)%codes.length]:null);
       await sleep(Math.max(0,Math.min(before?cutoff:end,t+(before?30000:5000))-Date.now()));
     }
-    for(const code of codes) if(Date.now()>=end && Date.now()<end+60000) await observe(out,'matched-print',code);
+    for(const code of codes) if(Date.now()>=end && Date.now()<end+60000) {
+      requirePermission();
+      await observe(out,'matched-print',code);
+    }
   } finally { fs.closeSync(out); }
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={indicator,receipt,readIndicator,openingFields};
+module.exports={indicator,receipt,readIndicator,openingFields,permitted};
