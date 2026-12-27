@@ -264,6 +264,22 @@ test('fixed horizon uses the ledger bar identity for every later window, includi
 test('paper summary refuses incomplete, duplicated or mismatched details on the existing read routes',()=>{
   const mutations=[
     f=>{delete f.mode;},
+    f=>{f.candidate.realizedPnl++;},
+    f=>{f.candidate.feeTotal++;},
+    f=>{f.baseline.closedTradeDetails[0].netPnl++;},
+    f=>{f.candidate.fillsDetail[0].amount++;},
+    f=>{f.baseline.useSignal=true;},
+    ({nextSessionReview:r})=>{
+      const w=r.horizonDetail[0].windows[3];
+      w.targetClose++;
+      w.rawChangePct=w.recomputedChangePct=+((w.targetClose/w.buyPrice-1)*100).toFixed(6);
+    },
+    ({nextSessionReview:r})=>{
+      const w=r.horizonDetail[0].windows[3];
+      Object.assign(w,{status:'observed',changePct:w.rawChangePct,corporateActionEvidence:'declared-no-action',
+        windowEvidenceVersion:'complete-original-window-v1'});
+      r.horizonStats[1].observed++; r.horizonStats[1].unavailable--;
+    },
     ({candidate:t})=>{t.holdDays=null;},
     ({baseline:t})=>{t.closedTradeDetails[0].holdDays++;},
     ({baseline:t})=>{t.openAtEnd[0].sessionsHeld++;},
@@ -330,7 +346,13 @@ test('FN093 requires reported CNY for every return, without erasing other factor
   assert.equal(read().rejection,'NO_FINITE_FORMULA_OUTPUT');
   const positive=bars.slice(1).map((b,i)=>Object.assign(b,sample(b,i+1)));
   const expected=positive.reduce((sum,b,i)=>sum+Math.abs(b.close/bars[i].close-1)/b.amount,0)/20;
+  const direct=()=>{
+    const symbol=input.stocks[1].symbol;
+    const bySym=new Map([[symbol,new Map(bars.map(b=>[b.date,b]))]]);
+    return V.factorPanel(bySym,input.tradeDates,[symbol],20).rows[0].values[id];
+  };
   const normal=read();
+  assert.equal(direct(),normal.row.values[id]);
   assert.equal(normal.available,true);
   assert.equal(normal.rejection,undefined);
   assert.ok(Math.abs(normal.row.values[id]-expected)<1e-20);
@@ -340,6 +362,7 @@ test('FN093 requires reported CNY for every return, without erasing other factor
     bars[5]={...bar,...fields};
     const bad=read();
     assert.equal(bad.row.values[id],null);
+    assert.equal(direct(),null);
     assert.equal(bad.row.values.qlib_sumd20,normal.row.values.qlib_sumd20);
     assert.equal(bad.rejection,'NO_FINITE_FORMULA_OUTPUT');
   }

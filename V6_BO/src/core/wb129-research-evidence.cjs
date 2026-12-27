@@ -71,19 +71,6 @@ function loadEvidenceArchives(root) {
     extendedPack: readJson(base, FILES.extendedPack), research36: readJson(base, FILES.research36) };
 }
 
-// A field name or a later, out-of-window amount cannot establish usable CNY evidence.
-function reportedAmount(input, stock, bar) {
-  if (!finite(bar?.amount) || bar.amount <= 0) return false;
-  const chain = [input, stock, bar];
-  const declared = (key, value) => chain.some(x => x[key] === value) &&
-    chain.every(x => x[key] === undefined || x[key] === value);
-  if (!declared('amountUnit', 'CNY') || !declared('amountBasis', 'actual-unadjusted-turnover')) return false;
-  return chain.every(x => (x.amountMethod === undefined || x.amountMethod === 'reported') &&
-    (x.amountKnownAt === undefined || require('./corporate-actions').validPublication(x.amountKnownAt) &&
-     Date.parse(x.amountKnownAt) >= Date.parse(bar.date+'T15:00:00+08:00') &&
-     Date.parse(x.amountKnownAt) <= Date.parse(bar.observedAt)));
-}
-
 function archivedBars(input) {
   const calendar = new Set(input.tradeDates);
   const symbols = input.stocks.map(stock => stock.symbol);
@@ -96,7 +83,9 @@ function archivedBars(input) {
       if (!b || !validDay(b.date) || !calendar.has(b.date)) continue;
       const eligible = !bars.has(b.date) && barOwnersMatch(stock, [b]) && VERIFY.replayBarUsable(b, b.date);
       // Preserve the OHLCV history if only the turnover evidence is unusable.
-      bars.set(b.date, !eligible ? null : b.amount == null || reportedAmount(input, stock, b) ? b : {...b, amount:null});
+      if (!eligible || b.amount == null) bars.set(b.date, eligible ? b : null);
+      else bars.set(b.date, VERIFY.reportedAmount(b, stock, input)
+        ? {...b, amountUnit:'CNY', amountBasis:'actual-unadjusted-turnover'} : {...b, amount:null});
     }
     return [stock.symbol, bars];
   }));
@@ -134,7 +123,7 @@ function buildFrozenPanels(archives, defs) {
   const panels = [];
   for (let i = 0; i < dates.length; i++) {
     const day = dates[i];
-    const panel = VERIFY.factorPanel(bySym, dates, syms, i, minBars, { verifiedAmounts: true });
+    const panel = VERIFY.factorPanel(bySym, dates, syms, i, minBars);
     const rows = panel.rows.map(r => {
       const bar = bySym.get(r.symbol).get(day);
       const prev = i > 0 ? bySym.get(r.symbol).get(dates[i - 1]) : null;

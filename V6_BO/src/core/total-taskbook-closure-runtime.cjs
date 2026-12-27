@@ -104,12 +104,14 @@ function marketFoundation(root) {
 // 二、选股→个股决策→模拟盘→风险控制→成交约束→交易成本→次日复盘完整闭环
 // 真实历史行情样本外；研究候选（descriptive-only），不改正式策略；不以零成交/门禁拒绝冒充有效。
 // ---------------------------------------------------------------------------
+const PAPER_TERMS = Object.freeze({ feeBps: 8, sellTaxBps: 5, lotSize: 100, holdDays: 3 });
 function businessLoop(root) {
   const input = readJson(root, REAL_INPUT);
   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
   const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
   const syms = stocks.map(s => s.symbol);
-  const feeBps = 8, sellTaxBps = 5, lotSize = 100, initialCash = 1000000, budget = 100000, holdDays = 3;
+  const { feeBps, sellTaxBps, lotSize, holdDays } = PAPER_TERMS;
+  const initialCash = 1000000, budget = 100000;
 
   // A daily archive can rule out impossible fills, but cannot prove an
   // executable order at the open. Never use the outcome to rerank the picks.
@@ -1887,17 +1889,25 @@ function completePaperLeg(t) {
       t.fillsDetail.length !== t.totalFills || t.closedTradeDetails.length !== t.closedTrades ||
       t.openAtEnd.length !== t.openPositionsAtEnd || t.sellFills !== t.closedTrades ||
       t.buyFills !== t.closedTrades + t.openPositionsAtEnd || t.totalFills !== t.buyFills + t.sellFills) return false;
-  if (t.holdDays !== 3 || !Array.isArray(t.equityCurve) || !t.equityCurve.length ||
+  if (Object.entries(PAPER_TERMS).some(([k,v]) => t[k] !== v) || !Array.isArray(t.equityCurve) || !t.equityCurve.length ||
       t.equityCurve.length !== t.sampleDays || t.equityCurve[0]?.day !== t.firstDay ||
       t.equityCurve.at(-1)?.day !== t.lastDay) return false;
   const days = t.equityCurve.map(r => r?.day);
   if (days.some((day, i) => !/^\d{4}-\d{2}-\d{2}$/.test(day) || (i && day <= days[i-1]))) return false;
   const index = new Map(days.map((day,i) => [day,i]));
   const unpaired = new Map(), ids = new Set();
+  let fees = 0, realized = 0;
   for (const f of t.fillsDetail) {
     if (!f?.id || !f.tradeId || ids.has(f.id) || unpaired.has(f.tradeId) || !f.code ||
         !index.has(f.tradingDay) || !Number.isFinite(f.price) || f.price <= 0 ||
         f.simulated !== true || f.executionMode !== t.executionMode) return false;
+    const price = priceToTickCents(f.price);
+    if (!(price > 0) || !Number.isSafeInteger(f.quantity) || f.quantity <= 0 || f.quantity % t.lotSize ||
+        f.tradeId !== f.id + ':' + f.quantity) return false;
+    const gross = price * f.quantity;
+    const cost = Math.round(gross*t.feeBps/10000) + (f.side === 'SELL' ? Math.round(gross*t.sellTaxBps/10000) : 0);
+    if (!Number.isSafeInteger(gross) || f.amount !== gross/100 || f.fee !== cost/100) return false;
+    fees += cost;
     ids.add(f.id);
     unpaired.set(f.tradeId, f);
   }
@@ -1909,6 +1919,10 @@ function completePaperLeg(t) {
         pair.buyFee !== buy.fee || pair.sellFee !== sell.fee ||
         pair.holdDays !== index.get(sell.tradingDay) - index.get(buy.tradingDay) ||
         pair.sellDay !== sell.tradingDay || !Number.isInteger(pair.holdDays) || pair.holdDays < t.holdDays) return false;
+    const gross = Math.round(sell.amount*100) - Math.round(buy.amount*100);
+    const net = gross - Math.round(buy.fee*100) - Math.round(sell.fee*100);
+    if (pair.grossPnl !== gross/100 || pair.netPnl !== net/100) return false;
+    realized += net;
     unpaired.delete(buy.tradeId);
     unpaired.delete(sell.tradeId);
   }
@@ -1924,7 +1938,7 @@ function completePaperLeg(t) {
         p.sessionsHeld !== days.length - 1 - index.get(p.buyDay) || p.realizedPnl !== null) return false;
     open.delete(p.code);
   }
-  return open.size === 0;
+  return open.size === 0 && t.feeTotal === fees/100 && t.realizedPnl === realized/100;
 }
 
 function completePaperWindows(t, review) {
@@ -1947,6 +1961,17 @@ function completePaperWindows(t, review) {
     const start = days.indexOf(fill.tradingDay);
     const available = Math.min(20, days.length - start - 1);
     if (row.sessionsAvailable !== available) return false;
+    const sessions = row.sourceSessions ?? (available ? null : []);
+    if (!Array.isArray(sessions) || sessions.length > available) return false;
+    for (const [k, source] of sessions.entries()) {
+      if (source?.date !== days[start+k+1] || !Number.isFinite(source.close) || source.close <= 0 ||
+          !Number.isSafeInteger(source.observedAt) ||
+          source.observedAt < Date.parse(source.date+'T15:00:00+08:00') ||
+          source.observedAt > Date.parse(source.date+'T15:10:01+08:00')) return false;
+      if (source.corporateAction === null && source.knownAt === null) continue;
+      if (typeof source.corporateAction !== 'boolean' || !Number.isSafeInteger(source.knownAt) ||
+          source.knownAt <= 0 || source.knownAt > source.observedAt) return false;
+    }
     if (available && (day.code !== fill.code || day.buyDay !== fill.tradingDay ||
         day.simulatedFill !== true || day.buyPrice !== fill.price ||
         day.corporateActionDeclaration !== declaration || day.rawChangePct !== (row.windows[1].rawChangePct ?? null) ||
@@ -1956,14 +1981,18 @@ function completePaperWindows(t, review) {
     for (const d of horizons) {
       const w = row.windows?.[d];
       if (!w || w.targetDay !== (days[start+d] ?? null)) return false;
-      if (d > available || w.status === 'unavailable-archive-window') {
+      if (d > sessions.length) {
         if (d > available ? w.status !== (available ? 'insufficient-real-sessions' : 'no-next-session')
-          : !days.slice(start+1,start+d+1).includes(w.firstMissingOrInvalidDay)) return false;
+          : w.status !== 'unavailable-archive-window' || w.firstMissingOrInvalidDay !== days[start+sessions.length+1]) return false;
         if (w.targetClose !== null || w.changePct !== null || w.recomputedChangePct !== null ||
             w.rawChangePct != null || w.arithmeticConsistent === false) return false;
         continue;
       }
-      if (w.code !== fill.code || w.fillId !== fill.id || w.buyPrice !== fill.price || w.days !== d ||
+      const prefix = sessions.slice(0,d);
+      const action = prefix.some(s => s.corporateAction === true) ? 'declared-action'
+        : prefix.some(s => s.corporateAction === null) ? 'unknown' : 'declared-no-action';
+      if (w.targetClose !== sessions[d-1].close || w.corporateActionEvidence !== action ||
+          w.code !== fill.code || w.fillId !== fill.id || w.buyPrice !== fill.price || w.days !== d ||
           w.corporateActionDeclaration !== declaration || w.arithmeticConsistent !== true ||
           !Number.isFinite(w.targetClose) || w.targetClose <= 0 ||
           w.rawChangePct !== round((w.targetClose / fill.price - 1) * 100) ||
@@ -1995,6 +2024,9 @@ function paperReviewSummary(business) {
       fixed.performanceCertified !== false || fixed.productionWeightsChanged !== false) return missing;
   const review = fixed.nextSessionReview;
   if (!completePaperLeg(fixed.candidate) || !completePaperLeg(fixed.baseline) ||
+      fixed.candidate.useSignal !== true || fixed.baseline.useSignal !== false ||
+      fixed.candidate.sampleDays !== fixed.baseline.sampleDays ||
+      fixed.candidate.equityCurve.some((row,i) => row.day !== fixed.baseline.equityCurve[i].day) ||
       !completePaperWindows(fixed.candidate, review)) return missing;
   const unavailableByReason = Object.create(null);
   for (const row of review.detail) {

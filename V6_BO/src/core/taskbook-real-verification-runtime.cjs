@@ -164,9 +164,22 @@ function factorRegistration(root) {
   };
 }
 
+// A field name or a later, out-of-window amount cannot establish usable CNY evidence.
+function reportedAmount(bar, stock = {}, input = {}) {
+  if (!finite(bar?.amount) || bar.amount <= 0) return false;
+  const chain = [input, stock, bar];
+  const declared = (key, value) => chain.some(x => x[key] === value) &&
+    chain.every(x => x[key] === undefined || x[key] === value);
+  if (!declared('amountUnit', 'CNY') || !declared('amountBasis', 'actual-unadjusted-turnover')) return false;
+  return chain.every(x => (x.amountMethod === undefined || x.amountMethod === 'reported') &&
+    (x.amountKnownAt === undefined || replayClockValid(x.amountKnownAt) &&
+     Date.parse(x.amountKnownAt) >= Date.parse(bar.date+'T15:00:00+08:00') &&
+     Date.parse(x.amountKnownAt) <= Date.parse(bar.observedAt)));
+}
+
 // 与 public-factor-features.js 的 entries 同构的独立实现；只消费 <= asOf 的 21 根真实日线。
 // 无成交额（档案无 amount 字段）时 amihud 因子如实 unavailable，不用 close*volume 伪造。
-function independentFactorValues(window, { verifiedAmounts = false } = {}) {
+function independentFactorValues(window) {
   const returns = [], changes = [], logChanges = [], weighted = [];
   for (let i = 1; i < window.length; i++) {
     const b = window[i], prior = window[i - 1], r = b.close / prior.close - 1;
@@ -188,8 +201,8 @@ function independentFactorValues(window, { verifiedAmounts = false } = {}) {
   const vsumd = totalChange > 0 ? changes.reduce((s, v) => s + v, 0) / totalChange : null;
   const wvma = wMean > 0 ? wSD / wMean : null;
   const sumd = finite(distance) && distance > 0 ? (window.at(-1).close - window[0].close) / distance : null;
-  const amounts = window.slice(1).map(b => b.amount);
-  const illiquidity = verifiedAmounts && amounts.length === 20 && amounts.every(v => finite(v) && v > 0)
+  const amounts = window.slice(1).map(b => reportedAmount(b) ? b.amount : null);
+  const illiquidity = amounts.length === 20 && amounts.every(v => finite(v) && v > 0)
     ? mean(returns.map((r, i) => Math.abs(r) / amounts[i])) : null;
   const values = {
     qlib_cord20: finite(cord) ? cord : null,
@@ -212,7 +225,7 @@ function independentFactorValues(window, { verifiedAmounts = false } = {}) {
 }
 
 // panel：按真实交易日历逐日的横截面因子值；每个值只用 day 及之前的 bars（无未来数据）。
-function factorPanel(bySym, dates, syms, endIndex, minBars = 21, options) {
+function factorPanel(bySym, dates, syms, endIndex, minBars = 21) {
   const day = dates[endIndex];
   const rows = [];
   for (const sym of syms) {
@@ -220,11 +233,14 @@ function factorPanel(bySym, dates, syms, endIndex, minBars = 21, options) {
     const prefix = [];
     for (let k = Math.max(0, endIndex - minBars + 1); k <= endIndex; k++) {
       const b = m.get(dates[k]);
-      if (!replayBarUsable(b, dates[k])) { prefix.length = 0; break; }
+      if (!replayBarUsable(b, dates[k]) || b.code != null && b.code !== sym || b.symbol != null && b.symbol !== sym) {
+        prefix.length = 0;
+        break;
+      }
       prefix.push(b);
     }
     if (prefix.length !== minBars) { rows.push({ symbol: sym, values: null, unavailable: 'INSUFFICIENT_REAL_BAR_PREFIX' }); continue; }
-    const r = independentFactorValues(prefix, options);
+    const r = independentFactorValues(prefix);
     rows.push({ symbol: sym, values: r.values, reasons: r.reasons, nonfinite: r.nonfinite,
       inputFirstDay: prefix[0].date, inputLastDay: day, inputSessions: prefix.length, priceBasis: 'unadjusted' });
   }
@@ -246,7 +262,8 @@ function archiveDeclarationAudit(dates, syms, bySym) {
       bars++;
       if (b.knownAt) declaredKnownAt++;
       if (b.observedAt) declaredObservedAt++;
-      if (finite(b.amount) && b.amount > 0) declaredAmountCny++;
+      if (reportedAmount(b) && replayBarUsable(b,d) && (b.code == null || b.code === sym) &&
+          (b.symbol == null || b.symbol === sym)) declaredAmountCny++;
       if (typeof b.isST === 'boolean') declaredIsSt++;
       if (typeof b.suspended === 'boolean') declaredSuspended++;
       if (typeof b.tradable === 'boolean') declaredTradable++;
@@ -293,6 +310,7 @@ function recomputationFixture(dates, syms, bySym, idx, count = 3) {
       const b = m.get(dates[k]);
       if (!b) continue;
       bars.push({ date: b.date, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
+        ...(reportedAmount(b) ? {amount:b.amount} : {}),
         complete: true, availableAt: b.knownAt, observedAt: b.observedAt });
     }
     return { symbol: sym, bars, factorMetadata: { ...metadata } };
@@ -583,8 +601,13 @@ function nextSessionReview(root, business, dates, bySym, syms, { requireActionEv
         corporateActionDeclaration: declaration,
         windowEvidenceVersion: w.windowEvidenceVersion ?? null, arithmeticConsistent: consistent };
     }
+    // Keep the dated input distinct from derived percentages and action labels.
+    const sourceSessions = requireActionEvidence ? bars.map(b => ({
+      date: b.date, close: b.close, observedAt: b.declaredOriginalQuoteObservedAt,
+      corporateAction: b.corporateAction ?? null, knownAt: b.corporateActionKnownAt ?? null
+    })) : null;
     horizonDetail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
-      sessionsAvailable: sessions.length, windows });
+      sessionsAvailable: sessions.length, ...(sourceSessions ? { sourceSessions } : {}), windows });
     const w1 = windows[1];
     if (w1.status === 'observed') observed++; else unavailable++;
     detail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
@@ -1268,7 +1291,7 @@ function buildVerification(root, closure, acceptance) {
 }
 
 module.exports = { PHASES_8, CHECKPOINT_SPECS, factorDefinitions, independentFactorValues,
-  replayBarUsable, factorPanel, verifyFactors, nextSessionReview, dailyLearning, costVerification, riskVerification,
+  replayBarUsable, reportedAmount, factorPanel, verifyFactors, nextSessionReview, dailyLearning, costVerification, riskVerification,
   phoenixFieldLinkage, buildVerification, factorRegistration, archiveDeclarationAudit,
   recomputationFixture, recomputationConsistency, consumerFormalGate, businessFieldsUnavailable,
   businessHealthNegativeControl, freezeDailyCohorts, marketPayload, maturedLabelsForDay,
