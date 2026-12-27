@@ -241,11 +241,16 @@ def seed_roster(source,root,day):
     directory=root/'data'/'exchange-roster'
     for date in sorted(source.glob('????-??-??'),reverse=True):
         if date.name>day or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date.name):continue
+        if date.is_symlink():raise ValueError('无效名册目录')
         target=directory/date.name
         target.mkdir(parents=True)
         for path in [date/'roster.json',*date.glob('*.gz')]:
             if path.is_symlink() or not path.is_file():raise ValueError('无效名册归档')
             shutil.copyfile(path,target/path.name)
+        manifest=json.loads((target/'roster.json').read_bytes())
+        received=manifest.get('receivedAt') if isinstance(manifest,dict) else None
+        if type(received) is not int or not 0<received<=clock():
+            raise ValueError('名册接收时点无效')
         subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('exchange-roster.py')),
                         str(directory),'--verify-day',date.name],check=True,timeout=45,stdout=subprocess.DEVNULL)
         if date.name<day:break

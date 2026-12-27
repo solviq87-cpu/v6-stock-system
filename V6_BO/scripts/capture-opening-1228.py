@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import fcntl
 import json
+import hashlib
 import os
 from pathlib import Path
 import runpy
@@ -25,6 +26,54 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=HERE, text=True).strip()
 
 
+def preflight_seconds(live, cap):
+    # Even a cold or broken roster must never occupy the 09:15 slot.
+    if not live:
+        return cap
+    return max(0, min(cap, int(at(9, 14).timestamp() - time.time())))
+
+
+def roster_check(work, live, log):
+    budget = preflight_seconds(live, 300)
+    if budget < 1:
+        log(step='roster', failure='preflight-window-ended')
+        return False
+    root = work/'roster'
+    today = dt.datetime.now(ZONE).date().isoformat()
+    script = HERE/'exchange-roster.py'
+    try:
+        # Existing valid directories return without network access. A corrupt
+        # one is preserved by the original archive writer after replacement.
+        subprocess.run([sys.executable, '-I', '-B', script, root, '--recover'],
+                       capture_output=True, timeout=budget, check=True)
+        archive = runpy.run_path(str(script))
+        members = archive['verified_archive'](root/today, today)
+        body = (root/today/'roster.json').read_bytes()
+        stamp = json.loads(body)['receivedAt']
+        if type(stamp) is not int or stamp > time.time_ns()//1000000 or not members:
+            raise ValueError('invalid-roster-clock-or-count')
+        log(step='roster', rosterDay=today, listed=len(members), receivedAt=stamp,
+            sha256=hashlib.sha256(body).hexdigest(), exit=0)
+        return True
+    except subprocess.CalledProcessError as exc:
+        # Persist a bounded diagnostic, never a URL, header or source payload.
+        reason = next((v for v in ('stale SZSE report', 'oversize or different-day response',
+                                   'incomplete SSE listing', 'incomplete BSE listing',
+                                   'incomplete SZSE workbook', 'HTTP Error 429', 'HTTP Error 403',
+                                   'HTTP Error 502', 'HTTP Error 503', 'timed out')
+                       if v.encode() in (exc.stderr or b'')), 'exchange-read-failed')
+        log(step='roster', failure=reason, exit=exc.returncode)
+    except Exception as exc:
+        log(step='roster', failure=type(exc).__name__)
+    return False
+
+
+def ensure_version(branch, sha):
+    if (git('branch','--show-current') != branch or git('rev-parse','HEAD') != sha
+            or git('status','--porcelain')):
+        raise RuntimeError('候选版本已变更')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
@@ -42,6 +91,8 @@ def main():
     session = runpy.run_path(str(HERE/'verify-1149-next-session.py'))
     dest = work/DAY
     dest.mkdir(exist_ok=True)
+    if dest.is_symlink() or dest.stat().st_mode & 0o077:
+        parser.error('行情档案须为独立私有目录')
     os.environ.update(NODE_USE_ENV_PROXY='1', NODE_USE_SYSTEM_CA='1',
                       V6_MARKET_REQUEST_STATE_DIR=str(work/'market-requests'))
     with (dest/'watch.lock').open('a') as lock:
@@ -59,7 +110,8 @@ def main():
             print(row,flush=True)
         def call(label, cmd, timeout):
             try:
-                subprocess.run(cmd,cwd=dest,check=True,timeout=timeout)
+                # A still-running collector must keep the lock if its parent exits.
+                subprocess.run(cmd,cwd=dest,check=True,timeout=timeout,pass_fds=(lock.fileno(),))
                 log(step=label,exit=0)
                 return True
             except (subprocess.SubprocessError,OSError) as error:
@@ -67,23 +119,39 @@ def main():
                 return False
         log(commit=sha,branch=branch,chromium=shutil.which('chromium'),live=args.live,
             node=subprocess.check_output(['node','-v'],text=True).strip())
-        if not args.live or time.time()<at(9,14).timestamp():
+        if args.live:
+            identity = dest/'candidate.json'
+            expected = dict(commit=sha, branch=branch, day=DAY)
+            if not identity.exists():
+                with identity.open('x') as f:
+                    json.dump(expected,f)
+            elif json.loads(identity.read_bytes()) != expected:
+                parser.error('禁止跨版本追加现场证据')
+        budget=preflight_seconds(args.live,30)
+        if budget:
             probe=dest/f'probe-{time.time_ns()}.json'
-            if call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,'tencent,eastmoney,sina'],30):
-                log(sources=[{k:s.get(k) for k in ('id','status','httpStatus','failureKind','receivedAt')}
+            if call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,'tencent,eastmoney,sina'],budget):
+                try:
+                    log(probe=probe.name,sources=[{k:s.get(k) for k in ('id','status','httpStatus','failureKind','receivedAt')}
                              for s in json.loads(probe.read_bytes())['sources']])
-            if call('roster',[sys.executable,HERE/'exchange-roster.py',work/'roster'],300):
-                today=dt.datetime.now(ZONE).date().isoformat()
-                rows=runpy.run_path(str(HERE/'exchange-roster.py'))['verified_archive'](work/'roster'/today,today)
-                log(rosterDay=today,listed=len(rows))
+                except (OSError,ValueError,TypeError,KeyError) as error:
+                    log(step='quotes-read',failure=type(error).__name__)
+            roster_check(work,args.live,log)
         if not args.live:
             return
         session['wait_until'](at(9,15))
-        if time.time()<at(9,30).timestamp() and not (dest/'opening.jsonl').exists():
-            call('opening',['node',HERE/'capture-opening-1228.cjs'],960)
+        ensure_version(branch,sha)
+        if time.time()<at(9,30).timestamp():
+            # Resume only future slots. A truncated last line stays in its
+            # original file; no synthetic fill and no overwrite on restart.
+            segment='opening.jsonl' if not (dest/'opening.jsonl').exists() else f'opening-{time.time_ns()}.jsonl'
+            log(step='opening-start',segment=segment)
+            call('opening',['node',HERE/'capture-opening-1228.cjs',segment],960)
+            if (dest/segment).is_file():
+                with (dest/segment).open('rb') as f:
+                    log(step='opening-end',segment=segment,sha256=hashlib.file_digest(f,'sha256').hexdigest())
         session['wait_until'](at(9,30))
-        if git('rev-parse','HEAD')!=sha or git('status','--porcelain'):
-            raise RuntimeError('候选版本已变更')
+        ensure_version(branch,sha)
         log(step='continuous-start')
         session['run']('am',DAY,work,work,at(9,30),at(9,45),sha)
         if not (dest/'am/report.json').is_file():
