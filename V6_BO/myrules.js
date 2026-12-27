@@ -56,6 +56,15 @@ const yi = v => {
 function maOf(rows, n, key) {
   const field=key||'close';
   if(!Number.isSafeInteger(n)||n<1||!usableBars(rows,n,field,field==='close'?positive:finite))return null;
+  // Keep a whole-cent close exactly comparable to a tied average.
+  // Do not quantize adjusted or sub-cent prices.
+  if(field==='close'){
+    const xs=rows.slice(-n),ticks=xs.map(r=>Math.round(r.close*100));
+    if(ticks.every((x,i)=>Number.isSafeInteger(x)&&x/100===xs[i].close)){
+      const sum=ticks.reduce((s,x)=>s+x,0);
+      if(Number.isSafeInteger(sum))return sum/(100*n);
+    }
+  }
   const value=rows.slice(-n).reduce((s,r)=>s+r[field],0)/n;
   return finite(value)?value:null;
 }

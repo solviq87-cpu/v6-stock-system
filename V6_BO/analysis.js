@@ -569,7 +569,15 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const ma5now2 = ((ma5now * 5 - closes[rows.length - 1]) + price) / 5; // 用现价修正今日ma5
   const ma5up = ma5now > ma5prev * 1.001; // 5日线向上
   const dev = (price - ma5now2) / ma5now2; // 现价对5日线乖离
-  const nearMa5 = Math.abs(dev) <= 0.03;   // 沿5日线（±3%内）
+  const cents = v => Math.round(v * 100);
+  const wholeTick = v => Number.isSafeInteger(cents(v)) && cents(v) / 100 === v;
+  // Keep adjusted or non-tick inputs on the legacy path. Include the live
+  // substitution only in MA5, as in ma5now2. Bound all products below 2^53.
+  const tickSum = values => values.every(v => wholeTick(v) && Math.abs(cents(v)) <= Number.MAX_SAFE_INTEGER / 12000)
+    ? values.reduce((s,v) => s + cents(v), 0) : null;
+  const pt = tickSum([price]);
+  const five = tickSum([...closes.slice(-5,-1), price]);
+  const nearMa5 = five > 0 ? Math.abs(5 * pt - five) * 100 <= 3 * five : Math.abs(dev) <= 0.03;   // 沿5日线（±3%内）
   const last5 = rows.slice(-5);
   // 震荡：近5日无单日暴涨（涨幅≤7%）、无破位暴跌（≤-6%）、收盘都在5日线±6%内
   const gentle = last5.every(r => r.pct <= 7 && r.pct >= -6) &&
@@ -606,18 +614,22 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const p20 = closes.slice(-21, -1);
   const ma20prev = p20.length >= 20 ? p20.reduce((s, v) => s + v, 0) / p20.length : ma20now;
   const ma20up = ma20now >= ma20prev * 0.998;                       // 走平或向上（容 0.2% 抖动）
-  const aboveMa20 = price > ma20now;
-  let ma60now = null, aboveMa60 = null;
+  const twenty = tickSum(c20);
+  const aboveMa20 = pt != null && twenty != null ? pt * 20 > twenty : price > ma20now;
+  let ma60now = null, aboveMa60 = null, sixty = null;
   if (closes.length >= 60) {
     ma60now = closes.slice(-60).reduce((s, v) => s + v, 0) / 60;
-    aboveMa60 = price > ma60now;
+    sixty = tickSum(closes.slice(-60));
+    aboveMa60 = pt != null && sixty != null ? pt * 60 > sixty : price > ma60now;
   }
   const _hi60Rows = rows.slice(-60);
   // ⛔ 实际窗口必须跟着值一起返回（dj 轮）：rows 只有 32 根时这里算的是「32 日高点」，
   //    而文案一律写「距60日高点」—— 说的和算的不是一回事，且不留痕迹。
   const hi60Win = _hi60Rows.length;
   const hi60 = Math.max(..._hi60Rows.map(r => (r && r.high) || 0));
-  const dd60 = hi60 > 0 ? (hi60 - price) / hi60 : 0;                 // 距60日高点回撤
+  // Use exact tick inputs at the inclusive 20% drawdown boundary.
+  const dd60 = hi60 > 0 ? (wholeTick(hi60) && wholeTick(price) ?
+    (cents(hi60) - cents(price)) / cents(hi60) : (hi60 - price) / hi60) : 0;                 // 距60日高点回撤
   const midOk = aboveMa20 && ma20up && dd60 <= 0.25;
 
   // ── 市值门槛（2026-09-30 用户指定：「趋势票池加上一个条件市值大于五十亿」）──────────
@@ -672,7 +684,12 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   // 另外两条一票否决：高连板（≥4 板，回落风险大）、上蹿下跳（jumpy 已在外面判）
   const ma10now = closes.length >= 10 ? closes.slice(-10).reduce((s, v) => s + v, 0) / 10 : null;
   const aboveMa10 = ma10now != null ? price >= ma10now * 0.995 : null;    // 容 0.5% 贴线
-  const partBull = (ma5now2 > ma10now || ma10now > ma20now);
+  // Compare equal windows on the common 20-day scale, including the original
+  // real-time price substitution in MA5. Preserve arbitrary adjusted inputs.
+  const ten = tickSum(closes.slice(-10));
+  const partBull = five != null && ten != null && twenty != null
+    ? 2 * five > ten || 2 * ten > twenty
+    : (ma5now2 > ma10now || ma10now > ma20now);
   // ⛔ 连板数/涨停基因必须走唯一入口（2026-10-06 修，重复实现分叉专项）。
   //   这里原本自己写 `pct >= 9.5` 当"通用门槛"，注释还写着"创业/科创20%只会更严，属保守"
   //   —— 这句是错的：20cm 票的涨停是 20%，9.5% 只到它的一半，压根不算涨停；
@@ -785,7 +802,10 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   if (aboveMa20) trendScore += 8;
   if (aboveMa60 === true) trendScore += 10;
   else if (aboveMa60 === false) trendScore -= 10;
-  if (ma5now2 > ma20now && ma20now > (ma60now == null ? 0 : ma60now)) trendScore += 12;   // 多头排列
+  const ordered = five != null && twenty != null && (ma60now == null || sixty != null)
+    ? five * 4 > twenty && twenty * 3 > (sixty ?? 0)
+    : ma5now2 > ma20now && ma20now > (ma60now == null ? 0 : ma60now);
+  if (ordered) trendScore += 12;   // 多头排列
   const r20 = closes.length > 20 ? (price - closes[closes.length - 21]) / closes[closes.length - 21] * 100 : null;
   if (r20 != null) trendScore += Math.max(-12, Math.min(15, r20 / 1.5));                   // 中期涨幅（连续）
   // 回撤用连续计分而不是"≤8% 就加分"：否则一堆票全挤在满分上，排不出先后（实测 99/99/99/31）。
