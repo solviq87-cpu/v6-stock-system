@@ -1,0 +1,45 @@
+name: Inspect retained FAYO receipts 8f12e034
+on:
+  push:
+    branches: ['audit/fayo-ci-evidence-8f12e034']
+permissions:
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify archives and list original TAP failures only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import subprocess,hashlib,zipfile,io,re,os,json
+          def fetch(s):
+              return subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+s])
+          def tap(data):
+              lines=data.decode('utf-8','replace').splitlines()
+              for i,l in enumerate(lines):
+                  l=re.sub(r'^\S+Z ','',l).strip()
+                  if re.match(r'^(?:not ok \d+ |✖ |# (tests|pass|fail|skipped) \d+$)',l):
+                      print('TAP',l[:155])
+                      if l.startswith(('not ok','✖')):
+                          for x in lines[i+1:i+25]:
+                              if re.search(r'\.test\.[cm]?js:\d+|\d+ !== \d+|ERR_(?:ASSERTION|TEST_FAILURE)|TimeoutError|timed out|timeout of ',x):
+                                  print('DETAIL',x[:175])
+          for aid,sha in [(17997129206,'06f2022e332c192ad340a3bdf2c65850d84231a42bba489950f174ad40c42b58'),(17996129813,'5a42af6b4e8cf691135b3dc13028615ad4af96c404bb8d4823a8f0d9243b1d3e')]:
+              raw=fetch(f'artifacts/{aid}/zip')
+              assert hashlib.sha256(raw).hexdigest()==sha
+              z=zipfile.ZipFile(io.BytesIO(raw))
+              for f in z.namelist():
+                  if 'fail' in f.lower() or '.tap.' in f:
+                      print('RECEIPT',f[:120])
+                      data=z.read(f)
+                      if f.endswith('.json'):
+                          obj=json.loads(data)
+                          print('FIELDS',list(obj)[:12] if isinstance(obj,dict) else len(obj))
+                      else: tap(data)
+          print('BACKEND')
+          tap(fetch('jobs/161293590634/logs'))
+          PY
