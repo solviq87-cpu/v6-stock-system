@@ -1,0 +1,266 @@
+{
+  "head": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "tree": "757a70268b44d6ca3297286d407011ad499a73b1",
+  "parent": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "scope": "Local disposable copies only. No production, deployment, notification, live execution, physical device or formal acceptance.",
+  "patches": {
+    "strategy/radar-timing.patch": "0ed42a2eb396c9d87a7f4d57bf3956cc9f7891584030435c32ab176faf73cc25",
+    "strategy/radar-timing-v1.patch": "df0942aae011e6d7aa7241371a34c15108cd290ee05213d9d84b7712cae4d09f",
+    "strategy/fn093-conflicts.patch": "fcc29b83989eff19fc192b1285e26ad642c2a35a52499021aaca3f861224988b",
+    "market/head522f/C38-clock.diff": "1a9a82a352b3331ded90026f315d0b680f9f7228179937b2ef9c3a71e8d52f5f",
+    "business/head-522f/declared-clock.patch": "b634148f88d39a463482790d3166655f4a872a4430268fcf0620c0cfcfbd66cf"
+  },
+  "v1": {
+    "before": {
+      "tests": 259,
+      "pass": 259,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "f7f97712959bb56fc06b1f15a5e9ddba7a998fc1399e9f3cdf0e4c11035d4f91",
+      "top": 259,
+      "sequence": "7fda38a0f82ebbcd5ad646d3fc2c91aba788f8213a92eb3a7e84557d11fd8c89",
+      "milliseconds": 29284.691564,
+      "window": [
+        "2026-12-27T04:52:37Z",
+        "2026-12-27T04:53:07Z"
+      ],
+      "C38": {
+        "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "delayMs": 2426,
+        "asOf": 1798292056107,
+        "visible": false,
+        "rejectedFutureAtPlus1ms": true,
+        "reported": 1
+      },
+      "stop": {
+        "displayed": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "consumer": "310ab43bec9fba4f7d1b8d7f8f93127f97975e656882a6be265f41650db6bc98",
+        "writer": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f"
+      },
+      "radar": {
+        "comparison": "radar-clock-6493.json",
+        "sha256": "9259a5b437a34ece1700ce2f37fd90e57021907e28d4073e938b66d86f28c3d6",
+        "cached": 15,
+        "weekend": [
+          true,
+          true
+        ]
+      }
+    },
+    "after": {
+      "tests": 259,
+      "pass": 258,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "f2d5b2ecb003809f9d7adb98ba2c458da15942b3bec30b95b619c61e8b9b50d4",
+      "top": 259,
+      "sequence": "7fda38a0f82ebbcd5ad646d3fc2c91aba788f8213a92eb3a7e84557d11fd8c89",
+      "milliseconds": 33616.489693,
+      "case": 168,
+      "assertion": "tests/radar-public-review-clock.test.js:63",
+      "expected": "null",
+      "actual": "undefined",
+      "window": [
+        "2026-12-27T04:53:08Z",
+        "2026-12-27T04:53:42Z"
+      ],
+      "C38": {
+        "sha256": "b8fe1b2c57a2122b7060a6271f1dc2efddc3ea3db71e5d81fc00a060eebc556c",
+        "delayMs": 2426,
+        "asOf": 1798292058533,
+        "visible": true,
+        "rejectedFutureAtPlus1ms": true,
+        "reported": 1
+      },
+      "stop": {
+        "displayed": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "consumer": "931a73656a805e7b8d23198f11c82cbb42863f1d22d32ab2dea89cd3469e34c6",
+        "writer": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f"
+      },
+      "radar": {
+        "comparison": "radar-clock-isolated.json",
+        "sha256": "221211815b549399c81ae3c66da6b8853ed3d917e27da48ed631a427c0eecc17",
+        "cached": 1,
+        "weekend": [
+          false,
+          false
+        ]
+      }
+    }
+  },
+  "v2": {
+    "before": {
+      "tests": 259,
+      "pass": 259,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "77b8b81a298e940431f553ec051954e12b036fb693f643a1efc2edb333200da9",
+      "top": 259,
+      "sequence": "7fda38a0f82ebbcd5ad646d3fc2c91aba788f8213a92eb3a7e84557d11fd8c89",
+      "milliseconds": 23926.273208,
+      "window": [
+        "2026-12-27T04:54:39Z",
+        "2026-12-27T04:55:03Z"
+      ],
+      "C38": {
+        "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "delayMs": 2426,
+        "asOf": 1798292056107,
+        "visible": false,
+        "rejectedFutureAtPlus1ms": true,
+        "reported": 1
+      },
+      "stop": {
+        "displayed": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "consumer": "310ab43bec9fba4f7d1b8d7f8f93127f97975e656882a6be265f41650db6bc98",
+        "writer": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f"
+      },
+      "radar": {
+        "comparison": "radar-clock-6493.json",
+        "sha256": "9259a5b437a34ece1700ce2f37fd90e57021907e28d4073e938b66d86f28c3d6",
+        "cached": 15,
+        "weekend": [
+          true,
+          true
+        ]
+      }
+    },
+    "after": {
+      "tests": 259,
+      "pass": 259,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "272791c6d9cffcd1f825d6a95a6b92033c428f8c59460b62445058d65ef126b9",
+      "top": 259,
+      "sequence": "7fda38a0f82ebbcd5ad646d3fc2c91aba788f8213a92eb3a7e84557d11fd8c89",
+      "milliseconds": 24506.046659,
+      "window": [
+        "2026-12-27T04:55:04Z",
+        "2026-12-27T04:55:29Z"
+      ],
+      "C38": {
+        "sha256": "b8fe1b2c57a2122b7060a6271f1dc2efddc3ea3db71e5d81fc00a060eebc556c",
+        "delayMs": 2426,
+        "asOf": 1798292058533,
+        "visible": true,
+        "rejectedFutureAtPlus1ms": true,
+        "reported": 1
+      },
+      "stop": {
+        "displayed": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "consumer": "931a73656a805e7b8d23198f11c82cbb42863f1d22d32ab2dea89cd3469e34c6",
+        "writer": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f"
+      },
+      "radar": {
+        "comparison": "radar-clock-v2.json",
+        "sha256": "bf30af53ab7dd4290e804ba8da2899aca66cdfdf195f1a9504f76e023eabf552",
+        "cached": 1,
+        "weekend": [
+          false,
+          false
+        ]
+      }
+    }
+  },
+  "touched": {
+    "522f98cebfd7adff52c422fb73255dfe01823e55": {
+      "tests": 65,
+      "pass": 65,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "f237d69161e7e8775f3e1aab0d62356b7713796188c866b957e23e3ab9ddfc7d",
+      "top": 65,
+      "sequence": "2f8dc2e14db84c9a5320a15ae69dd2ae7a3f225023fe2bdf2dc15dfa76290643",
+      "milliseconds": 49806.797875,
+      "window": [
+        "2026-12-27T04:42:13Z",
+        "2026-12-27T04:43:04Z"
+      ]
+    },
+    "649386b78cd12f41f0698da6368d01a2973d6f23": {
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tap": "f5c0c5fe9983ef151c5491fdd4fde20845c00789d76202b5e297f2494be64804",
+      "top": 66,
+      "sequence": "5026b2424ff9f09a786e8683f31eaade08d6ef0dde40d66777cca6d97efae043",
+      "milliseconds": 31408.343549,
+      "window": [
+        "2026-12-27T04:50:06Z",
+        "2026-12-27T04:50:37Z"
+      ]
+    }
+  },
+  "packaging": {
+    "gitTrackedFiles": 16111,
+    "payloadBytes": 373151340,
+    "productionDeployed": false,
+    "result": "verified",
+    "sourceSha": "649386b78cd12f41f0698da6368d01a2973d6f23",
+    "zipBytes": 204415797,
+    "zipSha256": "c7d0f406a9e2726ff95ed131e2063744ac1b7a4b131d4c7aa97892f7ee481945",
+    "controls": 9,
+    "guardLog": "2ede6269f410d06b263fbc3f5348d1e6786d40db1eee0869d4868f957141e0df"
+  }
+}

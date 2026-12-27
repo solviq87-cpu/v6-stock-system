@@ -1,0 +1,415 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "sourceHashes": {
+    "public/nova/tianshu.html": "cad00cd52f9b6488ee1a068c94749546eaef6381cef446d9ee4c14273e1468bb",
+    "src/strategy/public-factor-features.js": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b",
+    "strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "src/server/public-factor-job.js": "ed51ef4a3cb632c8c0bdfcb8795392eb7e12543e2b90a4f6d704341621a8a18c",
+    "public/nova/research.js": "132f950fdbf25abc7b754d4138f7a0a391819f07da9607f64e991166edf31c2f",
+    "public/nova/phoenix-business-readouts.mjs": "40e1ea5eba4a7fb24f259bfef4089b4d311b04ae8bcfc163cd298097d629a274",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+  },
+  "observedAt": 1798346706668,
+  "runAt": "2026-12-27T04:49:21.042Z",
+  "controls": {
+    "missing": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "partial",
+      "secondCount": 3,
+      "reasons": [
+        "MISSING_OR_INVALID_AMOUNT"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "estimate": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "partial",
+      "secondCount": 3,
+      "reasons": [
+        "ACTUAL_CNY_AMOUNT_REQUIRED"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "nonRMB": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "partial",
+      "secondCount": 3,
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "raw": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "lots": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "mixedBar": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "lateBar": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "BAR_NOT_AVAILABLE_AT_CUTOFF"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "lateAdjustment": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "lateStock": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "CONTEXT_NOT_AVAILABLE_AT_CUTOFF"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "gap": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "INSUFFICIENT_BAR_HISTORY"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "lateVintage": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "ADJUSTMENT_VINTAGE_UNAVAILABLE"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": false
+    },
+    "duplicate": {
+      "http": 422,
+      "secondHashSame": false,
+      "firstHashSame": false
+    },
+    "extraFuture": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "available",
+      "secondCount": 4,
+      "reasons": [],
+      "secondHashSame": true,
+      "firstHashSame": true
+    },
+    "conflictStockVolume": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "conflictStockPrice": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "unavailable",
+      "secondCount": 0,
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "conflictStockAmount": {
+      "http": 200,
+      "batchChanged": true,
+      "second": "partial",
+      "secondCount": 3,
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ],
+      "secondHashSame": false,
+      "firstHashSame": true
+    },
+    "declaredParentTime": {
+      "http": 200,
+      "batchChanged": false,
+      "second": "available",
+      "secondCount": 4,
+      "reasons": [],
+      "secondHashSame": true,
+      "firstHashSame": true
+    },
+    "declaredParentAmount": {
+      "http": 200,
+      "batchChanged": false,
+      "second": "available",
+      "secondCount": 4,
+      "reasons": [],
+      "secondHashSame": true,
+      "firstHashSame": true
+    },
+    "mixedCNY": {
+      "http": 200,
+      "batch": "a3123d26acdf57824a7443b46b87a97a1231f83a687713e524410d07f7d585fc",
+      "status": "partial",
+      "values": {
+        "qlib_cord20": 0.2843275727616117,
+        "qlib_vsumd20": -0.16157041765691843,
+        "qlib_wvma20": 1.0142950446293384,
+        "amihud_illiq20_rmb": null
+      },
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ],
+      "amountRatio": null
+    },
+    "mixedQFQ": {
+      "http": 200,
+      "batch": "648b248c5344eac735481f7508c68a0f00ece346ee35d1ab6d166f944f7d3030",
+      "status": "unavailable",
+      "values": {
+        "qlib_cord20": null,
+        "qlib_vsumd20": null,
+        "qlib_wvma20": null,
+        "amihud_illiq20_rmb": null
+      },
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ],
+      "amountRatio": null
+    },
+    "mixedShares": {
+      "http": 200,
+      "batch": "0747e085d9fc95d91fdc38ce0845d11e9ffb4a7fa05f9106899cc8ce1eb82afb",
+      "status": "unavailable",
+      "values": {
+        "qlib_cord20": null,
+        "qlib_vsumd20": null,
+        "qlib_wvma20": null,
+        "amihud_illiq20_rmb": null
+      },
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ],
+      "amountRatio": null
+    }
+  },
+  "browser": [
+    {
+      "width": 1440,
+      "requests": 4,
+      "iterations": [
+        {
+          "tag": "original",
+          "http": 200,
+          "resultSha256": "7b86dcfeabd286d0e75a00596d9aa7fef79d18c6cb9c19fa49fd6590231f488b",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "cellsReadBack": 8,
+          "unknowns": 0,
+          "priorRowsAfterFileChange": 0,
+          "status": "read"
+        },
+        {
+          "tag": "missing",
+          "http": 200,
+          "resultSha256": "650b568412f292b6083ce3553c6f660d6178812e561c8ab522c0f77d3a493c3a",
+          "batch": "c48ca2a3b3c1030631c32582698844416859f8dfd9a1edeee55f3bd6c8fcc908",
+          "cellsReadBack": 8,
+          "unknowns": 1,
+          "priorRowsAfterFileChange": 0,
+          "status": "insufficient"
+        },
+        {
+          "tag": "restored",
+          "http": 200,
+          "resultSha256": "7b86dcfeabd286d0e75a00596d9aa7fef79d18c6cb9c19fa49fd6590231f488b",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "cellsReadBack": 8,
+          "unknowns": 0,
+          "priorRowsAfterFileChange": 0,
+          "status": "read"
+        }
+      ],
+      "externalBlocked": 0,
+      "unsafeBlocked": 2,
+      "errors": 0,
+      "c21": {
+        "landing": "/",
+        "catalogIds": 4,
+        "notesExplicit": true,
+        "automaticCalls": 0,
+        "explicitServiceOnly": {
+          "status": "ok",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "valuesEqual": true
+        },
+        "destination": "/nova/index.html#/lab/strategies?focus=factors"
+      },
+      "autoOnNavigation": 0,
+      "viewport": {
+        "inner": 1440,
+        "document": 1440
+      }
+    },
+    {
+      "width": 390,
+      "requests": 4,
+      "iterations": [
+        {
+          "tag": "original",
+          "http": 200,
+          "resultSha256": "7b86dcfeabd286d0e75a00596d9aa7fef79d18c6cb9c19fa49fd6590231f488b",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "cellsReadBack": 8,
+          "unknowns": 0,
+          "priorRowsAfterFileChange": 0,
+          "status": "read"
+        },
+        {
+          "tag": "missing",
+          "http": 200,
+          "resultSha256": "650b568412f292b6083ce3553c6f660d6178812e561c8ab522c0f77d3a493c3a",
+          "batch": "c48ca2a3b3c1030631c32582698844416859f8dfd9a1edeee55f3bd6c8fcc908",
+          "cellsReadBack": 8,
+          "unknowns": 1,
+          "priorRowsAfterFileChange": 0,
+          "status": "insufficient"
+        },
+        {
+          "tag": "restored",
+          "http": 200,
+          "resultSha256": "7b86dcfeabd286d0e75a00596d9aa7fef79d18c6cb9c19fa49fd6590231f488b",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "cellsReadBack": 8,
+          "unknowns": 0,
+          "priorRowsAfterFileChange": 0,
+          "status": "read"
+        }
+      ],
+      "externalBlocked": 0,
+      "unsafeBlocked": 2,
+      "errors": 0,
+      "c21": {
+        "landing": "/m",
+        "catalogIds": 4,
+        "notesExplicit": true,
+        "automaticCalls": 0,
+        "explicitServiceOnly": {
+          "status": "ok",
+          "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+          "valuesEqual": true
+        },
+        "destination": "/nova/index.html#/lab/strategies?focus=factors"
+      },
+      "autoOnNavigation": 0,
+      "viewport": {
+        "inner": 390,
+        "document": 390
+      }
+    }
+  ],
+  "scope": "Ephemeral owner, localhost only. Two Chromium layouts, not physical devices.",
+  "direct": {
+    "http": 200,
+    "cache": "no-store",
+    "batch": "ca232bc667ede542a7189c5c3f311aea2ebe81058daf325ac36eec96945d6685",
+    "response": "7b86dcfeabd286d0e75a00596d9aa7fef79d18c6cb9c19fa49fd6590231f488b",
+    "workerAndDirectEqual": true,
+    "catalog": [
+      "qlib_cord20",
+      "qlib_vsumd20",
+      "qlib_wvma20",
+      "amihud_illiq20_rmb"
+    ],
+    "stocks": {
+      "600519": {
+        "inputSha256": "fb6a70f45ecfed2b95d528380441b07a61b4a24021f7747eee1835eb7d36a739",
+        "values": {
+          "qlib_cord20": 0.2843275727616117,
+          "qlib_vsumd20": -0.16157041765691843,
+          "qlib_wvma20": 1.0142950446293384,
+          "amihud_illiq20_rmb": 1.638421157105466e-12
+        },
+        "extendedTrend": 0.18956053207610737,
+        "absDifferenceToPython": {
+          "qlib_cord20": 6.661338147750939e-16,
+          "qlib_vsumd20": 0,
+          "qlib_wvma20": 0,
+          "amihud_illiq20_rmb": 1.6155871338926322e-27,
+          "qlib_sumd20": 2.7755575615628914e-16
+        },
+        "readoutByDirectResultInjection": 4
+      },
+      "002045": {
+        "inputSha256": "24540c831acef2ba7daac4f46ba7c6a6c2a2d26a209a17889feb640bd161aa20",
+        "values": {
+          "qlib_cord20": 0.48235898260038146,
+          "qlib_vsumd20": 0.05135119368193688,
+          "qlib_wvma20": 0.8278588456256034,
+          "amihud_illiq20_rmb": 1.4009285425981566e-10
+        },
+        "extendedTrend": 0.5490394337714863,
+        "absDifferenceToPython": {
+          "qlib_cord20": 4.440892098500626e-16,
+          "qlib_vsumd20": 0,
+          "qlib_wvma20": 1.1102230246251565e-15,
+          "amihud_illiq20_rmb": 5.169878828456423e-26,
+          "qlib_sumd20": 0
+        },
+        "readoutByDirectResultInjection": 4
+      }
+    }
+  },
+  "engine": "156.0.8078.79",
+  "serverNetworkDenied": 0
+}

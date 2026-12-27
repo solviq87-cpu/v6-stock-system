@@ -1,0 +1,47 @@
+{
+  "original": {
+    "3e29ad446a3b3f053d8090ed46a85015617723fe": {
+      "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+      "tracked": 16088,
+      "refused": []
+    },
+    "522f98cebfd7adff52c422fb73255dfe01823e55": {
+      "tree": "498b23bdb1ce1c464a7df65c58816452194b3fb9",
+      "tracked": 16109,
+      "refused": [
+        "docs/validation/fayo-unified-20261226/proof/risk-radar/risk/paper.json"
+      ],
+      "rejection": "complete-engineering-bundle-failed: private-path-tracked"
+    },
+    "1981076654a1992f390caa404c51e8d94d6540ef": {
+      "tree": "498b23bdb1ce1c464a7df65c58816452194b3fb9",
+      "tracked": 16109,
+      "refused": [
+        "docs/validation/fayo-unified-20261226/proof/risk-radar/risk/paper.json"
+      ],
+      "rejection": "complete-engineering-bundle-failed: private-path-tracked"
+    }
+  },
+  "guard": "d2a283c5bb0ba56465f44be1ee9869ff059bd65dbc3cf9dd1dedc49a74421934",
+  "originalBlob": "664227f88e0625a71ce66bee54e13addf692ef48",
+  "beforeAndAfterSHA256": "1beb4c30453ca2eeb73bc17f202b17eaeba73ec8383ce44cdfa9bebb5a9578bb",
+  "renameTo": "docs/validation/fayo-unified-20261226/proof/risk-radar/risk/paper-ui-receipt.json",
+  "reference": "docs/validation/fayo-unified-20261226/proof/risk-radar/README.md",
+  "sourceIdentical": true,
+  "isolatedCommitNotPushed": "dbe0ce48074709e03685c3ef4b9427fd7f8d516e",
+  "localOnly": {
+    "tree": "f8e9a8ea1e5c4636c7b1fee1b8b13ccc1c97508f",
+    "tracked": 16109,
+    "refused": []
+  },
+  "buildMatchesVerify": {
+    "gitTrackedFiles": 16109,
+    "payloadBytes": 373142268,
+    "productionDeployed": false,
+    "result": "verified",
+    "sourceSha": "dbe0ce48074709e03685c3ef4b9427fd7f8d516e",
+    "zipBytes": 204413053,
+    "zipSha256": "83d5dbf3440b758f40a46300d153de749214093e2da295773f3200e06dd8ab7a"
+  },
+  "scope": "Full source only. Temporary local Git object, no remote, no production or credential data used. Repeating this run creates a new local commit and archive."
+}

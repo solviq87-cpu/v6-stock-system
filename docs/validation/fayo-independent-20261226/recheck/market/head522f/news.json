@@ -1,0 +1,155 @@
+{
+  "candidate": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "id": "EV15",
+  "digests": {
+    "docs/validation/fayo-1151-browser/review-82203c67/ev15.json": "1f94f5dc5b3547f84cc94f781d84a35122a16ec3af0f338c7795f103f4e1a325",
+    "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "V6_BO/src/core/news-signal-evidence.js": "a3850012c24024866821542459c9bcde845c89f04bd94af135269afd0676848b",
+    "V6_BO/src/core/production-signal-journal.js": "9c64fb9e981504b8de0ce62dd46ca46c62f5dae90d10935d001f388eb2a685dc",
+    "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+    "V6_BO/src/core/fund-batch-archive.js": "a4bc0a57f8d3dee98baeb42eed60350989ef4328cc72142d6892aa44e35c12bd",
+    "V6_BO/public/nova/event-research.mjs": "82a8c02aee701306f2121a3247278a6f3d469951b6a32d21e17d2615a0876221",
+    "V6_BO/public/nova/research.js": "132f950fdbf25abc7b754d4138f7a0a391819f07da9607f64e991166edf31c2f"
+  },
+  "priorSourceIdentical": {
+    "server.js": false,
+    "src/core/news-signal-evidence.js": true,
+    "src/core/production-signal-journal.js": true,
+    "src/core/news-evidence-journal.js": true,
+    "src/core/fund-batch-archive.js": true,
+    "public/nova/event-research.mjs": true,
+    "public/nova/research.js": true
+  },
+  "original": {
+    "metadataVisible": 12,
+    "eventChains": 7,
+    "revisions": [
+      {
+        "from": 6,
+        "to": 210,
+        "added": [
+          "601288"
+        ],
+        "removed": [],
+        "observedAt": 1798162994433,
+        "sourceRevisionTime": null,
+        "sameBodyHash": true
+      },
+      {
+        "from": 19,
+        "to": 211,
+        "added": [],
+        "removed": [
+          "000002"
+        ],
+        "observedAt": 1798162994433,
+        "sourceRevisionTime": null,
+        "sameBodyHash": true
+      },
+      {
+        "from": 114,
+        "to": 215,
+        "added": [
+          "002212",
+          "688225"
+        ],
+        "removed": [],
+        "observedAt": 1798162994433,
+        "sourceRevisionTime": null,
+        "sameBodyHash": true
+      },
+      {
+        "from": 118,
+        "to": 247,
+        "added": [
+          "002017",
+          "002104"
+        ],
+        "removed": [],
+        "observedAt": 1798165162543,
+        "sourceRevisionTime": null,
+        "sameBodyHash": true
+      },
+      {
+        "from": 221,
+        "to": 264,
+        "added": [],
+        "removed": [
+          "603906"
+        ],
+        "observedAt": 1798168165134,
+        "sourceRevisionTime": null,
+        "sameBodyHash": true
+      }
+    ],
+    "allSignalRows": 180,
+    "excludedRadar": 83,
+    "compared": 97,
+    "byCode": {
+      "603906": {
+        "all": 30,
+        "excludedRadar": 15,
+        "compared": 15,
+        "byLastState": {
+          "security-removed": 14,
+          "not-known-at-trigger": 1
+        }
+      },
+      "002104": {
+        "all": 8,
+        "excludedRadar": 0,
+        "compared": 8,
+        "byLastState": {
+          "unknown": 8
+        }
+      },
+      "002212": {
+        "all": 135,
+        "excludedRadar": 68,
+        "compared": 67,
+        "byLastState": {
+          "unknown": 66,
+          "not-known-at-trigger": 1
+        }
+      },
+      "000573": {
+        "all": 7,
+        "excludedRadar": 0,
+        "compared": 7,
+        "byLastState": {
+          "unknown": 7
+        }
+      }
+    },
+    "versionsExact": 26,
+    "versionsPartial": 4,
+    "excludedUnretainedSequences": [
+      81
+    ],
+    "fundAttempts": 100,
+    "fundRows": 0,
+    "policyStages": 0,
+    "example": {
+      "code": "603906",
+      "firstPublishedAt": 1798165049000,
+      "firstTriggerAt": 1798165083514,
+      "lateRecord": 1798165162543,
+      "localDelayFromTriggerMs": 79029,
+      "visibleAttempts": 42,
+      "lastAttemptTime": 1798164987935,
+      "reason": "NOT_STARTED_SOURCE_RESTRICTED",
+      "excludedNextReceivedMs": 4668,
+      "afterRevisionAt": 1798168165134,
+      "removedCount": 14
+    }
+  },
+  "controlled": {
+    "journalRows": 12,
+    "triggers": 97,
+    "cutoffs": 14,
+    "asOfQueries": 16,
+    "originalAllowed": 0,
+    "summariesOnly": true
+  },
+  "scope": "First the original recorded identities, revision references and event clocks were checked against retained endpoint evidence. Then a separate private journal reconstructed only that metadata, using explicit placeholders for missing text and new local sequence numbers and hashes. No original body is claimed. Sequence 81 on 000002 is visible in archived views but is absent from the retained metadata and is excluded only from that comparison. Revisions have no provider edit time. Summaries, original declarations, stock signals, news links and capital timing have separate scopes. No evidence of a qualifying fund row, actual payment, policy effect, notification or execution."
+}

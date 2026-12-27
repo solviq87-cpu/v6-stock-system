@@ -1,0 +1,34 @@
+--- a/V6_BO/src/strategy/public-factor-features.js
++++ b/V6_BO/src/strategy/public-factor-features.js
+@@ -71,6 +71,11 @@
+     metadata.volumeUnit!=='shares')return stop('ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED');
+   const adjustmentAt=timestamp(metadata.adjustmentAsOf);
+   if(!finite(adjustmentAt)||modelEvidenceClock(metadata,adjustmentAt,adjustmentAt)>cutoff)return stop('ADJUSTMENT_VINTAGE_UNAVAILABLE');
++  // Never reinterpret a contradictory stock-level unit or adjustment as
++  // matching the factor declaration. Keep undeclared legacy inputs intact.
++  if(['priceAdjustment','volumeAdjustment','volumeUnit'].some(k=>stock[k]!==undefined&&stock[k]!==metadata[k])||
++     stock.adjustmentAsOf!==undefined&&timestamp(stock.adjustmentAsOf)!==adjustmentAt)
++    return stop('MIXED_BAR_METADATA');
+   const parent=options.parentEvidence,stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
+   if(!stockTimes.valid||!metadataTimes.valid||!parentTimes.valid)return stop('CONTEXT_NOT_AVAILABLE_AT_CUTOFF');
+   if(!Array.isArray(tradingDates)||tradingDates.length<21||tradingDates.length>20000||
+@@ -125,9 +130,10 @@
+   ];
+   // A batch-level CNY declaration never overrides an estimated amount.
+   const estimatedAmount=[metadata,stock,...window.slice(1)].some(x=>x.amountMethod!==undefined&&x.amountMethod!=='reported');
++  const amountConflicts=['amountUnit','amountBasis'].filter(k=>stock[k]!==undefined&&stock[k]!==metadata[k]);
+   const amountReason=estimatedAmount||metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
+     'ACTUAL_CNY_AMOUNT_REQUIRED':window.slice(1).some(b=>!finite(b.amount)||b.amount<=0)?
+-    'MISSING_OR_INVALID_AMOUNT':window.slice(1).some(b=>
++    'MISSING_OR_INVALID_AMOUNT':amountConflicts.length||window.slice(1).some(b=>
+       (b.amountUnit!==undefined&&b.amountUnit!==metadata.amountUnit)||
+       (b.amountBasis!==undefined&&b.amountBasis!==metadata.amountBasis))?'MIXED_AMOUNT_METADATA':null;
+   entries.push(['amihud_illiq20_rmb',amountReason?null:
+@@ -168,6 +174,7 @@
+   // The normal legacy symbol is already in the original fingerprint. Preserve
+   // that identity when no extra evidence was declared, while binding every
+   // newly consumed receipt and parent/metadata identity to the input hash.
++  for(const k of amountConflicts)context[k]=typeof stock[k]==='string'?stock[k]:null;
+   delete context.symbol;
+   result.provenance={...declarations,verification:'declared-unverified',firstSession:window[0].date,
+     lastSession:asOf,sessions:21,calendarSha256:hash(requiredDates),

@@ -1,0 +1,134 @@
+--- a/V6_BO/src/server/opportunity-radar.js
++++ b/V6_BO/src/server/opportunity-radar.js
+@@ -480,7 +480,9 @@
+       const proof=confirmations.get(entryKey(row));
+       const failures=row.publicMarketDiscovery===true?failedWrites.public:failedWrites.private;
+       const versionEligible=activeVersion===undefined||!row.publicMarketDiscovery||versionState(row)==='same';
+-      const currentConfirmed=versionEligible&&!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
++      const revisionKnown=!row.publicMarketDiscovery||Number.isSafeInteger(row.observedAt)&&
++        row.observedAt<=now&&dayOf(row.observedAt)===day;
++      const currentConfirmed=revisionKnown&&versionEligible&&!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
+       const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
+       const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':conflict?'conflict':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
+       const sourceConclusions=[{rootSignalId:row.rootSignalId,stateEvidenceId:row.stateEvidenceId||null,kind,revision:row.revision,scope:row.publicMarketDiscovery?'public':'private',
+--- a/V6_BO/src/core/radar-public-strategy-review.js
++++ b/V6_BO/src/core/radar-public-strategy-review.js
+@@ -38,6 +38,10 @@
+  // A fresh quote may predate the revision carrying a renewed rule hit.
+  // firstSeenAt survives such revisions and cannot substitute for observedAt.
+  if(Object.hasOwn(p,'observedAt')&&!atDay(p.observedAt))return base;
++ if(Object.hasOwn(row,'observedAt')&&(!atDay(row.observedAt)||
++    Object.hasOwn(p,'observedAt')&&p.observedAt!==row.observedAt))return base;
++ if(Object.hasOwn(p,'firstDiscoveredAt')&&(!atDay(p.firstDiscoveredAt)||p.firstDiscoveredAt>(p.observedAt??now))||
++    Object.hasOwn(p,'firstQuoteAt')&&(!atDay(p.firstQuoteAt)||p.firstQuoteAt>(p.firstDiscoveredAt??p.observedAt??now)))return base;
+  const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
+  let missing=0;
+  if(raw.length&&(!str(p.strategyVersion)||Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==p.strategyVersion))
+--- a/V6_BO/public/nova/radar-receipt-view.mjs
++++ b/V6_BO/public/nova/radar-receipt-view.mjs
+@@ -231,7 +231,28 @@
+  const parts=Array.isArray(row?.sourceConclusions)?row.sourceConclusions.filter(x=>x?.scope==='public'):[];
+  if(parts.length!==1||!time(now))return false;
+  const p=parts[0];
+- return !Object.hasOwn(p,'observedAt')||time(p.observedAt)&&p.observedAt<=now&&chinaDay(p.observedAt)===d;
++ const known=(t,limit)=>time(t)&&t<=limit&&chinaDay(t)===d;
++ if(row.sourceConclusions.length===1&&Object.hasOwn(row,'observedAt')&&
++    (!known(row.observedAt,now)||Object.hasOwn(p,'observedAt')&&row.observedAt!==p.observedAt))return false;
++ if(Object.hasOwn(p,'observedAt')&&!known(p.observedAt,now)||
++    Object.hasOwn(p,'firstDiscoveredAt')&&!known(p.firstDiscoveredAt,p.observedAt??now)||
++    Object.hasOwn(p,'firstQuoteAt')&&!known(p.firstQuoteAt,p.firstDiscoveredAt??p.observedAt??now))return false;
++ // A projected confirmation cannot override the source evidence still in the same receipt.
++ const rules=row?.publicStrategyReview?.rules;
++ if(!Object.hasOwn(p,'strategyEvidence')||!Array.isArray(rules))return true;
++ if(!Array.isArray(p.strategyEvidence)||p.strategyEvidence.length>24||rules.length>24)return false;
++ return rules.every(x=>{
++  if(x?.state!=='current-source-time-aligned')return true;
++  const hits=p.strategyEvidence.filter(h=>h?.id===x.id);
++  if(!hits.length||p.strategyVersion!==x.version)return false;
++  if(row.sourceConclusions.length===1&&
++     (row.currentValid===false||row.currentPrice!=null&&x.price!=null&&row.currentPrice!==x.price||
++      row.currentQuoteAt!=null&&row.currentQuoteAt!==x.quoteAt||
++      row.currentQuoteSource!=null&&row.currentQuoteSource!==x.source))return false;
++  return hits.every(h=>h.version===x.version&&h.source===x.source&&h.quoteAt===x.quoteAt&&
++   known(h.quoteAt,p.observedAt??now)&&known(h.firstSeenAt,p.observedAt??now)&&
++   (x.price==null||x.price===h.price)&&['code','symbol'].every(k=>!Object.hasOwn(h,k)||h[k]===row.code));
++ });
+ }
+ export function strategyReadout(row,d,now){
+  if(!Array.isArray(row?.sourceConclusions)||!row.sourceConclusions.some(x=>x?.scope==='public'))return [];
+@@ -298,7 +319,7 @@
+  const p=radar?.scanProgress,out=[];
+  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&recent(p.work?.reportedAt,now))out.push(p.work.reportedAt);
+  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&p.publicationCoverage&&recent(p.publicationCoverage.receivedAt,now)&&publicationCoverageLines(p.publicationCoverage,radar.day,radar.asOf,now).length>1)out.push(p.publicationCoverage.receivedAt);
+- for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(publicRevisionKnown(row,radar.day,Math.min(now,radar.asOf))&&r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
++ for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(chinaDay(now)===radar.day&&publicRevisionKnown(row,radar.day,Math.min(now,radar.asOf))&&r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
+  return out;
+ }
+ 
+@@ -396,6 +417,8 @@
+   if(x.status==='observed-price-change'){
+    if(x.priceObservation!=null)return unknown;
+    const a=x.anchor,b=x.binding;
++   if(b&&(Object.hasOwn(b,'targetDay')&&b.targetDay!==x.targetDay||
++      Object.hasOwn(b,'source')&&b.source!==a?.source))return unknown;
+    if(r.status!=='available'||a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||!positive(x.close)||!finite(x.changePct)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||!day(x.targetDay)||!time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>r.asOf||b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return unknown;
+    const range=sessionRangeLine(x,a);if(range===null)return unknown;
+    line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt)+range;
+--- a/V6_BO/src/core/radar-next-session-review.js
++++ b/V6_BO/src/core/radar-next-session-review.js
+@@ -91,7 +91,7 @@
+   !hash(w.archiveHash)||!hash(w.observationHash)||w.windowEvidenceVersion!=='complete-original-window-v1'||
+   !Array.isArray(w.windowEvidenceDates)||w.windowEvidenceDates.length!==1||w.windowEvidenceDates[0]!==target)return {...blank,status:'invalid-outcome'};
+  return {status:'observed-price-change',changePct:change,close,...range,receivedAt:w.receivedAt,
+-  binding:{rootSignalId:a.rootSignalId,anchorArchiveId:binding.archiveId,calendarHash:due.calendarHash,
++  binding:{rootSignalId:a.rootSignalId,anchorArchiveId:binding.archiveId,calendarHash:due.calendarHash,targetDay:target,source:w.source,
+    targetBarArchiveHash:w.archiveHash,observationHash:w.observationHash}};
+ }
+ function summarize(rows){
+--- a/V6_BO/src/core/radar-strategy-cohort.js
++++ b/V6_BO/src/core/radar-strategy-cohort.js
+@@ -46,6 +46,8 @@
+  if(rules?.length&&a===null)return null;
+  if(x.status==='observed-price-change'){
+   const b=x.binding;
++  if(b&&(Object.hasOwn(b,'targetDay')&&b.targetDay!==x.targetDay||
++    Object.hasOwn(b,'source')&&b.source!==a?.source))return null;
+   if(!a||!dayOK(x.targetDay)||!positive(x.close)||!finite(x.changePct)||!finite((x.close/a.price-1)*100)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||
+    !time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>now||
+    b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return null;
+@@ -53,7 +55,8 @@
+   if(x.changePct!==null||x.close!==null||x.binding!==null)return null;
+   if(x.status==='pending-close'&&(!dayOK(x.targetDay)||now>=Date.parse(x.targetDay+'T15:10:00+08:00')))return null;
+  }
+- return {id:x.rootSignalId,day:d,code:c,rules:rules||[],provider:a?.source??null,status:x.status,changePct:x.changePct};
++ return {id:x.rootSignalId,day:d,code:c,rules:rules||[],provider:a?.source??null,status:x.status,
++  changePct:x.changePct,targetDay:x.targetDay,receivedAt:x.receivedAt};
+ }
+ function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set(),unknownByReason:{}};}
+ function add(s,row){
+@@ -122,6 +125,10 @@
+  for(const row of roots){
+   add(total,row);
+   const d=daily.get(row.day);add(d.stats,row);
++  if(row.status==='observed-price-change'){
++   d.latestTargetDay=d.latestTargetDay>row.targetDay?d.latestTargetDay:row.targetDay;
++   d.latestReceivedAt=Math.max(d.latestReceivedAt??0,row.receivedAt);
++  }
+   if(!row.rules.length){unattributedRoots++;d.unattributedRoots++;}
+   for(const rule of row.rules){
+    const key=JSON.stringify([rule.id,rule.version]);
+--- a/V6_BO/public/nova/radar-cohort-view.mjs
++++ b/V6_BO/public/nova/radar-cohort-view.mjs
+@@ -118,6 +118,12 @@
+    !d.retainedCells||d.retainedCells>r.limits.securityDayCells||d.readCells+d.unavailableCells!==d.retainedCells||
+    d.unattributedRoots>d.samples||d.observedDays!==(d.observed?1:0)||
+    !d.readCells&&(d.samples!==0||d.discardedDuplicateOccurrences!==0))return null;
++  // Respect the original exchange calendar and intake clock, not an assumed next weekday.
++  if(d.observed&&r.asOf<Date.parse(d.day+'T15:10:00+08:00')+DAY)return null;
++  if(Object.hasOwn(d,'latestTargetDay')||Object.hasOwn(d,'latestReceivedAt')){
++   if(!d.observed||!date(d.latestTargetDay)||d.latestTargetDay<=d.day||!time(d.latestReceivedAt)||
++      d.latestReceivedAt<Date.parse(d.latestTargetDay+'T15:10:00+08:00')||d.latestReceivedAt>r.asOf)return null;
++  }
+   keys.add(d.day);
+  }
+  if(!conserve(c,rows)||rows.reduce((n,d)=>n+d.observedDays,0)!==c.observedDays||

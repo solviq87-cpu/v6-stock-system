@@ -1,0 +1,70 @@
+--- a/V6_BO/src/core/source-coverage-audit.js
++++ b/V6_BO/src/core/source-coverage-audit.js
+@@ -104,9 +104,24 @@
+    else if(!sameObservation)conflicts.push({key,reason:'OBSERVATION_IDENTITY_CONFLICT'});
+    else if(prior.sourceId===id.sourceId||
+    (prior.upstreamGroup!==null&&prior.upstreamGroup===id.upstreamGroup))duplicates++;
+-   else if(prior.upstreamKnown&&id.upstreamKnown)crossSourceAgreements++;
+   }
+   byKey.set(key,[...priors,id]);
++ }
++ // Only observed prices can corroborate one another. Give each registered
++ // upstream at most one vote per stock, batch and day, regardless of aliases.
++ for(const observations of byKey.values()){
++  if(observations.length<2)continue;
++  const votes=new Map(),counts=new Map();
++  for(const row of observations){
++   if(!row.upstreamKnown)continue;
++   const group=row.upstreamGroup;
++   const tick=row.state==='observed'?JSON.stringify([row.originClock,row.unit,row.adjust,row.price]):null;
++   votes.set(group,votes.has(group)&&votes.get(group)!==tick?null:tick);
++  }
++  for(const tick of votes.values())if(tick!==null){
++   const prior=counts.get(tick)||0;
++   crossSourceAgreements+=prior;counts.set(tick,prior+1);
++  }
+  }
+  const covered=new Set(identities.filter(x=>x.state==='observed'&&x.upstreamKnown).map(x=>x.symbol)).size;
+  const dispatch=Array.isArray(input.dispatchLog)?input.dispatchLog:[];
+--- a/V6_BO/tests/source-coverage-audit.test.js
++++ b/V6_BO/tests/source-coverage-audit.test.js
+@@ -245,3 +245,25 @@
+  const nextOperation=createQuoteEvidenceContext();assert.equal(nextOperation.calendars.size,0);
+  assert.ok(quoteIdentity(base,nextOperation));assert.equal(nextOperation.calendars.size,1);
+ });
++
++test('MD08 matching absences never corroborate a price',()=>{
++ for(const state of ['unknown','stale','legal-close','true-zero']){
++  const a={...base,price:undefined,state};
++  const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[a,{...a,sourceId:'sina'}]});
++  assert.equal(r.covered,0);assert.equal(r.crossSourceAgreements,0);
++  assert.equal(r.missing,1);assert.equal(r.complete,false);
++ }
++});
++
++test('MD08 repeated aliases cannot multiply upstream pairs or outvote a conflict',()=>{
++ const count=rows=>auditQuoteCoverage({denominator:1,roster:['000001'],rows});
++ const a={...base,sourceId:'tencent'},alias={...a,sourceId:'easyquotation-tencent'},b={...base,sourceId:'sina'};
++ for(const rows of [[a,alias,b],[b,alias,a],[a,b,alias]]){
++  const r=count(rows);
++  assert.equal(r.duplicates,1);assert.equal(r.crossSourceAgreements,1);
++  assert.equal(r.complete,false);assert.equal(r.reason,'DUPLICATE_SOURCE_ROW');
++ }
++ const conflict=count([a,b,{...alias,price:11}]);
++ assert.equal(conflict.reason,'SOURCE_CONFLICT');assert.equal(conflict.crossSourceAgreements,0);
++ assert.equal(count([a,b,base]).crossSourceAgreements,3);
++});
+--- a/V6_BO/tests/market-governance-projection.test.js
++++ b/V6_BO/tests/market-governance-projection.test.js
+@@ -122,3 +122,11 @@
+  assert.equal(g.duplicateRows,1);assert.equal(g.coverage.reason,'DUPLICATE_SOURCE_ROW');
+  assert.equal(g.coverage.crossSourceAgreements,0);assert.equal(g.complete,false);
+ });
++
++test('MD08 a later publication cannot report two expired prices as cross-source agreement',()=>{
++ const rows=[quote(),quote('600000',{quoteSource:'tencent'})];
++ const g=project(rows,['600000'],{publishedAt:at+600001});
++ assert.equal(g.coverage.states.stale,2);assert.equal(g.coverage.covered,0);
++ assert.equal(g.coverage.crossSourceAgreements,0);assert.equal(g.complete,false);
++ assert.equal(g.verifiedIndependent,false);assert.equal(g.canTrade,false);
++});

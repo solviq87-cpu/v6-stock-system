@@ -1,0 +1,17 @@
+{
+  "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "ticker": "000795",
+  "originalStart": 1798292056107,
+  "originalReceipt": 1798292058533,
+  "delayMs": 2426,
+  "asOf": 1798292056107,
+  "reported": 1,
+  "evaluated": 1,
+  "gain": 25.08,
+  "visible": false,
+  "issues": [
+    "异动逐票时点、身份或区间涨幅不一致"
+  ],
+  "rejectedFutureAtPlus1ms": true,
+  "scope": "Isolated timing regression with retained price endpoints and unadjusted time series. No qfq provider authentication or live capture."
+}

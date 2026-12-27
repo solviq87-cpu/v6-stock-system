@@ -1,0 +1,2262 @@
+{
+  "sha": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "startedAt": "2026-12-27T04:42:33.411Z",
+  "node": "v22.23.4",
+  "scope": "Synthetic first setup, native session and one administrator on two local isolated Chromium profiles. C08 C09 SYS41, two simulated positions and synthetic declaration quotes via local read-only route replacements. Native report, real UI, controlled clock. No old viewer actions, real account, OTP request, hook, public delivery, external transport, installation or release. Measurements only.",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/tianshu.html": "288672b839a391b1e06208f5aae8f7f1a464b615a1f4ffd53e59dda72e08c350",
+    "public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "public/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+    "public/nova/tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3",
+    "tests/helpers/account-equity-fixture.js": "678aa54408db30c61b467908a7b8450d0763b6a9e4ba92748ce230cbd5242988",
+    "src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+    "src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+    "public/nova/account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63",
+    "public/nova/risk-position-evidence.mjs": "7a187a11d5b8438ed46a0db1aac60c19c77d662aed7e7db165e9db4700ff43e8",
+    "public/nova/risk-workbench-read-scope.mjs": "9980f2f71a3495f8f68d9f69d6d9ebcb597a7875dbbbf028ace377929419cfd0"
+  },
+  "setup": 1,
+  "unlocks": 1,
+  "deniedWrites": 0,
+  "legacyListCallsBlocked": 2,
+  "externalBlocked": 0,
+  "privateProbeRequests": 0,
+  "forgotRequests": 0,
+  "accountsWritten": 0,
+  "sessions": [
+    {
+      "width": 1440,
+      "firstSetup": true,
+      "pageErrors": 0,
+      "responses": {
+        "declared": 14,
+        "pool": 15,
+        "blocked": 3
+      },
+      "stages": [
+        {
+          "stage": "boot",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "fresh",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "same-price-conflict",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "older",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "restored",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "no-capital",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "unpriced",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "restored-again",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "expired",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": false,
+          "concentrated": false,
+          "otherLinked": false,
+          "noHedgeApproval": false,
+          "staleRisk": false,
+          "newsTotal": false,
+          "overflow": null,
+          "pageOverflow": 0,
+          "unverified": false,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "unavailable",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": false,
+          "concentrated": false,
+          "otherLinked": false,
+          "noHedgeApproval": false,
+          "staleRisk": false,
+          "newsTotal": false,
+          "overflow": null,
+          "pageOverflow": 0,
+          "unverified": false,
+          "offlineNotice": true,
+          "priorPositionStale": true,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "recovered",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "version",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": true,
+          "mutedCleared": true
+        },
+        {
+          "stage": "version-reread",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": true,
+          "mutedCleared": true
+        },
+        {
+          "stage": "version-reload",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "version-fresh",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        }
+      ],
+      "nativeLanding": true,
+      "clearAfterExit": true,
+      "originalUnchanged": true
+    },
+    {
+      "width": 390,
+      "firstSetup": false,
+      "pageErrors": 0,
+      "responses": {
+        "declared": 14,
+        "pool": 14,
+        "blocked": 3
+      },
+      "stages": [
+        {
+          "stage": "boot",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "fresh",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "same-price-conflict",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "older",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": false,
+              "conflict": true,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "restored",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "no-capital",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "unpriced",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "restored-again",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "expired",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": true,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": false,
+          "concentrated": false,
+          "otherLinked": false,
+          "noHedgeApproval": false,
+          "staleRisk": false,
+          "newsTotal": false,
+          "overflow": null,
+          "pageOverflow": 0,
+          "unverified": false,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "unavailable",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": false,
+          "concentrated": false,
+          "otherLinked": false,
+          "noHedgeApproval": false,
+          "staleRisk": false,
+          "newsTotal": false,
+          "overflow": null,
+          "pageOverflow": 0,
+          "unverified": false,
+          "offlineNotice": true,
+          "priorPositionStale": true,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "recovered",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "version",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": true,
+          "mutedCleared": true
+        },
+        {
+          "stage": "version-reread",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            },
+            {
+              "id": "homeHoldings",
+              "stop": false,
+              "historical": false,
+              "incomplete": true,
+              "conflict": false,
+              "first": true,
+              "second": true,
+              "replacement": false,
+              "priced": false
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": false,
+              "stale": false
+            }
+          ],
+          "exposure": "估值不完整，仓位未知",
+          "warning": null,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": true,
+          "mutedCleared": true
+        },
+        {
+          "stage": "version-reload",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        },
+        {
+          "stage": "version-fresh",
+          "tables": [
+            {
+              "id": "holdingRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "dashHoldRows",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            },
+            {
+              "id": "homeHoldings",
+              "stop": true,
+              "historical": false,
+              "incomplete": false,
+              "conflict": false,
+              "first": true,
+              "second": false,
+              "replacement": true,
+              "priced": true
+            }
+          ],
+          "terms": [
+            {
+              "id": "07",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "08",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            },
+            {
+              "id": "09",
+              "hidden": false,
+              "exposure": true,
+              "stale": false
+            }
+          ],
+          "exposure": "9.5%",
+          "warning": 1,
+          "shown": true,
+          "concentrated": true,
+          "otherLinked": true,
+          "noHedgeApproval": true,
+          "staleRisk": false,
+          "newsTotal": true,
+          "overflow": 0,
+          "pageOverflow": 0,
+          "unverified": true,
+          "offlineNotice": false,
+          "priorPositionStale": false,
+          "versionHint": false,
+          "mutedCleared": false
+        }
+      ],
+      "nativeLanding": true,
+      "clearAfterExit": true,
+      "originalUnchanged": true
+    }
+  ],
+  "phase": "complete",
+  "browser": "156.0.8078.79",
+  "position": {
+    "cash": 96990,
+    "mv": 3120,
+    "equity": 100110,
+    "largest": 2080,
+    "largestPct": 2.08,
+    "timeToExpiry": 12500
+  },
+  "done": true,
+  "finishedAt": "2026-12-27T04:43:31.114Z"
+}

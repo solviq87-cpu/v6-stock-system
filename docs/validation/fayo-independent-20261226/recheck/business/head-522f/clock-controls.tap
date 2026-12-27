@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: C09 original quote clock governs live position and the zero-warning claim together
+ok 1 - C09 original quote clock governs live position and the zero-warning claim together
+  ---
+  duration_ms: 5.293989
+  type: 'test'
+  ...
+# Subtest: C09 inconsistent sums, future observations and incomplete revisions cannot show zero warnings
+ok 2 - C09 inconsistent sums, future observations and incomplete revisions cannot show zero warnings
+  ---
+  duration_ms: 4.163422
+  type: 'test'
+  ...
+# Subtest: C09 separately preserves rounded yuan and unrounded percentage denominator on odd lots
+ok 3 - C09 separately preserves rounded yuan and unrounded percentage denominator on odd lots
+  ---
+  duration_ms: 1.248573
+  type: 'test'
+  ...
+# Subtest: C09 one valid stop outlives a missing mark, missing capital or an earlier expiry on another lot
+ok 4 - C09 one valid stop outlives a missing mark, missing capital or an earlier expiry on another lot
+  ---
+  duration_ms: 3.275724
+  type: 'test'
+  ...
+# Subtest: C09 rejects a previous quote or same-clock disagreement on an unchanged declaration until a later tick
+ok 5 - C09 rejects a previous quote or same-clock disagreement on an unchanged declaration until a later tick
+  ---
+  duration_ms: 2.262246
+  type: 'test'
+  ...
+# Subtest: C09 a holdings read before prepareMarket keeps valuation and warnings unknown until the original projection loads
+ok 6 - C09 a holdings read before prepareMarket keeps valuation and warnings unknown until the original projection loads
+  ---
+  duration_ms: 3.915733
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 268.642101

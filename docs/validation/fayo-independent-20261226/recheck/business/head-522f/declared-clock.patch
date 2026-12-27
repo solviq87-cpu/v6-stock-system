@@ -1,0 +1,13 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -3543,6 +3543,10 @@
+       return summary.positionPct===0&&summary.market===0&&summary.profit===0?{marks,warnings:0}:unknown;
+     for(const item of items){
+       const q=item.quoteQuality;
++      // The producer already withdrew this mark. Keep other stocks' valid
++      // stops. An incomplete declaration still has no portfolio exposure.
++      if(book.valuationStatus==="incomplete"&&item.price===null&&item.market===null&&
++         item.valuationOnly===true&&q?.canNotify===false&&q.canTrade===false)continue;
+       if(q&&(q.quoteAt>now||q.receivedAt>now||q.receivedAt<q.quoteAt))return unknown;
+     }
+     if(!marks.expiresAt)return {marks,warnings:null};

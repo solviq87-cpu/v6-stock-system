@@ -1,0 +1,31 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "patch": "df0942aae011e6d7aa7241371a34c15108cd290ee05213d9d84b7712cae4d09f",
+  "before": "f54d4807385ebef8e2e0c086187174aa903aa137379a7ad4cb8b81ec04ace478",
+  "after": "e0a04c1c7e0eb906f2cbcd62443fe4c3d3e463bcf7626d412eb6ff8032947b2a",
+  "sameAs522fIgnoringPin": true,
+  "sameIsolatedAs522fIgnoringPin": true,
+  "detailConflictsBefore": [
+    "revisionBeforeQuote",
+    "ruleSeenAfterRevision",
+    "firstQuoteAfterDiscovery",
+    "hitTomorrow",
+    "hitPriceConflict",
+    "hitVersionConflict",
+    "sourceCodeConflict",
+    "noHitPrice",
+    "topQuoteChanged",
+    "topSourceChanged",
+    "staleTopPrice"
+  ],
+  "detailConflictsAfter": [],
+  "legacyWithoutNestedClockRetained": true,
+  "tests": [
+    "C38 the native original public confirmation expires on its quote, survives neither a reversed clock nor a failed read",
+    "C38 invalid, conflicting, waiting, stale, future, suspended or off-session rows cannot carry a green dot or publish a current quote",
+    "C38 retained discoveries and signal logs cannot resuscitate a current confirmation",
+    "C38 keeps the existing radar link and makes the editor review discoverable",
+    "C38 a validated original empty batch, missing state and an incomplete archive show different messages",
+    "C38 a recent quote cannot authorize a later revision or one future part of a merged radar row"
+  ]
+}

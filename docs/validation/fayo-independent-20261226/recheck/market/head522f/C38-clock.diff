@@ -1,0 +1,19 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -16890,6 +16890,7 @@
+     if(!batchCurrent()||passive&&initialBars!==S.klineRevision)return awaitingBatch();
+     // A slow retry for a different stock must not renew the endpoint.
+     const checkedAt=Date.now();
++    if(checkedAt<now)return awaitingBatch();
+     for(const [code,tick] of intraday){
+       if(checkedAt>tick.expiresAt||checkedAt<now||tick.tick&&!isContinuousTrading(new Date(checkedAt))){
+         evaluated--;byLayer[tick.layer]--;
+@@ -16913,7 +16914,7 @@
+     const complete=evaluated>0&&!missingHistory&&!unprocessed;
+     const unknown=!complete&&!items.length;
+     const data={
+-      asOf:now,barsVersion:S.klineRevision??0,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
++      startedAt:now,asOf:checkedAt,barsVersion:S.klineRevision??0,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
+       validThrough,hasIntradayEndpoints:!!(aligned.wrongSession+aligned.expired),
+       scanCoverage:{receivedRows:universe.length,excludedRows:universe.length-stocks.length,
+         eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,failedWithinMissing:failed,

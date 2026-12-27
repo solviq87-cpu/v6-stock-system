@@ -1,0 +1,41 @@
+{
+  "venue": "56de013d508f7305413a1ea1b3c58b3be7484d97686a53831bd4589fff19f43d",
+  "memo": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+  "files": 18,
+  "firstReceipt": "2026-12-26T13:00:10.891000+00:00",
+  "lastReceipt": "2026-12-26T13:12:06.049000+00:00",
+  "calendar": [
+    "2026-08-24",
+    "2026-12-25"
+  ],
+  "signals": [
+    "2026-08-25",
+    "2026-12-24"
+  ],
+  "targets": [
+    "2026-08-26",
+    "2026-12-25"
+  ],
+  "initial": 1496,
+  "firstExclusion": {
+    "corporate-action": 283,
+    "special": 78,
+    "not-all-days": 3,
+    "incomplete": 14,
+    "recent-listing": 3,
+    "renamed": 2
+  },
+  "kept": 1113,
+  "targetsFromOriginalDailyNumbers": {
+    "samples": 91266,
+    "upByPublishedPct": 10141,
+    "upByCloseCents": 10124,
+    "upDisagreement": 17,
+    "nearIntradayOrClose": 3262,
+    "nearHighOnly": 1218,
+    "nearExactBoundary": 0,
+    "sealedAtLimit": 2002
+  },
+  "privateInputSHA256": "f41d81c7e06b7606e76f481747af9486b1e48fdcef38d52e9dadb4b344ed504f",
+  "scope": "Late-history SZSE 00-prefix complete series only. Selection uses all 84 days for data verification, never a decision universe. No portfolio or probability calibration."
+}

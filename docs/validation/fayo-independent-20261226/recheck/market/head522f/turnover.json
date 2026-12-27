@@ -1,0 +1,601 @@
+{
+  "ids": "MD23 REPORT02",
+  "candidate": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "hashes": {
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.meta.json": "1556b3c57ee463495e9876caa9ea94418bb485fb2a8369b0406f30954147e115",
+    "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-xlsx.raw.gz": "d78657a4c0e2f8520a7bd774fdd168724617b7f995d100840646a5b13f32280e",
+    "docs/validation/fayo-1149-turnover222.json": "8c4f88b39ad6e9a6b0a355ce3b3f4aefc2fafb8ec102988c700f2734dc7a4bea",
+    "docs/validation/fayo-1149-pm-20261223.json": "f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf",
+    "V6_BO/scripts/verify-exchange-turnover.py": "e16cacb0a974a53e89dcd4a798042c940acbca3b22348c623a64a3cec74d2fd3",
+    "docs/validation/fayo-1149-bse-turnover.json": "db0b61ca207554bdedfca97d3b6f180b36ee45e986da36e177e29e668578b32f",
+    "docs/validation/fayo-1149-turnover-rollover.json": "b178be4de8ff636e8eb3430080f09d88c85f7512c1ee71f911336d1298fdfa5b",
+    "docs/validation/fayo-1149-closing-window.json": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a"
+  },
+  "sourceReceipts": [
+    {
+      "file": "szroster.xlsx",
+      "sha256": "191ef388fc770e8d08716c5cc63d5a7ed6907a5941cd48fb0292774ca14a687e",
+      "received": "2026-12-26T12:59:59.506+00:00"
+    },
+    {
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "received": "2026-12-26T13:00:10.891+00:00"
+    }
+  ],
+  "historicRosterFetchedAt": "2026-12-12T08:59:08.544770+00:00",
+  "original23": {
+    "versions": 7,
+    "totals": {
+      "rows": 39081,
+      "unavailable": 16240,
+      "consistent": 20722,
+      "different": 2119,
+      "within005": 1408
+    },
+    "boundaryShares": 13,
+    "boundaryStockVersions": 40,
+    "crossing45exclusiveTo10exclusive": {
+      "inToOut": 23,
+      "outToIn": 9
+    },
+    "crossing5exclusiveTo10inclusive": {
+      "outToIn": 9,
+      "inToOut": 18
+    },
+    "stableFloatAtTwoEnds": 10,
+    "upperExceeded": {
+      "002888": 7,
+      "300659": 3
+    },
+    "controls": {
+      "001400": {
+        "ticker": "001400",
+        "pairs": 1,
+        "rows12and25": [
+          529,
+          "529"
+        ],
+        "shares12and25": [
+          35718375,
+          35718375
+        ],
+        "volume23": 1936300,
+        "volumeSourceLine": 6417,
+        "intervals": [
+          {
+            "snapshotAt": 1798007435065,
+            "original": "4.77",
+            "computed": "4.30"
+          }
+        ],
+        "conditionalUpperPct": "5.421300",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "002139": {
+        "ticker": "002139",
+        "pairs": 1,
+        "rows12and25": [
+          665,
+          "665"
+        ],
+        "shares12and25": [
+          1064823247,
+          1050375789
+        ],
+        "volume23": 123411200,
+        "volumeSourceLine": 6553,
+        "intervals": [
+          {
+            "snapshotAt": 1798007435065,
+            "original": "9.98",
+            "computed": "10.11"
+          }
+        ]
+      },
+      "002148": {
+        "ticker": "002148",
+        "pairs": 1,
+        "rows12and25": [
+          672,
+          "672"
+        ],
+        "shares12and25": [
+          466239093,
+          466239093
+        ],
+        "volume23": 53501200,
+        "volumeSourceLine": 6560,
+        "intervals": [
+          {
+            "snapshotAt": 1798007435065,
+            "original": "10.32",
+            "computed": "9.98"
+          }
+        ],
+        "conditionalUpperPct": "11.475079",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "002530": {
+        "ticker": "002530",
+        "pairs": 3,
+        "rows12and25": [
+          1027,
+          "1027"
+        ],
+        "shares12and25": [
+          779198175,
+          779198175
+        ],
+        "volume23": 90195000,
+        "volumeSourceLine": 6915,
+        "intervals": [
+          {
+            "snapshotAt": 1798004440545,
+            "original": "10.03",
+            "computed": "9.10"
+          },
+          {
+            "snapshotAt": 1798005030870,
+            "original": "10.44",
+            "computed": "9.47"
+          },
+          {
+            "snapshotAt": 1798005623819,
+            "original": "10.58",
+            "computed": "9.59"
+          }
+        ],
+        "conditionalUpperPct": "11.575374",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "002888": {
+        "ticker": "002888",
+        "pairs": 7,
+        "rows12and25": [
+          1353,
+          "1352"
+        ],
+        "shares12and25": [
+          143666312,
+          143666312
+        ],
+        "volume23": 6727400,
+        "volumeSourceLine": 7240,
+        "intervals": [
+          {
+            "snapshotAt": 1798004145712,
+            "original": "6.72",
+            "computed": "3.50"
+          },
+          {
+            "snapshotAt": 1798004440545,
+            "original": "6.79",
+            "computed": "3.54"
+          },
+          {
+            "snapshotAt": 1798005030870,
+            "original": "6.93",
+            "computed": "3.61"
+          },
+          {
+            "snapshotAt": 1798005623819,
+            "original": "7.04",
+            "computed": "3.67"
+          },
+          {
+            "snapshotAt": 1798006265542,
+            "original": "7.22",
+            "computed": "3.77"
+          },
+          {
+            "snapshotAt": 1798006831580,
+            "original": "7.46",
+            "computed": "3.89"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "7.74",
+            "computed": "4.03"
+          }
+        ],
+        "conditionalUpperPct": "4.682727",
+        "reportedAboveUpper": [
+          1798004145712,
+          1798004440545,
+          1798005030870,
+          1798005623819,
+          1798006265542,
+          1798006831580,
+          1798007435065
+        ],
+        "recomputedAboveUpper": []
+      },
+      "002980": {
+        "ticker": "002980",
+        "pairs": 2,
+        "rows12and25": [
+          1435,
+          "1434"
+        ],
+        "shares12and25": [
+          94184276,
+          94184276
+        ],
+        "volume23": 5663200,
+        "volumeSourceLine": 7322,
+        "intervals": [
+          {
+            "snapshotAt": 1798006831580,
+            "original": "4.44",
+            "computed": "4.77"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "4.67",
+            "computed": "5.02"
+          }
+        ],
+        "conditionalUpperPct": "6.013000",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "003004": {
+        "ticker": "003004",
+        "pairs": 5,
+        "rows12and25": [
+          1458,
+          "1457"
+        ],
+        "shares12and25": [
+          76517814,
+          76517916
+        ],
+        "volume23": 3985000,
+        "volumeSourceLine": 7345,
+        "intervals": [
+          {
+            "snapshotAt": 1798005030870,
+            "original": "4.57",
+            "computed": "4.05"
+          },
+          {
+            "snapshotAt": 1798005623819,
+            "original": "4.69",
+            "computed": "4.15"
+          },
+          {
+            "snapshotAt": 1798006265542,
+            "original": "4.85",
+            "computed": "4.29"
+          },
+          {
+            "snapshotAt": 1798006831580,
+            "original": "5.05",
+            "computed": "4.47"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "5.21",
+            "computed": "4.61"
+          }
+        ]
+      },
+      "300659": {
+        "ticker": "300659",
+        "pairs": 7,
+        "rows12and25": [
+          2108,
+          "2107"
+        ],
+        "shares12and25": [
+          214325046,
+          214325046
+        ],
+        "volume23": 11025100,
+        "volumeSourceLine": 8033,
+        "intervals": [
+          {
+            "snapshotAt": 1798004145712,
+            "original": "4.56",
+            "computed": "3.88"
+          },
+          {
+            "snapshotAt": 1798004440545,
+            "original": "4.63",
+            "computed": "3.94"
+          },
+          {
+            "snapshotAt": 1798005030870,
+            "original": "4.81",
+            "computed": "4.09"
+          },
+          {
+            "snapshotAt": 1798005623819,
+            "original": "4.92",
+            "computed": "4.19"
+          },
+          {
+            "snapshotAt": 1798006265542,
+            "original": "5.16",
+            "computed": "4.39"
+          },
+          {
+            "snapshotAt": 1798006831580,
+            "original": "5.29",
+            "computed": "4.51"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "5.46",
+            "computed": "4.64"
+          }
+        ],
+        "conditionalUpperPct": "5.144150",
+        "reportedAboveUpper": [
+          1798006265542,
+          1798006831580,
+          1798007435065
+        ],
+        "recomputedAboveUpper": []
+      },
+      "300756": {
+        "ticker": "300756",
+        "pairs": 2,
+        "rows12and25": [
+          2198,
+          "2197"
+        ],
+        "shares12and25": [
+          183363459,
+          183363459
+        ],
+        "volume23": 11561000,
+        "volumeSourceLine": 8123,
+        "intervals": [
+          {
+            "snapshotAt": 1798005623819,
+            "original": "4.4",
+            "computed": "4.61"
+          },
+          {
+            "snapshotAt": 1798006265542,
+            "original": "4.8",
+            "computed": "5.03"
+          }
+        ],
+        "conditionalUpperPct": "6.305019",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "301068": {
+        "ticker": "301068",
+        "pairs": 5,
+        "rows12and25": [
+          2495,
+          "2494"
+        ],
+        "shares12and25": [
+          87086812,
+          87086812
+        ],
+        "volume23": 11188500,
+        "volumeSourceLine": 8420,
+        "intervals": [
+          {
+            "snapshotAt": 1798005030870,
+            "original": "8.62",
+            "computed": "10.02"
+          },
+          {
+            "snapshotAt": 1798005623819,
+            "original": "8.73",
+            "computed": "10.14"
+          },
+          {
+            "snapshotAt": 1798006265542,
+            "original": "8.95",
+            "computed": "10.40"
+          },
+          {
+            "snapshotAt": 1798006831580,
+            "original": "9.18",
+            "computed": "10.66"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "9.35",
+            "computed": "10.86"
+          }
+        ],
+        "conditionalUpperPct": "12.847640",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "301072": {
+        "ticker": "301072",
+        "pairs": 3,
+        "rows12and25": [
+          2499,
+          "2498"
+        ],
+        "shares12and25": [
+          67922173,
+          61547173
+        ],
+        "volume23": 3949500,
+        "volumeSourceLine": 8424,
+        "intervals": [
+          {
+            "snapshotAt": 1798004145712,
+            "original": "4.87",
+            "computed": "5.38"
+          },
+          {
+            "snapshotAt": 1798004440545,
+            "original": "4.95",
+            "computed": "5.47"
+          },
+          {
+            "snapshotAt": 1798005030870,
+            "original": "4.99",
+            "computed": "5.51"
+          }
+        ]
+      },
+      "301563": {
+        "ticker": "301563",
+        "pairs": 1,
+        "rows12and25": [
+          2831,
+          "2830"
+        ],
+        "shares12and25": [
+          52602113,
+          52602113
+        ],
+        "volume23": 2772100,
+        "volumeSourceLine": 8756,
+        "intervals": [
+          {
+            "snapshotAt": 1798006831580,
+            "original": "4.46",
+            "computed": "4.57"
+          }
+        ],
+        "conditionalUpperPct": "5.270131",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      },
+      "301630": {
+        "ticker": "301630",
+        "pairs": 2,
+        "rows12and25": [
+          2874,
+          "2873"
+        ],
+        "shares12and25": [
+          16374190,
+          16374190
+        ],
+        "volume23": 947400,
+        "volumeSourceLine": 8799,
+        "intervals": [
+          {
+            "snapshotAt": 1798006831580,
+            "original": "3.67",
+            "computed": "4.70"
+          },
+          {
+            "snapshotAt": 1798007435065,
+            "original": "3.86",
+            "computed": "4.95"
+          }
+        ],
+        "conditionalUpperPct": "5.786546",
+        "reportedAboveUpper": [],
+        "recomputedAboveUpper": []
+      }
+    }
+  },
+  "original21BSE": {
+    "observed": 360,
+    "recomputedDifferences": 10,
+    "pages": 18,
+    "availableAfterLastSourceMs": 4706306
+  },
+  "original22SSE": [
+    {
+      "code": "600276",
+      "width": 1440,
+      "historyAt": 1797853169979,
+      "source": "tencent",
+      "quoteAt": 1797921201000,
+      "receivedAt": 1797921205203,
+      "observedAt": 1797921205313,
+      "shares": 37566200,
+      "reportedPct": 0.59,
+      "priorAssumedHalfStep": "0.0005",
+      "commonFloatConditional": [
+        6376329917,
+        6379725525
+      ],
+      "impliedPctConditional": [
+        "0.588837",
+        "0.589151"
+      ],
+      "volumeMultiple": "0.815047",
+      "turnoverMultiple": "0.725707"
+    },
+    {
+      "code": "600877",
+      "width": 1440,
+      "historyAt": 1797917063335,
+      "source": "tencent",
+      "quoteAt": 1797921205000,
+      "receivedAt": 1797921209552,
+      "observedAt": 1797921209668,
+      "shares": 62169300,
+      "reportedPct": 5.25,
+      "priorAssumedHalfStep": "0.005",
+      "commonFloatConditional": [
+        1183970494,
+        1184077187
+      ],
+      "impliedPctConditional": [
+        "5.250443",
+        "5.250916"
+      ],
+      "volumeMultiple": "0.810952",
+      "turnoverMultiple": "0.720956"
+    },
+    {
+      "code": "600276",
+      "width": 390,
+      "historyAt": 1797853169979,
+      "source": "tencent",
+      "quoteAt": 1797921213000,
+      "receivedAt": 1797921218793,
+      "observedAt": 1797921218977,
+      "shares": 37583700,
+      "reportedPct": 0.59,
+      "priorAssumedHalfStep": "0.0005",
+      "commonFloatConditional": [
+        6376329917,
+        6379725525
+      ],
+      "impliedPctConditional": [
+        "0.589112",
+        "0.589425"
+      ],
+      "volumeMultiple": "0.814663",
+      "turnoverMultiple": "0.725707"
+    },
+    {
+      "code": "600877",
+      "width": 390,
+      "historyAt": 1797917063335,
+      "source": "tencent",
+      "quoteAt": 1797921220000,
+      "receivedAt": 1797921223405,
+      "observedAt": 1797921223505,
+      "shares": 62171000,
+      "reportedPct": 5.25,
+      "priorAssumedHalfStep": "0.005",
+      "commonFloatConditional": [
+        1183970494,
+        1184077187
+      ],
+      "impliedPctConditional": [
+        "5.250587",
+        "5.251060"
+      ],
+      "volumeMultiple": "0.810026",
+      "turnoverMultiple": "0.720956"
+    }
+  ],
+  "scope": "Boundary values joined to seven actual Dec 23 retained snapshots. Ranges are the original independent comparison script. They are not new criteria. The raw turnover denominator at each tick was not available here. Comparison only: if the two surrounding floats were in effect, volumes were cumulative and comparable, and daily venue volume was an upper bound, a reported percentage above that bound is inconsistent. Those assumptions do not establish daily effective float or provider error. The BSE workbook was available later. Shanghai checks assume a constant comparable float and rounding to the visible baseline precision. No inferred float is inserted into the system."
+}

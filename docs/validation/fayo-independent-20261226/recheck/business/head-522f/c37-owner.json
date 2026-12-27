@@ -1,0 +1,687 @@
+{
+  "sha": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "node": "v22.23.4",
+  "startedAt": "2026-12-27T04:38:50.467Z",
+  "phase": "done",
+  "scope": "Only a temporary local owner and the product test archive, three synthetic publication days, no private user records. Real native UI and HTTP read paths. No credential, browser state, raw payloads, individual receipts or identifiers retained. No confirmation of device delivery or market performance.",
+  "sources": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/index.html": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+    "public/nova/app.js": "2a60932759d2042ac19b0a9d7551a1bd0110306de4a7e15ba64e2a56f8b06b7d",
+    "public/nova/tianshu.html": "288672b839a391b1e06208f5aae8f7f1a464b615a1f4ffd53e59dda72e08c350",
+    "public/nova/daily-pick-review.mjs": "138267d05a493d5e884b5c1dbc3e70f2fe0433a0e0b4cbf05cd84d145ee7e9ac",
+    "src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3",
+    "tests/helpers/pick-linkage-fixture.js": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651"
+  },
+  "setup": 1,
+  "logins": 2,
+  "blockedLegacyRequests": 0,
+  "externalBlocked": 0,
+  "blockedWrites": 0,
+  "dispatchAttempts": 0,
+  "pageErrors": 0,
+  "layouts": [
+    {
+      "width": 1440,
+      "owner": true,
+      "review": [
+        {
+          "day": "2026-11-02",
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": true,
+            "down": false,
+            "unknown": false
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 1440,
+            "cardWidth": 1140,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              2
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-03",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": false,
+            "down": true,
+            "unknown": false
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 1440,
+            "cardWidth": 1140,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              2
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-04",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": false,
+            "down": false,
+            "unknown": true
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 1440,
+            "cardWidth": 1140,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              2
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-05",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "no-freeze",
+            "agreesOriginal": true
+          },
+          "noSelectionInvented": true,
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "no-freeze",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": false,
+            "one": false,
+            "frozen": false,
+            "allWindows": false,
+            "noCohort": true,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 1440,
+            "cardWidth": 1140,
+            "cellCount": 80,
+            "blocks": 1,
+            "grid": [
+              2
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          }
+        }
+      ],
+      "ownerOnlyGateOpen": true
+    },
+    {
+      "width": 390,
+      "owner": true,
+      "review": [
+        {
+          "day": "2026-11-02",
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": true,
+            "down": false,
+            "unknown": false
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 390,
+            "cardWidth": 330,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              1
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-03",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": false,
+            "down": true,
+            "unknown": false
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 390,
+            "cardWidth": 330,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              1
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-04",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "singleSelection": true,
+          "details": {
+            "frozenHash": true,
+            "date": true,
+            "code": true,
+            "price": true,
+            "five": true,
+            "grossOnly": true,
+            "notificationUnconfirmed": true
+          },
+          "rowReturn": {
+            "up": false,
+            "down": false,
+            "unknown": true
+          },
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": true,
+            "one": true,
+            "frozen": true,
+            "allWindows": true,
+            "noCohort": false,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 390,
+            "cardWidth": 330,
+            "cellCount": 81,
+            "blocks": 1,
+            "grid": [
+              1
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          },
+          "reread": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "selected",
+            "agreesOriginal": true
+          },
+          "backToDay": true
+        },
+        {
+          "day": "2026-11-05",
+          "resetBeforeRead": true,
+          "daily": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "no-freeze",
+            "agreesOriginal": true
+          },
+          "noSelectionInvented": true,
+          "card": {
+            "http": 200,
+            "noStore": true,
+            "private": false,
+            "gzip": true,
+            "onDay": true,
+            "status": "no-freeze",
+            "agreesOriginal": true
+          },
+          "render": {
+            "cohort": false,
+            "one": false,
+            "frozen": false,
+            "allWindows": false,
+            "noCohort": true,
+            "brokerUnknown": true,
+            "scopeSeparated": true,
+            "noFalseDelivery": true,
+            "overflow": 0
+          },
+          "geometry": {
+            "width": 390,
+            "cardWidth": 330,
+            "cellCount": 80,
+            "blocks": 1,
+            "grid": [
+              1
+            ],
+            "outside": 0,
+            "overlaps": 0,
+            "textOverflow": 0
+          }
+        }
+      ],
+      "ownerOnlyGateOpen": true
+    }
+  ],
+  "seeds": [
+    {
+      "day": "2026-11-02",
+      "status": "selected",
+      "selected": 1,
+      "controls": 0,
+      "versionBound": true,
+      "horizons": [
+        {
+          "days": 1,
+          "status": "observed",
+          "pct": 10
+        },
+        {
+          "days": 3,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 5,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 10,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 20,
+          "status": "observed",
+          "pct": 0
+        }
+      ]
+    },
+    {
+      "day": "2026-11-03",
+      "status": "selected",
+      "selected": 1,
+      "controls": 2,
+      "versionBound": true,
+      "horizons": [
+        {
+          "days": 1,
+          "status": "observed",
+          "pct": -10
+        },
+        {
+          "days": 3,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 5,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 10,
+          "status": "observed",
+          "pct": 0
+        },
+        {
+          "days": 20,
+          "status": "awaiting-review",
+          "pct": null
+        }
+      ]
+    },
+    {
+      "day": "2026-11-04",
+      "status": "selected",
+      "selected": 1,
+      "controls": 0,
+      "versionBound": true,
+      "horizons": [
+        {
+          "days": 1,
+          "status": "missing-bar",
+          "pct": null
+        },
+        {
+          "days": 3,
+          "status": "missing-bar",
+          "pct": null
+        },
+        {
+          "days": 5,
+          "status": "missing-bar",
+          "pct": null
+        },
+        {
+          "days": 10,
+          "status": "missing-bar",
+          "pct": null
+        },
+        {
+          "days": 20,
+          "status": "awaiting-review",
+          "pct": null
+        }
+      ]
+    },
+    {
+      "day": "2026-11-05",
+      "status": "no-freeze",
+      "selected": null,
+      "controls": 0,
+      "versionBound": null,
+      "horizons": []
+    }
+  ],
+  "beforeSignIn": {
+    "status": 200,
+    "archiveWithheld": true
+  },
+  "browser": "156.0.8078.79",
+  "uncompressed": {
+    "http": 200,
+    "identity": true,
+    "noStore": true,
+    "private": true,
+    "agreesOriginal": true
+  },
+  "journalUnchanged": true,
+  "summary": {
+    "nativeReads": 22,
+    "exactArchiveMatches": 22,
+    "noStore": 22,
+    "gzip": 22,
+    "private": 0,
+    "privateOnIdentity": true,
+    "priorArchiveWithheld": true
+  },
+  "done": true,
+  "finishedAt": "2026-12-27T04:40:01.140Z"
+}

@@ -1,0 +1,247 @@
+{
+  "candidate": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "files": {
+    "tests/source-coverage-audit.test.js": "65a8775f5e02de1dc2f62c93f02b68b1b829e0547491a43dd576eea60005ab98",
+    "tests/market-governance-projection.test.js": "2fc715fa6d40dfec1eb44ee1e9002e205ea6f9d5bc4b8334d311e7fea5608b97",
+    "src/core/source-coverage-audit.js": "be6cc6a90887cd09a6883c23ecf6cbbd99bd659adc31a8095a689130906d4689"
+  },
+  "patch": "9affca5991cbaaccfcdadd0514299a7080228f4acb87faa063de14fb31f0b61e",
+  "proposedFile": "bcfd5f6089979a24e7c44288bb6c15a73bb3017b0a65525835b69eeb4cd1dd2e",
+  "node": "v22.23.4",
+  "before": {
+    "passed": 29,
+    "failures": []
+  },
+  "additionalTestsAgainstOriginal": {
+    "passed": 29,
+    "failures": [
+      "MD08 a later publication cannot report two expired prices as cross-source agreement",
+      "MD08 matching absences never corroborate a price",
+      "MD08 repeated aliases cannot multiply upstream pairs or outvote a conflict"
+    ]
+  },
+  "after": {
+    "passed": 32,
+    "failures": []
+  },
+  "native": {
+    "docHash": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "timestamp": "2026-12-22T01:40:50.440Z",
+    "code": "600519",
+    "proposal": false,
+    "clocks": [
+      {
+        "source": "tencent",
+        "sourceAt": "2026-12-22T01:40:45.000Z",
+        "latencyMs": 4373
+      },
+      {
+        "source": "sina",
+        "sourceAt": "2026-12-22T01:40:45.000Z",
+        "latencyMs": 4753
+      }
+    ],
+    "rows": {
+      "asRecordedPair": {
+        "reason": null,
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 1,
+        "complete": true,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "alias": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 0,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "withAlias": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 2,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "reversed": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 2,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "conflict": {
+        "reason": "SOURCE_CONFLICT",
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 1,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "unresolved": {
+        "reason": "UNRESOLVED_UPSTREAM",
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 0,
+        "complete": false,
+        "unresolvedUpstreams": 1,
+        "missing": 0
+      }
+    },
+    "publications": [
+      {
+        "age": 5440,
+        "states": {
+          "observed": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 1,
+        "missing": 0,
+        "crossSourceAgreements": 1,
+        "complete": false
+      },
+      {
+        "age": 600000,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 1,
+        "complete": false
+      },
+      {
+        "age": 600001,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 1,
+        "complete": false
+      }
+    ],
+    "scope": "Original same-price pair only. Isolated single-code roster. Trace controls use aliases, cent conflict, ambiguous lineage, publication and expiration times. Public provider independence is not established and complete, trade and notify remain false in all publication runs."
+  },
+  "proposal": {
+    "docHash": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "timestamp": "2026-12-22T01:40:50.440Z",
+    "code": "600519",
+    "proposal": true,
+    "clocks": [
+      {
+        "source": "tencent",
+        "sourceAt": "2026-12-22T01:40:45.000Z",
+        "latencyMs": 4373
+      },
+      {
+        "source": "sina",
+        "sourceAt": "2026-12-22T01:40:45.000Z",
+        "latencyMs": 4753
+      }
+    ],
+    "rows": {
+      "asRecordedPair": {
+        "reason": null,
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 1,
+        "complete": true,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "alias": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 0,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "withAlias": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 1,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "reversed": {
+        "reason": "DUPLICATE_SOURCE_ROW",
+        "covered": 1,
+        "duplicates": 1,
+        "crossSourceAgreements": 1,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "conflict": {
+        "reason": "SOURCE_CONFLICT",
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 0,
+        "complete": false,
+        "unresolvedUpstreams": 0,
+        "missing": 0
+      },
+      "unresolved": {
+        "reason": "UNRESOLVED_UPSTREAM",
+        "covered": 1,
+        "duplicates": 0,
+        "crossSourceAgreements": 0,
+        "complete": false,
+        "unresolvedUpstreams": 1,
+        "missing": 0
+      }
+    },
+    "publications": [
+      {
+        "age": 5440,
+        "states": {
+          "observed": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 1,
+        "missing": 0,
+        "crossSourceAgreements": 1,
+        "complete": false
+      },
+      {
+        "age": 600000,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 0,
+        "complete": false
+      },
+      {
+        "age": 600001,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 0,
+        "complete": false
+      }
+    ],
+    "scope": "Original same-price pair only. Isolated single-code roster. Trace controls use aliases, cent conflict, ambiguous lineage, publication and expiration times. Public provider independence is not established and complete, trade and notify remain false in all publication runs."
+  }
+}

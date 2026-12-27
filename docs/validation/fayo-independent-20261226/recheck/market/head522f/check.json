@@ -1,0 +1,27 @@
+{
+  "candidate": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "prior": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "openSHA256": "c5472d019494110cb166135384b72d6f4995f977da225b3fcead9cca1980c2e8",
+  "changedOpenIDs": [
+    "C23",
+    "R16",
+    "R18",
+    "R19",
+    "R20",
+    "REPORT01",
+    "SYS41"
+  ],
+  "marketOriginalIDs": 50,
+  "marketOriginalChanges": [],
+  "C38": [
+    "C38",
+    "今日",
+    "正式签收",
+    "历史949"
+  ],
+  "otherVerifiedFiles": 106,
+  "node": "v22.23.4",
+  "C38Proposal": "1a9a82a352b3331ded90026f315d0b680f9f7228179937b2ef9c3a71e8d52f5f",
+  "cachedSourceRecheck": true,
+  "scope": "Offline only. Existing C38 signature unchanged and excluded from counts. New recovery clocks are isolated replays. Original records were retained."
+}

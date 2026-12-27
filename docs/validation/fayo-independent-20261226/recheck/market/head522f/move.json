@@ -1,0 +1,443 @@
+{
+  "id": "C38",
+  "candidate": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "hashes": {
+    "public/nova/phoenix-card-readouts.mjs": "5649829331294d72c1688b315dc7a5387e72ade85c798c2f11f60603ccca20df",
+    "3e29ad44/public/nova/phoenix-card-readouts.mjs": "ff42885520293d9a8af049cd7bd7d9ccc026040ae6bdbf1dbda6cd86f266bb7d",
+    "src/core/recommendation-evidence-review.js": "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3",
+    "src/core/kline-source-continuity.js": "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5",
+    "src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "proposed/server.js": "b8fe1b2c57a2122b7060a6271f1dc2efddc3ea3db71e5d81fc00a060eebc556c"
+  },
+  "receiptHash": "23c2e0a209a2cd1251ba222a6593a5945c62e8e03c326f0d962ac91153c22e94",
+  "venueHash": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+  "laterTX": {
+    "name": "daily-000795.raw",
+    "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000795,day,,,180,",
+    "referer": null,
+    "requestAt": "2026-12-26T13:34:16.107+00:00",
+    "status": 200,
+    "size": 12587,
+    "sha256": "9d6ea67fe6882ca013cad260a0f7b67889e0f70a3ab91497e6cfde127001a447",
+    "date": "Sat, 26 Dec 2026 13:34:18 GMT",
+    "contentType": "text/html; charset=UTF-8",
+    "receivedAt": "2026-12-26T13:34:18.533+00:00"
+  },
+  "normalizedInputHash": "e02299116727b44d3d26933c07ff6ece5265bd63b45d7f6e7a2709cf51f0cd14",
+  "comparison": {
+    "initialSize": 27,
+    "eligible": 19,
+    "expectedHits": [
+      "002104",
+      "002101",
+      "000795",
+      "002889",
+      "003040",
+      "002212"
+    ],
+    "actualHits": 6,
+    "previousFirstPage": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · asOf 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 覆盖",
+          "1 / 6"
+        ],
+        [
+          "行情快照时点",
+          "2026-12-26 21:21:38 北京时间"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "未判定",
+            "9.99%",
+            "2026-12-25 16:14:30 北京时间"
+          ]
+        }
+      ]
+    },
+    "firstPage": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "6 / 19 · 本页 1 只 · 展示 1 只"
+        ],
+        [
+          "判定覆盖",
+          "19 / 19 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        }
+      ]
+    },
+    "all": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "6 / 19 · 本页 6 只 · 展示 6 只"
+        ],
+        [
+          "判定覆盖",
+          "19 / 19 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        },
+        {
+          "ticker": "002101",
+          "reading": [
+            "3 日累计 33.08%",
+            "达到 20% 观察阈值",
+            "当日 10.01%"
+          ]
+        },
+        {
+          "ticker": "000795",
+          "reading": [
+            "3 日累计 25.08%",
+            "达到 20% 观察阈值",
+            "当日 8%"
+          ]
+        },
+        {
+          "ticker": "002889",
+          "reading": [
+            "3 日累计 22.86%",
+            "达到 20% 观察阈值",
+            "当日 10.02%"
+          ]
+        },
+        {
+          "ticker": "003040",
+          "reading": [
+            "3 日累计 21.23%",
+            "达到 20% 观察阈值",
+            "当日 6.47%"
+          ]
+        },
+        {
+          "ticker": "002212",
+          "reading": [
+            "3 日累计 21.17%",
+            "达到 20% 观察阈值",
+            "当日 10%"
+          ]
+        }
+      ]
+    },
+    "partial": {
+      "issues": [
+        "异动证据状态 部分覆盖"
+      ],
+      "head": [
+        [
+          "异动状态",
+          "部分覆盖 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "5 / 18 · 本页 1 只 · 展示 1 只"
+        ],
+        [
+          "判定覆盖",
+          "18 / 19 · 缺日线 1 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        }
+      ]
+    },
+    "unavailable": {
+      "issues": [
+        "异动证据状态 不可用"
+      ],
+      "head": [
+        [
+          "异动状态",
+          "不可用 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "未判定"
+        ],
+        [
+          "判定覆盖",
+          "0 / 19 · 缺日线 19 · 未处理 0"
+        ]
+      ],
+      "entries": []
+    },
+    "completeZero": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "0 / 13 · 本页 0 只 · 展示 0 只"
+        ],
+        [
+          "判定覆盖",
+          "13 / 13 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": []
+    }
+  },
+  "invalidRejected": {
+    "duplicate": [
+      "异动逐票时点、身份或区间涨幅不一致"
+    ],
+    "conflictingTotal": [
+      "异动分母与命中记录不一致"
+    ],
+    "expired": [
+      "异动证据已过期或时点待核对"
+    ],
+    "futureHistory": [
+      "异动逐票时点、身份或区间涨幅不一致"
+    ],
+    "wrongGain": [
+      "异动逐票时点、身份或区间涨幅不一致"
+    ],
+    "futureResponse": [
+      "异动证据已过期或时点待核对"
+    ],
+    "wrongCoverage": [
+      "异动分母与命中记录不一致"
+    ]
+  },
+  "before": {
+    "startedAt": 1798292056107,
+    "receivedAt": 1798292058533,
+    "delta": 2426,
+    "asOf": 1798292056107,
+    "stockSnapshotAt": 1798291298111,
+    "delayedHit": {
+      "code": "000795",
+      "gain": 25.08,
+      "history": {
+        "startDay": "2026-12-22",
+        "endDay": "2026-12-25",
+        "startClose": 9.17,
+        "endClose": 11.47,
+        "endBasis": "daily-bar",
+        "source": "tx",
+        "receivedAt": 1798292058533
+      }
+    },
+    "reportedHits": 6,
+    "evaluated": 19,
+    "readAgainDigest": "346777248d119509930f66afde876b5c1e0fe8035e9e00d521de27f28de86ed5",
+    "firstPage": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "6 / 19 · 本页 1 只 · 展示 1 只"
+        ],
+        [
+          "判定覆盖",
+          "19 / 19 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        }
+      ]
+    },
+    "all": {
+      "issues": [
+        "异动逐票时点、身份或区间涨幅不一致"
+      ],
+      "head": [
+        [
+          "异动状态",
+          "分母待核对 · 2026-12-26 21:34:16 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "未判定"
+        ],
+        [
+          "判定覆盖",
+          "未判定"
+        ]
+      ],
+      "entries": []
+    },
+    "negativeRollbackStatus": "ok"
+  },
+  "proposed": {
+    "startedAt": 1798292056107,
+    "receivedAt": 1798292058533,
+    "delta": 2426,
+    "asOf": 1798292058533,
+    "stockSnapshotAt": 1798291298111,
+    "delayedHit": {
+      "code": "000795",
+      "gain": 25.08,
+      "history": {
+        "startDay": "2026-12-22",
+        "endDay": "2026-12-25",
+        "startClose": 9.17,
+        "endClose": 11.47,
+        "endBasis": "daily-bar",
+        "source": "tx",
+        "receivedAt": 1798292058533
+      }
+    },
+    "reportedHits": 6,
+    "evaluated": 19,
+    "readAgainDigest": "9f472a36df8e238673c9293d54489b0d80216aed34f8bd4fca1a23cc8ca227f4",
+    "firstPage": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:18 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "6 / 19 · 本页 1 只 · 展示 1 只"
+        ],
+        [
+          "判定覆盖",
+          "19 / 19 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        }
+      ]
+    },
+    "all": {
+      "issues": [],
+      "head": [
+        [
+          "异动状态",
+          "已取得 · 2026-12-26 21:34:18 北京时间"
+        ],
+        [
+          "命中 / 已判定",
+          "6 / 19 · 本页 6 只 · 展示 6 只"
+        ],
+        [
+          "判定覆盖",
+          "19 / 19 · 缺日线 0 · 未处理 0"
+        ]
+      ],
+      "entries": [
+        {
+          "ticker": "002104",
+          "reading": [
+            "3 日累计 33.1%",
+            "达到 20% 观察阈值",
+            "当日 9.99%"
+          ]
+        },
+        {
+          "ticker": "002101",
+          "reading": [
+            "3 日累计 33.08%",
+            "达到 20% 观察阈值",
+            "当日 10.01%"
+          ]
+        },
+        {
+          "ticker": "000795",
+          "reading": [
+            "3 日累计 25.08%",
+            "达到 20% 观察阈值",
+            "当日 8%"
+          ]
+        },
+        {
+          "ticker": "002889",
+          "reading": [
+            "3 日累计 22.86%",
+            "达到 20% 观察阈值",
+            "当日 10.02%"
+          ]
+        },
+        {
+          "ticker": "003040",
+          "reading": [
+            "3 日累计 21.23%",
+            "达到 20% 观察阈值",
+            "当日 6.47%"
+          ]
+        },
+        {
+          "ticker": "002212",
+          "reading": [
+            "3 日累计 21.17%",
+            "达到 20% 观察阈值",
+            "当日 10%"
+          ]
+        }
+      ]
+    },
+    "negativeRollbackStatus": "computing"
+  },
+  "scope": "Controller clock replays original receipt times. Real prices and actual original arrival offsets. get/force flags call the original scanner in isolation, using controlled cache and retry adapters with unadjusted endpoints and no reference change. Original kline read projection, snapshot fields and C38 display functions. No HTTP or provider call. No claim of a prior accepted qfq record, natural rollout, viewer use or new acceptance."
+}

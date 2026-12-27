@@ -1,0 +1,290 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "asOf": "2026-12-18",
+  "first": "2026-11-20",
+  "count": 21,
+  "originalBatch": "04d3afaaa122a22f47fbcde9e2531fdeac75c3993d87815f7c61c4ac96423475",
+  "scope": "Late historical reassembly, no inference of original receipt or weight changes.",
+  "szseSources": [
+    {
+      "name": "quotes2026-11-162026-11-20.xlsx",
+      "sha256": "fee49acaf5ea19c430534b2d7df7f8f4ab0c2520153f8261541b655e9770a1b6",
+      "knownAt": "2026-12-26T13:05:37.198+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20",
+      "bytes": 1148383,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-11-232026-11-27.xlsx",
+      "sha256": "bd9673764536927cfc3604f032c1c2deda848ce0ad51c4755c851be032e4ba4b",
+      "knownAt": "2026-12-26T13:04:44.451+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27",
+      "bytes": 1150723,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-11-302026-12-04.xlsx",
+      "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "knownAt": "2026-12-26T13:03:57.013+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04",
+      "bytes": 1146531,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-12-072026-12-11.xlsx",
+      "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+      "knownAt": "2026-12-26T13:03:07.333+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-07&txtEndDate=2026-12-11",
+      "bytes": 1146087,
+      "total": 14719
+    },
+    {
+      "name": "quotes2026-12-142026-12-18.xlsx",
+      "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+      "knownAt": "2026-12-26T13:00:47.621+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-14&txtEndDate=2026-12-18",
+      "bytes": 1142680,
+      "total": 14715
+    }
+  ],
+  "exMemoSha256": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+  "sources": {
+    "sse-directory": {
+      "sha256": "b1471efaa908f04074fa975e8fd2fad39eef65c4837c896ca2bba48bb87b29ea",
+      "knownAt": "2026-12-26T13:35:36.781218+00:00",
+      "bytes": 3073,
+      "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-12-07&endDate=2026-12-18&productId=600519&keyWord=&tradeType=&stockType=&_sseflag_=1",
+      "form": null
+    },
+    "cninfo-notice": {
+      "sha256": "02f823e5eb9b49a75a440d44cc9d6d1747109ce7c2be48ff5e4f518b4c05e864",
+      "knownAt": "2026-12-27T04:36:43.270941+00:00",
+      "bytes": 826,
+      "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+      "form": {
+        "pageNum": 1,
+        "pageSize": 20,
+        "tabName": "fulltext",
+        "column": "sse",
+        "searchkey": "600519",
+        "seDate": "2026-12-11~2026-12-12",
+        "sortName": "time",
+        "sortType": "desc",
+        "isHLtitle": "false"
+      }
+    },
+    "issuer-pdf": {
+      "sha256": "704b98535507bba8d833158456e563ec9e5af2da4e76b311a1f19b1f91f5b5e8",
+      "knownAt": "2026-12-27T04:36:50.744930+00:00",
+      "bytes": 106581,
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225720858.PDF",
+      "form": null
+    },
+    "002045-directory": {
+      "sha256": "a18f3af206b8af75dad5f3ba66b4031990b8598bab2479094d72f8426ddb9f5d",
+      "knownAt": "2026-12-27T04:44:55.895569+00:00",
+      "bytes": 9444,
+      "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+      "form": {
+        "pageNum": 1,
+        "pageSize": 30,
+        "tabName": "fulltext",
+        "column": "szse",
+        "stock": "002045,gssz0002045",
+        "seDate": "2026-11-19~2026-12-18",
+        "sortName": "time",
+        "sortType": "desc",
+        "isHLtitle": "false"
+      }
+    },
+    "002045-adjusted": {
+      "sha256": "fee145bb899ecfd00a36f5647c5bfc6632fe9a33c42b5059b80007e33961bf9a",
+      "knownAt": "2026-12-27T04:36:59.983802+00:00",
+      "bytes": 12742,
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002045,day,,,180,qfq",
+      "form": null
+    },
+    "002045-reported": {
+      "sha256": "2b4ad23d5b4fb01d8ec3710900d54f839e56f0675190dfda7dc81d7a5721f1fa",
+      "knownAt": "2026-12-27T04:37:02.159771+00:00",
+      "bytes": 2172,
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_002045&start=20261120&end=20261218&stat=1&order=D&period=d&rt=json",
+      "form": null
+    },
+    "002045-shares": {
+      "sha256": "4f67790444b6786d8fde5679981d15e8ea615ebf0341682e65a37c93b8ad7418",
+      "knownAt": "2026-12-27T04:42:44.104720+00:00",
+      "bytes": 18410,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz002045&scale=240&ma=no&datalen=180",
+      "form": null
+    },
+    "600519-directory": {
+      "sha256": "4f1e62d5f19b1ccbd692186efbe70c4035c9e7c5f4dcfce49f0e79fc80a399c5",
+      "knownAt": "2026-12-27T04:45:06.667011+00:00",
+      "bytes": 2185,
+      "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+      "form": {
+        "pageNum": 1,
+        "pageSize": 30,
+        "tabName": "fulltext",
+        "column": "sse",
+        "stock": "600519,gssh0600519",
+        "seDate": "2026-11-19~2026-12-18",
+        "sortName": "time",
+        "sortType": "desc",
+        "isHLtitle": "false"
+      }
+    },
+    "600519-adjusted": {
+      "sha256": "081890fc39a97db808b46b815f386145358d64c819dcf5e9fd89ab373f755e33",
+      "knownAt": "2026-12-27T04:36:53.278578+00:00",
+      "bytes": 14660,
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,180,qfq",
+      "form": null
+    },
+    "600519-reported": {
+      "sha256": "f5cd9b2273a6c5911858d496ec527f818d8f5ad396c275db371ac8fc53691200",
+      "knownAt": "2026-12-26T13:30:51.448324+00:00",
+      "bytes": 15297,
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600519&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "form": null
+    },
+    "600519-shares": {
+      "sha256": "74de2d93729daa7f7db3e56b46e347b84565f6c3474d9500ff0cdd82d9143eb8",
+      "knownAt": "2026-12-26T13:34:52.146+00:00",
+      "bytes": 20202,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600519&scale=240&ma=no&datalen=180",
+      "form": null
+    }
+  },
+  "stocks": {
+    "002045": {
+      "directoryCount": 13,
+      "implementationIds": [],
+      "reportedOHLCMatches": 84,
+      "qfqCashOHLCMatches": 84,
+      "priorReferenceMatches": 20,
+      "reportedVWAPInRangeWithOneCentTolerance": 21,
+      "volumeSharesLast": 68095359,
+      "reportedTurnoverLastCNY": 916563500,
+      "originalTHSLastCNY": 916563530,
+      "turnoverDifferenceCNY": -30,
+      "priorRawClose": 12.24,
+      "priorQfqClose": 12.24,
+      "lastClose": 13.46,
+      "expected": {
+        "qlib_cord20": 0.4823589826003819,
+        "qlib_vsumd20": 0.05135119368193688,
+        "qlib_wvma20": 0.8278588456256023,
+        "amihud_illiq20_rmb": 1.400928542598156e-10,
+        "qlib_sumd20": 0.5490394337714863
+      },
+      "controlRaw": {
+        "qlib_cord20": 0.4823589826003819,
+        "qlib_vsumd20": 0.05135119368193688,
+        "qlib_wvma20": 0.8278588456256023,
+        "amihud_illiq20_rmb": 1.400928542598156e-10,
+        "qlib_sumd20": 0.5490394337714863
+      },
+      "sohuLots": {
+        "nonidenticalShares": 21,
+        "maxAbsShares": 48,
+        "factorsIfRounded": {
+          "qlib_cord20": 0.482358430927668,
+          "qlib_vsumd20": 0.05135147569644131,
+          "qlib_wvma20": 0.8278589346258575,
+          "amihud_illiq20_rmb": 1.400928542598156e-10,
+          "qlib_sumd20": 0.5490394337714863
+        }
+      },
+      "tencentLots": {
+        "nonidenticalShares": 21,
+        "maxAbsShares": 48,
+        "factorsIfRounded": {
+          "qlib_cord20": 0.482358430927668,
+          "qlib_vsumd20": 0.05135147569644131,
+          "qlib_wvma20": 0.8278589346258575,
+          "amihud_illiq20_rmb": 1.400928542598156e-10,
+          "qlib_sumd20": 0.5490394337714863
+        }
+      },
+      "venueAllMethods": {
+        "ohlcEqual": 84,
+        "noExMemoAndUnbrokenReference": 21,
+        "volumeDifferenceOver100Shares": 21,
+        "lastVolumeDifferenceShares": 1266441,
+        "lastAmountDifferenceCNY": 17047500
+      }
+    },
+    "600519": {
+      "directoryCount": 3,
+      "implementationIds": [
+        "1225720858"
+      ],
+      "reportedOHLCMatches": 84,
+      "qfqCashOHLCMatches": 84,
+      "priorReferenceMatches": 20,
+      "reportedVWAPInRangeWithOneCentTolerance": 21,
+      "volumeSharesLast": 3347004,
+      "reportedTurnoverLastCNY": 5044425600,
+      "originalTHSLastCNY": 5044426000,
+      "turnoverDifferenceCNY": -400,
+      "priorRawClose": 1512.0,
+      "priorQfqClose": 1486.4,
+      "lastClose": 1516.44,
+      "expected": {
+        "qlib_cord20": 0.284327572761611,
+        "qlib_vsumd20": -0.16157041765691843,
+        "qlib_wvma20": 1.0142950446293384,
+        "amihud_illiq20_rmb": 1.6384211571054676e-12,
+        "qlib_sumd20": 0.1895605320761071
+      },
+      "controlRaw": {
+        "qlib_cord20": 0.21785864708172378,
+        "qlib_vsumd20": -0.16157041765691843,
+        "qlib_wvma20": 1.0915718636565217,
+        "amihud_illiq20_rmb": 1.4425952277505385e-12,
+        "qlib_sumd20": 0.11310116086235489
+      },
+      "sohuLots": {
+        "nonidenticalShares": 21,
+        "maxAbsShares": 48,
+        "factorsIfRounded": {
+          "qlib_cord20": 0.2843187301641247,
+          "qlib_vsumd20": -0.16157038043868424,
+          "qlib_wvma20": 1.0142974334599049,
+          "amihud_illiq20_rmb": 1.6384211571054676e-12,
+          "qlib_sumd20": 0.1895605320761071
+        }
+      },
+      "tencentLots": {
+        "nonidenticalShares": 21,
+        "maxAbsShares": 48,
+        "factorsIfRounded": {
+          "qlib_cord20": 0.2843187301641247,
+          "qlib_vsumd20": -0.16157038043868424,
+          "qlib_wvma20": 1.0142974334599049,
+          "amihud_illiq20_rmb": 1.6384211571054676e-12,
+          "qlib_sumd20": 0.1895605320761071
+        }
+      }
+    }
+  },
+  "cash": {
+    "sseDate": "2026-12-12",
+    "sseAddedLocal": "2026-12-11 17:04:58",
+    "announcementId": "1225720858",
+    "pages": [
+      1,
+      2
+    ],
+    "record": "2026-12-17",
+    "ex": "2026-12-18",
+    "payment": "2026-12-18",
+    "perShareCNY": 25.6,
+    "shares": 1250081601,
+    "differential": false
+  },
+  "latestKnownAt": 1798346706668,
+  "privateFileSha256": "63b2da5641b0fa49cdfcc0378e074dc7d1510b38c175b6d34c6dea9778685c17"
+}

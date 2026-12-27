@@ -1,0 +1,168 @@
+{
+  "pin": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "patchSha256": "fcc29b83989eff19fc192b1285e26ad642c2a35a52499021aaca3f861224988b",
+  "beforeSha256": "0aff3d8c759bffc8c354f0ea2234585f314d8296d42fe5f6890fd26ec176c6a4",
+  "afterSha256": "33c22073fb6f304f60ed7650d9ce66b32ee7c83bfa2f1a10b379c81ca9b3c9ae",
+  "changed": [
+    "src/strategy/public-factor-features.js"
+  ],
+  "normalResponseIdentical": true,
+  "browserIdentical": true,
+  "impact": [
+    "conflictStockVolume",
+    "conflictStockPrice",
+    "conflictStockAmount",
+    "mixedCNY",
+    "mixedQFQ",
+    "mixedShares"
+  ],
+  "coherentDeclarationsIdentical": true,
+  "checks": [
+    {
+      "key": "priceAdjustment",
+      "conflict": "raw",
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "priceAdjustment",
+      "conflict": null,
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "volumeAdjustment",
+      "conflict": "unadjusted",
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "volumeAdjustment",
+      "conflict": null,
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "volumeUnit",
+      "conflict": "lots",
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "volumeUnit",
+      "conflict": null,
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "adjustmentAsOf",
+      "conflict": 1798346706669,
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "adjustmentAsOf",
+      "conflict": null,
+      "remainingValues": 0,
+      "status": "unavailable",
+      "reasons": [
+        "MIXED_BAR_METADATA"
+      ]
+    },
+    {
+      "key": "amountUnit",
+      "conflict": "wan",
+      "remainingValues": 3,
+      "status": "partial",
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ]
+    },
+    {
+      "key": "amountUnit",
+      "conflict": null,
+      "remainingValues": 3,
+      "status": "partial",
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ]
+    },
+    {
+      "key": "amountBasis",
+      "conflict": "estimate",
+      "remainingValues": 3,
+      "status": "partial",
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ]
+    },
+    {
+      "key": "amountBasis",
+      "conflict": null,
+      "remainingValues": 3,
+      "status": "partial",
+      "reasons": [
+        "MIXED_AMOUNT_METADATA"
+      ]
+    }
+  ],
+  "tests": {
+    "node": "v24.22.3",
+    "files": [
+      "tests/public-factor-features.test.js",
+      "tests/quant-public-factor-evidence.test.js"
+    ],
+    "skip": "original private HTTP|original models CLI",
+    "passed": 27,
+    "names": [
+      "catalog versions and independent research status preserve source/licensing distinctions",
+      "four formulas agree with independently accumulated raw moments and telescoping volume numerator",
+      "an earlier observation is byte-identical with truncated or corrupted future payloads",
+      "window rolls on supplied session calendar without using older OHLCV",
+      "cutoff must be explicit with timezone and at or after the session close",
+      "publication and adjustment timestamps cannot be missing, premature or future",
+      "calendar gaps, duplicate sessions, unsorted bars and missing warmup fail closed",
+      "no forwardfill for suspended, zero-volume, incomplete or malformed used bars",
+      "source, price adjustment and share-volume units are explicit and consistent",
+      "constant inputs produce per-factor missing reasons, never invented neutral values",
+      "Amihud requires actual CNY amount and rejects approximations/units without disabling other features",
+      "explicit metadata override works and causal lineage changes only with used evidence",
+      "extreme finite inputs do not turn numeric overflow into a bounded score",
+      "invalid numeric timestamp magnitudes cannot certify a causal cutoff",
+      "optional SUMD preserves the legacy feature set, signed efficiency and flat unknown",
+      "adjusted factor inputs require the locally known version across native receipt aliases",
+      "A25 public research factor uses the original volume contract and a dense exchange calendar",
+      "public factor rejects late declared stock knowledge instead of using earlier availability",
+      "public factor rejects late declared metadata knowledge instead of using earlier availability",
+      "public factor rejects late declared bar knowledge instead of using earlier availability",
+      "public factor rejects declared wrong bar or metadata security identity",
+      "public factor time parser never normalizes 24:00 as a daily evidence time",
+      "admitted same-value factor receipt changes bind the evidence fingerprint",
+      "explicit null source clocks remain unknown without removing legitimate arithmetic values",
+      "source clocks are bounded separately and contradictory daily closure stays unavailable",
+      "public factor amount declaration cannot relabel an estimate as reported turnover",
+      "public factor jobs bind even missing-evidence responses to the submitted batch"
+    ]
+  }
+}

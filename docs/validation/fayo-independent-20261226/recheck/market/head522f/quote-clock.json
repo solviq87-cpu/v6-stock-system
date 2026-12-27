@@ -1,0 +1,194 @@
+{
+  "candidate": "522f98cebfd7adff52c422fb73255dfe01823e55",
+  "ids": "MD13 MD30 MD36",
+  "digests": {
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/src/core/refresh-cadence.js": "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8",
+    "V6_BO/src/core/market-snapshot-quote-time.js": "82e567bb876ca3da973cd10739164a3023ca379ae9ddeb460b979e0fb6a3c279",
+    "docs/validation/fayo-1149-followup201.json": "42d37597f52f11a91ed55f7801bf12ca72dc0839aa4faa610c4ea83f6790565d",
+    "docs/validation/fayo-1149-momentum200.json": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+    "docs/validation/fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c"
+  },
+  "archived21": {
+    "batches": [
+      {
+        "version": "013d34684954e131db2acb429633f0d609744da455477f709f9864b2ff28b216",
+        "records": 24,
+        "firstReceiptMs": {
+          "n": 24,
+          "min": 2160,
+          "max": 5160
+        },
+        "sourceToPublicationMs": {
+          "n": 24,
+          "min": 12335,
+          "max": 38335
+        },
+        "publishedAfter15": 18,
+        "matchBecameAvailableAfterPublication": 4
+      },
+      {
+        "version": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "records": 42,
+        "firstReceiptMs": {
+          "n": 42,
+          "min": 2071,
+          "max": 6359
+        },
+        "sourceToPublicationMs": {
+          "n": 42,
+          "min": 10110,
+          "max": 15110
+        },
+        "publishedAfter15": 6,
+        "matchBecameAvailableAfterPublication": 0
+      },
+      {
+        "version": "25fd96e254bcb6971c55da2373b00fc22a6bbdeab5bb880cf0f27d8952cd0103",
+        "records": 42,
+        "firstReceiptMs": {
+          "n": 42,
+          "min": 3729,
+          "max": 12710
+        },
+        "sourceToPublicationMs": {
+          "n": 42,
+          "min": 3973,
+          "max": 33973
+        },
+        "publishedAfter15": 41,
+        "matchBecameAvailableAfterPublication": 0
+      }
+    ],
+    "rows": 108,
+    "allReceivedIn15s": true,
+    "publishedWithin15s": 43,
+    "observedAtHistoricalPublication": 108,
+    "screeningFromArchive": 0,
+    "joinedLate": [
+      {
+        "code": "000888",
+        "version": "013d34684954e131db2acb429633f0d609744da455477f709f9864b2ff28b216",
+        "quoteAt": 1797816600000,
+        "receivedAt": 1797816603951,
+        "publishedAt": 1797816638335,
+        "knownAt": 1797816703088,
+        "toReceive": 3951,
+        "toPublish": 38335,
+        "toAvailability": 103088,
+        "priorPrintKnownAt": 1797816703088,
+        "publishedAfter15": true,
+        "baseObservation": true,
+        "baseScreening": false,
+        "originalStatus": "stale",
+        "expiresFor": "base-window-expired"
+      },
+      {
+        "code": "002617",
+        "version": "013d34684954e131db2acb429633f0d609744da455477f709f9864b2ff28b216",
+        "quoteAt": 1797816606000,
+        "receivedAt": 1797816610495,
+        "publishedAt": 1797816638335,
+        "knownAt": 1797816675602,
+        "toReceive": 4495,
+        "toPublish": 32335,
+        "toAvailability": 69602,
+        "priorPrintKnownAt": 1797816675602,
+        "publishedAfter15": true,
+        "baseObservation": true,
+        "baseScreening": false,
+        "originalStatus": "stale",
+        "expiresFor": "base-window-expired"
+      },
+      {
+        "code": "002045",
+        "version": "013d34684954e131db2acb429633f0d609744da455477f709f9864b2ff28b216",
+        "quoteAt": 1797816603000,
+        "receivedAt": 1797816607476,
+        "publishedAt": 1797816638335,
+        "knownAt": 1797816643208,
+        "toReceive": 4476,
+        "toPublish": 35335,
+        "toAvailability": 40208,
+        "priorPrintKnownAt": 1797816643208,
+        "publishedAfter15": true,
+        "baseObservation": true,
+        "baseScreening": false,
+        "originalStatus": "stale",
+        "expiresFor": "base-window-expired"
+      },
+      {
+        "code": "002660",
+        "version": "013d34684954e131db2acb429633f0d609744da455477f709f9864b2ff28b216",
+        "quoteAt": 1797816606000,
+        "receivedAt": 1797816610495,
+        "publishedAt": 1797816638335,
+        "knownAt": 1797816645556,
+        "toReceive": 4495,
+        "toPublish": 32335,
+        "toAvailability": 39556,
+        "priorPrintKnownAt": 1797816645556,
+        "publishedAfter15": true,
+        "baseObservation": true,
+        "baseScreening": false,
+        "originalStatus": "stale",
+        "expiresFor": "base-window-expired"
+      }
+    ],
+    "pendingOnly": {
+      "n": 164,
+      "replayAt": 1797821418005,
+      "delayedAtRead": 58,
+      "missingSpeed": 164
+    }
+  },
+  "controlledClockChecks": {
+    "rows": 108,
+    "within15AtReceipt": 108,
+    "staleAtPublication": 65,
+    "at15sPlus1Stale": 108,
+    "expired1msAfter10min": 66,
+    "expiredAtSessionEnd": 42,
+    "beforeReceiptRejected": 108
+  },
+  "ticker22": {
+    "code": "605318",
+    "source": "tencent",
+    "pairs": [
+      {
+        "from": 1,
+        "to": 2,
+        "scheduleGapMs": 5362,
+        "dispatchGapMs": 5785,
+        "receiptGapMs": 5851,
+        "sourceGapMs": 6000,
+        "waitFromSourceMs": 4339,
+        "ageAtCheckMs": 4345,
+        "between5And10": true
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "scheduleGapMs": 5031,
+        "dispatchGapMs": 4097,
+        "receiptGapMs": 4025,
+        "sourceGapMs": 3000,
+        "waitFromSourceMs": 5364,
+        "ageAtCheckMs": 5371,
+        "between5And10": false
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "scheduleGapMs": 5272,
+        "dispatchGapMs": 5496,
+        "receiptGapMs": 5288,
+        "sourceGapMs": 9000,
+        "waitFromSourceMs": 1652,
+        "ageAtCheckMs": 1661,
+        "between5And10": true
+      }
+    ]
+  },
+  "scope": "Dec 21 three selected unadjusted original snapshots at historical publication times. The 108 entries are security/point observations, not full-market loops. Clock-only controls never restore archived authority. A late print cannot make an earlier snapshot known. 164 pending entries have no price in this evidence, so only raw timing and missing speed are counted. Four actual Dec 22 observations provide three adjacent checks, not the full list."
+}

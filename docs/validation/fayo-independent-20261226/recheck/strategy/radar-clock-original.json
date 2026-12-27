@@ -1,0 +1,478 @@
+{
+  "pin": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "sources": {
+    "src/server/opportunity-radar.js": "30fa3b353c2f9bdd06a3745a49e740af94fe9df3a54f1a9f9c2bfd4e514daee6",
+    "src/core/radar-public-strategy-review.js": "c6be65c95b838a8f336d5e704dbbe15aa379a2e8c327e1bf6b1c6c057623da6a",
+    "public/nova/radar-receipt-view.mjs": "1f1e4e341abb23cbe15092e5338d17ea03731791224096a12adb1f5cfe943d36",
+    "public/nova/radar-cohort-view.mjs": "327748efe54b7f5355b8da394a9c17e5c0bac63d7f68009da4a40375ee2e3929",
+    "src/core/radar-next-session-review.js": "6b250e3ef77e1681b83f36ee33597f6503e3a14d72c2bd5690e67f28eba38a53",
+    "src/core/radar-strategy-cohort.js": "d2a887671c487030e9d282b4978149a87c01da93ae335e4d1102c6e1de1b45d3",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "fixture": "synthetic original test mechanism only, 12/04 Fri to 12/07 Mon, temporary owner role; no identity proxy and no external operations.",
+  "as": {
+    "signal": 1796351410000,
+    "finalQuote": 1796351409500,
+    "received": 1796351409800,
+    "due": 1796627400000,
+    "observation": 1796630400000
+  },
+  "reverse": [
+    {
+      "now": 1796351409799,
+      "live": {
+        "kind": "unknown",
+        "stage": "待核验",
+        "currentValid": false,
+        "observedAt": 1796351410000,
+        "priority": "archive-review",
+        "aligned": 0,
+        "revisionAt": 1796351410000,
+        "hasConfluence": false,
+        "receiptClocks": 0,
+        "heading": "公开证据审查等级：仅归档观察（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      }
+    },
+    {
+      "now": 1796351409800,
+      "live": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      }
+    },
+    {
+      "now": 1796351409999,
+      "live": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      }
+    },
+    {
+      "now": 1796351410000,
+      "live": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      }
+    },
+    {
+      "now": 1796351424500,
+      "live": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": true,
+        "receiptClocks": 2,
+        "heading": "公开证据审查等级：原确认时点对齐（非收益评级）"
+      }
+    },
+    {
+      "now": 1796351424501,
+      "live": {
+        "kind": "unknown",
+        "stage": "待核验",
+        "currentValid": false,
+        "observedAt": 1796351410000,
+        "priority": "archive-review",
+        "aligned": 0,
+        "revisionAt": 1796351410000,
+        "hasConfluence": false,
+        "receiptClocks": 0,
+        "heading": "公开证据审查等级：仅归档观察（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": false,
+        "receiptClocks": 0,
+        "heading": "公开证据审查等级：仅归档观察（非收益评级）"
+      }
+    },
+    {
+      "now": 1796437810000,
+      "live": {
+        "kind": "unknown",
+        "stage": "待核验",
+        "currentValid": false,
+        "observedAt": 1796351410000,
+        "priority": "archive-review",
+        "aligned": 0,
+        "revisionAt": 1796351410000,
+        "hasConfluence": false,
+        "receiptClocks": 0,
+        "heading": "公开证据审查等级：仅归档观察（非收益评级）"
+      },
+      "cached": {
+        "kind": "observed",
+        "stage": "原条件确认",
+        "currentValid": true,
+        "observedAt": 1796351410000,
+        "priority": "confirmed-observation",
+        "aligned": 2,
+        "revisionAt": 1796351410000,
+        "hasConfluence": false,
+        "receiptClocks": 0,
+        "heading": "公开证据审查等级：仅归档观察（非收益评级）"
+      }
+    }
+  ],
+  "cached": [
+    {
+      "id": "revisionBeforeQuote",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "ruleSeenAfterRevision",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "firstDiscoveryNextDay",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "firstQuoteAfterDiscovery",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "hitTomorrow",
+      "backendAligned": 1,
+      "backendConfluence": 1,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "hitPriceConflict",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "hitVersionConflict",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "sourceCodeConflict",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "noHitPrice",
+      "backendAligned": 2,
+      "backendConfluence": 1,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "noRevisionTime",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "nullRevisionTime",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "topTimeFuture",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "topQuoteChanged",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "topSourceChanged",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "noNestedButRealTopFuture",
+      "backendAligned": 2,
+      "backendConfluence": 2,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    },
+    {
+      "id": "staleTopPrice",
+      "backendAligned": 0,
+      "backendConfluence": 0,
+      "cachedConfluence": true,
+      "cachedClocks": 2
+    }
+  ],
+  "boundary": [
+    {
+      "asOf": 1796351410000,
+      "observed": 0,
+      "firstState": "pending-close",
+      "cohortCount": 0,
+      "output": "600001 · 2026-12-04 · 原公开根 1，已取得价格变化 0 原根 aaaaaaaaaaaa · 2026-12-07",
+      "cohortHeadline": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026"
+    },
+    {
+      "asOf": 1796627399999,
+      "observed": 0,
+      "firstState": "pending-close",
+      "cohortCount": 0,
+      "output": "600001 · 2026-12-04 · 原公开根 1，已取得价格变化 0 原根 aaaaaaaaaaaa · 2026-12-07",
+      "cohortHeadline": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026"
+    },
+    {
+      "asOf": 1796627400000,
+      "observed": 0,
+      "firstState": "missing-bar",
+      "cohortCount": 0,
+      "output": "600001 · 2026-12-04 · 原公开根 1，已取得价格变化 0 原根 aaaaaaaaaaaa · 2026-12-07",
+      "cohortHeadline": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026"
+    },
+    {
+      "asOf": 1796630399999,
+      "observed": 0,
+      "firstState": "missing-bar",
+      "cohortCount": 0,
+      "output": "600001 · 2026-12-04 · 原公开根 1，已取得价格变化 0 原根 aaaaaaaaaaaa · 2026-12-07",
+      "cohortHeadline": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026"
+    },
+    {
+      "asOf": 1796630400000,
+      "observed": 1,
+      "firstState": "observed-price-change",
+      "cohortCount": 1,
+      "output": "600001 · 2026-12-04 · 原公开根 1，已取得价格变化 1 原根 aaaaaaaaaaaa · 2026-12-07",
+      "cohortHeadline": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026"
+    }
+  ],
+  "numerics": [
+    {
+      "id": "forecast",
+      "originalNextRejected": false,
+      "cohortRejected": false,
+      "cohortLines": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/28 12:41:39 留存证券日单元 1/1 · 不可用 0 原根描述统计：已观察 1/1 · 待收盘 0 · 未知 0 · 正/负/平 1/0/0 · 观察日 1 · 结果覆盖 100.0% · 平均价格"
+    },
+    {
+      "id": "earlyPrice",
+      "originalNextRejected": true,
+      "cohortRejected": false,
+      "cohortLines": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/7 15:09:59 留存证券日单元 1/1 · 不可用 0 原根描述统计：已观察 1/1 · 待收盘 0 · 未知 0 · 正/负/平 1/0/0 · 观察日 1 · 结果覆盖 100.0% · 平均价格变"
+    },
+    {
+      "id": "atSignal",
+      "originalNextRejected": true,
+      "cohortRejected": false,
+      "cohortLines": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/4 10:30:10 留存证券日单元 1/1 · 不可用 0 原根描述统计：已观察 1/1 · 待收盘 0 · 未知 0 · 正/负/平 1/0/0 · 观察日 1 · 结果覆盖 100.0% · 平均价格变"
+    },
+    {
+      "id": "wrongDay",
+      "originalNextRejected": true,
+      "cohortRejected": true,
+      "cohortLines": "跨日战绩回执待核验"
+    }
+  ],
+  "origin": [
+    {
+      "id": "weekend",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    },
+    {
+      "id": "sunday",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    },
+    {
+      "id": "lateTarget",
+      "priceVisible": false,
+      "statsVisible": false,
+      "rejected": true
+    },
+    {
+      "id": "earlierClose",
+      "priceVisible": false,
+      "statsVisible": false,
+      "rejected": true
+    },
+    {
+      "id": "discoveryTomorrow",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    },
+    {
+      "id": "sourceChange",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    },
+    {
+      "id": "differentRuleVersion",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    },
+    {
+      "id": "removeRules",
+      "priceVisible": true,
+      "statsVisible": true,
+      "rejected": false
+    }
+  ],
+  "delays": [
+    {
+      "at": 1796351410000,
+      "visible": true,
+      "header": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/4 10:30:10 留存证券日单元 "
+    },
+    {
+      "at": 1796627399999,
+      "visible": true,
+      "header": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/7 15:09:59 留存证券日单元 "
+    },
+    {
+      "at": 1796627400000,
+      "visible": true,
+      "header": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/7 15:10:00 留存证券日单元 "
+    },
+    {
+      "at": 1796630399999,
+      "visible": true,
+      "header": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/7 15:59:59 留存证券日单元 "
+    },
+    {
+      "at": 1796630400000,
+      "visible": true,
+      "header": "600001 · 2026-12-04 至 2026-12-04 · 截至 2026/12/7 16:00:00 留存证券日单元 "
+    }
+  ],
+  "signed": {
+    "rootId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "nextHash": "c5287441dc2868d86b2d0ca5ec1576e55502192720f8fa997be12aac616f8b87",
+    "cohortHash": "d68a744c622339e3b0d6cd727182ed712030795e4eee248c2abe698b725776ec",
+    "asOf": 1796630400000,
+    "firstSeenAt": 1796351400000,
+    "version": "live-signal-v3:complete:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "privateInputDigest": "63b2da5641b0fa49cdfcc0378e074dc7d1510b38c175b6d34c6dea9778685c17",
+  "original": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "node": "v22.23.4",
+  "http": {
+    "source": "812d1305a0da6b07bc05ba76c236cd7cf418f508284a14d61307872f47131bae",
+    "job": "ed51ef4a3cb632c8c0bdfcb8795392eb7e12543e2b90a4f6d704341621a8a18c",
+    "base": {
+      "qlib_cord20": 0.2843275727616117,
+      "qlib_vsumd20": -0.16157041765691843,
+      "qlib_wvma20": 1.0142950446293384,
+      "amihud_illiq20_rmb": 1.638421157105466e-12
+    },
+    "controls": {
+      "declaredSame": {
+        "status": "available",
+        "kept": 4,
+        "amountRatio": 1
+      },
+      "mixedCNY": {
+        "status": "available",
+        "kept": 4,
+        "amountRatio": 10000
+      },
+      "mixedShares": {
+        "status": "available",
+        "kept": 4,
+        "amountRatio": 1
+      },
+      "mixedQFQ": {
+        "status": "available",
+        "kept": 4,
+        "amountRatio": 0.8804788814489636
+      },
+      "missing": {
+        "status": "partial",
+        "kept": 3,
+        "amountRatio": null
+      }
+    }
+  },
+  "isolated": {
+    "source": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b",
+    "job": "ed51ef4a3cb632c8c0bdfcb8795392eb7e12543e2b90a4f6d704341621a8a18c",
+    "base": {
+      "qlib_cord20": 0.2843275727616117,
+      "qlib_vsumd20": -0.16157041765691843,
+      "qlib_wvma20": 1.0142950446293384,
+      "amihud_illiq20_rmb": 1.638421157105466e-12
+    },
+    "controls": {
+      "declaredSame": {
+        "status": "available",
+        "kept": 4,
+        "amountRatio": 1
+      },
+      "mixedCNY": {
+        "status": "partial",
+        "kept": 3,
+        "amountRatio": null
+      },
+      "mixedShares": {
+        "status": "unavailable",
+        "kept": 0,
+        "amountRatio": null
+      },
+      "mixedQFQ": {
+        "status": "unavailable",
+        "kept": 0,
+        "amountRatio": null
+      },
+      "missing": {
+        "status": "partial",
+        "kept": 3,
+        "amountRatio": null
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "candidate": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "browser": "156.0.8078.79",
+  "scope": "Disposable editor, archived learning input. No active collector, no sending, no production or physical device.",
+  "hashes": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "learnall.js": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+    "public/nova/tianshu.html": "72b31395e89c9d753915d7184f04b305c32d5ace0454e8da21a4cfad3a32a7ca",
+    "public/nova/phoenix-business-readouts.mjs": "a3f5c318def90f0a7752955babd36dbd8596f39d83afd57a821969669cec0330"
+  },
+  "model": "f3d6b4a37888287ec723ffc753597b40c9ab64731b3b2fd2d262991820e220d0",
+  "results": [
+    {
+      "width": 390,
+      "status": 200,
+      "headersOnly": "application/json; charset=utf-8",
+      "httpBodyHash": "c00a574475dd9baaff32c601702e02201c86adc65f42a634753010d5ec245321",
+      "ruleRowsVerified": 40,
+      "heldOut": false,
+      "window": {
+        "window": 390,
+        "doc": 390,
+        "box": 330,
+        "content": 330,
+        "ruleWidth": 63,
+        "ruleContent": 63,
+        "ruleHeight": 753,
+        "ruleNeeded": 753,
+        "role": "DD"
+      },
+      "errors": [],
+      "withheld": 0,
+      "renderedRates": [
+        4210.0,
+        2700.0,
+        2240.0,
+        2160.0,
+        2060.0
+      ],
+      "maxRenderedRate": 4210.0,
+      "priorDisplay": true,
+      "exactFiveChecked": false,
+      "allTrafficLocal": true
+    },
+    {
+      "width": 1440,
+      "status": 200,
+      "headersOnly": "application/json; charset=utf-8",
+      "httpBodyHash": "c00a574475dd9baaff32c601702e02201c86adc65f42a634753010d5ec245321",
+      "ruleRowsVerified": 40,
+      "heldOut": false,
+      "window": {
+        "window": 1440,
+        "doc": 1440,
+        "box": 543,
+        "content": 543,
+        "ruleWidth": 276,
+        "ruleContent": 276,
+        "ruleHeight": 167,
+        "ruleNeeded": 167,
+        "role": "DD"
+      },
+      "errors": [],
+      "withheld": 0,
+      "renderedRates": [
+        4210.0,
+        2700.0,
+        2240.0,
+        2160.0,
+        2060.0
+      ],
+      "maxRenderedRate": 4210.0,
+      "priorDisplay": true,
+      "exactFiveChecked": false,
+      "allTrafficLocal": true
+    }
+  ]
+}
