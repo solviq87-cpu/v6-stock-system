@@ -86,3 +86,26 @@ test('original Web strategy consumer retains legacy order and report labels whil
   assert.equal(denied.orders.some(row=>row.status==='filled'),false);assert.equal(denied.limitEvidenceStatus,undefined);
  }
 });
+
+test('execution honors adjusted price aliases on each observed scope and both ledger options',()=>{
+ for(const name of ['adjust','adjustment','source'])for(const place of ['dataset','stock','bar','prior']){
+  const x=input();x[place][name]=name==='source'?'eastmoney-public-history-fqt-1':'qfq';
+  assert.equal(check(x).blocked,true,place+' '+name);
+ }
+ for(const {ledgerBacktest} of models)for(const field of ['adjust','adjustment']){
+  const result=ledgerBacktest({...options(history()),[field]:'qfq'});
+  assert.equal(result.orders.some(o=>o.status==='filled'),false);
+  assert.ok(result.orders.some(o=>o.status==='blocked'&&/复权/.test(o.reason)));
+ }
+});
+
+test('adjusted daily cache can be analyzed but cannot create a simulated execution',()=>{
+ for(const {ledgerBacktest} of models){
+  const raw=history(),now=Date.parse('2026-12-03T18:00:00+08:00');
+  const stock=require('../src/strategy/cached-kline-adapter').adaptCachedKline(raw.symbol,{rows:raw.bars,adjust:'qfq',receivedAt:now},{now,cachedAt:now}).stock;
+  assert.ok(stock);
+  const report=ledgerBacktest(options(stock));
+  assert.equal(report.orders.filter(o=>o.status==='filled').length,0);
+  assert.ok(report.orders.some(o=>/复权/.test(o.reason)));
+ }
+});

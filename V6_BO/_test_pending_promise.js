@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
 const SV = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
-const HTML = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'public/assets/app.js'), 'utf8');
 // ⛔ 判"活代码"一律用剥注释版本：注释里会引用旧写法（已踩 7 次）
 const { stripNoise } = require('./_codescan.js');
 const CODE_K = stripNoise(SV, { keepStrings: true });
@@ -89,10 +89,13 @@ group('[3] 回测：失败不许把上一次的成绩当本次结果');
 {
   ok('新一轮开始先清掉上一轮的失败态', /S\.backtestErr = '';/.test(SV));
   ok('失败时把原因挂到 S.backtestErr', /S\.backtestErr = \(e && e\.message\) \|\| String\(e\);/.test(SV));
-  ok('result 接口在有失败态时不返回旧结果',
-    /\(S\.backtest && !S\.backtestErr\)\s*\?\s*S\.backtest\s*:\s*\{ pending: !!S\.backtestPending, empty: true, error: S\.backtestErr \|\| '' \}/.test(SV));
-  // 行为验证：把这段三元逻辑抠出来真跑
-  const resultOf = (bt, err, pending) => (bt && !err) ? bt : { pending: !!pending, empty: true, error: err || '' };
+  const route=SV.slice(SV.indexOf("if (p === '/api/backtest/result')"),SV.indexOf('// FAYO owns every current product entry',SV.indexOf("if (p === '/api/backtest/result')")));
+  const resultOf = (bt,err,pending) => {
+    const run=new Function('S','p','res','json',route);
+    return run({backtest:bt,backtestErr:err,backtestPending:pending,backtestFailureId:err?'failed':null},'/api/backtest/result',{setHeader(){}},(_,value)=>value);
+  };
+  const failed=resultOf({tag:'old'},'error',false);
+  ok('result 接口在有失败态时不返回旧结果',failed.empty===true&&failed.failedRunId==='failed'&&!failed.tag&&failed.runId===null);
   const OLD = { 总样本: 600, tag: '上一次' };
   ok('有旧结果 + 本次失败 → 不返回旧结果，回 error',
     resultOf(OLD, '回测崩了', false).empty === true && resultOf(OLD, '回测崩了', false).error === '回测崩了');
@@ -105,6 +108,9 @@ group('[3] 回测：失败不许把上一次的成绩当本次结果');
 
 group('[4] 前端轮询必须有出口：失败要停表、超时要停表（不许无限打接口）');
 {
+  const nova=fs.readFileSync(path.join(ROOT,'public/nova/research-extensions.js'),'utf8');
+  const active=nova.slice(nova.indexOf('export function legacyBacktest'),nova.indexOf('function nativeReplay'));
+  ok('Nova 核对任务编号，失败退出且轮询有上限',active.includes('result?.failedRunId===id')&&active.includes('result?.runId===id')&&active.includes('attempt<=30;attempt++')&&active.includes('finally')&&active.includes('stop()'));
   const i = HTML.indexOf('async function runBacktest');
   ok('找到前端回测轮询', i > 0);
   // 别写死字符窗口：按语义边界切到下一个顶层 function

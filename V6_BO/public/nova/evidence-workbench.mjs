@@ -211,7 +211,11 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
     enabled.clear();for(const k of prior.enabled)if(Object.hasOwn(seriesLabels,k))enabled.add(k);
     for(const [k,b]of toggleButtons)b.setAttribute('aria-pressed',String(enabled.has(k)));
    }
-   status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本');
+   const cal=r.calendarAtCutoff;
+   const session=cal?.day===day(cutoff)&&validHash(cal.sha256)?
+    ({session:'交易日，仅查历史档案',closed:'休市，不产生当日交易信号，保留历史记录'})[cal.status]:null;
+   status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
+    ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
   }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+error.message;}
   finally{signal?.removeEventListener('abort',abort);if(id===turn&&!invalidated())loadButton.disabled=false;}

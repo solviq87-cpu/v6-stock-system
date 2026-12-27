@@ -189,3 +189,13 @@ test('a later batch job cannot run after corruption during the previous asynchro
  }}),/校验/);
  assert.equal(calls,1);assert.throws(()=>read(root),/校验/);
 }));
+
+test('新采集意图拒绝数组证券、伪散列和决策后才收到的报价，不污染原队列',()=>temporary(root=>{
+ enqueue(root,intent());
+ for(const patch of [{symbol:['600001']},{messageHash:[a]},{signalRefs:[{code:['600001'],type:'趋势'}]},
+   {quote:{quoteAt:epoch+1}},{quote:{receivedAt:new Date(epoch+1).toISOString()}},
+   {quote:{quoteAt:epoch,receivedAt:epoch-1}}]){
+   assert.throws(()=>enqueue(root,intent(patch)),/采集队列/);
+ }
+ assert.equal(read(root).counts.total,1);
+}));

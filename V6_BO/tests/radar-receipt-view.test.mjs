@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -201,4 +201,17 @@ test('only scope-consistent Feishu acceptance counts, and a local reason must ha
  a.match(read({...log,channel:'feishu-private',scopeWarning:'none'}),/网关受理 1 项.*触发时间待核/);
  for(const patch of [{stopReason:'subscription'},{triggerTimes:[]},{channel:['feishu-public']},{stopReason:'unknown-secret'}])
   a.doesNotMatch(read({...log,...patch}),/受理|订阅|secret/);
+});
+
+test('Muse radar detail follows the first observation, not a more recent merged rule',()=>{
+ const first={firstSource:'tencent',firstQuoteAt:at,firstDiscoveredAt:now,rootSignalId:'a'.repeat(64),strategyVersion:'first'};
+ const other={...first,firstDiscoveredAt:now+1,rootSignalId:'b'.repeat(64),strategyVersion:'later'};
+ const row={...other,firstDiscoveredAt:now,code,firstPrice:10,sourceConclusions:[other,first]};
+ const v=firstRadarOrigin(row,d,now+1);
+ a.equal(v.signalId,first.rootSignalId);a.equal(v.strategyVersion,'first');a.equal(v.price,10);
+ a.equal(firstRadarOrigin({...row,sourceConclusions:[other]},d,now+1),null);
+ a.equal(firstRadarOrigin({...row,sourceConclusions:[first,{...other,firstDiscoveredAt:now}]},d,now+1),null);
+ a.equal(firstRadarOrigin(row,target,now+1),null);
+ a.equal(firstRadarOrigin(row,d,now-1),null);
+ a.equal(firstRadarOrigin({...row,firstPrice:null},d,now+1).price,null);
 });

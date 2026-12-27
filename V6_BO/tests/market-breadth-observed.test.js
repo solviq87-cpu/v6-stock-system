@@ -80,3 +80,25 @@ test('sample amounts accept legacy or explicit reported CNY and volumes require 
   {amount:40,amountUnit:'CNY',amountMethod:'estimated'}
  ]),{amountCount:0,volumeCount:0,amountBasis:null,amountCny:null,volumeLots:null});
 });
+
+test('historical breadth does not qualify stale, mixed-clock or future-at-receipt quotes for decisions',()=>{
+ const now=Date.parse('2026-11-05T10:00:00+08:00'),cfg={asOf:now,minCoverage:1};
+ const input={...base,source:'tencent',retrievedAt:new Date(now).toISOString(),stocks:base.stocks.map(s=>({...s,vendorQuoteAt:now-15000}))};
+ assert.equal(analyzeMarketBreadth(input,cfg).decisionUsable,true);
+ for(const stale of [{quoteFreshness:'stale'},{quoteStatus:'stale'},{vendorQuoteAt:null},{vendorQuoteAt:now-15001},
+    {quoteAt:now-15001},{receivedAt:now-15001},{receivedAt:now+1},{vendorQuoteAt:undefined}]){
+  const out=analyzeMarketBreadth({...input,stocks:[{...input.stocks[0],...stale},...input.stocks.slice(1)]},cfg);
+  assert.equal(out.observed,5);
+  assert.equal(out.qualifiedObserved,4,JSON.stringify(stale));
+  assert.equal(out.decisionUsable,false);
+  assert.equal(out.decisionBreadthScore,null);
+ }
+ assert.equal(analyzeMarketBreadth(input,{...cfg,asOf:now+1}).qualifiedObserved,0);
+ assert.equal(analyzeMarketBreadth({...input,quoteFreshness:'stale'},cfg).qualifiedObserved,0);
+});
+
+test('an unchanged quote with zero volume is not a confirmed flat trade',()=>{
+ const snapshot={...base,source:'tencent',stocks:base.stocks.map(r=>({...r,volumeLots:r.pctChange===0?0:1}))};
+ const r=analyzeMarketBreadth(snapshot,opts);
+ assert.equal(r.flat,0);assert.equal(r.invalid,1);assert.equal(r.observed,4);assert.equal(r.qualifiedObserved,4);
+});

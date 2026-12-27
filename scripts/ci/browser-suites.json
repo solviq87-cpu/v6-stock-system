@@ -1,5 +1,11 @@
 [
   [
+    "scripts/fayo-account-browser.cjs"
+  ],
+  [
+    "scripts/fayo-c16-browser.cjs"
+  ],
+  [
     "scripts/tianshu-live-browser-check.cjs"
   ],
   [

@@ -77,3 +77,51 @@ test('old callback receipts cannot masquerade as current scheduler health',()=>{
  assert.deepEqual(stale.tasks,[]);assert.equal(stale.observedAt,valid.observedAt);
  assert.equal(f.trace.report().status,'fault');
 });
+
+test('production scheduled evidence rejects one failed sibling, waits for both and recovers with no client',async()=>{
+ const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const line=source.split('\n').find(x=>x.includes("tracedInterval('risk-participation'"));
+ const f=fixture();let run,release,fail=true,started=0;
+ const adapter=source.slice(source.indexOf('function scheduledTraceForTimers('),source.indexOf('const _scheduleTrace='));
+ const observed=require('node:vm').runInNewContext(adapter+'\nscheduledTraceForTimers')(f.trace);
+ const error=()=>{throw Error('private-identity-NOT-IN-REPORT');};
+ require('node:vm').runInNewContext(line,{
+  _scheduleTrace:observed,tracedInterval:(id,fn,ms)=>{
+   assert.equal(id,'risk-participation');run=observed.wrap('risk',fn,ms);return {unref(){}};
+  },
+  riskWorkbenchRuntime:()=>({tick:async()=>fail?error():true}),
+  participationLifecycleRuntime:()=>({tick:()=>{started++;return new Promise(resolve=>release=resolve);}})
+ });
+ const pending=run();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(started,1);assert.equal(f.task('risk').active,1);release();await pending;
+ assert.equal(f.task('risk').status,'callback-rejected');
+ assert.doesNotMatch(JSON.stringify(f.trace.report()),/private-identity/);
+ fail=false;f.move(5000);const next=run();await new Promise(resolve=>setImmediate(resolve));release();await next;
+ assert.equal(f.task('risk').status,'callback-returned');
+ assert.equal(f.task('risk').businessSuccessCertified,false);
+ assert.equal(f.task('risk').lastRejectedAt,f.now()-5000);
+});
+
+test('guard never prints raw exception content and releases the lock for recovery',async()=>{
+ const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=server.slice(server.indexOf('function guard(name, fn)'),server.indexOf('// All formerly unguarded full-sector'));
+ const logs=[],busy=new Map();
+ const guard=require('node:vm').runInNewContext(body+'\nguard',{_taskBusy:busy,console:{error:(...a)=>logs.push(a.join(' '))}});
+ for(const error of [Error('private-test-token'),{stack:'private-test-account'},'private-test-url']){
+   await guard('allStocks',async()=>{throw error;})();
+   assert.equal(busy.size,0);
+ }
+ assert.equal(logs.length,3);
+ assert.match(logs[0],/guard:allStocks/);
+ assert.doesNotMatch(logs.join(' '),/private-test/);
+ assert.equal(await guard('allStocks',async()=>42)(),42);
+});
+
+test('news intake exception clears risk status before emitting a sanitized message',async()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const news={riskSnapshot:{status:'available'}},logs=[];
+ const run=require('node:vm').runInNewContext(src.slice(src.indexOf('async function refreshNews()'),src.indexOf('// 每日新闻汇总（工作日21:00推送'))+'\nrefreshNews',
+ {S:{news},fetchNewsPage(){throw Error('private-test-endpoint');},console:{error:(...args)=>logs.push([news.riskSnapshot.status,...args].join(' '))}});
+ await run();assert.equal(news.riskSnapshot.columnsComplete,false);
+ assert.match(logs[0],/^unknown \[news\]/);assert.doesNotMatch(logs[0],/private-test/);
+});

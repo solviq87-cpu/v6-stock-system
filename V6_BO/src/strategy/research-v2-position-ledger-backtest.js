@@ -12,11 +12,11 @@ const {applyResearchSettlements,validateSettlementTable}=require('../core/corpor
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const good=x=>finite(x)&&x>0;
 function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDays=1,
- feeBps=8,slippageBps=10,sellTaxBps=5,lotSize=100,source='imported',maxAgeMs=86400000,selectCandidates=null,entryEligibility=null,strictMarks=true,stopLossPct=null,maxPositionPct=100,drawdownAlertPct=null,tradingDates=null,maxDrawdownPausePct=null,maxDailyLossPausePct=null,maxParticipationPct=null,minPriorTurnover=null,feeSchedules=null,riskPolicy=null,universeHistory=null,settlements=null,priceBasis,priceAdjustment,provider}={}){
+ feeBps=8,slippageBps=10,sellTaxBps=5,lotSize=100,source='imported',maxAgeMs=86400000,selectCandidates=null,entryEligibility=null,strictMarks=true,stopLossPct=null,maxPositionPct=100,drawdownAlertPct=null,tradingDates=null,maxDrawdownPausePct=null,maxDailyLossPausePct=null,maxParticipationPct=null,minPriorTurnover=null,feeSchedules=null,riskPolicy=null,universeHistory=null,settlements=null,priceBasis,priceAdjustment,provider,adjust,adjustment}={}){
  validateFeeSchedules(feeSchedules);validateEntryPolicy(riskPolicy);
  validateSettlementTable(settlements);validateUniverseHistory(universeHistory);validateFeeSchedules(feeSchedules);validateEntryPolicy(riskPolicy);
  validateRiskLimits({maxDrawdownPausePct,maxDailyLossPausePct});
- const executionBasis={priceBasis,priceAdjustment,provider};
+ const executionBasis={priceBasis,priceAdjustment,provider,adjust,adjustment,source};
  const executionRisk={maxParticipationPct,minPriorTurnover};validateExecutionRisk(executionRisk);
  if(!Array.isArray(stocks)||!stocks.length)throw Error('需要历史K线股票池');
  if(entryEligibility!==null&&typeof entryEligibility!=='function')throw Error('开仓证据检查必须为函数');

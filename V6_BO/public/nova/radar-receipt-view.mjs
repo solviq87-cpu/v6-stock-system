@@ -339,3 +339,19 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
  ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();logBody?.replaceChildren();progressBody?.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
  return {host,sync,load};
 }
+
+// Merging public and private observations preserves the earliest price, but
+// the row-level rule and root can belong to a different observation.
+export function firstRadarOrigin(row,d,now){
+ if(!day(d)||!time(now)||!codeOk(row?.code)||chinaDay(row.firstQuoteAt)!==d||
+    chinaDay(row.firstDiscoveredAt)!==d||row.firstQuoteAt>row.firstDiscoveredAt||
+    row.firstDiscoveredAt>now||!text(row.firstSource)||!Array.isArray(row.sourceConclusions))return null;
+ const matches=row.sourceConclusions.filter(s=>s?.firstSource===row.firstSource&&
+  s.firstQuoteAt===row.firstQuoteAt&&s.firstDiscoveredAt===row.firstDiscoveredAt);
+ if(matches.length!==1||!hash(matches[0].rootSignalId))return null;
+ const source=matches[0];
+ return {radar:true,code:row.code,poolDay:d,poolSource:source.firstSource,fromPool:'机会雷达',
+  price:positive(row.firstPrice)?row.firstPrice:null,sector:row.sector,quoteAt:source.firstQuoteAt,
+  signalId:source.rootSignalId,strategyVersion:source.strategyVersion,
+  stage:row.rootSignalId===source.rootSignalId?row.stage:null,firstDiscoveredAt:source.firstDiscoveredAt};
+}

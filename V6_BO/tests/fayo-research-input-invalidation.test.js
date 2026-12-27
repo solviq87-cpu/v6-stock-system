@@ -75,3 +75,11 @@ test('result scope uses the real display helper and invalidation keeps its expli
  const button=w.action('run',async()=>({value:0}));await button.click();
  assert.equal(scope.attributes['data-research-state'],'read');edit();assert.equal(scope.attributes['data-research-state'],'invalid');
 });
+
+test('来源不可用保留缺项提示，不显示已读取研究结果',async()=>{
+ const {w}=fixture();
+ const data={result:{status:'unavailable',stock:null,readiness:{blockers:['缺日线']}}};
+ const button=w.action('capture',async()=>data);
+ await button.click();assert.equal(w.output.firstChild,data);
+ assert.match(w.status.textContent,/核对来源/);assert.doesNotMatch(w.status.textContent,/已读取研究结果/);
+});

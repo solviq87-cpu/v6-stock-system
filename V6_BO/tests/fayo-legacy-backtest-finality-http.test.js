@@ -30,3 +30,42 @@ test('117/backtest original disk fallback applies the same finality rule without
 test('117/backtest a completed after-close observation remains included in original research',async t=>{
  const f=await fixture(t,{time:'16:00',receivedAt:at('15:30')});assert.equal(hits(await run(f)),1);
 });
+
+test('C22 starts by editor POST only, shares active identity and keeps previous result distinct',async t=>{
+ const target='S.backtest = await A.backtestAsync(universe, 40);';
+ assert.ok(source.includes(target));
+ const f=await createFixture({count:0,serverSource:source.replace(target,
+   "while(!fs.existsSync(path.join(__dirname,'permit-score-test')))await new Promise(done=>setTimeout(done,10));"+target)});
+ t.after(()=>f.close());
+ const read=async()=> (await f.request('/api/backtest/result')).body;
+ const start=async()=> (await f.request('/api/backtest','POST',{})).body;
+ assert.equal((await f.request('/api/backtest')).status,405);
+ assert.notEqual((await f.request('/api/backtest','POST',{},f.viewerToken)).body.pending,true);
+ const finish=async id=>{
+   fs.writeFileSync(path.join(f.tmp,'permit-score-test'),'1');
+   for(let i=0;i<100;i++){
+     const result=await read();
+     if(!result.pending){
+       assert.equal(result.runId,id);assert.equal(result.pendingRunId,null);
+       fs.unlinkSync(path.join(f.tmp,'permit-score-test'));return result;
+     }
+     await new Promise(done=>setTimeout(done,20));
+   }
+   assert.fail('score did not finish');
+ };
+ const first=await start();assert.equal(first.reused,false);assert.match(first.runId,/^[0-9a-f-]{36}$/);
+ assert.deepEqual(await start(),{...first,reused:true});
+ const pending=await read();assert.equal(pending.pendingRunId,first.runId);assert.equal(pending.runId,null);
+ const saved=await finish(first.runId);
+ const second=await start();assert.notEqual(second.runId,first.runId);
+ const mixed=await read();assert.equal(mixed.runId,first.runId);assert.equal(mixed.pendingRunId,second.runId);
+ assert.equal((await finish(second.runId)).总样本,saved.总样本);
+});
+
+test('C22 disk cache with conflicting stock identity cannot contribute an outcome',async t=>{
+ const f=await fixture(t,{time:'16:00',receivedAt:at('16:00'),disk:true});
+ const file=path.join(f.tmp,'.kline_cache','600000.json');
+ const snapshot=JSON.parse(fs.readFileSync(file));snapshot.rows[25].symbol='600001';
+ fs.writeFileSync(file,JSON.stringify(snapshot));
+ const r=await run(f);assert.equal(r.inputQuality.eligibleStocks,0);assert.equal(r.inputQuality.excludedBars,60);
+});

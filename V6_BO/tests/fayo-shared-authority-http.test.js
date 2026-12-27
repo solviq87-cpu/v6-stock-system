@@ -100,3 +100,21 @@ test('L38 original durable market publication reaches independent HTTP readers w
   assert.equal(anonymous.body?.dashboard,undefined);
  }finally{await f.close();}
 });
+
+test('账户回执标明所属账户，数组和数字不能别名读写主账户',async t=>{
+ const f=await require('./helpers/v6-studio-fixture').createFixture({count:0});t.after(()=>f.close());
+ const path='/api/research/order-account';
+ const call=async body=>(await f.request(path,'POST',body)).body;
+ const before=await call({accountId:'pool',action:'read'});
+ for(const accountId of [['pool'],12,true]){
+   const response=await call({accountId,action:'read'});
+   assert.equal(response.ok,false);
+   assert.match(response.error,/账户ID无效/);
+ }
+ const after=await call({accountId:'pool',action:'read'});
+ assert.equal(after.accountId,'pool');
+ assert.equal(after.result.revision,before.result.revision);
+ const pre=await f.request(path+'?accountId=pre&view=read');
+ assert.equal(pre.body.accountId,'pre');
+ assert.equal(pre.body.brokerConnected,false);
+});

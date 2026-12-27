@@ -2,7 +2,7 @@
 // Run only inside the original admitted research worker. No market collection,
 // notification, account operation or provider certification belongs here.
 const cache=require('../strategy/persistent-research-cache');
-const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>/^\d{6}$/.test(String(c)));
+const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>(typeof c==="string"||Number.isSafeInteger(c))&&/^\d{6}$/.test(String(c)));
 function authorize(beforeCommit){
  if(typeof beforeCommit!=='function'||beforeCommit()!==true)
   throw Object.assign(Error('研究编辑授权已变化，未继续保存'),{code:'WORKSPACE_AUTHORIZATION'});
@@ -15,17 +15,20 @@ function snapshotInputs(codes,klines,receipts){
   // worker. The original adapter still validates every retained row and clock.
   if(!Array.isArray(k.rows)||k.rows.length<27||k.rows.length>500)return {code,invalid:true};
   const snapshot={};
-  for(const key of ['code','symbol','name','rows','adjust','adjustment','priceBasis','frequency','period',
+  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period',
    'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
   if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
-  if(k.feed!==undefined)snapshot.feed={source:k.feed?.source};
+  if(k.feed!==undefined)snapshot.feed=Object.fromEntries(['source','symbol','code','market','exchange'].filter(key=>k.feed?.[key]!==undefined).map(key=>[key,k.feed[key]]));
   return {code,snapshot,cachedAt:receipts.get(code)||0};
  });
 }
-function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
+function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now()}={}){
  if(!['save','scan','ledger'].includes(p.operation)||p.codes!==undefined&&!validCodes(p.codes))throw Error('磁盘研究参数无效');
  if(p.operation==='save'){
   if(!p.codes?.length||!Array.isArray(p.entries)||p.entries.length>100)throw Error('磁盘研究参数无效');
+  const requested=[...new Set(p.codes.map(String))];
+  if(requested.length!==p.entries.length||requested.some((code,i)=>p.entries[i]?.code!==code))
+   throw Error('磁盘研究参数与待保存证券范围不一致');
   const saved=[],skipped=[];
   for(const [index,item] of p.entries.entries()){
    authorize(beforeCommit);
@@ -53,16 +56,41 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
  const stocks=[],skipped=[];
  for(const code of [...new Set(codes.map(String))]){
   authorize(beforeCommit);
-  const item=storage.read(p.root,code,{now:Date.now()});
+  const item=storage.read(p.root,code,{now});
   if(item.stock)stocks.push(item.stock);else skipped.push({code,reason:item.error});
  }
  if(p.operation==='ledger'&&skipped.length)return {ok:false,error:'历史样本不完整，拒绝回测',skipped};
  if(!stocks.length)return {ok:false,error:'没有合格磁盘K线',skipped};
+ // Only on an explicit request. Never fill a missing session or drop a
+ // security, and never move the last session back to hide a stale member.
+ let window;
+ if(p.operation==='ledger'){
+  const first=stocks.map(s=>s.bars[0].date),last=stocks.map(s=>s.bars.at(-1).date);
+  if(new Set(last).size!==1)return {ok:false,error:'证券末次交易日不同，请核对停牌或历史缺口后再回测'};
+  if(!p.commonWindow&&new Set(first).size!==1)return {ok:false,error:'历史起点不同，请核对后选择按共同交易日回测'};
+  if(p.commonWindow===true){
+   const from=first.slice().sort().at(-1),to=last[0];
+   const {readResearchCalendar}=require('../core/research-calendar-source');
+   const {createTradingCalendar}=require('../core/trading-calendar');
+   for(const [i,stock] of stocks.entries()){
+    const receipt=readResearchCalendar({symbol:stock.symbol,asOf:now,calendarFile:p.calendarFile});
+    if(receipt.status!=='available')return {ok:false,error:'研究日历不可用，未执行共同区间回测'};
+    const bars=stock.bars.filter(b=>b.date>=from);
+    if(bars.length<29||bars[0].date!==from)return {ok:false,error:'共同交易日不足或缺少起点，不能回测'};
+    try{createTradingCalendar(receipt.calendar).assertDates(bars.map(b=>b.date));}
+    catch{return {ok:false,error:'共同区间内交易日不完整，拒绝补值或跳过缺失交易日'};}
+    stocks[i]={...stock,bars};
+   }
+   window={from,to,sessions:stocks[0].bars.length,inputs:stocks.map((s,i)=>({symbol:s.symbol,from:first[i]}))};
+  }
+ }
  const result=p.operation==='scan'?require('../strategy/universe-scanner').scanUniverse({stocks,now:Date.now(),maxAgeMs:86400000}):
   require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3});
  authorize(beforeCommit);
  if(p.operation==='scan')result.workspace=saveScreen(p.workspaceRoot,result,'persisted-unverified-cache',{beforeCommit});
- return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',selected:codes.length,
+ const cacheEvidence=stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
+  from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
+ return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',cacheEvidence,...(window?{window}:{}),selected:codes.length,
   accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
 }
-module.exports={snapshotInputs,runDiskOperation};
+module.exports={validCodes,snapshotInputs,runDiskOperation};

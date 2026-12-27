@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.

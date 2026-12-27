@@ -36,3 +36,21 @@ test('invalid date never reaches the configured calendar, even if its stub retur
  let calls=0;const c=harness({isOpen(){calls++;return true;}});
  assert.equal(c.isTradeDay(new Date(NaN)),false);assert.equal(calls,0);
 });
+
+test('2026 fallback matches all 365 civil dates and keeps the K-line gap audit aligned',()=>{
+ // https://www.sse.com.cn/disclosure/dealinstruc/closed/ · 2026 schedule.
+ // Use the checked-in independent research calendar as a test reference
+ // only. It confers no runtime trading permission.
+ const {sessions}=require('../config/research-calendar-2026.json');
+ const audit=fs.readFileSync(require.resolve('../_measure_kline_gap.py'),'utf8');
+ const closed=new Set(audit.match(/MARKET_HOLIDAYS = set\('''([\s\S]+?)'''/)[1].split(/\s+/));
+ const c=harness();
+ assert.equal(sessions.length,365);
+ const mismatch=sessions.filter(({date,open})=>c.isTradeDay(at(date))!==open).map(x=>x.date);
+ assert.deepEqual(mismatch,[]);
+ for(const {date,open} of sessions){
+  const d=at(date);
+  assert.equal(d.getDay()!==0&&d.getDay()!==6&&!closed.has(date),open,date);
+ }
+ for(const day of ['2026-01-02','2026-02-23','2026-09-25'])assert.equal(c.continuous(at(day)),false,day);
+});

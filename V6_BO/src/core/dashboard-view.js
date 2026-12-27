@@ -4,7 +4,7 @@ const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
 const {quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
-const {quoteNumbers,stockMeasurements,comparableConflict}=require('./stock-measurements');
+const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -376,7 +376,8 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
   if(old&&row.quoteAt<old.at)continue;
   const q=originalCardQuote(row,publishedAt,now);
   if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,row,q,conflict:false});continue;}
-  if(!q||!old.q||comparableConflict(q,old.q))old.conflict=true;
+  old.compare??=comparisonWitnesses(old.row);
+  if(!q||!old.q||old.compare(row))old.conflict=true;
   else if(q.receivedAt>old.q.receivedAt||q.receivedAt===old.q.receivedAt&&old.q.pct===null&&q.pct!==null){
    old.q=q;old.row=row;
   }

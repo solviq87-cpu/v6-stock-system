@@ -146,3 +146,56 @@ test('non-200 success codes and contradictory transport flags never generate a s
   const a=audit({asOf:now,snapshot:r});assert.equal(a.summary.attemptedExactRoutes,1);assert.equal(a.summary.successfulQuoteObservations,0);
  }
 });
+
+test('default diagnostic and parallel-market transports share provider cooldown without issuing a retry',async t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const stateDir=fs.mkdtempSync(path.join(os.tmpdir(),'quote-budget-'));
+ t.after(()=>fs.rmSync(stateDir,{recursive:true,force:true}));
+ const script=`
+ const assert=require('node:assert/strict');
+ let calls=0;
+ globalThis.fetch=async url=>{
+  calls++;
+  return new Response('',{status:url.includes('eastmoney')?429:403,headers:{'Retry-After':'120'}});
+ };
+ const {inspectPublicQuoteEndpoints:inspect}=require('./src/core/public-quote-endpoint-health');
+ const {createPublicMarket}=require('./src/core/public-market');
+ const {marketRequests}=require('./src/core/market-request-governor');
+ const {address}=require('./src/core/public-market');
+ (async()=>{
+  const params={code:'600519',clock:()=>Date.parse('2026-11-10T10:00:00+08:00')};
+  const em={...params,providers:['eastmoney']},tx={...params,providers:['tencent']};
+  assert.equal((await inspect(em)).providers[0].httpStatus,429);
+  await createPublicMarket(em).sync();
+  assert.equal(calls,1);
+  assert.ok(marketRequests.state(address('eastmoney',params.code)).cooldownLeftMs>60000);
+  await createPublicMarket(tx).sync();
+  const held=await inspect(tx);
+  assert.equal(calls,2);
+  assert.equal(held.providers[0].httpStatus,null);
+  assert.equal(held.providers[0].status,'cooldown');
+  assert.equal(held.providers[0].price,null);
+  assert.equal(held.canNotify,false);
+  const {probePublicQuotes}=require('./src/core/public-quote-probe');
+  const report=await probePublicQuotes({...params,providers:['eastmoney','tencent']});
+  assert.equal(calls,2);
+  for(const r of report.sources){
+   assert.equal(r.httpStatus,null);
+   assert.equal(r.failureKind,'cooldown');
+   assert.equal(r.status,'unavailable');
+  }
+  assert.ok(report.attempts.every(r=>r.retried===false));
+  // A diagnostic timing out behind another request cannot create a late wire attempt.
+  let release;
+  const active=marketRequests.run(address('sina',params.code),()=>new Promise(resolve=>{release=resolve;}));
+  const expired=await inspect({...params,providers:['sina'],timeoutMs:100});
+  assert.equal(expired.providers[0].status,'timeout');
+  release();await active;
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  assert.equal(marketRequests.state(address('sina',params.code)).queued,0);
+  assert.equal(calls,2);
+ })().catch(e=>{console.error(e);process.exitCode=1});
+ `;
+ require('node:child_process').execFileSync(process.execPath,['-e',script],{
+  cwd:path.resolve(__dirname,'..'),env:{...process.env,V6_MARKET_REQUEST_STATE_DIR:stateDir},stdio:'pipe',timeout:12000});
+});

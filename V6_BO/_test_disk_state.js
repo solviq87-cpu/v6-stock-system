@@ -39,7 +39,7 @@ function group(t) { console.log('\n── ' + t + ' ──'); }
 group('[1] 基础设施：写要原子、读要能识别坏文件');
 {
   ok('atomicWrite 是 tmp + rename（不存在半截文件的中间态）',
-    /function atomicWrite\(file, text\)[\s\S]{0,200}writeFileSync\(tmp[\s\S]{0,120}renameSync\(tmp, file\)/.test(SV));
+    /function atomicWrite\(file, text, onFailure\)[\s\S]{0,200}writeFileSync\(tmp[\s\S]{0,120}renameSync\(tmp, file\)/.test(SV));
   ok('atomicWrite 失败返回 false（调用方才有的判）', /return false;[\s\S]{0,60}\n\}/.test(SV));
   ok('readJsonSafe 解析失败会留档坏文件再返回 null',
     /\.corrupt-/.test(SV) && /function readJsonSafe/.test(SV));
@@ -47,7 +47,13 @@ group('[1] 基础设施：写要原子、读要能识别坏文件');
 
 group('[2] 四个 save 函数必须把落盘成败交回调用方');
 {
-  ok('saveCfg 返回成败', /const saveCfg = \(\) => \{[\s\S]{0,400}userConfigStore\.persist\(S.config\);[\s\S]{0,100}return true;[\s\S]{0,100}return _diskFail\('config\.json/.test(SV));
+  const cfgState={S:{config:{}},userConfigStore:{persist:()=>12},_diskFail:()=>false};
+  vm.runInNewContext(section('const saveCfg = () => {','\n};')+'\n};this.saveCfg=saveCfg;',cfgState);
+  ok('saveCfg 成功时返回 true 并写回版本',cfgState.saveCfg()===true&&cfgState.S.config.userSettingsRevision===12);
+  let cfgFailure='';
+  cfgState.userConfigStore.persist=()=>{throw Error('fixture write failed')};
+  cfgState._diskFail=tag=>{cfgFailure=tag;return false;};
+  ok('saveCfg 失败如实返回并保留已提交版本',cfgState.saveCfg()===false&&cfgFailure.startsWith('config.json')&&cfgState.S.config.userSettingsRevision===12);
   const accessContext={ACCESS_FILE:'private-fixture',accessSecret:{devices:{}},console:{error(){}}};
   let stored;
   accessContext.writePrivateSettings=(file, content)=>{stored={file,content};};
@@ -75,7 +81,7 @@ group('[2] 四个 save 函数必须把落盘成败交回调用方');
   ok('savePaper 权威提交异常返回 false并重载持久账户恢复内存',
     failed.result === false && failed.restored() === true && failed.failures() === 1 && failed.context.PAPER.pool.cash === 100);
   ok('落盘失败统一留痕 _diskFail（计次 + 说清后果）',
-    /function _diskFail\(tag\)[\s\S]{0,220}内存已改、磁盘未变/.test(SV));
+    /function _diskFail\(tag, publicationPreserved = false\)[\s\S]{0,400}内存已改、磁盘未变/.test(SV));
 }
 
 group('[3] 关键调用点必须检查返回值（不许写失败还回 ok:true）');
@@ -150,7 +156,7 @@ group('[4] 业务数据不许非原子写（写一半崩掉会留下截断文件
 group('[5] 行为验证：抠出 _diskFail 真跑（计次 + 文案都说清楚后果）');
 {
   const mN = SV.match(/const _diskFailN = \{\};/);   // 只用来确认源码里有这个计数器
-  const mF = SV.match(/function _diskFail\(tag\) \{[\s\S]*?\n\}/);
+  const mF = SV.match(/function _diskFail\(tag, publicationPreserved = false\) \{[\s\S]*?\n\}/);
   ok('_diskFail 可抠出', !!mN && !!mF);
   const logs = [], context = { console: { error: (...args) => logs.push(args.join(' ')) } };
   vm.createContext(context);
@@ -160,6 +166,7 @@ group('[5] 行为验证：抠出 _diskFail 真跑（计次 + 文案都说清楚�
   ok('同一个文件第二次失败会累加计数', (diskFail('config.json'), N['config.json'] === 2));
   ok('不同文件分开计数', (diskFail('paper.json'), N['paper.json'] === 1 && N['config.json'] === 2));
   ok('实际日志标明文件、累计次数与重启后丢失后果', logs.length === 3 && /config\.json（第 2 次）/.test(logs[1]) && /重启后这部分改动会丢失/.test(logs[2]));
+  ok('拒发的全A数据没有误报已发布',diskFail('all-market',true)===false&&logs[3].includes('未推进全A数据发布')&&!logs[3].includes('内存已改'));
   // 反证：不看返回值的旧写法，落盘失败时接口照样回成功
   let attempted = 0;
   const oldResult = (() => { const oldSave = () => { attempted++; return false; }; oldSave(); return { ok: true }; })();

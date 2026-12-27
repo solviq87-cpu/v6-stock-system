@@ -67,7 +67,7 @@ const commitSha = n => n.toString(16).padStart(40, '0');
 function smokeScript(index) {
   const lines = workflow('v6-per-commit-smoke.yml').split('\n');
   const starts = lines.flatMap((line, i) => line === '          script: |' ? [i] : []);
-  assert.equal(starts.length, 2);
+  assert.equal(starts.length, 3);
   let end = starts[index] + 1;
   while (end < lines.length && (lines[end].startsWith('            ') || !lines[end].trim())) end++;
   return lines.slice(starts[index] + 1, end).map(line => line.slice(12)).join('\n');
@@ -84,8 +84,8 @@ function rangeFixture(n, {merge = false, badFirstParent = false, missingSecondPa
   const outputs = {};
   const context = {repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},sha:after,payload:{before:created?'0'.repeat(40):before,after,forced,created}};
   const github = {rest:{repos:{compareCommits:async args=>{
-    assert.equal(args.base,before);assert.equal(args.head,after);assert.equal(args.per_page,100);assert.equal(args.page,1);
-    return {data:{status:nonforward?'diverged':'ahead',ahead_by:n,commits}};
+    assert.equal(args.base,before);assert.equal(args.head,after);assert.equal(args.per_page,100);assert.ok(args.page>=1&&args.page<=Math.ceil(n/100));
+    return {data:{status:nonforward?'diverged':'ahead',ahead_by:n,commits:commits.slice((args.page-1)*100,args.page*100)}};
   }}}};
   const core = {setOutput:(key,value)=>{outputs[key]=JSON.parse(value);},summary:{addRaw(){return this;},async write(){}}};
   return {globals:{context,github,core},outputs,expected:created?[after]:Array.from({length:n},(_,i)=>commitSha(i+1))};
@@ -96,11 +96,26 @@ test('a forward merge of 57 PR commits and its merge commit tests all 58 SHAs', 
   assert.deepEqual(x.outputs.shas,x.expected);
   assert.deepEqual(x.outputs.matrix.include,x.expected.map(sha=>({sha})));
 });
-test('ordinary push retains the 32-commit bound; verified merge capacity is 65', async()=>{
-  for(const [n,merge] of [[32,false],[65,true]]){
+test('ordinary push retains its 32-commit bound and direct merges paginate all introduced SHAs', async()=>{
+  for(const [n,merge] of [[32,false],[65,true],[66,true],[101,true],[256,true]]){
     const x=rangeFixture(n,{merge});await executeSmoke(0,x.globals);assert.deepEqual(x.outputs.shas,x.expected);
   }
-  for(const [n,merge] of [[33,false],[66,true]]) await assert.rejects(executeSmoke(0,rangeFixture(n,{merge}).globals),/nonforward-or-over-/);
+  for(const [n,merge] of [[33,false],[66,false],[101,false]]) await assert.rejects(executeSmoke(0,rangeFixture(n,{merge}).globals),/nonforward-or-over-/);
+});
+test('a direct merge above matrix capacity still requires all earlier SHA proofs',async()=>{
+  const x=rangeFixture(302,{merge:true});
+  await executeSmoke(0,x.globals);
+  assert.deepEqual(x.outputs.shas,[commitSha(302)]);
+  assert.equal(x.outputs.reuse,301);
+  for(const key of ['badFirstParent','missingSecondParent','incomplete','duplicate','nonforward','forced']){
+    await assert.rejects(executeSmoke(0,rangeFixture(302,{merge:true,[key]:true}).globals));
+  }
+  const s=workflow('v6-per-commit-smoke.yml');
+  assert.match(s,/needs: \[select, smoke, merge-history\]/);
+  assert.match(s,/needs.select.outputs.reuse == '0' \|\| needs.merge-history.result == 'success'/);
+  const prior=s.split('  merge-history:')[1].split('  smoke:')[0];
+  assert.match(prior,/verifyMergeHistory/);
+  assert.doesNotMatch(prior,/: write|secrets\./);
 });
 test('large non-direct merges, truncated ranges, duplicate SHAs and unsafe pushes fail closed',async()=>{
   for(const opts of [{merge:true,badFirstParent:true},{merge:true,missingSecondParent:true},{merge:true,incomplete:true},{merge:true,duplicate:true},{merge:true,nonforward:true},{merge:true,forced:true}]){
@@ -113,13 +128,23 @@ test('a new ref validates only its exact head, not unrelated historical ancestor
 function publisherFixture(n, missing = false) {
   const shas=Array.from({length:n},(_,i)=>commitSha(i+1)), statuses=[];
   const jobs=shas.filter((_,i)=>!missing||i!==0).map(sha=>({name:'per-sha-'+sha,status:'completed',conclusion:'success'}));
-  const globals={setTimeout:fn=>queueMicrotask(fn),context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},process:{env:{COVERAGE_SHAS:JSON.stringify(shas),GITHUB_RUN_ATTEMPT:'1'}},github:{rest:{actions:{listJobsForWorkflowRunAttempt:async()=>({data:{total_count:jobs.length,jobs}})},repos:{createCommitStatus:async args=>{statuses.push(args);}}}},core:{summary:{addRaw(){return this;},async write(){}}}};
+  const globals={setTimeout:fn=>queueMicrotask(fn),context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},process:{env:{COVERAGE_SHAS:JSON.stringify(shas),GITHUB_RUN_ATTEMPT:'1'}},github:{rest:{actions:{listJobsForWorkflowRunAttempt:async({page})=>({data:{total_count:jobs.length,jobs:jobs.slice((page-1)*100,page*100)}})},repos:{createCommitStatus:async args=>{statuses.push(args);}}}},core:{summary:{addRaw(){return this;},async write(){}}}};
   return {globals,shas,statuses};
 }
 test('merge-size publisher requires and records one successful job per SHA',async()=>{
-  const x=publisherFixture(65);await executeSmoke(1,x.globals);
+  const x=publisherFixture(65);await executeSmoke(2,x.globals);
   assert.equal(x.statuses.length,65);assert.deepEqual(x.statuses.map(s=>s.sha),x.shas);assert.ok(x.statuses.every(s=>s.state==='success'&&s.context==='v6/per-commit-smoke'));
-  const missing=publisherFixture(58,true);await assert.rejects(executeSmoke(1,missing.globals),/per-sha-smoke-failed:1/);
+  const missing=publisherFixture(58,true);await assert.rejects(executeSmoke(2,missing.globals),/per-sha-smoke-failed:1/);
   assert.equal(missing.statuses.length,58);assert.equal(missing.statuses[0].state,'failure');
-  const tooMany=publisherFixture(66);await assert.rejects(executeSmoke(1,tooMany.globals),/invalid-coverage-targets/);assert.equal(tooMany.statuses.length,0);
+  for(const count of [66,100,101,256]){
+    const y=publisherFixture(count);await executeSmoke(2,y.globals);
+    assert.deepEqual(y.statuses.map(s=>s.sha),y.shas);
+    assert.ok(y.statuses.every(s=>s.state==='success'));
+  }
+  const repeat=publisherFixture(101);repeat.globals.process.env.COVERAGE_SHAS=JSON.stringify([...repeat.shas,repeat.shas[0]]);
+  await assert.rejects(executeSmoke(2,repeat.globals),/invalid-coverage-targets/);assert.equal(repeat.statuses.length,0);
+  const incomplete=publisherFixture(120);
+  incomplete.globals.github.rest.actions.listJobsForWorkflowRunAttempt=async({page})=>({data:{total_count:120,jobs:page===1?Array.from({length:100},()=>({})):[]}});
+  await assert.rejects(executeSmoke(2,incomplete.globals),/job-records-not-complete/);
+  assert.equal(incomplete.statuses.length,0);
 });

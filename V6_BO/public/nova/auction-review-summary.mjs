@@ -1,0 +1,101 @@
+function arMedian(arr) {
+  const v = (arr || []).filter(x => Number.isFinite(x)).map(Number).sort((a, b) => a - b);
+  const n = v.length; if (!n) return null;
+  const m = n >> 1; return n % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+// 小数收益率 → 百分比串（null/非法 → '—'，⛔ 不显示 0.00% 冒充有数据）
+function arPctFmt(x) {
+  if (!Number.isFinite(x)) return '—';
+  const v = Number(x);
+  return (v > 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+}
+// 条目徽章 / 详情弹窗共用的一对（⛔ 同一概念只许这一份实现，两边都调它）；
+// 「高」= 日内口径（次日盘中高点），「收」= 持股口径（次日收盘）。
+function arOutcomeBadges(o) {
+  if (!o || o.pending) return '<span class="muted">次日待生成</span>';
+  const hi = o.nd_limit ? '<span class="tag" style="background:#ffe3e3;color:#c92a2a">高·触板</span>'
+    : o.nd_p3 ? '<span class="tag" style="background:#fff3bf;color:#92400e">高·+3%</span>'
+    : o.nd_p3 !== false ? '<span class="muted">高·?</span>'
+    : '<span class="tag" style="background:#f1f3f5;color:#868e96">高·&lt;3%</span>';
+  const cp = (!Number.isFinite(o.closePct)) ? null : Number(o.closePct);
+  const cl = cp == null ? '<span class="muted">收·?</span>'
+    : cp >= 0.03 ? '<span class="tag" style="background:#ffe3e3;color:#c92a2a">收·+3%</span>'
+    : cp === 0 ? '<span class="muted">收·平</span>'
+    : cp > 0 ? '<span class="tag" style="background:#fff0f0;color:#c92a2a">收·涨</span>'
+    : '<span class="tag" style="background:#e6fcf5;color:#087f5b">收·跌</span>';
+  return hi + cl;
+}
+// 双口径聚合头（items = /api/auction-log 的 r.items，每项带 outcome）。
+// 纯函数、不碰 DOM —— 守门 _test_auction_review.js 直接 eval 真跑（⛔ 别引入 esc/sign/cls 等
+// 文件内其他符号，沙箱没有它们，一引就整段 ReferenceError）。
+function arAggregate(items) {
+  const rows = Array.isArray(items) ? items : [];
+  const list = rows.filter(x=>x?.outcome && x.tier!=='sub');
+  const secondary = rows.filter(x=>x?.tier==='sub').length;
+  const rs = list.filter(x => !x.outcome.pending).filter(({outcome:o})=>
+    o.pending===false && typeof o.nd_limit==='boolean' && typeof o.nd_p3==='boolean' &&
+    Number.isFinite(o.closePct) && Number.isFinite(o.highPct) && o.highPct>=o.closePct);   // 只统计已出次日结果的
+  const n = rs.length;
+  const ds = list.map(x => typeof x.date==='string'?x.date:'').filter(d => /^\d{8}$/.test(d)).sort();
+  const md = d => (d && d.length === 8) ? d.slice(4, 6) + '-' + d.slice(6, 8) : (d || '-');
+  const win = ds.length ? md(ds[0]) + ' ~ ' + md(ds[ds.length - 1]) : '-';
+  let h = '<div style="border:1px solid var(--line,#e5e8ec);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface2,var(--card,#fff))">';
+  h += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><b>🎯 聚合口径</b><span style="font-size:12px;color:#c92a2a">日内型信号 · 冲高兑现，非次日持股依据</span></div>';
+  h += '<div class="muted" style="font-size:11.5px;margin:3px 0 8px">窗口 ' + win + ' 共 ' + list.length + ' 条留档，其中 ' + n + ' 条已出次日结果（T+1 收盘后可见；未出结果的不计入、不按 0 命中算）' + (n > 0 && n < 10 ? ' · ⚠ 样本 &lt;10，比率噪声大' : '') + '</div>';
+  if(secondary)h+='<p>次强档另列 '+secondary+' 条，不进入强势池分母。</p>';
+  if(!rows.length)h+='<p>未取得竞价留档，不能判断当天是否有命中。</p>';
+  // ⛔ dz+ 轮（决策表 D9）：必须写明样本来源 —— 这些票是「每日 09:25 竞价强势池」，
+  //    不是全市场。不写这一句，读者会把「强势池命中率」当成「全市场竞价命中率」放大解读。
+  h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 8px">样本来源：每日 09:25 竞价强势池，<b>不是全市场基线</b> —— 比率只在这批票内部可比。</div>';
+  // ⛔ dz+ 轮（决策表 D3）：prob 档小表改成「prob 档 vs 当日封板率」。
+  //    原因：prob 预测的是**信号日当天封板**（§8bis），而次日结果 T+1 才有 ——
+  //    原来把「次日最高≥3% / 收盘中位」摆在 prob 档旁边，两个不同语义并排，
+  //    读者必然理解成「prob 准不准」，等于用错口径检验模型。
+  //    ⛔ 当日口径**不依赖次日结果**：只要信号日 K 线在（收盘+前收）就能判，
+  //       所以这张表用 list 而不是 rs —— 否则 T+1 收盘前整张表消失，白等一天。
+  //    ⛔ sameDayLimit=null 是「判不出」（缺前收/缺信号日K线），单列计数、不进分母。
+  const sd = list.filter(x => typeof x.outcome.sameDayLimit==='boolean');
+  const sdUnknown = list.length - sd.length;
+  const probTable = () => {
+    const BK = [[0, 40, '&lt;40'], [40, 50, '40-49'], [50, 60, '50-59'], [60, 70, '60-69'], [70, 80, '70-79'], [80, Infinity, '80+']];
+    let rows = '';
+    for (const b of BK) {
+      const g = sd.filter(x => { const p = Number(x.prob); return Number.isFinite(x.prob) && p>=0 && p<=100 && p >= b[0] && p < b[1]; });
+      if (!g.length) { rows += '<tr><td>' + b[2] + '</td><td class="muted">0</td><td class="muted">—</td><td class="muted">—</td></tr>'; continue; }
+      const hit = g.filter(x => x.outcome.sameDayLimit === true).length;
+      rows += '<tr><td>' + b[2] + '</td><td>' + g.length + '</td><td>' + hit + '</td><td><b>' + (hit / g.length * 100).toFixed(0) + '%</b></td></tr>';
+    }
+    const noProb = sd.filter(x => !Number.isFinite(x.prob) || x.prob<0 || x.prob>100).length;
+    let t = '<div class="muted" style="font-size:11px;margin:9px 0 3px">prob 档位 vs 当日封板（<b>同口径</b>：prob 就是「当日封板」的预测值，所以这里拿它检验 prob；当日封板＝收盘价达涨停价，严口径）'
+      + (noProb ? ' · ' + noProb + ' 条 prob 未记录不计入' : '')
+      + (sdUnknown ? ' · ' + sdUnknown + ' 条判不出当日封板（缺前收或信号日K线）不计入' : '') + '</div>';
+    t += '<table style="width:100%;max-width:440px;border-collapse:collapse;font-size:12px"><tr class="muted"><td>prob 档位</td><td>n</td><td>当日封板</td><td>封板率</td></tr>' + rows + '</table>';
+    return t;
+  };
+  if (!n) {
+    h += '<div class="muted" style="font-size:12px">暂无已出次日结果的样本——两个「次日」口径要等 T+1 收盘后才有；下面这张表看的是<b>当日封板</b>，不受影响。</div>' + probTable() + '</div>';
+    return h;
+  }
+  const cnt = f => rs.filter(f).length;
+  const hiP3 = cnt(x => x.outcome.nd_p3), hiLim = cnt(x => x.outcome.nd_limit);
+  const clP3 = cnt(x => { const c = Number(x.outcome.closePct); return isFinite(c) && c >= 0.03; });
+  const clDn = cnt(x => { const c = Number(x.outcome.closePct); return isFinite(c) && c < 0; });
+  const med = arMedian(rs.map(x => x.outcome.closePct));
+  const p1 = k => (k / n * 100).toFixed(1) + '%';
+  const cmed = med == null ? '' : (med > 0 ? 'up' : med < 0 ? 'down' : '');
+  h += '<div style="display:flex;flex-wrap:wrap;gap:8px">';
+  h += '<div style="flex:1;min-width:230px;padding:8px 10px;border:1px solid var(--line,#e5e8ec);border-radius:8px">'
+    + '<div class="muted" style="font-size:11px">日内口径 · 看次日盘中高点（冲高兑现）</div>'
+    + '<div style="margin-top:5px;font-size:13px">最高≥+3% <b style="color:#c92a2a">' + p1(hiP3) + '</b> <span class="muted">(' + hiP3 + '/' + n + ')</span></div>'
+    + '<div style="margin-top:3px;font-size:13px">最高触板 <b>' + p1(hiLim) + '</b> <span class="muted">(' + hiLim + '/' + n + ')</span></div></div>';
+  h += '<div style="flex:1;min-width:230px;padding:8px 10px;border:1px solid var(--line,#e5e8ec);border-radius:8px">'
+    + '<div class="muted" style="font-size:11px">持股口径 · 看次日收盘（过夜说话）</div>'
+    + '<div style="margin-top:5px;font-size:13px">收盘≥+3% <b>' + p1(clP3) + '</b> <span class="muted">(' + clP3 + '/' + n + ')</span> · 收跌 <b style="color:#0ca678">' + p1(clDn) + '</b> <span class="muted">(' + clDn + '/' + n + ')</span></div>'
+    + '<div style="margin-top:3px;font-size:13px">收盘中位收益 <b class="' + cmed + '">' + arPctFmt(med) + '</b></div></div>';
+  h += '</div>';
+  h += probTable();
+  h += '</div>';
+  return h;
+}
+
+export {arAggregate,arOutcomeBadges};

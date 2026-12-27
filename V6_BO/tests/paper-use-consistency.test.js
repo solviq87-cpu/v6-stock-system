@@ -51,3 +51,21 @@ test('15-second boundary and cross-day rejection stay identical across consumers
  c.S.stocks=[quote({quoteAt:midnight-1000,receivedAt:midnight})];
  assert.equal(c.paperPxFresh('600000'),0);assert.equal(c.paperAuthorityQuotes()['600000'],undefined);
 });
+
+test('known non-executable rows skip valuation work, permitted rows always recheck original time and flags',()=>{
+ const {c,clock}=harness(),load=c.require,seen=[];
+ c.require=id=>{
+  const api=load(id);
+  return !id.endsWith('quote-observation-view')?api:{...api,quoteUseEligibility(row,now){
+   seen.push(row.code);return api.quoteUseEligibility(row,now);
+  }};
+ };
+ const live=quote({quoteAt:epoch-15000}),denied=quote({code:'600001',canTrade:false});
+ c.S.stocks=[live,denied,quote({code:'600002',canTrade:1}),quote({code:'600003',sourceConflict:true})];
+ c.S.lastPx.set('600004',{wireQuote:quote({code:'600004',volume:null})});
+ const result=c.paperAuthorityQuotes();
+ assert.deepEqual(seen,['600004','600000','600003']);
+ assert.deepEqual(Object.keys(result),['600000']);
+ assert.equal(result['600000'].riskContext.marks['600004'],10);
+ clock(epoch+1);assert.deepEqual(Object.keys(c.paperAuthorityQuotes()),[]);
+});

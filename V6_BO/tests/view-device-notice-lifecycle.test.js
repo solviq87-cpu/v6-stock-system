@@ -128,3 +128,30 @@ test('an observed device-notice invalidation remains denied when old state is re
   const f=fixture();f.request();const guard=f.jobs[0].opts.beforeSend,it=f.c.accessSecret.view.pending[f.id];
   it.state='superseded';assert.equal(guard().ok,false);it.state='pending';assert.equal(guard().ok,false);
 });
+
+test('pending decisions must explicitly name exactly one boolean outcome',()=>{
+ assert.equal(fixture().call('/api/lock/pending-approve',null).ok,false);
+ for(const allow of [undefined,null,'false',1,0,{},[]]){
+  const f=fixture();f.request();
+  const r=f.call('/api/lock/pending-approve',{req:f.id,allow});
+  assert.equal(r.ok,false);assert.equal(f.c.accessSecret.view.pending[f.id].state,'pending');
+  assert.equal(Object.keys(f.c.accessSecret.view.devices).length,0);
+  assert.equal(f.approve(false).state,'denied');
+ }
+});
+
+test('shared addresses never join distinct applications or transfer an uncollected approval',()=>{
+ const f=fixture();f.request();
+ const original=f.id;
+ const second=f.request('isolated-second');
+ assert.ok(second.req!==original);
+ f.id=original;assert.equal(f.status().state,'gone');f.id=second.req;
+ assert.equal(f.c.accessSecret.view.pending[original].state,'superseded');
+ assert.equal(f.approve(true).state,'allowed');
+ const third=f.request('isolated-third');
+ assert.ok(third.req!==second.req);
+ assert.equal(f.c.accessSecret.view.pending[third.req].state,'pending');
+ assert.equal(f.c.accessSecret.view.pending[second.req].state,'allowed');
+ const repeated=f.request('isolated-third');
+ assert.ok(repeated.req===third.req);
+});

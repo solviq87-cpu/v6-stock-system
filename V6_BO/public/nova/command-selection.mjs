@@ -418,7 +418,10 @@ export function createCommandSelection(ctx) {
       const r=reply.result,removed=r?.removed??[];
       if(!reply.ok||r?.researchOnly!==true||r.canTrade!==false||!Array.isArray(r.templates)||r.templates.length>50||
         !Array.isArray(removed)||removed.length>2000||removed.some(t=>!templateId(t)||!revisionValid(t)))throw Error('共享模板合同无效');
-      shared=r.templates.filter(t=>typeof t.raw==='string'&&parseSelectionCommand(t.raw).ok&&revisionValid(t));
+      if(r.templates.some(t=>!templateId(t)||typeof t.raw!=='string'||!parseSelectionCommand(t.raw).ok||!revisionValid(t))||
+        new Set([...r.templates,...removed].map(t=>t.id)).size!==r.templates.length+removed.length)
+        throw Error('共享模板身份、内容或版本异常，请核对原档案');
+      shared=r.templates;
       removedTemplates=removed;sharedReady=true;
       // The authoritative read replaces stale device-local shortcuts.
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
@@ -456,8 +459,10 @@ export function createCommandSelection(ctx) {
       if(!templateAllowed()||turn!==templateTurn)return;
       const reply=await ctx.api('/api/research/evidence-workbench',{method:'POST',body:{action:'save-template',raw:q.raw,expectedRevision,requestId:requestId()},signal:ctx.signal});
       if(!templateAllowed()||turn!==templateTurn)return;
-      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false)throw Error('保存回执未核验');
-      if(await readShared())sharedStatus.textContent='已取得服务器持久化回执；另一设备可读取。';
+      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false||!templateId(reply.result)||
+        reply.result.revision!==expectedRevision+1)throw Error('保存回执未核验');
+      if(await readShared())sharedStatus.textContent=shared.some(t=>t.id===reply.result.id&&t.raw===q.raw&&t.revision===reply.result.revision)
+        ?'已取得服务器持久化回执；另一设备可读取。':'保存回执与当前列表不同，请核对另一设备的修改。';
     }catch(error){if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
     finally{busyState(false);}
   },'quiet');save.disabled=!templateAllowed();
@@ -475,7 +480,8 @@ export function createCommandSelection(ctx) {
       shared=shared.filter(t=>t.id!==template.id);
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
       paintSaved();
-      if(await readShared())sharedStatus.textContent='已删除共享模板；另一设备重新读取后同步，原审计记录保留。';
+      if(await readShared())sharedStatus.textContent=removedTemplates.some(t=>t.id===template.id&&t.revision===reply.result.revision)
+        ?'已删除共享模板；另一设备重新读取后同步，原审计记录保留。':'删除回执与当前列表不同，请核对另一设备的修改。';
     }catch(error){if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
     finally{busyState(false);}
   }

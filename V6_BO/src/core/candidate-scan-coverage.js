@@ -306,8 +306,8 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
-function quantUniverse(rows,now){
- const {quoteObservationView,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+function quantUniverse(rows,now,{live=false}={}){
+ const {quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
@@ -322,6 +322,8 @@ function quantUniverse(rows,now){
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
   const q=quoteObservationView(row,now);
+  if(live&&(q.quoteStatus!=='recent-unverified'||q.missingReason!==null||q.receivedAt===null||
+       !quoteSourceAllowsUse(row)||q.tradeDate!==day)){counts.invalidQuote++;continue;}
   if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
     q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
     row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||

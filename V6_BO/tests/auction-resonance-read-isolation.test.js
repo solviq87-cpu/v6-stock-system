@@ -122,8 +122,8 @@ test('L01 quant cache cannot return a different stock publication as the current
  const original=/async function quantPicksScan\(opts = \{\}\) \{[\s\S]*?\n\}\n/.exec(server);assert.ok(original);
  const previous=[{code:'000001',price:10}],S={stocks:previous,stocksAt:now-1000,stocksVersion:'a'.repeat(64)};
  class Clock extends Date{static now(){return now;}}
- const cache={ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
- const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,_quantPicksCache:cache});
+ const cache={day:'20261109',live:true,validUntil:now+1000,ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
+ const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,marketDisplaySession:()=>({trading:true,day:'20261109'}),_quantPicksCache:cache});
  assert.equal((await scan({max:1})).items[0].price,10);
  S.stocks=[{code:'000001',price:11}];S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);cache.busy=true;
  const stale=await scan({max:1});assert.equal(stale.status,'computing');assert.equal(stale.items.length,0);

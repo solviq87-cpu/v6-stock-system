@@ -31,3 +31,18 @@ test('孤儿证据参数被拒绝，缺失离线输入结构化失败而非崩�
  const r=runPreflight({historyPath:path.join(d,'nope.json'),outputRoot:path.join(d,'runs')});
  assert.equal(r.offlineRuntime.verified,false);assert.equal(r.codeChecksPassed,false);assert.equal(r.productionReady,false);
 });
+
+test('C35 rejects missing, ambiguous or stale selection without enqueuing the pending batch',async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');
+ const fixture=await createFixture({count:0});t.after(()=>fixture.close());
+ const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+ const file='isolated.md',url='/api/release/publish';
+ fs.writeFileSync(path.join(fixture.tmp,'release_box_sync.json'),JSON.stringify({requests:[{file,status:'pending'},{file:'old.md',status:'verified'}]}));
+ for(const payload of [{},{files:[]},{files:42},{files:[file,file]},{files:['']},{files:['old.md']},{files:['absent.md']},{files:[file],force:'false'}]){
+  const result=await fixture.request(url,'POST',payload);
+  assert.equal(result.body.ok,false);
+  assert.notEqual(result.body.queued,true);
+ }
+ const dir=path.join(fixture.tmp,'release_command.d');
+ assert.deepEqual(fs.existsSync(dir)?fs.readdirSync(dir):[],[]);
+});

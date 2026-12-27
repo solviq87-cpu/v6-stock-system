@@ -18,8 +18,8 @@ function store(t) {
     if (blocked && to === file) throw Object.assign(new Error('isolated rename error'), {code:'EACCES'});
     return fs.renameSync(from, to);
   };
-  function open() {
-    return createHoldings({dir, path, fs:io, S:{stocks:[], klines:new Map()}, em:{}, sseSend(){}, sseSendEdit(){},
+  function open(extra={}) {
+    return createHoldings({...extra,dir, path, fs:io, S:{stocks:[], klines:new Map()}, em:extra.em||{}, sseSend(){}, sseSendEdit(){},
       pushAll(){assert.fail('fixture must not send notifications');}});
   }
   return {dir, file, open, setBlocked(value){blocked = value;}};
@@ -85,4 +85,68 @@ test('两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘�
   assert.deepEqual(selected.items.map(i=>i.code), ['600000']);
   assert.equal((await f.request(watch,'POST',{code:'600000',enabled:false},f.viewerToken)).body.ok, false);
   assert.deepEqual((await f.request(watch, 'GET', null, second.token)).body.items, selected.items);
+});
+
+test('快速锁仓仅采用同股有效未复权报价，重启保留来源，改成本不再沿用原报价', async t => {
+  const f=store(t), now=Date.parse('2026-12-17T10:15:00+08:00');
+  const code='600001', entry={code,shares:100};
+  const valid={code,price:10.01,quoteSource:'tencent',quoteAt:now-15000,receivedAt:now-50,canTrade:true,priceBasis:'unadjusted'};
+  let rows;
+  let calls=0;
+  const closed=f.open({isTradingTime:()=>false,em:{fetchBatchSnapshot:async()=>{calls++;return [valid];}}});
+  assert.equal((await closed.lock(entry)).ok,false);
+  assert.equal(calls,0);
+  const closing=f.open({isTradingTime:()=>calls++===0,nowDate:()=>new Date(now),em:{fetchBatchSnapshot:async()=>[valid]}});
+  assert.equal((await closing.lock(entry)).ok,false);
+  assert.equal(calls,2);
+  const book=f.open({isTradingTime:()=>true,nowDate:()=>new Date(now),em:{fetchBatchSnapshot:async()=>rows}});
+  for(const invalid of [[],[valid,valid],...[{code:'600002'},{quoteAt:now-15001},{receivedAt:null},
+    {quoteAt:now+1},{priceBasis:'qfq'},{priceBasis:undefined},{sourceConflict:true},{canTrade:false},
+    {suspended:true},{tradeStatus:'halted'},{price:-5},{quoteSource:''}].map(p=>[{...valid,...p}])]){
+    rows=invalid;
+    assert.equal((await book.lock(entry)).ok,false,JSON.stringify(rows));
+    assert.equal(book.raw.items.length,1);
+    assert.deepEqual(book.ops(10),[]);
+  }
+  rows=[{...valid,code:'600002',price:22},valid];
+  assert.equal((await book.lock(entry)).ok,true);
+  const reopened=f.open(), item=reopened.raw.items.find(x=>x.code===code);
+  assert.equal(item.cost,10.01);
+  const {canTrade,...expected}=valid;
+  assert.deepEqual(item.costObservation,{...expected,observedAt:now});
+  assert.equal((await reopened.lock({code,shares:300})).ok,true);
+  assert.equal(item.shares,300);
+  assert.equal(item.cost,10.01);
+  reopened.update(code,{cost:10.01,note:'保留'});
+  assert.ok(item.costObservation);
+  reopened.update(code,{cost:11});
+  assert.equal(f.open().raw.items.find(x=>x.code===code).costObservation,undefined);
+});
+
+test('待价期间已有同股申报时沿用申报成本，不重复建仓或误记数量',async t=>{
+  const f=store(t), code='600002';
+  let finish;
+  const book=f.open({isTradingTime:()=>true,em:{fetchBatchSnapshot:()=>new Promise(resolve=>{finish=resolve;})}});
+  const pending=book.lock({code,shares:300});
+  book.add({code,shares:100,cost:23});
+  finish([]);
+  assert.equal((await pending).ok,true);
+  const rows=f.open().raw.items.filter(x=>x.code===code);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].cost,23);
+  assert.equal(rows[0].shares,300);
+  assert.equal(book.ops(10).find(x=>x.act==='lock').beforeCount,2);
+});
+
+test('不完整的数值不能把资金或风险边界清零，合法零值与局部更新保留',t=>{
+  const f=store(t),book=f.open(),seed=structuredClone(book.raw);
+  for(const v of [null,[],{},'8x','',false,NaN,Infinity]){
+    assert.equal(book.setCapital(v).ok,false);
+    assert.equal(book.setThresholds({capital:12,stopPct:v}).ok,false);
+  }
+  assert.equal(book.setThresholds({maxPosPct:101}).ok,false);
+  assert.deepEqual(book.raw,seed);
+  assert.equal(book.setCapital(0).ok,true);
+  assert.equal(book.setThresholds({takePct:0}).ok,true);
+  assert.deepEqual(f.open().raw,{...seed,capital:0,takePct:0});
 });

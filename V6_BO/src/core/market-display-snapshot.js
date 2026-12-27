@@ -12,7 +12,7 @@ const dense=value=>Array.isArray(value)&&Array.from(value,(v,i)=>Object.hasOwn(v
 const validField=(key,value)=>ARRAY_FIELDS.has(key)?dense(value):key==='stocksAt'||key==='sectorsAt'?typeof value==='number'&&Number.isFinite(value)&&value>0:key==='idxRt'?!!value&&dense(value.items):true;
 const forbidden = /secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private/i;
 const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canExecute','canTrain','autoPromotion']);
-const {quoteSnapshotFields}=require('./quote-observation-view');
+const {snapshotSourceConflict}=require('./quote-observation-view');
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=8e15;
 // Display-only identity, inherited from the original durable universe publisher.
 // Never attach an unrelated in-memory generation to a restored receipt time.
@@ -54,7 +54,7 @@ function invalidIdentity(row){
  const fakeSource=typeof row.quoteSource==='string'&&(/simulat/i.test(row.quoteSource)||
    /(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic|demo)(?:$|[-_:/\.\s])/i.test(row.quoteSource));
  return adverseIdentityDeclaration(row)||adverseIdentityDeclaration(row.quality,true)||adverseIdentityDeclaration(row.feed,true)||fakeSource||
-  quoteSnapshotFields(row).sourceConflict===true||
+  snapshotSourceConflict(row)||
   row.quoteAt!=null&&row.vendorQuoteAt!=null&&row.quoteAt!==row.vendorQuoteAt||
   row.tradeDate!=null&&normalizedDay(row.tradeDate)===null;
 }

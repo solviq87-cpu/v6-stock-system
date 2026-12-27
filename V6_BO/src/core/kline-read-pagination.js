@@ -2,7 +2,7 @@
 // Strict historical cursor: end is an EXCLUSIVE China trading-date cutoff.
 // Date cursor is not a provider quote timestamp. No market requests or orders.
 function dateKey(x){
- const s=typeof x==='string'?x.replace(/-/g,''):'';
+ const s=typeof x==='string'&&/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(x)?x.replace(/-/g,''):'';
  return /^\d{8}$/.test(s)?s:'';
 }
 function validCursor(s){
@@ -15,8 +15,8 @@ function validCursor(s){
 function paginateKlineRows(rows,{n=60,end=''}={}){
  if(!Array.isArray(rows))throw Error('历史K线必须是数组');
  const limit=Math.max(20,Math.min(240,Number(n)||60));
- const cutoff=end==null||end===''?'':dateKey(end);
- if(end!=null&&end!==''&&!validCursor(cutoff))throw Error('K线结束日期必须是有效YYYYMMDD');
+ const cutoff=parseCursor(end);
+ if(cutoff===null)throw Error('K线结束日期必须是有效YYYYMMDD');
  // klineRows returns chronological rows. Refuse malformed ordering rather than
  // leaking future bars into earlier pages or silently duplicating sessions.
  let prev='';
@@ -45,4 +45,9 @@ function paginateKlineRows(rows,{n=60,end=''}={}){
  return {rows:page,n:page.length,asOf:page.at(-1)?.date||null,
   hasMore,nextEnd:hasMore?dateKey(page[0].date):null};
 }
-module.exports={paginateKlineRows};
+function parseCursor(value){
+ if(value==null||value==='')return '';
+ const key=dateKey(value);
+ return validCursor(key)?key:null;
+}
+module.exports={paginateKlineRows,parseCursor};

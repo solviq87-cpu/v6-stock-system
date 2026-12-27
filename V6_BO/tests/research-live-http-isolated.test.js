@@ -155,6 +155,14 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
   const huge=await request(p,'/api/research/scan','POST',{stocks:[],padding:'x'.repeat(2*1024*1024)},token);
   assert.equal(huge.body?.ok,false);checks++;
   const disk=await request(p,'/api/research/disk-scan','POST',{},token);assert.equal(disk.body?.ok,false);checks++;
+  for(const [endpoint,params] of [
+    ['cache-scan',{codes:[]}],['cache-scan',{codes:[['000586']]}],
+    ['cache-ledger',{codes:['000586','002045'],limit:1}],['cache-ledger',{limit:'1'}],
+    ['disk-scan',{codes:'000586'}],['disk-ledger',{codes:null}],['disk-save',{codes:[['000586']]}]
+  ]){
+    const bad=await request(p,'/api/research/'+endpoint,'POST',params,token);
+    assert.equal(bad.body.ok,false);assert.match(bad.body.error,/范围无效/);checks++;
+  }
   // In cloud mode untrusted XFF must not reset the per-IP auth failure count.
   // Wrong authorization codes do not require or disclose user secrets.
   for(let i=0;i<10;i++){

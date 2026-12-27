@@ -288,6 +288,7 @@ module.exports = function createHoldings(dep) {
     if (hit) { // 已存在按加仓处理：加权平均成本
       const oldCost = num(hit.cost) * num(hit.shares);
       hit.shares = num(hit.shares) + shares;
+      delete hit.costObservation;
       hit.cost = +((oldCost + cost * shares) / hit.shares).toFixed(4);
       if (o.note) hit.note = String(o.note).slice(0, 60);
       if (tags.length) hit.tags = normTags([...(hit.tags || []), ...tags]);
@@ -322,6 +323,16 @@ module.exports = function createHoldings(dep) {
     const shares = num(o.shares);
     if (shares <= 0) return { ok: false, error: '仓位（股数）须大于0' };
     const tags = normTags(o.tags);
+    // Only a new declaration needs a quote. Re-read after I/O so a concurrent
+    // addition retains its own cost and the operation history has the right scope.
+    let snap;
+    if (!HOLD.items.some(x => x.code === code)) {
+      if (dep.isTradingTime?.() !== true) return {ok:false,error:'当前无法确认处于交易时段，请手动填写成本价。'};
+      let rows;
+      try { rows = await em.fetchBatchSnapshot([code]); } catch {}
+      const matching = Array.isArray(rows) ? rows.filter(x => x?.code === code) : [];
+      if (matching.length === 1) snap = matching[0];
+    }
     const before = HOLD.items.slice();
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) {
@@ -334,34 +345,16 @@ module.exports = function createHoldings(dep) {
       commit('lock', before, HOLD.items, { addedCodes: [] });
       return { ok: true, msg: `🔒 ${hit.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
     }
-    // 新建：先取一次现价当成本基准
-    let price = 0, nm = '';
-    try {
-      const snaps = await em.fetchBatchSnapshot([code]);
-      const s = (snaps || [])[0];
-      price = num(s && s.price); nm = (s && s.name) || '';
-    } catch {}
-    if (!price) { const st = S.stocks.find(s => s.code === code); price = num(st && st.price); nm = nm || (st && st.name) || ''; }
-    if (!price) return { ok: false, error: '取不到该股现价，请稍后再试（或先填成本价正常建仓）' };
-    // ⛔ 2026-10-07 修：**判空与写入之间隔着一次 await**（上面拉现价）= 典型 TOCTOU。
-    //    这段窗口里「线上→本地对账」可能已经把同一只票补进来（addRemoteItem 只在补的那一刻查重，
-    //    看不见本机这条在途的新建），于是同一只票在持仓里出现两条 —— 面板上看是两只一模一样的票，
-    //    删掉一只还剩一只，改一只另一只不动，用户只能干瞪眼。
-    //    实测 _test_hold2.js 偶发「锁仓生效（3/2）」就是它：等现价那几秒里 300750 被补录了一次。
-    //    addItem 那条路径是同步的（判空与 push 之间没有 await），所以只有这里需要补这一道。
-    const again = HOLD.items.find(x => x.code === code);
-    if (again) {
-      again.shares = shares;
-      again.locked = true;
-      if (o.mute != null) again.mute = !!o.mute;
-      if (tags.length) again.tags = normTags([...(again.tags || []), ...tags]);
-      if (o.note) again.note = String(o.note).slice(0, 60);
-      again.updatedAt = Date.now();
-      commit('lock', before, HOLD.items, { addedCodes: [] });
-      return { ok: true, msg: `🔒 ${again.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
+    const observedAt = _nowDate().getTime();
+    if (!snap || dep.isTradingTime?.() !== true || snap.priceBasis !== 'unadjusted' || ['suspended','halted'].includes(snap.tradeStatus) ||
+        !quoteUseEligibility(snap,observedAt).canTrade || +snap.price.toFixed(4) <= 0) {
+      return { ok:false, error:'缺少该股唯一有效的未复权现价，请稍后重试或手动填写成本价。' };
     }
+    const price = snap.price, nm = snap.name || '';
+    const costObservation = {code, price, quoteSource:snap.quoteSource, quoteAt:snap.quoteAt,
+      receivedAt:snap.receivedAt, priceBasis:snap.priceBasis, observedAt};
     HOLD.items.push({
-      code, name: String(o.name || nm || code).slice(0, 20), cost: +price.toFixed(4), shares,
+      code, name: String(o.name || nm || code).slice(0, 20), costObservation, cost: +price.toFixed(4), shares,
       note: String(o.note || '').slice(0, 60), tags: tags.length ? tags : ['自选'], locked: true, mute: !!o.mute, addedAt: Date.now()
     });
     commit('lock', before, HOLD.items, { addedCodes: [code] });
@@ -459,6 +452,7 @@ module.exports = function createHoldings(dep) {
     if (patch.cost != null && cost <= 0) return { ok: false, error: '成本价须大于0' };
     if (patch.shares != null && shares < 0) return { ok: false, error: '股数不能为负' };
     if (patch.name != null) it.name = String(patch.name).slice(0, 20);
+    if (patch.cost != null && +cost.toFixed(4) !== it.cost) delete it.costObservation;
     if (patch.cost != null) it.cost = +cost.toFixed(4);
     if (patch.shares != null) it.shares = shares;
     if (patch.note != null) it.note = String(patch.note).slice(0, 60);
@@ -535,8 +529,14 @@ module.exports = function createHoldings(dep) {
     }
     return { ok: true, removed: n, msg: n ? `已清空全部 ${n} 条持仓（总资金/风控参数保留）` : '持仓本来就是空的' };
   }
-  function setCapital(v) { HOLD.capital = Math.max(0, num(v)); saveHold(); bust(); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
+  function setCapital(v) {
+    if (!Number.isFinite(v) || v < 0) return {ok:false,error:'请输入有效的非负总资金'};
+    HOLD.capital = v; saveHold(); bust(); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
   function setThresholds(o) {
+    const fields=['capital','stopPct','reducePct','takePct','maxPosPct'];
+    if (!o || typeof o !== 'object' || Array.isArray(o) || !fields.some(k=>Object.hasOwn(o,k)) ||
+        fields.some(k=>Object.hasOwn(o,k)&&!Number.isFinite(o[k])) || o.capital<0 ||
+        Math.abs(o.maxPosPct)>100) return {ok:false,error:'资金或风险参数无效，未保存'};
     if (o.capital != null) HOLD.capital = Math.max(0, num(o.capital));
     if (o.stopPct != null) HOLD.stopPct = -Math.abs(num(o.stopPct));     // 止损线存负数，便于直接比较
     if (o.reducePct != null) HOLD.reducePct = -Math.abs(num(o.reducePct)); // 减仓预警线存负数
@@ -914,6 +914,7 @@ module.exports = function createHoldings(dep) {
   function pendingDeclaration() {
     const items = HOLD.items.map(h => ({
       ...DECLARED_RECORD, code:h.code, name:h.name, cost:h.cost, shares:h.shares,
+      ...(h.costObservation ? {costObservation:{...h.costObservation}} : {}),
       note:h.note, tags:[...(h.tags || [])], locked:!!h.locked, muted:!!h.mute,
       price:null, floatPct:null, profitAmt:null, weight:null, dayPnl:null,
       level:'unknown', valuationOnly:true, canNotify:false, acts:[]
@@ -1027,7 +1028,7 @@ module.exports = function createHoldings(dep) {
       return {
         ...DECLARED_RECORD,...notificationContext(h.code,confirmedContext),
         code: h.code, name: nm || snap.name || '',
-        cost, shares, note: h.note || '', tags: h.tags || [], locked: !!h.locked, muted: !!h.mute,
+        cost, shares, ...(h.costObservation ? {costObservation:{...h.costObservation}} : {}), note: h.note || '', tags: h.tags || [], locked: !!h.locked, muted: !!h.mute,
         price, pct: num(snap.pct), proxy: !!snap.proxy,quoteQuality,fundsQuality:fundsObservationView(snap,observedAt),
         valuationOnly:!quoteQuality.canNotify,observedActs:quoteQuality.canNotify?undefined:observedActs,
         market, costAmt: +(cost * shares).toFixed(0),

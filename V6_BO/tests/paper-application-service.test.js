@@ -7,3 +7,20 @@ test('cancel releases pending cash reservation and does not change filled cash',
 test('T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles',t=>{const x=setup(t);x.app.submit({...x.order,quantity:100});x.app.fill('buy1','bfill',x.quote());const before=fs.readFileSync(x.file);assert.throws(()=>x.app.submit({...x.order,orderId:'sell1',side:'sell',quantity:100,limitPrice:9}),/T\+1/);assert.deepEqual(fs.readFileSync(x.file),before);x.advance();x.app.submit({...x.order,orderId:'sell1',side:'sell',quantity:100,limitPrice:9,tradeDate:'2026-11-06'});const a=x.app.fill('sell1','sfill',x.quote());assert.equal(a.orders.sell1.state.status,'filled');assert.equal(a.account.positions['600000'].quantity,0);assert.equal(a.account.cash,99989.5);});
 test('unknown calendar, stale data and writer lock fail without writing',t=>{const x=setup(t);x.app.submit(x.order);const before=fs.readFileSync(x.file);assert.throws(()=>createPaperApplicationService({file:x.file}).fill('buy1','bad',x.quote()),/日历/);assert.throws(()=>x.app.fill('buy1','bad',{...x.quote(),timestamp:0}));fs.writeFileSync(x.file+'.lock','busy');assert.throws(()=>x.app.cancel('buy1','cancel'),/其他请求/);fs.unlinkSync(x.file+'.lock');assert.deepEqual(fs.readFileSync(x.file),before);});
 test('kernel writer lock rejects another process and releases after abnormal exit',async t=>{const x=setup(t);const {spawn}=require('node:child_process');const helper=require.resolve('../src/core/account-process-lock');const child=spawn(process.execPath,['-e',`require(${JSON.stringify(helper)}).withAccountLock(process.argv[1],()=>{console.log('locked');setTimeout(()=>{},60000);require('node:child_process').spawnSync('sleep',['60']);});`,x.file],{stdio:['ignore','pipe','pipe']});t.after(()=>child.kill('SIGKILL'));await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('lock child timeout')),5000);child.stdout.once('data',()=>{clearTimeout(timer);resolve();});child.once('error',reject);});assert.throws(()=>x.app.submit(x.order),/其他请求/);child.kill('SIGKILL');await new Promise(resolve=>child.once('close',resolve));let submitted;for(let attempt=0;attempt<30;attempt++){try{submitted=x.app.submit(x.order);break;}catch(e){if(!/账户正在处理其他请求/.test(String(e.message)))throw e;await new Promise(resolve=>setTimeout(resolve,50));}}assert.ok(submitted,'writer lock should be released within 1.5 seconds after child exit');assert.equal(submitted.orders.buy1.state.status,'pending');});
+
+test('crossed buy and sell limits leave both A/B application ledgers intact after restart',t=>{
+ const a=setup(t),b=setup(t);
+ for(const x of [a,b]){
+  const unchanged=(action,reason)=>{
+   const before=fs.readFileSync(x.file);assert.throws(action,reason);assert.deepEqual(fs.readFileSync(x.file),before);
+  };
+  x.app.submit({...x.order,quantity:100,limitPrice:10});
+  unchanged(()=>x.make().fill('buy1','wrong',{...x.quote(),price:10.01}),/价格超出委托保护/);
+  x.make().fill('buy1','right',x.quote());x.advance();
+  const sell={...x.order,quantity:100,side:'sell',tradeDate:'2026-11-06',orderId:'sell1',limitPrice:10};
+
+  x.make().submit(sell);
+  unchanged(()=>x.make().fill('sell1','wrong-sell',{...x.quote(),price:9.99}),/价格超出委托保护/);
+  assert.equal(x.make().fill('sell1','right-sell',x.quote()).orders.sell1.state.status,'filled');
+ }
+});

@@ -144,3 +144,13 @@ test('ordinary observed prices and dated historical marks keep their distinct di
   assert.equal(result.canTrade,false);
  }
 });
+
+test('risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use',()=>{
+ const now=Date.parse('2026-12-17T17:00:00+08:00');
+ const stale={code:'600000',price:10,quoteAt:now-15001,receivedAt:now-1000,quoteSource:'tencent',quoteFreshness:'stale',canTrade:false,canNotify:false};
+ const rows=[stale,{...stale,quoteAt:null},{...stale,sourceConflict:true},{...stale,receivedAt:now+1},{...stale,quoteAt:now-1200},{...stale,simulated:true}];
+ const result=riskEvidenceView({stocks:rows},now);
+ assert.deepEqual(result.marketQuotes,{total:6,recent:0,stale:1,unknown:5,future:0,verifiedLive:false});
+ assert.equal(result.canTrade,false);
+ assert.equal(require('../src/core/quote-observation-view').quoteUseEligibility(stale,now).canNotify,false);
+});

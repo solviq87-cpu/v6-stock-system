@@ -100,3 +100,28 @@ test('shared template deletion keeps the original CAS and audit, rejects stale d
   {authorize:()=>++checks<3}),/授权/);
  assert.equal(W.readTemplates(root).templates[0].revision,3);
 });
+
+test('workbench POST reports the current active list separately from the idempotent receipt',async t=>{
+ const {root}=setup(t),authorize=()=>true;
+ const save={action:'save-template',raw:'精选评分前5',expectedRevision:0,requestId:'template_projection_001'};
+ const post=input=>require('../src/server/research-workspace-job').runWorkbenchRequest({roots:{root},query:{},input},authorize);
+ const saved=await post(save);
+ assert.deepEqual(saved.templates,W.readTemplates(root).templates);
+ assert.equal(saved.templates[0].revision,1);
+ const deleted=await post({action:'delete-template',id:saved.id,expectedRevision:1,requestId:'template_projection_002'});
+ assert.deepEqual(deleted.templates,[]);
+ assert.equal(deleted.removed,true);
+ const old=await post(save);
+ assert.equal(old.reused,true);
+ assert.deepEqual(old.templates,[]);
+ assert.equal(old.revision,1);
+});
+test('replay separates a known weekend from an unavailable exchange calendar without deleting historical rows',async t=>{
+ const roots=setup(t);
+ for(const [date,expected] of [['2026-12-11','session'],['2026-12-12','closed'],['2025-12-12','unknown']]){
+  const asOf=Date.parse(date+'T14:30:00+08:00');
+  const out=await W.readReplay(roots,{symbol:'600877',asOf,window:7},{readShortline:async()=>[]});
+  assert.equal(out.calendarAtCutoff.day,date);assert.equal(out.calendarAtCutoff.status,expected);
+  assert.equal(out.rows.length,7);assert.equal(out.canTrade,false);assert.equal(out.canNotify,false);
+ }
+});

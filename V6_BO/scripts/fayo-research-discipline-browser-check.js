@@ -33,6 +33,10 @@ const server=http.createServer((req,res)=>{
   if(output)fs.mkdirSync(output,{recursive:true});
   for(const width of [1366,390]){
    const page=await browser.newPage({viewport:{width,height:900}}),errors=[],external=[],screenshots={},timings={};
+   page.on('dialog',async dialog=>{
+    if(new URL(page.url()).origin===origin&&dialog.type()==='confirm'&&/^确认启动(自适应研究任务|完整实验任务)？仅执行研究，不触发交易或通知。$/.test(dialog.message()))await dialog.accept();
+    else await dialog.dismiss();
+   });
    async function capture(name,locator,{region=false}={}){
     if(!output||process.env.V6_UI_SCREENSHOTS==='0')return;
     await locator.evaluate(async node=>{node.scrollIntoView({block:'start',behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(resolve));});

@@ -11,3 +11,47 @@ test('newer price cannot borrow a public predicate confirmation, upstream confli
 test('malformed receiver file is visible as unavailable and cannot overwrite original signal history',t=>{const f=setup(t),r=createOpportunityRadar(f);r.observe({signals:[signal],quotes:[quote()]});fs.writeFileSync(path.join(f.root,'receiver-preferences.json'),'{bad',{mode:0o600});const v=r.view({day});assert.equal(v.items.length,1);assert.equal(v.receiver.status,'unavailable');assert.equal(v.system.unreadCount,null);assert.throws(()=>r.updateReceiver('edit',{action:'preferences',revision:0,focus:[]}));});
 test('duplicate source identity and expired predicate confirmation cannot retain a confirmed display stage',t=>{const r=createOpportunityRadar(setup(t));r.observe({signals:[signal],quotes:[quote(),quote()]});let v=r.view({day,quotes:[quote()]});assert.equal(v.items[0].currentValid,false);assert.equal(v.items[0].stage,'待核验');});
 test('fresh original strategies for one stock and the same raw quote retain every source ID without confidence voting',t=>{const r=createOpportunityRadar(setup(t)),other={...signal,type:'大单快速流入',signalId:'b'.repeat(64),logic:'原资金条件'};r.observe({signals:[signal,other],quotes:[quote()]});const result=r.view({day,quotes:[quote()]});assert.equal(result.items.length,1);assert.deepEqual([...result.items[0].signalIds].sort(),['a'.repeat(64),'b'.repeat(64)]);assert.ok(result.items[0].strategies.includes('趋势票'));assert.ok(result.items[0].strategies.includes('大单快速流入'));assert.equal(result.items[0].publicStrategyReview.confluence.status,'blocked');assert.equal(result.items[0].publicStrategyReview.confluence.ruleCount,0);assert.equal(result.items[0].probability,null);assert.equal(result.items[0].canTrade,false);});
+
+test('receiver rejects coercible codes and malformed actor stores without claiming a successful write',t=>{
+ const f=setup(t),r=createOpportunityRadar(f);
+ for(const patch of [{focus:[600001]},{focus:[['600001']]},{preferences:[]},{preferences:'on'},{preferences:{desktop:'false'}}]){
+  assert.throws(()=>r.updateReceiver('edit',{revision:0,action:'preferences',...patch}));
+  assert.equal(r.view({day,actor:'edit'}).receiver.revision,0);
+ }
+ const file=path.join(f.root,'receiver-preferences.json');
+ for(const actors of [[],{view:{read:'',focus:[],preferences:{}}},{edit:{read:{},focus:[600001],preferences:{desktop:false,sound:false,popup:false,minimumPriority:3}}}]){
+  const raw=JSON.stringify({schemaVersion:1,revision:0,actors});
+  fs.writeFileSync(file,raw,{mode:0o600});
+  assert.equal(r.view({day,actor:'edit'}).receiver.status,'unavailable');
+  assert.throws(()=>r.updateReceiver('edit',{revision:0,action:'preferences',focus:['000001']}));
+  assert.equal(fs.readFileSync(file,'utf8'),raw);
+ }
+ fs.unlinkSync(file);
+ assert.equal(r.updateReceiver('edit',{revision:0,action:'preferences',focus:['000001']}),1);
+ assert.deepEqual(createOpportunityRadar(f).view({day,actor:'edit'}).receiver.focus,['000001']);
+});
+
+test('isolated receiver HTTP re-reads the exact saved role, rejects stale writes and never crosses watch permissions',async t=>{
+ const f=await require('./helpers/v6-studio-fixture').createFixture({count:1});
+ t.after(()=>f.close());
+ const route='/api/opportunity-radar/receiver',watch='/api/fast-stock-moves/watch';
+ const saved=await f.request(route,'POST',{revision:0,action:'preferences',focus:['000001'],preferences:{minimumPriority:2}});
+ assert.equal(saved.status,200);
+ assert.equal(saved.body.ok,true);
+ const v=saved.body.result.receiver;
+ assert.deepEqual(v.focus,['000001']);assert.equal(v.revision,1);assert.equal(v.preferences.minimumPriority,2);
+ assert.equal((await f.request(route,'POST',{revision:0,action:'preferences',focus:[]})).status,409);
+ const visible=await f.request(route,'GET',null,f.viewerToken);
+ assert.deepEqual(visible.body.result.receiver.focus,[]);
+ assert.equal(visible.body.result.receiver.preferences.minimumPriority,3);
+ const wrong=await f.request(route,'POST',{revision:1,action:'preferences',focus:[600001]});
+ assert.equal(wrong.status,400);assert.deepEqual((await f.request(route)).body.result.receiver,v);
+ const input={code:'600000',enabled:true,condition:{price:10,direction:'above',approachDistance:0.1,expiresAt:Date.now()+3600000}};
+ const denied=await f.request(watch,'POST',input,f.viewerToken);
+ assert.ok(denied.status===403||denied.body.locked);
+ const result=(await f.request(watch,'POST',input)).body;
+ assert.equal(result.ok,true);assert.equal(result.items[0].code,input.code);
+ assert.equal(result.items[0].condition.price,input.condition.price);
+ assert.deepEqual((await f.request(watch)).body.items,result.items);
+ assert.deepEqual((await f.request(watch,'POST',{code:input.code,enabled:false})).body.items,[]);
+});

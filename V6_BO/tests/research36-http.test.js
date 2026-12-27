@@ -30,6 +30,6 @@ async function observeCall(method,body,editor=true){
 }
 test('stock capture route bounds input and authenticates before any collection',async()=>{
  assert.equal((await observeCall('POST','{}',false)).jobs.length,0);
- for(const [method,body,status] of [['GET','{}',405],['POST',' '.repeat(65537),413],['POST','{}',422],['POST',JSON.stringify({symbol:'600000',url:'https://example.org'}),422],['POST',JSON.stringify({symbol:'600000',historyDays:501}),422]]){const r=await observeCall(method,body);assert.equal(r.response.status,status);assert.equal(r.jobs.length,0);}
+ for(const [method,body,status] of [['GET','{}',405],['POST',' '.repeat(65537),413],['POST','{}',422],['POST',JSON.stringify({symbol:'600000',url:'https://example.org'}),422],['POST',JSON.stringify({symbol:'600000',historyDays:501}),422],['POST',JSON.stringify({symbol:['600000']}),422],['POST',JSON.stringify({symbol:600000}),422]]){const r=await observeCall(method,body);assert.equal(r.response.status,status);assert.equal(r.jobs.length,0);}
  const r=await observeCall('POST',JSON.stringify({symbol:'600000',historyDays:120}));assert.equal(r.response.status,200);assert.equal(r.jobs[0].includeFinancials,true);assert.equal(r.headers['Cache-Control'],'no-store');
 });

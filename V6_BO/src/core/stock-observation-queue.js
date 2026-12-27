@@ -170,9 +170,25 @@ function summarize(state,now,currentStorage=false){
  const all=visible.flatMap(({event,attempts})=>attempts.map(a=>({id:event.id,symbol:event.intent.symbol,attempt:a.attempt,completedAt:a.completedAt,status:a.status,...(a.error?{error:a.error}:{}),...(a.result?{result:a.result}:{})}))).sort((a,b)=>a.completedAt-b.completedAt||a.id.localeCompare(b.id)||a.attempt-b.attempt);
  return {pending,completed,failed,lastSuccess:all.filter(a=>a.status==='captured').at(-1)||null,lastFailure:all.filter(a=>a.status==='unavailable').at(-1)||null,counts:{total:rows.length,pending:pending.length,completed:completed.length,failed:failed.length,due:pending.filter(r=>r.nextAttemptAt<=now).length,attempts:all.length},bytes:currentStorage?state.bytes:visible.reduce((n,e)=>n+Buffer.byteLength(encode(e.event))+e.attempts.reduce((sum,a)=>sum+Buffer.byteLength(encode(a)),0),0),byteScope:currentStorage?'current-storage-including-temporary-at-read':'committed-records-visible-at-cutoff',asOf:now,...flags};
 }
+// Keep the historical verifier compatible with sealed records. Apply the
+// stronger input contract before either deduplication or the first write.
+function intakeIntent(input){
+ const intent=cleanIntent(input);
+ if(typeof intent.symbol!=='string'||intent.signalRefs.some(ref=>typeof ref.code!=='string')||
+    intent.messageHash!==undefined&&typeof intent.messageHash!=='string')throw Error('invalid intake identity');
+ if(intent.quote){
+  const time=v=>typeof v==='string'?Date.parse(v):v;
+  const q=intent.quote;
+  for(const key of ['quoteAt','sourceTimestamp','receivedAt','retrievedAt','firstObservedAt']){
+   if(q[key]!=null&&time(q[key])>intent.decisionAt)throw Error('quote not yet observable');
+  }
+  if(q.quoteAt!=null&&q.receivedAt!=null&&time(q.quoteAt)>time(q.receivedAt))throw Error('quote after receipt');
+ }
+ return intent;
+}
 function enqueueStockObservation(root,input){
  try{
-  const intent=cleanIntent(input),queuedAt=Date.now();if(intent.decisionAt>queuedAt)throw Error('future decision');const id=hash(intent),triggerKey=stableTriggerKey(intent),blocked=reason=>({queued:false,reused:false,blocked:true,reason,id,...flags});
+  const intent=intakeIntent(input),queuedAt=Date.now();if(intent.decisionAt>queuedAt)throw Error('future decision');const id=hash(intent),triggerKey=stableTriggerKey(intent),blocked=reason=>({queued:false,reused:false,blocked:true,reason,id,...flags});
   const base=privateDir(root,true);privateDir(path.join(base,'intents'),true);privateDir(path.join(base,'attempts'),true);
   for(let retry=0;retry<5;retry++){
    const state=readState(root),same=state.entries.find(e=>e.event.id===id)||(triggerKey!==null?state.entries.find(e=>stableTriggerKey(e.event.intent)===triggerKey):null);if(same)return {queued:true,id:same.event.id,reused:true,reuseBasis:same.event.id===id?'exact-intent':intent.trigger==='stock-pool-publication'?'security-source-day':'stable-producer-references',blocked:false,...flags};
@@ -268,7 +284,7 @@ function createStockPoolObservationIntake(root,{enqueue=enqueueStockObservation,
    let accepted=0,reused=0,rejected=0;
    if(typeof authorize!=='function')return {accepted,reused,rejected:inputs.length,completion:Promise.resolve()};
    for(const input of inputs){
-    let intent;try{intent=cleanIntent(input);if(intent.trigger!=='stock-pool-publication')throw Error('invalid publication');}catch{rejected++;report('POOL_INTAKE_INVALID');continue;}
+    let intent;try{intent=intakeIntent(input);if(intent.trigger!=='stock-pool-publication')throw Error('invalid publication');}catch{rejected++;report('POOL_INTAKE_INVALID');continue;}
     const key=stableTriggerKey(intent);
     if(pending.has(key)&&authorized(pending.get(key))){reused++;continue;}
     if(!pending.has(key)&&pending.size>=MAX_INTENTS){rejected++;report('POOL_PENDING_CAPACITY');continue;}

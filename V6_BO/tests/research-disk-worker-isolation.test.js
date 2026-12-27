@@ -98,3 +98,25 @@ for(const initiallyExists of [false,true])test('directory sync failure preserves
  assert.equal(recovered.ok,true);assert.equal(recovered.saved.length,2);
  assert.equal(fs.statSync(file).ino,inode);assert.deepEqual(fs.readFileSync(file),visible);
 });
+
+test('disk save validates every requested identity before committing even the first cache entry',t=>{
+ const p=setup(t),second={...p.entries[0],code:'600001'};
+ const {runDiskOperation}=require('../src/server/research-disk-operations');
+ let writes=0;
+ for(const entries of [[second],[],[p.entries[0],second],[p.entries[0],p.entries[0]]]){
+  assert.throws(()=>runDiskOperation({...p,entries},{beforeCommit:()=>true,storage:{store(){writes++;}}}),/磁盘研究参数/);
+ }
+ assert.equal(writes,0);
+});
+
+test('explicit common session research trims leading rows only and refuses gaps or different closing dates',()=>{
+ const run=require('../src/server/research-disk-operations').runDiskOperation;
+ const dates=require('../src/core/research-calendar-source').readResearchCalendar({symbol:'000586',asOf:Date.parse('2026-12-17T16:00:00+08:00')}).tradeDates.filter(d=>d<='2026-12-17').slice(-45);
+ const input={operation:'ledger',codes:['000586','002045'],commonWindow:true};
+ const series=dates.map(date=>({date,open:10,close:10,high:11,low:9,volume:1000}));
+ const execute=short=>run(input,{now:Date.parse('2026-12-17T16:00:00+08:00'),beforeCommit:()=>true,storage:{read:(_,symbol)=>({stock:{symbol,bars:symbol==='000586'?series:short}})}});
+ const ok=execute(series.slice(5));
+ assert.equal(ok.window.sessions,40);assert.equal(ok.window.from,dates[5]);
+ assert.equal(execute(series.slice(5,-1)).ok,false);
+ assert.equal(execute(series.slice(5).filter((b,i)=>i!==8)).ok,false);
+});

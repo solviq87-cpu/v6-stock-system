@@ -237,3 +237,27 @@ for(const method of ['GET','POST'])test('in-flight device revocation blocks '+me
   assert.equal(fresh.body.result.alerts.groups.find(row=>row.rootCauseId==='rule/maxPositionPct').viewed,false);
   assert.notEqual((await f.report()).body?.ok,true,'original device remains revoked');
 });
+
+test('模拟盘维护拒绝缺失或未知账户，重置保留暂停意图，另一账户不变',{timeout:60000},async t=>{
+  const f=await createFixture({count:0});t.after(()=>f.close());
+  const state=async()=> (await f.request('/api/paper')).body.paper;
+  const write=async body=>(await f.request('/api/paper','POST',body)).body;
+  const before=await state(),b=before.pre;
+  const brief=x=>[x.initial,x.cash,x.enabled,x.totalPnl];
+  assert.equal(before.pool.enabled,true);
+  const rejected=[];
+  for(const account of ['prE',undefined,null,[],{}]){
+    const r=await write({account,action:'setInitial',amount:125000});
+    rejected.push(r.ok===false);
+  }
+  for(const amount of [[12000],12000.1,null,{},'1e5']){
+    assert.equal((await write({action:'setInitialKeep',account:'pool',amount})).ok,false);
+  }
+  const unchanged=(await state()).pool.initial===before.pool.initial;
+  assert.equal((await write({account:'pool',action:'toggle'})).enabled,false);
+  assert.equal((await write({account:'pool',action:'toggle',expectedEnabled:true})).ok,false);
+  assert.equal((await write({account:'pool',action:'reset'})).ok,true);
+  const after=await state();
+  assert.deepEqual({rejected,unchanged,enabled:after.pool.enabled,other:brief(after.pre)},
+    {rejected:[true,true,true,true,true],unchanged:true,enabled:false,other:brief(b)});
+});

@@ -663,6 +663,8 @@ test('confirmation regression uses the original correction priority and only byp
       }, options: {repairPatternEvent: {eventId: pending.eventId}}};
     }
   } : originalRequire(id);
+  await x.context.washTrendScan({interactive:true,force:true});
+  assert.equal(x.calls.push.length,0,"a page cannot flush even priority corrections");
   await x.scan();
   const sent = x.calls.push.map(([, , options]) => options.repairPatternEvent?.eventId).filter(Boolean);
   assert.equal(sent.length, 3);

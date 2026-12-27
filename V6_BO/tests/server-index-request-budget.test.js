@@ -33,7 +33,7 @@ test('actual beta consumer uses guarded bytes and preserves the original index a
 test('real reference-index HTTP endpoint delegates to the shared quote transport without a separate Node request',async t=>{
  const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
  const fields=Array(40).fill('0');fields[3]='100';fields[4]='99';fields[30]='20261116150000';
- const payload=['sh000001','sz399001','sz399006','sh000688'].map(code=>'v_'+code+'="'+fields.join('~')+'";').join('');
+ const payload=['sh000001','sz399001','sz399006','sh000688'].map(code=>{fields[2]=code.slice(2);return 'v_'+code+'="'+fields.join('~')+'";';}).join('');
  const inject='em.requestQuoteBytes=async()=>Buffer.from('+JSON.stringify(payload)+');\n';
  const fixture=await createFixture({count:1,serverSource:server.replace(anchor,inject+anchor)});t.after(()=>fixture.close());
  const response=await fixture.request('/api/reference-indexes');assert.equal(response.body.ok,true);
@@ -43,4 +43,30 @@ test('real reference-index HTTP endpoint delegates to the shared quote transport
  assert.equal(response.body.items.sh.tradeDate,'2026-11-16');
  assert.equal(response.body.items.sh.canTrade,false);assert.equal(response.body.crossValidated,false);
  assert.equal(response.body.asOfKind,'retrieved-at-not-quote-time');
+});
+
+test('reference indexes quarantine duplicate disagreements, symbol swaps and invalid clocks',async t=>{
+ const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+ function record(code,price,inner=code.slice(2),stamp='20261116150000'){
+  const fields=Array(40).fill('0');fields[2]=inner;fields[3]=price;fields[4]='99';fields[30]=stamp;
+  return 'v_'+code+'="'+fields.join('~')+'";';
+ }
+ const batch=[record('sh000001',100),record('sh000001',101),record('sh000001',100),
+  record('sz399001',101,'399006'),record('sz399006',102,'399006','20260230100000'),
+  record('sh000688',95),record('sh000688',95)].join('');
+ const inject='em.requestQuoteBytes=async()=>Buffer.from('+JSON.stringify(batch)+');\n';
+ const f=await createFixture({count:0,serverSource:server.replace(anchor,inject+anchor)});t.after(()=>f.close());
+ const {body}=await f.request('/api/reference-indexes');
+ assert.deepEqual(Object.keys(body.items),['kc50']);assert.deepEqual(body.missing,['sh','sz','cyb']);
+ assert.deepEqual(body.rejected,{sh:'conflicting-values',sz:'code-mismatch',cyb:'invalid-clock'});
+ assert.equal(body.items.kc50.changePct,-4.04);
+});
+
+test('reference index transport failures expose no private URL or provider text',async t=>{
+ const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+ const inject="em.requestQuoteBytes=async()=>{throw Error('sensitive-diagnostic-url')};\n";
+ const f=await createFixture({count:0,serverSource:server.replace(anchor,inject+anchor)});t.after(()=>f.close());
+ const r=await f.request('/api/reference-indexes');
+ assert.equal(r.body.ok,false);assert.doesNotMatch(r.raw,/sensitive-diagnostic-url/);
+ assert.equal(r.body.missing.length,4);assert.match(r.headers['cache-control'],/no-store/);
 });

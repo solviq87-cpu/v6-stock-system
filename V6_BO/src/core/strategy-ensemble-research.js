@@ -61,7 +61,7 @@ function prepareStrategyResearch(input,asOf){
    for(const k of offensive)adaptiveCaps[k]=.5;policyState='limited-observation';
   }else policyState='two-session-research-recovery';
  }
- return freeze({status:'declared-aligned-unverified',asOf:t,date:d,marketAsOf:o.timingEvidence.marketAsOf,regime:o.regime,marketPhase,marketPhaseVerified:false,coverage:rows.length/snapshot.universeSize,
+ return freeze({status:'declared-aligned-unverified',asOf:t,date:d,marketAsOf:o.timingEvidence.marketAsOf,regime:o.regime,marketPhase,marketPhaseVerified:false,coverage:o.breadth.qualifiedObserved/snapshot.universeSize,
   transition:Object.freeze(transition),adaptiveCaps:Object.freeze(adaptiveCaps),policyState,
   marketSource:snapshot.source,scoreSource,weights:Object.freeze({...o.weights}),caps:Object.freeze(Object.fromEntries(families.map(k=>[k,Object.hasOwn(familyCaps,k)?familyCaps[k]:1]))),...flags()});
 }

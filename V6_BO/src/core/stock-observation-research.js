@@ -176,7 +176,16 @@ async function observeStock(options,dependencies={}){
   history:history?historySummary(history):{status:'unknown',errors:[{code:'history-source-unavailable'}]},stock:null,analysis:null,currentFormation:null,
   sourceEvidence:rawEvidence,calendar:{status:'unavailable'},observation:null,memory:{status:'not-requested'},readiness:{blockers:['没有取得可归档的日K']},...flags};
  if(!rawEvidence)throw Error('可用历史缺少原始响应档案');
- if(history.rawHash!==rawEvidence.sha256||history.stock.symbol!==options.symbol||history.stock.source!==history.source||
+ const proof=history.provenance;
+ if(options.provider&&options.provider!=='auto'&&options.provider!==history.provider||
+  history.priceBasis!==undefined&&history.priceBasis!==history.stock.priceBasis||
+  history.stock.code!==undefined&&history.stock.code!==options.symbol||
+  proof?.rawHash!==undefined&&proof.rawHash!==history.rawHash||
+  proof?.provider!==undefined&&proof.provider!==history.provider||
+  proof?.source!==undefined&&proof.source!==history.source||
+  proof?.firstObservedAt!==undefined&&proof.firstObservedAt!==history.retrievedAt||
+  proof?.retrievedAt!==undefined&&proof.retrievedAt!==history.retrievedAt||
+  history.rawHash!==rawEvidence.sha256||history.stock.symbol!==options.symbol||history.stock.source!==history.source||
   history.stock.provider!==history.provider||history.stock.priceBasis!=='unadjusted'||history.stock.observedAt!==history.retrievedAt||
   !['eastmoney','tencent'].includes(history.provider)||history.retrievedAt>asOf||history.units?.volume!=='shares')throw Error('历史来源、证券身份、单位或可得时点不一致');
  const stock={...history.stock,name:typeof history.stock.name==='string'?history.stock.name.slice(0,64):''};

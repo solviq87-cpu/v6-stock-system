@@ -64,7 +64,7 @@ test('V6 studio is responsive, accessible and does not include old terminal them
 
 test('isolated real HTTP serves prototypes and enforces read-only pinned snapshot authorization', {timeout:25000}, async t=>{
   // Keep the generated bars inside the fixture trading day, independent of the runner date.
-  const server=await createFixture({barEndAtLatestSession:true});t.after(()=>server.close());
+  const server=await createFixture({withQuoteClock:true,barEndAtLatestSession:true});t.after(()=>server.close());
   for(const url of ['/v6-studio.html','/v6-matches.html','/v6-research.html','/v6-validation.html','/v6-paper.html','/v6-market-radar.html',
     '/assets/v6-studio.css','/assets/v6-studio.js','/assets/v6-studio-areas.js','/assets/v6-market-radar.css','/assets/v6-market-radar.js']){
     const r=await server.request(url,'GET',null,'');assert.equal(r.status,200,url);assert.ok(r.raw.length>100,url);

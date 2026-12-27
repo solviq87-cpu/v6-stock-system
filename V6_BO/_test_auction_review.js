@@ -75,7 +75,7 @@ ok(/function saveAuctionLog\(\)/.test(SRC), 'saveAuctionLog 已定义');
 ok(/auction_log\.json/.test(SRC), '竞价信号留档路径 auction_log.json');
 
 // ═══ dy 轮 #290：前端双口径聚合头（index.html 纯前端聚合，/api/auction-log 契约零改动）═══
-const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(__dirname, 'public', 'assets', 'app.js'), 'utf8');
 // ① 结构断言
 ok(/function arAggregate\(items\)/.test(HTML), '前端 arAggregate(items) 已定义');
 ok(/function arOutcomeBadges\(o\)/.test(HTML), '前端 arOutcomeBadges(o) 已定义（列表/弹窗共用一份）');
@@ -181,7 +181,7 @@ ok(arAggregate(IT.filter(x => !x.outcome)).includes('暂无已出次日结果的
 //    ⛔ 加载不了 jsdom 直接红，不静默跳过（判不出不当通过）。
 let JSDOMX;
 try { ({ JSDOM: JSDOMX } = require('jsdom')); }
-catch (_) { ({ JSDOM: JSDOMX } = require('C:/Users/28957/.workbuddy/binaries/node/workspace/node_modules/jsdom')); }
+catch (_) { ({ JSDOM: JSDOMX } = require(require.resolve('jsdom',{paths:[path.resolve(__dirname,'../V6_WEB')]}))); }
 const domX = new JSDOMX('<div id="aggx">' + agg + '</div>');
 const box = domX.window.document.getElementById('aggx');
 const txtX = box.textContent || '';

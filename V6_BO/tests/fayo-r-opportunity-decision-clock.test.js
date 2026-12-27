@@ -51,3 +51,10 @@ test('an injected historical reader retains its original frozen decision clock',
 test('source conflicts or artificial provenance cannot be repaired by a newer decision clock',()=>{
  for(const input of [{conflict:true},{source:'synthetic-fixture'}]){const r=run(input);assert.equal(r.review.quoteStatus,'unknown');assert.equal(r.review.quote,null);}
 });
+test('an expired observation beyond the research window explains rejection only',()=>{
+ const r=run({quoteOffset:-70000});
+ assert.equal(r.review.quoteStatus,'stale-for-15s-gate');
+ assert.equal(r.review.quote.ageMs,100000);
+ assert.equal(r.review.canTrade,false);assert.equal(r.review.canNotify,false);
+ for(const bad of [{reversed:true},{conflict:true}])assert.equal(run({quoteOffset:-70000,...bad}).review.quote,null);
+});

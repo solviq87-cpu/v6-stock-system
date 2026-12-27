@@ -1,13 +1,26 @@
 'use strict';
 // Adapt the existing immutable observation pipeline. Never relabel local receipt
 // as exchange publication, or feed a newly downloaded history into an earlier run.
-const {evaluateResearch36,settings}=require('./research36');
+const {evaluateResearch36,settings,declaredProofProblem}=require('./research36');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const clock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const close=d=>Date.parse(d+'T15:00:00+08:00');
 const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const range=(dates,last,n)=>{const i=dates.indexOf(last);return i>=n-1?dates.slice(i-n+1,i+1):[];};
+// Check the raw row before reducing it to the fields used by the indicators.
+// A parent receipt bounds knowledge. It cannot replace later evidence clocks.
+function usableRow(row,code,cutoff){
+ if(!row||!clock(cutoff)||row.final===false||row.partial===true||row.closed===false||row.isClosed===false||
+    row.code!=null&&row.code!==code||declaredProofProblem(row,code,cutoff))return false;
+ let prior=0;
+ for(const key of ['observedAt','availableAt','recordedAt']){
+  if(row[key]==null)continue;
+  if(!clock(row[key])||row[key]<prior||row[key]>cutoff)return false;
+  prior=row[key];
+ }
+ return ['knownAt','priceKnownAt','receivedAt','retrievedAt'].every(k=>row[k]==null||clock(row[k])&&row[k]<=cutoff);
+}
 function compileObservation(observation,{tradingDates=[],config={},publicHistory=false}={}){
  settings(config);const {stock,asOf}=observation||{};
  if(!stock||typeof stock.symbol!=='string'||!/^\d{6}$/.test(stock.symbol)||!clock(asOf))throw Error('股票观察身份或时点无效');
@@ -15,7 +28,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
  const source=stock.source,version=observation.observation?.observationHash;
  const calendarOK=Array.isArray(tradingDates)&&tradingDates.length>0&&tradingDates.length<=20000&&tradingDates.every((d,i)=>day(d)&&(!i||d>tradingDates[i-1]));
  const supportedSource=['eastmoney','tencent'].includes(source)||publicHistory&&source==='sina';
- const recordOK=stock.simulated!==true&&stock.retracted!==true&&hash(version)&&supportedSource&&stock.provider===source&&stock.priceBasis==='unadjusted'&&
+ const recordOK=usableRow(stock,code,asOf)&&hash(version)&&supportedSource&&stock.provider===source&&stock.priceBasis==='unadjusted'&&
   clock(stock.observedAt)&&stock.observedAt<=asOf&&Array.isArray(stock.bars)&&stock.bars.length<=500;
  if(!recordOK)issues.push('观察档案、来源、价格口径或接收时点不完整');
  if(!calendarOK)issues.push('缺少有序交易日历，不能将缺失日线当连续交易日');
@@ -23,7 +36,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   let prior='',invalid=false;
   for(const b of stock.bars){
    const known=b?.priceKnownAt??b?.knownAt;
-   if(!b||b.code!=null&&b.code!==code||b.symbol!=null&&b.symbol!==code||!day(b.date)||b.date<=prior||!clock(known)||known>stock.observedAt||known>asOf||
+   if(!usableRow(b,code,known)||b.code!=null&&b.code!==code||b.symbol!=null&&b.symbol!==code||!day(b.date)||b.date<=prior||!clock(known)||known>stock.observedAt||known>asOf||
     known<close(b.date)+600000||b.closed===false||b.isClosed===false||
     b.source!==undefined&&b.source!==source||b.provider!==undefined&&b.provider!==source||b.priceBasis!==undefined&&b.priceBasis!=='unadjusted'||
     !['open','high','low','close','volume'].every(k=>finite(b[k]))||Math.min(b.open,b.high,b.low,b.close)<=0||b.volume<0||
@@ -59,10 +72,10 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   features.priorBreakoutRetestHeld=proof(retest.length>0&&retest.some(b=>b.low<=level)&&retest.every(b=>b.close>=level),'boolean');
  }
  const context=observation.marketContext,flow=context?.funds?.stock;
- if(last&&flow?.partial!==true&&flow?.simulated!==true&&flow?.retracted!==true&&flow?.symbol===code&&flow.source==='eastmoney'&&flow.unit==='CNY'&&flow.fundsMethod==='vendor-order-size-estimate'&&hash(flow.rawHash)&&
+ if(last&&usableRow(flow,code,flow?.retrievedAt)&&flow?.symbol===code&&flow.source==='eastmoney'&&flow.unit==='CNY'&&flow.fundsMethod==='vendor-order-size-estimate'&&hash(flow.rawHash)&&
    clock(flow.retrievedAt)&&flow.retrievedAt<=asOf&&flow.retrievedAt>=last.observedAt+600000&&Array.isArray(flow.records)&&flow.records.length<=120){
   const dates=range(tradingDates,last.date,5),rows=flow.records.filter(r=>day(r?.tradeDate)&&dates.includes(r.tradeDate));
-  if(dates.length===5&&rows.length===5&&new Set(rows.map(r=>r.tradeDate)).size===5&&rows.every(r=>finite(r.mainNetInflow)&&r.dailyResearchEligible!==false&&r.partial!==true&&r.closed!==false&&r.isClosed!==false&&r.simulated!==true&&r.retracted!==true)){
+  if(dates.length===5&&rows.length===5&&new Set(rows.map(r=>r.tradeDate)).size===5&&rows.every(r=>usableRow(r,code,flow.retrievedAt)&&finite(r.mainNetInflow)&&r.dailyResearchEligible!==false&&r.partial!==true&&r.closed!==false&&r.isClosed!==false&&r.simulated!==true&&r.retracted!==true)){
    rows.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));let positive=0;
    for(let i=4;i>=0&&rows[i].mainNetInflow>0;i--)positive++;
    const total=rows.reduce((n,r)=>n+r.mainNetInflow,0),p=(value,unit)=>proof(value,unit,'eastmoney-order-size-estimate',flow.rawHash,last.observedAt,flow.retrievedAt);
@@ -70,11 +83,11 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   }else issues.push('资金缺少同标的连续5个交易日的有限数值，真实0保留');
  }else issues.push('未取得可归因的个股资金原响应与完整接收时点');
  const index=context?.indices;
- if(last&&index?.simulated!==true&&index?.retracted!==true&&index?.source==='eastmoney'&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
+ if(last&&usableRow(index,undefined,index?.retrievedAt)&&index?.source==='eastmoney'&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
   for(const horizon of [20,60]){
    const dates=range(tradingDates,last.date,horizon+1),rows=index.records.filter(r=>dates.includes(r.tradeDate));
    const own=bars.slice(-horizon-1);
-   if(dates.length===horizon+1&&own.length===dates.length&&rows.length===dates.length&&new Set(rows.map(r=>r.tradeDate)).size===rows.length&&rows.every(r=>finite(r.shanghaiClose)&&r.shanghaiClose>0)){
+   if(dates.length===horizon+1&&own.length===dates.length&&rows.length===dates.length&&new Set(rows.map(r=>r.tradeDate)).size===rows.length&&rows.every(r=>usableRow(r,undefined,index.retrievedAt)&&finite(r.shanghaiClose)&&r.shanghaiClose>0)){
     rows.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));
     if(own.every((b,i)=>b.date===dates[i])){
      const relative=100*(own.at(-1).close/own[0].close-rows.at(-1).shanghaiClose/rows[0].shanghaiClose);

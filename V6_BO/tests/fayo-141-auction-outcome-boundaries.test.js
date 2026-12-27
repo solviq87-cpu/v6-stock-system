@@ -93,3 +93,28 @@ test('L19 原留档保留竞价阶段及真实原价、报价、接收和写入�
   assert.equal(result.pending,false);assert.equal(result.date,'20261204');
   assert.ok(source.includes('signalObservedAt:_nd.getTime()'));
 });
+
+test('C04 startup keeps newest 1500 signals, mirrors older records, and recovers across equal-size replacement',t=>{
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'auction-restart-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const main=path.join(root,'auction_log.json'),mirror=path.join(root,'durable','auction_log.json');
+ const rows=Array.from({length:1502},(_,i)=>({date:i>=1500?'20261217':'20261216',code:String(600000+i)}));
+ fs.mkdirSync(path.dirname(mirror));fs.writeFileSync(main,JSON.stringify(rows.slice(0,1500)));
+ fs.writeFileSync(mirror,JSON.stringify(rows.slice(1500)));
+ const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+ const boot=()=>new Function('fs','path','__dirname','readJsonSafe','atomicWrite',
+  source.slice(source.indexOf('const AUCTION_LOG_FILE ='),source.indexOf('function auctionLogSignalEvidence('))+
+  ';return {loadAuctionLog,saveAuctionLog}')(fs,path,root,read,(file,text)=>{fs.writeFileSync(file,text);return true});
+ const instance=boot(),log=instance.loadAuctionLog();
+ assert.deepEqual(log,rows.slice(2));assert.deepEqual(read(main),log);assert.deepEqual(read(mirror),rows);
+ log.push({date:'20261218',code:'600000'});instance.saveAuctionLog();
+ assert.equal(read(mirror).length,1503);assert.equal(read(main).length,1500);
+ assert.equal(boot().loadAuctionLog().at(-1).date,'20261218');
+ fs.writeFileSync(mirror,'unreadable');
+ for(const code of ['600002','600003']){
+  instance.loadAuctionLog().push({date:'20261218',code});instance.saveAuctionLog();
+ }
+ assert.equal(fs.readFileSync(mirror,'utf8'),'unreadable');
+ assert.equal(read(main).length,1502);
+ assert.equal(read(main).at(-1).code,'600003');
+});

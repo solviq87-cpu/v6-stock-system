@@ -36,7 +36,8 @@ for (const fn of ['refreshSectorsZT', 'captureAuction', 'refreshNews', 'fetchMar
   const body = blockFrom(fn === 'fetchMarketBeta' ? 'async function fetchMarketBeta(' : 'async function ' + fn + '(');
   if (!body) continue;
   const catchHasReturn = /catch(?:\s*\([^)]*\))?\s*\{[^}]*\breturn\b/.test(body);
-  const catchHasLog = /catch(?:\s*\([^)]*\))?\s*\{[^}]*console\./.test(body);
+  // A nested object literal in the failure snapshot closes before the logger.
+  const catchHasLog = /catch(?:\s*\([^)]*\))?\s*\{(?:[^{}]|\{[^{}]*\})*console\./.test(body);
   // 这些函数被定时器调用，返回值不重要；但手动入口可能依赖
   // 放宽：至少要有 console 或 return
   ok(`${fn} catch 有日志或返回`, catchHasReturn || catchHasLog,

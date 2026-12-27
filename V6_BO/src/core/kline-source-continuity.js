@@ -187,4 +187,27 @@ function dailyProviderRowsValid(rows,now=Date.now()){
     [bar.open,bar.high,bar.low,bar.close].every(x=>finite(x)&&x>0)&&
     bar.high>=Math.max(bar.open,bar.close,bar.low)&&bar.low<=Math.min(bar.open,bar.close)&&finite(bar.volume)&&bar.volume>=0);
 }
-module.exports = { auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+// Chart prices have at most six decimals. Scale each operand before
+// subtracting so that exact half basis points round away from zero.
+function chartPercent(upper,lower,base){
+ const scaled=[upper,lower,base].map(n=>Math.round(n*1e6));
+ if(!scaled.every((x,i)=>Number.isSafeInteger(x)&&x/1e6===[upper,lower,base][i])||scaled[2]<=0)return null;
+ const [a,b,d]=scaled.map(BigInt),delta=a-b;
+ const hundredths=((delta<0n?-delta:delta)*20000n+d)/(2n*d);
+ return Number(delta<0n?-hundredths:hundredths)/100;
+}
+
+// No exchange-reference field is implied. The adjacent supplied bar can
+// precede a suspension or a gap. Display and study consumers independently
+// require their own calendar continuity and finality before use.
+function dailyProviderChanges(rows){
+ return rows.map((row,i)=>{
+  const previous=rows[i-1]?.close;
+  const usable=[previous,row.close,row.high,row.low].every(v=>finite(v)&&v>0)&&row.low<=row.close&&row.close<=row.high;
+  return {...row,changeBasis:usable?'previous-reported-bar':null,
+   chg:usable?+(row.close-previous).toFixed(6):null,
+   pct:usable?chartPercent(row.close,previous,previous):null,
+   amp:usable?chartPercent(row.high,row.low,previous):null};
+ });
+}
+module.exports = { chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

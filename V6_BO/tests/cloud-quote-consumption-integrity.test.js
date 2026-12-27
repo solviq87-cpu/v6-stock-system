@@ -200,3 +200,30 @@ test('Tencent batch reports STAR shares, other A share lots, and preserves zero 
   if(code==='688981')assert.ok(row.amount/row.volume>119&&row.amount/row.volume<123);
  }
 });
+
+test('full scan prevents conflicting paginated primary prices becoming clean on reorder or same-tick fallback',async()=>{
+ const codes=Array.from({length:1000},(_,i)=>String(i+1).padStart(6,'0'));
+ const p={code:'000001',price:8,pct:0,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',priceBasis:'unadjusted',canTrade:true};
+ const other={...p,price:9};
+ for(const primary of [[p,other,p],[other,p,other]]){
+  const [bad]=await fixture(wire('000001'),primary).full(codes);
+  assert.equal(bad.canTrade,false);assert.equal(bad.canNotify,false);
+  assert.equal(bad.sourceConflict,true);assert.equal(bad.quoteMissingReason,'conflicting-quote-evidence');
+  const [fresh]=await fixture(wire('000001',at),primary).full(codes);
+  assert.equal(fresh.quoteAt,at);assert.equal(fresh.quoteSource,'tencent');
+  assert.equal(fresh.quoteFreshness,'recent-unverified');
+ }
+});
+
+test('incomplete primary remains price evidence: reject an older replacement and quarantine a contradictory simultaneous backup',async()=>{
+ const codes=Array.from({length:1000},(_,i)=>String(i+1).padStart(6,'0'));
+ const p={code:'000001',price:8.5,pct:null,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',priceBasis:'unadjusted'};
+ const [bad]=await fixture(wire('000001'),[p]).full(codes);
+ assert.equal(bad.sourceConflict,true);assert.equal(bad.canNotify,false);assert.equal(bad.canTrade,false);
+ assert.equal(bad.quoteMissingReason,'conflicting-quote-evidence');
+ const [older]=await fixture(wire('000001',at-2000),[p]).full(codes);
+ assert.equal(older.quoteAt,p.quoteAt);assert.equal(older.quoteSource,'eastmoney');
+ assert.equal(older.canNotify,false);assert.equal(older.canTrade,false);
+ const [fresh]=await fixture(wire('000001',at),[p]).full(codes);
+ assert.equal(fresh.quoteSource,'tencent');assert.equal(fresh.quoteAt,at);
+});

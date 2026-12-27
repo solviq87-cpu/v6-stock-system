@@ -16,9 +16,9 @@ const validationMessages=new Set([
 ]);
 let active=false;
 function runLinkedIntelligenceJob(payload,{memoryRoot,action='analyze'}={}){
- if(active)return Promise.resolve({ok:false,error:'联动研究任务正在运行'});
+ if(active)return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'联动研究任务正在运行'});
  const lease=workerBudget.tryAcquire('linked-intelligence');
- if(!lease)return Promise.resolve({ok:false,error:'联动研究任务正在运行'});
+ if(!lease)return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'联动研究任务正在运行'});
  active=true;
  return new Promise(resolve=>{
   let worker,timer,done=false;

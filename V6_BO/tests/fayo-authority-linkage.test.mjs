@@ -46,7 +46,7 @@ function automaticHarness(api){
  return {box,ctx,functions,callbacks,controller};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-const evidence=version=>({result:{symbol:'600000',stock:{bars:[{date:'2026-12-01'}]},version}});
+const evidence=version=>({result:{symbol:'600000',tradeDate:'2026-12-01',stock:{symbol:'600000',bars:[{date:'2026-12-01'}]},version}});
 test('completed research invalidates the existing shared read once and bypasses only its own cooldown',async()=>{
  let calls=0;const h=automaticHarness(async()=>evidence(++calls));let runs=0;
  for(let i=0;i<2;i++)h.functions.onResearchRead(h.ctx,async()=>{runs++;await h.functions.readAutomatic(h.ctx);});

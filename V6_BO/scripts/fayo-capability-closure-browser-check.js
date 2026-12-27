@@ -19,6 +19,10 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
    await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:f.token});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
+   page.on('dialog',async dialog=>{
+    if(new URL(page.url()).origin===origin&&dialog.type()==='confirm'&&/^确认启动(自适应研究任务|完整实验任务)？仅执行研究，不触发交易或通知。$/.test(dialog.message()))await dialog.accept();
+    else await dialog.dismiss();
+   });
    const session=await context.newCDPSession(page);await session.send('Network.enable');await session.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
    let startupStates=0,streamConnected=false;
    page.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)streamConnected=true;});
