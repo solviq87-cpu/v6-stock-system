@@ -1,0 +1,131 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "issuer": "ee321fbf2c857e7a0b4d8d47adc1d812f2cd2feac8c6079414a5bcd1fb6fe5f1",
+  "node": "v22.23.4",
+  "scope": "Temporary simulated pool only. Exercise the normal imported-file UI using a synthetic gross cash settlement on an original WB122 baseline lot. No actual settlement, dividend tax, broker, user holdings, live time, external call or delivery.",
+  "sourceFiles": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/operations.js": "388e0732e932792871bec9fdfff2926024d9a1a26c65dda894300e59be6cb7b7",
+    "public/nova/account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63",
+    "src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+    "src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "symbol": "601857",
+  "quantity": 9000,
+  "record": "2026-09-15",
+  "ex": "2026-09-16",
+  "notice": "1225551253",
+  "cashScenario": 2340,
+  "starts": 2,
+  "gets": 12,
+  "phase": "done",
+  "external": 0,
+  "otherPosts": 0,
+  "errors": 0,
+  "views": [
+    {
+      "width": 1440,
+      "mode": "initial",
+      "actions": [
+        "read",
+        "read",
+        "read",
+        "settle",
+        "read",
+        "reconcile"
+      ],
+      "previewVersion": true,
+      "detectedPrior": false,
+      "cancelledWithoutSettle": true,
+      "fileChangedNoWrite": true,
+      "status": 200,
+      "successReadback": true,
+      "revision": 5,
+      "cash": 2540.22,
+      "count": 1,
+      "sameBytes": false
+    },
+    {
+      "width": 390,
+      "mode": "repeat",
+      "actions": [
+        "read",
+        "read",
+        "settle",
+        "read",
+        "reconcile"
+      ],
+      "previewVersion": true,
+      "detectedPrior": true,
+      "cancelledWithoutSettle": true,
+      "status": 200,
+      "successReadback": true,
+      "revision": 5,
+      "cash": 2540.22,
+      "count": 1,
+      "sameBytes": true
+    },
+    {
+      "width": 390,
+      "mode": "conflict",
+      "actions": [
+        "read",
+        "read",
+        "settle"
+      ],
+      "previewVersion": true,
+      "detectedPrior": true,
+      "cancelledWithoutSettle": true,
+      "status": 400,
+      "conflictReported": true,
+      "revision": 5,
+      "cash": 2540.22,
+      "count": 1,
+      "sameBytes": true
+    },
+    {
+      "width": 1440,
+      "mode": "cold",
+      "actions": [
+        "read",
+        "read",
+        "settle",
+        "read",
+        "reconcile"
+      ],
+      "previewVersion": true,
+      "detectedPrior": true,
+      "cancelledWithoutSettle": true,
+      "status": 200,
+      "successReadback": true,
+      "revision": 5,
+      "cash": 2540.22,
+      "count": 1,
+      "sameBytes": true
+    }
+  ],
+  "buy": {
+    "date": "2026-09-15",
+    "fee": 79.78,
+    "cash": 200.22,
+    "realizedPnl": 0,
+    "revision": 4
+  },
+  "browser": "156.0.8078.79",
+  "sell": {
+    "date": "2026-09-18",
+    "fee": 123.2,
+    "cash": 97187.02,
+    "realizedPnl": -5152.98,
+    "revision": 7
+  },
+  "final": {
+    "cash": 97187.02,
+    "unchangedCount": true,
+    "externallyVerified": false,
+    "balanced": true,
+    "external": false
+  }
+}

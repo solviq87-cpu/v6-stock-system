@@ -1,0 +1,51 @@
+--- a/V6_BO/public/nova/muse-p1a43-extract.mjs
++++ b/V6_BO/public/nova/muse-p1a43-extract.mjs
+@@ -423,7 +423,7 @@
+   const clock = timeMs(p.clockAt ?? p.asOf);
+   out.clockAt = iso(clock);
+   const now = timeMs(opts.nowAt);
+-  if (clock && now && clock > now + 5 * 60000)
++  if (clock && now && clock > now)
+     out.conflicts.push('clockAt在未来');
+   out.isEstimate = bool(p.isEstimate);
+   out.claimedAsTrade = bool(p.claimedAsTrade);
+@@ -432,12 +432,13 @@
+   if (caliber && caliber !== 'etf' && caliber !== 'large-fund'
+       && p.claimedEtf === true)
+     out.conflicts.push('非ETF口径冒充ETF大资金');
+-  out.tradeClaimAllowed = Object.is(out.isEstimate, false)
+-    && out.claimedAsTrade === true;
+   if (out.isEstimate === true && out.claimedAsTrade === true)
+     out.conflicts.push('估计值冒充成交记录');
+-  return finish(out,
++  finish(out,
+     ['amount', 'unit', 'source', 'clockAt', 'isEstimate', 'claimedAsTrade']);
++  out.tradeClaimAllowed = out.state === 'ready' && out.isEstimate === false
++    && out.claimedAsTrade === true;
++  return out;
+ }
+ 
+ // C19 政策事件与新闻：发布时间≤可知时间；撤回/失效/缺源时
+--- a/V6_BO/test/muse-p1a43-extract.test.mjs
++++ b/V6_BO/test/muse-p1a43-extract.test.mjs
+@@ -228,3 +228,20 @@
+   assert.equal(core.undecided.length, 41);
+   assert.equal(core.remaining.formallyAcceptedNew, 0);
+ });
++
++test('C18 does not declare a retained row ready before its observation clock', () => {
++  const p = OK.C18[0], at = Date.parse(p.clockAt);
++  assert.equal(M.extractC18(p, {nowAt: at}).state, 'ready');
++  assert.equal(M.extractC18(p, {nowAt: at - 1}).state, 'conflict');
++  assert.equal(M.extractC18({...p,clockAt: null}, {nowAt: at}).state, 'missing');
++});
++
++test('C18 missing sources and contradictory claims cannot authorize a trade label', () => {
++  const p = {...OK.C18[0], isEstimate: false, claimedAsTrade: true};
++  assert.equal(M.extractC18(p).tradeClaimAllowed, true);
++  for (const bad of [{source:null}, {caliber:'stock',claimedEtf:true}, {isEstimate:true}]) {
++    const observed = M.extractC18({...p,...bad});
++    assert.notEqual(observed.state, 'ready');
++    assert.equal(observed.tradeClaimAllowed, false);
++  }
++});

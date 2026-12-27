@@ -1,0 +1,219 @@
+{
+  "offlineBytesReparsed": true,
+  "day": "2026-12-25",
+  "sums": {
+    "600000": {
+      "detailAndMinuteSha": [
+        "c4bffdd1286bbefb59569d8270ae58b6e02150d3a5740b345d265b3a164c33b8",
+        "0af762cb2fd65f3fea74dbbbcf23fdae1b48f9c55686efb926588b1e8db5be1a"
+      ],
+      "knownUTC": "2026-12-26T14:06:54.231Z",
+      "firstTime": "09:25:00",
+      "firstDisplayedLots": 814,
+      "minuteStartUnit": "displayed lots",
+      "firstPreciseShares": null,
+      "firstDeltaShares": null,
+      "matchedNative": true,
+      "allowedAtOriginalCutoff": false,
+      "stored15to1530Delta": 254,
+      "byWindow": [
+        {
+          "throughExclusive": "09:30:00",
+          "pageLines": 1,
+          "sharesDifference": 0,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:31:00",
+          "pageLines": 19,
+          "sharesDifference": -100,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": false
+        },
+        {
+          "throughExclusive": "09:32:00",
+          "pageLines": 39,
+          "sharesDifference": -100,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": false
+        },
+        {
+          "throughExclusive": "09:33:00",
+          "pageLines": 58,
+          "sharesDifference": -100,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": false
+        }
+      ]
+    },
+    "688001": {
+      "detailAndMinuteSha": [
+        "0ad727f12949318824d9cd20ca4d9efc863d90d2426198b77734c7a2e33eb55a",
+        "e0dc9ed152993089e4eca1f16b3fc11982f51191c145101bc78473185f7ed209"
+      ],
+      "knownUTC": "2026-12-26T14:05:41.578Z",
+      "firstTime": "09:25:00",
+      "firstDisplayedLots": 122,
+      "minuteStartUnit": "shares",
+      "firstPreciseShares": 12200,
+      "firstDeltaShares": 0,
+      "matchedNative": true,
+      "allowedAtOriginalCutoff": false,
+      "stored15to1530Delta": 0,
+      "byWindow": [
+        {
+          "throughExclusive": "09:30:00",
+          "pageLines": 1,
+          "sharesDifference": 0,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:31:00",
+          "pageLines": 21,
+          "sharesDifference": 26,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:32:00",
+          "pageLines": 38,
+          "sharesDifference": 33,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:33:00",
+          "pageLines": 54,
+          "sharesDifference": -8,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        }
+      ]
+    },
+    "688002": {
+      "detailAndMinuteSha": [
+        "0b424e6cd098d1fdf1e2a133659623df288ecf642ac2a99b9d98d4039da301c7",
+        "c223d8acbf23f0c8cd6d5319e5a177f74e9dabc3a4f68a921453bb2cc410ec99"
+      ],
+      "knownUTC": "2026-12-26T14:06:17.001Z",
+      "firstTime": "09:25:00",
+      "firstDisplayedLots": 197,
+      "minuteStartUnit": "shares",
+      "firstPreciseShares": 19715,
+      "firstDeltaShares": 15,
+      "matchedNative": true,
+      "allowedAtOriginalCutoff": false,
+      "stored15to1530Delta": 200,
+      "byWindow": [
+        {
+          "throughExclusive": "09:30:00",
+          "pageLines": 1,
+          "sharesDifference": 15,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:31:00",
+          "pageLines": 21,
+          "sharesDifference": 157,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:32:00",
+          "pageLines": 40,
+          "sharesDifference": 47,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:33:00",
+          "pageLines": 59,
+          "sharesDifference": -122,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        }
+      ]
+    },
+    "688981": {
+      "detailAndMinuteSha": [
+        "4e330bcc30e752e8f424b4a2dc2edd81fe4477ff4fcc7ba0214dc30fdc303b42",
+        "eccdcb9d939dbe970048de5681e9a098b981592cd78a68ffb9bea47827f713c1"
+      ],
+      "knownUTC": "2026-12-26T14:07:24.114Z",
+      "firstTime": "09:25:01",
+      "firstDisplayedLots": 1058,
+      "minuteStartUnit": "shares",
+      "firstPreciseShares": 105796,
+      "firstDeltaShares": -4,
+      "matchedNative": false,
+      "allowedAtOriginalCutoff": false,
+      "stored15to1530Delta": 20559,
+      "byWindow": [
+        {
+          "throughExclusive": "09:30:00",
+          "pageLines": 1,
+          "sharesDifference": -4,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:31:00",
+          "pageLines": 21,
+          "sharesDifference": -90,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:32:00",
+          "pageLines": 41,
+          "sharesDifference": -80,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        },
+        {
+          "throughExclusive": "09:33:00",
+          "pageLines": 61,
+          "sharesDifference": -95,
+          "scales": [
+            100
+          ],
+          "sameCumulativeAmount": true
+        }
+      ]
+    }
+  },
+  "scope": "Minute date and security, archived detail page 0 with security and wall clock, quantity and price alignment and cumulative cash checked separately. Native lot display has no printed unit label. 100 shares per displayed lot is the only tested scale fitting all paired quantities under an integer rounding bound. It is not a claim that each line conveys exact shares. The minute ledger supplies exact STAR shares. Main-board control has three unequal cumulative cash windows. No as-of projection of late observations."
+}

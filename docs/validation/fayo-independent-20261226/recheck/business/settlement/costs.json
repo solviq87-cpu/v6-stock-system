@@ -1,0 +1,589 @@
+{
+  "scope": "Unadjusted raw opening marks, no real executions. Corporate cash before tax is an after-the-fact sensitivity on record-date quantities. Adverse ticks are rounded away from the reference open, fees recalculated per side, with no invented market depth, allocation or zero-return dropouts.",
+  "sourceFiles": {
+    "src/core/total-taskbook-closure-runtime.cjs": "931741afbe3dd0adeabbb270efa8bed2307c9b3dcb8ec0d277909cdda1db0559",
+    "src/core/paper-order-lifecycle.js": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b",
+    "src/core/trading-fees.js": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8",
+    "src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835"
+  },
+  "legacy": {
+    "source": {
+      "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "issuerSource": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "fixed": false,
+      "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+      "issuer": "ee321fbf2c857e7a0b4d8d47adc1d812f2cd2feac8c6079414a5bcd1fb6fe5f1",
+      "node": "v22.23.4"
+    },
+    "candidate": {
+      "tally": {
+        "fills": 267,
+        "matchedOpen": 267,
+        "observedDayVolumeBound": 267,
+        "insideReferenceBand": 267,
+        "wholeLots": 267,
+        "T1": 132,
+        "shorterThanThree": 4,
+        "exReference": 2
+      },
+      "closed": 132,
+      "openBuys": 3,
+      "digestOriginalFills": "44f19a99814b92cfd15d71094b2c2958dfcc9627632442594f9fd44f82ed334f",
+      "digestClosed": "f5b189c84354f9a41a6df48a6384f3750d838628e80507055347cb75fb733239",
+      "gross": -33717,
+      "fees": 27149.76,
+      "net": -60866.76,
+      "wins": 60,
+      "feesAll": 27388.74,
+      "hypotheticalCreditBeforeTax": 3284,
+      "withGrossCredit": -57582.76,
+      "withCreditWins": 60,
+      "linkedCredits": [
+        {
+          "symbol": "002594",
+          "notice": "1225438683",
+          "held": 1000,
+          "record": "2026-07-30",
+          "ex": "2026-07-31",
+          "beforeTax": 358
+        },
+        {
+          "symbol": "601899",
+          "notice": "1225470513",
+          "held": 3000,
+          "record": "2026-08-20",
+          "ex": "2026-08-21",
+          "beforeTax": 1260
+        },
+        {
+          "symbol": "601318",
+          "notice": "1225543317",
+          "held": 1700,
+          "record": "2026-09-09",
+          "ex": "2026-09-10",
+          "beforeTax": 1666
+        }
+      ],
+      "identicalRatesRounding": {
+        "changed": 21,
+        "netServiceFeeDeltaCents": -9,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600030",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 132.81,
+          "service": 132.82,
+          "cents": 1
+        }
+      },
+      "slippage": [
+        {
+          "shift": "none",
+          "closed": 132,
+          "net": -60866.76,
+          "recomputedFees": 27149.76,
+          "wins": 60,
+          "losses": 72,
+          "flat": 0,
+          "adverseNotionalChange": 0,
+          "outOfBandOrDailyRangeLegs": 0,
+          "aboveHigh": 0,
+          "belowLow": 0,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 132,
+          "partialInsideNet": -60866.76
+        },
+        {
+          "shift": "one-tick",
+          "closed": 132,
+          "net": -85598.43,
+          "recomputedFees": 27143.43,
+          "wins": 58,
+          "losses": 74,
+          "flat": 0,
+          "adverseNotionalChange": 24738,
+          "outOfBandOrDailyRangeLegs": 13,
+          "aboveHigh": 8,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 119,
+          "partialInsideNet": -63932.56
+        },
+        {
+          "shift": "5bp",
+          "closed": 132,
+          "net": -89833.26,
+          "recomputedFees": 27142.26,
+          "wins": 58,
+          "losses": 74,
+          "flat": 0,
+          "adverseNotionalChange": 28974,
+          "outOfBandOrDailyRangeLegs": 13,
+          "aboveHigh": 8,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 119,
+          "partialInsideNet": -67773.51
+        },
+        {
+          "shift": "10bp",
+          "closed": 132,
+          "net": -100795.69,
+          "recomputedFees": 27139.69,
+          "wins": 58,
+          "losses": 74,
+          "flat": 0,
+          "adverseNotionalChange": 39939,
+          "outOfBandOrDailyRangeLegs": 14,
+          "aboveHigh": 9,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 118,
+          "partialInsideNet": -70820.23
+        },
+        {
+          "shift": "20bp",
+          "closed": 132,
+          "net": -126850.16,
+          "recomputedFees": 27133.16,
+          "wins": 55,
+          "losses": 77,
+          "flat": 0,
+          "adverseNotionalChange": 66000,
+          "outOfBandOrDailyRangeLegs": 26,
+          "aboveHigh": 16,
+          "belowLow": 10,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 107,
+          "partialInsideNet": -61768.51
+        }
+      ]
+    },
+    "baseline": {
+      "tally": {
+        "fills": 213,
+        "matchedOpen": 213,
+        "observedDayVolumeBound": 213,
+        "insideReferenceBand": 213,
+        "wholeLots": 213,
+        "T1": 105,
+        "shorterThanThree": 2,
+        "exReference": 0
+      },
+      "closed": 105,
+      "openBuys": 3,
+      "digestOriginalFills": "f65a8595dfbd9aae760a522cb508a550f9e2802a9402b5a9e48e6391176c85e1",
+      "digestClosed": "0f5fa8fc84984ee7534dd1273e0e3d7da78e013d3c73fbf398797529b33affd3",
+      "gross": -53359,
+      "fees": 21622.03,
+      "net": -74981.03,
+      "wins": 43,
+      "feesAll": 21856.74,
+      "hypotheticalCreditBeforeTax": 2340,
+      "withGrossCredit": -72641.03,
+      "withCreditWins": 43,
+      "linkedCredits": [
+        {
+          "symbol": "601857",
+          "notice": "1225551253",
+          "held": 9000,
+          "record": "2026-09-15",
+          "ex": "2026-09-16",
+          "beforeTax": 2340
+        }
+      ],
+      "identicalRatesRounding": {
+        "changed": 17,
+        "netServiceFeeDeltaCents": -1,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600000",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 129.87,
+          "service": 129.88,
+          "cents": 1
+        }
+      },
+      "slippage": [
+        {
+          "shift": "none",
+          "closed": 105,
+          "net": -74981.03,
+          "recomputedFees": 21622.03,
+          "wins": 43,
+          "losses": 62,
+          "flat": 0,
+          "adverseNotionalChange": 0,
+          "outOfBandOrDailyRangeLegs": 0,
+          "aboveHigh": 0,
+          "belowLow": 0,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 105,
+          "partialInsideNet": -74981.03
+        },
+        {
+          "shift": "one-tick",
+          "closed": 105,
+          "net": -99660.91,
+          "recomputedFees": 21615.91,
+          "wins": 39,
+          "losses": 66,
+          "flat": 0,
+          "adverseNotionalChange": 24686,
+          "outOfBandOrDailyRangeLegs": 11,
+          "aboveHigh": 5,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 94,
+          "partialInsideNet": -81628.09
+        },
+        {
+          "shift": "5bp",
+          "closed": 105,
+          "net": -103000.93,
+          "recomputedFees": 21614.93,
+          "wins": 39,
+          "losses": 66,
+          "flat": 0,
+          "adverseNotionalChange": 28027,
+          "outOfBandOrDailyRangeLegs": 13,
+          "aboveHigh": 5,
+          "belowLow": 7,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 92,
+          "partialInsideNet": -86075.76
+        },
+        {
+          "shift": "10bp",
+          "closed": 105,
+          "net": -110469.27,
+          "recomputedFees": 21613.27,
+          "wins": 39,
+          "losses": 66,
+          "flat": 0,
+          "adverseNotionalChange": 35497,
+          "outOfBandOrDailyRangeLegs": 19,
+          "aboveHigh": 10,
+          "belowLow": 9,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 87,
+          "partialInsideNet": -79715.44
+        },
+        {
+          "shift": "20bp",
+          "closed": 105,
+          "net": -129724.74,
+          "recomputedFees": 21608.74,
+          "wins": 36,
+          "losses": 69,
+          "flat": 0,
+          "adverseNotionalChange": 54757,
+          "outOfBandOrDailyRangeLegs": 27,
+          "aboveHigh": 12,
+          "belowLow": 15,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 82,
+          "partialInsideNet": -90607.56
+        }
+      ]
+    }
+  },
+  "fixed": {
+    "source": {
+      "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+      "issuerSource": "649386b78cd12f41f0698da6368d01a2973d6f23",
+      "fixed": true,
+      "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+      "issuer": "ee321fbf2c857e7a0b4d8d47adc1d812f2cd2feac8c6079414a5bcd1fb6fe5f1",
+      "node": "v22.23.4"
+    },
+    "candidate": {
+      "tally": {
+        "fills": 261,
+        "matchedOpen": 261,
+        "observedDayVolumeBound": 261,
+        "insideReferenceBand": 261,
+        "wholeLots": 261,
+        "T1": 128,
+        "shorterThanThree": 0,
+        "exReference": 2
+      },
+      "closed": 128,
+      "openBuys": 5,
+      "digestOriginalFills": "92f9d2c8d5e8796b2ed2cc6cffcc884992328f8cc4e5763c7709c492c822eebe",
+      "digestClosed": "cfa7c59becf39d3f91e2746b396bbc4b9226c100614974941bc921c1dc3110ab",
+      "gross": -30620,
+      "fees": 26319.45,
+      "net": -56939.45,
+      "wins": 59,
+      "feesAll": 26717.12,
+      "hypotheticalCreditBeforeTax": 3284,
+      "withGrossCredit": -53655.45,
+      "withCreditWins": 59,
+      "linkedCredits": [
+        {
+          "symbol": "002594",
+          "notice": "1225438683",
+          "held": 1000,
+          "record": "2026-07-30",
+          "ex": "2026-07-31",
+          "beforeTax": 358
+        },
+        {
+          "symbol": "601899",
+          "notice": "1225470513",
+          "held": 3000,
+          "record": "2026-08-20",
+          "ex": "2026-08-21",
+          "beforeTax": 1260
+        },
+        {
+          "symbol": "601318",
+          "notice": "1225543317",
+          "held": 1700,
+          "record": "2026-09-09",
+          "ex": "2026-09-10",
+          "beforeTax": 1666
+        }
+      ],
+      "identicalRatesRounding": {
+        "changed": 20,
+        "netServiceFeeDeltaCents": -8,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600030",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 132.81,
+          "service": 132.82,
+          "cents": 1
+        }
+      },
+      "slippage": [
+        {
+          "shift": "none",
+          "closed": 128,
+          "net": -56939.45,
+          "recomputedFees": 26319.45,
+          "wins": 59,
+          "losses": 69,
+          "flat": 0,
+          "adverseNotionalChange": 0,
+          "outOfBandOrDailyRangeLegs": 0,
+          "aboveHigh": 0,
+          "belowLow": 0,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 128,
+          "partialInsideNet": -56939.45
+        },
+        {
+          "shift": "one-tick",
+          "closed": 128,
+          "net": -81155.24,
+          "recomputedFees": 26313.24,
+          "wins": 57,
+          "losses": 71,
+          "flat": 0,
+          "adverseNotionalChange": 24222,
+          "outOfBandOrDailyRangeLegs": 13,
+          "aboveHigh": 8,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 115,
+          "partialInsideNet": -59489.37
+        },
+        {
+          "shift": "5bp",
+          "closed": 128,
+          "net": -85232.1,
+          "recomputedFees": 26312.1,
+          "wins": 57,
+          "losses": 71,
+          "flat": 0,
+          "adverseNotionalChange": 28300,
+          "outOfBandOrDailyRangeLegs": 13,
+          "aboveHigh": 8,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 115,
+          "partialInsideNet": -63172.35
+        },
+        {
+          "shift": "10bp",
+          "closed": 128,
+          "net": -96010.59,
+          "recomputedFees": 26309.59,
+          "wins": 57,
+          "losses": 71,
+          "flat": 0,
+          "adverseNotionalChange": 39081,
+          "outOfBandOrDailyRangeLegs": 14,
+          "aboveHigh": 9,
+          "belowLow": 5,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 114,
+          "partialInsideNet": -66035.13
+        },
+        {
+          "shift": "20bp",
+          "closed": 128,
+          "net": -121287.27,
+          "recomputedFees": 26303.27,
+          "wins": 54,
+          "losses": 74,
+          "flat": 0,
+          "adverseNotionalChange": 64364,
+          "outOfBandOrDailyRangeLegs": 26,
+          "aboveHigh": 16,
+          "belowLow": 10,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 103,
+          "partialInsideNet": -56205.62
+        }
+      ]
+    },
+    "baseline": {
+      "tally": {
+        "fills": 209,
+        "matchedOpen": 209,
+        "observedDayVolumeBound": 209,
+        "insideReferenceBand": 209,
+        "wholeLots": 209,
+        "T1": 103,
+        "shorterThanThree": 0,
+        "exReference": 0
+      },
+      "closed": 103,
+      "openBuys": 3,
+      "digestOriginalFills": "c943e62a47540c0bfcab7ce5e81f4558963e3beea6b770a9843dd4d941e41131",
+      "digestClosed": "d63bb5ddd2656ffee1b8108d93c7df874796134d494d3a861a569fab35155b1a",
+      "gross": -55160,
+      "fees": 21204.84,
+      "net": -76364.84,
+      "wins": 42,
+      "feesAll": 21441.6,
+      "hypotheticalCreditBeforeTax": 2340,
+      "withGrossCredit": -74024.84,
+      "withCreditWins": 42,
+      "linkedCredits": [
+        {
+          "symbol": "601857",
+          "notice": "1225551253",
+          "held": 9000,
+          "record": "2026-09-15",
+          "ex": "2026-09-16",
+          "beforeTax": 2340
+        }
+      ],
+      "identicalRatesRounding": {
+        "changed": 15,
+        "netServiceFeeDeltaCents": 1,
+        "rangeCents": [
+          -1,
+          1
+        ],
+        "first": {
+          "code": "600000",
+          "day": "2026-07-23",
+          "side": "SELL",
+          "original": 129.87,
+          "service": 129.88,
+          "cents": 1
+        }
+      },
+      "slippage": [
+        {
+          "shift": "none",
+          "closed": 103,
+          "net": -76364.84,
+          "recomputedFees": 21204.84,
+          "wins": 42,
+          "losses": 61,
+          "flat": 0,
+          "adverseNotionalChange": 0,
+          "outOfBandOrDailyRangeLegs": 0,
+          "aboveHigh": 0,
+          "belowLow": 0,
+          "atOrBeyondReferenceLimit": 0,
+          "insideBandAndDailyRangePairs": 103,
+          "partialInsideNet": -76364.84
+        },
+        {
+          "shift": "one-tick",
+          "closed": 103,
+          "net": -100834.78,
+          "recomputedFees": 21198.78,
+          "wins": 38,
+          "losses": 65,
+          "flat": 0,
+          "adverseNotionalChange": 24476,
+          "outOfBandOrDailyRangeLegs": 10,
+          "aboveHigh": 5,
+          "belowLow": 4,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 93,
+          "partialInsideNet": -81010.44
+        },
+        {
+          "shift": "5bp",
+          "closed": 103,
+          "net": -104082.84,
+          "recomputedFees": 21197.84,
+          "wins": 38,
+          "losses": 65,
+          "flat": 0,
+          "adverseNotionalChange": 27725,
+          "outOfBandOrDailyRangeLegs": 12,
+          "aboveHigh": 5,
+          "belowLow": 6,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 91,
+          "partialInsideNet": -85458.11
+        },
+        {
+          "shift": "10bp",
+          "closed": 103,
+          "net": -111295.23,
+          "recomputedFees": 21196.23,
+          "wins": 38,
+          "losses": 65,
+          "flat": 0,
+          "adverseNotionalChange": 34939,
+          "outOfBandOrDailyRangeLegs": 18,
+          "aboveHigh": 10,
+          "belowLow": 8,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 86,
+          "partialInsideNet": -78933.82
+        },
+        {
+          "shift": "20bp",
+          "closed": 103,
+          "net": -130202.8,
+          "recomputedFees": 21191.8,
+          "wins": 35,
+          "losses": 68,
+          "flat": 0,
+          "adverseNotionalChange": 53851,
+          "outOfBandOrDailyRangeLegs": 26,
+          "aboveHigh": 12,
+          "belowLow": 14,
+          "atOrBeyondReferenceLimit": 1,
+          "insideBandAndDailyRangePairs": 81,
+          "partialInsideNet": -89661.99
+        }
+      ]
+    }
+  }
+}

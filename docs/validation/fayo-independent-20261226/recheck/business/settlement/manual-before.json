@@ -1,0 +1,212 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "node": "v22.23.4",
+  "scope": "Offline ordinary manual paper endpoint. Synthetic orders, prices, quote clocks, participation and sessions. No natural market, conditional-order exercise, broker, delivery or real user data.",
+  "sourceFiles": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+    "src/core/paper-fill-evidence.js": "1509e071683f2ed3fdb06a776c4b851dd7ebeac333a74c181e757da1c6f712d0",
+    "src/core/paper-plan-observer.js": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "cases": [
+    {
+      "label": "expiry-minus-now--1",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "expiry-minus-now-0",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "expiry-minus-now-1",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "manual-age-179999",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "manual-age-180000",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "manual-age-180001",
+      "submitted": true,
+      "accepted": false,
+      "status": 400,
+      "unchanged": true
+    },
+    {
+      "label": "09:20:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "09:30:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "11:29:59.999",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "11:30:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "12:00:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "13:00:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "14:56:59.999",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "14:57:00",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "lunch-quote-at-open",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "indicative-still-young",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "suspended",
+      "submitted": true,
+      "accepted": false,
+      "status": 400,
+      "unchanged": true
+    },
+    {
+      "label": "halt-unknown",
+      "submitted": true,
+      "accepted": false,
+      "status": 400,
+      "unchanged": true
+    },
+    {
+      "label": "untradable",
+      "submitted": true,
+      "accepted": false,
+      "status": 400,
+      "unchanged": true
+    },
+    {
+      "label": "conflict",
+      "submitted": true,
+      "accepted": false,
+      "status": 400,
+      "unchanged": true
+    },
+    {
+      "label": "sub-cent-limit",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    },
+    {
+      "label": "sub-cent-quote",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97499.9,
+      "duplicateStable": true
+    },
+    {
+      "label": "next-day",
+      "submitted": true,
+      "accepted": true,
+      "status": 200,
+      "shares": 100,
+      "cash": 97500,
+      "duplicateStable": true
+    }
+  ],
+  "completed": true
+}

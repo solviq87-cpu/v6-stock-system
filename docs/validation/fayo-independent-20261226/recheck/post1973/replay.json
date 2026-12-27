@@ -1,0 +1,598 @@
+{
+  "candidate": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "previous": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "node": "v22.23.4",
+  "changedModules": {
+    "V6_BO/public/nova/auction-review-summary.mjs": "7ccf224956be57918d40bf9423ddec11bffe2a332d85935925d46782f388ce06",
+    "V6_BO/public/nova/muse-p1a-p1b-ledger26-supply.mjs": "c767cb871fcbeb781418946dd4fb642c093acfdbe27e28339f4736a84d4cb9ae",
+    "V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs": "73b66f95e03b2e36b10e6eed0c99f5134158b3236e4074ae70cf6439c12a5318",
+    "V6_BO/public/nova/muse-pipeline.mjs": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3",
+    "V6_BO/public/nova/muse-semantics-mod050810.mjs": "e1022723bfbf93571babf1899a49c2c171ecf2ff22ca760d9b5f57dbdc4d59bc",
+    "V6_BO/public/nova/muse-wiring-semantics.mjs": "8b808d3704f9dc458666da5009e0fe09cc966d6ef3438436512966e2e586ff52",
+    "V6_BO/public/nova/radar-cohort-view.mjs": "64127f3fd0adfda8f744ad6b6b0d8feccf69a4cae1dfeda08d58ca64ba4d9bbe",
+    "V6_BO/public/nova/radar-receipt-view.mjs": "087c89664e1809ef44df7cadd8852c224682c31c7ef2d3ffddd45e8807a8a25f",
+    "V6_BO/public/nova/takeover-04.mjs": "f2dfbd8e1a8577d0dfcdf5de7faf45db22c9a4906bb125d3002c41be1af9aa18",
+    "V6_BO/public/nova/tianshu.html": "6c96bd41de1c2c54386f254a3775bd1f69cb196f27cdaafb2bc14971a958942c",
+    "V6_BO/src/core/auction-review-read.js": "1cd65af1fc4a0d376c321ef76f71119aca610c082afc29882ab6824082ffe765",
+    "V6_BO/src/core/factor-forward-progress.js": "e458e052ad0114d0de7744a0ee7944b5e96f374edb5b9544f0ae3d83f89d5c5b",
+    "V6_BO/src/core/radar-public-strategy-review.js": "c4f81de4cbdc79d5b73567df6d3d0e8a23b183e402dec753c46b0cc4f81106e3",
+    "V6_BO/src/core/source-coverage-audit.js": "bcfd5f6089979a24e7c44288bb6c15a73bb3017b0a65525835b69eeb4cd1dd2e",
+    "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "5ca9ff5cf3c3f3dc4dc75c946fe8d9f608eb68c4eca6b1604cefafaa68d84695",
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "931741afbe3dd0adeabbb270efa8bed2307c9b3dcb8ec0d277909cdda1db0559",
+    "V6_BO/src/core/wb129-research-evidence.cjs": "0b10f19cd9dd2b89d49f97097ad16783fee4b7fe603427ace4c82660c9267903",
+    "V6_BO/src/research/auction-cutoff.js": "40d1084c4b1f5323296b6b3d12cc026a90d80a9b595f7d76fc5c46d95d314f1b",
+    "V6_BO/src/research/auction-display.js": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+    "V6_BO/src/strategy/public-factor-features.js": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b"
+  },
+  "privatelyReparsed": true,
+  "matchedEarlier": [
+    "lineage.cjs",
+    "batch.py",
+    "order.cjs",
+    "ages.cjs",
+    "contract.cjs",
+    "route.py",
+    "samples.py",
+    "legal.py"
+  ],
+  "votes": {
+    "actualAgreementsByCase": {
+      "asRecordedPair": 1,
+      "alias": 0,
+      "withAlias": 1,
+      "reversed": 1,
+      "conflict": 0,
+      "unresolved": 0
+    },
+    "actualPublications": [
+      {
+        "age": 5440,
+        "states": {
+          "observed": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 1,
+        "missing": 0,
+        "crossSourceAgreements": 1,
+        "complete": false
+      },
+      {
+        "age": 600000,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 0,
+        "complete": false
+      },
+      {
+        "age": 600001,
+        "states": {
+          "stale": 2
+        },
+        "reason": "PRIMARY_SOURCE_FAILURE",
+        "covered": 0,
+        "missing": 1,
+        "crossSourceAgreements": 0,
+        "complete": false
+      }
+    ],
+    "matchedPartitions": 10
+  },
+  "units": {
+    "matched": [
+      "600000",
+      "688001",
+      "688002"
+    ],
+    "clockExcluded": [
+      "688981"
+    ]
+  },
+  "originalRoster": {
+    "digests": {
+      "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+      "docs/validation/fayo-product-closure-20261202/quote-recovery.json": "47f5a3b72864c3f8debed8d6c6a274dcfc1d0242f94ddae2e8d8616ee225452e",
+      "docs/validation/fayo-product-closure-20261202/exchange-members-20261202.tsv": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+      "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "docs/validation/fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+      "source-coverage-audit": "bcfd5f6089979a24e7c44288bb6c15a73bb3017b0a65525835b69eeb4cd1dd2e",
+      "public-stock-history": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+      "market-governance-projection": "0292a128f80a6bd2b68aa798762f80782f2bc6f2b19530a8b0fc2c2ea7303f52",
+      "market-batch-evidence": "4791ab05db8c3a24b5974d2a2cc2351808fd63c0b715f64f124effe67313a859",
+      "a-share-price-limit": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+      "research-calendar-source": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84"
+    },
+    "classification": {
+      "code": "302132",
+      "publicStock": false,
+      "exchange": "SZSE",
+      "board": null
+    },
+    "audits": {
+      "all": {
+        "unresolved": [
+          "302132"
+        ],
+        "rosterBound": false,
+        "denominator": 5581,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "sz": {
+        "unresolved": [
+          "302132"
+        ],
+        "rosterBound": false,
+        "denominator": 2905,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "other": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2676,
+        "covered": 0,
+        "missing": 2676,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "earlierQuoteCodes": {
+        "unresolved": [
+          "302132"
+        ],
+        "rosterBound": false,
+        "denominator": 5573,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "withoutException": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 5580,
+        "covered": 0,
+        "missing": 5580,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "lateSZ": {
+        "unresolved": [
+          "302132"
+        ],
+        "rosterBound": false,
+        "denominator": 2906,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "lateBSE": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 359,
+        "covered": 0,
+        "missing": 359,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "laterShanghaiNames": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2317,
+        "covered": 0,
+        "missing": 2317,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "adjacentCodeControl": {
+        "unresolved": [
+          "302133"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "otherUnsupportedControl": {
+        "unresolved": [
+          "689009"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "indexControl": {
+        "unresolved": [
+          "399106"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      }
+    },
+    "projection": {
+      "outerRosterBound": true,
+      "scopedRows": 8,
+      "states": {
+        "unknown": 8
+      },
+      "coverage": {
+        "rosterBound": false,
+        "denominator": 5581,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      }
+    },
+    "pairs": {
+      "onlyCode": {
+        "rosterBound": true,
+        "denominator": 1,
+        "covered": 1,
+        "missing": 0,
+        "invalid": 0,
+        "reason": null,
+        "states": {
+          "observed": 2
+        },
+        "complete": true,
+        "crossSourceAgreements": 1
+      },
+      "withOther": {
+        "rosterBound": false,
+        "denominator": 2,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false,
+        "crossSourceAgreements": 0
+      },
+      "neighbor": {
+        "rosterBound": false,
+        "denominator": 2,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false,
+        "crossSourceAgreements": 0
+      }
+    },
+    "scope": "Roster checks without prices are denominator tests only. Projection includes the eight archived stale supplement rows, a controlled receipt digest and no claim that it was the actual published snapshot. The 12/22 matched quote pair tests the effect of adding 302132 as an unquoted name. No price or timestamp was assigned to that code. The Shanghai search list is not a full historical membership record."
+  },
+  "tested": {
+    "tests/source-coverage-audit.test.js": "6025f79a9a88e7a8397acb1a5d1b3495697d7365053d831b324fe62df900e299",
+    "tests/market-governance-projection.test.js": "656204f4e086442a5bc18548864478cf2d165d92b81abc76e390f09e00135698",
+    "tests/intraday-session-feed.test.js": "53f589d2380dc592024f73707d8723d3d7dcd2fb41a8858c6fd066e8c7f3a83a",
+    "tests/nova-auction-review-summary.test.mjs": "ed2b4dc0181513060fb2e865e94679819ec7545df1715902cef6b8ddc6293fd0",
+    "test/muse-ledger26-handoff-08.test.mjs": "8e1e09964557b79206639e153c563aaaa4337f10e34e6e20991fd02db4552bdd",
+    "test/muse-p1a-p1b-ledger26-supply.test.mjs": "12a30373ef6d3f7bf8f6bdf9c0f3002b98529d5a60cdcb28f13eaa7794f3e466",
+    "test/muse-p1b-recon-health-denominator.test.mjs": "1dc0e731c9d74c61b9ad9f44e72db6ece22aa0084cb524cf1f25ab1c20603fac",
+    "test/muse-p1b-recon-health-recalc.test.mjs": "48f4dea6951e1b710d93f02354350552b1adcca400294641639732e833a32045",
+    "test/muse-p1b-recon-health-readback.test.mjs": "8b2c3d98a34262cf0a4dda69bf16e756e4e31029e83e27e59b07e00172f7e6ab",
+    "test/muse-p1b-threshold-contract.test.mjs": "62beade7603c8b9a51f80297d1db36afeb90c0eb8a7c2c898fce4234a294851b",
+    "test/muse-semantics-mod050810.test.mjs": "4a2e11ed1070631ac85acd6d896d46590d70d86057ab3c8c8861f53917e65335"
+  },
+  "originalTests": {
+    "passed": 115,
+    "failed": []
+  },
+  "newCaseAgainstOriginal": {
+    "passed": 34,
+    "failed": [
+      "MD02/MD08 retained 302132 does not invalidate the denominator or erase its peer"
+    ]
+  },
+  "fixedRoster": {
+    "digests": {
+      "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+      "docs/validation/fayo-product-closure-20261202/quote-recovery.json": "47f5a3b72864c3f8debed8d6c6a274dcfc1d0242f94ddae2e8d8616ee225452e",
+      "docs/validation/fayo-product-closure-20261202/exchange-members-20261202.tsv": "fb5da06a41b258c6ef389d774191f7df94d846ea8cdcec911fa23133bfd615e8",
+      "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "docs/validation/fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+      "source-coverage-audit": "bcfd5f6089979a24e7c44288bb6c15a73bb3017b0a65525835b69eeb4cd1dd2e",
+      "public-stock-history": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+      "market-governance-projection": "0292a128f80a6bd2b68aa798762f80782f2bc6f2b19530a8b0fc2c2ea7303f52",
+      "market-batch-evidence": "4791ab05db8c3a24b5974d2a2cc2351808fd63c0b715f64f124effe67313a859",
+      "a-share-price-limit": "5e0cd421fbbf39ed0ba055ba2983f44c8595b40faec7fbe028e89e7fe3326c7d",
+      "research-calendar-source": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84"
+    },
+    "classification": {
+      "code": "302132",
+      "publicStock": true,
+      "exchange": "SZSE",
+      "board": "chinext"
+    },
+    "audits": {
+      "all": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 5581,
+        "covered": 0,
+        "missing": 5581,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "sz": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2905,
+        "covered": 0,
+        "missing": 2905,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "other": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2676,
+        "covered": 0,
+        "missing": 2676,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "earlierQuoteCodes": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 5573,
+        "covered": 0,
+        "missing": 5573,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "withoutException": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 5580,
+        "covered": 0,
+        "missing": 5580,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "lateSZ": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2906,
+        "covered": 0,
+        "missing": 2906,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "lateBSE": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 359,
+        "covered": 0,
+        "missing": 359,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "laterShanghaiNames": {
+        "unresolved": [],
+        "rosterBound": true,
+        "denominator": 2317,
+        "covered": 0,
+        "missing": 2317,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {},
+        "complete": false
+      },
+      "adjacentCodeControl": {
+        "unresolved": [
+          "302133"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "otherUnsupportedControl": {
+        "unresolved": [
+          "689009"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      },
+      "indexControl": {
+        "unresolved": [
+          "399106"
+        ],
+        "rosterBound": false,
+        "denominator": 1,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false
+      }
+    },
+    "projection": {
+      "outerRosterBound": true,
+      "scopedRows": 8,
+      "states": {
+        "unknown": 8
+      },
+      "coverage": {
+        "rosterBound": true,
+        "denominator": 5581,
+        "covered": 0,
+        "missing": 5581,
+        "invalid": 8,
+        "reason": "INVALID_IDENTITY",
+        "states": {},
+        "complete": false
+      }
+    },
+    "pairs": {
+      "onlyCode": {
+        "rosterBound": true,
+        "denominator": 1,
+        "covered": 1,
+        "missing": 0,
+        "invalid": 0,
+        "reason": null,
+        "states": {
+          "observed": 2
+        },
+        "complete": true,
+        "crossSourceAgreements": 1
+      },
+      "withOther": {
+        "rosterBound": true,
+        "denominator": 2,
+        "covered": 1,
+        "missing": 1,
+        "invalid": 0,
+        "reason": "INCOMPLETE_COVERAGE",
+        "states": {
+          "observed": 2
+        },
+        "complete": false,
+        "crossSourceAgreements": 1
+      },
+      "neighbor": {
+        "rosterBound": false,
+        "denominator": 2,
+        "covered": 0,
+        "missing": null,
+        "invalid": 0,
+        "reason": "INVALID_ROSTER",
+        "states": {},
+        "complete": false,
+        "crossSourceAgreements": 0
+      }
+    },
+    "scope": "Roster checks without prices are denominator tests only. Projection includes the eight archived stale supplement rows, a controlled receipt digest and no claim that it was the actual published snapshot. The 12/22 matched quote pair tests the effect of adding 302132 as an unquoted name. No price or timestamp was assigned to that code. The Shanghai search list is not a full historical membership record."
+  },
+  "updatedTests": {
+    "passed": 66,
+    "failed": []
+  },
+  "queueAfterCorrection": [
+    {
+      "date": "2024-10-08",
+      "file": "old241008.xlsx",
+      "side": "buy",
+      "rows": 460,
+      "onePrice": 19,
+      "markedFillable": 0,
+      "onePriceMarkedFillable": 0,
+      "unknown": 460,
+      "recalc13a": {
+        "status": "recalculated-unclaimed",
+        "limitUpCount": 460,
+        "isThousandLimitUp": false,
+        "unfillable": 0,
+        "denominator": 0,
+        "fillable": 0,
+        "unknown": 460,
+        "rate": null
+      },
+      "duplicateRemoved": 1,
+      "retrofillAtOriginalTime": "rejected"
+    },
+    {
+      "date": "2026-12-25",
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "side": "buy",
+      "rows": 17,
+      "onePrice": 2,
+      "markedFillable": 0,
+      "onePriceMarkedFillable": 0,
+      "unknown": 17,
+      "recalc13a": {
+        "status": "recalculated-unclaimed",
+        "limitUpCount": 17,
+        "isThousandLimitUp": false,
+        "unfillable": 0,
+        "denominator": 0,
+        "fillable": 0,
+        "unknown": 17,
+        "rate": null
+      },
+      "duplicateRemoved": 1,
+      "retrofillAtOriginalTime": "rejected"
+    },
+    {
+      "date": "2025-04-07",
+      "file": "old250407.xlsx",
+      "side": "sell",
+      "rows": 1739,
+      "onePrice": 31,
+      "markedFillable": 0,
+      "onePriceMarkedFillable": 0,
+      "unknown": 1739
+    }
+  ],
+  "scope": "Original candidate, followed by an isolated regression and the existing 302132 source diffs. No live network or supplier calls. Optional private mode reparses local opening detail, historical close cohorts, legal notices and 302132 archive. Public mode uses their prior historical summaries. A new temporary observation hash is not asserted identical to the old run."
+}

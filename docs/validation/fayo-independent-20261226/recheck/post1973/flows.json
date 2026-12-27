@@ -1,0 +1,450 @@
+{
+  "candidate": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "diff": "1bbdfefb3c6a52dffbfe6ad1ba5a8f45225510d33105d53d0c875afbd2b75f08",
+  "original": {
+    "passed": 5,
+    "failed": []
+  },
+  "patched": {
+    "passed": 7,
+    "failed": []
+  },
+  "reprocessed": true,
+  "controls": {
+    "hashes": {
+      "public/nova/muse-p1a43-extract.mjs": "6d693a89cb83275b9399869fc2daa955c4d98bf15657795b8379c4849939f5e6",
+      "src/core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+      "src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189",
+      "rank.json": "b1a74f33c728aa8b1dd120459235a960fdf47c8fad4e689dce376938abecaaf1",
+      "flow000837.json": "bdef20ec9d67f54dcfbc8fe5bc005ea4ea644cb3e17f1efb812d0d1ddb64c16b",
+      "full000837.json": "9c37b90734b7bfb87c620d680d5155c44a52b8a80fad11bc16ea78067da64ed8",
+      "flow000586.json": "87d410b78507cd82456486e83adf08a968c9957505791caaac7f808ced7f4a17",
+      "full000586.json": "213cfd8b0ed8e67d1e6103b7accc24ffb17ae271b2ac843b3492e51fb1707ded",
+      "flow002045.json": "7f84a2d5d2db4771b25a8e75aa525e68bde824acc86a571542102d2096312a93",
+      "full002045.json": "6a47fad17932aa6d9f772863fb5b2bf6007e13b9b513a59f5a27a4127f66545c"
+    },
+    "results": [
+      {
+        "code": "000837",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:19.642Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:59.818Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": true,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": true
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": true
+        }
+      },
+      {
+        "code": "000586",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:35.716Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:18.239Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": null,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": true
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": true
+        }
+      },
+      {
+        "code": "002045",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:52.116Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:38.955Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": null,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": true
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": true
+        }
+      }
+    ],
+    "scope": "Offline source-bound raw bytes. Stock-only estimate. Controlled mapping to C18 with actual retrieval clock for an isolated contract check. No production adapter, portal, delivery, ETF window, daily award of trading privileges or as-of verification. Omitted source and changed flags are negative controls only."
+  },
+  "after": {
+    "hashes": {
+      "public/nova/muse-p1a43-extract.mjs": "eadd511c8e5c4432d3ba9b15d300a7b6e062ae1487b2c6f03d2263355d549609",
+      "src/core/public-market-context.js": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+      "src/core/capital-policy-readout.js": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189",
+      "rank.json": "b1a74f33c728aa8b1dd120459235a960fdf47c8fad4e689dce376938abecaaf1",
+      "flow000837.json": "bdef20ec9d67f54dcfbc8fe5bc005ea4ea644cb3e17f1efb812d0d1ddb64c16b",
+      "full000837.json": "9c37b90734b7bfb87c620d680d5155c44a52b8a80fad11bc16ea78067da64ed8",
+      "flow000586.json": "87d410b78507cd82456486e83adf08a968c9957505791caaac7f808ced7f4a17",
+      "full000586.json": "213cfd8b0ed8e67d1e6103b7accc24ffb17ae271b2ac843b3492e51fb1707ded",
+      "flow002045.json": "7f84a2d5d2db4771b25a8e75aa525e68bde824acc86a571542102d2096312a93",
+      "full002045.json": "6a47fad17932aa6d9f772863fb5b2bf6007e13b9b513a59f5a27a4127f66545c"
+    },
+    "results": [
+      {
+        "code": "000837",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:19.642Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:59.818Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": true,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        }
+      },
+      {
+        "code": "000586",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:35.716Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:18.239Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": null,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        }
+      },
+      {
+        "code": "002045",
+        "day": "2026-12-25",
+        "dailyReceiptUTC": "2026-12-27T05:07:52.116Z",
+        "minuteReceiptUTC": "2026-12-27T05:19:38.955Z",
+        "minuteCount": 238,
+        "lastClock": "14:57:00",
+        "minuteHasR0Net": false,
+        "matchesUndatedRankAmountAndRatio": null,
+        "directC18": "missing",
+        "directFN086": "different provider schema rejected",
+        "etfWindows": 0,
+        "transformedAfterReceipt": {
+          "state": "ready",
+          "missing": [],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "asOfClose": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "oneMsEarly": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "clockAt在未来"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "estimateAsTrade": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "估计值冒充成交记录"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "asETF": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimWithoutSource": {
+          "state": "missing",
+          "missing": [
+            "source"
+          ],
+          "conflicts": [],
+          "tradeClaimAllowed": false
+        },
+        "alteredClaimAsEtf": {
+          "state": "conflict",
+          "missing": [],
+          "conflicts": [
+            "非ETF口径冒充ETF大资金"
+          ],
+          "tradeClaimAllowed": false
+        }
+      }
+    ],
+    "scope": "Offline source-bound raw bytes. Stock-only estimate. Controlled mapping to C18 with actual retrieval clock for an isolated contract check. No production adapter, portal, delivery, ETF window, daily award of trading privileges or as-of verification. Omitted source and changed flags are negative controls only."
+  },
+  "newAgainstOriginal": {
+    "passed": 5,
+    "failed": [
+      "C18 does not declare a retained row ready before its observation clock",
+      "C18 missing sources and contradictory claims cannot authorize a trade label"
+    ]
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "candidate": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "digests": {
+    "689009.diff": "e2884497b32c04f19ef6d24b1058cd2bbb9b609bb1ca9239bfe8ac4bd9f36613",
+    "302132.diff": "27fdff9478645ffb8b781a19c38310c7a476f5fd41efb076a9c1903a30c1a261",
+    "302132-consumers.diff": "de478be54bead5c8dfeac695dc44ee928c4ac87fa63c9fdc96fb61ddb3130fe4"
+  },
+  "tests": [
+    "tests/confirmed-depositary-receipt.test.js",
+    "test/muse-tencent-roster.test.mjs",
+    "tests/quote-volume-consistency.test.js"
+  ],
+  "original": {
+    "evidence": {
+      "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+      "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+      "V6_BO/src/core/manual-decision-loop.js": "f82206e5cc2693bd71b381ebfa93d1ff2fe937994881e0dfd8a330f10e5c2649",
+      "V6_BO/src/core/official-security-observations.js": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb",
+      "V6_BO/public/nova/muse-tencent-roster.mjs": "995f53805e33a1112fdd8ec340e7d46df010c5bcb51f073d6a7664002710eb2c",
+      "V6_BO/src/core/confirmed-position-projection.js": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+      "V6_BO/src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+      "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+      "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    "segment": "cdr-689",
+    "dr": [
+      "689009"
+    ],
+    "counts": {
+      "preferred": {
+        "total": 14,
+        "markedA": 0,
+        "assumedT1": 0
+      },
+      "ordinaryA": {
+        "total": 2317,
+        "markedA": 2317,
+        "assumedT1": 2317
+      },
+      "DR": {
+        "total": 1,
+        "markedA": 1,
+        "assumedT1": 1
+      },
+      "B": {
+        "total": 41,
+        "markedA": 0,
+        "assumedT1": 0
+      }
+    },
+    "volumeUnit": "shares",
+    "controls": {
+      "302132": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "302133": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "510000": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "600000": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "688001": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "689009": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "000001": {
+        "type": "a-share",
+        "exchange": "SZSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "archivedStockDeclaration": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "declaredDR": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      }
+    },
+    "scope": "Actual archived symbol; classification based on the roster exclusion and the existing Shanghai name parser. All hypothetical lots and clocks are in-memory controls only. No account, journal, order, fee inference or broker contact. No independent claim on CDR settlement law."
+  },
+  "proposed": {
+    "evidence": {
+      "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+      "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+      "V6_BO/src/core/manual-decision-loop.js": "f82206e5cc2693bd71b381ebfa93d1ff2fe937994881e0dfd8a330f10e5c2649",
+      "V6_BO/src/core/official-security-observations.js": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb",
+      "V6_BO/public/nova/muse-tencent-roster.mjs": "995f53805e33a1112fdd8ec340e7d46df010c5bcb51f073d6a7664002710eb2c",
+      "V6_BO/src/core/confirmed-position-projection.js": "8b6fb480551e2a770f630328388cdea16ff11a877520801640d1d2375511dc75",
+      "V6_BO/src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+      "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+      "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    "segment": "cdr-689",
+    "dr": [
+      "689009"
+    ],
+    "counts": {
+      "preferred": {
+        "total": 14,
+        "markedA": 0,
+        "assumedT1": 0
+      },
+      "ordinaryA": {
+        "total": 2317,
+        "markedA": 2317,
+        "assumedT1": 2317
+      },
+      "DR": {
+        "total": 1,
+        "markedA": 0,
+        "assumedT1": 0
+      },
+      "B": {
+        "total": 41,
+        "markedA": 0,
+        "assumedT1": 0
+      }
+    },
+    "volumeUnit": "shares",
+    "controls": {
+      "302132": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "302133": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "510000": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "600000": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "688001": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "689009": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "000001": {
+        "type": "a-share",
+        "exchange": "SZSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "archivedStockDeclaration": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "declaredDR": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      }
+    },
+    "scope": "Actual archived symbol; classification based on the roster exclusion and the existing Shanghai name parser. All hypothetical lots and clocks are in-memory controls only. No account, journal, order, fee inference or broker contact. No independent claim on CDR settlement law."
+  },
+  "proposedAfter302132": {
+    "evidence": {
+      "docs/validation/fayo-product-closure-20261202/roster-comparison.json": "b607b3477b213464f7fbc972ab33ce1c2ae188138865b63ea090831bb87406a2",
+      "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+      "V6_BO/src/core/manual-decision-loop.js": "f82206e5cc2693bd71b381ebfa93d1ff2fe937994881e0dfd8a330f10e5c2649",
+      "V6_BO/src/core/official-security-observations.js": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb",
+      "V6_BO/public/nova/muse-tencent-roster.mjs": "995f53805e33a1112fdd8ec340e7d46df010c5bcb51f073d6a7664002710eb2c",
+      "V6_BO/src/core/confirmed-position-projection.js": "c73730d6dcea51e4cef2b871d0cc352442a0d543429de0dd9c471a0d6e927a0a",
+      "V6_BO/src/core/public-market.js": "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+      "V6_BO/src/core/public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+      "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    "segment": "cdr-689",
+    "dr": [
+      "689009"
+    ],
+    "counts": {
+      "preferred": {
+        "total": 14,
+        "markedA": 0,
+        "assumedT1": 0
+      },
+      "ordinaryA": {
+        "total": 2317,
+        "markedA": 2317,
+        "assumedT1": 2317
+      },
+      "DR": {
+        "total": 1,
+        "markedA": 0,
+        "assumedT1": 0
+      },
+      "B": {
+        "total": 41,
+        "markedA": 0,
+        "assumedT1": 0
+      }
+    },
+    "volumeUnit": "shares",
+    "controls": {
+      "302132": {
+        "type": "a-share",
+        "exchange": "SZSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "302133": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "510000": {
+        "type": "unknown",
+        "exchange": null,
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "600000": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "688001": {
+        "type": "a-share",
+        "exchange": "SSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "689009": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "000001": {
+        "type": "a-share",
+        "exchange": "SZSE",
+        "settlement": "T+1",
+        "stockHistoryEligible": true,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": 0,
+        "nextDayAvailable": 200,
+        "sellableDate": "2026-12-18"
+      },
+      "archivedStockDeclaration": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      },
+      "declaredDR": {
+        "type": "depositary-receipt",
+        "exchange": "SSE",
+        "settlement": "unknown",
+        "stockHistoryEligible": false,
+        "hypotheticalLots": 1,
+        "sameDayAvailable": null,
+        "nextDayAvailable": null,
+        "sellableDate": null
+      }
+    },
+    "scope": "Actual archived symbol; classification based on the roster exclusion and the existing Shanghai name parser. All hypothetical lots and clocks are in-memory controls only. No account, journal, order, fee inference or broker contact. No independent claim on CDR settlement law."
+  },
+  "negative": {
+    "passed": 1,
+    "failures": [
+      "MD02 depositary receipt does not inherit an ordinary A-share settlement assumption"
+    ]
+  },
+  "isolatedTests": {
+    "passed": 10,
+    "failures": []
+  },
+  "combinedTests": {
+    "passed": 10,
+    "failures": []
+  }
+}

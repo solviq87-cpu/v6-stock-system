@@ -1,0 +1,66 @@
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -104,10 +104,25 @@
+ // 二、选股→个股决策→模拟盘→风险控制→成交约束→交易成本→次日复盘完整闭环
+ // 真实历史行情样本外；研究候选（descriptive-only），不改正式策略；不以零成交/门禁拒绝冒充有效。
+ // ---------------------------------------------------------------------------
+-function businessLoop(root) {
++// Offline research only. The archive loader must verify the SZSE workbook digest;
++// these references never go to the live engine, selectors or learning gates.
++function businessLoop(root, { postCloseSZSE = [] } = {}) {
+   const input = readJson(root, REAL_INPUT);
+   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
+   const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
++  const references = new Map();
++  for (const r of postCloseSZSE) {
++    const bar = bySym.get(r.code)?.get(r.day), key = r.code + '/' + r.day;
++    if (!bar || !['sz-main', 'chinext'].includes(boardOf(r.code)) || references.has(key) ||
++        !Number.isSafeInteger(r.pre) || r.pre < 1 || r.riskName !== false ||
++        !Number.isFinite(r.publishedPct) || Math.abs((r.close / r.pre - 1) * 100 - r.publishedPct) > 0.005000001 ||
++        !/^[a-f0-9]{64}$/.test(r.workbookSHA256) ||
++        !/(?:Z|[+-][0-9]{2}:[0-9]{2})$/.test(r.receivedAt) || Date.parse(r.receivedAt) > Date.now() ||
++        !(Date.parse(r.receivedAt) >= Date.parse(r.day + 'T15:00:00+08:00')) ||
++        !['open', 'high', 'low', 'close'].every(k => Number.isSafeInteger(r[k]) && r[k] === priceToTickCents(bar[k])))
++      throw Error('事后深交所前收与未复权原档不符或凭据无效');
++    references.set(key, r.pre);
++  }
+   const syms = stocks.map(s => s.symbol);
+   const feeBps = 8, sellTaxBps = 5, lotSize = 100, initialCash = 1000000, budget = 100000, holdDays = 3;
+ 
+@@ -116,13 +131,23 @@
+     const m = bySym.get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
+     return a > 0 && b > 0 ? b / a - 1 : null;
+   }
+-  function limitFor(code, i) {
+-    const pre = bySym.get(code).get(dates[i - 1]);
+-    return pre ? exactLimitPrices({ code, preClose: pre.close, st: false, asOf: dates[i] }) : null;
+-  }
+   // WB127/128 are immutable replay contracts. Re-run both on the same
+   // bars and ledger. Never use a terminal liquidation as a fixed-horizon exit.
+   function run(useSignal, liquidateAtEnd) {
++    const limitEvidence = { postCloseOnly: true, verifiedAtOpen: false, eligibilityConfirmed: false,
++      szseChecks: 0, previousCloseProxyChecks: 0, corrected: [] };
++    function limitFor(code, i) {
++      const day = dates[i], prior = bySym.get(code).get(dates[i - 1]);
++      const pre = references.get(code + '/' + day);
++      if (pre == null) limitEvidence.previousCloseProxyChecks++;
++      else limitEvidence.szseChecks++;
++      const preClose = pre == null ? prior?.close : pre / 100;
++      if (preClose == null) return null;
++      const limits = exactLimitPrices({ code, preClose, st: false, asOf: day });
++      if (pre != null && pre !== priceToTickCents(prior?.close))
++        limitEvidence.corrected.push({ code, day, pre, upper: limits.limitUpCents, lower: limits.limitDownCents });
++      return limits;
++    }
+     const ledger = createPaperOrderLedger({ initialCash, feeBps, sellTaxBps, lotSize });
+     const pending = new Map(), constraints = [], constraintChecks = [], reviews = [], equity = [], signals = [];
+     const check = (code, day, side, name, passed, reason) => {
+@@ -210,7 +235,7 @@
+       throw Error('逐笔双边费用与模拟账本不一致，停止展示收益');
+     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
+     return {
+-      useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
++      useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays, limitEvidence,
+       exitPolicy: liquidateAtEnd ? 'legacy-end-of-archive' : 'full-sessions-only',
+       earlyExitCount: reviews.filter(t => t.holdDays < holdDays).length,
+       openAtEnd: [...pending].map(([code, p]) => ({ code, buyDay: p.buyDay, shares: p.shares,

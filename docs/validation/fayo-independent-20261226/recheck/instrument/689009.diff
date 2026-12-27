@@ -1,0 +1,36 @@
+--- a/V6_BO/src/core/confirmed-position-projection.js
++++ b/V6_BO/src/core/confirmed-position-projection.js
+@@ -29,4 +29,7 @@
++  // The exchange roster separates STAR depositary receipts from ordinary A shares.
++  if (typeof symbol === 'string' && /^689\d{3}$/.test(symbol)) return {type:'depositary-receipt',
++    exchange:'SSE',settlement:'unknown',ruleBasis:'unsupported-or-conflicting-security-rule',verifiedExternal:false};
+   if (declared && typeof declared === 'object') {
+     const type = String(declared.type || declared.instrumentType || 'unknown');
+     if (knownStock && ['a-share','stock','equity'].includes(type) &&
+         (declared.exchange == null || declared.exchange === exchange) &&
+--- /dev/null
++++ b/V6_BO/tests/confirmed-depositary-receipt.test.js
+@@ -0,0 +1,23 @@
++'use strict';
++const test = require('node:test'), assert = require('node:assert/strict');
++const {securityOf, lotAvailability} = require('../src/core/confirmed-position-projection');
++const calendar = require('../config/research-calendar-2026.json');
++const next = Date.parse('2026-12-18T10:30:00+08:00');
++const available = security => lotAvailability({
++  quantity: 200, buyDate: '2026-12-17', calendar, security
++}, next).quantity;
++
++test('MD02 depositary receipt does not inherit an ordinary A-share settlement assumption', () => {
++  for (const prior of [undefined, {type:'a-share',exchange:'SSE',settlement:'T+1'}]) {
++    const rule = securityOf('689009', prior);
++    assert.equal(rule.type,'depositary-receipt');
++    assert.equal(rule.exchange,'SSE');
++    assert.equal(rule.verifiedExternal,false);
++    assert.equal(available(rule),null);
++  }
++});
++
++test('MD02 ordinary STAR shares retain their own rule and unrelated funds stay unknown', () => {
++  assert.equal(available(securityOf('688001')),200);
++  assert.equal(available(securityOf('510000')),null);
++});

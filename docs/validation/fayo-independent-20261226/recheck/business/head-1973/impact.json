@@ -1,0 +1,69 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "parent": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "scope": "Offline selective rerun on the successor. Original 6493 records preserved. Only the commit assertion literal is replaced in two disposable harness copies. No new supplier query, user data or authority.",
+  "sameFiles": [
+    "server.js",
+    "holdings.js",
+    "public/nova/account-readout.mjs",
+    "public/nova/risk-position-evidence.mjs",
+    "public/nova/muse-p1b-handler-complete.mjs",
+    "public/nova/tianshu-session.mjs",
+    "public/nova/client.js",
+    "src/core/a-share-price-limit.js",
+    "src/core/paper-application-service.js",
+    "src/core/corporate-settlements.js",
+    "src/core/paper-order-lifecycle.js",
+    "src/core/trading-fees.js",
+    "src/core/forward-signal-observer.js",
+    "src/core/pick-review-horizons.js",
+    "src/core/daily-pick-review.js",
+    "src/core/research-calendar-source.js",
+    "src/core/research-curl-bytes.js",
+    "src/core/signal-evidence-chain.js"
+  ],
+  "changedPatchSHA256": {
+    "public/nova/tianshu.html": "89a49421c5777c89e473d6ba5e85830100924e5387f41ff556a200a8cf6b6e79",
+    "public/nova/takeover-04.mjs": "a1a4b00ee0daa8c390dd2f639a234aa923696475b095161dd781f628cad6ca1d",
+    "src/research/auction-display.js": "dc3a4c697f4b902617e439e80530aa48904a209c4bbd335ff022868dd30b80c7",
+    "src/core/total-taskbook-closure-runtime.cjs": "65918fe4d5dabd0ac82a85e081b81cbf9085ae0e7d0c0dac9e55daa414a70c97"
+  },
+  "replay": {
+    "source": "8e0d4d1963f9cd5a1c8f6712ff07c4dcbfae48bacf803678fe9511f7669bbd4d",
+    "oldReceipt": "e55c6122c93663df10c1ea72ef2eb12d89c4a76f7d45cc398887a9d02f1b0823",
+    "freshReceipt": "af242f01aee070a0a21dfe1115bab8e5f89378e71148d6b254d34e0bbf881c75",
+    "differentKeys": [
+      "sha",
+      "search",
+      "recalculation"
+    ],
+    "openingRecomputed": true,
+    "reader": "67184a5e2148162fee6a85cf908b740f00d8a5ddc2de101a4dae96ad844ddcb7",
+    "filesCompared": 8723,
+    "exactFullIDsSame": true,
+    "bothPricesAndTotalsSame": true,
+    "retainedOriginalMissing": [
+      "INCOMPLETE_TRIGGER_CONDITIONS",
+      "NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN",
+      "INCOMPLETE_GOVERNANCE_RULES"
+    ]
+  },
+  "linkage": {
+    "source": "65822c3190a49108eecb9624a3714218a70c9d178c660f97b763cd2b7ecdfca0",
+    "oldReceipt": "4d66d0a1d1005bb2d192b85c40e4083652c17421f0bfcb29a1ae5b49db704b37",
+    "freshReceipt": "778ca765f078964a7ec370c16584b72dd03943673069d793aeab12e82cd71790",
+    "differentKeys": [
+      "sha"
+    ],
+    "totals": {
+      "versions": 35,
+      "reviewWindows": 175,
+      "originalTargetDated": 97,
+      "knownDue": 54,
+      "knownNotDue": 43,
+      "calendarUnknownAtFreeze": 78,
+      "lateResolvedDateOnly": 78
+    },
+    "covered": 0
+  }
+}

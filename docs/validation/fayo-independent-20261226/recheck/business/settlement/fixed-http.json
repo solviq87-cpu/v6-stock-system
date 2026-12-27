@@ -1,0 +1,469 @@
+{
+  "sha": "19739e0ab5c7fef6c40ec41002877c2fe1c30e89",
+  "issuerSource": "649386b78cd12f41f0698da6368d01a2973d6f23",
+  "fixed": true,
+  "input": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "issuer": "ee321fbf2c857e7a0b4d8d47adc1d812f2cd2feac8c6079414a5bcd1fb6fe5f1",
+  "node": "v22.23.4",
+  "mode": "candidate",
+  "scope": "Isolated paper-only. Actual simulated fill sizes, original raw opening marks, hypothetical pricing, taxable cash before any tax and a temporary owner profile. Artificial intraday clock, availability, fee schedule and entitlement records. No broker, production, external transport, real holdings or actual credits.",
+  "sourceFiles": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+    "src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+    "src/core/trading-fees.js": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8",
+    "src/core/paper-order-lifecycle.js": "8a23caf706e384217358010764e456f2548303d8d7e13abdfa2b25437c17da1b",
+    "src/core/total-taskbook-closure-runtime.cjs": "931741afbe3dd0adeabbb270efa8bed2307c9b3dcb8ec0d277909cdda1db0559",
+    "src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "public/nova/account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63",
+    "tests/helpers/v6-studio-fixture.js": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  },
+  "starts": 2,
+  "gets": 0,
+  "posts": 560,
+  "settlements": [
+    {
+      "symbol": "002594",
+      "notice": "1225438683",
+      "record": "2026-07-30",
+      "assumedCashDate": "2026-07-31",
+      "part": 1,
+      "held": 1000,
+      "before": 620493.82,
+      "amount": 358,
+      "after": 620851.82,
+      "readbackMatches": true,
+      "verifiedExternal": false,
+      "revision": 43
+    },
+    {
+      "symbol": "601899",
+      "notice": "1225470513",
+      "record": "2026-08-20",
+      "assumedCashDate": "2026-08-21",
+      "part": 1,
+      "held": 3000,
+      "before": 437927.67,
+      "amount": 420,
+      "after": 438347.67,
+      "readbackMatches": true,
+      "verifiedExternal": false,
+      "revision": 112
+    },
+    {
+      "symbol": "601899",
+      "notice": "1225470513",
+      "record": "2026-08-20",
+      "assumedCashDate": "2026-08-21",
+      "part": 2,
+      "held": 3000,
+      "before": 438347.67,
+      "amount": 840,
+      "after": 439187.67,
+      "readbackMatches": true,
+      "verifiedExternal": false,
+      "revision": 113
+    },
+    {
+      "symbol": "601318",
+      "notice": "1225543317",
+      "record": "2026-09-09",
+      "assumedCashDate": "2026-09-10",
+      "part": 1,
+      "held": 1700,
+      "before": 626639.79,
+      "amount": 1666,
+      "after": 628305.79,
+      "readbackMatches": true,
+      "verifiedExternal": false,
+      "revision": 178
+    }
+  ],
+  "controls": [
+    {
+      "label": "halted",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "not-tradable",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "unknown-status",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "at-upper-limit",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "at-lower-limit",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "quote-180001ms",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "no-lot-capacity",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "成交量参与率不足"
+    },
+    {
+      "label": "wrong-volume-unit",
+      "status": 400,
+      "unchanged": true,
+      "revision": 3,
+      "cash": 1000000,
+      "reason": "行情过期、不完整或触及交易限制"
+    },
+    {
+      "label": "same-fill",
+      "status": 200,
+      "unchanged": true,
+      "revision": 4,
+      "cash": 912930.4,
+      "reason": "idempotent"
+    },
+    {
+      "label": "T0-sell",
+      "status": 400,
+      "unchanged": true,
+      "revision": 4,
+      "cash": 912930.4,
+      "reason": "可卖数量不足或T+1限制"
+    },
+    {
+      "label": "stale-revision",
+      "status": 400,
+      "unchanged": true,
+      "revision": 42,
+      "cash": 620493.82,
+      "reason": "权益结算账户版本冲突"
+    },
+    {
+      "label": "future-publication",
+      "status": 400,
+      "unchanged": true,
+      "revision": 42,
+      "cash": 620493.82,
+      "reason": "公司行为结算缺少有效来源、日期或已知证据"
+    },
+    {
+      "label": "opening-quantity-mismatch",
+      "status": 400,
+      "unchanged": true,
+      "revision": 42,
+      "cash": 620493.82,
+      "reason": "公司行为期初持仓/成本与结算证据不一致"
+    },
+    {
+      "label": "exact-repeat-002594-1",
+      "status": 200,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "idempotent"
+    },
+    {
+      "label": "same-id-different-amount",
+      "status": 400,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "权益事件ID内容冲突"
+    },
+    {
+      "label": "local-id-changed",
+      "status": 400,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "同一来源权益分项已记账，请核对原件，禁止重复入账"
+    },
+    {
+      "label": "local-id-amount-changed",
+      "status": 400,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "同一来源权益分项已记账，请核对原件，禁止重复入账"
+    },
+    {
+      "label": "negative-not-a-credit",
+      "status": 400,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "净现金权益不得改变股份与成本"
+    },
+    {
+      "label": "fraction-of-cent",
+      "status": 400,
+      "unchanged": true,
+      "revision": 43,
+      "cash": 620851.82,
+      "reason": "公司行为结算金额或成本须为安全整数分"
+    },
+    {
+      "label": "exact-repeat-601899-1",
+      "status": 200,
+      "unchanged": true,
+      "revision": 112,
+      "cash": 438347.67,
+      "reason": "idempotent"
+    },
+    {
+      "label": "exact-repeat-601899-2",
+      "status": 200,
+      "unchanged": true,
+      "revision": 113,
+      "cash": 439187.67,
+      "reason": "idempotent"
+    },
+    {
+      "label": "exact-repeat-601318-1",
+      "status": 200,
+      "unchanged": true,
+      "revision": 178,
+      "cash": 628305.79,
+      "reason": "idempotent"
+    },
+    {
+      "label": "oldest-original-after-restart",
+      "status": 200,
+      "unchanged": true,
+      "revision": 528,
+      "cash": 448849.96,
+      "reason": "idempotent"
+    }
+  ],
+  "discrepancies": [
+    {
+      "sequence": 7,
+      "code": "600030",
+      "tradeDate": "2026-07-23",
+      "side": "sell",
+      "sourceFee": 132.81,
+      "applied": 132.82,
+      "differenceCents": 1
+    },
+    {
+      "sequence": 22,
+      "code": "601899",
+      "tradeDate": "2026-08-03",
+      "side": "sell",
+      "sourceFee": 131.79,
+      "applied": 131.78,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 66,
+      "code": "000586",
+      "tradeDate": "2026-08-28",
+      "side": "sell",
+      "sourceFee": 148.82,
+      "applied": 148.81,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 74,
+      "code": "688981",
+      "tradeDate": "2026-09-02",
+      "side": "sell",
+      "sourceFee": 113.36,
+      "applied": 113.37,
+      "differenceCents": 1
+    },
+    {
+      "sequence": 88,
+      "code": "601988",
+      "tradeDate": "2026-09-10",
+      "side": "sell",
+      "sourceFee": 126.62,
+      "applied": 126.61,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 96,
+      "code": "000586",
+      "tradeDate": "2026-09-15",
+      "side": "sell",
+      "sourceFee": 128.41,
+      "applied": 128.4,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 105,
+      "code": "600036",
+      "tradeDate": "2026-09-18",
+      "side": "sell",
+      "sourceFee": 121.19,
+      "applied": 121.18,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 108,
+      "code": "600028",
+      "tradeDate": "2026-09-22",
+      "side": "sell",
+      "sourceFee": 132.23,
+      "applied": 132.22,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 126,
+      "code": "000002",
+      "tradeDate": "2026-10-09",
+      "side": "sell",
+      "sourceFee": 141.75,
+      "applied": 141.74,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 129,
+      "code": "600007",
+      "tradeDate": "2026-10-12",
+      "side": "sell",
+      "sourceFee": 131.61,
+      "applied": 131.6,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 141,
+      "code": "000002",
+      "tradeDate": "2026-10-19",
+      "side": "sell",
+      "sourceFee": 124.15,
+      "applied": 124.14,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 149,
+      "code": "000002",
+      "tradeDate": "2026-10-22",
+      "side": "sell",
+      "sourceFee": 124.69,
+      "applied": 124.68,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 153,
+      "code": "600007",
+      "tradeDate": "2026-10-23",
+      "side": "sell",
+      "sourceFee": 125.63,
+      "applied": 125.62,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 156,
+      "code": "000002",
+      "tradeDate": "2026-10-27",
+      "side": "sell",
+      "sourceFee": 127.37,
+      "applied": 127.36,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 161,
+      "code": "601857",
+      "tradeDate": "2026-10-29",
+      "side": "sell",
+      "sourceFee": 134.45,
+      "applied": 134.46,
+      "differenceCents": 1
+    },
+    {
+      "sequence": 167,
+      "code": "600000",
+      "tradeDate": "2026-11-02",
+      "side": "sell",
+      "sourceFee": 132.34,
+      "applied": 132.33,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 196,
+      "code": "600004",
+      "tradeDate": "2026-11-19",
+      "side": "sell",
+      "sourceFee": 133.51,
+      "applied": 133.52,
+      "differenceCents": 1
+    },
+    {
+      "sequence": 205,
+      "code": "300750",
+      "tradeDate": "2026-11-24",
+      "side": "sell",
+      "sourceFee": 119.6,
+      "applied": 119.61,
+      "differenceCents": 1
+    },
+    {
+      "sequence": 231,
+      "code": "600000",
+      "tradeDate": "2026-12-09",
+      "side": "sell",
+      "sourceFee": 128.8,
+      "applied": 128.79,
+      "differenceCents": -1
+    },
+    {
+      "sequence": 253,
+      "code": "000858",
+      "tradeDate": "2026-12-23",
+      "side": "sell",
+      "sourceFee": 129.04,
+      "applied": 129.05,
+      "differenceCents": 1
+    }
+  ],
+  "firstDay": "2026-07-20",
+  "phase": "done",
+  "filled": 261,
+  "result": {
+    "coldReadSame": true,
+    "revision": 528,
+    "actualFills": 261,
+    "closed": 128,
+    "feesAllFills": 26717.04,
+    "unadjustedRealizedPnl": -56939.37,
+    "assumedGrossCredits": 3284,
+    "cash": 448849.96,
+    "reconciliation": "consistent",
+    "quantityFlowVerified": true,
+    "external": false,
+    "originalFeesAllFills": 26717.12,
+    "originalNet": -56939.45,
+    "feeDeltaCents": -8
+  }
+}
