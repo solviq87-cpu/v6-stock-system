@@ -125,11 +125,12 @@ function nodeGetBytes(url, timeout = 10000, headers = {}, admission) {
     req.on('error', error=>finish(error));
   }),admission);
 }
-async function doGet(url, timeout = 10000, focus = false) {
+async function doGet(url, timeout = 10000, focus = false, recordBytes) {
   const bytes = await nodeGetBytes(url, timeout, {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
     'Referer': 'https://quote.eastmoney.com/', 'Connection': 'close'
   },focus?focusAdmission(timeout):undefined);
+  recordBytes?.('eastmoney', bytes, Date.now());
   const text = bytes.toString('utf8');
   const m = text.match(/^\w*\((.*)\);?\s*$/s);
   try { return markWire(JSON.parse(m ? m[1] : text),wireMarks.get(bytes)); }
@@ -1844,12 +1845,13 @@ async function fetchKlineEM(code, days = 95) {
 // ⚠️ 实测（2026-10-09）：东财竞价段「成交额」(f57) 恒为 0，但「价」(f53) 与「量(手)」(f56)
 //    每分钟都有 → 足够判价格方向上翘与量能放大（方向性红绿柱用「每分钟价 vs 昨收」近似，
 //    真正的主动买卖方向东财竞价段不给，不硬凑）。trends2 不带 /get 会 404，必须 /get。
-async function fetchAuctionTicksEM(code, targetTradeDate) {
+async function fetchAuctionTicksEM(code, targetTradeDate, recordBytes) {
   const secid = (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const f1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13";
   const f2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61";
   const u = `${EMH}/api/qt/stock/trends2/get?secid=${secid}&fields1=${f1}&fields2=${f2}&iscr=1&ndays=1`;
-  const j = await get(u, 8000);
+  // An explicit isolated evidence read uses the same governed transport once.
+  const j = recordBytes ? await doGet(u, 8000, false, recordBytes) : await get(u, 8000);
   const d = j && j.data;
   if (!d || (d.code!=null && d.code!==code) || !Array.isArray(d.trends) || !d.trends.length) return null;
   const number = value => {
@@ -1934,19 +1936,25 @@ function parseTxAuctionMinute(j, code, targetTradeDate, receivedAt = Date.now())
   return { code, preClose: Number.isFinite(preCloseRaw) && preCloseRaw > 0 ? preCloseRaw : null,
     bars, tradeDate, quoteSource: 'tencent-auction', preCloseQuoteAt, receivedAt };
 }
-async function fetchAuctionTicksTx(code, targetTradeDate) {
+async function fetchAuctionTicksTx(code, targetTradeDate, recordBytes) {
   const symbol = txMarket(code) + txRaw(code);
-  const j = await txJSON(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`);
+  const url = `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`;
+  if (recordBytes) {
+    const bytes = await txGet(url), receivedAt = Date.now();
+    recordBytes('tencent', bytes, receivedAt);
+    return parseTxAuctionMinute(JSON.parse(bytes.toString('utf8')), code, targetTradeDate, receivedAt);
+  }
+  const j = await txJSON(url);
   return parseTxAuctionMinute(j, code, targetTradeDate);
 }
-async function fetchAuctionTicks(code, targetTradeDate) {
+async function fetchAuctionTicks(code, targetTradeDate, recordBytes) {
   let primaryError;
   try {
-    const primary = await fetchAuctionTicksEM(code, targetTradeDate);
+    const primary = await fetchAuctionTicksEM(code, targetTradeDate, recordBytes);
     if (primary) return primary;
   } catch (e) { primaryError = e; }
   try {
-    const fallback = await fetchAuctionTicksTx(code, targetTradeDate);
+    const fallback = await fetchAuctionTicksTx(code, targetTradeDate, recordBytes);
     if (fallback) return fallback;
   } catch (e) { if (!primaryError) primaryError = e; }
   if (primaryError) throw primaryError;

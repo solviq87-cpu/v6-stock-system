@@ -1086,3 +1086,25 @@ test('focus wire time includes queueing without shortening ordinary quote reads'
   await Promise.all(reads);
   assert.deepEqual(timeouts,[4000,3000,8000]);
 });
+
+test('isolated opening evidence archives primary and only required fallback at receipt',async()=>{
+ const {receipt,indicator}=require('../scripts/capture-opening-1228.cjs');
+ const qt=Object.assign(['x','样本','600000','10.10','10.00'],{30:'20261113092503'});
+ const packet={code:0,data:{sh600000:{qt:{sh600000:qt},data:{date:'20261113',data:['0925 10.10 100 100000']}}}};
+ const h=fixture({respond:url=>({body:JSON.stringify(url.includes('gtimg.cn')?packet:{data:null})})});
+ const raw=[];
+ const p=h.api.fetchAuctionTicks('600000','2026-11-13',(...args)=>raw.push(receipt(...args)));
+ await h.advance(1000);
+ const result=await p;
+ assert.equal(h.starts.length,2);
+ assert.deepEqual(raw.map(row=>row.source),['eastmoney','tencent']);
+ assert.equal(Buffer.from(raw[1].body,'base64').toString(),JSON.stringify(packet));
+ assert.equal(raw[1].receivedAt,result.receivedAt);
+ const t=Date.parse('2026-12-28T09:24:00+08:00');
+ const q={quoteSource:'eastmoney-auction',code:'600000',tradeDate:'2026-12-28',
+   receivedAt:t+100,bars:[{price:10,quoteAt:t}],preClose:9};
+ assert.equal(indicator(q,t+200).knownAt,t+200);
+ assert.equal(indicator(q,t+60000),null);
+ assert.equal(indicator(q,t+50),null);
+ assert.equal(indicator({...q,tradeDate:'2026-12-25'},t+200),null);
+});
