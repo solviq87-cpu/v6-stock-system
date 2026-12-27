@@ -56,6 +56,21 @@ function closeReturn(row) {
 
 // Keep this out of sharedMarketRead: it also supplies executable decisions.
 // Only aggregate fields may be projected to the historical display.
+// A cache hit must retain the bounded reader's no-symlink policy, even
+// when a parent alias resolves to the very same archive inode.
+function closeArchiveStamp(file) {
+  const st = fs.lstatSync(file,{bigint:true});
+  const pinned = process.env.V6_LOCAL_READONLY_MARKET === '1';
+  if (!st.isFile() || (pinned && (st.mode & 0o777n) !== 0o600n))
+    throw Error('收盘原件类型或权限不符');
+  for (let dir=path.dirname(path.resolve(file)); dir!==path.dirname(dir); dir=path.dirname(dir)) {
+    if (!fs.lstatSync(dir).isDirectory()) throw Error('收盘原件目录无效');
+  }
+  return [pinned,st.dev,st.ino,st.mode,st.nlink,st.size,st.mtimeNs,st.ctimeNs].join(':');
+}
+function available(b,now=Date.now()) {
+  return b.knownAt<=now && (!b.omissionReview || b.omissionReview.knownAt<=now);
+}
 let lastRead;
 function localCloseBreadth(state, directory) {
   const day = state?.closeSession?.day;
@@ -63,12 +78,11 @@ function localCloseBreadth(state, directory) {
       state.trading === true || state.closeSession.archiveOnlyRead !== true) return null;
   try {
     const file = path.resolve(directory, day + '.json');
-    const stat = fs.lstatSync(file,{bigint:true});
+    const key = closeArchiveStamp(file)+file;
     const pinned = process.env.V6_LOCAL_READONLY_MARKET === '1';
-    const key = [pinned,file,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
-    if (lastRead?.key === key) return lastRead.value;
+    if (lastRead?.key === key) return available(lastRead.value) ? lastRead.value : null;
     const {raw,data:{roster, snapshot, summary, excludedQuotes = []}} = readBoundedJsonEvidence(file,
-      {maxBytes:12*1024*1024,rejectPublic:true,localOnly:true});
+      {maxBytes:12*1024*1024,rejectPublic:true,localOnly:true,requireMode600:pinned});
     // Only a pinned post-session reconstruction matching a previously recorded
     // exchange membership may enter review. This is never a live listing.
     const exchange=roster.source==='exchange-roster';
@@ -102,6 +116,7 @@ function localCloseBreadth(state, directory) {
       Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=Date.now()) ?
       Object.freeze({scope:'close-omissions-only',day,knownAt:Math.max(roster.fetchedAt,...excludedQuotes.map(q=>q.receivedAt)),
         total:b.omittedCount,reasons:Object.freeze(reasons),canTrade:false,canNotify:false}) : null;
+    if (excludedQuotes.some(q=>q.receivedAt>Date.now())) return null;
     const directional = analyzeMarketBreadth({...verified,stocks:verified.stocks.map(closeReturn)});
     if (!directional.usable || directional.observed !== b.observed) return null;
     const value = Object.freeze({kind:'local-close-breadth',omissionReview,day,scope:'沪深北 A 股有量样本',
@@ -111,6 +126,7 @@ function localCloseBreadth(state, directory) {
       quoteAt:Math.max(...snapshot.stocks.map(q => q.quoteAt)),
       knownAt:Math.max(roster.fetchedAt,...snapshot.stocks.map(q => q.receivedAt)),
       fullMarketVerified:false,canTrade:false,canNotify:false});
+    if (!available(value)) return null;
     lastRead = {key,value,byCode,rosterCodes:Object.freeze(roster.entries.map(e=>e.code)),breadthScore:directional.breadthScore,qualifiedObserved:b.qualifiedObserved};
     return value;
   } catch { return null; }
@@ -155,4 +171,4 @@ function observeCloseRegime(state,directory,payload){
       reason:'仅核对历史收盘宽度，不参与盘中判断',breadth:{...r,limitUp:b.upLimit,limitDown:b.downLimit,
         decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'historical-close-only'}}};
 }
-module.exports = {auditClose,localCloseBreadth,localReviewContext,observeCloseRegime};
+module.exports = {closeArchiveStamp,auditClose,localCloseBreadth,localReviewContext,observeCloseRegime};

@@ -220,6 +220,13 @@ test('a balanced empty daily directory produces diagnostics only and recovers on
  runtime.refresh();
  const scan=await wait(()=>runtime.read());
  assert.equal(scan.counts.evaluated,1);assert.equal(scan.counts.missingHistory,1);
+ const clock=t.mock.method(Date,'now',()=>scan.knownAt-1);
+ try {
+  assert.equal(runtime.read(),null);
+  assert.equal(localCloseBreadth(state,dir),null);
+ } finally {clock.mock.restore();}
+ assert.equal(runtime.read(),scan);
+ assert.equal(localCloseBreadth(state,dir),breadth);
  assert.equal(runtime.display(state,breadth).closeInputGap,undefined);
  // An in-place withdrawal does not touch the parent directory. No manual
  // refresh or timestamp substitution may be needed to retire the old scan.
@@ -257,4 +264,30 @@ test('conflicting turnover preserves the original open 7% and closed 5% price bo
   assert.deepEqual(result.unknown.filter(id=>id===3||id===4),unknown,String(pct));
   assert.ok(!result.hit.some(h=>h.id===3||h.id===4));
  }
+});
+
+test('a later excluded receipt gates cold and cached reads without redating the usable quotes',t=>{
+ const {localCloseBreadth}=require('../src/core/local-close-breadth');
+ const {buildCloseScan}=require('../src/core/close-market-scan');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'late-close-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const entries=Array.from({length:4000},(_,i)=>({code:String(600000+i)}));
+ const roster={source:'sina-hs_a',entries,coverage:{expectedTotal:entries.length},rosterComplete:true,fetchedAt:at+10};
+ const quotes=entries.map(e=>({...q,...e}));
+ const late={...quotes.at(-1),receivedAt:at+500,volume:0};
+ quotes[quotes.length-1]=late;
+ const report={...auditClose(roster,quotes,day),roster,excludedQuotes:[late]};
+ fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify(report),{mode:0o600});
+ const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+ let now=at+499;
+ const clock=t.mock.method(Date,'now',()=>now);
+ assert.equal(localCloseBreadth(state,dir),null);
+ now++;
+ const b=localCloseBreadth(state,dir);
+ assert.equal(b.knownAt,at+100);
+ assert.equal(b.omissionReview.knownAt,at+500);
+ now--;
+ assert.equal(localCloseBreadth(state,dir),null);
+ clock.mock.restore();
+ assert.throws(()=>buildCloseScan(dir,[dir],day),e=>e.code==='CLOSE_NO_INPUTS'&&e.gap.knownAt===at+500);
 });

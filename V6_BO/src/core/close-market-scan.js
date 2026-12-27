@@ -167,7 +167,12 @@ function reportedCloseMatches(q,k,day,now){
 // Keep the configured order among equally trusted archives. A TX close ×
 // volume estimate must not hide an independently confirmed THS close.
 // Never skip a failed identity or conflict check to find a passing source.
+function pinnedDigest(day,code){
+ return /^\d{6}$/.test(code)&&require('../../config/close-membership-receipts.json')[day]?.history?.[code];
+}
 function selectHistory(dirs,q,day,now){
+ // No installed receipt means no permission to probe a local price file.
+ if(process.env.V6_LOCAL_READONLY_MARKET==='1'&&!pinnedDigest(day,q.code))return null;
  let estimate=null;
  for(const dir of dirs){
   let k;
@@ -189,12 +194,12 @@ function selectHistory(dirs,q,day,now){
  return estimate;
 }
 function readBars(dir,code,quote,day,now){
+ const pinned=process.env.V6_LOCAL_READONLY_MARKET==='1';
+ const expected=pinned&&pinnedDigest(day,code);
+ if(pinned&&!expected)throw Error('独立复盘日线与安装时核验原件不符');
  const {raw,data:file}=readBoundedJsonEvidence(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
- if(process.env.V6_LOCAL_READONLY_MARKET==='1'){
-  const receipt=require('../../config/close-membership-receipts.json')[day];
-  if(!receipt||receipt.history[code]!==createHash('sha256').update(raw).digest('hex'))
-   throw Error('独立复盘日线与安装时核验原件不符');
- }
+ if(pinned&&expected!==createHash('sha256').update(raw).digest('hex'))
+  throw Error('独立复盘日线与安装时核验原件不符');
  return require('./ths-close-history').resolveCloseInput(file,code,quote,day,now);
 }
 // Run away from the HTTP thread. One pass visits every received security;
@@ -255,7 +260,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const reportedBars=new Map(),trendRows=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
- const candidates=[],items=[],sources={},excluded=[],shortBars=[];let knownAt=breadth.knownAt;
+ const candidates=[],items=[],sources={},excluded=[],shortBars=[];let knownAt=Math.max(breadth.knownAt,breadth.omissionReview?.knownAt??0);
  for(const q of stocks){
   const eligible=Number.isFinite(q.floatCap)&&q.floatCap>=40e8&&!A.isJunkName(q.name);
   if(!Number.isFinite(q.floatCap)||q.floatCap<=0)counts.missingCapital++;

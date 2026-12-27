@@ -110,7 +110,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
  // Publication metadata can change while sector inputs remain identical.
  // Revalidate the dated projection on a file change, not on every request.
  let retained;
- const revision=day=>[day,stamp(path.join(directory,day+'.json')),...archiveFiles.map(f=>{
+ const revision=day=>[day,require('../core/local-close-breadth').closeArchiveStamp(path.join(directory,day+'.json')),...archiveFiles.map(f=>{
   try{return stamp(f);}catch(e){if(e.code==='ENOENT')return '-';throw e;}
  })].join('|');
  function source(day){
@@ -169,7 +169,8 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(closed)return null;
   try{
    const before=epoch,day=currentDay();
-   if(active&&active.day===day&&generation(day)===lastKey)return active;
+   if(active&&active.day===day&&generation(day)===lastKey)
+    return active.knownAt<=Date.now()?active:null;
    if(day&&(active||epoch!==before))schedule();
   }catch{schedule();}
   return null;
@@ -192,6 +193,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
     if(closed)return;
     if(scan?.day!==day)throw Error('收盘日期无效');
     if(day!==currentDay()||ticket!==epoch||generation(day)!==key)return;
+    if(!Number.isSafeInteger(scan.knownAt)||scan.knownAt>Date.now())throw Error('收盘回执尚未到可知时点');
     active=scan;lastKey=key;failures=0;
    }).catch(error=>{
     if(!closed){failures++;warn(error.code||'CLOSE_FAILED');}

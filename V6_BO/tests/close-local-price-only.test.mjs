@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validClosePrices} from '../public/nova/close-scan-panel.mjs';
-import {readBars} from '../src/core/close-market-scan.js';
+import {readBars,selectHistory} from '../src/core/close-market-scan.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,6 +26,11 @@ test('local desktop refuses altered, extra and incorrectly dated price files',t=
  t.after(()=>{if(prev===undefined)delete process.env.V6_LOCAL_READONLY_MARKET;else process.env.V6_LOCAL_READONLY_MARKET=prev;
   fs.rmSync(root,{recursive:true,force:true});});
  process.env.V6_LOCAL_READONLY_MARKET='1';
+ const open=t.mock.method(fs,'openSync');
+ assert.equal(selectHistory([root],{code:'600001'},'2026-12-25',Date.now()),null);
+ assert.throws(()=>readBars(root,'600001',{},'2026-12-25'),/原件不符/);
+ assert.ok(!open.mock.calls.some(c=>String(c.arguments[0]).endsWith('600001.json')));
+ open.mock.restore();
  for(const code of ['600000','600001']){
   fs.writeFileSync(path.join(root,code+'.json'),'{}',{mode:0o600});
   for(const day of ['2026-12-25','2026-12-24'])
