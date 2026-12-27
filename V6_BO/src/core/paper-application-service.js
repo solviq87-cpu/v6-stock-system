@@ -357,8 +357,14 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   }
   const entryRisk=checkRisk(s,order,riskContext);
   s.orders[order.orderId]={order,events:[],state,entryRisk};return {snapshot:s};});}
- function cancel(orderId,eventId){return mutate(s=>{const item=s?.orders[orderId];if(!item)throw Error('订单不存在');if(item.events.some(e=>e.eventId===eventId)){if(item.events.find(e=>e.eventId===eventId).type!=='cancel')throw Error('事件ID冲突');return {snapshot:s,noChange:true};}const event={eventId,sequence:item.events.length+1,type:'cancel'};const events=[...item.events,event];item.state=reducePaperOrderEvents(item.order,events);item.events=events;return {snapshot:s};});}
- function fill(orderId,eventId,quote){return mutate(s=>{const item=s?.orders[orderId];if(!item)throw Error('订单不存在');if(!/^[A-Za-z0-9_-]{1,100}$/.test(eventId))throw Error('成交事件ID无效');
+ // JSON arrays, null and missing fields can alias valid string keys. Only
+ // a literal order ID may release a reservation or select a fill target.
+ function requireOrder(s,orderId){
+  if(typeof orderId!=='string'||!s||!Object.hasOwn(s.orders,orderId))throw Error('订单不存在或标识无效');
+  return s.orders[orderId];
+ }
+ function cancel(orderId,eventId){return mutate(s=>{const item=requireOrder(s,orderId);if(item.events.some(e=>e.eventId===eventId)){if(item.events.find(e=>e.eventId===eventId).type!=='cancel')throw Error('事件ID冲突');return {snapshot:s,noChange:true};}const event={eventId,sequence:item.events.length+1,type:'cancel'};const events=[...item.events,event];item.state=reducePaperOrderEvents(item.order,events);item.events=events;return {snapshot:s};});}
+ function fill(orderId,eventId,quote){return mutate(s=>{const item=requireOrder(s,orderId);if(!/^[A-Za-z0-9_-]{1,100}$/.test(eventId))throw Error('成交事件ID无效');
   const requestHash=hash({orderId,quote});const existing=s.account.events.find(e=>e.eventId===eventId);
   if(existing){if(item.events.find(e=>e.eventId===eventId)?.requestHash!==requestHash)throw Error('成交事件ID内容冲突');return {snapshot:s,noChange:true};}
   if(!calendar||typeof calendar.isOpen!=='function'||!calendar.isOpen(quote?.tradeDate))throw Error('缺少有效交易日历或当日休市');

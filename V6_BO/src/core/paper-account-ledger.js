@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { acquireProcessLock, releaseProcessLock } = require('./process-file-lock');
+const {encodePaperRecord,replacePaperRecord}=require('./paper-record-io');
+const MAX_BYTES = 20 * 1024 * 1024;
 const {fillEvidenceOf}=require('./paper-fill-evidence');
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const numeric = n => (typeof n === 'number' || typeof n === 'string' && n.trim() !== '') && Number.isFinite(Number(n)) ? Number(n) : NaN;
@@ -67,24 +69,6 @@ function validateAccount(account) {
     }
   }
 }
-function atomicWrite(file, value, faultInjector) {
-  const dir = path.dirname(file);
-  const tmp = path.join(dir, `.${path.basename(file)}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`);
-  let fd;
-  try {
-    fd = fs.openSync(tmp, 'wx', 0o600);
-    const payload = JSON.stringify(value, null, 2) + '\n';
-    if (faultInjector) {
-      const split = Math.max(1, Math.floor(payload.length / 2));
-      fs.writeSync(fd, payload.slice(0, split));
-      faultInjector('during-write');
-      fs.writeSync(fd, payload.slice(split));
-    } else fs.writeFileSync(fd, payload);
-    fs.fsyncSync(fd); fs.closeSync(fd); fd = undefined;
-    fs.renameSync(tmp, file);
-    try { const d = fs.openSync(dir, 'r'); fs.fsyncSync(d); fs.closeSync(d); } catch (_) {}
-  } catch (e) { if (fd !== undefined) try { fs.closeSync(fd); } catch (_) {} try { fs.unlinkSync(tmp); } catch (_) {} throw e; }
-}
 function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   const file = path.resolve(filePath);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -101,7 +85,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
       let account;
       try {
         const st = fs.lstatSync(file);
-        if (st.isSymbolicLink() || !st.isFile() || st.size > 20 * 1024 * 1024) throw new Error('账户文件不安全');
+        if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_BYTES) throw new Error('账户文件不安全');
         account = JSON.parse(fs.readFileSync(file, 'utf8'));
       } catch (e) { if (e.code === 'ENOENT') throw new Error('账户账本缺失，拒绝自动重建'); throw e; }
       validateAccount(account);
@@ -158,14 +142,14 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
       account.fingerprint = hash({ cash: account.cash, positions: account.positions, events: account.events });
       validateAccount(account);
       if (faultInjector) faultInjector('before-write');
-      atomicWrite(file, account, faultInjector);
+      replacePaperRecord(file, encodePaperRecord(account, MAX_BYTES), faultInjector);
       if (faultInjector) faultInjector('after-commit');
       return account;
     } finally { releaseProcessLock(lfd, lock); }
   }
   function read() {
     const st = fs.lstatSync(file);
-    if (st.isSymbolicLink() || !st.isFile() || st.size > 20 * 1024 * 1024) throw new Error('账户文件不安全');
+    if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_BYTES) throw new Error('账户文件不安全');
     const a = JSON.parse(fs.readFileSync(file, 'utf8'));
     validateAccount(a);
     return { ...a, paperOnly: true, brokerConnected: false };

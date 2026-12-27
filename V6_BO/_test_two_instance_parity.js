@@ -165,13 +165,21 @@ const goodResp = {
   console.log('\n【三】两个实例的展示口径必须同源');
   ok('抽出了共用的 paperSnap()', /function paperSnap\(/.test(SV));
   const stIdx = SV_NOC.indexOf("p === '/api/state'");
-  const ST = SV_NOC.slice(stIdx, stIdx + 9000);
+  const stateRoute = SV_NOC.slice(stIdx, SV_NOC.indexOf("if (p === '/api/decision-center/pick-review'", stIdx));
+  const ST = fnBody(SV_NOC, 'buildDashboardState');
+  ok('读取由当前身份进入共享状态，再构建同源账户快照',
+    stateRoute.includes("sharedMarketRead('state',isEditorReq(req,''))") &&
+    fnBody(SV_NOC, 'sharedMarketRead').includes("kind==='state'?buildDashboardState(edit)") &&
+    ST.includes("paper: _stEdit ? { pool: mkPaper('pool'), pre: mkPaper('pre')"));
   ok('[自检] 定位到 /api/state', stIdx > 0);
   ok('★ /api/state 用 paperSnap（不再各写一份快照）', ST.indexOf('paperSnap(') >= 0);
   ok('/api/state 不再内联重复的 mkPaper 构造', ST.indexOf('const eq = paperEquity') < 0);
-  const gi = SV_NOC.indexOf("p === '/api/paper' && req.method === 'GET'");
+  const gi = SV_NOC.indexOf("(p === '/api/paper/ledger' || p === '/api/paper') && req.method === 'GET'");
   ok('[自检] 定位到 GET /api/paper', gi > 0);
-  const GI = SV_NOC.slice(gi, gi + 700);
+  const end = SV_NOC.indexOf("if (p === '/api/paper/conditional-orders'", gi);
+  ok('联合读取路由边界明确且无独立旧读取分支', end > gi && !SV_NOC.includes("p === '/api/paper' && req.method === 'GET'"));
+  const GI = SV_NOC.slice(gi, end);
+  ok('账户与账本读取使用同一份证据投影', GI.includes('return paperReadEvidence('));
   ok('GET /api/paper 也用同一个 paperSnap', GI.indexOf('paperSnap(') >= 0);
   ok('★ GET /api/paper 有私密闸门（模拟盘与真实持仓同级）', GI.indexOf('isEditorReq') >= 0);
 
@@ -191,13 +199,19 @@ const goodResp = {
 
   console.log('\n【五】降级路径必须被照顾（副本上点🔄不能没反应）');
   const rf = SV_NOC.indexOf("const tasks = [];");
-  const RF = SV_NOC.slice(rf, rf + 4000);
+  const refreshEnd = SV_NOC.indexOf("if (p === '/api/paper/orders/offline'", rf);
+  ok('定位到刷新响应与下一接口的边界',refreshEnd>rf);
+  const RF = SV_NOC.slice(rf, refreshEnd);
   ok('[自检] 定位到 /api/refresh 任务块', rf > 0);
   ok('★ 副本上 mod=paper 改为回拉线上（不是照旧调 paperCheckAll）', /isReplica\(\)\) \{\s*tasks\.push\(_g\('paper', pullPaperDownstream\)\)/.test(RF) || (RF.indexOf('pullPaperDownstream') >= 0 && RF.indexOf('isReplica()') >= 0));
   ok('★ 降级说明会回给前端（note 字段）', /_refreshNote/.test(RF) && /note: \[_refreshNote/.test(RF));
   ok('原有 skipped 说明没被覆盖（两条都回）', /_skipped\.length \?/.test(RF));
-  ok('★ 前端 doRefresh 会把 note 显示出来（不再丢弃响应）', /rj\.note.*pageMsg/.test(HTML) || /rj && rj\.note/.test(HTML));
-  ok('★ 前端模拟盘区块会提示"副本由线上运行"', /s\.paper\.mirror/.test(HTML) && /副本实例/.test(HTML));
+  // The historical shell moved its controller into a deferred script.
+  ok('历史页面实际加载 app.js', /<script src="\/assets\/app\.js(?:\?[^"]*)?" defer><\/script>/.test(HTML));
+  const app = fs.readFileSync(path.join(__dirname,'public','assets','app.js'),'utf8');
+  ok('★ 前端 doRefresh 会把 note 显示出来（不再丢弃响应）', /if \(rj && rj\.note\) pageMsg\(.*rj\.note/.test(app));
+  ok('★ 前端模拟盘区块会提示"副本由线上运行"', /renderPaper\('Pool'.*s\.paper\.mirror.*renderPaper\('Pre'.*s\.paper\.mirror/.test(app) &&
+    /info\.textContent = \(mirror \? .*副本实例.*模拟盘由线上运行/.test(app));
 
   console.log('\n【六】启动链：只挂定时器不挂启动链这条已经犯过三次');
   ok('★ pullPaperDownstream 有启动即跑（setTimeout）', /setTimeout\(pullPaperDownstream/.test(SV_NOC));

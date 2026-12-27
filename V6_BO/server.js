@@ -31143,11 +31143,6 @@ function handle(req, res, u, body) {
         reportHistory:executionReportStore().history({day}),runtime:executionReportRuntime().status()},req);
     }catch(error){return json(res,{ok:false,error:'执行日报不可用：'+error.message},req);}
   }
-  if (p === '/api/paper' && req.method === 'GET') {
-    if (!isEditorReq(req, '')) return json(res, { ok: false, error: '模拟盘账户属私密数据，只读（观看）权限不可查看' });
-    const cashContexts=refreshPaperAuthority(),_pm=paperPrices();
-    return json(res, { ok: true, ts: Date.now(), appVer: APP_VER, paper: { pool: paperSnap('pool', _pm,cashContexts.pool), pre: paperSnap('pre', _pm,cashContexts.pre) } },req);
-  }
   if (p === '/api/paper' && req.method === 'POST') {
     res.setHeader('Cache-Control','private, no-store');
     let _paperErr = '';

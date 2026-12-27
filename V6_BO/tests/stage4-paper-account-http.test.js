@@ -125,3 +125,18 @@ test('RT078 rejected sessions and malformed account actions preserve the exact b
  assert.deepEqual(await f.call('read'),original);
  assert.deepEqual(fs.readFileSync(f.file),before);
 });
+
+test('C27 ambiguous order IDs cannot cancel another pending order or release its cash',{timeout:45000},async t=>{
+ const f=await setup(t,'typed_cancel');
+ for(const [id,ambiguous] of [['buy-a',['buy-a']],['null',null],['false',false],['undefined',undefined]]){
+  await f.call('submit',{order:f.order(id,'buy',100)});
+  const before=await f.call('reconcile');
+  await f.unchanged('cancel',{orderId:ambiguous,eventId:'cancel-'+id},/订单/);
+  assert.equal((await f.call('reconcile')).reservedCash,before.reservedCash);
+  const valid={orderId:id,eventId:'cancel-'+id};
+  const cancelled=await f.call('cancel',valid);
+  assert.equal(cancelled.orders[id].state.status,'canceled');
+  assert.equal((await f.call('cancel',valid)).revision,cancelled.revision);
+  assert.equal((await f.call('reconcile')).reservedCash,0);
+ }
+});
