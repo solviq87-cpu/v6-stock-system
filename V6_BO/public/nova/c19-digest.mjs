@@ -72,6 +72,8 @@ function readPage(reply,asOf,offset,prior){
      row.recordedAt>cut||e.receivedAt>row.recordedAt||
      (e.publishedAt!=null&&(!it.publishedAt||e.publishedAt>e.receivedAt)))return null;
   const key=JSON.stringify([e.source,e.eventId]),newer=pending.get(key);
+  const correction=e.firstObservedEditionRevisedAt??e.revisedAt;
+  if(newer?.revision!=null&&correction!=null&&correction>newer.revision)return null;
   if(row.current){
    if(newer||seen.has(key)||prior?.keys.has(key))return null;
    seen.add(key);
@@ -84,7 +86,7 @@ function readPage(reply,asOf,offset,prior){
   }else{
    if(!/^[a-f0-9]{64}$/.test(e.supersedes)||e.revisedAt!=null&&
       (!beijingTime(e.revisedAt)||e.revisedAt>e.receivedAt||e.publishedAt!=null&&e.revisedAt<e.publishedAt))return null;
-   pending.set(key,{hash:e.supersedes,received:e.receivedAt,published:e.publishedAt,item:newer?.item});
+   pending.set(key,{hash:e.supersedes,received:e.receivedAt,published:e.publishedAt,revision:correction??newer?.revision,item:newer?.item});
   }
   if(!row.current||e.kind==='retracted')continue;
   const title=scrub(it.title),type=types.find(([,re])=>re.test(title))?.[0]||'其他';
@@ -92,7 +94,7 @@ function readPage(reply,asOf,offset,prior){
    important:/处罚|立案|监管函|退市|风险|减持|解禁|停牌|重组|诉讼|违约|休市|预亏/.test(title),
    summary:e.bodyScope==='provider-summary'?scrub(e.body.slice(0,160)):'请核对来源原文',
    receivedMs:e.receivedAt,first:e.kind==='original'?it.receivedAt:null,
-   revision:e.kind==='revised'?(beijingTime(e.revisedAt)||'精确时间未知'):null,
+   revision:it.revision??(e.kind==='revised'?'精确时间未知':null),
    date:it.recordedAt.slice(0,10)});
   if(e.kind==='revised')pending.get(key).item=items.at(-1);
  }

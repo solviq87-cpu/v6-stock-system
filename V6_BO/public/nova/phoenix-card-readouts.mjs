@@ -61,9 +61,25 @@ const DECLARATION_NAMES = {
   unbound: "原文引用待核验",
 };
 
-function newsItem(row) {
+// The local journal's first record is an original in the local chain only.
+function orderedClocks(clocks, cutoff) {
+  let previous = 0;
+  for (const ms of clocks) {
+    if (ms == null) continue;
+    if (!isTime(ms) || ms < previous || ms > cutoff) return false;
+    previous = ms;
+  }
+  return true;
+}
+function newsItem(row,cutoff) {
   const e = row && typeof row === "object" ? row.evidence : null;
   if (!e || typeof e !== "object") return null;
+  const firstCorrection = Object.hasOwn(e,'firstObservedEditionRevisedAt');
+  const correction = firstCorrection ? e.firstObservedEditionRevisedAt : e.revisedAt;
+  if ((firstCorrection && (e.kind !== 'original' || !isTime(correction))) ||
+      (e.kind === 'original' && e.revisedAt != null) ||
+      (correction != null && (!isTime(e.receivedAt) || !isTime(row.recordedAt))) ||
+      !orderedClocks([e.publishedAt,correction,e.receivedAt,row.recordedAt],cutoff)) return null;
   const securities = Array.isArray(e.securities)
     ? [...new Set(e.securities.filter((c) => typeof c === "string" && /^\d{6}$/.test(c)))] : [];
   const uncertainty = Array.isArray(e.uncertainty)
@@ -75,6 +91,7 @@ function newsItem(row) {
     support: SUPPORT_NAMES[row.supportStatus] || null,
     current: row.current === true ? true : row.current === false ? false : null,
     publishedAt: beijingTime(e.publishedAt),
+    revision: beijingTime(correction),
     receivedAt: beijingTime(e.receivedAt),
     recordedAt: beijingTime(row.recordedAt),
     securities,
@@ -105,6 +122,12 @@ export function newsCardReadout(reply, { maxItems = 8 } = {}) {
     return { rows: [["新闻证据", UNJUDGED + " · 回包模式/只读/权限旗未核平，不展示"]],
       items: [], issues: ["新闻证据回包未通过只读核对"] };
   }
+  const now = Date.now();
+  const cutoff = result.asOf === undefined ? now : result.asOf;
+  if (!isTime(cutoff) || cutoff > now) {
+    return { rows: [["新闻证据", UNJUDGED + " · 查询时点未核平，不展示"]],
+      items: [], issues: ["新闻证据查询时点异常"] };
+  }
   const s = result.summary && typeof result.summary === "object" ? result.summary : {};
   const cov = result.contentCoverage && typeof result.contentCoverage === "object"
     ? result.contentCoverage : {};
@@ -125,8 +148,9 @@ export function newsCardReadout(reply, { maxItems = 8 } = {}) {
   ];
   const rawRows = Array.isArray(result.rows) ? result.rows : null;
   if (!rawRows) issues.push("新闻证据 rows 缺失，逐条事件未判定");
-  const items = (rawRows || []).map(newsItem).filter(Boolean).slice(0, maxItems);
-  if (rawRows && rawRows.length && !items.length) issues.push("新闻证据逐条字段未核平");
+  const checked = (rawRows || []).map(row=>newsItem(row,cutoff)).filter(Boolean);
+  const items = checked.slice(0, maxItems);
+  if (rawRows && checked.length !== rawRows.length) issues.push("新闻证据逐条字段或时点未核平");
   for (const item of items) {
     rows.push(["事件 · " + (item.title || UNJUDGED),
       [item.kind || UNJUDGED, item.support || UNJUDGED,
@@ -134,12 +158,28 @@ export function newsCardReadout(reply, { maxItems = 8 } = {}) {
        "发布 " + (item.publishedAt || UNJUDGED),
        "接收 " + (item.receivedAt || UNJUDGED),
        "入档 " + (item.recordedAt || UNJUDGED),
+       ...(item.revision ? ["修订 " + item.revision] : []),
        "关联 " + (item.securities.length ? item.securities.join("、") : UNJUDGED),
        item.url ? "原文可打开" : "原文链接" + UNJUDGED].join(" · ")]);
   }
   if (rawRows && !rawRows.length)
     rows.push(["逐条事件", "暂无已入档事件（不等于无重大事项）"]);
   return { rows, items, issues };
+}
+
+// Both policy entry points consume the same dated projection.
+export function policyTimeline(result,now=Date.now()) {
+  if (!Array.isArray(result?.stages) || result.policyTimelineInvalid === true ||
+      (Object.hasOwn(result,"asOf") && !isTime(result.asOf)) ||
+      !orderedClocks([result.reportAt,result.asOf],now) ||
+      (result.stages.length && result.reportAt === null)) return {stages:[],rejected:true};
+  const cutoff = result.reportAt ?? result.asOf ?? now;
+  const stages = result.stages.filter(s=>isTime(s?.declaredAt) &&
+    (s.status !== "current-declaration" || text(s.source,80)) &&
+    (!(Object.hasOwn(s,"sourceReceivedAt") || Object.hasOwn(s,"newsRecordedAt")) ||
+      (isTime(s.sourceReceivedAt) && isTime(s.newsRecordedAt))) &&
+    orderedClocks([s.originalPublishedAt,s.publishedAt,s.sourceReceivedAt,s.newsRecordedAt,s.declaredAt],cutoff));
+  return {stages,rejected:stages.length !== result.stages.length || result.rejectedStageCount > 0};
 }
 
 // C19 政策阶段结构化投影。reply 为 capital-policy 原始回包 {ok,result} 或 result。
@@ -151,9 +191,11 @@ export function policyStageRows(reply, { maxStages = 8 } = {}) {
     return { rows: [["政策阶段", UNJUDGED + " · capital-policy 回包未核平或本次未读取"]],
       issues: ["政策阶段回包未通过只读研究核对"] };
   }
-  const stages = Array.isArray(result.stages) ? result.stages : null;
-  if (!stages) return { rows: [["政策阶段", UNJUDGED + " · stages 字段缺失"]],
+  if (!Array.isArray(result.stages)) return { rows: [["政策阶段", UNJUDGED + " · stages 字段缺失"]],
     issues: ["政策阶段 stages 缺失"] };
+  const {stages,rejected} = policyTimeline(result);
+  const issues = rejected ? ["政策阶段来源或时点未核平，相关记录未展示"] : [];
+  if (rejected && !stages.length) return {rows:[["政策阶段",UNJUDGED + " · " + issues[0]]],issues};
   if (!stages.length)
     return { rows: [["政策阶段", "暂无已归档政策阶段证据（取得原文、可知时间与关联证券后展示）"]],
       issues: [] };
@@ -164,13 +206,16 @@ export function policyStageRows(reply, { maxStages = 8 } = {}) {
     return ["政策 · " + (STAGE_NAMES[o.stage] || UNJUDGED) + " · " + (text(o.policyId, 80) || UNJUDGED),
       [DECLARATION_NAMES[o.status] || UNJUDGED,
        "来源 " + (text(o.source, 80) || UNJUDGED),
-       "原文发布 " + (beijingTime(o.publishedAt) || UNJUDGED),
+       "原文首发 " + (beijingTime(o.originalPublishedAt) || UNJUDGED),
+       "本版发布 " + (beijingTime(o.publishedAt) || UNJUDGED),
+       "接收 " + (beijingTime(o.sourceReceivedAt) || UNJUDGED),
+       "资讯入档 " + (beijingTime(o.newsRecordedAt) || UNJUDGED),
        "归档 " + (beijingTime(o.declaredAt) || UNJUDGED),
        "原文生效 " + (text(o.effectiveDate, 20) || UNJUDGED),
        "关联 " + (securities.length ? securities.join("、") : UNJUDGED),
        safeOriginalUrl(o.url) ? "原文可打开" : "原文链接" + UNJUDGED].join(" · ")];
   });
-  return { rows, issues: [] };
+  return { rows, issues };
 }
 
 // C31 缓存磁盘正式卡面投影。reply 为 capabilities 原始回包。

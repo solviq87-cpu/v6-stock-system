@@ -204,3 +204,127 @@ test('single Eastmoney opening field binds every envelope and quote to the reque
   }
   assert.deepEqual(mismatches,[]);
 });
+
+test('source denials and mismatched original identities or clocks cannot survive the opening projection', async()=>{
+  const field={f12:code,f13:1,f124:cutoff/1000,f2:10,f3:1,f17:10,f18:9.9,f5:100,f6:100000};
+  const other={...field,f12:'000001',f13:0};
+  const invalid=[{suspended:true},{halt:true},{tradable:false},{suspended:'false'},{baseAnalysisAllowed:false},
+    {symbol:'000001'},{exchange:'SZ'},{tradeDate:'2026-12-25'},{day:'2026-12-25'},
+    {quoteAt:cutoff+1},{knownAt:cutoff+2000},{sourceAt:cutoff+2000},{receivedAt:cutoff-1}];
+  const unexpected=[];
+  for (const extra of [{},{suspended:false,halt:false,tradable:true,baseAnalysisAllowed:true,symbol:'sh600000',
+    tradeDate:day,quoteAt:cutoff,sourceAt:cutoff,receivedAt:cutoff+1000,knownAt:cutoff+1000},...invalid]){
+    const item={...field,...extra},packet={rc:0,data:{diff:[item,other]}};
+    const body=Buffer.from(JSON.stringify(packet)),records=[],event={stage:'opening-field'};
+    const rows=await route(event,(...args)=>records.push(receipt(...args)),['eastmoney'],{
+      ...restrict,clock:()=>cutoff+1000,wire:async()=>({raw:body})});
+    assert.deepEqual(records,[receipt('eastmoney',body,cutoff+1000)]);
+    assert.equal(rows.filter(r=>r.code===other.f12).length,1);
+    if(rows.some(r=>r.code===code)===invalid.includes(extra))unexpected.push(extra);
+  }
+  assert.deepEqual(unexpected,[]);
+});
+
+test('halt and suspension declarations on auction envelopes veto projected prices, no extra request',async()=>{
+  for(const id of ['tencent','eastmoney'])for(const field of ['halt','suspended','tradable']){
+    const body=id==='tencent'?JSON.parse(raw):structuredClone(emPacket);
+    body.data[field]=field!=='tradable';
+    const records=[];
+    const result=await route({stage:'indicative',code},(...a)=>records.push(receipt(...a)),[id],{
+      ...restrict,clock:()=>now,wire:async()=>({raw:Buffer.from(JSON.stringify(body))})});
+    assert.equal(records.length,1);
+    assert.equal(result,null);
+  }
+});
+
+test('instant expiry uses original source time and the auction boundary, independent of later receipt',async()=>{
+  const field={code,price:10,open:10,preClose:9,volume:100,amount:1000,quoteAt:cutoff,
+    receivedAt:cutoff+1000,quoteSource:'eastmoney',canTrade:true,canNotify:true};
+  const event={response:[field]};
+  assert.equal(openingFields(event,cutoff+15000)[0].instantValidThrough,cutoff+15000);
+  assert.deepEqual(openingFields(event,cutoff+15001),[]);
+  assert.equal(event.baseOnly[0].instantValidThrough,cutoff+15000);
+  const last=cutoff+299000;
+  const late={response:[{...field,quoteAt:last,receivedAt:last+5}]};
+  assert.equal(openingFields(late,last+25)[0].instantValidThrough,cutoff+299999);
+  const r=await readIndicator({code,raw:[]},rejectCall,()=>now,async()=>primary,rejectCall);
+  assert.equal(r.instantValidThrough,primary.bars[0].quoteAt+15000);
+});
+
+test('matched print timestamps are checked against the wire receipt even if the parser runs later',async()=>{
+  const detail=Buffer.from('v_detail_data_sh600000=[0,"0/09:25:00/11.00/0.00/150/165000/B"];');
+  const started=cutoff+300100,at=started+50,published=started+2000;
+  for(const stamp of ['20261228093000','20261228093001']){
+    const packet=JSON.parse(raw),series=packet.data.sh600000;
+    Object.assign(series.qt.sh600000,{5:'11',30:stamp});
+    series.data.data=['0930 11.00 150 165000'];
+    const times=[started,at,published],records=[];
+    const result=await route({stage:'matched-print',code},(...a)=>records.push(receipt(...a)),['tencent'],{
+      wire:async url=>({raw:url.includes('appn=detail')?detail:Buffer.from(JSON.stringify(packet))}),
+      clock:()=>times.shift()});
+    assert.deepEqual(records.map(r=>r.receivedAt),[started,at]);
+    if(stamp.endsWith('01'))assert.equal(result,null);
+    else {
+      assert.equal(result.receivedAt,at);
+      assert.equal(result.knownAt,published);
+      assert.equal(result.quoteAt,cutoff);
+      assert.equal(result.within15s,false);
+    }
+  }
+});
+
+test('opening quote cannot relabel explicit shares, currency scales, or another Eastmoney market as native fields',async()=>{
+  const field={f12:code,f13:1,f124:cutoff/1000,f2:10,f3:1,f17:10,f18:9.9,f5:100,f6:100000};
+  const other={...field,f12:'000001',f13:0,eastmoneyMarketId:0};
+  const native={volumeUnit:'lots',amountUnit:'CNY',eastmoneyMarketId:1};
+  const rejected=[];
+  for(const extra of [{},native,{...native,eastmoneyMarketId:'1'},{eastmoneyMarketId:0},{eastmoneyMarketId:'0'},
+      {volumeUnit:'shares'},{amountUnit:'CNY10000'},{volumeUnit:'shares',amountUnit:'CNY10000'}]){
+    const bytes=Buffer.from(JSON.stringify({rc:0,data:{diff:[{...field,...extra},other]}})),records=[];
+    const rows=await route({stage:'opening-field'},(...args)=>records.push(receipt(...args)),['eastmoney'],
+      {...restrict,clock:()=>cutoff+1000,wire:async()=>({raw:bytes})});
+    assert.deepEqual(records,[receipt('eastmoney',bytes,cutoff+1000)]);
+    assert.equal(rows.filter(r=>r.code===other.f12).length,1);
+    const expected=!Object.keys(extra).length||extra.eastmoneyMarketId===1||extra.eastmoneyMarketId==='1';
+    if(rows.some(r=>r.code===code)!==expected)rejected.push(extra);
+  }
+  assert.deepEqual(rejected,[]);
+});
+
+test('Eastmoney auction identity and date bind to requested issue before the minute is projected',async()=>{
+  const invalid=[{symbol:'sh600001'},{exchange:'SZSE'},{eastmoneyMarketId:0},{tradeDate:'2026-12-25'},{day:'2026-12-25'}];
+  const leaked=[];
+  for(const level of ['packet','data'])for(const extra of [{},{exchange:'SH',symbol:code,tradeDate:day,day,eastmoneyMarketId:1},...invalid]){
+    const packet=structuredClone(emPacket);
+    Object.assign(level==='packet'?packet:packet.data,extra);
+    const bytes=Buffer.from(JSON.stringify(packet)),records=[];
+    const result=await route({stage:'indicative',code},(...a)=>records.push(receipt(...a)),['eastmoney'],
+      {...restrict,clock:()=>now,wire:async()=>({raw:bytes})});
+    assert.deepEqual(records,[receipt('eastmoney',bytes,now)]);
+    if((result?.price??null)!==(invalid.includes(extra)?null:10.2))leaked.push({level,extra});
+  }
+  // The original quote contract also rejects two unequal explicit code/symbol values.
+  const alias=structuredClone(emPacket);
+  alias.data.symbol='600000.SSE';
+  assert.equal(await route({stage:'indicative',code},()=>{},['eastmoney'],
+    {...restrict,clock:()=>now,wire:async()=>({raw:Buffer.from(JSON.stringify(alias))})}),null);
+  assert.deepEqual(leaked,[]);
+});
+
+test('a malformed first wire clock cannot be replaced by the minute receipt or later parsing time',async()=>{
+  const detail=Buffer.from('v_detail_data_sh600000=[0,"0/09:25:00/11.00/0.00/150/165000/B"];');
+  const started=cutoff+300100,at=started+50,published=started+2000;
+  const packet=JSON.parse(raw),series=packet.data.sh600000;
+  Object.assign(series.qt.sh600000,{5:'11',30:'20261228093000'});
+  series.data.data=['0930 11.00 150 165000'];
+  const unexpected=[];
+  for(const stamp of [NaN,undefined,String(started),started+.5,at+1,cutoff,started,at]){
+    const times=[stamp,at,published],records=[];
+    const result=await route({stage:'matched-print',code},(...a)=>records.push(receipt(...a)),['tencent'],{
+      wire:async url=>({raw:url.includes('appn=detail')?detail:Buffer.from(JSON.stringify(packet))}),
+      clock:()=>times.shift()});
+    assert.deepEqual(records.map(r=>r.receivedAt),[stamp,at]);
+    if((result?.price??null)!==([started,at].includes(stamp)?11:null))unexpected.push(String(stamp));
+  }
+  assert.deepEqual(unexpected,[]);
+});

@@ -1,5 +1,6 @@
 import {monthlyFacts} from './etf-monthly-facts.mjs';
 import {h, section, field, empty, note, table, dateTime, money, button, safeLink, updateReadout} from './ui.js';
+import {policyTimeline} from './phoenix-card-readouts.mjs';
 import {newsRows} from './market-evidence.js';
 
 const endpoint='/api/research/deep/capital-policy';
@@ -53,11 +54,16 @@ function securityLinks(codes,ctx){
     button(code,event=>ctx.selectStock(code,ctx.findStock?.(code),event.currentTarget),'quiet'))):null;
 }
 function policyPanels(report,ctx){
-  const stages=array(report.stages);
-  return section('政策进展','按归档时点核对发布、执行、延期与撤回。',stages.length?stages.map(s=>
+  const {stages,rejected}=policyTimeline(report);
+  return section('政策进展','按归档时点核对发布、执行、延期与撤回。',
+    rejected?note('政策阶段时点或字段未核平，相关记录未展示。'):null,stages.length?stages.map(s=>
     detail((stageNames[s.stage]||'阶段待核验')+' · '+s.policyId,
       h('dl',{class:'fy-facts'},fact('来源状态',declarationNames[s.status]||'未知'),fact('来源',s.source||'未知'),
-        fact('原文发布时间',s.publishedAt?dateTime(s.publishedAt):'未知'),fact('归档时间',dateTime(s.declaredAt)),fact('原文生效日期',s.effectiveDate||'未知')),
+        fact('原文首发',s.originalPublishedAt?dateTime(s.originalPublishedAt):'未知'),
+        fact('本版发布',s.publishedAt?dateTime(s.publishedAt):'未知'),
+        fact('本版接收',s.sourceReceivedAt?dateTime(s.sourceReceivedAt):'未知'),
+        fact('资讯入档',s.newsRecordedAt?dateTime(s.newsRecordedAt):'未知'),
+        fact('声明归档',dateTime(s.declaredAt)),fact('原文生效日期',s.effectiveDate||'未知')),
       s.status==='current-declaration'?securityLinks(s.securities,ctx):null,officialLink(s.url,'核对原文'))):
     empty('政策实施证据待核验','取得原文、可知时间与关联证券后，显示政策进展。'),
     button('核对原研究档案',()=>ctx.navigate('lab','desk')));

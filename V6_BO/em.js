@@ -472,7 +472,7 @@ async function fetchAllStocksEM() {
       return receipt([],'invalid');
     }
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row)&&!invalidSpotPayload(row))
+      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row)&&!invalidSpotPayload(row,'eastmoney',receivedAt))
         .map(row=>normalizeStock(row,{receivedAt}));
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
@@ -708,12 +708,38 @@ function eastmoneyQuoteMarketMatches(row) {
 // Check Eastmoney spot and isolated auction data before provider metadata is stripped.
 // Missing provenance never grants permission. An explicit failure vetoes this
 // envelope only, or this instrument only when the flag belongs to a diff row.
-function invalidSpotPayload(value,provider='eastmoney') {
+function invalidSpotPayload(value,provider='eastmoney',receivedAt) {
   if(!value)return false;
   if(value.ok===false||value.success===false||value.rc!=null&&value.rc!==0&&value.rc!=='0')return true;
   if(['canTrade','canNotify'].some(k=>value[k]!==undefined&&value[k]!==true)||
      ['status','state'].some(k=>typeof value[k]==='string'&&/^(?:error|failed|rejected|unavailable|invalid)$/i.test(value[k].trim())))return true;
-  const {quoteSourceIsLiveObservation}=require('./src/core/quote-observation-view');
+  const {quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./src/core/quote-observation-view');
+  // Normalize only after checking explicit restrictions. Otherwise projecting
+  // f12/f124 drops any conflicting owner or provider clock attached to a tick.
+  if(value.baseAnalysisAllowed!==undefined&&value.baseAnalysisAllowed!==true)return true;
+  // Both fltt=2 projections publish f5 in lots and f6 in CNY. Do not
+  // silently relabel another unit or market when constructing the quote.
+  if(provider==='eastmoney'&&(value.volumeUnit!=null&&value.volumeUnit!=='lots'||
+     value.amountUnit!=null&&value.amountUnit!=='CNY'))return true;
+  if(provider==='eastmoney'&&value.f12!=null){
+    if(value.eastmoneyMarketId!=null){
+      if(typeof value.f12!=='string')return true;
+      const market=eastmoneyQuoteMarketId(value.f12);
+      if(value.eastmoneyMarketId!==market&&value.eastmoneyMarketId!==String(market))return true;
+    }
+    if((value.symbol!=null||value.code!=null||value.market!=null||value.exchange!=null)&&
+       !require('./src/strategy/kline-bar-validation').barOwnersMatch({code:value.f12,feed:{source:provider}},[value]))return true;
+    if(value.day!=null||value.tradeDate!=null||value.quoteAt!=null||value.sourceAt!=null||
+       value.receivedAt!=null||value.knownAt!=null){
+      const tick=require('./src/core/market-snapshot-quote-time').sourceQuoteTimeSeconds(value.f124);
+      if(tick==null||!Number.isSafeInteger(receivedAt)||value.quoteAt!=null&&value.quoteAt!==tick)return true;
+      const day=require('./src/core/a-share-calendar').aShareCalendarDate(tick);
+      if(value.day!=null&&value.day!==day||value.tradeDate!=null&&value.tradeDate!==day)return true;
+      const source=value.sourceAt??tick,received=value.receivedAt??receivedAt,known=value.knownAt??receivedAt;
+      if(![source,received,known].every(Number.isSafeInteger)||source<tick||
+         received<source||known<received||known>receivedAt)return true;
+    }
+  }
   // Compare each declaration with the contacted feed. Two consistent but
   // foreign aliases must not authenticate each other. A separate funds
   // stream is not a quote declaration.
@@ -722,7 +748,7 @@ function invalidSpotPayload(value,provider='eastmoney') {
       !quoteSourceIsLiveObservation({quoteSource:provider,quoteProvider:label})))return true;
   const wire=value.quoteSource==null&&(source!=null||value.quoteProvider!=null)
     ? {...value,quoteSource:source??provider} : value;
-  return !quoteSourceIsLiveObservation(wire);
+  return !quoteSourceAllowsUse(wire);
 }
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
@@ -2460,7 +2486,7 @@ async function fetchBatchSnapshotEM(codes) {
     if (invalidSpotPayload(j)||invalidSpotPayload(j.data)) throw new Error('Eastmoney quote rejected');
     return {data:j.data.diff, receivedAt:Date.now(),wire:typeof wireMarks!=='undefined'&&wireMarks.get(j)};
   });
-  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d)&&!invalidSpotPayload(d))
+  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
     .map(d=>{const row=normalizeStock(d,{receivedAt});return wire?markWire(row,wire):row;});
 }
 

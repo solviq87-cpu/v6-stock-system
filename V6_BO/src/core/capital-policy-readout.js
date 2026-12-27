@@ -2,6 +2,25 @@
 
 // Project only the public-source fields of an already completed report. Account,
 // decision, recipient and portfolio content never enters either workspace.
+// The source clock in policyStudy is the edition timestamp. A first local
+// capture can already be a correction, even with an unknown original date.
+function stageReceipt(r,cutoff) {
+  const e=r?.evidence;
+  if(r?.status!=='unbound' && (typeof e?.source!=='string'||!e.source.trim()))return false;
+  // Legacy declarations can predate receipt metadata. A partial receipt is
+  // not a legacy declaration, and publication time can still be unknown.
+  if(e && ['sourceReceivedAt','newsRecordedAt','recordedAt'].some(k=>Object.hasOwn(e,k)) &&
+     (e.sourceReceivedAt==null||e.newsRecordedAt==null||e.recordedAt!==r.declaredAt))return false;
+  if(!Number.isSafeInteger(r?.declaredAt)||r.declaredAt<=0||r.declaredAt>cutoff)return false;
+  let previous=0;
+  for(const stamp of [e?.originalPublishedAt,e?.sourcePublishedAt,e?.sourceReceivedAt,e?.newsRecordedAt]){
+    if(stamp==null)continue;
+    if(!Number.isSafeInteger(stamp)||stamp<=0||stamp<previous||stamp>r.declaredAt)return false;
+    previous=stamp;
+  }
+  return true;
+}
+
 function capitalPolicyReadout(report, background, now) {
   const dated = time => Number.isSafeInteger(time) && time > 0 && time <= now;
   const rows = value => Array.isArray(value) ? value : [];
@@ -32,15 +51,23 @@ function capitalPolicyReadout(report, background, now) {
         turnoverWan:Number.isFinite(x.monthlyTurnoverWanCny) && x.monthlyTurnoverWanCny>=0 ? x.monthlyTurnoverWanCny : null}))
     })) : [];
   const study = modules?.[67]?.policyStudy;
-  const declared = study?.researchOnly===true && study.canTrade===false && dated(study.asOf) && study.asOf<=report.generatedAt;
-  const stages = declared ? rows(study.stages).filter(r=>r && dated(r.declaredAt) && r.declaredAt<=study.asOf)
+  const declared = study?.researchOnly===true && study.canTrade===false && study.canNotify!==true && study.canTrain!==true && dated(study.asOf) && study.asOf<=report.generatedAt;
+  const candidates = declared ? rows(study.stages) : [];
+  const visible = candidates.filter(r=>stageReceipt(r,study.asOf));
+  const stages = visible
     .slice(-100).reverse().map(r=>({
       policyId:r.policyId,status:r.status,stage:r.stage,declaredAt:r.declaredAt,effectiveDate:r.effectiveDate,
-      source:r.evidence?.source || null,url:r.evidence?.url || null,publishedAt:r.evidence?.sourcePublishedAt || null,
-      securities:rows(r.evidence?.securities).filter(code=>/^\d{6}$/.test(code)).slice(0,20)
-    })) : [];
+      source:r.evidence?.source || null,url:r.evidence?.url || null,publishedAt:r.evidence?.sourcePublishedAt ?? null,
+      originalPublishedAt:r.evidence?.originalPublishedAt ?? null,
+      ...(r.evidence?.sourceReceivedAt!=null?{
+        sourceReceivedAt:r.evidence.sourceReceivedAt,newsRecordedAt:r.evidence.newsRecordedAt
+      }:{}),
+      securities:rows(r.evidence?.securities).filter(code=>typeof code==='string' && /^\d{6}$/.test(code)).slice(0,20)
+    }));
   return {mode:'capital-policy-readout-v1',asOf:now,reportAt:valid?report.generatedAt:null,
     archiveStatus:archiveReady ? localArchive.status : 'unavailable',monthly,windows,stages,
+    policyTimelineInvalid:(report!=null&&!valid)||(study!=null&&(!declared||!Array.isArray(study.stages))),
+    rejectedStageCount:candidates.length-visible.length,
     researchOnly:true,canNotify:false,canTrade:false};
 }
 module.exports={capitalPolicyReadout};

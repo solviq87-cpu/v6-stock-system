@@ -30,7 +30,10 @@ function indicator(q, knownAt, expected=q?.code) {
 // minute tick must never be mistaken for a fresh instantaneous quote.
 function age(row, now) {
   const ageMs=now-row.quoteAt;
-  return {...row,ageMs,within15s:ageMs>=0 && ageMs<=QUOTE_NOTIFY_MAX_AGE_MS};
+  // The 15-second deadline is inclusive, but never crosses a session boundary.
+  const boundary=row.quoteAt<cutoff?cutoff:end;
+  const instantValidThrough=Math.min(row.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS,boundary-1);
+  return {...row,ageMs,instantValidThrough,within15s:ageMs>=0 && now<=instantValidThrough};
 }
 async function readIndicator(event,save,clock=Date.now,read=em.fetchAuctionTicks,wire=requestResearchBytes) {
   const {code}=event;
@@ -90,28 +93,40 @@ async function printAfterOpen(code, save, wire, clock) {
   const id=(code.startsWith('6')?'sh':'sz')+code;
   const read=async (type,url)=>{
     const {raw}=await wire(url,{timeoutMs:4500,processTimeoutMs:5500,maxBytes:256*1024});
-    save(type,raw,clock());
-    return raw;
+    const receivedAt=clock();
+    save(type,raw,receivedAt);
+    return {raw,receivedAt};
   };
   const detail=await read('tencent-detail','https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c='+id+'&p=0');
   const minute=await read('tencent-minute','https://web.ifzq.gtimg.cn/appstock/app/minute/query?code='+id);
-  const packet=JSON.parse(minute);
-  if(!eligibleTape('tencent',packet,code)) return null;
-  return openingPrint(code,day,detail.toString('ascii'),packet,clock());
+  const packet=JSON.parse(minute.raw),receivedAt=minute.receivedAt;
+  if(!eligibleTape('tencent',packet,code)||!Number.isSafeInteger(detail.receivedAt)||
+     detail.receivedAt<end||detail.receivedAt>receivedAt)return null;
+  // Validate supplier clocks against receipt, not the later parsing time.
+  const row=openingPrint(code,day,detail.raw.toString('ascii'),packet,receivedAt);
+  const knownAt=clock();
+  if(!row||!Number.isSafeInteger(knownAt)||knownAt<receivedAt)return null;
+  return age({...row,receivedAt,knownAt,canTrade:false,canNotify:false},knownAt);
 }
 // Single-feed routes must not call em.fetchAuctionTicks or fetchBatchSnapshot:
 // either composite can implicitly contact a second family after an error.
 const {toStock}=require('../src/core/eastmoney-market-snapshot');
 const emId=code=>(code.startsWith('6')?'1.':'0.')+code;
-function validWireRow(row,provider) {
-  return !!row && !em.invalidSpotPayload(row,provider);
+function validWireRow(row,provider,receivedAt) {
+  return !!row && !em.invalidSpotPayload(row,provider,receivedAt);
 }
 // Eastmoney minute parser is internal to em.js. Match its trends2 contract
 // on this one day: f51 time, f53 price, preClose on the response envelope.
 function eligibleTape(provider,packet,code) {
   if(!validWireRow(packet,provider)||!validWireRow(packet.data,provider))return false;
-  if(provider==='eastmoney')return packet.data.code===code &&
-    (packet.data.market==null || String(packet.data.market)===emId(code)[0]);
+  if(provider==='eastmoney'){
+    const market=emId(code)[0],layers=[packet,packet.data];
+    return packet.data.code===code &&
+      (packet.data.market==null || String(packet.data.market)===market) &&
+      layers.every(row=>(row.day==null||row.day===day)&&(row.tradeDate==null||row.tradeDate===day)&&
+        (row.eastmoneyMarketId==null||row.eastmoneyMarketId===market||row.eastmoneyMarketId===Number(market))) &&
+      require('../src/strategy/kline-bar-validation').barOwnersMatch({code,feed:{source:provider}},layers);
+  }
   const series=packet.data[(code.startsWith('6')?'sh':'sz')+code];
   return provider==='tencent' && validWireRow(series,provider) &&
     validWireRow(series.data,provider) && validWireRow(series.qt,provider);
@@ -162,7 +177,7 @@ async function emOpen(save,wire,clock) {
   const {packet,receivedAt}=await singleRead('eastmoney',url,save,wire,clock);
   if (!validWireRow(packet,'eastmoney') || !validWireRow(packet.data,'eastmoney') || !Array.isArray(packet.data.diff)) return [];
   return packet.data.diff.flatMap(item=>{
-    if (!validWireRow(item,'eastmoney') || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
+    if (!validWireRow(item,'eastmoney',receivedAt) || !codes.includes(item.f12) || String(item.f13)!==emId(item.f12)[0] ||
         !['f2','f5','f6','f17','f18'].every(k=>Number.isFinite(item[k]))) return [];
     const q=toStock(item);
     return q?[{code:q.code,name:q.name,quoteSource:'eastmoney',eastmoneyMarketId:Number(item.f13),
