@@ -76,6 +76,8 @@ test('Top K is selected from frozen features, not the rows that retained future 
   const run=()=>E.ablationNetGain(frame,fit,available,1,business.fixedHorizon).variants.withCandidateFactor;
   const seek=()=>run().days.find(r=>r.day===p.day);
   const initial=seek();
+  assert.equal(run().evaluatedDays,108);
+  assert.ok(run().days.every(d=>d.day>=p.day));
   assert.ok(Number.isFinite(initial.grossReturnPct));
   ranked.at(-1)[0].labels[1]=null;
   assert.deepEqual(seek(),initial);
@@ -86,4 +88,100 @@ test('Top K is selected from frozen features, not the rows that retained future 
   const empty=run();
   assert.equal(empty.evaluatedDays,0);
   assert.equal(empty.cumulativeNetReturnPct,null);
+});
+
+test('both default taskbook readers and the original-ID result advertise the same full-term paper ledger',()=>{
+  const book=C.buildClosure(root);
+  const read=(s,role='edit',taskbook=book)=>{
+    const u=new URL(s,'http://localhost');
+    return I.replyFor(root,u.pathname,u,role,{taskbook});
+  };
+  const routes=[C.ROUTE,I.VERIFY_ROUTE,'/api/fayo/lineage-acceptance?id=SYS46'];
+  const unwrap=r=>r.body.liveBusinessVerification??r.body;
+  const current=business.fixedHorizon;
+  for(const route of routes){
+    assert.equal(read(route,'view').status,403);
+    const response=read(route);
+    assert.equal(response.status,200);
+    const body=unwrap(response);
+    assert.equal(body.preferredReview,'fixedHorizon');
+    assert.match(body.legacyWarning,/提前平仓/);
+    const summary=body[body.preferredReview];
+    assert.equal(summary.canTrade,false);
+    assert.equal(summary.performanceCertified,false);
+    assert.equal(summary.candidate.closedTrades,128);
+    assert.equal(summary.candidate.openPositionsAtEnd,5);
+    assert.equal(summary.candidate.totalFills,261);
+    assert.equal(summary.baseline.closedTrades,current.baseline.closedTrades);
+    assert.equal(summary.nextSessionReview.observed,0);
+    assert.equal(summary.nextSessionReview.simulatedFillsReviewed,133);
+    assert.equal(summary.nextSessionReview.unavailable,133);
+    assert.deepEqual(summary.nextSessionReview.unavailableByReason,
+      {'corporate-action-unknown':132,'no-next-session':1});
+    assert.deepEqual(summary.nextSessionReview.horizonStats,current.nextSessionReview.horizonStats);
+    assert.ok(!JSON.stringify(summary).includes('fillsDetail'));
+    assert.deepEqual(summary,unwrap(read(C.ROUTE+'?section=business')).fixedHorizon);
+  }
+  const unavailable={...book,business:{...book.business,fixedHorizon:null}};
+  for(const route of [C.ROUTE,I.VERIFY_ROUTE]){
+    const old=read(route,'edit',unavailable).body;
+    assert.equal(old.preferredReview,null);
+    assert.equal(old.fixedHorizon,null);
+    assert.match(old.legacyWarning,/不可用/);
+  }
+});
+
+test('overfitting intervals follow the candidate column and never substitute zero for missing evidence',()=>{
+  const a=E.loadEvidenceArchives(root),frame=E.buildFrozenPanels(a,E.factorFormulaRegistry(a));
+  const dates=frame.dates.slice(frame.split);
+  const days=dates.slice(0,-1).map((day,i)=>({day,grossReturnPct:(i%5)-2}));
+  const variant={days,costRatePerRebalance:0.0021};
+  const ablation={variants:{withCandidateFactor:variant,withoutCandidateFactor:variant},marginal:{changedFactorCount:0}};
+  const read=()=>E.overfittingStudyLocal(frame,ablation,business,{},[],1);
+  const normal=read(),curve=business.fixedHorizon.candidate.equityCurve;
+  const independent=Array.from({length:32},(_,i)=>curve[3*i+3].equity/curve[3*i].equity-1);
+  const m=independent.reduce((s,n)=>s+n,0)/independent.length;
+  const sd=Math.sqrt(independent.reduce((s,n)=>s+(n-m)**2,0)/(independent.length-1));
+  assert.ok(Math.abs(normal.trialSharpes[0]-m/sd)<1e-10);
+  assert.equal(normal.rows,32);
+  assert.equal(normal.overfittingCertified,false);
+  assert.equal(normal.independenceVerified,false);
+  days.splice(1,1);
+  const missing=read();
+  assert.equal(missing.rows,31);
+  assert.notEqual(missing.pbo.status,'evaluated');
+  assert.notEqual(missing.dsr.status,'evaluated');
+  assert.equal(missing.invalidIntervals[0].from,dates[0]);
+  days.length=0;
+  assert.equal(read().rows,0);
+  assert.equal(read().trialSharpes.length,0);
+});
+
+test('an untradeable daily bar cannot fill a paper order or erase an open position',t=>{
+  const fs=require('node:fs'),dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'paper-day-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const data='docs/validation/fayo-wb122-real-market-input-20261225.json';
+  const engine='V6_BO/src/core/daily-pick-review.js';
+  for (const file of [data,engine]) fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});
+  fs.copyFileSync(path.resolve(root,engine),path.join(dir,engine));
+  const trade=business.fixedHorizon.candidate.closedTradeDetails[0];
+  const read=(day,override)=>{
+    const input=JSON.parse(fs.readFileSync(path.resolve(root,data)));
+    const row=input.stocks.find(s=>s.symbol===trade.code).bars.find(b=>b.date===day);
+    Object.assign(row,override);
+    fs.writeFileSync(path.join(dir,data),JSON.stringify(input));
+    return C.businessLoop(dir).fixedHorizon.candidate;
+  };
+  for(const v of [{volume:0},{suspended:true},{volume:trade.shares-1}]){
+    const out=read(trade.sellDay,v);
+    assert.ok(out.auditOk);
+    assert.ok(!out.fillsDetail.some(f=>f.tradeId===trade.sellTradeId));
+    assert.ok(out.constraints.some(r=>r.side==='SELL'&&r.day===trade.sellDay&&r.code===trade.code));
+    assert.ok(out.closedTradeDetails.some(r=>r.buyTradeId===trade.buyTradeId&&r.sellDay>trade.sellDay));
+    if(v.suspended||v.volume===0){
+      assert.equal(out.equityCurve.find(d=>d.day===trade.sellDay).equity,null);
+      assert.equal(out.maxDrawdownPct,null);
+    }
+  }
+  assert.ok(!read(trade.buyDay,{halt:true}).fillsDetail.some(f=>f.tradeId===trade.buyTradeId));
 });

@@ -38,7 +38,7 @@ function lastRetrieval(c,cut){
 }
 function readPage(reply,asOf,offset,prior){
  const r=reply?.result??reply;
- if(reply?.ok===false||r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
+ if(r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
     r.total<r.rows.length||!Number.isSafeInteger(asOf)||asOf>Date.now())return null;
  // The existing route returns a frozen prefix when offset is explicit.
  const cut=r.asOf;

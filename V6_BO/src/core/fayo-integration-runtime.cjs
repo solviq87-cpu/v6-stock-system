@@ -732,12 +732,12 @@ function replyFor(root, p, u, role, options) {
       return { status: 400, body: Object.assign({}, base, { ok: false, error: { code: 'SECTION_UNKNOWN' } }) };
     }
     const view = q('view') || 'summary';
-    if (section) return { status: 200, body: Object.assign({}, base, { ok: true, view: 'section', section, data: d[section] }) };
-    if (view === 'detail') return { status: 200, body: Object.assign({}, base, { ok: true, view, date: d.date, summary: d.summary,
+    if (section) return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'section', section, data: d[section] }) };
+    if (view === 'detail') return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view, date: d.date, summary: d.summary,
       foundation: d.foundation, business: d.business, distillation: d.distillation,
       learning: d.learning, architecture: d.architecture, acceptance: d.acceptance,
       verification: d.verification, boundaries: d.boundaries }) };
-    return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
+    return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'summary', date: d.date,
       summary: d.summary, substantive: substantive(d), minimalNecessaryActions: d.acceptance.minimalActions,
       phases8: d.acceptance.phases8.map(x => x.name),
       checkpoints24: { passed: d.verification.passed, failed: d.verification.failed },
@@ -751,18 +751,18 @@ function replyFor(root, p, u, role, options) {
     if (checkpoint) {
       const item = v.checkpoints24.find(x => x.id === checkpoint);
       if (!item) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'CHECKPOINT_NOT_FOUND' } }) };
-      return { status: 200, body: Object.assign({}, base, { ok: true, view: 'checkpoint', checkpoint: item,
+      return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'checkpoint', checkpoint: item,
         substantive: d.acceptance.verification.checkpoints24.find(x=>x.id===checkpoint),
         factorIds: v.factorVerification.factorIds, engine: v.nextSessionReview.engine }) };
     }
     if (phase) {
       const p8 = v.phases8.find(x => x.id === phase);
       if (!p8) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'PHASE_NOT_FOUND' } }) };
-      return { status: 200, body: Object.assign({}, base, { ok: true, view: 'phase', phase: p8,
+      return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'phase', phase: p8,
         substantive: d.acceptance.verification.checkpoints24.filter(x=>x.phase===phase),
         checkpoints: v.checkpoints24.filter(x => x.phase === phase) }) };
     }
-    return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
+    return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'summary', date: d.date,
       title: v.title, phases8: v.phases8, checkpoints24: v.checkpoints24, substantive: substantive(d),
       passed: v.passed, failed: v.failed,
       factorVerification: { formulaDefs: v.factorVerification.formulaDefs,
@@ -801,7 +801,7 @@ function replyFor(root, p, u, role, options) {
       const updateFile = path.join(root, VALIDATION, 'fayo-wb128-per-number-acceptance-update-20261226.json');
       const update = fs.existsSync(updateFile) ? readJson(root, 'fayo-wb128-per-number-acceptance-update-20261226.json') : null;
       const row = update?.items.find(x => x.id === id) ?? null;
-      liveBusinessVerification = { runtimeExecuted: true, runtime: 'total-taskbook-closure-runtime + taskbook-real-verification-runtime',
+      liveBusinessVerification = { ...CLOSURE.paperReviewSummary(closure.business), runtimeExecuted: true, runtime: 'total-taskbook-closure-runtime + taskbook-real-verification-runtime',
         checkpoint: row?.thisRoundBusinessVerification?.checkpoint ?? null,
         realResult: row?.thisRoundBusinessVerification?.realResult ?? null,
         submittedToArbiter: row?.submittedToArbiter ?? false,

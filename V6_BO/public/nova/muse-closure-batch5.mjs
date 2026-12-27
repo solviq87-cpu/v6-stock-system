@@ -430,7 +430,7 @@ export function createCandidateChain(input = {}) {
 }
 
 /** 双端模拟校验：对候选页 HTML 做静态布局断言（非真机）。
- *  390 手机：viewport、overflow-x 隐藏、移动媒体查询、触摸目标≥44px；
+ *  390 手机：viewport、全局不裁切且宽表局部滚动、移动媒体查询、触摸目标≥44px；
  *  1440 桌面：内容限宽居中。缺任一即 fail，不冒充真机通过。 */
 export function dualViewportSimulation(html) {
   const s = String(html || '')
@@ -440,11 +440,21 @@ export function dualViewportSimulation(html) {
     .replace(/\/\*[^]*?\*\//g, '');
   const css = [...s.matchAll(/<style[^>]*>([^]*?)<\/style>/gi)]
     .map(m => m[1]).join('\n');
+  // Keep the legacy component fixture. The actual page now bounds its root,
+  // wraps narrow sections and puts wide tables in local scroll containers.
+  const isPage = /<(?:html|body|main|section)\b/i.test(s);
+  const rootCrop = /(?:^|[{},])\s*(?:html|body)\s*\{[^}]*\boverflow(?:-x)?\s*:\s*(?:hidden|clip|scroll|auto)\b/i.test(css);
+  const boundedRoot = /(?:^|\})\s*html\s*,\s*body\s*\{[^}]*\bmax-width\s*:\s*100%\s*[;}]/i.test(css);
+  const wrapSections = /(?:^|\})\s*section\s*\{[^}]*\bmin-width\s*:\s*0\s*;[^}]*\boverflow-wrap\s*:\s*anywhere\s*[;}]/i.test(css);
+  const boundedTables = ['.twrap', '.fy-table-wrap'].every(selector => {
+    const rule = css.split('}').find(x => x.trim().startsWith(selector + '{')) || '';
+    return /\boverflow-x\s*:\s*auto\b/i.test(rule) && /\bmax-width\s*:\s*100%\s*;?\s*(?:$|;)/i.test(rule);
+  });
   const checks = {
     viewportMeta: /<meta[^>]*name=["']viewport["'][^>]*width=device-width/.test(s),
     safeArea: /viewport-fit=cover/.test(s),
-    noHorizontalOverflow: /overflow-x:\s*hidden/.test(css) &&
-      !/overflow-x:\s*visible/.test(css),
+    noHorizontalOverflow: !rootCrop && !/overflow-x:\s*visible/i.test(css) &&
+      (isPage ? boundedRoot && wrapSections && boundedTables : /overflow-x:\s*hidden/.test(css)),
     mobileMediaQuery: /@media\(max-width:\s*640px\)/.test(css),
     touchTarget44: /min-height:\s*44px/.test(css),
     desktopMaxWidth: /max-width:\s*1120px/.test(css),

@@ -38,6 +38,16 @@ class FakeEl {
   }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
   dispatch(type) { for (const fn of this.listeners[type] || []) fn({}); }
+  append(...nodes) {
+    for (const node of nodes) if (typeof node === 'object') node.isConnected = true;
+    (this.children ??= []).push(...nodes);
+  }
+  replaceChildren(...nodes) {
+    this.children = [];
+    this.append(...nodes);
+    this.innerHTML = ''; this.textContent = '';
+    if (nodes.length === 0) this.value = '';
+  }
   querySelectorAll() { return []; }
   getContext() {
     return new Proxy({}, { get: () => () => {}, set: () => true });

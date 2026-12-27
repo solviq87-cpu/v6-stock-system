@@ -1263,7 +1263,7 @@ function buildVerification(root, closure, acceptance) {
 }
 
 module.exports = { PHASES_8, CHECKPOINT_SPECS, factorDefinitions, independentFactorValues,
-  factorPanel, verifyFactors, nextSessionReview, dailyLearning, costVerification, riskVerification,
+  replayBarUsable, factorPanel, verifyFactors, nextSessionReview, dailyLearning, costVerification, riskVerification,
   phoenixFieldLinkage, buildVerification, factorRegistration, archiveDeclarationAudit,
   recomputationFixture, recomputationConsistency, consumerFormalGate, businessFieldsUnavailable,
   businessHealthNegativeControl, freezeDailyCohorts, marketPayload, maturedLabelsForDay,

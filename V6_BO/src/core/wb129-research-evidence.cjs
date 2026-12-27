@@ -15,6 +15,7 @@ const crypto = require('node:crypto');
 
 const CLOSURE = require('./total-taskbook-closure-runtime.cjs');
 const VERIFY = require('./taskbook-real-verification-runtime.cjs');
+const { barOwnersMatch } = require('../strategy/kline-bar-validation');
 const RED = require('./factor-redundancy.js');
 const MARG = require('./factor-marginal-contribution.js');
 const STATS = require('./evolution-research-statistics.js');
@@ -93,7 +94,17 @@ function factorFormulaRegistry(archives) {
 function buildFrozenPanels(archives, defs) {
   const input = archives.wb122;
   const dates = input.tradeDates, stocks = input.stocks, syms = stocks.map(s => s.symbol);
-  const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
+  // Each day must be usable at its own archived receipt. A later correction
+  // cannot make a previously unusable target a mature observation.
+  const bySym = new Map(stocks.map(stock => {
+    const bars = new Map();
+    for (const b of stock.bars) {
+      if (!b || !validDay(b.date)) continue;
+      const eligible = !bars.has(b.date) && barOwnersMatch(stock, [b]) && VERIFY.replayBarUsable(b, b.date);
+      bars.set(b.date, eligible ? b : null);
+    }
+    return [stock.symbol, bars];
+  }));
   const minBars = Math.max(...defs.definitions.map(d => d.minBars));
   const horizons = REVIEW_HORIZONS;
   const panels = [];
@@ -108,7 +119,11 @@ function buildFrozenPanels(archives, defs) {
       const labels = {}, targetDates = {};
       for (const h of horizons) {
         const ti = i + h, targetDate = dates[ti] ?? null;
-        const a = bar?.close, b = targetDate ? bySym.get(r.symbol).get(targetDate)?.close : null;
+        // A gap or corporate action inside a multi-session window also
+        // invalidates the raw label. It never changes today's factor rank.
+        const series = bySym.get(r.symbol);
+        const complete = targetDate && dates.slice(i + 1, ti + 1).every(d => series.get(d));
+        const a = bar?.close, b = complete ? series.get(targetDate).close : null;
         labels[h] = finite(a) && finite(b) && a > 0 && targetDate ? b / a - 1 : null;
         targetDates[h] = labels[h] === null ? null : targetDate;
       }
@@ -171,11 +186,14 @@ function dailyCrossSectionRankIC(frame, factorIds, { minRows = inferMinimumPairR
         if (pairs.length < minRows) return { day: p.day, targetDate: p.targetDates[h],
           status: 'insufficient-cross-section', ic: null, rows: pairs.length, regime: p.regime };
         const ic = RED.spearman(pairs.map(r => r.values[id]), pairs.map(r => r.labels[h]));
-        // 标签真实可知时点取目标交易日原档 knownAt，不用当日因子可知时点冒充。
-        const targetBar = frame.bySym.get(pairs[0].symbol)?.get(p.targetDates[h]);
+        // A cross section is available only once its last member was observed.
+        const labelKnownAt = pairs.reduce((last, r) => {
+          const at = frame.bySym.get(r.symbol).get(p.targetDates[h]).observedAt;
+          return last === null || Date.parse(at) > Date.parse(last) ? at : last;
+        }, null);
         return { day: p.day, targetDate: p.targetDates[h], status: finite(ic) ? 'evaluated' : 'undefined-correlation',
           ic: finite(ic) ? ic : null, rows: pairs.length, regime: p.regime,
-          labelBasis: '真实收盘价成熟标签（非模拟成交）', labelKnownAt: targetBar?.knownAt ?? null };
+          labelBasis: '真实收盘价成熟标签（非模拟成交）', labelKnownAt };
       });
       const evaluated = days.filter(d => d.status === 'evaluated');
       const ics = evaluated.map(d => d.ic);
@@ -566,7 +584,7 @@ function ablationNetGain(frame, fit, ids, horizon, business) {
   // 四变体：原策略 / 简单对照 / 无该因子 / 加该因子（真实模拟/描述性，不宣称盈利）。
   const topKReturn = (weights, list) => {
     const days = [], gross = [], missingSelectedLabelDays = [];
-    for (const p of frame.panels) {
+    for (const p of frame.panels.slice(frame.split)) {
       if (!p.targetDates[horizon]) continue;
       const s = syntheticScores(p.rows, list, fit.orientation, weights);
       if (!s || s.scores.length < inferMinimumPairRows() || !s.scores.every(finite)) continue;
@@ -587,7 +605,8 @@ function ablationNetGain(frame, fit, ids, horizon, business) {
       cumulativeGrossReturnPct: !gross.length ? null : round(gross.reduce((s, x) => s + x, 0) * 100, 4),
       meanGrossReturnPct: !gross.length ? null : round(mean(gross) * 100), costRatePerRebalance,
       cumulativeNetReturnPct: !gross.length ? null : round((gross.reduce((s, x) => s + x, 0) - gross.length * costRatePerRebalance) * 100, 4),
-      days, declaration: 'Top-K 同分边界按原模块 fractional membership；净成本用原账本费率；描述性模拟非实盘收益' };
+      days, evaluationStart: frame.panels[frame.split]?.day ?? null,
+      declaration: '仅拟合截止后日期。Top-K 边界按同分比例分配，按原账本费率扣费。累计数为逐期收益相加，未复利，研究标签不能证明可成交。' };
   };
   const withoutList = ids.slice(0, Math.max(1, ids.length - 1));
   const variants = {
@@ -637,32 +656,46 @@ function stabilityAndRegimes(daily, ids, horizon, frame) {
 }
 
 function overfittingStudyLocal(frame, ablation, business, fit, ids, horizon) {
-  const holdDays = business.candidate.holdDays; // 原账本真实持有期，非第三方窗口数
-  const candidateCurve = new Map(business.candidate.equityCurve.map(e => [e.day, e.equity]));
-  const baselineCurve = new Map(business.baseline.equityCurve.map(e => [e.day, e.equity]));
-  const withDay = new Map(ablation.variants.withCandidateFactor.days.map(d => [d.day, d.grossReturnPct / 100]));
-  const withoutDay = new Map(ablation.variants.withoutCandidateFactor.days.map(d => [d.day, d.grossReturnPct / 100]));
+  const ledger = business.fixedHorizon ?? business;
+  const holdDays = ledger.candidate.holdDays;
+  const candidateCurve = new Map(ledger.candidate.equityCurve.map(e => [e.day, e.equity]));
+  const baselineCurve = new Map(ledger.baseline.equityCurve.map(e => [e.day, e.equity]));
+  function dailyNet(series) {
+    const result = new Map();
+    for (const d of series.days) {
+      const valid = !result.has(d.day) && finite(d.grossReturnPct) &&
+        finite(series.costRatePerRebalance) && series.costRatePerRebalance >= 0;
+      result.set(d.day, valid ? d.grossReturnPct / 100 - series.costRatePerRebalance : null);
+    }
+    return result;
+  }
+  const withDay = dailyNet(ablation.variants.withCandidateFactor);
+  const withoutDay = dailyNet(ablation.variants.withoutCandidateFactor);
   const dates = frame.dates.slice(frame.split);
-  const blocks = 8; // 原 probabilityOfBacktestOverfitting 的区块数（原模块门禁）
-  const maxRows = Math.floor(dates.length / holdDays);
+  const blocks = 8;
+  const maxRows = Math.max(0, Math.floor((dates.length - 1) / holdDays));
   const rows = Math.min(Math.floor(maxRows / blocks) * blocks, blocks * 4);
-  const matrix = [];
+  const matrix = [], invalidIntervals = [];
   for (let k = 0; k < rows; k++) {
-    const from = dates[k * holdDays], to = dates[Math.min((k + 1) * holdDays, dates.length - 1)];
-    const interval = dates.slice(k * holdDays, Math.min((k + 1) * holdDays, dates.length));
-    const c0 = baselineCurve.get(from), c1 = baselineCurve.get(to), b0 = candidateCurve.get(from), b1 = candidateCurve.get(to);
-    const original = finite(c0) && finite(c1) && c0 > 0 ? c1 / c0 - 1 : 0;
-    const baseline = finite(b0) && finite(b1) && b0 > 0 ? b1 / b0 - 1 : 0;
-    const withFactor = interval.reduce((s, d) => s + (withDay.get(d) ?? 0), 0);
-    const withoutFactor = interval.reduce((s, d) => s + (withoutDay.get(d) ?? 0), 0);
-    matrix.push([original, baseline, withFactor, withoutFactor]);
+    const from = dates[k * holdDays], to = dates[(k + 1) * holdDays];
+    const interval = dates.slice(k * holdDays, (k + 1) * holdDays);
+    const c0 = candidateCurve.get(from), c1 = candidateCurve.get(to);
+    const b0 = baselineCurve.get(from), b1 = baselineCurve.get(to);
+    if (horizon !== 1 || ![c0,c1,b0,b1].every(x => finite(x) && x > 0) ||
+        !interval.every(d => finite(withDay.get(d)) && finite(withoutDay.get(d)))) {
+      invalidIntervals.push({from,to});
+      continue;
+    }
+    const compound = series => interval.reduce((equity,d) => equity * (1 + series.get(d)),1) - 1;
+    matrix.push([c1/c0-1, b1/b0-1, compound(withDay), compound(withoutDay)]);
   }
   const columns = ['original-strategy', 'simple-baseline', 'with-candidate-factor', 'without-candidate-factor'];
   // 4 列即本轮全部已披露变体，完整试验历史声明与列数逐项核对（原模块 DSR/PBO 的前提条件）。
-  const completeTrialHistory = matrix[0]?.length === columns.length && ablation.marginal.changedFactorCount >= 0;
+  const completeTrialHistory = !invalidIntervals.length && matrix[0]?.length === columns.length &&
+    ablation.marginal.changedFactorCount >= 0;
   const pbo = STATS.probabilityOfBacktestOverfitting({ matrix, blocks, completeTrialHistory, independentObservations: true });
   const returns = matrix.map(r => r[0]);
-  const trialSharpes = columns.map((_, c) => {
+  const trialSharpes = matrix.length < 2 ? [] : columns.map((_, c) => {
     const xs = matrix.map(r => r[c]), m = mean(xs), v = xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1);
     return v > 0 ? m / Math.sqrt(v) : null;
   }).filter(finite);
@@ -670,10 +703,10 @@ function overfittingStudyLocal(frame, ablation, business, fit, ids, horizon) {
     independentTrials: columns.length, completeTrialHistory, independentObservations: true }) : { status: 'not-evaluated', reason: '退化候选收益方差' };
   const bootstrap = STATS.blockBootstrap(returns);
   return { mode: 'non-overlapping-synchronous-trial-matrix-overfitting', blocks, holdDays,
-    rows: matrix.length, excludedIntervals: maxRows - rows, columns,
+    rows: matrix.length, excludedIntervals: maxRows - matrix.length, invalidIntervals, columns,
     completeTrialHistory, trialSharpes, dsr, pbo, bootstrap,
-    overfittingCertified: false,
-    declaration: '行由原账本真实持有期形成的非重叠区间，列覆盖本轮全部已披露变体；DSR/PBO/bootstrap 为原模块真实返回；研究诊断不冒充正式晋级或盈利' };
+    overfittingCertified: false, independenceVerified: false, scenarioOnly: true,
+    declaration: '按固定持有期对齐四列，因子列逐日扣费复合。缺任一列不补零。DSR 和 PBO 只在本次四组与独立观测假设下试算，未证明统计独立或覆盖此前全部试验，不可据此晋级。' };
 }
 
 // ---------------------------------------------------------------------------
@@ -745,7 +778,7 @@ function buildResearchEvidence(root) {
   const allIds = defs.definitions.map(d => d.id);
   const daily = dailyCrossSectionRankIC(frame, allIds);
   const fit = fitTrainingOnly(daily, allIds, REVIEW_HORIZONS[0], frame.split, archives.files.wb122.sha256);
-  const availableIds = allIds.filter(id => daily.byFactor[id][REVIEW_HORIZONS[0]].evaluatedDays > 0);
+  const availableIds = fit.retainedFactorIds; // Test labels must not choose the feature set.
   const business = CLOSURE.businessLoop(archives.root);
   const menu = researchMenuReuse(archives.root, business, archives);
   const prereg = freezePreregistration(archives, frame, fit, daily, availableIds, REVIEW_HORIZONS[0]);
@@ -770,7 +803,8 @@ function buildResearchEvidence(root) {
   const stableFolds = rolling.folds.length > 0 && rolling.folds.every(f => f.meanIC !== null && f.meanIC > 0) && rolling.boundaryViolations.length === 0;
   const bootstrapPositive = stability.bootstrap.status === 'evaluated' && stability.bootstrap.interval && stability.bootstrap.interval[0] > 0;
   const provenIncrementalGain = Boolean(residualStable && ablationPositive && stableFolds && bootstrapPositive &&
-    causality.leakageControlVerified === 'causality-audit-capable' && overfitting.pbo.status === 'evaluated' &&
+    causality.leakageControlVerified === 'causality-audit-capable' && overfitting.overfittingCertified &&
+    overfitting.independenceVerified && overfitting.pbo.status === 'evaluated' &&
     overfitting.pbo.probability !== null && overfitting.pbo.probability < 0.5 && admission.status !== 'rejected');
   return { schemaVersion: 1, mode: 'wb129-stage45-c23-research-evidence',
     title: 'WB-129 阶段④⑤与附录C第二/三梯队真实缺口研究证据',
@@ -787,7 +821,7 @@ function buildResearchEvidence(root) {
       firstDay: frame.panels[0].day, lastDay: frame.panels.at(-1).day },
     rankIC: daily, training: fit, preregistration: prereg, rolling, redundancy, residual,
     ablation, cost, stability, overfitting, causality, menu, admission,
-    business: { engine: 'total-taskbook-closure-runtime.cjs::businessLoop',
+    business: { ...CLOSURE.paperReviewSummary(business), engine: 'total-taskbook-closure-runtime.cjs::businessLoop',
       archiveWarning: business.legacyWarning,
       fixedHorizon: { candidate: business.fixedHorizon.candidate, baseline: business.fixedHorizon.baseline,
         cost: costStressAndDrawdown(business.fixedHorizon), performanceCertified: false },

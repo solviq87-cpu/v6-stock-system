@@ -7,6 +7,7 @@
 // 扫描/账本/保存/历史刷新为 POST-only，本投影只给说明态，不触发任何写动作。
 
 import { isSensitiveKey, scrubSensitiveString } from "./phoenix-sensitive.mjs";
+import { receiptOk } from './muse-wiring-state.mjs';
 import { dailyEmptyReceipt, poolArchiveDate } from "./pool-receipt.mjs";
 
 const UNJUDGED = "未判定";
@@ -83,15 +84,24 @@ function newsItem(row) {
   };
 }
 
+// A bare journal projection has no ok flag. If a receipt carries a flag,
+// check it at both levels before treating an empty page as a valid archive.
+function c19Result(reply) {
+  const valid = value => value && typeof value === "object" && !Array.isArray(value) &&
+    (!("ok" in value) || receiptOk(value) === true);
+  if (!valid(reply)) return null;
+  const result = Object.hasOwn(reply, "result") ? reply.result : reply;
+  return valid(result) ? result : null;
+}
+
 // C19 新闻证据结构化投影。reply 为 news-evidence 原始回包 {ok,result} 或 result 本身。
 // 返回 {rows, items, issues}：rows 供通用卡行渲染，items 供机会池卡面列表，
 // issues 为 partialErrors（回包形状/权限旗不符时不假绿）。
 export function newsCardReadout(reply, { maxItems = 8 } = {}) {
   const issues = [];
-  const result = reply && typeof reply === "object"
-    ? (reply.result && typeof reply.result === "object" ? reply.result : reply) : null;
+  const result = c19Result(reply);
   if (!result || result.mode !== "news-evidence-readonly" || result.readonly !== true ||
-      result.canTrade !== false || result.canNotify !== false) {
+      result.canTrade !== false || result.canNotify !== false || result.canTrain !== false) {
     return { rows: [["新闻证据", UNJUDGED + " · 回包模式/只读/权限旗未核平，不展示"]],
       items: [], issues: ["新闻证据回包未通过只读核对"] };
   }
@@ -135,8 +145,7 @@ export function newsCardReadout(reply, { maxItems = 8 } = {}) {
 // C19 政策阶段结构化投影。reply 为 capital-policy 原始回包 {ok,result} 或 result。
 // 与 muse-live policyPanels 同字段口径；缺失标未判定，阶段不推断。
 export function policyStageRows(reply, { maxStages = 8 } = {}) {
-  const result = reply && typeof reply === "object"
-    ? (reply.result && typeof reply.result === "object" ? reply.result : reply) : null;
+  const result = c19Result(reply);
   if (!result || result.mode !== "capital-policy-readout-v1" ||
       result.researchOnly !== true || result.canTrade !== false || result.canNotify !== false) {
     return { rows: [["政策阶段", UNJUDGED + " · capital-policy 回包未核平或本次未读取"]],

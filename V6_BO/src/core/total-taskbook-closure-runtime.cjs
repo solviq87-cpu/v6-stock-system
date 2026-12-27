@@ -111,9 +111,28 @@ function businessLoop(root) {
   const syms = stocks.map(s => s.symbol);
   const feeBps = 8, sellTaxBps = 5, lotSize = 100, initialCash = 1000000, budget = 100000, holdDays = 3;
 
-  function momentum(sym, i) {
+  // A daily archive can rule out impossible fills, but cannot prove an
+  // executable order at the open. Never use the outcome to rerank the picks.
+  const { barOwnersMatch } = require('../strategy/kline-bar-validation');
+  const usable = new Map(stocks.map(s => {
+    const rows = new Map();
+    for (const bar of s.bars) {
+      const day = bar.date;
+      const ok = !rows.has(day) && barOwnersMatch(s, [bar]) && VERIFY.replayBarUsable(bar, day);
+      rows.set(day, ok ? bar : null);
+    }
+    return [s.symbol, rows];
+  }));
+  function fillPossible(code, i, shares, limit) {
+    const current = usable.get(code).get(dates[i]);
+    if (!current || !usable.get(code).get(dates[i-1]) || limit?.status !== 'ok') return false;
+    const open = priceToTickCents(current.open);
+    return open > 0 && open >= limit.limitDownCents && open <= limit.limitUpCents &&
+      Number.isSafeInteger(current.volume) && current.volume >= shares;
+  }
+  function momentum(sym, i, legacy) {
     if (i - 21 < 0) return null;
-    const m = bySym.get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
+    const m = (legacy ? bySym : usable).get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
     return a > 0 && b > 0 ? b / a - 1 : null;
   }
   function limitFor(code, i) {
@@ -143,7 +162,12 @@ function businessLoop(root) {
       if (first) first = false; else ledger.advanceTradingDay(day);
       for (const [code, pos] of [...pending]) {
         if (pos.sellDay == null || pos.sellDay > day) continue;
-        const bar = bySym.get(code).get(day), lim = limitFor(code, i), oc = priceToTickCents(bar.open);
+        const bar = bySym.get(code).get(day), lim = limitFor(code, i), oc = priceToTickCents(bar?.open);
+        if (!bar || (!liquidateAtEnd && !fillPossible(code,i,pos.shares,lim))) {
+          pos.sellDay = dates[i + 1] ?? null;
+          check(code, day, 'SELL', 'execution-evidence-missing', false, '停牌、量不足或报价证据不完整，顺延');
+          continue;
+        }
         if (lim?.status === 'ok' && isLimitDown(oc, lim.limitDownCents)) {
           pos.sellDay = dates[i + 1] ?? null;
           check(code, day, 'SELL', 'limit-down-no-execution-deferred', false, '跌停不可成交，顺延下一交易日');
@@ -166,7 +190,7 @@ function businessLoop(root) {
       }
       let candidates;
       if (useSignal) {
-        candidates = syms.map(sym => ({ sym, mom: momentum(sym, i) }))
+        candidates = syms.map(sym => ({ sym, mom: momentum(sym, i, liquidateAtEnd) }))
           .filter(x => x.mom !== null && x.mom > 0).sort((a, b) => b.mom - a.mom).slice(0, 3);
       } else {
         candidates = syms.slice((i - split) % syms.length, (i - split) % syms.length + 3).map(sym => ({ sym, mom: null }));
@@ -183,6 +207,10 @@ function businessLoop(root) {
         if (isLimitDown(oc, lim.limitDownCents)) { check(c.sym, day, 'BUY', 'limit-down-no-execution', false); continue; }
         check(c.sym, day, 'BUY', 'limit-up-down-not-locked', true, '开盘价未触涨跌停');
         const shares = Math.floor(budget / (bar.open * lotSize)) * lotSize;
+        if (!liquidateAtEnd && !fillPossible(c.sym,i,shares,lim)) {
+          check(c.sym, day, 'BUY', 'execution-evidence-missing', false, '停牌、量不足或报价证据不完整，拒绝撮合');
+          continue;
+        }
         if (shares < lotSize) { check(c.sym, day, 'BUY', 'lot-or-cash-constraint', false); continue; }
         check(c.sym, day, 'BUY', 'lot-size-and-cash', true, '整手与单标的资金上限');
         const oid = 'B-' + c.sym + '-' + i;
@@ -196,14 +224,20 @@ function businessLoop(root) {
       }
       const snap = ledger.snapshot();
       let marketValue = 0;
-      for (const [code, p] of Object.entries(snap.positions)) marketValue += (bySym.get(code).get(day)?.close ?? 0) * p.shares;
-      equity.push({ day, equity: round(snap.cash + marketValue, 2) });
+      for (const [code, p] of Object.entries(snap.positions)) {
+        const close = (liquidateAtEnd ? bySym : usable).get(code).get(day)?.close;
+        if (!Number.isFinite(close) || close <= 0) { marketValue = null; break; }
+        marketValue += close * p.shares;
+      }
+      equity.push({ day, equity: marketValue === null ? null : round(snap.cash + marketValue, 2) });
     }
     const snap = ledger.snapshot(), audit = ledger.audit();
     const fills = snap.fills;
     const buyFills = fills.filter(f => f.side === 'BUY'), sellFills = fills.filter(f => f.side === 'SELL');
     let peak = -Infinity, maxDrawdown = 0;
-    for (const e of equity) { peak = Math.max(peak, e.equity); maxDrawdown = Math.max(maxDrawdown, peak > 0 ? (peak - e.equity) / peak : 0); }
+    for (const e of equity) {
+      if (!Number.isFinite(e.equity)) { maxDrawdown = NaN; break; }
+      peak = Math.max(peak, e.equity); maxDrawdown = Math.max(maxDrawdown, peak > 0 ? (peak - e.equity) / peak : 0); }
     const wins = reviews.filter(r => r.netPnl > 0).length;
     if (reviews.length !== sellFills.length ||
         reviews.reduce((sum,r)=>sum+Math.round(r.netPnl*100),0) !== Math.round(snap.realizedPnl*100))
@@ -252,8 +286,8 @@ function businessLoop(root) {
   };
   const delta = {
     realizedPnlDiff: round(candidate.realizedPnl - baseline.realizedPnl, 2),
-    finalEquityDiff: round(candidate.finalEquity - baseline.finalEquity, 2),
-    maxDrawdownPctDiff: round(candidate.maxDrawdownPct - baseline.maxDrawdownPct, 4),
+    finalEquityDiff: [candidate.finalEquity,baseline.finalEquity].every(Number.isFinite) ? round(candidate.finalEquity - baseline.finalEquity, 2) : null,
+    maxDrawdownPctDiff: [candidate.maxDrawdownPct,baseline.maxDrawdownPct].every(Number.isFinite) ? round(candidate.maxDrawdownPct - baseline.maxDrawdownPct, 4) : null,
     executionRateDiff: round((candidate.executionRate ?? 0) - (baseline.executionRate ?? 0), 4),
     feeTotalDiff: round(candidate.feeTotal - baseline.feeTotal, 2),
   };
@@ -1844,13 +1878,47 @@ function buildClosure(root, options = {}) {
     ],
   };
 }
+// Preserve the archived WB127/128 summary verbatim. All active HTTP reads
+// advertise the strict ledger next to it, including missing evidence by cause.
+function paperReviewSummary(business) {
+  const fixed = business?.fixedHorizon;
+  const missing = { preferredReview: null, fixedHorizon: null,
+    legacyWarning: '固定持有期复算不可用。旧档仅供对账，不能计算可归因收益。' };
+  if (business?.preferredReview !== 'fixedHorizon' || fixed?.canTrade !== false ||
+      fixed.performanceCertified !== false || fixed.productionWeightsChanged !== false) return missing;
+  const review = fixed.nextSessionReview;
+  if (![fixed.candidate, fixed.baseline].every(t => t?.auditOk === true &&
+      t.exitPolicy === 'full-sessions-only' && t.earlyExitCount === 0 &&
+      t.fillsAreRealTrades === false && t.totalFills === t.buyFills + t.sellFills &&
+      t.buyFills === t.closedTrades + t.openPositionsAtEnd) ||
+      !Array.isArray(review?.detail) || review.simulatedFillsReviewed !== fixed.candidate.buyFills ||
+      review.detail.length !== review.simulatedFillsReviewed ||
+      review.observed + review.unavailable !== review.simulatedFillsReviewed) return missing;
+  const unavailableByReason = Object.create(null);
+  for (const row of review.detail) {
+    if (row.status === 'observed') continue;
+    unavailableByReason[row.status] = (unavailableByReason[row.status] ?? 0) + 1;
+  }
+  if (Object.values(unavailableByReason).reduce((a,b) => a+b,0) !== review.unavailable) return missing;
+  const leg = t => ({ executionMode: t.executionMode, holdDays: t.holdDays,
+    totalFills: t.totalFills, buyFills: t.buyFills, sellFills: t.sellFills, closedTrades: t.closedTrades,
+    earlyExitCount: t.earlyExitCount, openPositionsAtEnd: t.openPositionsAtEnd });
+  return { preferredReview: 'fixedHorizon', historicalContract: business.historicalContract,
+    legacyWarning: business.legacyWarning,
+    fixedHorizon: { mode: fixed.mode, candidate: leg(fixed.candidate), baseline: leg(fixed.baseline),
+      nextSessionReview: { simulatedFillsReviewed: review.simulatedFillsReviewed,
+        observed: review.observed, unavailable: review.unavailable, unavailableByReason: {...unavailableByReason},
+        horizonStats: review.horizonStats, arithmeticMismatches: review.arithmeticMismatches },
+      canTrade: false, performanceCertified: false, productionWeightsChanged: false,
+      limitations: fixed.limitations } };
+}
 function summary(root) {
   const d = buildClosure(root);
-  return { schemaVersion: 1, route: ROUTE, date: d.date, summary: d.summary,
+  return { schemaVersion: 1, route: ROUTE, date: d.date, ...paperReviewSummary(d.business), summary: d.summary,
     minimalNecessaryActions: d.acceptance.minimalActions, boundaries: d.boundaries };
 }
 
-module.exports = { ROUTE, resolveRoot, buildClosure, summary, marketFoundation, businessLoop,
+module.exports = { ROUTE, resolveRoot, buildClosure, summary, paperReviewSummary, marketFoundation, businessLoop,
   distillationLoop, learningLoop, architectureLoop, acceptanceLoop,
   PHASES, SUBSTANCE_SPECS, SUBSTANCE_KINDS, SUBSTANCE_STATUSES, SUBSTANCE_EVIDENCE,
   substanceProbes, substanceVerification };
