@@ -1,5 +1,7 @@
 ## 2026-12-28 · #1151 原号交接
 
+模拟盘自动成交改用原报价及按分取整的涨跌停价，撤回或矛盾回包不得回退旧价。期限异常的历史委托保留回读与撤单，已成交记录不重写。见 [C10、SYS29 复测](docs/validation/fayo-1151-evidence/paper/main-combined.tap.gz)，仅用于隔离账户。
+
 模拟盘修复 c79d26c5 在写入前拒绝停牌、撤回及矛盾的报价和股数，不修改历史账本。见 [逐号索引 C10](docs/validation/fayo-1151-evidence/index.json)。[三所名册](docs/validation/fayo-1151-evidence/market/reader1329.json) 13:29 核齐 5584 只，不代表已取到全量行情。线上未切换。
 
 复盘恢复时，撤回、不完整或身份不符的指数不再给出相对收益，保留个股变化和原始历史。见 [REVIEW09 读端对照](docs/validation/fayo-1151-evidence/benchmark/consumer-controls.json)，修复 bae248e6 未部署。
