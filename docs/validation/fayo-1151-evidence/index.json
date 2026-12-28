@@ -2224,6 +2224,27 @@
             "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
             "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
           ]
+        },
+        {
+          "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "e9d59628612a29a5a19c16ed753099d4718b2de3",
+          "验证对象": "e9d59628612a29a5a19c16ed753099d4718b2de3",
+          "实测": "在 5584 只真实名册上离线调用原采集入口。主源两个有效基础价（源龄 90 秒及 600 秒），备用请求其余 5582 只。稀疏恢复时无来源日期的第三路全量列表多余调用由 1 降至 0。整轮基础价源龄 5 分钟时无备用请求。专项修复前 1 过 2 败，修复后 3/3，关联 191/191。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/sweep/base.tap.gz",
+            "docs/validation/fayo-1151-evidence/sweep/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/sweep/run.sh",
+            "docs/validation/fayo-1151-evidence/sweep/combined.tap.gz",
+            "docs/validation/fayo-1151-evidence/market/reader1329.json",
+            "V6_BO/tests/market-verified-roster-fallback.test.js"
+          ],
+          "仍缺条件": "仍缺同轮自然盘实报与完整扫描。",
+          "适用范围": "测试报价、时钟与供应商接口均受控，未发起真实行情请求，未把名册当作有报价。未核验的旧名册继续沿用原列表恢复入口。",
+          "复核": [
+            "FAYO_TEST_LISTING_ROOT=<私有三所名册目录> bash docs/validation/fayo-1151-evidence/sweep/run.sh",
+            "bash docs/validation/fayo-1151-evidence/sweep/run.sh tests/em-request-budget.test.js tests/em-funds-unknown.test.js tests/market-consumer-contract.test.js tests/cloud-quote-consumption-integrity.test.js tests/batch-quote-publication.test.js"
+          ]
         }
       ]
     },
@@ -2246,6 +2267,29 @@
       "复核": [
         "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
         "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "自然盘中同名册核主源缺口及备用净救回",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "e9d59628612a29a5a19c16ed753099d4718b2de3",
+          "验证对象": "e9d59628612a29a5a19c16ed753099d4718b2de3",
+          "实测": "在 5584 只真实名册上离线调用原采集入口。主源两个有效基础价（源龄 90 秒及 600 秒），备用请求其余 5582 只。稀疏恢复时无来源日期的第三路全量列表多余调用由 1 降至 0。整轮基础价源龄 5 分钟时无备用请求。专项修复前 1 过 2 败，修复后 3/3，关联 191/191。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/sweep/base.tap.gz",
+            "docs/validation/fayo-1151-evidence/sweep/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/sweep/run.sh",
+            "docs/validation/fayo-1151-evidence/sweep/combined.tap.gz",
+            "docs/validation/fayo-1151-evidence/market/reader1329.json",
+            "V6_BO/tests/market-verified-roster-fallback.test.js"
+          ],
+          "仍缺条件": "仍缺自然发生的主源缺口及独立备用净救回。",
+          "适用范围": "测试报价、时钟与供应商接口均受控，未发起真实行情请求，未把名册当作有报价。未核验的旧名册继续沿用原列表恢复入口。",
+          "复核": [
+            "FAYO_TEST_LISTING_ROOT=<私有三所名册目录> bash docs/validation/fayo-1151-evidence/sweep/run.sh",
+            "bash docs/validation/fayo-1151-evidence/sweep/run.sh tests/em-request-budget.test.js tests/em-funds-unknown.test.js tests/market-consumer-contract.test.js tests/cloud-quote-consumption-integrity.test.js tests/batch-quote-publication.test.js"
+          ]
+        }
       ]
     },
     "MD21": {
