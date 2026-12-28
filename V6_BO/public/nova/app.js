@@ -910,7 +910,9 @@ function showGate(message='') {
  const password=h('input',{type:'password',name:'password',autocomplete:settingUp?'new-password':'current-password',required:true,maxlength:200});
  const setupToken=h('input',{type:'password',name:'setupToken',required:true,autocomplete:'off',maxlength:256});
  const name=h('input',{name:'device-name',autocomplete:'off',placeholder:'例如：我的手机',maxlength:80,value:'绯曜研究设备'});
- const status=note(message||'请使用所有者口令登录。新设备需通过私密飞书验证。');
+ const status=note(message||(settingUp?
+  '首次使用请创建所有者口令。Windows 本机安装请在本人 WSL 账户中读取 ~/.tian-shu-local/run/owner-setup-token，仅填入上方凭证栏。':
+  '请使用所有者口令登录。新设备需通过私密飞书验证。'));
  const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
  const trust=settingUp?null:h('button',{type:'submit',class:'fy-button quiet'},'信任本设备并登录');
  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});

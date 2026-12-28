@@ -9,6 +9,56 @@ const chinaDay = now => finite(now) && now > 0 && now < 8e15
 const fingerprint = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const short = (value,max=70) => typeof value === 'string' ? value.slice(0,max) : '';
 
+// Readiness already carries these receipts. Emit text only, never a quote
+// object that a price, learning or signal consumer could accidentally reuse.
+export function candidateObservationNotes(candidate,now=Date.now()){
+  if(candidate==null)return [];
+  const unavailable='同花顺候选回执待核对，未使用报价';
+  if(candidate.provider!=='hithink-finance'||candidate.enabled!==true||
+     candidate.researchOnly!==true||candidate.verifiedLive!==false||candidate.canTrade!==false||
+     candidate.canNotify!==false||candidate.canTrain!==false||!Number.isSafeInteger(now))return [unavailable];
+  const seen=candidate.observations;
+  if(candidate.halted===true||seen?.runtime?.status==='stop-marker-write-failed')
+    return ['同花顺候选源已停用，请核对授权、免费额度与限流状态'];
+  if(candidate.halted!==false||!seen||typeof seen!=='object'||Array.isArray(seen))return [unavailable];
+  const reasons={
+    'credential-unavailable':'未读取到本机安全凭据','no-free-reservation':'未确认可用免费额度，未发起查询',
+    'primary-covered':'原行情已覆盖目标，未重复查询','provider-stopped':'来源已停用，请核对授权与额度',
+    'cooldown':'限流冷却中','auction-unconfirmed':'竞价阶段或数据状态待核对',
+    'transport-error':'请求未完成','invalid-targets':'标的配置待核对','session-changed':'交易时段已切换'
+  };
+  const notes=[];
+  const clock=t=>Number.isSafeInteger(t)&&t>=1e12&&t<=now&&t<8e15;
+  const stamp=t=>new Date(t+28800000).toISOString().slice(0,23).replace('T',' ');
+  for(const scope of ['prices','auction']){
+    const s=seen[scope];
+    if(!s)continue;
+    const auction=scope==='auction',label=auction?'竞价':'快照';
+    if(s.status!=='observation-only'){
+      notes.push(label+' · '+(typeof s.status==='string'&&Object.hasOwn(reasons,s.status)?reasons[s.status]:unavailable));
+      continue;
+    }
+    if(s.http!==200||s.code!==0||s.scope!==scope||s.sourceAt!==null||s.ageMs!==null||
+       s.expiresAt!==null||s.eligible15s!==false||s.reason!=='per-stock-time-unavailable'||
+       !clock(s.receivedAt)||!clock(s.attemptedAt)||!clock(s.batchAt)||s.batchAt>s.receivedAt||
+       s.attemptedAt>s.receivedAt||chinaDay(s.batchAt)!==chinaDay(s.receivedAt)||
+       chinaDay(s.attemptedAt)!==chinaDay(s.receivedAt)||
+       s.batchMeaning!==(auction?'response-assembly':'latest-upstream-in-batch')||
+       (auction&&(s.stage!=='final'||!(s.phase==='closed'&&s.dataStatus==='final'||s.phase==='final'&&s.dataStatus==='ready')))||
+       !Array.isArray(s.rows)||!s.rows.length||s.rows.length>2||
+       new Set(s.rows.map(row=>row?.code)).size!==s.rows.length||
+       !s.rows.every(r=>typeof r?.code==='string'&&/^\d{6}$/.test(r.code)&&r.sourceAt===null&&r.eligible15s===false&&
+          finite(r.priceCNY)&&r.priceCNY>0&&Number.isSafeInteger(r.rawVolume)&&r.rawVolume>=0&&
+          r.volumeUnit===(auction?'unconfirmed':'shares'))){
+      notes.push(label+' · '+unavailable);continue;
+    }
+    const rows=s.rows.map(r=>r.code+' '+r.priceCNY+' 元，量 '+r.rawVolume+(auction?'（单位待核）':' 股'));
+    notes.push(label+' · 北京时间'+(auction?'组装 ':'批次最新 ')+stamp(s.batchAt)+' · 接收 '+stamp(s.receivedAt)+
+      (auction?' · 交易日与撮合时点未核':'')+' · '+rows.join('，'));
+  }
+  return notes.length?notes:[seen.runtime?unavailable:'同花顺候选源尚无观测回执'];
+}
+
 // A clock identifies the requested session, never the date of a missing quote.
 export function missingLocalMarket(state,now=Date.now()){
   const clock=state?.marketClock,local=state?.localMarket;

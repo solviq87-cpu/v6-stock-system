@@ -2064,7 +2064,7 @@ body.mobi .brandrow{padding-inline:5px;gap:3px}
       <span style="font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase">Tianshu Strategy</span>
     </div>
     <div class="side-id">
-      <span class="avatar">李</span>
+      <span class="avatar" aria-hidden="true">·</span>
       <div style="flex:1;min-width:0">
         <div style="font-weight:700" id="identityName">身份核对中</div>
         <div class="small muted">设备授权请在设备管理核对</div>
@@ -3472,6 +3472,7 @@ window.TIANSHU_CLUES = [
     const result=envelope(null,"error",{code:"SHAPE_TODO",message:gap?.detail||message},sourceAtOf(state));
     const {authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint}=state;
     result.stateReceipt={marketGap:gap,authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint,
+      replica:authenticated===true&&sessionRole==="edit"&&state.systemReadiness?.instanceRole==="replica",
       stocksAt:state.stocksAt,sectorsAt:state.sectorsAt,
       loop:{lastTick:state.loop?.lastTick,running:state.loop?.running===true},
       trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
@@ -4466,13 +4467,23 @@ window.TIANSHU_CLUES = [
         return envelope(reader.checkedNoticeReview(reply.data,row),"ok");
       }catch{return envelope(null,"error",{code:"BAD_RECEIPT",message:"原始通知与复核凭据无法核对"});}
     },
-    pushPrefs: function(){
+    pushPrefs: function(bootMarket){
+      // Only C07/C11 detail reads consume the assistant and its history.
+      // Reuse the authenticated market receipt even when prices are absent.
+      const channel=()=>liveGet(CFG.endpoints.feishuSettings, "feishuSettings()");
+      const onBoot=result=>{
+        const state=result.stateReceipt||result.data?.raw;
+        if(state?.authenticated===true&&state.sessionRole==="edit"&&
+           (result.stateReceipt?.replica===true||state.systemReadiness?.instanceRole==="replica"))
+          return {status:"primary-only",data:null};
+        return channel();
+      };
       if (CFG.mode === "live") return Promise.all([
         liveGet(CFG.endpoints.pushPrefs, "pushPrefs()"),
         liveGet(CFG.endpoints.holdings+"?view=declared", "holdings(mute)"),
         liveGet(CFG.endpoints.watch, "watch()"),
-        liveGet(CFG.endpoints.feishuSettings, "feishuSettings()"),
-        liveGet(CFG.endpoints.assistant, "investmentAssistant()")
+        bootMarket?bootMarket.then(onBoot):channel(),
+        bootMarket?null:liveGet(CFG.endpoints.assistant, "investmentAssistant()")
       ]).then(function(r){
         if(r[0].status==="error")return r[0];
         var d=r[0].data;
@@ -4493,11 +4504,12 @@ window.TIANSHU_CLUES = [
             digest:"冷却 "+a.cooldownMinutes+" 分钟"},
           policy,assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:watchView?.starred,selfSubs:watchView?.selfSubs,watchLimit:watchView?.limit,
-          feishu:channelSummary(feishu),assistantState:r[4].status!=="error"?r[4].data:null,
+          feishu:r[3].status==="primary-only"?{primaryOnly:true}:channelSummary(feishu),
+          assistantState:r[4]&&r[4].status!=="error"?r[4].data:null,
           note:"investmentAssistant 真实偏好"+
-            (r.slice(1).some(function(e){return e.status==="error"})?
+            (r.slice(1).some(function(e){return e?.status==="error"})?
               "；部分状态读取失败已标空，不冒充":""),
-          partialErrors:r.slice(1).filter(function(e){return e.status==="error"})
+          partialErrors:r.slice(1).filter(function(e){return e?.status==="error"})
             .map(function(e){return e.error&&e.error.message})
         },"ok",null,sourceAtOf(d));
       });
@@ -4593,6 +4605,10 @@ window.TIANSHU_CLUES = [
             });
           }
           if(ready){
+            for(const note of marketEvidence.candidateObservationNotes(ready.hithinkCandidate)){
+              add("同花顺 · 仅观察","/api/system/readiness","unk",note,
+                "逐股源龄未确认，不作实时行情、信号或交易依据");
+            }
             var res=ready.result||ready;
             arr(res.checks||res.items||res.gates).forEach(function(x){
               add(x.name||x.id||"就绪检查","/api/system/readiness",
@@ -4684,7 +4700,7 @@ window.TIANSHU_CLUES = [
         return API.opportunities("quant",state);
       });
       return Promise.all([market,firstPool,API.holdings(),
-        API.risk(auth.data.identity),API.review(),API.pushLog(),API.pushPrefs(),
+        API.risk(auth.data.identity),API.review(),API.pushLog(false,true),API.pushPrefs(market),
         API.diagnostics(auth.data.identity),auth,API.auctionReview(),API.research.news()])
         .then(function(r){
           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
@@ -6123,6 +6139,7 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 {
   var liveIdentity=bootData(boot.auth,{}).identity;
+  $(".side-id .avatar").textContent=liveIdentity?.trusted===true?"我":"·";
   $("#identityName").textContent=liveIdentity?liveIdentity.name+" · "+liveIdentity.role:"身份未确认";
   if(isLive()){
     $("#sessionStamp").textContent=liveIdentity?.role||"身份未确认";
@@ -8190,7 +8207,10 @@ try{
   var status=env.status==="ok"?env.data:null;
   _pp.feishu=status;
   renderChannels(status);
-  if(status?.revision==null){toast("通道配置待核验，请重新读取。");return}
+  if(status?.revision==null){
+    toast(env.error?.code==="READ_ONLY"?"请在主实例使用本人已授权设备核对私密飞书。":env.error?.message||"通道配置待核验，请重新读取。");
+    return;
+  }
   toast("已读取私密飞书配置状态");
 }finally{this.disabled=!editorMenu()}
 });
@@ -8198,7 +8218,8 @@ try{
 function renderChannels(status){
   var card=$("#channelCard"),dds=card.querySelectorAll("dl.kv dd");
   for(var i=0;i<dds.length-1;i++)dds[i].textContent=editorMenu()?(status?.rows?.[i]?.[1]||"配置状态待核验"):"身份待核验";
-  card.querySelector(".stamp").textContent=editorMenu()&&status?.revision!=null?"配置版本 "+status.revision:"未核验";
+  card.querySelector(".stamp").textContent=editorMenu()&&status?.primaryOnly===true?"本机为副本，请在主实例核对":
+    editorMenu()&&status?.revision!=null?"配置版本 "+status.revision:"未核验";
 }
 
 /* ---------- 资产 ---------- */
