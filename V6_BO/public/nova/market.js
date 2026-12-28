@@ -1695,12 +1695,14 @@ export function poolExpiry(key,data,now=Date.now()){
   if(now>=deadline)throw Error(message);
   return {deadline,message};
  }
- const until=key==='intraday'?data.momentumScope?.validUntil:key==='wash'?data.baseResearchUntil:null;
+ const until=key==='intraday'?data.momentumScope?.validUntil:
+  (key==='wash'||key==='auction')?data.baseResearchUntil:null;
  if(until==null)return null;
  if(!Number.isSafeInteger(until)||!Number.isSafeInteger(data.stockSnapshotAt)||data.stockSnapshotAt<=0||
     !Number.isSafeInteger(data.asOf)||data.stockSnapshotAt>data.asOf||data.asOf>now||
     until>data.stockSnapshotAt+600000||now>until)throw Error('本批初筛时效无法核验，请读取最新结果。');
- return {deadline:until+1,message:'本批'+(key==='wash'?'洗盘':'动量')+'初筛已过期，请读取最新结果。'};
+ const label=key==='wash'?'洗盘':key==='auction'?'竞价共振':'动量';
+ return {deadline:until+1,message:'本批'+label+'初筛已过期，请读取最新结果。'};
 }
 export function momentumDiagnostic(data,board,now=Date.now()){
  const c=data?.momentumScope;
@@ -2049,7 +2051,7 @@ export function renderOpportunities(route,ctx) {
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['intraday','wash','shortline','movement'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['auction','intraday','wash','shortline','movement'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -2713,7 +2715,15 @@ export function poolFundsReadout(receipt){
 }
 
 function aggregateResearchClock(entry,now){
- return !entry?.stale&&!entry?.close&&['quant','matches'].includes(entry?.id)?quantResearchClock(entry.data,now):null;
+ if(!entry||entry.stale||entry.close)return null;
+ if(['quant','matches'].includes(entry.id))return quantResearchClock(entry.data,now);
+ if(!entry.data||!['auction','intraday','wash','shortline'].includes(entry.id))return null;
+ // Individual pools and the combined view must drop a timed-out source
+ // together. Other sources, including the independent auction tape, survive.
+ try{
+  const expiry=poolExpiry(entry.id,entry.data,now);
+  return expiry?{state:'research',deadline:expiry.deadline}:null;
+ }catch(error){return {state:'unknown',text:error.message};}
 }
 function aggregatePoolFacts(entry,target,closeSnapshot,now){
  const data=entry?.data,archive=closedPoolArchiveState(data||{},target);

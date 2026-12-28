@@ -16243,6 +16243,10 @@ async function auctionResonanceScan(opts = {}) {
     const staged=internal?new Map():null;
     const recent=stock=>Number.isSafeInteger(stock.quoteAt)&&stock.quoteAt>0&&stock.quoteAt<=now&&
       now-stock.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS;
+    // A cached zero still depends on the screened quotes. Its deadline
+    // must follow those inputs even when the candidate loop is empty.
+    if(baseResearch&&!candidates.length)for(const stock of stocks)
+      validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
     for(const {stock} of candidates){
       if(baseResearch){
         validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
@@ -16432,6 +16436,7 @@ async function auctionResonanceScan(opts = {}) {
       stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       board,
       auctionEvidence,
+      ...(baseResearch?{baseResearchUntil:validUntil}:{}),
       isSnapshot: !isTradingTime() || auctionEvidence.stale,
       totalScanned: stocks.length,
       candidateCount: candidates.length,
