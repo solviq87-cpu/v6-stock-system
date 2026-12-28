@@ -1,0 +1,48 @@
+{
+  "scope": "Both code patches applied to the same isolated base. Unmodified original gates. Prior failures established on the clean checkout. No formal or live credit.",
+  "codeBase": "da25c32f064dc15a2005ef76ed7deb86eb24e954",
+  "combined": {
+    "pass": 281,
+    "fail": 5,
+    "skipped": 0,
+    "failedTitles": [
+      "WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实",
+      "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+      "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+      "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+      "S3-K3 requires both independent restores, the exact server and private-read denial"
+    ]
+  },
+  "originalFailures": [
+    "WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实",
+    "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+    "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+    "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+    "S3-K3 requires both independent restores, the exact server and private-read denial"
+  ],
+  "unchangedFailureTitles": true,
+  "unchangedFailureDetailsExcludingPathsAndTime": true,
+  "benchmark": {
+    "pass": 205,
+    "fail": 0,
+    "skipped": 0,
+    "failedTitles": []
+  },
+  "studyFocused": {
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0,
+    "failedTitles": []
+  },
+  "canonicalUnchanged": true,
+  "artifacts": {
+    "study.patch": "79c9c4f925e860ea2ce469e0920443862cc2355a5e4733bd5ac62dd6da92dba5",
+    "benchmark.patch": "f898c6ecf85dafd493e762f97d80c728f6ab471feaba6e8b634bbe35e08722ae",
+    "rows.json": "eff2b9ba5e2ff046cb7b0be8e7fdbe3ae78d4e95dcf76e5d7d4e5a67c05c18ce",
+    "evidence/combined-final.tap": "8267566e6848170337f80bbd7f87a26471f5c2001dd73142a56730ccf333f9fa",
+    "evidence/consumer-controls.json": "1cf82b15f0d2eeb5269e8f925d12f4c7d98b3dd0c2441e8abf0a081abec8d223",
+    "evidence/field-matrices.json": "fc1e35da04cf8b8ba71eb634d661a601ce21d02f411e7781cd34e6c6b11b0132",
+    "evidence/view-comparison.json": "e01c197f5d18c08ab3d7adfedfc10174a91d51c4dc1de329d35a0b684a65fc44",
+    "evidence/dtl-benchmark-final.log": "446099cf00be18cfa8e3bfaf6f29af17e1afad766513eb42c4b8952201e58adc"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "scope": "Synthetic arithmetic controls adapted from original test inputs, not market evidence or formal acceptance. The raw control bypasses the normal archive validation only to test the classification boundary.",
+  "source": "V6_BO/tests/daily-pick-review.test.js + V6_BO/tests/review-window-identity.test.js",
+  "cases": {
+    "match": {
+      "changePct": 2,
+      "benchmarkPct": 1.0000000000000009,
+      "excessPct": 0.9999999999999991,
+      "meanExcess": 0.9999999999999991,
+      "count": 1
+    },
+    "missing": {
+      "changePct": 2,
+      "benchmarkPct": null,
+      "excessPct": null,
+      "meanExcess": null,
+      "count": 0
+    },
+    "late": {
+      "changePct": 2,
+      "benchmarkPct": null,
+      "excessPct": null,
+      "meanExcess": null,
+      "count": 0
+    },
+    "priorDay": {
+      "changePct": 2,
+      "benchmarkPct": null,
+      "excessPct": null,
+      "meanExcess": null,
+      "count": 0
+    },
+    "conflict": {
+      "changePct": 2,
+      "benchmarkPct": null,
+      "excessPct": null,
+      "meanExcess": null,
+      "count": 0
+    },
+    "mismatchedStart": {
+      "changePct": 2,
+      "benchmarkPct": 1.0000000000000009,
+      "excessPct": 0.9999999999999991,
+      "meanExcess": 0.9999999999999991,
+      "count": 1
+    },
+    "mismatchedIndex": {
+      "changePct": 2,
+      "benchmarkPct": 1.0000000000000009,
+      "excessPct": 0.9999999999999991,
+      "meanExcess": 0.9999999999999991,
+      "count": 1
+    },
+    "previousWithdrawn": {
+      "changePct": 2,
+      "benchmarkPct": 1.0000000000000009,
+      "excessPct": 0.9999999999999991,
+      "meanExcess": 0.9999999999999991,
+      "count": 1
+    },
+    "plainWithdrawn": {
+      "changePct": 2,
+      "benchmarkPct": null,
+      "excessPct": null,
+      "meanExcess": null,
+      "count": 0
+    },
+    "zero": {
+      "changePct": 2,
+      "benchmarkPct": 2,
+      "excessPct": 0,
+      "meanExcess": 0,
+      "count": 1
+    }
+  }
+}

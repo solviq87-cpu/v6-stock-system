@@ -1708,7 +1708,41 @@
       ],
       "仍缺条件": "缺同日正式入选与对照、原时点依据，以及同批 C23、C37 逐股后效核对。",
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
-      "复核": null
+      "复核": null,
+      "增量复核": [
+        {
+          "原验收标准": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+          "原条件定位": "Muse冻结对应表·13复盘",
+          "修复提交": "bae248e638b9b1d04775eace9c44c471fee485f3",
+          "验证对象": "bae248e638b9b1d04775eace9c44c471fee485f3",
+          "实测": "恢复后指数已撤回而相对收益仍显示的问题，原实现两例失败，修正后关联 76/76。24 组原读端隔离实测有 13 组撤下无效基准，其余 11 组不变，个股涨跌与只读档均保留。独审 205/205，跨学习组合 281/286，5 个旧失败与基线逐字对照相同。原 DTL 80 项、452 条核验输出前后相同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/benchmark/consumer-before.json",
+            "docs/validation/fayo-1151-evidence/benchmark/consumer-after.json",
+            "docs/validation/fayo-1151-evidence/benchmark/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/check-before.log.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/check-after.log.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/consumer-controls.json",
+            "docs/validation/fayo-1151-evidence/benchmark/benchmark-inventory.txt",
+            "docs/validation/fayo-1151-evidence/benchmark/benchmark-boundaries.json",
+            "docs/validation/fayo-1151-evidence/benchmark/benchmark-boundaries-after.json",
+            "docs/validation/fayo-1151-evidence/benchmark/benchmark-regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/combined-final.tap.gz",
+            "docs/validation/fayo-1151-evidence/benchmark/final-check.json",
+            "docs/validation/fayo-1151-evidence/benchmark/unknown-views.json",
+            "docs/validation/fayo-1151-evidence/benchmark/consumer.cjs",
+            "V6_BO/tests/fayo-review-benchmark-source.test.js"
+          ],
+          "仍缺条件": "缺同日正式入选与对照、原时点依据，以及同批 C23、C37 逐股后效核对。",
+          "适用范围": "使用原函数、原本地恢复与原格式化入口的受控反例，未实发或计为真实收益。独审组合以 da25c32f 副本应用两补丁，主线对照 1ca78963。未改变历史指纹、原断言或策略。",
+          "复核": [
+            "cd V6_BO && node --test --test-reporter=tap tests/{fayo-review-*.test.js,daily-pick-review*.test.js,*close-scorecard*.test.js}",
+            "cd V6_BO && node ../docs/validation/fayo-1151-evidence/benchmark/consumer.cjs",
+            "python3 -B V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py --check"
+          ]
+        }
+      ]
     },
     "REVIEW10": {
       "原验收标准": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
@@ -1900,7 +1934,36 @@
       ],
       "仍缺条件": "这是单股单日原读档。仍须全量应显字段同批对源、异常状态及实际消费核验。空值和空集合不计为有效指标。",
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
-      "复核": null
+      "复核": null,
+      "增量复核": [
+        {
+          "原验收标准": "全部应展示指标与证据核对",
+          "原条件定位": "最终报告14项",
+          "修复提交": null,
+          "验证对象": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+          "实测": "12 月 22 日和 25 日的 14 份存量回包逐份校验，每份 40 卡、68 路、297 个读数。25 日合并样本有 210 正常、4 过时、63 缺、15 空值、4 空集合、1 无效。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/study/field-matrices.json",
+            "docs/validation/fayo-1151-browser/cards-f9779aec.json",
+            "docs/validation/fayo-1151-browser/configured-cards.json",
+            "docs/validation/fayo-1151-browser/matrix3.json",
+            "docs/validation/fayo-1151-browser/review-33e7d725/matrix/after.json",
+            "docs/validation/fayo-1151-browser/review-33e7d725/matrix/before.json",
+            "docs/validation/fayo-1151-browser/review-4d7a387a/restore/input.json",
+            "docs/validation/fayo-1151-browser/review-4d7a387a/restore/no-config.json",
+            "docs/validation/fayo-1151-browser/review-4d7a387a/restore/retrieved.json",
+            "docs/validation/fayo-1151-browser/review-4d7a387a/restore/with-chart.json",
+            "docs/validation/fayo-1151-browser/review-4d7a387a/sector/matrix.json",
+            "docs/validation/fayo-1151-browser/review-79330c88/closing/combined.json",
+            "docs/validation/fayo-1151-browser/review-79330c88/closing/full-final.json",
+            "docs/validation/fayo-1151-browser/review-79330c88/closing/missing-final.json",
+            "docs/validation/fayo-1151-browser/review-82203c67/combined-current.json"
+          ],
+          "仍缺条件": "这是单股单日原读档。仍须全量应显字段同批对源、异常状态及实际消费核验。空值和空集合不计为有效指标。",
+          "适用范围": "多份读数重叠，不跨版本相加，不作为全字段、写入或实时验收。",
+          "复核": null
+        }
+      ]
     },
     "REPORT10": {
       "原验收标准": "长期运行与性能",
@@ -2246,6 +2309,21 @@
           ],
           "仍缺条件": "历史还原保留原始数值及指纹，展示层纠正可比性。仍缺当时可得的全域行情、财报、公告和版本逐日同批核验。",
           "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
+          "复核": null
+        },
+        {
+          "原验收标准": "未来数据泄漏 · 只用当时可得的行情、财报、公告及版本。",
+          "原条件定位": "策略真实性与有效性13项",
+          "修复提交": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "验证对象": "bae248e638b9b1d04775eace9c44c471fee485f3",
+          "实测": "相同 109 份学习版本，四个读端各有 113 个不可比项不再误填数字，432 个可比较值与两处真零保留。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/study/view-comparison.json",
+            "docs/validation/fayo-1151-evidence/benchmark/unknown-views.json",
+            "docs/validation/fayo-1151-evidence/benchmark/final-check.json"
+          ],
+          "仍缺条件": "仅覆盖复盘样本与草案的时点过滤，其他行情、财报、公告仍需按原范围独审。",
+          "适用范围": "同一批真实日线历史回放。四个读端的分母重叠，整日缺失为受控反例。",
           "复核": null
         }
       ]
