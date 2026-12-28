@@ -973,6 +973,35 @@
             "cd V6_BO && node --test tests/phoenix-focus-clock.test.mjs",
             "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
           ]
+        },
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "a2e2ee92f817ca46ba0c552414c2b1c62943ee51",
+          "验证对象": "a2e2ee92f817ca46ba0c552414c2b1c62943ee51",
+          "实测": "原缓存已有新报价而认证首页只读基础批次。最初 5 个反例失败。首批 250/250，双端开页再现指数缺失连带隐藏重点股，恢复反例 1 败，修正后关联 251/251。原 2 个登录接口 6 次读取无新增采集，归档无重点覆盖。390 与 1440 各 6 轮，15 秒内显示观察价，15.001 秒仅保留历史标记，撤回后无价，更晚有效报价恢复。行情大盘缺失状态不转成功。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/focus-trace/run.sh",
+            "docs/validation/fayo-1151-evidence/focus-trace/http-check.cjs",
+            "docs/validation/fayo-1151-evidence/focus-trace/check-view.sh",
+            "docs/validation/fayo-1151-evidence/focus-trace/view.cjs",
+            "docs/validation/fayo-1151-evidence/focus-trace/views.json",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/main-integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/http-preimage.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/recovery-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-cold-before.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-cold-after.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/primary.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-lifecycle.log.gz",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "尚缺同批短线池真实入选、有效空集及真机逐项核读，盘后结果不作盘中依据。",
+          "适用范围": "隔离原 HTTP 与 Chromium，价格和时间为受控反例。未回写选股、基础行情和历史档案。15 秒只用于实时确认，10 分钟基础观察独立。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/focus-trace/run.sh V6_BO",
+            "bash docs/validation/fayo-1151-evidence/focus-trace/check-view.sh V6_BO"
+          ]
         }
       ]
     },
@@ -3666,6 +3695,35 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/risk/main.sh",
             "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "a2e2ee92f817ca46ba0c552414c2b1c62943ee51",
+          "验证对象": "a2e2ee92f817ca46ba0c552414c2b1c62943ee51",
+          "实测": "原缓存已有新报价而认证首页只读基础批次。最初 5 个反例失败。首批 250/250，双端开页再现指数缺失连带隐藏重点股，恢复反例 1 败，修正后关联 251/251。原 2 个登录接口 6 次读取无新增采集，归档无重点覆盖。390 与 1440 各 6 轮，15 秒内显示观察价，15.001 秒仅保留历史标记，撤回后无价，更晚有效报价恢复。行情大盘缺失状态不转成功。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/focus-trace/run.sh",
+            "docs/validation/fayo-1151-evidence/focus-trace/http-check.cjs",
+            "docs/validation/fayo-1151-evidence/focus-trace/check-view.sh",
+            "docs/validation/fayo-1151-evidence/focus-trace/view.cjs",
+            "docs/validation/fayo-1151-evidence/focus-trace/views.json",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/main-integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/http-preimage.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/recovery-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-cold-before.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-cold-after.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/primary.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-trace/logs/view-lifecycle.log.gz",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "重点股 10 秒间隔须以真实同源逐股报价复核。",
+          "适用范围": "隔离原 HTTP 与 Chromium，价格和时间为受控反例。未回写选股、基础行情和历史档案。15 秒只用于实时确认，10 分钟基础观察独立。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/focus-trace/run.sh V6_BO",
+            "bash docs/validation/fayo-1151-evidence/focus-trace/check-view.sh V6_BO"
           ]
         }
       ]
