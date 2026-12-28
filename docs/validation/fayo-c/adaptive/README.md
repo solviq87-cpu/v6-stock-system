@@ -4,7 +4,7 @@
 
 修前 1/4，修后连同历史回归共 179/179。原 runAdaptiveJob 工作线程还实读 WB122 的 24 股、389 个共同日，末日 12/25 全部缺四指数同窗，24 股均不准入，学习无新增样本。已验证拒绝链。四指数及板块、权重、状态的原时点实证仍缺。正向时钟测试仅用原有合成夹具，不能当成市场预测。
 
-在根目录隔离副本复验，Node v24.22.3。修前后回执为 before.tap 和 after.tap。
+在根目录隔离副本复验，Node v24.22.3。修前后回执为 before.tap.gz 和 after.tap。
 
 ```sh
 git apply scripts/fayo-c/adaptive/timing.patch
