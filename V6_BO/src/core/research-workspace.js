@@ -278,6 +278,9 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
 // workbook, its contract does not ask the user to have enabled messaging.
 function archiveReceipt(view,symbol){
  const r=view.selectedRun,notice=view.dailyResearchNotice?.delivery;
+ // The workspace projects the journal receipt onto the original run. A later
+ // write is valid, but cannot extend the cutoff of the price observation.
+ const {recordedAt,...observation}=r??{};
  const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
  const entry=view.runs?.rows?.find(x=>x.id===r?.id);
  const flags=x=>x?.researchOnly===true&&x.canTrade===false&&x.canNotify===false&&x.productionWeightsChanged===false;
@@ -285,17 +288,21 @@ function archiveReceipt(view,symbol){
  // Never mask an unreadable store, a missing requested version or a damaged row.
  if(flags(view)&&view.selectedRun===null&&view.runs?.total===0&&Array.isArray(view.runs.rows)&&
     view.runs.rows.length===0&&['not-present','verified'].includes(view.storageReview?.availability)&&
-    typeof symbol==='string'&&/^\d{6}$/.test(symbol)&&Number.isSafeInteger(view.asOf)&&view.asOf>0)
+    typeof symbol==='string'&&/^\d{6}$/.test(symbol)&&Number.isSafeInteger(view.asOf)&&view.asOf>0&&view.asOf<=Date.now())
   return {schemaVersion:1,mode:'research-workspace',view:'archive',...store.FLAGS,
     status:'empty',symbol,asOf:view.asOf,total:0,availability:view.storageReview.availability};
  if(!flags(view)||!flags(r)||view.storageReview?.availability!=='verified'||!entry||
+    typeof r.symbol!=='string'||!/^\d{6}$/.test(r.symbol)||symbol!==undefined&&r.symbol!==symbol||
+    !['tencent','eastmoney'].includes(r.provider)||r.priceBasis!=='unadjusted'||
+    !Number.isSafeInteger(view.runs.total)||view.runs.total<1||
     entry.readCompatibility?.numericalEvaluation!=='available'||entry.recordedAt!==r.recordedAt||
     entry.symbol!==r.symbol||entry.provider!==r.provider||entry.tradeDate!==r.tradeDate||
     !hash(r.id)||!hash(r.observationHash)||!hash(r.codeVersion?.fingerprint)||!notice||
-    ![r.asOf,r.recordedAt,view.asOf].every(Number.isSafeInteger)||r.asOf>r.recordedAt||r.recordedAt>view.asOf||
+    ![r.asOf,recordedAt,view.asOf].every(Number.isSafeInteger)||r.asOf>recordedAt||recordedAt>view.asOf||view.asOf>Date.now()||
+    !decision.workspacePriceReceipt(observation,r,r.asOf)||
     !Array.isArray(r.bars)||!r.bars.length||r.bars.at(-1)?.date!==r.tradeDate||
-    r.bars.some((b,i)=>b.provider!==r.provider||b.priceBasis!==r.priceBasis||!Number.isSafeInteger(b.knownAt)||
-      b.knownAt>r.asOf||!Number.isFinite(b.close)||b.close<=0||i&&b.date<=r.bars[i-1].date))
+    r.bars.some((b,i)=>b?.provider!==r.provider||b.priceBasis!==r.priceBasis||
+      !decision.workspacePriceReceipt(b,r,r.asOf,{daily:true})||i&&b.date<=r.bars[i-1].date))
    throw Error('未找到可核实的已封存研究及原始价格');
  return {schemaVersion:1,mode:'research-workspace',view:'archive',...store.FLAGS,asOf:view.asOf,
   runId:r.id,recordedAt:r.recordedAt,analysisAt:r.asOf,symbol:r.symbol,provider:r.provider,

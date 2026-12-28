@@ -4,6 +4,9 @@ const fs=require('node:fs'),path=require('node:path');
 const {compareRuleSystems}=require('../strategy/rule-comparison');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
+const {dailyKlineMetadataValid,dailyEvidenceAvailable}=require('./kline-source-continuity');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
 const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
@@ -112,6 +115,30 @@ function declaredObservationProblem(row,identity,at){
  if(row.tradeDate!=null&&row.date!=null&&row.tradeDate!==row.date)return true;
  return observationClocks.some(k=>row[k]!=null&&!known(row[k],at));
 }
+// The stock store may keep the first unchanged price across later receipts.
+// Validate all declarations before projection and again when reading an older
+// journal. Neither a later archive write nor a parent label repairs a conflict.
+function workspacePriceReceipt(row,owner,at,{daily=false}={}){
+ if(!row||!owner||!time(at))return false;
+ const identity={symbol:owner.symbol,provider:owner.provider,source:owner.provider,priceBasis:owner.priceBasis,currency:'CNY'};
+ const layers=[row,row.quality,row.feed,row.feed?.quality].filter(x=>x!=null);
+ if(!dailyKlineMetadataValid(identity,{expectedBasis:identity.priceBasis,rows:layers})||
+    layers.some(x=>x.market!=null||x.exchange!=null)&&!barOwnersMatch({symbol:identity.symbol,feed:{source:identity.provider}},layers))return false;
+ const settled=daily&&dayValid(row.date)?Date.parse(row.date+'T15:10:00+08:00'):null;
+ if(daily&&(!settled||!known(row.knownAt,at)||row.knownAt<settled||!finite(row.close)||row.close<=0))return false;
+ for(const x of layers){
+  if(declaredObservationProblem(x,identity,at)||!dailyEvidenceAvailable(x,at)||marketEvidenceAdverse(x,{historical:true})||
+     x.usable===false||x.fresh===false||x.finalized!=null&&x.finalized!==true)return false;
+  if(!daily)continue;
+  if(x.date!=null&&x.date!==row.date||x.tradeDate!=null&&x.tradeDate!==row.date)return false;
+  const receipts=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','firstObservedAt','priceKnownAt']
+   .map(k=>x[k]).filter(v=>v!=null);
+  if(receipts.some(v=>v<settled||x.recordedAt!=null&&v>x.recordedAt)||
+     ['sourceTimestamp','observedAt','firstKnownAt'].some(k=>x[k]!=null&&x[k]>row.knownAt)||
+     x.sourceTimestamp!=null&&x.observedAt!=null&&x.sourceTimestamp>x.observedAt)return false;
+ }
+ return true;
+}
 function sourceLink(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return null;u.search='';u.hash='';return u.href;}catch{return null;}}
 function strategyVersions(){
  const files={fourteen:['../../myrules.js','../../analysis.js'],bazi:['../../bazi.js','../../analysis.js'],gpt:['multi-strategy-engine.js','strategy-engine.js','market-regime.js','../../strategies/a-share-strategy-pack.json'],python:['python-three-round-evidence.js']};
@@ -124,10 +151,9 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  if(at>Date.now()||stock.bars.some((b,i)=>!b||!dayValid(b.date)||i&&stock.bars[i-1].date>=b.date||
   !['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high)||!finite(b.volume)||b.volume<0))throw Error('归档K线顺序、价格或成交量无效');
  const bars=stock.bars.filter(b=>known(b.knownAt,at)&&b.date<=day(at)&&Date.parse(b.date+'T15:10:00+08:00')<=at&&b.knownAt>=Date.parse(b.date+'T15:10:00+08:00'));
- const identity={symbol:stock.symbol,provider:stock.provider,source:stock.provider,priceBasis:stock.priceBasis,currency:'CNY'};
  // Do not erase an explicit source rejection or silently remove that bar to
  // evaluate a different historical window under the same signal identity.
- if(declaredObservationProblem(stock,identity,at)||bars.some(b=>declaredObservationProblem(b,identity,at)))
+ if(!workspacePriceReceipt(stock,stock,at)||bars.some(b=>!workspacePriceReceipt(b,stock,at,{daily:true})))
   throw Error('归档K线有撤回、冲突、模拟、未闭合或身份/时点矛盾，原始档案保留');
  const last=bars.at(-1);if(!last)throw Error('没有截止研究时点的闭合日K');
  const marketLinkage=marketLinkageEvidence===undefined?null:normalizeMarketLinkageEvidence(marketLinkageEvidence,{asOf:at,tradeDate:last.date,provider:stock.provider,symbol:stock.symbol});
@@ -346,4 +372,4 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
  return require('./screening-research-context').attachScreenResearchContexts(
   {asOf,provenance,...require('../strategy/strategy-run').screeningBinding(result),inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
-module.exports={declaredObservationProblem,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
+module.exports={declaredObservationProblem,workspacePriceReceipt,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
