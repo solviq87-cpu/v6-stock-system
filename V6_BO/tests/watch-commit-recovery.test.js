@@ -52,6 +52,8 @@ for(const point of ['stage','backup','rename','directory']){
    const {fsyncSync,linkSync,renameSync}=fs;
    fs.fsyncSync=fd=>{fsyncSync(fd);stop(fs.fstatSync(fd).isDirectory()?'directory':'stage');};
    fs.linkSync=(...args)=>{linkSync(...args);stop('backup');};
+   const dataSync=fs.fdatasyncSync;
+   fs.fdatasyncSync=fd=>{dataSync(fd);stop('backup');};
    fs.renameSync=(...args)=>{renameSync(...args);stop('rename');};
    store.set('600884',true,'杉杉股份');
   `,modulePath,file,point],{timeout:8000});

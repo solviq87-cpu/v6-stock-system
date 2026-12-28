@@ -1,5 +1,5 @@
 """SYS22. Cold start and live reread of interrupted private watch commits."""
-import hashlib,json,signal,subprocess
+import hashlib,json,signal,subprocess,tempfile
 from pathlib import Path
 from verify_brief58 import main,local_pair,expect
 
@@ -8,14 +8,14 @@ proof=(here.parent/'docs/validation/fayo-1149-watch-capacity.json').read_bytes()
 full=json.loads(proof)['full']
 assert len(full)==20 and full[0]['condition']['approachDistance']==0
 
-def interrupt(file,point):
+def interrupt(file,point,writer=here):
     proc=subprocess.run(['node','-e',"""
       const fs=require('node:fs');
       const store=require('./src/core/fast-stock-watch').createFastStockWatch(process.argv[1]);
       const op=process.argv[2],original=fs[op];
       fs[op]=(...args)=>{original(...args);process.kill(process.pid,'SIGKILL');};
       store.set(process.argv[3],false);
-    """,str(file),point,full[-1]['code']],cwd=here,timeout=10)
+    """,str(file),point,full[-1]['code']],cwd=writer,timeout=10)
     assert proc.returncode==-signal.SIGKILL
 
 def prepare(launch):
@@ -25,7 +25,17 @@ def prepare(launch):
         file.touch(mode=0o600)
         file.write_text(json.dumps(dict(schemaVersion=1,items=full),ensure_ascii=False))
         before=file.read_bytes()
-        interrupt(file,'linkSync')
+        interrupt(file,'fdatasyncSync')
+        assert file.read_bytes()==before and file.stat().st_nlink==1
+        # Exercise the legacy interruption with its original writer. Keep
+        # both old names in place while reopening with the new server.
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in ('src/core/fast-stock-watch.js','src/core/bounded-evidence-json.js','src/server/settings-paths.js'):
+                dest=Path(tmp)/rel
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(subprocess.check_output(['git','show',
+                    '0c4d18209584cd9d40b8a375fa8b36f080a88438:V6_BO/'+rel],cwd=here))
+            interrupt(file,'linkSync',tmp)
         assert file.read_bytes()==before and file.stat().st_nlink==2
         return launch(root,*args,**kwargs)
     return start

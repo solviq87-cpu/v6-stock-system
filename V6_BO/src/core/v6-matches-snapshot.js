@@ -114,14 +114,14 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let priorDigest=null,archiveChecksum=null;
   const archiveReceipt=()=>({archiveStatus,...(archiveChecksum?{matchArchiveChecksum:archiveChecksum}:{})});
   function guardArchive(){
-    // writePrivateSettings links a verified rollback copy before this hook.
+    // The independent rollback copy must not alias this snapshot.
     // Refuse to replace a file modified outside the active store.
     if(priorDigest===null){
       if(fs.lstatSync(file,{throwIfNoEntry:false}))throw Error('snapshot unexpectedly created');
       return;
     }
     const {raw,stat}=require('./bounded-evidence-json').readBoundedEvidenceBytes(file,archiveOptions);
-    if(stat.nlink!==2n||digest(raw)!==priorDigest)throw Error('snapshot changed');
+    if(stat.nlink!==1n||digest(raw)!==priorDigest)throw Error('snapshot changed');
   }
   function publish({items,asOf,totalScanned,board,evidence={},persist=true},beforeActivate){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};

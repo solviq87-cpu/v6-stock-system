@@ -190,13 +190,16 @@ test('owner writer detects a volume update during staging and never publishes it
   const current=openAccessStore(x.file,x.app);
   const link=fs.linkSync;
   let changed=false;
-  t.mock.method(fs,'linkSync',function(from,to){
-    link(from,to);
+  // Exercise the identical concurrent publish at either backup boundary.
+  const sync=fs.fdatasyncSync;
+  t.mock.method(fs,'fdatasyncSync',fd=>{sync(fd);replace(x.file);});
+  t.mock.method(fs,'linkSync',function(from,to){link(from,to);replace(from);});
+  function replace(from){
     if (from!==x.file || changed) return;
     changed=true;
     fs.writeFileSync(x.file+'.incoming',JSON.stringify(x.latest),{mode:0o600});
     fs.renameSync(x.file+'.incoming',x.file);
-  });
+  }
   assert.throws(()=>current.writePrivateSettings(x.file,JSON.stringify(x.stale)));
   assert.equal(changed,true);
   assert.deepEqual(fs.readdirSync(x.volume).sort(),['access.json','access.json.guard']);

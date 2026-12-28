@@ -68,8 +68,58 @@ function markAccessSettingsInitialized(file, exclusive = false, io = fs) {
   try { syncDirectory(io, dirFd); } finally { io.closeSync(dirFd); }
 }
 
-// Stage and verify beside the authority file. Keep the previous inode available until
-// the replacement and its directory entry are both verified. Neither filename enters the API.
+// An interrupted rename must not strand two hard links in the owner's
+// tree. The updater correctly refuses all aliasing. Copy to an exclusive
+// private inode and check the original and the copy through their descriptors.
+function sameVersion(a,b) {
+  return a.isFile() && b.isFile() && ['dev','ino','size','mtimeNs','ctimeNs','nlink'].every(k=>a[k]===b[k]);
+}
+function copyPrevious(io,file,backup,created) {
+  const options = {bigint:true};
+  let entry;
+  try { entry=io.lstatSync(file,options); }
+  catch (error) { if(error.code==='ENOENT')return null;throw error; }
+  if (!entry.isFile() || entry.size>BigInt(Number.MAX_SAFE_INTEGER)) throw Error('配置文件类型异常');
+  const src = io.openSync(file,io.constants.O_RDONLY|(io.constants.O_NOFOLLOW||0)|(io.constants.O_NONBLOCK||0));
+  try {
+    if (!sameVersion(entry,io.fstatSync(src,options))) throw Error('配置原件已变化');
+    const out = io.openSync(backup,'wx+',0o600);
+    try {
+      created(io.fstatSync(out,options));
+      const chunk = Buffer.alloc(Math.min(Number(entry.size),128*1024)), actual = Buffer.alloc(chunk.length);
+      const size = Number(entry.size);
+      function read(fd,bytes,len,start) {
+        for(let off=0;off<len;){
+          const n=io.readSync(fd,bytes,off,len-off,start+off);
+          if(!n)throw Error('配置原件或备份提前结束');
+          off+=n;
+        }
+      }
+      for(let start=0; start<size; start+=chunk.length) {
+        const len=Math.min(chunk.length,size-start);
+        read(src,chunk,len,start);
+        for(let off=0;off<len;){
+          const n=io.writeSync(out,chunk,off,len-off,start+off);
+          if(!n)throw Error('配置备份写入失败');
+          off+=n;
+        }
+      }
+      io.fdatasyncSync(out);
+      const receipt=io.fstatSync(out,options);
+      if(receipt.size!==entry.size||receipt.nlink!==1n)throw Error('配置备份长度或链接异常');
+      for(let start=0; start<size; start+=chunk.length) {
+        const len=Math.min(chunk.length,size-start);
+        read(src,chunk,len,start);read(out,actual,len,start);
+        if(!chunk.subarray(0,len).equals(actual.subarray(0,len)))throw Error('配置备份读回失败');
+      }
+      if(!sameVersion(entry,io.fstatSync(src,options))||!sameVersion(entry,io.lstatSync(file,options))||
+         !sameVersion(receipt,io.lstatSync(backup,options)))throw Error('配置原件或备份已变化');
+      return receipt;
+    } finally { io.closeSync(out); }
+  } finally { io.closeSync(src); }
+}
+
+// Verify beside the authority file. Neither filename enters the API.
 function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {}) {
   const expected = Buffer.from(text);
   const authority = ['access.json','config.json'].includes(path.basename(file));
@@ -89,7 +139,7 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
       temp = base + '.tmp';
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  let staged = false, linked = false, replaced = false, keepBackup = false;
+  let staged = false, ownedBackup, receipt, replaced = false, keepBackup = false;
   const dirFd = io.openSync(dir, 'r');
   try {
     const fd = io.openSync(temp, 'wx', 0o600);
@@ -99,11 +149,7 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
       io.fsyncSync(fd);
     } finally { io.closeSync(fd); }
     if (!io.readFileSync(temp).equals(expected)) throw Error('配置临时文件读回失败');
-    try {
-      if (!io.lstatSync(file).isFile()) throw Error('配置文件类型异常');
-      io.linkSync(file, backup);
-      linked = true;
-    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    receipt = copyPrevious(io,file,backup,st=>{ownedBackup=st;});
     // Preserve the original final quote/role check after every staged disk I/O.
     if (beforeRename !== undefined) beforeRename();
     io.renameSync(temp, file);
@@ -114,7 +160,10 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
   } catch (error) {
     if (replaced) {
       try {
-        if (linked) { io.renameSync(backup, file); linked = false; }
+        if (receipt) {
+          if(!sameVersion(receipt,io.lstatSync(backup,{bigint:true})))throw Error('配置备份发生变化');
+          io.renameSync(backup,file);ownedBackup=null;
+        }
         else io.unlinkSync(file);
         syncDirectory(io, dirFd);
       } catch { keepBackup = true; throw Error('配置文件需要恢复，请核验私有备份'); }
@@ -123,10 +172,13 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
   } finally {
     io.closeSync(dirFd);
     // Cleanup errors cannot turn an already verified commit into a failed write.
-    if (staged || linked && !keepBackup) {
+    if (staged || ownedBackup && !keepBackup) {
       try {
         if (staged) io.rmSync(temp, {force:true});
-        if (linked && !keepBackup) io.rmSync(backup, {force:true});
+        if (ownedBackup && !keepBackup) {
+          const st=io.lstatSync(backup,{bigint:true});
+          if(st.isFile()&&st.dev===ownedBackup.dev&&st.ino===ownedBackup.ino)io.rmSync(backup,{force:true});
+        }
       } catch { console.warn('[设置] 旧暂存文件清理失败，请在节点私有目录核验'); }
     }
   }

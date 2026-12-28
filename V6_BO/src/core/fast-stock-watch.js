@@ -53,7 +53,7 @@ function createFastStockWatch(file) {
     const text=JSON.stringify({schemaVersion:1,items:next});
     if(Buffer.byteLength(text)>MAX_BYTES)throw Error('watch size');
     writePrivateSettings(file,text,{beforeRename(){
-      // Staging links the old inode for rollback, changing ctime and nlink.
+      // The original bytes must still match after staging the rollback copy.
       // Compare the actual previous bytes, including absence on first write.
       const current=snapshot().raw;
       if(raw ? !current?.equals(raw) : current)throw Error('watch changed');

@@ -32,3 +32,26 @@ test('Windows unsupported directory sync keeps mandatory file verification and r
  assert.throws(()=>writePrivateSettings(file,'{"version":3}'),/isolated directory failure/);
  assert.equal(failOnce,false);assert.equal(fs.readFileSync(file,'utf8'),'{"version":2}');
 });
+
+test('rollback does not alias the authority, verifies the full original and cleans a failed copy',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-independent-backup-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'config.json'), bytes=Buffer.alloc(300000,49);
+ fs.writeFileSync(file,bytes,{mode:0o600});
+ const backup=()=>path.join(dir,fs.readdirSync(dir).find(x=>x.endsWith('.bak')));
+ let checked=false;
+ writePrivateSettings(file,'{}',{beforeRename(){
+  const last=backup();
+  assert.equal(fs.statSync(file).nlink,1);
+  assert.equal(fs.statSync(last).nlink,1);
+  assert.notEqual(fs.statSync(last).ino,fs.statSync(file).ino);
+  assert.equal(fs.statSync(last).mode&0o077,0);
+  assert.deepEqual(fs.readFileSync(last),bytes);checked=true;
+ }});
+ assert.ok(checked);
+ const io=Object.create(fs);
+ io.fdatasyncSync=fd=>{fs.ftruncateSync(fd,1);fs.fdatasyncSync(fd);};
+ assert.throws(()=>writePrivateSettings(file,'{"new":1}',{io}));
+ assert.deepEqual(fs.readdirSync(dir),['config.json']);
+ assert.equal(fs.readFileSync(file,'utf8'),'{}');
+});

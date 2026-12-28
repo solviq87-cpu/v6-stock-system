@@ -83,10 +83,10 @@ function reserveHithinkDispatch(file, now, scope, codes) {
       let staged;
       writePrivateSettings(file, bytes, {temporary, beforeRename() {
         staged = fs.lstatSync(temporary, {bigint:true});
-        // The private writer has just hard-linked one backup to this inode.
+        // The verified rollback copy must have its own inode.
         const current = read();
         if (current.stat.dev !== stat.dev || current.stat.ino !== stat.ino ||
-            current.stat.nlink !== 2n || !current.raw.equals(raw)) throw Error('budget changed');
+            current.stat.nlink !== 1n || !current.raw.equals(raw)) throw Error('budget changed');
       }});
       return readClock => {
         if (!staged) return false;
