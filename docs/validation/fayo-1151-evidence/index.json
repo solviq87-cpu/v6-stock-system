@@ -3386,6 +3386,34 @@
       "复核": [
         "unshare -rn bash docs/validation/fayo-1151-evidence/identity/linked.sh",
         "node docs/validation/fayo-1151-evidence/identity/check.cjs <名册根> 2026-12-28 <25日已归档清单>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "上市、ST、停复牌、退市及历史名册有效期",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "06beb335914a76b686270c189b6a09065729fa88",
+          "验证对象": "06beb335914a76b686270c189b6a09065729fa88",
+          "实测": "板块突发异动原来可对已在有效名册标警的股票写入学习样本、预占冷却。主树原始 7 案复现，整合后 27 案逐条与交叉结果一致，原普通股票保留；不前视迟到名册，也不采信无效名册。旧报价或已被替代的信号不放行。调度交叉 23 个判据、关联 112/112、原板块强度 12/12。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/sector/probe.cjs",
+            "docs/validation/fayo-1151-evidence/sector/full-conditions",
+            "docs/validation/fayo-1151-evidence/sector/primary-isolated-red.jsonl",
+            "docs/validation/fayo-1151-evidence/sector/primary-isolated-green.jsonl",
+            "docs/validation/fayo-1151-evidence/sector/sector-green.jsonl",
+            "docs/validation/fayo-1151-evidence/sector/sector-cross-red.jsonl",
+            "docs/validation/fayo-1151-evidence/sector/count.log.gz",
+            "docs/validation/fayo-1151-evidence/sector/regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/sector/strength.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/run.sh",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/count.cjs"
+          ],
+          "仍缺条件": "真实停复牌、退市及历史变迁按原条件另核。",
+          "适用范围": "隔离原服务、受控市场输入、未发送。即时信号沿用 15 秒门，不改变全市场扫描与原策略条件。",
+          "复核": [
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; d=../docs/validation/fayo-1151-evidence/sector; node \"$d/probe.cjs\" $(cat \"$d/full-conditions\")'",
+            "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO /tmp/fayo-cross"
+          ]
+        }
       ]
     },
     "SYS06": {
