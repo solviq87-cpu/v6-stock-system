@@ -85,6 +85,7 @@ import assert from 'node:assert/strict';
 import {createAuthoritativeDenominator,denominatorIssuesFor} from './public/nova/muse-p3bc21-authority.mjs';
 import {produceP3bc21Item} from './public/nova/muse-p3bc21-producer.mjs';
 import {dispatch423} from './public/nova/muse-semantics-423.mjs';
+import {p3bcCheck} from './public/nova/muse-p3bc-closeout.mjs';
 import {retiredOwnerItem,retiredOwnerRoute} from './public/nova/muse-wiring-permissions.mjs';
 const data=JSON.parse(fs.readFileSync(0,'utf8'));
 const old=await import(pathToFileURL(path.join(data.archived,'muse-semantics-423.mjs')).href);
@@ -105,6 +106,19 @@ const historical=old.dispatch423('REPORT11',parsed.payload);
 assert.equal(historical.state,'rejected');
 assert.equal(historical.computed.check,'noRegression');
 const latest=dispatch423('REPORT11',parsed.payload);
+assert.equal(latest.state,'partial');
+const options={revision,denominators:{features:roster}};
+const compare=p=>p3bcCheck('REPORT11',p,options);
+assert.equal(compare(parsed.payload).closeoutReady,true);
+assert.equal(compare(parsed.payload).acceptance,'not-formally-accepted');
+for(const id of active){
+ const list=active.filter(item=>item!==id);
+ assert.equal(compare({...parsed.payload,featuresAfterList:list,featuresAfter:list.length,
+  removed:[...expected,id]}).state,'rejected');
+}
+for(const id of expected)assert.equal(compare({...parsed.payload,featuresAfterList:[...active,id],
+   featuresAfter:114,removed:expected.filter(v=>v!==id)}).state,'rejected');
+assert.equal(compare({...parsed.payload,featuresBeforeList:undefined}).state,'rejected');
 console.log(JSON.stringify({before:roster.count,retainedByPolicy:active.length,
  retired:parsed.payload.removed,oldGate:historical.state,currentGate:latest.state,signoff:false}));
 """

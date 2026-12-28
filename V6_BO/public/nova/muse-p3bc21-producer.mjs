@@ -240,6 +240,7 @@ function transform(id, d, ctx) {
       if (before && after) {
         const afterSet = new Set(after.map(String));
         p = { featuresBefore: before.length, featuresAfter: after.length,
+          featuresBeforeList: [...before], featuresAfterList: [...after],
           removed: before.map(String).filter(x => !afterSet.has(x)) };
       } else { need(fin(d.featuresBefore), 'featuresBeforeList（分母由此派生）');
         p = { featuresBefore: d.featuresBefore,

@@ -2,7 +2,7 @@
 // 每条独立规格：身份（路由/池/动作/标题语义）+ 必需入参 + 专属复核（计数/分母/日期/
 // 代码/代次/状态机）。缺参=missing，串项/复核不符=rejected，通过=partial
 // （真实回包/真机/后端执行未验，不冒充正式签收）。红方反例见测试文件。
-import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
+import { permissionFor, normalizeRole, retiredOwnerItem } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 // 判定真源经 envelope semanticsEntryGate 过闸（死 import 已清，不留门禁通行证）
 import { semanticsEntryGate } from './muse-wiring-envelope.mjs';
@@ -3583,6 +3583,36 @@ const rowsOf=p=>Array.isArray(p.items)?p.items:null;
 const rowCodes=rows=>rows.map(r=>isObj(r)?r.code:r).filter(x=>x!==undefined);
 
 // 每项检查返回 null=通过，字符串=拒绝原因。参数化检查以 spec 自身字段为准，兄弟编号不可互换。
+// REPORT11 retains the full FN001..FN117 roster. The owner-only transition
+// removed three pending-device actions and the viewing password. The private
+// password route remains in service. An aggregate count cannot prove this.
+const originalFeatures=Array.from({length:117},(_,i)=>'FN'+String(i+1).padStart(3,'0'));
+const retiredFeatures=['FN055','FN056','FN060','FN072'];
+const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&
+  new Set(a).size===b.length&&b.every(id=>a.includes(id));
+export function featureRetentionIssue(p,authority){
+  const before=p.featuresBeforeList,after=p.featuresAfterList;
+  const fn=ids=>Array.isArray(ids)&&ids.some(id=>typeof id==='string'&&/^FN\d+$/i.test(id));
+  if(!Number.isSafeInteger(p.featuresBefore)||p.featuresBefore<=0||
+     !Number.isSafeInteger(p.featuresAfter)||p.featuresAfter<0||!Array.isArray(p.removed))
+    return '功能名册、分母或移除记录无效';
+  if(!fn(before)&&!fn(after)&&!fn(authority)&&p.removed.length===0){
+    // Older non-owner audits keep the original no-loss rule.
+    if(before!=null||after!=null){
+      if(!Array.isArray(before)||!Array.isArray(after)||before.length!==p.featuresBefore||
+         after.length!==p.featuresAfter||new Set(before).size!==before.length||new Set(after).size!==after.length||
+         before.some(id=>!after.includes(id)))return '原功能名册未逐项保留';
+    }
+    return p.featuresAfter>=p.featuresBefore?null:'原有功能减少，迁移回归';
+  }
+  if(!sameIds(originalFeatures.filter(retiredOwnerItem),retiredFeatures)||
+     !sameIds(before,originalFeatures)||authority!==undefined&&!sameIds(authority,originalFeatures)||
+     p.featuresBefore!==originalFeatures.length||!sameIds(p.removed,retiredFeatures))
+    return '原始功能名册或已批准的四项退役不符';
+  const active=originalFeatures.filter(id=>!retiredOwnerItem(id));
+  return p.featuresAfter===active.length&&sameIds(after,active)?null:'在用功能缺失、重复或已退役功能重现';
+}
+
 const CHECKS={
   route:(s,p)=>p.route===s.route?null:`路由串项：本条 ${s.route}，入参 ${p.route}`,
   action:(s,p)=>p.action===s.action?null:`动作串项：本条 ${s.action}，入参 ${p.action}`,
@@ -3764,7 +3794,7 @@ const CHECKS={
     p.replayRejected!==true?'replayRejected 须为 true（删除重放未拒绝不属本条达标场景）':
     p.replayed===true&&p.deleted!==true?'未删除却称重放，状态矛盾':null,
   dualEnd:(s,p)=>p.desktopChecked===true&&p.mobileChecked===true?null:'双端验收未齐（真机另标）',
-  noRegression:(s,p)=>p.featuresAfter>=p.featuresBefore&&(p.removed||[]).length===0?null:'原有功能减少：迁移回归',
+  noRegression:(s,p)=>featureRetentionIssue(p),
 };
 function runCheck(spec,p,chk){
   const [name,arg]=chk.split(/:(.+)/).filter(x=>x!==undefined&&x!=='');

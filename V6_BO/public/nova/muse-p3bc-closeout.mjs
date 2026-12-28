@@ -10,7 +10,7 @@
 //   - 全部通过也只封顶 partial、closeoutReady=true 仅表示「可交主工程
 //     复核」，acceptance 恒 not-formally-accepted，永不自签。
 // 正式入口集成、真机、权威名册/签名、长稳与正式签收仍归主工程/外部。
-import { dispatch423, SPECS_423 } from './muse-semantics-423.mjs';
+import { dispatch423, SPECS_423, featureRetentionIssue } from './muse-semantics-423.mjs';
 import { CARD_REGISTRY } from './muse-wiring-registry.mjs';
 import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封层;证据嵌套状态是数据)
 import { mod0912Check } from './muse-semantics-mod0912.mjs';
@@ -214,6 +214,10 @@ function strict(id, p, opt) {
         return { reject: 'removed 须为数组（非数组冒充零移除）' };
       const { issues, source } =
         denominatorIssuesFor('REPORT11', p.featuresBefore, opt);
+      if (!issues.length && source) {
+        const reason = featureRetentionIssue(p, source.ids);
+        if (reason) return { reject: reason };
+      }
       return issues.length
         ? { unmet: issues, authorityMissing: !source } : null;
     }
