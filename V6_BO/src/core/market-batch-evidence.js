@@ -253,7 +253,7 @@ function backupAudit(primary){
   verifiedIndependent:false,netIndependent:null};
 }
 function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt,scanPressure}){
- const staged=new Map(),startedAt=clock();
+ const staged=new Map(),startedAt=clock(),movementChecks=new WeakMap();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
  const batchTimings=[],repairs=new Map(),primaryCodes=new Set();
@@ -323,7 +323,14 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     const reused=key!==null&&cached?.key===key;
     const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
     const matches=reused?cached.matches:prepared.run(ruleChecks);
-    const move=movement?.candidate(q)&&quoteUseEligibility(q,clock()).canNotify?movement.evaluate(q,currentHistory?.k,clock()):null;
+    let move=movement?.candidate(q)&&quoteUseEligibility(q,clock()).canNotify?movement.evaluate(q,currentHistory?.k,clock()):null;
+    // Keep the live source guard local. Staged values may travel to workers
+    // or be retained as an observation of the original evaluation.
+    if(typeof move?.inputsCurrent==='function'){
+     const {inputsCurrent,...observation}=move;
+     move=observation;
+     movementChecks.set(move,inputsCurrent);
+    }
     const at=clock();
     if(!active())return;
     if(!baseQuoteEligibility(q,at).screeningEligible)continue;
@@ -626,7 +633,11 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
       if(evaluated&&quality==='afterReceipt')pub.expiredAfterEvaluation++;
      }else if(quality==='usableTime'&&quoteUseEligibility(row,at).canNotify){
       pub.withinWindow++;
-      if(evaluated){
+      // The quote can still be current after the K baseline was withdrawn.
+      // Keep the original evaluation below, never count it as current here.
+      const unchanged=movementChecks.get(move);
+      if(evaluated&&(move.expiresAt==null||Number.isSafeInteger(move.expiresAt)&&at<=move.expiresAt)&&
+         (!unchanged||unchanged())){
        pub.evaluated++;
        if(move.hit)pub.hits=(pub.hits??0)+1;
       }

@@ -10,7 +10,7 @@ import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.m
 import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
-import {createPoolEvidence,originalRules,ruleCard,originalMovement,movementUntil} from './pool-evidence.mjs';
+import {createPoolEvidence,originalRules,ruleCard,stateMovement} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
 import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,alignedQuantScope,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
@@ -917,10 +917,12 @@ export function marketOverviewParts(state,{homeDay}={}){
    h('small',{},fromLive?'同批行情 '+native.scope.sample+' 只':env?day+' 收盘 · 中证全指 5 / 10 / 20 日均线':wide?wide.day:''));
  const reviewDay=reviewDate(state.review?.date);
  const hasBreaks=!!reviewDay&&reviewDay<=(target||currentDay)&&summary.observed.opened>0;
- const hasRisk=Number.isInteger(riskCount)||!!wide||Array.isArray(state.abMove?.items)||closes.length>1||hasBreaks;
+ const movement=stateMovement(state);
+ const moveCount=movement&&!movement.expired?movement.scan.total:null;
+ const hasRisk=Number.isInteger(riskCount)||!!wide||Number.isSafeInteger(moveCount)||closes.length>1||hasBreaks;
  const risk=h('article',{class:'fy-overview-risk'},h('h3',{},'风险提示'),
    Number.isInteger(riskCount)?h('p',{},retained?riskDay+' 归档候选中高风险 ':'先核对高风险候选 ',h('b',{},riskCount+' 只')):null,
-   Array.isArray(state.abMove?.items)&&state.abMove.status!=='stale'&&state.abMove.count!=null?h('p',{},'复查异动预警 ',h('b',{},new Set(state.abMove.items.filter(r=>r.code).map(r=>r.code)).size+' 只')):null,
+   Number.isSafeInteger(moveCount)?h('p',{},'已判定样本异动 ',h('b',{},moveCount+' 只')):null,
    Number.isSafeInteger(wide?.downLimit)?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
    hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},reviewCount(summary,'opened',summary.opened.length,' 只').text),h('small',{class:'fy-muted'},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
@@ -2501,10 +2503,10 @@ export function poolStateResult(pool,state,now=Date.now()) {
    snapshotDay:new Date(stockSnapshotAt+28800000).toISOString().slice(0,10)};
  }
  if(key==='abMove'){
-  const scan=originalMovement(state.abMove,now);
-  if(!scan)return {items:[],snapshotDay:null,isSnapshot,note:'异动原批次未核实，待重新读取。'};
-  const until=movementUntil(scan);
-  if(until!=null&&now>until)return {items:[],snapshotDay:null,isSnapshot,note:'异动扫描已过期，原记录仅供回查。'};
+  const movement=stateMovement(state,now);
+  if(!movement)return {items:[],snapshotDay:null,isSnapshot,note:'异动原批次未核实，待重新读取。'};
+  const {scan,until,expired}=movement;
+  if(expired)return {items:[],snapshotDay:null,isSnapshot,note:'异动扫描已过期，原记录仅供回查。'};
   const days=new Set(items.map(r=>r.evidenceDay));
   return {items,isSnapshot,snapshotDay:days.size===1?items[0].evidenceDay:null,
    movementUntil:until,totalScanned:scan.totalScanned};

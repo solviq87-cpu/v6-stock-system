@@ -10,13 +10,44 @@ export function ruleCard(row,r){
   ' 项 · '+r.items.filter(i=>i.ok).map(i=>i.name).join('、'),
   selectionRisk:'第 11 项 · '+r.items[10].note+'。'+(r.quoteAt==null?'缺原报价时点。':'')+'仅作研究，不能用于即时确认。'};
 }
+const clockValue=value=>{
+ if(stamp(value))return value;
+ if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(value)||
+    !dated(value.slice(0,10)))return null;
+ const t=Date.parse(value);
+ return stamp(t)?t:null;
+};
+function tickEvidence(p,row,b){
+ if(p.hasIntradayEndpoints===false||!pos(b.endPrice)||!text(b.endSource)||day(b.endQuoteAt)!==b.endDay||
+    b.endQuoteAt!==row.quoteAt||b.endQuoteAt>p.stockSnapshotAt||b.receivedAt>b.endQuoteAt||
+    row.price!=null&&row.price!==b.endPrice||row.quoteSource!=null&&row.quoteSource!==b.endSource||
+    row.receivedAt!=null&&(!stamp(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>p.stockSnapshotAt)||
+    b.historyThrough!=null&&(!dated(b.historyThrough)||b.historyThrough<=b.startDay||b.historyThrough>=b.endDay)||
+    b.endClose!=null||b.endDay!==day(p.stockSnapshotAt))return false;
+ for(const r of [row,row.quality,row.feed,b,b.quality,b.feed]){
+  if(r==null)continue;
+  if(!safe(r)||r.symbol!=null&&r.symbol!==row.code||r.code!=null&&r.code!==row.code||
+     r.quoteAt!=null&&r.quoteAt!==row.quoteAt||r.tradeDate!=null&&r.tradeDate!==b.endDay||
+     r.tradable===false||r.canNotify===false||r.canTrade===false||
+     ['status','evidenceStatus','quoteStatus','feedStatus'].some(k=>typeof r[k]==='string'&&
+       /^(?:stale|revoked|withdrawn|invalidated|expired|unavailable|delayed|conflict|partial|incomplete)$/i.test(r[k].trim()))||
+     ['withdrawn','revoked','invalidated','expired','conflict','sourceConflict','quoteSourceConflict',
+      'delayed','partial','isST','halt','suspended','riskBlocked','quoteScreeningVeto'].some(k=>r[k]!=null&&r[k]!==false)||
+     ['knownAt','firstKnownAt','quoteAvailableAt','capturedAt','revisedAt','retrievedAt','availableAt','receivedAt','recordedAt'].some(k=>
+       r[k]!=null&&(!clockValue(r[k])||clockValue(r[k])>p.stockSnapshotAt))||
+     ['expiresAt','validUntil'].some(k=>r[k]!=null&&(!clockValue(r[k])||clockValue(r[k])<p.asOf)))return false;
+ }
+ return true;
+}
 export function originalMovement(p,now=Date.now()){
  const c=p?.scanCoverage;
  const unknown=c?.reportedHits===null&&p.total===null&&p.count===null&&p.items?.length===0&&
    c.completeForEligible===false&&(p.status==='unavailable'&&c.evaluated===0||
    p.status==='partial'&&c.evaluated>0&&(c.missingHistory>0||c.unprocessed>0));
  if(!safe(p)||!c||!stamp(p.asOf)||p.asOf>now||!stamp(p.stockSnapshotAt)||p.stockSnapshotAt>p.asOf||
+   p.startedAt!=null&&(!stamp(p.startedAt)||p.startedAt<p.stockSnapshotAt||p.startedAt>p.asOf)||
    !/^[a-f0-9]{64}$/.test(p.stockSnapshotVersion)||!unique(p.items)||p.items.length>100||
+   p.count!=null&&p.count!==p.items.length||
    ![c.receivedRows,c.eligible,c.evaluated,c.excludedRows,c.missingHistory,c.unprocessed].every(n)||(!unknown&&!n(c.reportedHits))||
    c.receivedRows!==c.eligible+c.excludedRows||c.eligible!==c.evaluated+c.missingHistory+c.unprocessed||
    c.evaluated!==p.totalScanned||c.reportedHits!==p.total||(!unknown&&(p.items.length>p.total||p.total>c.evaluated))||
@@ -24,11 +55,13 @@ export function originalMovement(p,now=Date.now()){
  for(const r of p.items){
   const b=r.historyEvidence;
   if(!safe(r)||!safe(b)||!dated(b.startDay)||!dated(b.endDay)||b.startDay>=b.endDay||b.endDay!==r.evidenceDay||
-    b.endDay>day(p.asOf)||!stamp(b.receivedAt)||b.receivedAt>now||!text(b.source)||!pos(b.startClose)||
+    b.endDay>day(p.asOf)||!stamp(b.receivedAt)||b.receivedAt>p.asOf||!text(b.source)||!pos(b.startClose)||
     !pos(r.threshold)||!pos(r.nearThr)||!pos(r.gain)||r.days!==3||!['near','top'].includes(r.status))return null;
   if(b.endBasis==='daily-bar'){if(!pos(b.endClose))return null;}
-  else if(b.endBasis!=='intraday-quote'||!pos(b.endPrice)||!text(b.endSource)||day(b.endQuoteAt)!==b.endDay||
-      b.endQuoteAt!==r.quoteAt||b.endQuoteAt>p.stockSnapshotAt)return null;
+  else if(b.endBasis!=='intraday-quote'||!tickEvidence(p,r,b))return null;
+  const end=b.endBasis==='daily-bar'?b.endClose:b.endPrice,gain=(end-b.startClose)/b.startClose*100;
+  if(!Number.isFinite(gain)||+gain.toFixed(2)!==r.gain||gain<r.nearThr||
+     r.nearThr!==r.threshold*0.8||r.status!==(gain>=r.threshold?'top':'near'))return null;
  }
  return p;
 }
@@ -63,14 +96,30 @@ function rulesDetail(p){
 export function movementUntil(p){
  if(p.status==='stale')return 0;
  let until=p.validThrough;
- if(until==null)return p.hasIntradayEndpoints||p.items.some(r=>r.historyEvidence.endBasis==='intraday-quote')?0:null;
+ if(until==null)return p.hasIntradayEndpoints||p.items.some(r=>
+  r.historyEvidence.endBasis==='intraday-quote'||r.historyEvidence.expiresAt!=null)?0:null;
  if(!stamp(until))return 0;
- for(const {historyEvidence:b} of p.items){
+ for(const row of p.items){
+  const b=row.historyEvidence;
+  if(b.expiresAt!=null)until=Math.min(until,clockValue(b.expiresAt)??0);
   if(b.endBasis!=='intraday-quote')continue;
   if(!stamp(b.endQuoteAt)||!stamp(b.expiresAt))return 0;
   until=Math.min(until,b.endQuoteAt+15000,b.expiresAt);
+  for(const source of [row,row.quality,row.feed,b,b.quality,b.feed])
+   for(const key of ['validUntil','expiresAt'])if(source?.[key]!=null)
+    until=Math.min(until,clockValue(source[key])??0);
  }
  return until;
+}
+export function stateMovement(state,now=Date.now()){
+ const scan=originalMovement(state?.abMove,now);
+ if(!scan)return null;
+ const revision=state.dashboard?.snapshotVersion??state.stocksVersion;
+ if(!(state.marketFrozen||state.isSnapshot||state.dashboard?.isSnapshot)&&
+   (revision!=null&&revision!==scan.stockSnapshotVersion||state.stocksAt!=null&&state.stocksAt!==scan.stockSnapshotAt))
+  return null;
+ const until=movementUntil(scan);
+ return {scan,until,expired:until!=null&&now>until};
 }
 function movementDetail(envelope){
  const previous=envelope.status==='stale',p=originalMovement(previous?envelope.previousObservation:envelope);

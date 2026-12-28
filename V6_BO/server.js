@@ -4807,9 +4807,10 @@ function marketSnapshotRuntime() {
         movement:{
           candidate:q=>abMoveCandidate(q),
           evaluate:(q,k,at)=>{
-            const endpoint=intradayEndpoint(q,k,at);
+            const endpoint=intradayEndpoint(q,k,at,at);
             return endpoint.reason?{reason:endpoint.reason}:
-              {hit:!!abMoveResult(q.code,endpoint.start.close,endpoint.endPrice)};
+              {hit:!!abMoveResult(q.code,endpoint.start.close,endpoint.endPrice),
+               expiresAt:endpoint.expiresAt,inputsCurrent:endpoint.inputsCurrent};
           }
         },
         candidates:()=>S.candidatePool,readFunds:code=>S.fundDays?.get(code),
@@ -9028,10 +9029,17 @@ async function klineRows(code) {
         return [];
       }
       if(rows.length<minimumBars){audit.reason='shortHistory';return [];}
+      if(audit.quote&&minimumBars===4){
+        const observation=require('./src/core/abnormal-move-evidence')
+          .dailyMoveObservation(snapshot,audit.quote,audit.publicationAt,Date.now());
+        if(observation.reason){audit.reason=observation.reason;return [];}
+        audit.inputsCurrent=observation.inputsCurrent;
+        if(observation.until!=null)audit.until=observation.until;
+      }
       audit.reason=null;
       if(audit.last===new Date(Date.now()+28800000).toISOString().slice(0,10)){
         const settlement=Date.parse(audit.last+'T15:10:00+08:00');
-        if(audit.receivedAt<settlement)audit.until=settlement-1;
+        if(audit.receivedAt<settlement)audit.until=Math.min(audit.until??Infinity,settlement-1);
         if(isMarketOpenNow()&&sessionStarted)
           audit.until=Math.min(audit.until??Infinity,audit.receivedAt+KLINE_INTRADAY_TTL-1);
       }
@@ -9167,7 +9175,7 @@ async function klineRows(code) {
       audit.reason=audit.last!==target?'wrongSession':held.rows.length<minimumBars?'shortHistory':
         !_settled(held.rows,held.receivedAt)?'unsettled':'expired';
       if(['wrongSession','expired'].includes(audit.reason)){
-        const aligned=intradayEndpoint(audit.quote,held,Date.now());
+        const aligned=intradayEndpoint(audit.quote,held,Date.now(),audit.publicationAt);
         if(aligned.reason)audit.endpointReason=aligned.reason;
         else{
           audit.endpoint=aligned;
@@ -16612,6 +16620,10 @@ const ABMOVE_CACHE_MS = 60 * 1000;
 let _abMoveCache = { ts: 0, data: null, busy: false };
 function notifyAbnormalMoves(result) {
   if (!feishuSecReady() || isReplica() || !isContinuousTrading() || !result?.items?.length) return;
+  if(result.validThrough!=null&&(!Number.isSafeInteger(result.validThrough)||Date.now()>result.validThrough))return;
+  if((result.scanCoverage||result.stockSnapshotVersion!=null||result.stockSnapshotAt!=null)&&
+      (!result.stockSnapshotVersion||result.stockSnapshotVersion!==S.stocksVersion||result.stockSnapshotAt!==S.stocksAt||
+       result.barsVersion!==(S.klineRevision??0)||_abMoveCache.batch!==S.stocks||!_abMoveCache.inputsCurrent?.()))return;
   const today = aShareCalendarDate();
   const eligible = reviewedRows(result.items.filter(row=>row.evidenceDay===today && Number.isFinite(row.gain)));
   const batch = govTrim(govFilter('abmove', eligible), 3);
@@ -16627,14 +16639,22 @@ function abMoveThreshold(code) {
   if (c.startsWith('8') || c.startsWith('4') || c.startsWith('92')) return 40; // 北交所
   return 20;                                                                   // 沪深主板 / 中小板
 }
-function intradayEndpoint(q,history,now){
+function intradayEndpoint(q,history,now,publicationAt){
   return require('./src/core/abnormal-move-evidence').intradayMoveEvidence(q,history,{
-    now,previous:date=>prevTradeDay(date+'T12:00:00+08:00'),
+    now,publicationAt,watch:publicationAt!==undefined,previous:date=>prevTradeDay(date+'T12:00:00+08:00'),
     continuous:at=>isContinuousTrading(new Date(at))});
 }
 function abMoveCandidate(s){
   return s&&s.name&&Number.isFinite(s.price)&&s.price>0&&
       !s.sourceConflict&&!s.simulated&&!s.suspended&&!s.halt&&!A.isJunkName(s.name)&&!capTooSmall(s);
+}
+function abMoveInputGuard(stocks){
+  // Legacy daily-only records without wire observations have no upstream
+  // receipt to bind. Keep their historical values separate from tick use.
+  if(stocks.some(s=>s?.quoteAt!=null||s?.receivedAt!=null))
+    return require('./src/core/quote-batch-watch').watchQuoteBatch(stocks);
+  const original=JSON.stringify(stocks);
+  return ()=>JSON.stringify(stocks)===original;
 }
 function abMoveResult(code,start,end){
   const gain=(end-start)/start*100;
@@ -16655,6 +16675,8 @@ async function scanAbnormalMove(opts = {}) {
     const items=data.items.slice(0,max);
     return {...data,count:data.total==null?null:items.length,items};
   };
+  if(cacheMatches&&_abMoveCache.barsVersion===S.klineRevision&&_abMoveCache.inputsCurrent&&
+     !_abMoveCache.inputsCurrent())return awaitingBatch();
   // A small read cannot cap the full result or suppress background gap recovery.
   if(!force&&cacheMatches&&_abMoveCache.data&&_abMoveCache.barsVersion===S.klineRevision&&
      (!_abMoveCache.validThrough||now<=_abMoveCache.validThrough&&(!_abMoveCache.hasTicks||isContinuousTrading(new Date(now))))&&
@@ -16665,6 +16687,8 @@ async function scanAbnormalMove(opts = {}) {
   const t0 = Date.now(),initialBars=S.klineRevision;
   try {
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
+    const quoteInputsCurrent=abMoveInputGuard(universe),barChecks=[];
+    const inputsCurrent=()=>quoteInputsCurrent()&&barChecks.every(check=>check());
     const unique=new Map();
     for(const s of universe)if(typeof s?.code==='string'&&/^\d{6}$/.test(s.code))unique.set(s.code,unique.has(s.code)?null:s);
     const stocks=[...unique.values()].filter(abMoveCandidate);
@@ -16686,7 +16710,7 @@ async function scanAbnormalMove(opts = {}) {
         start=next<0?0:next;
       }
       const index=(i-stocks.length+start)%missing.length;
-      const s=local?stocks[i]:missing[index],audit={quote:s};
+      const s=local?stocks[i]:missing[index],audit={quote:s,publicationAt:sourceAt??null};
       if(local)attempted++;
       else{
         // Advance before awaiting a provider. Superseding the market batch
@@ -16718,6 +16742,7 @@ async function scanAbnormalMove(opts = {}) {
       gaps.delete(s.code);
       if(audit.layer)byLayer[['memory','disk'].includes(audit.layer)?audit.layer:'source']++;
       evaluated++;
+      if(tick?.inputsCurrent||audit.inputsCurrent)barChecks.push(tick?.inputsCurrent??audit.inputsCurrent);
       if(tick||audit.until)intraday.set(s.code,{expiresAt:tick?.expiresAt??audit.until,
         tick:!!tick,layer:byLayer[audit.layer]!=null?audit.layer:'source',reason:audit.reason||'expired',last:audit.last});
       const result=abMoveResult(s.code,r0.close,endPrice);
@@ -16728,7 +16753,7 @@ async function scanAbnormalMove(opts = {}) {
         ...reviewSnapshotFields(s), evidenceDay:endDay,
         historyEvidence:{startDay:r0.date,endDay,startClose:r0.close,endClose:tick?null:endPrice,
           ...(tick?{endBasis:'intraday-quote',endPrice,endQuoteAt:s.quoteAt,endSource:s.quoteSource,
-            historyThrough:tick.historyThrough,expiresAt:tick.expiresAt}:{endBasis:'daily-bar'}),
+            historyThrough:tick.historyThrough,expiresAt:tick.expiresAt}:{endBasis:'daily-bar',...(audit.until!=null?{expiresAt:audit.until}:{})}),
           source:audit.source||null,receivedAt:audit.receivedAt||null},
         ...result,
         days: 3,
@@ -16736,7 +16761,7 @@ async function scanAbnormalMove(opts = {}) {
       });
     }
     items.sort((a, b) => b.gain - a.gain);
-    if(!batchCurrent()||passive&&initialBars!==S.klineRevision)return awaitingBatch();
+    if(!batchCurrent()||passive&&initialBars!==S.klineRevision||!inputsCurrent())return awaitingBatch();
     // A slow retry for a different stock must not renew the endpoint.
     const checkedAt=Date.now();
     if(checkedAt<now)return awaitingBatch();
@@ -16776,7 +16801,7 @@ async function scanAbnormalMove(opts = {}) {
       note:'近 3 个交易日累计涨幅，候选 '+stocks.length+' 只，实际判定 '+evaluated+' 只，缺有效日线 '+missingHistory+' 只，尚未处理 '+unprocessed+' 只。'+
         (unknown?'无法确认命中数。':'已判定样本命中 '+items.length+' 只。')
     };
-    _abMoveCache={ts:now,data,busy:false,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,passive,
+    _abMoveCache={ts:now,data,busy:false,inputsCurrent,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,passive,
       barsVersion:S.klineRevision,validThrough,hasTicks:!!(aligned.wrongSession+aligned.expired),nextCode:_abMoveCache.nextCode};
     return page(data);
   } catch (e) {
@@ -16791,7 +16816,8 @@ async function scanAbnormalMove(opts = {}) {
 function mobileAbnormalMove(data){
   const items=data?.items||[];
   return {startedAt:data?.startedAt??null,asOf:data?.asOf??null,status:data?.status??'unavailable',
-    barsVersion:data?.barsVersion??null,stockSnapshotVersion:data?.stockSnapshotVersion??null,validThrough:data?.validThrough??null,
+    barsVersion:data?.barsVersion??null,stockSnapshotVersion:data?.stockSnapshotVersion??null,
+    stockSnapshotAt:data?.stockSnapshotAt??null,validThrough:data?.validThrough??null,
     hasIntradayEndpoints:data?.hasIntradayEndpoints===true,
     count:data?.count==null&&!items.length?null:items.length,
     top:items.slice(0,5).map(({name,code,gain,status})=>({name,code,gain,status}))};
@@ -16800,7 +16826,9 @@ function abnormalMoveView(original,kind,live,now=Date.now()){
   const cache=_abMoveCache,latest=cache.data;
   const expired=data=>data&&(data.asOf>now||data.validThrough!=null&&now>data.validThrough||
     data.hasIntradayEndpoints&&!isContinuousTrading(new Date(now)));
-  const same=latest&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&cache.batchVersion===S.stocksVersion&&
+  const replaced=live&&latest&&(cache.batch!==S.stocks||cache.batchAt!==S.stocksAt||
+    cache.batchVersion!==S.stocksVersion||cache.inputsCurrent&&!cache.inputsCurrent());
+  const same=latest&&!replaced&&
     cache.barsVersion===S.klineRevision&&latest.stockSnapshotVersion&&latest.stockSnapshotVersion===S.stocksVersion;
   if(live&&same&&now>=cache.ts&&now-cache.ts<ABMOVE_CACHE_MS&&!expired(latest)&&
      (!original?.asOf||latest.asOf>=original.asOf)){
@@ -16810,7 +16838,7 @@ function abnormalMoveView(original,kind,live,now=Date.now()){
   }
   // A scheduled observation may outlive its inputs in the cached state response.
   const revised=live&&original?.barsVersion!=null&&original.barsVersion!==(S.klineRevision??0);
-  if(!expired(original)&&!revised&&!(live&&original?.stockSnapshotVersion&&original.stockSnapshotVersion!==S.stocksVersion))
+  if(!original||!expired(original)&&!revised&&!replaced&&!(live&&original?.stockSnapshotVersion&&original.stockSnapshotVersion!==S.stocksVersion))
     return original;
   const stale={asOf:original.asOf,count:null,status:'stale',note:'异动观察已过期或行情批次已变更，保留原时点记录'};
   return kind==='state'?{...stale,total:null,items:[],previousObservation:original}:

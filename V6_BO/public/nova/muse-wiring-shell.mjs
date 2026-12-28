@@ -1,3 +1,4 @@
+import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
 import {boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
@@ -516,6 +517,17 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
         return poolResult(def, "stale", "涨停图谱日期不一致（不计0）", null, { tradeDate: metaDay });
       return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池",
         rows, { tradeDate: metaDay ?? stateDay });
+    }
+    if(def.key==='abMove'&&(state.abMove?.scanCoverage||state.abMove?.status==='stale')){
+      const movement=stateMovement(state,opts.now??Date.now());
+      if(!movement||movement.expired||movement.scan.count==null)
+        return poolResult(def,"missing","异动原批次未核实、已过期或命中数未知（不计0）",null);
+      if(movement.scan.count===0){
+        const scope=movement.scan.scanCoverage;
+        return scope.completeForEligible===true&&scope.evaluated>0&&scope.reportedHits===0?
+          poolResult(def,"empty","已判定样本未命中",[],{tradeDate:stateDay}):
+          poolResult(def,"missing","异动扫描范围未核实（不计0）",null);
+      }
     }
     if(boardPoolHeld(state,def.key))
       return poolResult(def,"missing",emptyPoolOutcome({boardHeld:true},def.key).label,null);
