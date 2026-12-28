@@ -1,5 +1,5 @@
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
-import {boardPoolHeld,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+import {boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
@@ -242,6 +242,16 @@ export function candidateMeasures(row){
 export function stockCardFieldLines(row,now=Date.now()){
  const source=row&&typeof row==='object'?row:{};
  const lines=[];
+ if(source.boardLink){
+  const link=source.boardLink,valid=boardLinkMatches(source,now);
+  lines.push(valid&&link.status==='observed'?'东财成分 '+link.boardCode+' · 行情 '+dateTime(link.memberAt)+
+   ' · 名单接收 '+dateTime(link.receivedAt)+(link.leaderCode?' · 龙头 '+link.leaderCode+' · 涨停池接收 '+dateTime(link.limitAt):'')+
+   ' · 仅供当日研究':'板块成分或龙头关系待核实');
+  const r=source.boardRiskEvidence;
+  lines.push(!r||r.code!==source.code||!Number.isSafeInteger(r.reviewedAt)||r.reviewedAt>now?'本股连板风险待核实':
+   r.blocked===true?'本股连板风险已触发排除':r.status==='observed-below-exclusion'&&r.blocked===false?
+    '本股已知连板高度低于排除线':'本股连板风险待核实');
+ }
  const flow=[['成交额',cardNum(source.amount),v=>money(v)+' 元'],
   ['换手率',cardNum(source.turnover),v=>format(v,2)+'%'],
   ...(source.volRatioBasis==='reported-amount'
@@ -1682,6 +1692,8 @@ export function momentumReasons(c){
 // The producer may shorten the validity window for auxiliary inputs.
 // Expire the whole live result, including mixed hits, not just its explanation.
 export function poolExpiry(key,data,now=Date.now()){
+ if((key==='pre'||key==='buzhang')&&data.baseResearchUntil!=null&&!data.isSnapshot&&!data.marketFrozen)
+  return {deadline:data.baseResearchUntil+1,message:'板块成分或行情已过期，请读取最新批次。'};
  if(key==='movement'&&data.movementUntil!=null)
   return {deadline:data.movementUntil+1,message:'异动扫描已过期，原记录仅供回查，请读取最新批次。'};
  if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
@@ -2067,7 +2079,7 @@ export function renderOpportunities(route,ctx) {
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['auction','intraday','wash','shortline','movement'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['auction','intraday','wash','shortline','movement','pre','buzhang'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -2313,6 +2325,10 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(['pre','buzhang'].includes(active[0])&&!outsideSession&&data.quoteCoverage){
+    summaryView.append(h('details',{class:'fy-details','data-board-coverage':active[0]},h('summary',{},'板块成分核验'),
+     ...boardCoverageLines(data).map(line=>h('p',{},line))));
+   }
    if(active[0]==='intraday'&&!outsideSession){
     const c=momentumDiagnostic(data,requestedBoard);
     if(c)summaryView.append(h('section',{class:'fy-panel fy-stack','data-momentum-scope':data.stockSnapshotVersion},
@@ -2475,10 +2491,15 @@ function trendPublication(basis,items){
 
 export function poolStateResult(pool,state,now=Date.now()) {
  const key=pool[3].slice(6);
- if(boardPoolHeld(state,key))return {items:[],snapshotDay:null,boardHeld:true};
+ if(boardPoolHeld(state,key,now))return {items:[],snapshotDay:null,boardHeld:true};
  if(key==='focused')return focusForState(state,now);
  let items=rowsFrom(state[key]);
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
+ if((key==='pre'||key==='buzhang')&&state[key]?.quoteCoverage?.selected!=null){
+  const {stockSnapshotAt,quoteCoverage,baseResearchUntil}=state[key];
+  return {items,isSnapshot,marketFrozen:state.marketFrozen,quoteCoverage,baseResearchUntil,
+   snapshotDay:new Date(stockSnapshotAt+28800000).toISOString().slice(0,10)};
+ }
  if(key==='abMove'){
   const scan=originalMovement(state.abMove,now);
   if(!scan)return {items:[],snapshotDay:null,isSnapshot,note:'异动原批次未核实，待重新读取。'};

@@ -207,8 +207,74 @@ export function dailyEmptyReceipt(state,key,now=Date.now()){
  if(key!=='steadyUp'&&!(Number.isSafeInteger(p.n)&&p.n>0&&Number.isSafeInteger(p.ver)&&p.ver>0&&/^[a-f0-9]{64}$/.test(p.model)))return null;
  return {ran:true,judged:true,count:0,completeForScope:true,snapshotDay:day,totalScanned:p.scanned,asOf:p.scannedAt};
 }
-export function boardPoolHeld(state,key){
- return (key==='pre'||key==='buzhang')&&(state?.staleState?.[key]?.kind==='held'||state?.[key]?.boardHeld===true);
+const boardDay=at=>countOK(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10):null;
+const stockCode=code=>typeof code==='string'&&/^\d{6}$/.test(code);
+export function boardLinkMatches(row,now=Date.now()){
+ const link=row?.boardLink;
+ if(!link||!stockCode(row.code)||row.code!==link.code||!row.sector||row.sector!==link.sector||
+    !link.boardCode||typeof link.boardCode!=='string'||!link.tradeDate||
+    link.researchOnly!==true||link.historicalMembershipVerified!==false||link.canNotify!==false||link.canTrade!==false||
+    rejectedEvidence(link)||rejectedEvidence(link.quality)||rejectedEvidence(link.feed)||
+    row.quoteAt!==link.quoteAt||link.observedAt>now||row.receivedAt>link.observedAt||
+    row.quoteAt>row.receivedAt||[row.quoteAt,row.receivedAt,link.observedAt].some(t=>boardDay(t)!==link.tradeDate)||
+    [link.memberAt,link.receivedAt,link.leaderMemberAt,link.limitAt].some(t=>t!=null&&
+      (boardDay(t)!==link.tradeDate||t>link.observedAt))||link.receivedAt!=null&&
+      (link.memberAt>link.receivedAt||link.leaderMemberAt>link.receivedAt)||
+    link.leaderCode!=null&&(!stockCode(link.leaderCode)||link.leaderCode===row.code))return false;
+ if(link.status==='unverified')return true;
+ return link.status==='observed'&&link.membershipSource==='eastmoney'&&link.memberAt!=null&&link.receivedAt!=null&&
+   (row.secZT>0?link.leaderCode!=null&&link.leaderMemberAt!=null&&link.limitAt!=null:
+    row.secZT===0&&link.leaderCode==null&&link.leaderMemberAt==null&&link.limitAt==null);
+}
+const exclusions={sealed:'已封板',returnRange:'涨幅范围外',namePolicy:'名称规则',securityPolicy:'证券资格',
+ floatCapException:'流通市值及例外条件未满足',rankLimit:'分组名次',displayLimit:'展示上限',repeat:'跨组重复'};
+export function boardCoverageLines(data){
+ const c=data.quoteCoverage;
+ if(!c)return [];
+ const groups=Object.entries(c.excluded??{}).map(([k,codes])=>exclusions[k]+' '+codes.length);
+ const observed=data.items.filter(r=>r.boardLink?.status==='observed').length;
+ return ['按各板块返回的成分行统计，同一股票可能出现在多个板块。',
+  '收到 '+c.members+' 行 · 匹配报价 '+c.matched+' 行 · 缺报价 '+c.missing+' 行 · 无法核验的板块 '+c.unavailableBoards+' 个',
+  '匹配后未判定 '+c.unjudged+' 行 · 展示 '+c.selected+' 只，其中 '+observed+' 只有同日成分记录。',
+  ...(groups.length?['排除及去重 · '+groups.join(' · ')]:[])];
+}
+export function boardPoolHeld(state,key,now=Date.now()){
+ if(key!=='pre'&&key!=='buzhang')return false;
+ const pool=state?.[key],c=pool?.quoteCoverage;
+ if(state?.staleState?.[key]?.kind==='held'||pool?.boardHeld===true)return true;
+ // Leave legacy archives intact. Never infer current membership from them.
+ if(c?.selected===undefined&&pool?.baseResearchUntil===undefined&&
+    !(Array.isArray(pool?.items)&&pool.items.some(r=>r?.boardLink)))return false;
+ const at=pool.stockSnapshotAt,end=pool.baseResearchUntil,pub=pool.publishedAt,day=boardDay(at);
+ const retained=state.marketFrozen||state.isSnapshot||state.dashboard?.isSnapshot;
+ const revision=state.dashboard?.snapshotVersion??state.stocksVersion;
+ if(!c||!Array.isArray(pool.items)||rejectedEvidence(pool)||!day||boardDay(pub)!==day||pub<at||pub>now||
+    state.snapshotFieldDays?.[key]!=null&&poolArchiveDate(state.snapshotFieldDays[key])!==day||
+    !/^[a-f0-9]{64}$/.test(pool.stockSnapshotVersion)||
+    !retained&&(revision!=null&&revision!==pool.stockSnapshotVersion||state.stocksAt!=null&&state.stocksAt!==at)||
+    (end!=null&&(!countOK(end)||end<pub||!retained&&end<now))||
+    ![c.selected,c.members,c.matched,c.missing,c.unjudged,c.unavailableBoards].every(countOK)||
+    c.members!==c.matched+c.missing||c.selected!==pool.items.length||c.selected>12||
+    c.excluded!=null&&(typeof c.excluded!=='object'||Array.isArray(c.excluded)))return true;
+ let excluded=0;
+ for(const [k,codes] of Object.entries(c.excluded??{})){
+  if(!Object.hasOwn(exclusions,k)||!Array.isArray(codes)||!codes.every(stockCode))return true;
+  excluded+=codes.length;
+ }
+ if(c.matched!==excluded+c.selected+c.unjudged)return true;
+ const seen=new Set();
+ for(const row of pool.items){
+  if(!boardLinkMatches(row,pub)||seen.has(row.code)||row.boardLink.tradeDate!==day||row.boardLink.observedAt<at||
+     !Number.isFinite(row.price)||row.price<=0||row.receivedAt>at||row.quoteScreeningVeto===true||row.baseAnalysisAllowed===false||
+     !countOK(end)||end>row.quoteAt+600000||
+     [row,row.quality,row.feed].some(r=>r&&(rejectedEvidence(r)||r.symbol!=null&&r.symbol!==row.code||
+       r.tradeDate!=null&&poolArchiveDate(r.tradeDate)!==day||
+       ['firstKnownAt','knownAt','availableAt','recordedAt','capturedAt','revisedAt','quoteAvailableAt'].some(k=>
+        r[k]!=null&&(!countOK(r[k])||r[k]>at))||
+       ['validUntil','expiresAt'].some(k=>r[k]!=null&&(!countOK(r[k])||r[k]<end)))))return true;
+  seen.add(row.code);
+ }
+ return false;
 }
 export function emptyPoolOutcome(data,key,archive){
  if(data?.boardHeld)return {state:'unjudged',label:'未判定 · 板块或行情证据未就绪，暂不展示上轮候选'};

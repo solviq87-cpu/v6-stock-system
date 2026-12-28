@@ -925,15 +925,16 @@ async function _fetchBoardStocksCore(bkCode, num = 50) {
     throw new Error(`board 退避中（${Math.round(boardBackoffLeft() / 1000)}s）`);
   }
   const u = `${EM}/api/qt/clist/get?pn=1&pz=${num}&po=1&np=1&fltt=2&invt=2&fid=f3` +
-    `&fs=b:${bkCode}&fields=f12,f14,f2,f3,f6,f8,f62,f184`;
+    `&fs=b:${bkCode}&fields=f12,f14,f2,f3,f6,f8,f62,f184,f124`;
   const parse = j => {
     if (!j || !j.data || !j.data.diff) return [];
     const receivedAt = Date.now();
+    const {membershipFields}=require('./src/core/board-pool-evidence');
     return j.data.diff.map(d => ({
       code: d.f12, name: d.f14, price: observedFlowNumber(d.f2), pct: observedFlowNumber(d.f3),
       amount: observedFlowNumber(d.f6), turnover: observedFlowNumber(d.f8),
       mainInflow: observedFlowNumber(d.f62), mainPct: observedFlowNumber(d.f184),
-      stale: false, source: 'eastmoney', receivedAt
+      ...membershipFields(j,d,bkCode,receivedAt)
     }));
   };
   let gotResp = false;
