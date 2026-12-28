@@ -3887,7 +3887,7 @@
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/bundle.json",
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/independent.json",
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/initial-probe.jsonl",
-        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/installed-source.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/installed-source.jsonl",
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/normal-activity.json",
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/offline.jsonl",
         "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/review-before.json",

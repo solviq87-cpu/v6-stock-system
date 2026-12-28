@@ -42,7 +42,7 @@ assert ind['files']==back['files'] and ind['backupAndRestoreEveryFileMatchedPres
 assert ind['storedArchiveDigest']==preserved['archiveSha256'] and ind['onlyOmittedName']=='app/'+created['generated']
 assert ind['foreignUntouched'] and ind['sameLogicalAccountAfterNormalAuth'] and ind['originalInodeAfter']==int(created['guard']['ino'])
 assert max(ind['observedBytes'],back['occupiedBytes'],preserved['occupiedBytes'])<240000000
-inst=[json.loads(l) for l in read('installed-source.json').splitlines()]
+inst=rows('installed-source')
 assert len(inst)==3 and all(x['installedSha']==source and x['validatedCode'] for x in inst)
 assert inst[1]['tree']==inst[2]['tree']==back['treeSha256']
 auth=[x for x in run if x.get('event')=='access-check']
