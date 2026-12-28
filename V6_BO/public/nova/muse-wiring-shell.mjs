@@ -1,6 +1,6 @@
 import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
-import {shortlineExpiry,boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {shortlineExpiry,presealExpiry,boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -445,6 +445,11 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (payload?.status==='not-ready') return poolResult(def,'missing','未判定 · 本批次尚未发布',null);
       if (unavailable(payload)) return poolResult(def, "missing", payload?.freezeUnavailable?'未判定 · 尚无该日策略归档（不计0）':'缺档/未就绪（不计0）', null);
+      if(def.id==='preseal'&&payload&&!payload.marketFrozen){
+        if(payload.sourceRecheckPending&&payload.sealedN==null)return poolResult(def,'missing','当日涨停池待核（不计0）',null);
+        try{presealExpiry(payload,opts.now??Date.now());}
+        catch{return poolResult(def,'missing','封板前哨的原池或留档时点待核（不计0）',null);}
+      }
       if(def.id==='shortline'&&payload?.screening&&!payload.marketFrozen){
         try{
           if(!shortlineExpiry(payload,opts.now??Date.now())||

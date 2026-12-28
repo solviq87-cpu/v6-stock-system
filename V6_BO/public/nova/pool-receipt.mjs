@@ -212,6 +212,52 @@ export function dailyEmptyReceipt(state,key,now=Date.now()){
 }
 const boardDay=at=>countOK(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10):null;
 const stockCode=code=>typeof code==='string'&&/^\d{6}$/.test(code);
+// The retained event list includes out-of-pool sentinels. Neither its
+// length nor a display filter is the denominator of the discovery rate.
+export function presealExpiry(data,now=Date.now()){
+ if(!data||data.marketFrozen||data.freezeUnavailable)return null;
+ const c=data.presealScope,rows=data.items,day=poolArchiveDate(data.day);
+ if(c==null&&!rows?.some?.(r=>r?.inPool!=null))return null;
+ const invalid=()=>{throw Error('封板前哨的原池、提前发现数或留档时间无法核对。');};
+ const clock=t=>countOK(t)&&t>0&&t<8e15&&t<=data.generatedAt&&
+   new Date(t+28800000).toISOString().slice(0,10)===day;
+ if(!c||!day||c.day!==day||data.snapshotDay!==day||!clock(data.generatedAt)||!clock(data.asOf)||
+    data.generatedAt>now||data.canTrade!==false||data.canNotify!==false||!Array.isArray(rows)||
+    ![c.providerRows,c.supplemented,c.eventStocks,c.poolEventStocks,c.priorStocks,data.sealedN,data.preN].every(countOK)||
+    !data.sealedN||c.providerRows+c.supplemented!==data.sealedN||c.eventStocks!==rows.length||
+    data.preN!==c.priorStocks||c.priorStocks>c.poolEventStocks||c.poolEventStocks>data.sealedN||
+    data.preRate!==+(data.preN/data.sealedN*100).toFixed(1))invalid();
+ let deadline=Date.parse(day+'T00:00:00+08:00')+86400000;
+ const seen=new Set();
+ let members=0,prior=0;
+ for(const item of [data,c,...rows]){
+  for(const r of receiptLayers(item)){
+   if(r==null)continue;
+   if(rejectedEvidence(r)||r.valid===false||r.currentSourceConfirmed===false||r.canTrade===true||r.canNotify===true||
+      r.symbol!=null&&r.symbol!==item.code||r.code!=null&&r.code!==item.code||
+      ['day','tradeDate','sourceTradeDate'].some(k=>r[k]!=null&&poolArchiveDate(r[k])!==day)||
+      ['knownAt','firstKnownAt','publishedAt','asOf','receivedAt'].some(k=>r[k]!=null&&!clock(r[k])))invalid();
+   for(const key of ['expiresAt','validUntil'])if(r[key]!=null){
+    if(!countOK(r[key]))invalid();
+    deadline=Math.min(deadline,r[key]+1);
+   }
+  }
+ }
+ for(const r of rows){
+  if(typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||seen.has(r.code)||
+     typeof r.inPool!=='boolean'||r.inPool&&r.result!=='封板'||r.firstSealAt!=null&&!clock(r.firstSealAt))invalid();
+  seen.add(r.code);
+  if(r.inPool)members++;
+  if(r.priorAt!=null){
+   if(!r.inPool||!clock(r.priorAt)||!(r.priorAt<r.firstSealAt)||!['竞价','起涨','冲板'].includes(r.priorVia))invalid();
+   prior++;
+  }else if(r.priorVia!=null)invalid();
+ }
+ if(members!==c.poolEventStocks||prior!==data.preN)invalid();
+ const message='封板前哨的原批次已过期，请读取最新回执。';
+ if(now>=deadline)throw Error(message);
+ return {deadline,message};
+}
 export function shortlineScope(data){
  const s=data?.screening;
  if(!s?.bound||!Array.isArray(data.candidates)||

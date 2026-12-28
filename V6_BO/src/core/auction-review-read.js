@@ -74,6 +74,7 @@ function auctionReviewScope(row,now=Date.now()){
     ![1,2,3].includes(e.phase)||![now,e.quoteAt,e.receivedAt,e.observedAt,e.recordedAt].every(Number.isSafeInteger)||
     !(e.price>0&&Number.isFinite(e.price))||e.quoteAt>e.receivedAt||e.receivedAt>e.observedAt||
     e.observedAt>e.recordedAt||e.recordedAt>now||e.code!=null&&e.code!==row.code)return 'unknown';
+ if(!require('./limit-pool-observation').retainedDiscovery(row,day.iso,now))return 'unknown';
  const {retainableQuote}=require('./quote-observation-view');
  const cutoff=Date.parse(day.iso+'T09:25:00+08:00'),start=cutoff+(e.phase-3)*300000;
  if(e.quoteAt<start||e.observedAt>=start+300000||e.recordedAt>=Date.parse(day.iso+'T00:00:00+08:00')+86400000||

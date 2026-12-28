@@ -1,6 +1,6 @@
 import {strategyHistory} from './strategy-match-history.mjs';
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
-import {shortlineScope,shortlineExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+import {shortlineScope,shortlineExpiry,presealExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {shortlineScope,baseWindowClose,alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
@@ -540,12 +540,17 @@ function trendEvidence(row){
    (row.trendProof==='trendScan'?' · 60 日回撤 '+metric(row.dd60,'%'):'')));
 }
 export function presealFacts(data){
- const ready=Number.isSafeInteger(data.sealedN)&&data.sealedN>=0&&Number.isSafeInteger(data.preN)&&
+ let checked=true;
+ try{presealExpiry(data,data.generatedAt);}catch{checked=false;}
+ const c=checked?data.presealScope:null;
+ const ready=checked&&Number.isSafeInteger(data.sealedN)&&data.sealedN>=0&&Number.isSafeInteger(data.preN)&&
    data.preN>=0&&data.preN<=data.sealedN&&(data.sealedN===0?data.preRate==null:
      data.preRate===+(data.preN/data.sealedN*100).toFixed(1));
  return {day:poolArchiveDate(data.day)||'日期待核',
   summary:ready?'在池 '+data.sealedN+' 只 · 封板前发现 '+data.preN+' 只 · 占比 '+(Number.isFinite(data.preRate)?data.preRate+'%':'暂无分母'):'当日涨停池待确认',
-  source:'按全池去重统计，列表筛选不改变分母。'+(data.sources?.length?' 来源 '+data.sources.join('、'):'')+
+  source:'按全池去重统计，列表筛选不改变分母。'+
+    (c?'原池 '+c.providerRows+' 只，快照补录 '+c.supplemented+' 只。留档 '+c.eventStocks+' 只，其中在池 '+c.poolEventStocks+' 只。':'')+
+    (data.sources?.length?' 来源 '+data.sources.join('、'):'')+
     (data.asOf?' · 最近回执 '+dateTime(data.asOf):'')+(data.sourceRecheckPending?' · 保留记录，待复核':'')};
 }
 export function presealEventText(row){
@@ -1693,6 +1698,7 @@ export function poolExpiry(key,data,now=Date.now()){
   return {deadline:data.movementUntil+1,message:'异动扫描已过期，原记录仅供回查，请读取最新批次。'};
  if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
  if(key==='shortline')return shortlineExpiry(data,now);
+ if(key==='preseal')return presealExpiry(data,now);
  const until=key==='intraday'?data.momentumScope?.validUntil:
   (key==='wash'||key==='auction')?data.baseResearchUntil:null;
  if(until==null)return null;
@@ -2051,7 +2057,7 @@ export function renderOpportunities(route,ctx) {
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['auction','intraday','wash','shortline','movement','pre','buzhang'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['auction','intraday','wash','preseal','shortline','movement','pre','buzhang'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -2752,7 +2758,7 @@ export function poolFundsReadout(receipt){
 function aggregateResearchClock(entry,now){
  if(!entry||entry.stale||entry.close)return null;
  if(['quant','matches'].includes(entry.id))return quantResearchClock(entry.data,now);
- if(!entry.data||!['auction','intraday','wash','shortline'].includes(entry.id))return null;
+ if(!entry.data||!['auction','intraday','wash','preseal','shortline'].includes(entry.id))return null;
  // Individual pools and the combined view must drop a timed-out source
  // together. Other sources, including the independent auction tape, survive.
  try{

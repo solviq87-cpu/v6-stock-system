@@ -227,6 +227,7 @@ function dueForDeepReview(signal,now=Date.now()){
 }
 function closedPoolReceipt(z,state,d,now){
  const original=z.researchEvidence,source=state.ztPoolSourceStatus;
+ if(!require('./limit-pool-observation').memberReceipt(z,state,d,now,{closed:true}))return false;
  // A receipt before this session closed can still describe an intraday seal.
  if(original.tradeDate!==d||!time(original.receivedAt)||original.receivedAt>now||
     original.receivedAt<Date.parse(d+'T15:00:00+08:00')||
@@ -264,11 +265,16 @@ function currentRelayRows(type,rows,state,registrationDay,now){
  if(!d||(!yi&&type!=='lianban')||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
     iso(state?.ztDay)!==d||
     iso(yi?state.yierAsOf:state.lianbanAsOf)!==d||!Array.isArray(rows)||!Array.isArray(state.ztPool))return [];
- const pool=new Map();
+ const {observed}=require('./limit-pool-observation');
+ const {sameResearchBatch}=require('./market-research-context');
+ const pool=new Map(),duplicates=new Set(),seen=new Set();
+ for(const x of rows){if(seen.has(x?.code))duplicates.add(x?.code);seen.add(x?.code);}
  for(const z of state.ztPool)if(z?.code)pool.set(z.code,pool.has(z.code)?null:z);
  return rows.filter(x=>{
   const z=pool.get(x?.code),original=z?.researchEvidence,card=x?.researchEvidence;
-  if(!z||!original||!card||!/^\d{6}$/.test(x.code)||badWithQuality(z)||badWithQuality(original)||badWithQuality(card)||
+  if(!z||!original||!card||duplicates.has(x.code)||!observed(x,d,now,x.code,{snapshot:true})||
+     !observed(card,d,original.receivedAt,x.code)||!sameResearchBatch(z,original,card,x)||
+     !/^\d{6}$/.test(x.code)||badWithQuality(z)||badWithQuality(original)||badWithQuality(card)||
      hasBadIdentity(z,x)||hasBadIdentity(original,x)||!finite(x.price)||x.price<=0||x.price!==z.price||
      x.level!==z.limitUpCount||!(yi?x.level===1:[2,3].includes(x.level)))return false;
   return card.tradeDate===d&&card.receivedAt===original.receivedAt&&!!card.source&&
