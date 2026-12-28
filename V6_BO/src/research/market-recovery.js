@@ -84,12 +84,19 @@ function missingCloseFields(state,day){
 // invalidate a previously matched flow without invalidating the bar flags.
 function matchingFlow(row,flow){
  if(!Number.isFinite(flow?.mainInflow))return false;
+ // Rounded r0 ratios depend on the same independent turnover at publication and reload.
+ if(flow.flowBasisYuan!=null&&(!Number.isFinite(row.amount)||row.amount<=0||
+    flow.flowBasisYuan!==row.amount||Math.abs(flow.mainInflow)/row.amount>=5e-9))return false;
  if(row.price==null)return true;
  return Number.isFinite(row.price)&&row.price>0&&flow.flowClose===row.price;
 }
+function flowFields(flow){
+ const {mainInflow,flowSource,flowKnownAt,flowClose,flowBasisYuan}=flow;
+ return {mainInflow,flowSource,flowKnownAt,...(flowClose==null?{}:{flowClose}),...(flowBasisYuan==null?{}:{flowBasisYuan})};
+}
 function reconcileFlow(row){
  if(!Number.isFinite(row.mainInflow)||matchingFlow(row,row))return row;
- const {mainInflow,flowSource,flowKnownAt,flowClose,...other}=row;
+ const {mainInflow,flowSource,flowKnownAt,flowClose,flowBasisYuan,...other}=row;
  return other;
 }
 // The collector has already reconciled the dated supplier batches. Share one complete
@@ -214,7 +221,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
           ]);
           const same=(x,time)=>x?.day===day&&x.code===row.code&&Number.isSafeInteger(x[time])&&x[time]>=Date.parse(day+'T15:00:00+08:00')&&x[time]<=clock();
           const f=flow.value,b=flags.value,fields={};
-          if(same(f,'flowKnownAt')&&matchingFlow(row,f)&&f.flowSource)Object.assign(fields,{mainInflow:f.mainInflow,flowSource:f.flowSource,flowKnownAt:f.flowKnownAt,...(f.flowClose!=null?{flowClose:f.flowClose}:{})});
+          if(same(f,'flowKnownAt')&&matchingFlow(row,f)&&f.flowSource)Object.assign(fields,flowFields(f));
           if(same(b,'barKnownAt')&&typeof b.aboveMa5==='boolean'&&typeof b.breakHigh==='boolean'&&b.barSource)Object.assign(fields,{aboveMa5:b.aboveMa5,breakHigh:b.breakHigh,barSource:b.barSource,barKnownAt:b.barKnownAt});
           if(Object.keys(fields).length)writes.set(row.code,fields);
         }));
@@ -228,7 +235,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
           // A replica may have loaded a newer durable projection while these
           // provider requests were pending. Compare each independent group.
           if(incoming.flowKnownAt&&matchingFlow(row,incoming)&&(!Number.isSafeInteger(row.flowKnownAt)||incoming.flowKnownAt>row.flowKnownAt))
-            Object.assign(fields,{mainInflow:incoming.mainInflow,flowSource:incoming.flowSource,flowKnownAt:incoming.flowKnownAt,...(incoming.flowClose!=null?{flowClose:incoming.flowClose}:{})});
+            Object.assign(fields,flowFields(incoming));
           if(incoming.barKnownAt&&(!Number.isSafeInteger(row.barKnownAt)||incoming.barKnownAt>row.barKnownAt))
             Object.assign(fields,{aboveMa5:incoming.aboveMa5,breakHigh:incoming.breakHigh,barSource:incoming.barSource,barKnownAt:incoming.barKnownAt});
           if(!Object.keys(fields).length)return row;

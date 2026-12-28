@@ -28,7 +28,7 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
    const {raw,status}=await request(url,{timeoutMs:6500,maxBytes:256*1024});
    if(status!==undefined&&status!==200)continue;
    const data=JSON.parse(raw.toString('utf8'));
-   let amount,price,layers;
+   let amount,price,layers,flowBasisYuan;
    if(url===east){
     if(data.rc!==0||data.data?.code!==code||String(data.data.market)!==exchange||
        !Array.isArray(data.data.klines)||!historyRowsMatch(code,'eastmoney',[data,data.data]))continue;
@@ -54,6 +54,7 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
       const digits=Math.max(8,String(row.r0_ratio).split('.')[1]?.length??0);
       if(ratio!==0||!Number.isFinite(expectedAmountYuan)||expectedAmountYuan<=0||expectedAmountYuan>1e14||
          Math.abs(amount)/expectedAmountYuan>=0.5*10**-digits)continue;
+      flowBasisYuan=expectedAmountYuan;
      }
     }
    }
@@ -62,7 +63,7 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
    if(!Number.isSafeInteger(flowKnownAt)||flowKnownAt<startedAt)return null;
    const receipt=dailyFlowReceipt(layers,{day,provider:url===east?'eastmoney':'sina',code,amount,receivedAt:flowKnownAt});
    if(!receipt||receipt.partial)continue;
-   return {code,day,mainInflow:amount,flowSource:provider,flowKnownAt,...(price>0?{flowClose:price}:{})};
+   return {code,day,mainInflow:amount,flowSource:provider,flowKnownAt,...(flowBasisYuan?{flowBasisYuan}:{}),...(price>0?{flowClose:price}:{})};
   }catch{/* Retry the independent domestic source. */}
  }
  return null;
