@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: 47.b/c candidate admission: historical same-type only, labels mature-known, no score
+ok 1 - 47.b/c candidate admission: historical same-type only, labels mature-known, no score
+  ---
+  duration_ms: 3.892599
+  type: 'test'
+  ...
+# Subtest: 19.a/20.a/09.i rotation: leader change, entered/left top, absence is unknown not a fall
+ok 2 - 19.a/20.a/09.i rotation: leader change, entered/left top, absence is unknown not a fall
+  ---
+  duration_ms: 1.43281
+  type: 'test'
+  ...
+# Subtest: 25.a/26.a transitions: unknown breaks dwell, first regime left-censored
+ok 3 - 25.a/26.a transitions: unknown breaks dwell, first regime left-censored
+  ---
+  duration_ms: 0.674568
+  type: 'test'
+  ...
+# Subtest: 30 recovery order: QS thresholds, confirmation, gap unknown, funds explicit unknown
+ok 4 - 30 recovery order: QS thresholds, confirmation, gap unknown, funds explicit unknown
+  ---
+  duration_ms: 10.420736
+  type: 'test'
+  ...
+# Subtest: 27/28/31/51 matrix: unknown cells, not-wired cannot observe, fair gate needs identical basis
+ok 5 - 27/28/31/51 matrix: unknown cells, not-wired cannot observe, fair gate needs identical basis
+  ---
+  duration_ms: 3.210129
+  type: 'test'
+  ...
+# Subtest: 48/49 ablation gate: same-basis + QS floors + significance, else descriptive/unknown
+ok 6 - 48/49 ablation gate: same-basis + QS floors + significance, else descriptive/unknown
+  ---
+  duration_ms: 0.796128
+  type: 'test'
+  ...
+# Subtest: E03 all failures or all successes retain finite empirical group estimates without a 0/0 shrinkage weight
+ok 7 - E03 all failures or all successes retain finite empirical group estimates without a 0/0 shrinkage weight
+  ---
+  duration_ms: 1.172645
+  type: 'test'
+  ...
+# Subtest: F05 stated confidence must match the tabulated Student-t interval and valid civil-date clusters
+ok 8 - F05 stated confidence must match the tabulated Student-t interval and valid civil-date clusters
+  ---
+  duration_ms: 0.842536
+  type: 'test'
+  ...
+# Subtest: F08 one omitted original identity agrees with a separate brute-force mean and ambiguous identities are rejected
+ok 9 - F08 one omitted original identity agrees with a separate brute-force mean and ambiguous identities are rejected
+  ---
+  duration_ms: 0.47984
+  type: 'test'
+  ...
+# Subtest: E07 receipt-date decay rejects normalized non-dates, and explicit weight scale cannot change a finite mean
+ok 10 - E07 receipt-date decay rejects normalized non-dates, and explicit weight scale cannot change a finite mean
+  ---
+  duration_ms: 234.178372
+  type: 'test'
+  ...
+# Subtest: F04 HAC：自相关序列的标准误显著大于独立假设，白噪声两者接近
+ok 11 - F04 HAC：自相关序列的标准误显著大于独立假设，白噪声两者接近
+  ---
+  duration_ms: 5.838904
+  type: 'test'
+  ...
+# Subtest: F05 同日聚类区间以交易日为有效样本量，宽于错误的逐股独立口径
+ok 12 - F05 同日聚类区间以交易日为有效样本量，宽于错误的逐股独立口径
+  ---
+  duration_ms: 1.49385
+  type: 'test'
+  ...
+# Subtest: F01 安慰剂位移：伪事件落在合法交易日、不撞真实事件、缺口如实报告
+ok 13 - F01 安慰剂位移：伪事件落在合法交易日、不撞真实事件、缺口如实报告
+  ---
+  duration_ms: 1.398499
+  type: 'test'
+  ...
+# Subtest: F02 条件内排列：强效应小 p 值；层结构保留；同种子可复现
+ok 14 - F02 条件内排列：强效应小 p 值；层结构保留；同种子可复现
+  ---
+  duration_ms: 78.378646
+  type: 'test'
+  ...
+# Subtest: F08 极端样本影响：单个极端值被识别为结论依赖，正常分布不报集中
+ok 15 - F08 极端样本影响：单个极端值被识别为结论依赖，正常分布不报集中
+  ---
+  duration_ms: 0.515092
+  type: 'test'
+  ...
+# 按分核对名单及费用情景 5886
+# Subtest: 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+ok 16 - 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+  ---
+  duration_ms: 14.555764
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+ok 17 - 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+  ---
+  duration_ms: 0.407894
+  type: 'test'
+  ...
+# Subtest: STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+ok 18 - STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+  ---
+  duration_ms: 2.398298
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+ok 19 - 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+  ---
+  duration_ms: 0.402345
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+ok 20 - 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+  ---
+  duration_ms: 8.073905
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+ok 21 - 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+  ---
+  duration_ms: 0.228418
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3552.869667

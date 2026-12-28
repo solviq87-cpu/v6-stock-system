@@ -1,0 +1,25 @@
+{
+  before: '217ba3b31407a7f538afa48703910afbc74ba069dc6fd7d9a5913e7a2c6ca4ce',
+  after: '96817a7b611e445378fca19dfee83e3dc3ae8b38caadb8f75766c903f348e84d',
+  count: 460,
+  changed: [
+    'src/strategy/research36-observation.js',
+    'src/strategy/research36.js'
+  ]
+}
+✔ 31.b isolated patch changes exactly two source digests and no diagnostic dependency paths (253.316519ms)
+✔ 31.b bollinger daily path reuses observation formula without loosening the receipt gate (39.5851ms)
+✔ 31.b restart daily path reuses observation formula without loosening the receipt gate (22.002383ms)
+✔ 31.b zero prior width and short retest history are unknown, a valid false remains false (0.265492ms)
+✔ 31.a/31.b no archive clocks inferred, candidate signal prefixes cannot see future prices or scores (65.619213ms)
+✔ 51.a/b archive refuses duplicate securities, date shifts and mixed basis (47.829499ms)
+✔ 51.d raw path checks T+1 open, T+5 close, actual fee math, locked prices and missing exits (2.166403ms)
+✔ 27.a/21.b/51.a-d/STR05 regenerate every archived decision, label and comparison (1186.189449ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2887.769679

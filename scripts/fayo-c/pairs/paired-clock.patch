@@ -1,0 +1,50 @@
+diff --git a/V6_BO/src/core/data-kind-paired-evidence.js b/V6_BO/src/core/data-kind-paired-evidence.js
+index 7c3be903..2de37480 100644
+--- a/V6_BO/src/core/data-kind-paired-evidence.js
++++ b/V6_BO/src/core/data-kind-paired-evidence.js
+@@ -3,6 +3,7 @@
+ // Hashes bind bytes to a comparison; they cannot authenticate a provider.
+ // A producer still has to verify the original journal and its revision chain.
+ const {createHash}=require('node:crypto');
++const {flowMetadataOK,flowClocksOK}=require('./market-evidence-quality');
+ const sourceIds=Object.freeze({funds:'49.b',sector:'49.c',news:'49.d',fundamental:'49.e',knowledge:'49.g'});
+ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const fingerprint=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+@@ -17,7 +18,9 @@ const qualityPct=(forecast,actual)=>(10000-(forecast-100*Number(actual))**2)/100
+ function sourceValid(kind,e,cutoff){
+  switch(kind){
+  case 'funds':
+-  return e.unit==='CNY'&&e.scope==='stock'&&Number.isFinite(e.net)
++  return flowMetadataOK(e,e.source)&&flowClocksOK(e,e.recordedAt,e.tradeDate)
++   &&(e.fundsTradeDate==null||e.fundsTradeDate===e.tradeDate)
++   &&e.unit==='CNY'&&e.scope==='stock'&&Number.isFinite(e.net)
+    &&e.knownAt>=at(e.tradeDate,'00:00')&&(e.currency==null||e.currency==='CNY')
+    &&['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'].every(k=>e[k]==null||e[k]===e.net);
+  case 'sector':
+@@ -54,10 +57,14 @@ function matchesHorizon(arm,pair,seen,asOf){
+  const key=JSON.stringify(['calendar',exchange,asOf]);
+  if(!seen.has(key)){
+   const schedule=readResearchCalendar({symbol:pair.symbol,asOf});
+-  seen.set(key,schedule?.status==='available'?new Map(schedule.tradeDates.map((day,i)=>[day,i])):null);
++  const dates=schedule?.status==='available'?schedule.tradeDates:[];
++  seen.set(key,new Map(dates.map((day,i)=>[day,{i,next:dates[i+1]}])));
+  }
+  const index=seen.get(key),start=index?.get(pair.signalDate);
+- return Number.isInteger(start)&&index.get(pair.targetDate)===start+arm.horizonDays;
++ // A T+h forecast cannot include trading from inside its own outcome
++ // window. Use the next session on this exchange, not a calendar-day offset.
++ return !!start?.next && index.get(pair.targetDate)?.i===start.i+arm.horizonDays &&
++   pair.cutoff<at(start.next,'09:30');
+ }
+ function validSourcePair(arm,pair,seen,asOf=pair.outcomeKnownAt){
+  const {evidence:e,quality:q,cutoff}=pair;
+@@ -71,6 +78,9 @@ function validSourcePair(arm,pair,seen,asOf=pair.outcomeKnownAt){
+   ||!Number.isSafeInteger(e.revision)||e.revision<1||!fingerprint(e.sourceHash)
+   ||['firstKnownAt','receivedAt','availableAt','validFrom']
+     .some(k=>e[k]!=null&&(!stamp(e[k])||e[k]>cutoff))
++  ||['publishedAt','quoteAt'].some(k=>e[k]!=null&&(!stamp(e[k])||e[k]>e.knownAt))
++  ||!flowClocksOK(e,e.recordedAt)
++  ||e.validUntil!=null&&(!stamp(e.validUntil)||e.validUntil<=cutoff)
+   ||e.firstKnownAt>e.knownAt||e.receivedAt>e.recordedAt
+   ||['status','evidenceStatus','mode'].some(k=>typeof e[k]==='string'&&
+      /^(withdrawn|conflict|conflicting|retracted|superseded|invalidated|expired|revoked|simulated|synthetic|fixture|mock)$/i.test(e[k].trim()))
