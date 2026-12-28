@@ -1,0 +1,20 @@
+[
+  ["server.js", "60d54feeac4a62396932b8b4bc20016eb1dd0f1c567533bcedd2d2dc7f0b3b52", "8a1c7ec47fec47cf6b685c6939df627ea13dc3e93a09c32b8a5290dd131e7431", "保留原十四条入口位置。日线选择、扫描、三个池和状态按原版回执复核到期，模型分段写入重验数据身份。私密适配器在构造网络请求前复查授权与时间，模拟撮合在报价投影前拒收错误原件。未开启实发。"],
+  ["src/core/corporate-settlements.js", "3cfe9cbbc0678e027613bbf63d9279f3d315eb1d1cf4b862cd4c4f3f572c95dc", "9f40d986853f3029833936a3f95820ead975d8a83c726fad778ff565531108cf", "按来源明细和权益事件编号区分入账，逐笔核对可知时间，暂存现金与持仓变化，整批通过才生效。"],
+  ["src/core/decision-market-input.js", "142d17b484ea68713d5e6a736696cfc7c84618c07c0a6cd8fe7b541d385c5f13", "13624f9b88d91a5160527fa3ed39a573d366aff0f1bc070cc29b88c6fe142bb3", "原市场输入判断补读观测、发布时间和源端时钟，保持原触发条件。"],
+  ["src/core/historical-market-receipt.js", null, "02bbd85494afa688221503ca4098209929affbb3ddc35492b57527dda133268b", "新增共用历史回执校验，识别撤回、冲突及晚于采集或原声明的可知时间。保留迟到补录扫描分类，旧无采集批次的未知前收由开盘条件按订单拒绝。"],
+  ["src/core/kline-source-continuity.js", "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5", "196ea0539faa1116e5c337d7167149a9701f4e3b5f4ca6a8a0bc33d1eb24a19a", "日线研究适配前同时核对快照和逐根行情的嵌套凭据，原观察、终值与日期规则继续执行。"],
+  ["src/core/paper-fill-evidence.js", "7652bf507249bdd825ad3a78f26f3031eba677b4290be1e423bbb54bfcfb6c4e", "13ecd9a6e167d3eed36c776fbed79401a49d746ff700de40285a354c6ad92b53", "按原价时钟、交易状态、未复权口径与成交量单位检查所有附带声明。通知禁用与模拟成交资格独立。"],
+  ["src/core/pick-producer-freeze.js", "cc19ce0f398a1489eb556d0bd71d3ae3579a90b45adaa28a0fdc75884482e314", "2e2f1f9ee12f2bde6a7f7c7d919eb6a2442f4c0549494a877245b9382c013a9e", "在入选原件、事后回读和任务登记复核同一版本、证券及来源。旧无效记录保留原状态但不得进入回验。"],
+  ["src/core/recommendation-evidence-review.js", "36422b22ecc9b0b7b32de0b6dc763b68e714822a00dc1f8f8c286e51a47148bf", "a8706dcc363aa14b8d7276671f5ded9bae378957eb5e9135d6978a88a1f10570", "在原发布时验证证券、报价、日线来源及时间，当前池另按展示时限校验。历史重放按原发生时刻，不用今天重判当时到期。"],
+  ["src/core/strategy-health-monitor.js", "cd4bd78a19ce9593fac7743a7f6d461b87547a3c2f9e795967972f84680555ec", "c03488bbe8c203e3802defac1ff95afe9fc0e8d70da7a26b05776279f9b29768", "原始入选无法核实的行归入未验证，保留原存档条目且不参与有效策略样本。"],
+  ["src/core/strategy-match-history.js", "d7295f8faba074a1b47a936b7fa351dfb288b5a766e0c2e0e8bc837d017f4eb8", "39bfeba56c91ac4372d173b7eae57b251689321ca479f8d1636f85a7a8542463", "命中库回读改为逐条核实生产入选原证据和交易日，不足时保留缺口，拒绝跨代游标。"],
+  ["src/server/research-disk-operations.js", "ab3e2249ad3ba884992c0987ff5fe5e0ba095a72b38fec12bdfa6cccb4ba700c", "ef498f167e9d828647d5367b546c20631aee297129daecc8d8fd6e714eb00453", "将原缓存的证券、交易日、复权和状态冲突拒绝提前至裁剪快照元数据之前。"],
+  ["src/strategy/cached-kline-adapter.js", "d58f2cfffec2270a6f8c42a49383228a380cbbbb24c267407c789286c35e8e5b", "e6ab2ccb4c6186c6b074e7df19882ac187e3dc7c7ae481943fb7d2f85a271f35", "适配前按原始采集时间核上层及逐根元数据，保留前复权图表和未复权账本的原边界。"],
+  ["src/strategy/kline-bar-validation.js", "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17", "8428e4ba301566a35c414507020e8819d09cec8bda2ec3551a09ae2210289bb6", "复用交易所代码别名校验嵌套归属，校验逐根日期、复权和状态可知时间。只检查本次回放实际使用的区间。"],
+  ["src/strategy/persistent-research-cache.js", "dbf89d581d43a8bcb2f9c65db4b914eada85cd10e4582e48cb8a630141d29cf8", "1aa28e1e6c74996be214b7bc143909c0a25fafc9ccaf11f0658bacc378116d9e", "落盘前校验会被投影省略的原始字段，拒绝时保留上次健康文件原字节。"],
+  ["src/strategy/position-ledger-backtest.js", "03dc0719fc59b9c22fa16980a333117957f07773bb39570fe616007d7354a724", "de6b0603efa3c2cb541717b250f5fad348315d0947489626e76540f56a65790e", "原逐日对齐后、任何候选或交易执行前，复验同区间历史原始凭据。无更改费率或风险约束。"],
+  ["src/strategy/research-upload-validator.js", "d659a1ea3da6d6334dc35ece38d915b5d97dfaed1156034858727cd925555396", "941d5b38b379537446ab903631ee5018f9ab36e1a7874d7845689aa27c968d45", "两个原上传接口共同检查整批、个股及逐根可见性和证券归属。严格账本继续要求开盘时已知的证券状态和当日收盘可知。"],
+  ["src/strategy/research-v2-position-ledger-backtest.js", "3703a337593eacb091cfdb5c70ac1668e3ad1571f36d04b183fe1f1b07f48323", "52775cf196d40b31abf867897a78e0e8f7d14e06be4f2a84693ed3aa61bd7a06", "第二套账本使用相同来源门禁，保持独立的限价、容量、费用及持仓计算。"],
+  ["ztpre.js", "58f7fbd013051720f101266180e8970e51d31bec2e46d89f20ddc3aa0606a5b6", "a114535d369d354ca6b4489323d0f97e0b7973f9b235731922c7df5b3d71c551", "模型入库原子改名前再核验日线原件，撤回时保留样本和原游标，恢复时按原批补齐。"]
+]
