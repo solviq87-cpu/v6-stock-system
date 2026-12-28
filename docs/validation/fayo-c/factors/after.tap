@@ -1,0 +1,315 @@
+Node v24.22.3
+8436763771ee205c0a63b49e9586458df0b6cfbaeedfba4cb8e72c35fba99118  V6_BO/src/core/wb129-research-evidence.cjs
+733103918f64c80fbf5780b6063b95e98956493ab0f708a6898d79d76c8fa92f  scripts/fayo-c/factors/training.patch
+patching file V6_BO/src/core/wb129-research-evidence.cjs
+ce8ffb270f8f7b9118e2b015aa6788d948103ff8a3c0a1fa119224eae91b7679  V6_BO/src/core/wb129-research-evidence.cjs
+TAP version 13
+# Subtest: 反例1：原生有害调整（negative-ic-evidence）不得被自动预注册重新加仓
+ok 1 - 反例1：原生有害调整（negative-ic-evidence）不得被自动预注册重新加仓
+  ---
+  duration_ms: 9.250756
+  type: 'test'
+  ...
+# Subtest: 反例2：无残差IC的不可比证据不得当作有效覆盖或填零放行
+ok 2 - 反例2：无残差IC的不可比证据不得当作有效覆盖或填零放行
+  ---
+  duration_ms: 1.732273
+  type: 'test'
+  ...
+# Subtest: 反例3：伪造 blocksPromotion 或嵌套 factors 不能绕过独立门禁
+ok 3 - 反例3：伪造 blocksPromotion 或嵌套 factors 不能绕过独立门禁
+  ---
+  duration_ms: 2.470775
+  type: 'test'
+  ...
+# Subtest: 正例：原生通过的反事实IC门禁保持原有有界候选、预注册与只读边界
+ok 4 - 正例：原生通过的反事实IC门禁保持原有有界候选、预注册与只读边界
+  ---
+  duration_ms: 21.288065
+  type: 'test'
+  ...
+# Subtest: fifteen independent training days identify near identical positive factors and suppress weaker uplift
+ok 5 - fifteen independent training days identify near identical positive factors and suppress weaker uplift
+  ---
+  duration_ms: 7.503452
+  type: 'test'
+  ...
+# Subtest: strong inverse relationship is reported but never automatically pruned
+ok 6 - strong inverse relationship is reported but never automatically pruned
+  ---
+  duration_ms: 4.431206
+  type: 'test'
+  ...
+# Subtest: opposing predictive IC signs prevent automatic suppression even for identical scores
+ok 7 - opposing predictive IC signs prevent automatic suppression even for identical scores
+  ---
+  duration_ms: 0.544065
+  type: 'test'
+  ...
+# Subtest: correlation spike in a single week cannot pass the whole training-period gate
+ok 8 - correlation spike in a single week cannot pass the whole training-period gate
+  ---
+  duration_ms: 0.726475
+  type: 'test'
+  ...
+# Subtest: too few days or flat scores cannot be called independent correlation evidence
+ok 9 - too few days or flat scores cannot be called independent correlation evidence
+  ---
+  duration_ms: 2.41348
+  type: 'test'
+  ...
+# Subtest: missing frozen scores and duplicate training days fail closed
+ok 10 - missing frozen scores and duplicate training days fail closed
+  ---
+  duration_ms: 1.836507
+  type: 'test'
+  ...
+# Subtest: same redundant cluster chooses strongest reliable member deterministically across id order
+ok 11 - same redundant cluster chooses strongest reliable member deterministically across id order
+  ---
+  duration_ms: 3.597983
+  type: 'test'
+  ...
+# Subtest: redundancy uses valid strictly chronological training days before computing correlation
+ok 12 - redundancy uses valid strictly chronological training days before computing correlation
+  ---
+  duration_ms: 1.451427
+  type: 'test'
+  ...
+# Subtest: declared cross-section security identity must be complete and unique, with market separation
+ok 13 - declared cross-section security identity must be complete and unique, with market separation
+  ---
+  duration_ms: 2.944417
+  type: 'test'
+  ...
+# Subtest: correlation rejects nonfinite inputs and suppression never coerces malformed IC
+ok 14 - correlation rejects nonfinite inputs and suppression never coerces malformed IC
+  ---
+  duration_ms: 4.082381
+  type: 'test'
+  ...
+# Subtest: F47.4 exact frozen duplicate values are retained apart from rank correlation and do not add a suppression rule
+ok 15 - F47.4 exact frozen duplicate values are retained apart from rank correlation and do not add a suppression rule
+  ---
+  duration_ms: 1.104625
+  type: 'test'
+  ...
+# Subtest: F47.4 flat equal values remain recorded without fabricating rank correlation, short history unknown
+ok 16 - F47.4 flat equal values remain recorded without fabricating rank correlation, short history unknown
+  ---
+  duration_ms: 1.176731
+  type: 'test'
+  ...
+# Subtest: fixed horizon is visible on the existing business section, without rewriting the archived ledger
+ok 17 - fixed horizon is visible on the existing business section, without rewriting the archived ledger
+  ---
+  duration_ms: 11.326757
+  type: 'test'
+  ...
+# Subtest: a late or incomplete bar never enters the factor prefix; dated declarations remain distinguishable
+ok 18 - a late or incomplete bar never enters the factor prefix; dated declarations remain distinguishable
+  ---
+  duration_ms: 72.748642
+  type: 'test'
+  ...
+# Subtest: Top K is selected from frozen features, not the rows that retained future labels
+ok 19 - Top K is selected from frozen features, not the rows that retained future labels
+  ---
+  duration_ms: 2700.711812
+  type: 'test'
+  ...
+# Subtest: both default taskbook readers and the original-ID result advertise the same full-term paper ledger
+ok 20 - both default taskbook readers and the original-ID result advertise the same full-term paper ledger
+  ---
+  duration_ms: 10699.320124
+  type: 'test'
+  ...
+# Subtest: overfitting intervals follow the candidate column and never substitute zero for missing evidence
+ok 21 - overfitting intervals follow the candidate column and never substitute zero for missing evidence
+  ---
+  duration_ms: 1093.106177
+  type: 'test'
+  ...
+# Subtest: an untradeable daily bar cannot fill a paper order or erase an open position
+ok 22 - an untradeable daily bar cannot fill a paper order or erase an open position
+  ---
+  duration_ms: 5248.902255
+  type: 'test'
+  ...
+# Subtest: paper stress keeps unpriced positions unknown without erasing later valid marks
+ok 23 - paper stress keeps unpriced positions unknown without erasing later valid marks
+  ---
+  duration_ms: 4.014721
+  type: 'test'
+  ...
+# Subtest: paper stress reprices both closed legs and keeps open buy fees out of realized P&L
+ok 24 - paper stress reprices both closed legs and keeps open buy fees out of realized P&L
+  ---
+  duration_ms: 2.08618
+  type: 'test'
+  ...
+# Subtest: fixed horizon uses the ledger bar identity for every later window, including duplicate dates
+ok 25 - fixed horizon uses the ledger bar identity for every later window, including duplicate dates
+  ---
+  duration_ms: 2534.439996
+  type: 'test'
+  ...
+# Subtest: paper summary refuses incomplete, duplicated or mismatched details on the existing read routes
+ok 26 - paper summary refuses incomplete, duplicated or mismatched details on the existing read routes
+  ---
+  duration_ms: 232.781522
+  type: 'test'
+  ...
+# Subtest: FN093 requires reported CNY for every return, without erasing other factors
+ok 27 - FN093 requires reported CNY for every return, without erasing other factors
+  ---
+  duration_ms: 81.550647
+  type: 'test'
+  ...
+# Subtest: WB129 label stops at the first unavailable close and does not change the frozen signal
+ok 28 - WB129 label stops at the first unavailable close and does not change the frozen signal
+  ---
+  duration_ms: 1612.938317
+  type: 'test'
+  ...
+# Subtest: WB129 labels admit the receipt boundary in UTC and date a cross section by its last receipt
+ok 29 - WB129 labels admit the receipt boundary in UTC and date a cross section by its last receipt
+  ---
+  duration_ms: 168.387428
+  type: 'test'
+  ...
+# Subtest: STR08 keeps a fixed proxy denominator across a delayed close and its successor
+ok 30 - STR08 keeps a fixed proxy denominator across a delayed close and its successor
+  ---
+  duration_ms: 260.007128
+  type: 'test'
+  ...
+# Subtest: 因子独立公式/单位/来源与真实档案绑定，缺真实成交额不得补造
+ok 31 - 因子独立公式/单位/来源与真实档案绑定，缺真实成交额不得补造
+  ---
+  duration_ms: 6.555479
+  type: 'test'
+  ...
+# Subtest: 逐日截面 RankIC 与成熟标签：与 WB128 原验证运行时独立复算逐因子一致
+ok 32 - 逐日截面 RankIC 与成熟标签：与 WB128 原验证运行时独立复算逐因子一致
+  ---
+  duration_ms: 3504.280929
+  type: 'test'
+  ...
+# Subtest: 缺 IC 不补 0、样本不足不当中性、多期限未成熟标签单列
+ok 33 - 缺 IC 不补 0、样本不足不当中性、多期限未成熟标签单列
+  ---
+  duration_ms: 94.167434
+  type: 'test'
+  ...
+# Subtest: 未来算子正控制必须被捕捉：全量/截断前缀对比、有限掩码与逐格误差
+ok 34 - 未来算子正控制必须被捕捉：全量/截断前缀对比、有限掩码与逐格误差
+  ---
+  duration_ms: 206.060228
+  type: 'test'
+  ...
+# Subtest: 当日可知前缀负控制：真实面板输入末日恒等于截面日，且有限值不来自未来
+ok 35 - 当日可知前缀负控制：真实面板输入末日恒等于截面日，且有限值不来自未来
+  ---
+  duration_ms: 1445.912607
+  type: 'test'
+  ...
+# Subtest: 预注册冻结样本外：训练折内拟合、留出未窥视、标签不跨界、原试验预算不变
+ok 36 - 预注册冻结样本外：训练折内拟合、留出未窥视、标签不跨界、原试验预算不变
+  ---
+  duration_ms: 25.976162
+  type: 'test'
+  ...
+# Subtest: 滚动多行情：折宽由真实留出天数与原五期限推导，训练不含折内日、折间不重叠
+ok 37 - 滚动多行情：折宽由真实留出天数与原五期限推导，训练不含折内日、折间不重叠
+  ---
+  duration_ms: 0.339072
+  type: 'test'
+  ...
+# Subtest: 去同义消融与残差 IC：原冗余模块真实返回、训练折内拟合、共线噪音不作证据
+ok 38 - 去同义消融与残差 IC：原冗余模块真实返回、训练折内拟合、共线噪音不作证据
+  ---
+  duration_ms: 0.436887
+  type: 'test'
+  ...
+# Subtest: 消融净收益：原边际贡献模块真实判定、四变体对照、标签跨度 purge 不补 0
+ok 39 - 消融净收益：原边际贡献模块真实判定、四变体对照、标签跨度 purge 不补 0
+  ---
+  duration_ms: 1164.891837
+  type: 'test'
+  ...
+# Subtest: 成本压力及回撤：原账本整数分费用公式重算，压力单调、零成交不记收益
+ok 40 - 成本压力及回撤：原账本整数分费用公式重算，压力单调、零成交不记收益
+  ---
+  duration_ms: 0.589973
+  type: 'test'
+  ...
+# Subtest: 稳定性、多市场阶段与防过拟合：原统计模块真实返回，无自报通过
+ok 41 - 稳定性、多市场阶段与防过拟合：原统计模块真实返回，无自报通过
+  ---
+  duration_ms: 0.389396
+  type: 'test'
+  ...
+# Subtest: 16 策略家族/64 候选目录按原文件择优复用，六形态/十四条件/36规则/22池完整保留
+ok 42 - 16 策略家族/64 候选目录按原文件择优复用，六形态/十四条件/36规则/22池完整保留
+  ---
+  duration_ms: 1550.941265
+  type: 'test'
+  ...
+# Subtest: 缺数据拒绝准入：真实总市值/成交额缺项不补造，趋势不追高与风险优先保留
+ok 43 - 缺数据拒绝准入：真实总市值/成交额缺项不补造，趋势不追高与风险优先保留
+  ---
+  duration_ms: 23.07837
+  type: 'test'
+  ...
+# Subtest: 独立增量增益未证实不晋级，且正控制/过拟合/稳定性/消融共同裁定
+ok 44 - 独立增量增益未证实不晋级，且正控制/过拟合/稳定性/消融共同裁定
+  ---
+  duration_ms: 0.146948
+  type: 'test'
+  ...
+# Subtest: 纯函数确定性：同一真实档案两次因果审计逐格一致，不写盘不联网
+ok 45 - 纯函数确定性：同一真实档案两次因果审计逐格一致，不写盘不联网
+  ---
+  duration_ms: 130.30841
+  type: 'test'
+  ...
+# Subtest: STR08 · 输入不足一个收益窗口时，训练天数不得从序列尾部倒数
+ok 46 - STR08 · 输入不足一个收益窗口时，训练天数不得从序列尾部倒数
+  ---
+  duration_ms: 129.004016
+  type: 'test'
+  ...
+# Subtest: 48.c/e · T+5 仅 10 个已成熟日不够 15 日净化下限，恰有 15 日可用
+ok 47 - 48.c/e · T+5 仅 10 个已成熟日不够 15 日净化下限，恰有 15 日可用
+  ---
+  duration_ms: 427.367926
+  type: 'test'
+  ...
+# Subtest: STR08 · 修改跨界标签的可用性不得改变净化资格、方向和权重
+ok 48 - STR08 · 修改跨界标签的可用性不得改变净化资格、方向和权重
+  ---
+  duration_ms: 297.767176
+  type: 'test'
+  ...
+# Subtest: STR08 · 时间错位、延后收到、缺钟和非有限值的标签均不能进入拟合或滚动折
+ok 49 - STR08 · 时间错位、延后收到、缺钟和非有限值的标签均不能进入拟合或滚动折
+  ---
+  duration_ms: 897.928576
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 折间不得复用在更晚前缀拟合的净化判据
+ok 50 - 48.c/e · 折间不得复用在更晚前缀拟合的净化判据
+  ---
+  duration_ms: 37.063777
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24434.296242
