@@ -1,0 +1,50 @@
+[
+  {
+    "id": "/api/strategy/dashboard",
+    "status": 200,
+    "digest": "3c5e52f4a429c6d7048d89335c25fe58c0c493711bb1ecc20a8ac8d183b3a94b",
+    "bytes": 542
+  },
+  {
+    "id": "/api/risk-workbench",
+    "status": 200,
+    "digest": "f05edd5a1f1a3e01d9ca788c5f8a16244f0bf51e10c1dde6485d20b1c80bd61a",
+    "bytes": 51677
+  },
+  {
+    "id": "/api/research/agent-status",
+    "status": 200,
+    "digest": "e4f042775089df91dcf3b1a908b276b0c16ddb0017cac78d5b01e8a1e003caae",
+    "bytes": 2496
+  },
+  {
+    "id": "/api/learn-status",
+    "status": 200,
+    "digest": "8323fd3a0f3b75dd539658239ef184939887c99c771c2af0682b4111f89100e9",
+    "bytes": 1332
+  },
+  {
+    "id": "/api/lock/devices",
+    "status": 200,
+    "digest": "3f0a82bf08da3101c069d81882586b6e9d4b6bf49736cb24b04525b4259830d6",
+    "bytes": 876
+  },
+  {
+    "id": "/api/quant-picks?board=all&max=50",
+    "status": 200,
+    "digest": "9245a749905d3ca1875b5cac887ee45bab9fa6cd214ec2728f7d62a14cb5cffd",
+    "bytes": 1106
+  },
+  {
+    "id": "/api/paper/ledger",
+    "status": 200,
+    "digest": "a1aa44aa1eb025ac713189e8b157b3463ef4d7d37fdb929402ea0c506cf3f7ab",
+    "bytes": 2510
+  },
+  {
+    "id": "/api/state",
+    "status": 200,
+    "digest": "9a5f5f7b99d5be51b26936d5eb62a4f80c5de3765a1685b1a4768da6e53b1e39",
+    "bytes": 100342
+  }
+]

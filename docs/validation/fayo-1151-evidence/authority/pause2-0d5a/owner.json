@@ -1,0 +1,49 @@
+[
+  {
+    "event": "devices-menu",
+    "at": 1798440670717,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "ready",
+    "at": 1798440671162,
+    "width": 1440,
+    "paused": true
+  },
+  {
+    "event": "held",
+    "at": 1798440672190,
+    "count": 8
+  },
+  {
+    "event": "late",
+    "at": 1798440672320,
+    "shown": [],
+    "events": 8,
+    "keys": 1,
+    "trigger": 403
+  },
+  {
+    "event": "retired",
+    "at": 1798440689861,
+    "elapsed": 17524,
+    "privateRows": 2,
+    "oldSession": true,
+    "visibleLogin": 0
+  },
+  {
+    "event": "stopped",
+    "at": 1798440716161,
+    "type": "TimeoutError",
+    "reason": "Locator.click: Timeout 22000ms exceeded.",
+    "loc": [
+      17876,
+      115,
+      165,
+      593,
+      76,
+      632
+    ]
+  }
+]

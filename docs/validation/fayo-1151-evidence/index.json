@@ -3502,6 +3502,30 @@
         }
       ]
     },
+    "SYS23": {
+      "原验收标准": "重启后通知防重、防错收件人与补偿",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "255869e8152df1cc2414d46afc5b51a30d692410",
+      "验证对象": "255869e8152df1cc2414d46afc5b51a30d692410",
+      "实测": "异步核验前未锁定原收件身份。改通道、同毫秒改通道、撤权恢复和重绑四组旧事件误入隔离出口。现在复用原身份和私密通道版本，入队及实际出口均复核。11 场景覆盖 32 个独立进程，含重启及 30001ms 后仍为未确认、不自动重发。8 组账户对照与 114/114 关联回归通过。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/notify-restart/run.sh",
+        "docs/validation/fayo-1151-evidence/notify-restart/regress.sh",
+        "docs/validation/fayo-1151-evidence/notify-restart/probe.cjs",
+        "docs/validation/fayo-1151-evidence/notify-restart/account.cjs",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/before.ndjson",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/after.ndjson",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/account-before.log.gz",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/account-post.log.gz",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/final.tap.gz",
+        "docs/validation/fayo-1151-evidence/notify-restart/integrated/node.log.gz"
+      ],
+      "仍缺条件": "需同一真实事件及所有者设备的原始接收凭据。禁止实发，本批不作送达签收。",
+      "适用范围": "使用隔离原账本、原调度和重启流程。出网前替换为本地接收计数，仅证明授权和防重。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/notify-restart/run.sh V6_BO /tmp/fayo-sys23 after"
+      ]
+    },
     "SYS29": {
       "原验收标准": "模拟盘仓位、风控、成交限制及资金守恒",
       "原条件定位": "架构13项、恢复、复用审查及遗留",
@@ -4354,6 +4378,71 @@
       "复核": [
         "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
         "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "权限受限 · 全链路异常传播与恢复验证",
+          "原条件定位": "8种状态与恢复",
+          "修复提交": "45c6423380898e64d533f9f7177a744337b342b5",
+          "验证对象": "45c6423380898e64d533f9f7177a744337b342b5",
+          "实测": "原 0d5a68e5 载荷，设备被撤销后 99 个受保护路径 120 种方法在立即、服务重启、重新恢复三轮均 403、禁缓存且无业务键。前后各 15 个有效入口可读。原正常刷新 390 宽 1920ms 清场，暂停行情的 1440 宽 17524ms 仍留两行设备。修后暂停只保留身份核验。390/1440 宽分别 5607/5737ms 自动清场，暂停段各只读两次身份。每端原市场、选股、策略、风险、模拟、研究、学习、设备 8 个真实 200 回包仅延缓交付，遇 403 后全部 AbortError，原内容未回流。独立恢复后各 8 个入口均可重读，6 个公开身份入口的空请求均无授权。关联 40/40，既有 360/1440 页面对照通过。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/authority/auth.py",
+            "docs/validation/fayo-1151-evidence/authority/run.py",
+            "docs/validation/fayo-1151-evidence/authority/transition.py",
+            "docs/validation/fayo-1151-evidence/authority/transition-probe1.py",
+            "docs/validation/fayo-1151-evidence/authority/flows.py",
+            "docs/validation/fayo-1151-evidence/authority/flows-initial.py",
+            "docs/validation/fayo-1151-evidence/authority/routes.json",
+            "docs/validation/fayo-1151-evidence/authority/build.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/existing-live.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/session.tap.gz",
+            "docs/validation/fayo-1151-evidence/authority/host/run",
+            "docs/validation/fayo-1151-evidence/authority/host/exercise.sh",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/allowed.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/denied.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/restart.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/restored.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a/still-denied.json",
+            "docs/validation/fayo-1151-evidence/authority/auth0d5a.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a/bootstrap.json",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a/held.json",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a/late.json",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a/recovered.json",
+            "docs/validation/fayo-1151-evidence/authority/active2-0d5a.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/pause2-0d5a/held.json",
+            "docs/validation/fayo-1151-evidence/authority/pause2-0d5a/late.json",
+            "docs/validation/fayo-1151-evidence/authority/pause2-0d5a/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/pause2-0d5a.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/active3-fixed/bootstrap.json",
+            "docs/validation/fayo-1151-evidence/authority/active3-fixed/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/active3-fixed.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed/held.json",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed/late.json",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed/recovered.json",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed/watched.json",
+            "docs/validation/fayo-1151-evidence/authority/pause3-fixed.log.gz",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/bootstrap.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/held.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/late.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/owner.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/recovered.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed/watched.json",
+            "docs/validation/fayo-1151-evidence/authority/active4-fixed.log.gz",
+            "V6_BO/tests/phoenix-paused-owner.test.mjs",
+            "docs/validation/fayo-1149-development.json"
+          ],
+          "仍缺条件": "限权限传播及恢复，降权旧证及现版等效拒绝由 B 线按本号复核。",
+          "适用范围": "本机断网临时本人账户，Chromium 双宽，Linux 解包同一客户端主机载荷。无 Windows 交互或真机替代。只保存原响应摘要和字节数，私有原图不入公开仓。保留首轮误把 22 位错误码当凭证的中止记录，已核同一 155 字节错误回包的 SHA256。",
+          "复核": [
+            "python3 V6_BO/scripts/build-windows-host-bundle.py --repo \"$PWD\" --sha 45c6423380898e64d533f9f7177a744337b342b5 --output /tmp/fayo-owner.zip",
+            "cd docs/validation/fayo-1151-evidence/authority/host && ARTIFACT=/tmp/fayo-owner.zip TARGET=390 PAUSE=yes SCRIPT=../transition.py bash run mobile && ARTIFACT=/tmp/fayo-owner.zip TARGET=1440 PAUSE=yes SCRIPT=../transition.py bash run desktop",
+            "在 0d5a68e5c25e27a703bfd4ca8259a9928dc54c24 主机包上用相同 run 入口设置 SCRIPT=../run.py 核原 105 路由。"
+          ]
+        }
       ]
     },
     "SITE02": {

@@ -1,0 +1,49 @@
+{
+  "denied": 1,
+  "trigger": 403,
+  "completed": [
+    "/api/strategy/dashboard",
+    "/api/risk-workbench",
+    "/api/research/agent-status",
+    "/api/learn-status",
+    "/api/lock/devices",
+    "/api/quant-picks?board=all&max=50",
+    "/api/paper/ledger",
+    "/api/state"
+  ],
+  "shown": [],
+  "errors": [
+    [
+      "/api/strategy/dashboard",
+      "AbortError"
+    ],
+    [
+      "/api/risk-workbench",
+      "AbortError"
+    ],
+    [
+      "/api/research/agent-status",
+      "AbortError"
+    ],
+    [
+      "/api/learn-status",
+      "AbortError"
+    ],
+    [
+      "/api/lock/devices",
+      "AbortError"
+    ],
+    [
+      "/api/quant-picks?board=all&max=50",
+      "AbortError"
+    ],
+    [
+      "/api/paper/ledger",
+      "AbortError"
+    ],
+    [
+      "/api/state",
+      "AbortError"
+    ]
+  ]
+}
