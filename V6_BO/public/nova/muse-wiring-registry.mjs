@@ -47,9 +47,6 @@ const fieldRoute = field => {
   return { method, path, key: `${method} ${path}` };
 };
 
-const matchesRoute = (route, method, path) =>
-  route.path === path && (route.method === "*" || route.method === method);
-
 const makeIndex = entries => {
   const index = Object.create(null);
   for (const [key, values] of entries) index[key] = freeze([...values]);

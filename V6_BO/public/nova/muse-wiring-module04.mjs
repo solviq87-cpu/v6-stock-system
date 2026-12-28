@@ -15,11 +15,6 @@ const valueOrNull = (value) => isPresent(value) ? value : null;
 const stringOrNull = (value) =>
   typeof value === 'string' ? value : null;
 
-const isScalar = (value) =>
-  typeof value === 'string' ||
-  typeof value === 'boolean' ||
-  (typeof value === 'number' && Number.isFinite(value));
-
 function requestMessage(error) {
   if (error && typeof error === 'object' && 'message' in error) {
     if (error.message && typeof error.message === 'object') {

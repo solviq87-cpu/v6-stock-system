@@ -1,11 +1,11 @@
 import {opportunityRadarPanel} from './opportunity-radar.js';
-import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js';
+import {sectorRoles,roleBadge,recordedRole} from './stock-roles.js';
 // V6 unified financial terminal: presentation only.
 // All figures come from the existing authenticated state and retain their original evidence.
 // No synthetic quotes, trade actions or new backend contracts are introduced here.
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
-import {quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
-import {dashboardBreadthRatio,breadthPercentLabel,newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
+import {quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
+import {dashboardBreadthRatio,breadthPercentLabel,newsRows,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
 import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
 import {createDecisionHome} from './decision-view.mjs';
@@ -20,7 +20,6 @@ import {renderCockpitCenters} from './cockpit-centers.mjs';
 
 const valid = value => typeof value==='number' && Number.isFinite(value);
 const number = value => valid(value)?format(value,0):'—';
-const asDay = value => reviewDate(value)||'交易日待核验';
 const nameOf = row => row?.name||row?.code||'名称待核验';
 function sectorSources(rows,id){
  return rows.length?h('details',{class:'fy-details',id},h('summary',{},'资金来源与时点'),h('ul',{class:'fy-evidence-list'},rows.map(row=>h('li',{},
@@ -46,20 +45,6 @@ function moduleButton(label,view,sub,ctx) {
 }
 function panelTitle(label,key) {
  return [h('span',{class:'fy-reference-panel-icon'},icon(key)),label];
-}
-function quotePreview(row,ctx) {
- const score=observedBadge(row)?.value||'';
- const pct=percent(row.pct);
- const reasons=stockReasons(row).join('；');
- const card=h('button',{type:'button',class:'fy-stock-card fy-reference-candidate','data-code':row.code,
-  'aria-label':'研究 '+nameOf(row),onClick:()=>ctx.selectStock(row.code,row,card)},
-  h('span',{class:'fy-reference-candidate-name'},h('strong',{},nameOf(row)),h('small',{},row.code)),
-  h('span',{class:'fy-reference-candidate-sector',title:reasons||null},row.sector||row.industry||'板块待核验'),
-  h('span',{class:'fy-reference-candidate-score'},score),
-  h('span',{class:'fy-reference-candidate-price '+direction(row.pct)},format(row.price),h('small',{},pct)),
-  h('span',{class:'fy-reference-candidate-link'},'查看 ›'),
-  h('small',{class:'fy-reference-candidate-source',title:quoteLabel(row)},row.poolDay?'结果 '+dayLabel(row.poolDay)+' · ':'',quoteLabel(row)));
- return card;
 }
 function referenceLinks(items,ctx,className) {
  return h('nav',{class:className,'aria-label':'常用研究入口'},items.map(([label,view,sub,symbol])=>

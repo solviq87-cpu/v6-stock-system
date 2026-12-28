@@ -57,7 +57,6 @@ const STOCK_IDS = new Set(['09.a', '09.o', '09.r', '41.c', '41.d',
   '42.b', '44.a', '45.a']);
 const PAIRED_IDS = new Set(['09.p', '45.b', '48.c', '48.e',
   '49.b', '49.e', '49.g']);
-const FAIR_IDS = new Set(['51.a', '51.b', '51.c', '51.d']);
 // statistical=须可信 minSamples 才许给比率/结论；结构性条目
 // （覆盖/异常占比/归因占比/公平）分母本身即结论对象，不设样本门槛。
 const STATISTICAL = new Set(['09.o', '09.p', '41.c', '41.d', '42.b',

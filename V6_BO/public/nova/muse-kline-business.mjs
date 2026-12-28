@@ -26,7 +26,6 @@ export const KLINE_BUSINESS_CONSUMERS=Object.freeze(
   ['patterns6','fourteen','rules36','pools22','radar']);
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-const SIGNAL_AT=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const BAR_END=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // batch91: 形态对不等于真实日历时刻(2026-02-30 99:99:99 此前整档 ok)。
 const validStamp=v=>typeof v==='string'&&BAR_END.test(v)&&

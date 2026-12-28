@@ -2,7 +2,6 @@ import {icon} from './icons.mjs';
 import {emotion,marketAsOf,knowledgeCutoff} from './market.mjs';
 import {mistakeSummary} from './review.mjs';
 import {recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution} from '../market-evidence.js';
-const phase=['冰点','发酵','高潮','分歧','退潮'];
 const round=n=>Math.round(n*100)/100;
 const val=x=>x!=null?Number(x).toLocaleString('en-US',{maximumFractionDigits:2}):'—';
 const safeNumber=x=>typeof x==='number'&&Number.isFinite(x);
