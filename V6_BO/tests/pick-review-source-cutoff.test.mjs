@@ -104,3 +104,29 @@ test('C23 no stale pending day or borrowed evidence can supply a mature zero or 
   assert.deepEqual([second.total,second.mature,second.pending,second.unknown],[1,0,0,1],JSON.stringify(patch));
  }
 });
+
+test('C23 C37 held WB122 prices and WB128 simulated fills preserve all five archived outcome denominators',async()=>{
+ const {createHash}=await import('node:crypto');
+ const {fileURLToPath}=await import('node:url');
+ const {posteriorFiveHorizons}=await import('../src/core/wb129-c03-c37-closure.cjs');
+ const root=fileURLToPath(new URL('../../',import.meta.url));
+ const sha=b=>createHash('sha256').update(b).digest('hex');
+ function archive(name,expected){
+  const original=fs.readFileSync(path.join(root,'docs','validation',name));
+  assert.equal(sha(original),expected);return JSON.parse(original);
+ }
+ const history=archive('fayo-wb122-real-market-input-20261225.json','0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6');
+ const old=archive('fayo-wb128-real-verification-20261226.json','312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5');
+ const bySym=new Map(history.stocks.map(s=>[s.symbol,new Map(s.bars.map(b=>[b.date,b]))]));
+ const fresh=posteriorFiveHorizons({root,business:{candidate:old.business.candidate},
+  dates:history.tradeDates,bySym,syms:history.stocks.map(s=>s.symbol)});
+ assert.equal(fresh.engineSha256,sha(fs.readFileSync(path.join(root,'V6_BO','src','core','daily-pick-review.js'))));
+ assert.equal(old.verification.nextSessionReview.engineSha256,'cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d');
+ assert.equal(fresh.simulatedFillsReviewed,135);
+ assert.deepEqual(fresh.horizonStats,old.verification.nextSessionReview.horizonStats);
+ assert.deepEqual(fresh.horizonStats.map(x=>[x.observed,x.unavailable,x.mismatches]),
+  [[132,3,0],[128,7,0],[126,9,0],[120,15,0],[108,27,0]]);
+ assert.equal(fresh.sourceIdentity.legalSourceLiveCall,false);
+ assert.equal(fresh.sourceIdentity.formalDecisionAdmitted,false);
+ assert.equal(fresh.sourceIdentity.frozenArchiveReplay,true);
+});
