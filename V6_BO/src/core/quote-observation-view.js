@@ -752,8 +752,11 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  let result=row;
  for(const key of keys){
   if(row[key]!=null||row.fieldIssues?.[providerQuoteSpecs[key][0]])continue;
+  // Older Tencent rows can retain a generic reported label next to a
+  // null speed. They carry no f22. Only a separate native receipt may fill it.
   if(key==='speed'&&(row.speedEvidence!=null||row.speedStatus!=null&&
-     !['missing','no-verified-field'].includes(row.speedStatus)))continue;
+     !['missing','no-verified-field'].includes(row.speedStatus)&&
+     !(row.quoteSource==='tencent'&&row.speed===null&&row.speedStatus==='reported')))continue;
   const proof=(base?baseProviderQuoteEvidence:providerQuoteEvidence)(other,key,now);
   if(!proof||proof.supplemented)continue;
   const receipt={...proof,priceRecordId,supplemented:true};

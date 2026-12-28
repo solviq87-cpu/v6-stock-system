@@ -122,3 +122,18 @@ test('FD226/235 nominal positive counts still need a consistent scope, times and
   assert.equal(poolReportedCount(bad,'intraday',archive),null,change.toString());
  }
 });
+
+test('FD225/234 a legacy Tencent null labeled reported needs a different, matching native f22 receipt',()=>{
+ const base=tick('600001',{quoteSource:'tencent',speed:null});
+ const donor=tick('600001',{receivedAt:publishedAt});
+ assert.equal(nativeSpeedEvidence(base,now),null);
+ const row=supplementQuoteFields(base,donor,now);
+ assert.equal(row.speedStatus,'supplemented');
+ assert.equal(nativeSpeedEvidence(row,now).value,donor.speed);
+ assert.notEqual(row.speedEvidence.priceRecordId,row.speedEvidence.recordId);
+ for(const change of [{speedEvidence:{withdrawn:true}},{fieldIssues:{f22:'invalid'}},{speedStatus:'withdrawn'},
+   {speedStatus:'conflict'},{speedStatus:'estimated'},{quoteSource:'eastmoney'}])
+  assert.equal(supplementQuoteFields({...base,...change},donor,now).speed,null);
+ for(const change of [{code:'600002'},{quoteAt:now-2000},{price:11},{speedStatus:'invalid'},{speed:null}])
+  assert.equal(supplementQuoteFields(base,{...donor,...change},now).speed,null);
+});
