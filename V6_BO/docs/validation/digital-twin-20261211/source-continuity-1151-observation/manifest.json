@@ -1,4 +1,19 @@
 {
+  "V6_BO/src/core/daily-pick-review.js": [
+    {
+      "archive": "b60d23388cd451aefc2310ebc6613bb53aedac2441a4c50749c2139b53b23b37",
+      "audits": [
+        "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+        "f1842fdbdb05ce20e861736295eda21000d145bdd374c55568d0bc409356f243",
+        "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443",
+        "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+      ],
+      "base": "449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b",
+      "candidate": "8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce",
+      "candidateSource": "f5e5a7b128dbe04a22d9af8fc4b2fc44f193eb5a",
+      "source": "a58a6f6442078d0a66c7735dc355b5cb198eb7fa"
+    }
+  ],
   "V6_BO/src/core/learning-outcome-integrity.js": [
     {
       "archive": "73b203c09f7a5aa208d184a1e9e42040a5f9665763a326bb9aa60ba81f2142ed",

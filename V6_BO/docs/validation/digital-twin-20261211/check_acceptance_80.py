@@ -229,7 +229,7 @@ def observation_predecessor(path, raw, audit_sha):
     # before traversing the immutable integration and calendar checkpoints.
     directory = HERE / 'source-continuity-1151-observation'
     manifest = (directory / 'manifest.json').read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != '7b844e12c2c16ec365367df30ae1a4344c5993521d130795250c61948d1bccc7':
+    if hashlib.sha256(manifest).hexdigest() != 'a8c8d81641503859c5481e1d8606a4903c05e3b140c1bf2647a3ae42d8abfd05':
         raise ValueError('DTL observed source manifest changed')
     for row in reversed(json.loads(manifest)[path]):
         if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
@@ -244,6 +244,8 @@ def observation_predecessor(path, raw, audit_sha):
 
 
 def previous_generation(path, raw, audit_sha):
+    if path == 'V6_BO/src/core/daily-pick-review.js':
+        raw = observation_predecessor(path, raw, audit_sha)
     if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
         raw = integration_predecessor(path, raw, audit_sha)
     # Four independently reviewed source-time and original-receipt changes.

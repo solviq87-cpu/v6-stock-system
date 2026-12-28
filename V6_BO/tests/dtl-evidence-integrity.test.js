@@ -71,12 +71,31 @@ for name,row in receipts.items():
     assert row['base']==bindings[name]['candidate']
     assert row['audits']==bindings[name]['audits']
     assert row['source']=='181e14e3e1db80d2a77c1abe603303ed328f5272'
+    live=current
+    if name=='V6_BO/src/core/daily-pick-review.js':
+        observed=folder/'source-continuity-1151-observation'
+        file=observed/'449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b.js.gz'
+        link,=json.loads((observed/'manifest.json').read_bytes())[name]
+        assert link['source']=='a58a6f6442078d0a66c7735dc355b5cb198eb7fa' and link['candidateSource']=='f5e5a7b128dbe04a22d9af8fc4b2fc44f193eb5a'
+        assert link['candidate']==hashlib.sha256(live).hexdigest()=='8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce'
+        assert link['base']==row['candidate']=='449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b' and link['audits']==row['audits']
+        assert link['archive']==hashlib.sha256(file.read_bytes()).hexdigest()=='b60d23388cd451aefc2310ebc6613bb53aedac2441a4c50749c2139b53b23b37'
+        current=gzip.decompress(file.read_bytes())
+        for audit in row['audits']:
+            for changed in ((observed/'manifest.json').resolve(),file.resolve()):
+                with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+                    try:read(name,live,audit)
+                    except ValueError:continue
+                    raise AssertionError('modified decision checkpoint accepted')
+            try:read(name,current,audit)
+            except ValueError:pass
+            else:raise AssertionError('previous decision receipt accepted as current')
     assert hashlib.sha256(current).hexdigest()==row['candidate']
     assert hashlib.sha256(gzip.decompress(packed.read_bytes())).hexdigest()==row['base']
     for audit in row['audits']:
         for changed in (receipt_file.resolve(),packed.resolve()):
             with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
-                try:read(name,current,audit)
+                try:read(name,live,audit)
                 except ValueError:continue
                 raise AssertionError(name)
         try:read(name,gzip.decompress(packed.read_bytes()),audit)
@@ -95,7 +114,7 @@ assert row['audits']==bindings[name]['audits']
 live=Path(name).read_bytes()
 observed=folder/'source-continuity-1151-observation'
 history=json.loads((observed/'manifest.json').read_bytes())
-assert set(history)=={name}
+assert set(history)=={name,'V6_BO/src/core/daily-pick-review.js'}
 links=history[name]
 assert len(links)==2 and links[0]['base']=='b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed'
 assert links[0]['candidate']=='f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2'
