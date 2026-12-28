@@ -140,3 +140,25 @@ test('key or allowance replaced while queued cannot spend the previous authoriza
  assert.equal(x.sends.length,0);
  assert.equal(x.read().remainingRequests,2);
 });
+for(const event of ['expiry','stopped','replaced']){
+ test('a completed debit is not a dispatch after '+event,async t=>{
+  const x=fixture(t);
+  let at=now;
+  const rename=fs.renameSync;
+  t.mock.method(fs,'renameSync',(src,dst)=>{
+   const result=rename(src,dst);
+   if(dst===x.file){
+    if(event==='expiry')at=now+86400000;
+    if(event==='stopped')fs.writeFileSync(x.file+'.stopped','provider-stopped\n',{mode:0o600});
+    if(event==='replaced'){
+     fs.copyFileSync(x.file,x.file+'.replacement');
+     rename(x.file+'.replacement',x.file);
+    }
+   }
+   return result;
+  });
+  await x.history({clock:()=>at});
+  assert.equal(x.sends.length,0);
+  assert.equal(x.read().remainingRequests,1);
+ });
+}

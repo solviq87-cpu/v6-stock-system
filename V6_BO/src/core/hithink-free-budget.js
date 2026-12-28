@@ -3,6 +3,7 @@
 // Reserve before dispatch. Interrupted/failed calls never replenish the grant.
 const fs = require('node:fs');
 const path = require('node:path');
+const {randomUUID} = require('node:crypto');
 const {withAccountLock} = require('./account-process-lock');
 const {readBoundedJsonEvidence} = require('./bounded-evidence-json');
 const {writePrivateSettings} = require('../server/settings-paths');
@@ -50,6 +51,11 @@ function stopHithink(file) {
   } catch(e) { return e.code==='EEXIST'; }
 }
 function reserveHithink(file, now, scope, codes) {
+  return Boolean(reserveHithinkDispatch(file, now, scope, codes));
+}
+// Re-check the actual committed grant after fsync, with a fresh clock. A
+// cancelled dispatch never refunds the debit, even on the final allowance.
+function reserveHithinkDispatch(file, now, scope, codes) {
   try {
     if (!clock(now) || !unique(codes, 2, isCode) || typeof file !== 'string' ||
         !path.isAbsolute(file) || path.resolve(file) !== file ||
@@ -72,13 +78,28 @@ function reserveHithink(file, now, scope, codes) {
       if (stat.nlink !== 1n || !permits(data, now, scope, codes)) return false;
       data.remainingRequests--;
       for (const code of codes) data.last[scope + ':' + code] = now;
-      writePrivateSettings(file, JSON.stringify(data) + '\n', {beforeRename() {
+      const bytes = Buffer.from(JSON.stringify(data) + '\n');
+      const temporary = path.join(path.dirname(file), '.' + path.basename(file) + '.' + randomUUID() + '.tmp');
+      let staged;
+      writePrivateSettings(file, bytes, {temporary, beforeRename() {
+        staged = fs.lstatSync(temporary, {bigint:true});
         // The private writer has just hard-linked one backup to this inode.
         const current = read();
         if (current.stat.dev !== stat.dev || current.stat.ino !== stat.ino ||
             current.stat.nlink !== 2n || !current.raw.equals(raw)) throw Error('budget changed');
       }});
-      return true;
+      return readClock => {
+        if (!staged) return false;
+        const original = staged;
+        staged = null;
+        try {
+          const current = read();
+          if (current.stat.dev !== original.dev || current.stat.ino !== original.ino ||
+              current.stat.nlink !== 1n || !current.raw.equals(bytes) || stopped(file)) return false;
+          const dispatch = readClock();
+          return clock(dispatch) && dispatch >= now && dispatch < data.validUntil ? dispatch : false;
+        } catch { return false; }
+      };
     }, {oldLockRecovery:false});
   } catch { return false; }
 }
@@ -91,4 +112,4 @@ function hithinkRefusal(code) {
   if ((code >= 1000 && code < 2000) || code === 3001 || code === 3004) return 'invalid';
   return null;
 }
-module.exports = {reserveHithink,stopHithink,hithinkRefusal};
+module.exports = {reserveHithink,reserveHithinkDispatch,stopHithink,hithinkRefusal};

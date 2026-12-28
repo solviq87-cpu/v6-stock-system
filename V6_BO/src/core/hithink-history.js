@@ -7,7 +7,7 @@ const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {marketRequests}=require('./market-request-governor');
 const {readHithinkKey}=require('./hithink-credential');
-const {reserveHithink,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
+const {reserveHithinkDispatch,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
 const ENDPOINT='https://fuyao.aicubes.cn/api/a-share/prices/historical-batch';
 const SOURCE='hithink-finance', MAX_BYTES=512*1024, DAY=86400000;
 const keyPresent=k=>typeof k==='string'&&k.length>0&&k.length<=1024&&!/[\r\n\s]/.test(k);
@@ -107,9 +107,9 @@ async function fetchHithinkHistory({symbol,historyDays=30}={},{
   return await governor.run(request.url,async receipt=>{
    if(ctrl.signal.aborted)throw sourceError('HITHINK_TIMEOUT');
    if(managed){
-    if(!allowed()||readHithinkKey()!==key||!reserveHithink(grant,clock(),'history',[symbol]))
-     throw sourceError('HITHINK_NO_FREE_RESERVATION');
-    if(!allowed()||readHithinkKey()!==key||ctrl.signal.aborted)throw sourceError('HITHINK_CANCELLED');
+    const ticket=allowed()&&readHithinkKey()===key&&reserveHithinkDispatch(grant,clock(),'history',[symbol]);
+    if(!ticket)throw sourceError('HITHINK_NO_FREE_RESERVATION');
+    if(!allowed()||readHithinkKey()!==key||ctrl.signal.aborted||!ticket(clock))throw sourceError('HITHINK_CANCELLED');
    }
    receipt?.fetchStart?.();
    const response=await fetchImpl(request.url,{headers:{'X-api-key':key,Accept:'application/json'},redirect:'manual',signal:ctrl.signal});

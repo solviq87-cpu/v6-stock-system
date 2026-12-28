@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const {identity,boundedBody,retryHeadersForDaily,SOURCE}=require('./hithink-history');
 const {readHithinkKey}=require('./hithink-credential');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
-const {reserveHithink,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
+const {reserveHithinkDispatch,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
 const {marketRequests}=require('./market-request-governor');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -83,7 +83,7 @@ function sourceWindow(t,session){
 }
 
 function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,clock=Date.now,
- keyFor=readHithinkKey,reserve=reserveHithink,stop=stopHithink,governor=marketRequests,transport=globalThis.fetch}){
+ keyFor=readHithinkKey,reserve=reserveHithinkDispatch,stop=stopHithink,governor=marketRequests,transport=globalThis.fetch}){
  let pending=null,halted=false;
  const receipts={};
  const enabled=()=>!!(env.FAYO_HITHINK_BUDGET_FILE&&env.FAYO_HITHINK_CODES);
@@ -107,10 +107,12 @@ function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,
     if(signal.aborted||!primary()||at<started||day(started)!==day(at)||scope!==sourceWindow(at,session))
      return {status:'session-changed'};
     if(scope==='prices'&&missingCodes(codes,stocks(),at).length!==codes.length)return {status:'primary-recovered'};
-    if(!reserve(grant,at,scope,codes))return {status:'no-free-reservation'};
+    const ticket=reserve(grant,at,scope,codes);
+    if(!ticket)return {status:'no-free-reservation'};
     const current=keyFor();
-    const dispatch=clock();
-    if(!current||current!==key||signal.aborted||!primary()||dispatch<at||
+    const dispatch=ticket===true?clock():ticket(clock);
+    if(!validTime(dispatch)||grant!==env.FAYO_HITHINK_BUDGET_FILE||!current||current!==key||
+       signal.aborted||!primary()||dispatch<at||
        scope!==sourceWindow(dispatch,session)||day(dispatch)!==day(at))
      return {status:'dispatch-cancelled'};
     attemptedAt=dispatch;
