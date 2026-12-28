@@ -3318,11 +3318,17 @@ function dailyScanReceipt(scanned) {
     if(screened+unjudged+excluded!==scanned||(!screened&&unjudged))return null;
     return {skipped,screened,unjudged,excluded};
   }
-  function publish(rows,receipt,basis,db,fingerprint,limit){
-    const scannedAt=Date.now();
-    const items=rows.map(row=>({...row,trendScannedAt:scannedAt}));
+  function publish(rows,receipt,basis,db,fingerprint,limit,window={}){
+    const scannedAt=window.scannedAt??Date.now(),validUntil=window.validUntil;
+    // A bar that was used only to rank the universe can expire earlier
+    // than a displayed stock. Keep that constraint even on a real zero.
+    const items=rows.map(row=>{
+      const evidence=row.researchEvidence;
+      return {...row,trendScannedAt:scannedAt,...(validUntil!=null&&evidence?
+        {researchEvidence:{...evidence,validUntil:Math.min(evidence.validUntil??Infinity,validUntil)}}:{})};
+    });
     basis.publication={
-      ...receipt,scannedAt,scanned,n:db?.n??null,ver:db?.ver??null,model:fingerprint,
+      ...receipt,scannedAt,scanned,...(validUntil!=null?{validUntil}:{}),n:db?.n??null,ver:db?.ver??null,model:fingerprint,
       reasons:Object.entries(skipped).map(([key,count])=>({key,count,label:skipWhy(key)})),
       codes:items.slice(0,limit).map(row=>row.code)
     };
@@ -3404,7 +3410,9 @@ function scanDayReader({training=false}={}) {
         if(S.klines?.get?.(code)!==snapshot||identity(snapshot)!==digest)return false;
     }
     const at=Date.now();
-    return at>=now&&at<until&&day(at)===day(now);
+    if(at<now||at>=until||day(at)!==day(now))return false;
+    if(checkInputs)read.window={scannedAt:at,...(Number.isFinite(until)?{validUntil:until}:{})};
+    return true;
   };
   return read;
 }
@@ -3494,7 +3502,7 @@ async function scanZtPre(topN) {
     }
     const basis=basisOf(_bd,_bTot,_expDay);
     const fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify(db)).digest('hex');
-    S.ztPre = publish(out.slice(0,topN||20),receipt,basis,db,fingerprint,20);
+    S.ztPre = publish(out.slice(0,topN||20),receipt,basis,db,fingerprint,20,readDay.window);
     S.ztPreBasis=basis;
     freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:readDay.archive(S.ztPre,S.ztPreBasis)});
     publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
@@ -4016,7 +4024,7 @@ async function scanTrendUniverse(topN) {
       return changed;
     }
     const basis=basisOf(_bd,_bTot,_expDay);
-    S.trendScan = publish(out.slice(0,topN||30),receipt,basis,db,LEARNALL.modelFingerprint?.(db)??null,30);
+    S.trendScan = publish(out.slice(0,topN||30),receipt,basis,db,LEARNALL.modelFingerprint?.(db)??null,30,readDay.window);
     S.trendScanBasis=basis;
     freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:readDay.archive(S.trendScan,S.trendScanBasis)});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
@@ -4141,7 +4149,7 @@ async function scanSteadyUp(topN) {
     return changed;
   }
   const basis=basisOf(_bd,_bTot,_expDay);
-  S.steadyUp = publish(out.slice(0,topN||12),receipt,basis,model,LEARNALL.modelFingerprint?.(model)??null,12);
+  S.steadyUp = publish(out.slice(0,topN||12),receipt,basis,model,LEARNALL.modelFingerprint?.(model)??null,12,readDay.window);
   S.steadyUpBasis=basis;
   freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:readDay.archive(S.steadyUp,S.steadyUpBasis)});
   publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
@@ -5729,11 +5737,15 @@ function outNShown(pool) {
 //    （`n: outN('bigmoney')` 与 `empty: S.bigMoney.items.length ? …`），同一个条数被数了两遍，
 //    一旦哪天 outN 换了来源，两者就会分叉 —— 而两边都不会报错。现在统一走 outWhy(n)。
 function outWhy(n) { const v = Number(n || 0); return (Number.isFinite(v) && v > 0) ? '' : emptyWhyOf('justNone'); }
-function outNState(screening) {
+function outNState(screening,daily) {
   const o = {};
   for (const k of Object.keys(OUT_N)) o[k] = { label: OUT_N[k].label, n: outN(k), shown: outNShown(k) };
   // n records the last scan. shown counts only the visible publication.
   if(screening)for(const key of ['bigmoney','similar'])Object.assign(o[key],screening.counts[key]);
+  if(daily)for(const key of ['trendScan','steadyUp','ztPre']){
+    const row=o[key==='ztPre'?'ztpre':key];
+    if(row&&daily[key]?.ok===false)Object.assign(row,{lastScanN:row.n,n:null,shown:0,freshness:'held'});
+  }
   return o;
 }
 // ─── 「失败」的说法登记表（2026-10-07 dk 轮）────────────────────────────
@@ -5778,13 +5790,16 @@ function taskSet(name, patch) {
   if(patch.ok===true&&nx.done==='yield')nx.lastSuccessAt=nx.t;
   _taskState[name] = nx;
 }
-function taskState() {
+function taskState(daily) {
   const o = {};
   for (const k of Object.keys(TASK_RULE)) {
     const v = _taskState[k] || { ok: null, error: '', n: 0, ms: 0, t: 0, done: '', empty: '' };
     o[k] = { name: TASK_RULE[k], ok: v.ok, error: v.error, n: v.n, ms: v.ms, t: v.t,
              done: v.done || '', empty: v.empty || '', mark: doneOf(v.done || ''),
              lastAttemptAt:v.lastAttemptAt??null,lastSuccessAt:v.lastSuccessAt??null };
+    const view=daily?.[k==='ztpre'?'ztPre':k];
+    if(view?.ok===false)Object.assign(o[k],{lastScanN:v.n,n:null,done:'',empty:'',mark:'',ok:null,
+      error:view.error,freshness:'held'});
   }
   return o;
 }
@@ -19041,6 +19056,12 @@ function buildDashboardState(_stEdit = false) {
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
     const asOf=Date.now();
     const screening=screeningDisplay(D.bigMoney,display.meta.marketFrozen,asOf);
+    const {readDailyPublication}=require('./src/core/recommendation-evidence-review');
+    const daily=Object.fromEntries(['ztPre','trendScan','steadyUp'].map(key=>[
+      key,readDailyPublication(D,key,asOf,display.meta.marketFrozen||display.meta.isSnapshot)
+    ]));
+    const dailyProgress=(view,progress)=>view.ok?progress:{...progress,ok:false,status:'unavailable',
+      lastScanTotal:progress.total,total:null,error:view.error};
     const isSnapshotQuote=row=>Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=asOf&&
       new Date(row.quoteAt+28800000).toISOString().slice(0,10).replaceAll('-','')===display.meta.snapshotDay;
     // 精选池附：资金留存（10分钟主力净流入变化）+ 压力位/止损/止盈
@@ -19187,21 +19208,21 @@ function buildDashboardState(_stEdit = false) {
       cfgRange: cfgRangeState(),
       needRule: needRuleState(),
       winRule: winRuleState(),
-      taskState: taskState(),
+      taskState: taskState(daily),
       remedy: remedyState(),
     doneRule: doneRuleState(),
     pushLast: pushLast(),
     staleState: staleState(),
     staleRule: staleRuleState(),
-    outN: outNState(screening),
+    outN: outNState(screening,daily),
     prevSnap: prevSnapState(),
       // ⚠️ 前端读的是这一份 state（另一处 5844 是精简统计版，加那里前端照样拿不到）
       ztTopics: (D.ztTopics || []).slice(0, 8),  // 涨停题材热度
       ztTopicSrc: D.ztTopicSrc || '',            // 题材数据来源：同花顺涨停原因 / 东财题材统计（源要可追溯）
       // ⚠️ 涨停前形态面板的数据出口：前端只认 /api/state，之前只在 /api/source 里给了 ztPre，
       //    结果面板永远空白（2026-10-01 联动验证查出）。改面板字段时两端一起改。
-      ztPre: (D.ztPre || []).slice(0, 20),
-      ztPreProg: _zpProg,
+      ztPre: daily.ztPre.items.slice(0, 20),
+      ztPreProg: dailyProgress(daily.ztPre,_zpProg),
       ztPreModel: { n: Number.isSafeInteger(ZP_DB?.n)&&ZP_DB.n>0?ZP_DB.n:null, ver:ZP_DB?.ver??null },
       // ⛔ 基准日：这三个池的 price/pct 取自 K 线最后一根，K 线没回填到今天时是【上一交易日收盘】
       //    而同一屏的精选池/涨停池/持仓用的是实时行情 → 一屏两个价。前端必须把这个基准日显示出来，
@@ -19218,14 +19239,14 @@ function buildDashboardState(_stEdit = false) {
       // Reading state must not load, repair or retrain either database.
       learnall: { n: Number.isSafeInteger(LA_DB?.n)&&LA_DB.n>0?LA_DB.n:null,
         ver: Number.isSafeInteger(LA_DB?.ver)&&LA_DB.ver>0?LA_DB.ver:null },
-      trendScan: (D.trendScan || []).slice(0, 30),
-      trendScanProg: _tsProg,
+      trendScan: daily.trendScan.items.slice(0, 30),
+      trendScanProg: dailyProgress(daily.trendScan,_tsProg),
       trendScanBasis: D.trendScanBasis || null,   // 基准日（同上，见 ztPreBasis 注释）
-      steadyUp: (D.steadyUp || []).slice(0, 12),
+      steadyUp: daily.steadyUp.items.slice(0, 12),
       dailyPoolRuns: {
-        steadyUp:dailyPoolRun(D,'steadyUp',_taskState.steadyUp,scanSteadyUp.running),
-        trendScan:dailyPoolRun(D,'trendScan',_taskState.trendScan,_tsBusy),
-        ztPre:dailyPoolRun(D,'ztPre',_taskState.ztpre,_zpBusy)
+        steadyUp:!daily.steadyUp.ok?'unavailable':dailyPoolRun(D,'steadyUp',_taskState.steadyUp,scanSteadyUp.running),
+        trendScan:!daily.trendScan.ok?'unavailable':dailyPoolRun(D,'trendScan',_taskState.trendScan,_tsBusy),
+        ztPre:!daily.ztPre.ok?'unavailable':dailyPoolRun(D,'ztPre',_taskState.ztpre,_zpBusy)
       },
       steadyUpBasis: D.steadyUpBasis || null,     // 基准日（同上）
       modDay: modDayStat(),
@@ -27706,7 +27727,7 @@ function handle(req, res, u, body) {
       pool: (S.candidatePool || []).length,
       ztPool: (S.ztPool || []).length,
       ztTopics: (S.ztTopics || []).slice(0, 8),   // 涨停题材热度（同花顺涨停原因聚合）
-      ztPre: S.ztPre || [], ztPreProg: _zpProg,
+      ztPre: require('./src/core/recommendation-evidence-review').readDailyPublication(S,'ztPre').items, ztPreProg: _zpProg,
       ztReasonHit: S.ztReasonHit || '',           // "50/52"：题材取到几只，用于区分"没炒"还是"没取到"
       trendPool: (S.trendPool || []).length,
       signalsToday: (S.signals || []).length,
@@ -27915,7 +27936,9 @@ function handle(req, res, u, body) {
   }
   if (p === '/api/trend-scan' && req.method === 'GET') {
     if (!requireEditor(res, (u.searchParams && u.searchParams.get('token')) || '', req)) return;
-    return json(res, { ok: true, items: S.trendScan || [], prog: _tsProg, basis: S.trendScanBasis || null });
+    res.setHeader('Cache-Control','private, no-store');
+    const view=require('./src/core/recommendation-evidence-review').readDailyPublication(S,'trendScan');
+    return json(res,view.ok?{...view,prog:_tsProg}:view);
   }
   // 连续收涨：手动扫一次（用户点名要的品类，以前系统里没有）
   if (p === '/api/steady-up' && req.method === 'POST') {
@@ -27951,7 +27974,9 @@ function handle(req, res, u, body) {
         const iz = await runZtpreIngest();
         // ⚠️ body 是原始字符串，不能写 (body && body.n) —— 那样永远取不到调用方给的条数
         const rz = await scanZtPre(zpN);
-        json(res, { ok: iz.ok!==false && rz.ok===true, ingest: iz, scan: rz, items: (S.ztPre || []).slice(0, 20) });
+        const view=require('./src/core/recommendation-evidence-review').readDailyPublication(S,'ztPre');
+        if(!view.ok)return json(res,view);
+        json(res, { ok: iz.ok!==false && rz.ok===true, ingest: iz, scan: rz, items: view.items.slice(0, 20) });
       } catch (e) { json(res, { ok: false, error: e && e.message }); }
     });
     return;
@@ -27961,13 +27986,16 @@ function handle(req, res, u, body) {
     res.setHeader('Cache-Control','private, no-store');
     const db = zpDb();
     if(!db)return json(res,{ok:false,error:'形态库未加载或原档需要核验',n:null,baseZt:null,rules:[],items:[],basis:null});
-    json(res, { ok: true, n: db.n, baseZt: db.n ? +(db.baseZt * 100).toFixed(2) : null,
-      rules: (db && db.rules || []).slice(0, 10), prog: _zpProg, items: S.ztPre || [], basis: S.ztPreBasis || null });
+    const view=require('./src/core/recommendation-evidence-review').readDailyPublication(S,'ztPre');
+    if(!view.ok)return json(res,view);
+    json(res, { ...view, n: db.n, baseZt: db.n ? +(db.baseZt * 100).toFixed(2) : null,
+      rules: (db && db.rules || []).slice(0, 10), prog: _zpProg });
     return;
   }
   if (p === '/api/steady-up' && req.method === 'GET') {
     if (!requireEditor(res, (u.searchParams && u.searchParams.get('token')) || '', req)) return;
-    return json(res, { ok: true, items: S.steadyUp || [], basis: S.steadyUpBasis || null });
+    res.setHeader('Cache-Control','private, no-store');
+    return json(res,require('./src/core/recommendation-evidence-review').readDailyPublication(S,'steadyUp'));
   }
   if (p === '/api/kline-backfill' && req.method === 'POST') {
     let kbTok = '', n = 0;

@@ -8,7 +8,7 @@
 
 import { isSensitiveKey, scrubSensitiveString } from "./phoenix-sensitive.mjs";
 import { receiptOk, readableSection } from './muse-wiring-state.mjs';
-import { dailyEmptyReceipt, poolArchiveDate } from "./pool-receipt.mjs";
+import { dailyEmptyReceipt, dailyPublicationWindow, poolArchiveDate } from "./pool-receipt.mjs";
 
 const UNJUDGED = "未判定";
 const isInt = (v) => Number.isSafeInteger(v);
@@ -468,6 +468,11 @@ export function auctionStrongRows(reply) {
 // C03 扫描状态行：复用 /api/state 既有 trendScan/steadyUp/ztPre 字段。
 // The closing archive can restore a different list/basis from the live task.
 // A task failure may also leave outN (and older task.n) at the last success.
+export function dailyScanDeadlines(state, now=Date.now()) {
+  if (!state) return [];
+  return ["trendScan", "steadyUp", "ztPre"].map(key=>dailyPublicationWindow(state,key,now).deadline)
+    .filter(Number.isSafeInteger);
+}
 export function scanStatusRows(state) {
   const s = state && typeof state === "object" ? state : {};
   const now = Date.now(), target = poolArchiveDate(s.closeSession?.day ?? s.marketClock?.day);
@@ -480,6 +485,7 @@ export function scanStatusRows(state) {
     const row = (result, status) => [label, result + " · 状态 " + status + " · 依据日/时点 " + basisText];
     const unknown = "结果 " + UNJUDGED + (shown ? " · 保留列表 " + shown + " 只" : "");
     if (run === "computing" || prog?.running === true) return row(unknown, "扫描中");
+    if (dailyPublicationWindow(s, key, now).invalid) return row("结果 " + UNJUDGED, "日线原件已失效");
     if (receiptOk(task) === false || task?.done === "fail" || receiptOk(prog) === false && (prog.t || prog.error)) {
       return row(unknown, "上轮失败");
     }

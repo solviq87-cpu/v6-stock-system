@@ -1,6 +1,6 @@
 import {strategyHistory} from './strategy-match-history.mjs';
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
-import {shortlineScope,shortlineExpiry,presealExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+import {shortlineScope,shortlineExpiry,presealExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,dailyPublicationWindow,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {shortlineScope,baseWindowClose,alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
@@ -1692,6 +1692,11 @@ export function momentumReasons(c){
 // The producer may shorten the validity window for auxiliary inputs.
 // Expire the whole live result, including mixed hits, not just its explanation.
 export function poolExpiry(key,data,now=Date.now()){
+ if(['scan','steady','ztpre'].includes(key)&&data.dailyWindow){
+  const {deadline,message}=data.dailyWindow;
+  if(!Number.isSafeInteger(deadline)||now>=deadline)throw Error(message);
+  return {deadline,message};
+ }
  if((key==='pre'||key==='buzhang')&&data.baseResearchUntil!=null&&!data.isSnapshot&&!data.marketFrozen)
   return {deadline:data.baseResearchUntil+1,message:'板块成分或行情已过期，请读取最新批次。'};
  if(key==='movement'&&data.movementUntil!=null)
@@ -2057,7 +2062,7 @@ export function renderOpportunities(route,ctx) {
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['auction','intraday','wash','preseal','shortline','movement','pre','buzhang'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['auction','intraday','wash','preseal','shortline','movement','pre','buzhang','scan','steady','ztpre'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -2455,8 +2460,8 @@ export function isSecondBoard(row) {
  return Number(row?.level??row?.limitUpCount)===2&&
   (row?.targetLevel==null||Number(row.targetLevel)===3);
 }
-function trendPublication(basis,items){
- const p=basis?.publication,day=poolArchiveDate(basis?.day),now=Date.now();
+function trendPublication(basis,items,now){
+ const p=basis?.publication,day=poolArchiveDate(basis?.day);
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  if(!day||!p||![p.scannedAt,p.scanned,p.n,p.ver].every(n=>count(n)&&n>0)||p.scannedAt>now||
     !/^[a-f0-9]{64}$/.test(p.model)||![p.screened,p.excluded,p.unjudged].every(count)||
@@ -2492,12 +2497,16 @@ export function poolStateResult(pool,state,now=Date.now()) {
    movementUntil:until,totalScanned:scan.totalScanned};
  }
  if(['trendScan','steadyUp','ztPre'].includes(key)){
-  const basis=state[key+'Basis'],p=trendPublication(basis,items);
+  const basis=state[key+'Basis'],p=trendPublication(basis,items,now);
+  const window=dailyPublicationWindow(state,key,now);
+  if(window.invalid)return {status:'unavailable',items:[],count:null,snapshotDay:null,isSnapshot,note:window.message};
+  const timing=window.deadline?{dailyWindow:window}:{};
   if(!items.length){
-   const receipt=dailyEmptyReceipt(state,key);
-   return {items,isSnapshot,snapshotDay:basis?.day||null,...receipt,...(p?{trendPublication:p}:{})};
+   const receipt=dailyEmptyReceipt(state,key,now);
+   return {items,isSnapshot,snapshotDay:basis?.day||null,...receipt,...timing,...(p?{trendPublication:p}:{})};
   }
-  if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:key})),snapshotDay:basis.day,isSnapshot,trendPublication:p};
+  if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:key})),snapshotDay:basis.day,isSnapshot,trendPublication:p,...timing};
+  if(window.deadline)return {items,snapshotDay:null,isSnapshot,...timing};
  }
  if(key==='myrules'){
   const day=poolArchiveDate(state.myrules?.date),fieldDay=state.snapshotFieldDays?.myrules,now=Date.now();
@@ -2758,7 +2767,7 @@ export function poolFundsReadout(receipt){
 function aggregateResearchClock(entry,now){
  if(!entry||entry.stale||entry.close)return null;
  if(['quant','matches'].includes(entry.id))return quantResearchClock(entry.data,now);
- if(!entry.data||!['auction','intraday','wash','preseal','shortline'].includes(entry.id))return null;
+ if(!entry.data||!['auction','intraday','wash','preseal','shortline','scan','steady','ztpre'].includes(entry.id))return null;
  // Individual pools and the combined view must drop a timed-out source
  // together. Other sources, including the independent auction tape, survive.
  try{
@@ -2917,7 +2926,7 @@ export function renderAllOpportunities(ctx) {
  });
  const allowed=()=>ctx.role==='edit'?POOLS:[];
  function entries(){const state=ctx.state||{};return [
-  ...allowed().filter(pool=>pool[3].startsWith('state:')&&pool[0]!=='relay-second'&&!(pool[0]==='limits'&&state.ztPoolFromCloseWatch)).map(pool=>({label:pool[0]==='ranked'?'候选池快照':pool[1],data:poolStateResult(pool,state)})),
+  ...allowed().filter(pool=>pool[3].startsWith('state:')&&pool[0]!=='relay-second'&&!(pool[0]==='limits'&&state.ztPoolFromCloseWatch)).map(pool=>({id:pool[0],label:pool[0]==='ranked'?'候选池快照':pool[1],data:poolStateResult(pool,state)})),
   {label:'首页候选',data:{items:selectionUnconfirmed(state)?[]:state.dashboard?.rows||[],snapshotDay:state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay}},
   ...remote.filter(entry=>!entry.close&&(!entry.private||ctx.role==='edit')&&!entry.stale&&
    (!closeSessionDay(state)||closedPoolArchiveState(entry.data,closeSessionDay(state)).state==='same-session'))];}

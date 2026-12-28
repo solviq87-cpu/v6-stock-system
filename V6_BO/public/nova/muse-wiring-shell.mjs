@@ -1,6 +1,6 @@
 import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
-import {shortlineExpiry,presealExpiry,boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -572,6 +572,10 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           poolResult(def,"empty","已判定样本未命中",[],{tradeDate:stateDay}):
           poolResult(def,"missing","异动扫描范围未核实（不计0）",null);
       }
+    }
+    if(['trendScan','steadyUp','ztPre'].includes(def.key)){
+      const window=dailyPublicationWindow(state,def.key);
+      if(window.invalid)return poolResult(def,'missing',window.message,null);
     }
     if(boardPoolHeld(state,def.key))
       return poolResult(def,"missing",emptyPoolOutcome({boardHeld:true},def.key).label,null);

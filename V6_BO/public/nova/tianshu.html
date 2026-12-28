@@ -3521,7 +3521,7 @@ window.TIANSHU_CLUES = [
     // A scan can finish independently of the dashboard's market inputs.
     // Keep only the three visible pools and their original publication evidence.
     if(authenticated===true){
-      for(const key of ["dailyPoolRuns","trendScan","trendScanProg","trendScanBasis","steadyUp",
+      for(const key of ["dailyPoolRuns","marketFrozen","trendScan","trendScanProg","trendScanBasis","steadyUp",
         "steadyUpBasis","ztPre","ztPreProg","ztPreBasis","freezeUnavailable"])
         result.stateReceipt[key]=state[key];
       const stale={};
@@ -3904,7 +3904,9 @@ window.TIANSHU_CLUES = [
             var day=result.snapshotDay||result.day||null;
             var pool=poolMeta(poolId,(day||"原交易日未提供")+" · "+(result.label||"state:"+sp[1]),!!(d.marketFrozen||d.isSnapshot));
             pool.snapshotDay=day;
-            if(poolId==="movement"){
+            if(["scan","steady","ztpre"].includes(poolId)&&result.status==="unavailable")
+              return envelope(null,"error",{code:"DAILY_UNAVAILABLE",message:result.note});
+            if(poolId==="movement"||result.dailyWindow){
               pool.expiry=nativeMarket.poolExpiry(poolId,result);
               if(result.note)pool.note=result.note;
             }
@@ -10572,16 +10574,23 @@ $("#riskReload")?.addEventListener("click",async function(){
   }finally{if(seq===riskReloadSeq)btn.disabled=false}
 });
 /* C03 扫描状态行（复用 state 既有字段）+ 编辑触发。 */
-var scanAwaiting=new Map(),scanPaint=0;
+var scanAwaiting=new Map(),scanPaint=0,scanExpiry=null;
 async function renderScanRows(){
+  scanExpiry?.stop();scanExpiry=null;
   var box=$("#scanStatusBox");if(!box)return;
   if(!isLive()){box.innerHTML="<p class='small muted'>扫描状态：演示模式未读取。</p>";return}
   var paint=++scanPaint;
   try{
-    var readout=await import("/nova/phoenix-card-readouts.mjs");
+    var [readout,ui]=await Promise.all([import("/nova/phoenix-card-readouts.mjs"),import("/nova/ui.js")]);
     if(paint!==scanPaint||!box.isConnected)return;
     var state=currentReceipt?.authenticated===true?currentReceipt:null;
+    var deadlines=readout.dailyScanDeadlines(state);
     var rows=readout.scanStatusRows(state);
+    if(deadlines.length){
+      scanExpiry=ui.createExpiryRepaint({repaint:renderScanRows});
+      scanExpiry.watch(deadlines);
+      if(deadlines.some(t=>t<=Date.now()))return renderScanRows();
+    }
     var hadPending=scanAwaiting.size;
     for(const [key,entry] of scanAwaiting){
       if(state&&state.sessionRole!=="edit"){scanAwaiting.delete(key);continue}

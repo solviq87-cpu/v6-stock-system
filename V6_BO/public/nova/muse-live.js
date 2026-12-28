@@ -831,6 +831,9 @@ Object.assign(window,{inspectCard,showDirectory});
 // navStack contains prior views for the shared back button. Browser history
 // carries only this page generation and a position; all view data stays here.
 let navigationKey=null,forwardNavigation=[],backPending=false,navigationReady=false,navigationRetired=false;
+// The history request belongs to the active navigation, including popstate
+// and session retirement before a new pool has ever been mounted.
+let archiveFlight=null;
 function navigationFrame(){
  return {id:cur,top:main.scrollTop||scrollY,pool:selectedPool,code:current,origin,moduleId,poolQuery,poolGroup,poolLevel,poolOrder};
 }
@@ -925,7 +928,7 @@ function review(){
  const day=dateOf(state.ztReviewPoolMeta?.tradeDate);
  return sameDayRows(state.ztReviewPool,day).filter(r=>dateOf(r.tradeDate)===day&&r.canNotify===false&&r.canTrade===false);
 }
-let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight,archiveFlight;
+let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight;
 function archivedLevel(row){
  if(row.src==='em'&&boardWindowMismatch(row.streak,row.limitUpCount))return 'unknown';
  return row.streakCont!==false&&Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount>0?String(row.limitUpCount):'unknown';
@@ -1199,7 +1202,7 @@ function poolReceipt(data,def,box){
  if(def[0]==='ztpre'||def[0]==='scan'){
   const pre=def[0]==='ztpre',p=pre?state.ztPreProg:state.trendScanProg,b=pre?state.ztPreBasis:state.trendScanBasis;
   const model=pre?state.ztPreModel:state.learnall;
-  const attempted=Number.isSafeInteger(p?.t)&&p.t>0&&p.t<=Date.now(),ok=attempted&&p.ok===true;
+  const attempted=Number.isSafeInteger(p?.t)&&p.t>0&&p.t<=Date.now(),ok=attempted&&p.ok===true&&data.status!=='unavailable';
   const detail=document.createElement('details');detail.id='poolReceipt';
   const count=v=>Number.isSafeInteger(v)&&v>=0?num(v):'未知';
   const status=ok?'最近扫描已返回':attempted?'本轮未完成':p?.t?'扫描时点待核对':'未见扫描回执';
@@ -1515,9 +1518,10 @@ async function readPool(){
   }
   try{
    requirePoolReady(data);
-   const limit=id==='shortline'&&!state.closeSession?poolExpiry(id,data):null;
+   const limit=(data.dailyWindow||id==='shortline'&&!state.closeSession)?poolExpiry(id,data):null;
    poolReadout(data,def,box);
    if(limit){
+    if(!poolFlight||poolFlight.signal.aborted)poolFlight=new AbortController();
     const signal=poolFlight.signal;
     const repaint=()=>{if(!signal.aborted&&turn===request&&box.isConnected)box.textContent=limit.message;};
     if(Date.now()>=limit.deadline)return repaint();

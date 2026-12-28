@@ -56,6 +56,25 @@ function datedSourceIssue(row,evidence,now){
  }
  return null;
 }
+// A ranked daily board is one publication. Filtering a revoked constituent
+// out of that list cannot prove the remaining order or an actual zero.
+function readDailyPublication(state,key,now=Date.now(),historical=false){
+ const basis=state[key+'Basis']??null,publication=basis?.publication;
+ const items=state[key]??[],at=publication?.scannedAt??now;
+ const cutoff=historical?at:now;
+ const valid=(row,evidence)=>{
+  if(datedSourceIssue(row,evidence,at))return false;
+  if(cutoff===at)return true;
+  for(const source of [row,evidence])for(const part of researchReceiptLayers(source)){
+   for(const name of ['validUntil','expiresAt'])if(part?.[name]!=null&&researchInstant(part[name])<=cutoff)return false;
+  }
+  return true;
+ };
+ if(!Number.isSafeInteger(at)||at<=0||at>now||!Array.isArray(items)||
+    !valid(basis,publication)||!items.every(r=>r&&valid(r,r.researchEvidence??{tradeDate:r.tradeDate})))
+  return {ok:false,status:'unavailable',items:[],count:null,basis,error:'日线扫描原件已失效，请重新读取。'};
+ return {ok:true,items,basis};
+}
 // A daily observation depends on the series as well as the individual bar.
 // Its research clock is the original receipt, never the time of this replay.
 function projectResearchSnapshot(snapshot,bar,tradeDate,now){
@@ -204,4 +223,4 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={})
   ...(purpose==='intraday-recommendation'?{boardRisk}:{}),
   reasons:[...new Set([...contra,...missing,...support].map(item=>item.message))],canRecommend,canObserve,canBroadcast,quote};
 }
-module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields,projectResearchEvidence,projectResearchSnapshot};
+module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields,projectResearchEvidence,projectResearchSnapshot,readDailyPublication};

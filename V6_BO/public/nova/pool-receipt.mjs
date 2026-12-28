@@ -201,11 +201,54 @@ export function poolReportedCount(data,key,archive){
  if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
  return count;
 }
+// Daily models are research only. Keep the producer's original availability
+// clock and any shorter supplier deadline. Closed snapshots retain their
+// original observation time and cannot grant live quote permissions.
+const dailyInstant=v=>{
+ if(typeof v==='string'&&/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(v)&&poolArchiveDate(v.slice(0,10)))v=Date.parse(v);
+ return Number.isSafeInteger(v)&&v>=Date.UTC(1990,0,1)&&v<Date.UTC(2100,0,1)?v:null;
+};
+const dailyNegative=/^(?:withdrawn|retracted|invalidated|superseded|revoked|expired|conflict(?:ing)?|invalid|unavailable|failed|incomplete|partial|missing)$/i;
+export function dailyPublicationWindow(state,key,now=Date.now()){
+ const basis=state[key+'Basis'],pub=basis?.publication,at=pub?.scannedAt??now;
+ const historical=state.marketFrozen||state.isSnapshot||state.dashboard?.isSnapshot;
+ const invalid={invalid:true,message:'日线扫描原件已失效，请重新读取。'};
+ if(state.dailyPoolRuns?.[key]==='unavailable'||!Number.isSafeInteger(at)||at<=0||at>now)return invalid;
+ let deadline=Infinity;
+ function valid(source,code,day){
+  for(const v of receiptLayers(source)){
+   if(!v||typeof v!=='object')continue;
+   if(Array.isArray(v)||v.complete===false||v.valid===false||v.currentSourceConfirmed===false||
+      ['code','symbol'].some(k=>v[k]!=null&&v[k]!==code)||
+      ['tradeDate','sourceTradeDate'].some(k=>v[k]!=null&&poolArchiveDate(v[k])!==day)||
+      ['retracted','withdrawn','revoked','invalidated','superseded','expired','partial','conflict',
+       'sourceConflict','quoteSourceConflict','quoteConflict','simulated','mock','fixture','synthetic','testSample']
+       .some(k=>v[k]===true||v[k]===1||v[k]==='true')||
+      ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>v[k]!=null)||
+      ['status','state','feedStatus','evidenceStatus','quoteStatus'].some(k=>dailyNegative.test(String(v[k]??'').trim()))||
+      ['knownAt','firstKnownAt','availableAt','recordedAt','publishedAt','capturedAt','revisedAt','firstObservedAt',
+       'receivedAt','retrievedAt','observedAt','asOf','quoteAt','vendorQuoteAt','quoteTimestamp','quoteAvailableAt']
+       .some(k=>v[k]!=null&&(!dailyInstant(v[k])||dailyInstant(v[k])>at)))return false;
+   for(const k of ['expiresAt','validUntil'])if(v[k]!=null){
+    const t=dailyInstant(v[k]);
+    if(t==null||t<=(historical?at:now))return false;
+    deadline=Math.min(deadline,t);
+   }
+  }
+  return true;
+ }
+ if(!valid(basis,null,poolArchiveDate(pub?.tradeDate))||!valid(pub,null,poolArchiveDate(pub?.tradeDate)))return invalid;
+ if(Array.isArray(state[key]))for(const r of state[key]){
+  const e=r?.researchEvidence,code=r?.code??r?.symbol??e?.code,day=poolArchiveDate(e?.tradeDate??r?.tradeDate);
+  if(!r||!valid(r,code,day)||!valid(e,code,day))return invalid;
+ }
+ return !historical&&Number.isFinite(deadline)?{deadline,message:invalid.message}:{};
+}
 // screened is the number selected before truncation, not the input count.
 // Steady-up uses the model only to order hits, never to reject a symbol.
 export function dailyEmptyReceipt(state,key,now=Date.now()){
  const run=state.dailyPoolRuns?.[key],basis=state[key+'Basis'];
- if(!Array.isArray(state[key])||state[key].length)return null;
+ if(!Array.isArray(state[key])||state[key].length||dailyPublicationWindow(state,key,now).invalid)return null;
  if(run==='not-run'&&!basis)return {ran:false,status:'not-run',processScope:true};
  if(run==='computing')return {status:'computing'};
  const p=basis?.publication,day=poolArchiveDate(basis?.day);
