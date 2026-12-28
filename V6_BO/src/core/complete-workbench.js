@@ -168,7 +168,33 @@ function runCompleteWorkbench(payload,{previousWatchStates=[],watchJournal=null}
   }
   const calendar=payload.calendar?createTradingCalendar(payload.calendar).assertDates(history.stocks[0].bars.map(b=>b.date)):{valid:null,reason:'未提供交易所日历，未进行开闭市核验'};
   const periodStudy=payload.includeHoldingPeriodComparison===true?require('./holding-period-comparison').runHoldingPeriodStudy(history):null;
-  const backtest=periodStudy?periodStudy.baseline:runValidatedBacktest(history);
+  let backtest;
+  try{backtest=periodStudy?periodStudy.baseline:runValidatedBacktest(history);}
+  catch(error){
+    const {UnavailableHistoricalBar,unavailableHistoricalBars}=require('../strategy/historical-receipt-validation');
+    if(!(error instanceof UnavailableHistoricalBar))throw error;
+    // Preserve only the independent, dated diagnostic windows. The native
+    // reader must also reject every affected bar through the final date.
+    const unavailable=unavailableHistoricalBars(history.stocks,ds.barsPerStock-1);
+    const {barVisibleAt}=require('./native-strategy-daily-runner');
+    const {researchInstant}=require('./observed-market-timing');
+    const lastClose=Date.parse(ds.lastDate+'T23:59:59.999+08:00');
+    const synthetic=['fixture','simulated'].includes(history.source);
+    if(!unavailable.size||history.stocks.some(stock=>stock.bars.some(bar=>unavailable.has(bar)&&
+       (!['recordedAt','receivedAt','availableAt','knownAt'].some(field=>researchInstant(bar[field])>lastClose)||
+        barVisibleAt(bar,String(stock.symbol||stock.code),ds.lastDate,synthetic)))))throw error;
+    const native=runNativeDaily(history,{snapshots:payload.snapshots||{},pythonEvidence:payload.pythonEvidence||{},splitDay:history.splitDay});
+    const evidence=buildFinalEvaluationEvidence(history,native,payload.evidenceByDate);
+    const closed={status:'unavailable',releaseEligible:false,reason:error.message};
+    return {status:'unavailable',canTrade:false,canNotify:false,canTrain:false,releaseEligible:false,
+      backtest:closed,paper:{...closed},unavailableRawBars:unavailable.size,
+      finalEvaluation80:{schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
+        historyAsOf:history.asOf,dataFingerprint:native.dataFingerprint,autoPromotion:false,contributionVerified:false,
+        environmentMatrix80d:{status:'formed-with-gaps',observedEvidence:evidence.observedMatrix,
+          environmentDefinition:evidence.environmentDefinition},
+        historicalEvaluation80e:{status:'formed-with-gaps',leafEvaluations:evidence.leafEvaluations,
+          evaluatedLeafCount:evidence.evaluatedLeafCount,unknownLeafCount:evidence.unknownLeafCount,evidenceScope:evidence.scope}}};
+  }
   const session=buildSession(history,payload.paperConfig||{}).session;
   const native=runNativeDaily(history,{snapshots:payload.snapshots||{},pythonEvidence:payload.pythonEvidence||{},splitDay:history.splitDay});
   // Additional research explanation is isolated so unsupported optional market

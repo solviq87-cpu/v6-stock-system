@@ -29,7 +29,7 @@ function snapshotInputs(codes,klines,receipts,research){
   }
   const received=k.receivedAt??k.observedAt;
   if(!dailyEvidenceAvailable(k,received)||
-     require('../strategy/kline-bar-validation').dailyMetadataError(k,[],{code,cutoff:received})||
+     require('../strategy/historical-receipt-validation').dailyMetadataError(k,[],{code,cutoff:received})||
      !require('../core/historical-market-receipt').historicalReceiptOK(k,received))return {code,invalid:true};
   const snapshot={};
   for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','amountUnit','amountMethod','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',

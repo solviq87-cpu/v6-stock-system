@@ -1,7 +1,8 @@
  'use strict';
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 const {visibleCloseFactors,assertAligned,openingLimitError}=require('./historical-session');
-const {barOwnersMatch,dailyMetadataError}=require('./kline-bar-validation');
+const {barOwnersMatch}=require('./kline-bar-validation');
+const {dailyMetadataError}=require('./historical-receipt-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {firstDailyObservation}=require('../core/kline-source-continuity');
 const {historicalReceiptOK,historicalSeriesOK}=require('../core/historical-market-receipt');

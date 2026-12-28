@@ -1,6 +1,7 @@
 'use strict';
 const {aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,isAShareCalendarDate:validTradingDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
-const {completeOHLCV,barOwnersMatch,dailyMetadataError}=require('./kline-bar-validation');
+const {completeOHLCV,barOwnersMatch}=require('./kline-bar-validation');
+const {dailyMetadataError}=require('./historical-receipt-validation');
 const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const providerCode=value=>({tencent:'tx',eastmoney:'em',tonghuashun:'ths'})[value]??value;
 function validateLedgerMetadata(k){

@@ -195,7 +195,7 @@ ok('learnall.js 解析失败留档（不再静默 freshDb）', preserveModel &&
 const ztCenter=fs.readFileSync(path.join(__dirname,'src/core/market-data-center.js'),'utf8');
 ok('ztpre.js 原子写', verifyModel &&
   shapeWriter.includes('const bytes=JSON.stringify({...d,updatedAt});') &&
-  shapeWriter.includes("source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}))") &&
+  shapeWriter.replace(/\s+/g,' ').includes("source.commit(d,bytes,checkModel=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{ beforeRename(){ checkModel(); if(sourceCurrent!=null&&sourceCurrent()!==true)throw Error('形态入库期间原日线已变化或到期'); } }));") &&
   ztCenter.includes("return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename})") &&
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
   directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE) &&

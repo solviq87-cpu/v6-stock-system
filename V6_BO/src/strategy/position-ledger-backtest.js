@@ -28,7 +28,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
  for(const stock of stocks){const q=validateHistoricalBars(stock?.bars?.slice(0,stop+1));if(!q.usable)throw Error(`历史行情质量门禁拒绝 ${stock?.symbol||stock?.code||'unknown'}: ${q.errors.join('；')}`);}
  if(!Number.isInteger(start)||start<27||!Number.isInteger(stop)||stop<=start)throw Error('历史数据不足');
  assertAligned(stocks,stop,tradingDates);
- require('./kline-bar-validation').assertHistoricalReceipts(stocks,stop);
+ require('./historical-receipt-validation').assertHistoricalReceipts(stocks,stop);
  // Legacy research may declare only current status. Strict historical runs may
  // never borrow it: missing daily flags reject the dataset before any fills.
  if(strictHistoricalStatus&&stocks.some(s=>s.bars.slice(0,stop+1).some(b=>

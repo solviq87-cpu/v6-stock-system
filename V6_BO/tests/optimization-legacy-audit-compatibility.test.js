@@ -138,6 +138,9 @@ test('legacy audit detects loss of durable pattern writer and corrupted archive 
   const original=fs.readFileSync(path.join(root,'ztpre.js'),'utf8');
   for(const [before,after,label] of [
     ['.atomicWrite(DB_FILE,','.writeFileSync(DB_FILE,','ztpre.js 原子写'],
+    ['checkModel();','', 'ztpre.js 原子写'],
+    ['sourceCurrent()!==true','false', 'ztpre.js 原子写'],
+    ['beforeRename(){','afterRename(){', 'ztpre.js 原子写'],
     ["throw Error('形态库损坏，已停写并保留原档')",'return newDb()','ztpre.js 解析失败留档']
   ]){
     const result=check(server,undefined,undefined,changed(original,before,after));

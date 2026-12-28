@@ -96,7 +96,7 @@ function createPersistentResearchCache(adapt) {
       const cutoff=snapshot.receivedAt??snapshot.observedAt??cachedAt;
       if(!require('../core/historical-market-receipt').historicalReceiptOK(snapshot,cutoff))
         throw Error('原始缓存已撤回、存在冲突或时间无效');
-      const invalid=require('./kline-bar-validation').dailyMetadataError(snapshot,[],{code:String(code),cutoff});
+      const invalid=require('./historical-receipt-validation').dailyMetadataError(snapshot,[],{code:String(code),cutoff});
       if(invalid)throw Error(invalid);
       rows=snapshot.rows;name=snapshot.name??name;
       metadata=snapshotMetadata(snapshot);
