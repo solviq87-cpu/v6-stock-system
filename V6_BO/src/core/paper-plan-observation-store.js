@@ -112,7 +112,7 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
       const file = path.join(dir, 'manifest.json');
       // A valid head alone does not prove that the committed prefix is intact.
       // Reuse the full reader while holding the existing writer lock.
-      const {manifest: before} = await readVerified(day, now);
+      const {manifest: before,result: prior} = await readVerified(day, now);
       allowed();
       const added = [], latest = {...before.latest};
       for (const record of records) {
@@ -125,7 +125,18 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
       if (!added.length) return {added: 0, duplicate: records.length, alerts: []};
       if (before.recordCount + added.length > MAX_RECORDS || before.revision >= MAX_BATCHES) throw Error('单日计划观察已达存储上限，保留证据并停止追加');
       const known = new Set(before.alertIds), addedIds = new Set(added.map(r => r.fingerprint));
-      const freshAlerts = expectedAlerts.filter(a => addedIds.has(a.observationId) && !known.has(a.id));
+      // A later local read of the same supplier print cannot undo a
+      // notification veto or extend its deadline. Keep the observation
+      // itself, including on restart, and allow genuinely new prints.
+      const key=row=>JSON.stringify([row.code,row.source,row.quoteAt]);
+      const restrictions=new Map();
+      if(expectedAlerts.length)for(const row of prior.records){
+        if(row.canNotify!==false&&row.validUntil==null)continue;
+        const id=key(row),until=row.canNotify===false?0:row.validUntil;
+        restrictions.set(id,Math.min(until,restrictions.get(id)??Infinity));
+      }
+      const freshAlerts = expectedAlerts.filter(a => addedIds.has(a.observationId) && !known.has(a.id)&&
+        (a.validUntil??Infinity)<=(restrictions.get(key(a))??Infinity));
       for (const alert of freshAlerts) known.add(alert.id);
       const revision = before.revision + 1;
       const chunk = seal({schemaVersion: 1, day, revision, previous: before.head, records: added, alerts: freshAlerts,

@@ -79,7 +79,7 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
         // after restart, a missing webhook, a role change or an uncertain send.
         const dispatchAt=clock(),dispatchSession=session(dispatchAt);
         if(tickEpoch!==epoch||tickAuthority!==getAuthorityVersion()||!isPrimary()||!privateReady()||!Number.isSafeInteger(alert?.quoteAt)||
-           alert.quoteAt<=0||alert.quoteAt>dispatchAt||dispatchAt-alert.quoteAt>15000)continue;
+           !require('../core/fayo-queued-plan-evidence').planNoticeCurrent(alert,dispatchAt))continue;
         if(dispatchSession.day!==initial.day||dispatchSession.day!==alert.day||!dispatchSession.continuous)continue;
         try{await trace.async('notification.dispatch',async span=>{
           const accepted=await sendPrivate(alert);

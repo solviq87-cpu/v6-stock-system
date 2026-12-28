@@ -8,6 +8,7 @@ const {privateRoot,canonical,digest}=require('./research-workspace-store');
 const {atomicWrite}=require('./market-data-center');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {executionTimeOf}=require('./paper-fill-evidence');
+const {planNoticeCurrent}=require('./fayo-queued-plan-evidence');
 const {validatePlan,planFill}=require('./paper-decision-plan');
 const MAX_ORDERS=2000,MAX_BYTES=32*1024*1024;
 const statuses=new Set(['pending','executed','cancelled','expired','unauthorized']);
@@ -30,7 +31,10 @@ function quoteEvidence(quote,plan,now,day){
       quote?.quoteStatus==='conflict'||quote?.evidenceStatus==='conflict'||
       quote?.source!=null&&quote.source!==quote.quoteSource||/demo/i.test(quote?.quoteSource||''))return null;
     const original=observer.quoteEvidence(quote,plan.code,day,now);
-    return {planId:plan.id,code:plan.code,day,observedAt:now,quoteAt:original.quoteAt,receivedAt:original.receivedAt,
+    return {...(original.canNotify===false?{canNotify:false}:{}),
+      ...(original.validUntil!=null?{validUntil:original.validUntil}:{}),
+      ...(original.quoteAvailableAt!=null?{quoteAvailableAt:original.quoteAvailableAt}:{}),
+      planId:plan.id,code:plan.code,day,observedAt:now,quoteAt:original.quoteAt,receivedAt:original.receivedAt,
       source:original.source,price:original.price,lowerLimit:original.lowerLimit,upperLimit:original.upperLimit,
       inputProvenanceFingerprint:original.inputProvenanceFingerprint,originalFreshGate:true,continuous:true,canTrade:false};
   }catch{return null;}
@@ -167,7 +171,9 @@ function createConditionalOrderStore({root,clock=Date.now,faultInjector}={}){
     const point={...evidence,kind,...extra};
     // Preserve the first observed actionable trigger and blocked variants each
     // day. No finite set of observations claims coverage of an unobserved day.
-    const old=order.observations.find(row=>row.day===point.day&&row.kind===kind&&row.sellable===point.sellable&&row.entryEventId===point.entryEventId);
+    const old=order.observations.find(row=>row.day===point.day&&row.kind===kind&&row.sellable===point.sellable&&
+      row.entryEventId===point.entryEventId&&(kind==='entry'||row.canNotify!==false||point.canNotify===false||
+        row.source===point.source&&point.quoteAt<=row.quoteAt));
     if(old)return null;
     if(order.observations.length>=1000)throw Error('条件触发证据达到容量，停止新增执行');
     const value={...point,fingerprint:digest(point)};order.observations.push(value);return value;
@@ -225,14 +231,14 @@ function createConditionalOrderStore({root,clock=Date.now,faultInjector}={}){
             if(kind==='stop'?quote.price>plan.stop:quote.price<plan.target)continue;
             const observed=recordObservation(order,evidence,kind,{entryEventId:order.fill.eventId,remainingQuantity:context.remaining,sellable,
               reason:sellable?'原T+1与报价卖出窗口已核对':safeReason(allowed?.reason||'原可卖窗口未核实')});
-            if(observed){
+            if(observed&&planNoticeCurrent(observed,now)){
               const version=require('./paper-plan-observer').planVersion(plan);
               const alert={id:'alert-'+digest([order.id,observed.fingerprint]).slice(0,32),kind,day,planId:plan.id,
                 planVersion:version,entryEventId:order.fill.eventId,observation:observed.fingerprint,
                 observerAlertId:crypto.createHash('sha256').update(JSON.stringify([version,day,kind])).digest('hex'),
                 owner:notificationOwner,status:notificationOwner==='plan-observer'?'delegated':'pending',recordedAt:now};
               order.notificationOwner=notificationOwner;order.alerts.push(alert);
-              if(notificationOwner==='conditional-order')notifications.push({order,observed,alert});
+              if(notificationOwner==='conditional-order')notifications.push({order,observed,alert,plan});
             }
           }
           continue;
@@ -280,13 +286,22 @@ function createConditionalOrderStore({root,clock=Date.now,faultInjector}={}){
         dirty=true;
       }
       if(dirty)save(state);
-      for(const {order,observed,alert}of notifications){
+      for(const {order,observed,alert,plan}of notifications){
         // Record an unknown delivery BEFORE dispatch, preventing crash/restart
         // from silently duplicating a private message. The original sender owns
         // its queue/receipt; acceptance is never labelled as delivered.
         alert.status=typeof notify==='function'?'unknown':'unconfigured';save(state);
         if(typeof notify==='function'){
-          try{const receipt=notify(publicOrder(order,now),observed,alert.id);
+          try{
+            // The initial observation remains in the journal even when a
+            // supplier veto or deadline arrives during persistence.
+            const current=quoteFor(plan,order),permitted=authorized(order.authorization,order)===true;
+            const at=currentTime(),latest=quoteEvidence(current,plan,at,day);
+            if(!permitted||!planNoticeCurrent(observed,at)||!planNoticeCurrent(latest,at)||
+               latest.quoteAt!==observed.quoteAt||latest.inputProvenanceFingerprint!==observed.inputProvenanceFingerprint){
+              alert.status='blocked';save(state);continue;
+            }
+            const receipt=notify(publicOrder(order,now),observed,alert.id);
             alert.status=['sent','queued','unconfigured','failed','unknown'].includes(receipt?.status)?receipt.status:'unknown';
           }catch{alert.status='unknown';}
           save(state);

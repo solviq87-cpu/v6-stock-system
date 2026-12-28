@@ -387,6 +387,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           const day=aShareCalendarDate(at),quote=quotes[plan.code];
           if(quote?.sourceConflict===true||quote?.conflict===true)return {ok:false,why:'原计划报价来源已出现冲突，暂停依赖该价格的通知'};
           planObserver.quoteEvidence(quote,plan.code,day,at);
+          if(!require('../core/fayo-queued-plan-evidence').planNoticeCurrent(quote,at))
+            return {ok:false,why:'原计划报价已过期或禁止通知'};
           const context=planObserver.planLedgerContext(book,plan,at);
           if(context.ambiguous||!context.current||quote.quoteAt<Date.parse(plan.frozenAt))return {ok:false,why:'原计划持仓批次或报价尚未核对'};
           if(planAlert&&!queuedPlanMatches({risk,alert:originalAlert,plan,context,quote,versionOf:planObserver.planVersion,queuedGeneration,currentGeneration:planGeneration,now:at}))return {ok:false,why:'原触发、冻结版本、成交批次或报价已变化'};
@@ -424,6 +426,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
             const quote=quotes[risk.object.id];
             if(quote?.sourceConflict===true||quote?.conflict===true)return {ok:false,why:'当前报价来源冲突，旧价格通知暂停'};
             const fresh=planObserver.quoteEvidence(quote,risk.object.id,aShareCalendarDate(at),at);
+            if(fresh.canNotify===false)return {ok:false,why:'当前报价禁止通知'};
             if(fresh.quoteAt<risk.sourceAt)return {ok:false,why:'当前报价早于原风险观察，不能复核旧通知'};
           }else return {ok:false,why:'该价格风险缺少可复核的原报价对象'};
         }
@@ -474,7 +477,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       cacheCommittedObservations(persisted,alert.day,clock(),generation);
       const report=await read({accountId:'pool'}),now=clock();
       if(!report.accountEpoch||!isPrimary()||planEnabled()!==true||plansError||observationError||!alert||alert.day!==aShareCalendarDate(now)||
-          !Number.isSafeInteger(alert.quoteAt)||alert.quoteAt>now||now-alert.quoteAt>15000)return false;
+          !require('../core/fayo-queued-plan-evidence').planNoticeCurrent(alert,now))return false;
       const plan=plans.find(row=>row.id===alert.planId),record=observations.find(row=>row.fingerprint===alert.observationId);
       if(!plan||!record)return false;
       if(digest(record)!==digest(committedRecord))return false;

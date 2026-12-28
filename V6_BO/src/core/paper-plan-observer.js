@@ -5,7 +5,7 @@ const {orderExpired}=require('./paper-order-expiry');
 // or network delivery live here. A sampled paper window is not an order-book fill.
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
-const {quoteObservationView, quoteSourceAllowsUse} = require('./quote-observation-view');
+const {quoteObservationView, quoteSourceAllowsUse, quoteConstraints} = require('./quote-observation-view');
 const {validateInputProvenance} = require('./paper-input-provenance');
 const {executionTimeOf} = require('./paper-fill-evidence');
 const {tradingFees} = require('./trading-fees');
@@ -123,7 +123,7 @@ function quoteEvidence(quote, code, day, now) {
     lowerLimit: quote.lowerLimit, suspended: quote.suspended, tradable: quote.tradable});
   if (quote.inputProvenance.price.sourceTruncated || quote.inputProvenance.price.modeTruncated ||
       quote.inputProvenance.price.mode !== quote.mode) throw Error('原始报价血缘被截断或口径不一致');
-  return {source: quote.quoteSource, quoteAt: quote.quoteAt, receivedAt: quote.receivedAt, mode: quote.mode,
+  return {...quoteConstraints(quote), source: quote.quoteSource, quoteAt: quote.quoteAt, receivedAt: quote.receivedAt, mode: quote.mode,
     price: quote.price, volume: quote.volume, volumeUnit: 'shares', upperLimit: quote.upperLimit,
     lowerLimit: quote.lowerLimit, suspended: false, tradable: true,
     inputProvenanceFingerprint: hash(quote.inputProvenance),
@@ -191,6 +191,9 @@ function entryEligibility(value, quote, now, context) {
 }
 
 function alertsForRecord(record) {
+  // Keep a valid observation for the paper account without deriving a
+  // private alert from a receipt which explicitly prohibits notification.
+  if(record.canNotify===false)return [];
   const kinds = [];
   if (record.day === record.intendedDate && record.entryEventId === null && record.price >= record.entryMin && record.price <= record.entryMax) kinds.push('entry');
   if (record.entryEventId !== null && record.remainingQuantity > 0) {
@@ -199,7 +202,9 @@ function alertsForRecord(record) {
   }
   return kinds.map(kind => {
     const check = kind === 'entry' ? record.entry : record.exit;
-    return {id: hash([record.planVersion, record.day, kind]), kind, planId: record.planId, planVersion: record.planVersion,
+    return {...(record.validUntil!=null?{validUntil:record.validUntil}:{}),
+      ...(record.quoteAvailableAt!=null?{quoteAvailableAt:record.quoteAvailableAt}:{}),
+      id: hash([record.planVersion, record.day, kind]), kind, planId: record.planId, planVersion: record.planVersion,
       code: record.code, name: record.name, day: record.day, observedAt: record.observedAt, quoteAt: record.quoteAt,
       receivedAt: record.receivedAt, source: record.source, price: record.price, entryEventId: record.entryEventId,
       availability: check.allowed === true ? 'allowed' : check.allowed === false ? 'blocked' : 'unknown',
@@ -250,6 +255,9 @@ function validateObservation(record, {now = Date.now(), day, plan} = {}) {
       !/^[a-f0-9]{64}$/.test(record.decisionId || '') || !/^[a-f0-9]{64}$/.test(record.inputProvenanceFingerprint || '') ||
       !/^\d{6}$/.test(record.code || '') || !textOk(record.name, 80) || !dateOk(record.day) ||
       !dateOk(record.intendedDate) || record.intendedDate > record.day || day && record.day !== day ||
+      Object.hasOwn(record,'canNotify') && record.canNotify!==false ||
+      Object.hasOwn(record,'validUntil') && (!stamp(record.validUntil)||record.validUntil<record.observedAt) ||
+      Object.hasOwn(record,'quoteAvailableAt') && (!stamp(record.quoteAvailableAt)||record.quoteAvailableAt>record.observedAt) ||
       !stamp(record.observedAt) || record.observedAt > now || !stamp(record.quoteAt) || !stamp(record.receivedAt) ||
       record.quoteAt > record.receivedAt || record.receivedAt > record.observedAt || record.observedAt - record.quoteAt > MAX_GAP_MS ||
       aShareCalendarDate(record.observedAt) !== record.day || aShareCalendarDate(record.quoteAt) !== record.day ||
