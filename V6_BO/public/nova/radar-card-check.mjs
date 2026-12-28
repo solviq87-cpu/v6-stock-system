@@ -202,6 +202,7 @@ function review(data,code){
  const counts=frozenReviewCounts(data);
  if(!counts)return invalid;
  const seen=new Set(),picked=new Set();
+ let invalidReturns=0;
  const totals={observed:0,unknown:0,pending:0,up:0,down:0,flat:0};
  for(const row of data.rows){
   if(!record(row)||!symbol(row.code)||!hash(row.freezeHash)||!stamp(row.at)||
@@ -216,6 +217,7 @@ function review(data,code){
     row.at-row.quoteAt>15000||!hash(row.decisionId)||simulatedMarker(row))return invalid;
   picked.add(row.code);
   const state=firstReviewWindowState(row,data.asOf),first=row.windows.find(w=>w.days===1);
+  if(state==='unknown'&&first.status==='observed'&&visibleWindow(row,first,data.asOf)?.status==='invalid-return')invalidReturns++;
   if(state==='observed'){
    if(!observed(row,first,data.asOf))return invalid;
    totals[first.changePct>0?'up':first.changePct<0?'down':'flat']++;
@@ -228,6 +230,7 @@ function review(data,code){
  if(counts.selected===null)return ['当日扫描覆盖不全，冻结名单的入选总数未知。',...coverageGapText(data).slice(0,1)];
  const lines=[data.day+' 原冻结入选 '+counts.selected+' 只，下一交易日已回验 '+counts.observed+
   ' 只，待收盘 '+counts.pending+' 只，未知 '+counts.unknown+' 只。'];
+ if(invalidReturns)lines.push(invalidReturns+' 只的次日变动与原始价格不符，暂不采信，已计入未知。');
  if(counts.observed)lines.push('相对冻结参考价上涨 '+counts.up+' 只，下跌 '+counts.down+' 只，持平 '+counts.flat+' 只。');
  if(symbol(code))lines.push(picked.has(code)?'当前证券在原冻结入选名单内。':'当前证券不在原冻结入选名单内。');
  const row=data.rows.find(r=>r.role==='selected'&&r.code===code);
