@@ -1547,6 +1547,12 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
   const eligibility=require('./src/core/quote-observation-view').quoteUseEligibility;
   let qualityEvidence=typeof eligibility==='function'?eligibility(quote,at):{canTrade:false,canNotify:false,missingReason:'QUALITY_CONTRACT_UNAVAILABLE'};
   const original=extra.metrics?.originalRecord;
+  if(original&&record.code===original.code&&extra.recordKind==='observation'&&['pool','trend'].includes(record.type)){
+    try{
+      const ref=require('./src/core/pool-notice-evidence').producerReference(record.type,original,productionSignalVersion(),SIGNAL_RULE_SOURCE_HASH);
+      if(ref)extra={...extra,metrics:{...extra.metrics,producerReference:ref}};
+    }catch{} // The original observation must survive incomplete linkage.
+  }
   let learningQuoteVeto=false;
   if(original&&typeof eligibility==='function'){
     // Intersect the captured view with the source at final freeze. A later
@@ -6568,6 +6574,40 @@ async function rebuildPool({follow = false} = {}) {
     poolSources.push({...row,type,signalId:ref?.signalId??null,ts:ref?.ts??null,
       triggerAt:ref?.ts??null,strategyVersion:observation?.strategyVersion??null});
   }
+  const withheldNotices=[];
+  let missingNoticeRecords=0,withheldEpoch;
+  function retainWithheld(type,admitted,attempted,governed,fresh){
+    if(attempted.length===fresh.length||typeof SignalJournal==='undefined'||isReplica()||!scanIsCurrent())return;
+    const selected=new Set(fresh),now=Date.now();
+    const quota=!admitted&&typeof modDayStat==='function'?modDayStat():null;
+    for(const row of attempted){
+      if(selected.has(row))continue;
+      try{
+        withheldEpoch??=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+        const gate=governanceEvidenceByCandidate.get(row);
+        withheldNotices.push({
+          type,row:SignalEvidence.immutableSnapshot(poolOrigins.get(row)),now,admitted,quota:SignalEvidence.immutableSnapshot(quota),
+          ordinal:governed.indexOf(row)+1,limit:10,
+          governance:governanceEvidenceRecords.has(gate)?gate:null,strategyVersion:productionSignalVersion(),
+          manifest:SIGNAL_RULE_SOURCE_MANIFEST,versionContext:typeof SIGNAL_VERSION_CONTEXT==='undefined'?undefined:SIGNAL_VERSION_CONTEXT});
+      }catch{missingNoticeRecords++;}
+    }
+  }
+  // Seal the inputs above, then persist after the ordinary quote, paper and
+  // notification work. A late quote cannot revise the original decision.
+  async function finishWithheld(){
+    let saved=0;
+    if(withheldNotices.length){
+      try{
+        const version=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion;
+        saved=await require('./src/core/pool-notice-evidence').archive(
+          process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),withheldNotices,
+          {journal:SignalJournal,authorize:()=>!isReplica()&&withheldEpoch===version(),now:()=>Date.now()});
+      }catch{}
+    }
+    const missing=missingNoticeRecords+withheldNotices.length-saved;
+    if(missing)console.error('[pool] 未发送判据尚未冻结：'+missing+' 条');
+  }
   let poolMsgPart = '';
   let _poolRows = [];
   let _poolUndo = [];   // 2026-10-06：本批占位句柄，交给 pushAll（发送失败才退）
@@ -6577,9 +6617,10 @@ async function rebuildPool({follow = false} = {}) {
     //    （新增为空 / 全被 60 分钟去重拦下）→ 名额必须还回去，否则连着几轮没新增就把当日额度吃光
     // ⛔ slice 后置：以前先 slice(0,10) 再进 govFilter，融合概率最高的票若在前10之外就永远进不来。
     //    现在让 govFilter 先按融合概率排序，再用 govTrim 截断，保证推出去的是融合概率最高的。
-    const fresh = modDayTake('pool')
-      ? modDayKeepOrDrop('pool', govTrim(govFilter('pool', picked.filter(c => !prev.has(c.code)).map(forGovernance)), 10))
-      : [];
+    const admitted=modDayTake('pool'),attempted=picked.filter(c=>!prev.has(c.code)).map(forGovernance);
+    const governed=admitted?govFilter('pool',attempted):[];
+    const fresh=admitted?modDayKeepOrDrop('pool',govTrim(governed,10)):[];
+    retainWithheld('pool',admitted,attempted,governed,fresh);
     _poolUndo = fresh.$undo || []; _poolRows = fresh;
     if (fresh.length) {
       // ⚠️ 八字一行必须看得见（2026-10-02）：用户给的选股口诀就是这四步，
@@ -6769,9 +6810,10 @@ async function rebuildPool({follow = false} = {}) {
     //   —— 名字对不上，等于这道闸对趋势池从来没有存在过（表已补 'trend': 4）。
     // ⛔ 包一层（cx 轮）：与 pool 同一处毛病 —— 额度扣了却没票可推时，名额要还回去
     // ⛔ slice 后置：同上，让 govFilter 先按融合概率排序再截断。
-    const fresh = modDayTake('trend')
-      ? modDayKeepOrDrop('trend', govTrim(govFilter('trend', trend.filter(c => !prevT.has(c.code)).map(forGovernance)), 10))
-      : [];
+    const admitted=modDayTake('trend'),attempted=trend.filter(c=>!prevT.has(c.code)).map(forGovernance);
+    const governed=admitted?govFilter('trend',attempted):[];
+    const fresh=admitted?modDayKeepOrDrop('trend',govTrim(governed,10)):[];
+    retainWithheld('trend',admitted,attempted,governed,fresh);
     _trendUndo = fresh.$undo || []; _trendRows = fresh;
     if (fresh.length) {
       trendMsgPart = `【趋势票】沿5日线震荡+资金流入：\n` + fresh.map(c =>
@@ -6803,7 +6845,7 @@ async function rebuildPool({follow = false} = {}) {
       recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false, undo: _u, modDay: _md,
         intradaySourceRows:poolSources,poolObservationRefs }));
   }
-  // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
+  // 统计原流通市值门槛和大幅波动排除数量，供面板与接口解释。
   S.trendRej = trendRej;
   // 连阳名单：同样按市值/波动过一遍（连阳但小市值或上蹿下跳的，不拿来推荐），
   // 大票优先排序 —— 同样的"每天抬一点"，流通盘大的更抗操纵、回调也有人接。
@@ -6834,6 +6876,7 @@ async function rebuildPool({follow = false} = {}) {
 
   console.log(`[pool] 精选池完成，Top1: ${scored[0] ? scored[0].name + ' ' + scored[0].score + '分' : '无'}`);
   if(resolveSignals())trendSelfOptimize(); // 趋势票失败率自动控制（命中率过低收紧阈值/过高放宽，留档）
+  return finishWithheld();
   } finally { factors.end();strategies.end(); }
   },{versions:{application:typeof APP_VER==='string'?APP_VER:undefined}});
   });
@@ -29690,9 +29733,12 @@ function handle(req, res, u, body) {
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
     try {
-      const result=SignalJournal.readEvidence(process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),
-        {code:u.searchParams.get('code'),date:u.searchParams.get('date'),
-          ...(u.searchParams.has('id')?{id:u.searchParams.get('id')}:{}),limit:Math.max(1,Math.min(200,Number(u.searchParams.get('limit'))||100))});
+      const scope=u.searchParams.getAll('scope');
+      if(scope.length>1||scope.length===1&&scope[0]!=='pool-notices')throw Error('信号证据范围无效');
+      const root=process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence');
+      const query={code:u.searchParams.get('code'),date:u.searchParams.get('date'),
+        ...(u.searchParams.has('id')?{id:u.searchParams.get('id')}:{}),limit:Math.max(1,Math.min(200,Number(u.searchParams.get('limit'))||100))};
+      const result=scope.length?require('./src/core/pool-notice-evidence').read(root,query):SignalJournal.readEvidence(root,query);
       return reply(200,{ok:true,...result});
     }catch(error){return reply(422,{ok:false,error:'冻结证据不存在、身份无效或完整性校验失败'});}
   }
