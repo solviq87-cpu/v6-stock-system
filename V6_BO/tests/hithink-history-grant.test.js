@@ -162,3 +162,26 @@ for(const event of ['expiry','stopped','replaced']){
   assert.equal(x.read().remainingRequests,1);
  });
 }
+test('queued observations cannot switch owner, credential, grant or requested securities',async()=>{
+ const {createHithinkCandidate}=require('../src/core/hithink-candidate');
+ const time=Date.parse(day+'T10:16:00+08:00');
+ for(const event of ['key','targets','path','epoch']){
+  const env={FAYO_HITHINK_BUDGET_FILE:'/local/unused-grant',FAYO_HITHINK_CODES:symbol};
+  let epoch=1,key='example',sends=0,attempts=0;
+  const runtime=createHithinkCandidate({
+   env,clock:()=>time,primary:()=>true,authority:()=>epoch,stocks:()=>[],keyFor:()=>key,
+   reserve:()=>{attempts++;return true;},session:()=>({day:'20261224',minute:616,trading:true,openDay:true}),
+   cadence:async (name,d,ms,f)=>({status:'fulfilled',value:await f()}),
+   transport:async()=>{sends++;return Response.json({code:0});},
+   governor:{run:async(url,f)=>{
+    if(event==='epoch')epoch++;
+    if(event==='targets')env.FAYO_HITHINK_CODES='000001';
+    if(event==='path')env.FAYO_HITHINK_BUDGET_FILE='/local/changed-grant';
+    if(event==='key')key='other';
+    return f({});
+   }}
+  });
+  await runtime.tick();
+  assert.deepEqual([attempts,sends],[0,0],event);
+ }
+});

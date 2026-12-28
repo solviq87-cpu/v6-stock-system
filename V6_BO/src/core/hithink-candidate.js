@@ -82,37 +82,37 @@ function sourceWindow(t,session){
  return null;
 }
 
-function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,clock=Date.now,
+function createHithinkCandidate({cadence,session,primary,stocks,authority=()=>0,env=process.env,clock=Date.now,
  keyFor=readHithinkKey,reserve=reserveHithinkDispatch,stop=stopHithink,governor=marketRequests,transport=globalThis.fetch}){
  let pending=null,halted=false;
  const receipts={};
  const enabled=()=>!!(env.FAYO_HITHINK_BUDGET_FILE&&env.FAYO_HITHINK_CODES);
  const snapshot=()=>({...safe,enabled:enabled(),halted,observations:{...receipts}});
- async function collect(scope,codes,started){
-  const grant=env.FAYO_HITHINK_BUDGET_FILE;
+ async function collect(scope,codes,started,grant,allowed){
+  if(!allowed())return {status:'session-changed'};
   function halt(){
    halted=true;
    if(!stop(grant))receipts.runtime={status:'stop-marker-write-failed'};
   }
-  if(!keyFor())return {status:'credential-unavailable'};
+  const key=keyFor();
+  if(!key)return {status:'credential-unavailable'};
   const stage=scope==='auction'?'final':null;
   const url='https://fuyao.aicubes.cn/api/a-share/'+scope+'/snapshot?thscodes='+codes.map(identity).join(',')+(stage?'&stage=final':'');
   const signal=AbortSignal.timeout(12000);
   let http=null,attemptedAt=null;
   try{
    return await governor.run(url,async receipt=>{
-    const key=keyFor();
-    if(!key)return {status:'credential-unavailable'};
+    if(keyFor()!==key)return {status:'credential-unavailable'};
     const at=clock();
-    if(signal.aborted||!primary()||at<started||day(started)!==day(at)||scope!==sourceWindow(at,session))
+    if(signal.aborted||!allowed()||at<started||day(started)!==day(at)||scope!==sourceWindow(at,session))
      return {status:'session-changed'};
     if(scope==='prices'&&missingCodes(codes,stocks(),at).length!==codes.length)return {status:'primary-recovered'};
     const ticket=reserve(grant,at,scope,codes);
     if(!ticket)return {status:'no-free-reservation'};
     const current=keyFor();
     const dispatch=ticket===true?clock():ticket(clock);
-    if(!validTime(dispatch)||grant!==env.FAYO_HITHINK_BUDGET_FILE||!current||current!==key||
-       signal.aborted||!primary()||dispatch<at||
+    if(!validTime(dispatch)||!current||current!==key||
+       signal.aborted||!allowed()||dispatch<at||
        scope!==sourceWindow(dispatch,session)||day(dispatch)!==day(at))
      return {status:'dispatch-cancelled'};
     attemptedAt=dispatch;
@@ -139,7 +139,7 @@ function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,
       governor.checkResponse(url,refusal==='limited'?429:403,retryHeadersForDaily(res.headers,receivedAt));
      return {...meta,status:halted?'provider-stopped':'business-error'};
     }
-    if(!primary()||receivedAt<attemptedAt||sourceWindow(receivedAt,session)!==scope||day(receivedAt)!==day(at))
+    if(!allowed()||keyFor()!==key||receivedAt<attemptedAt||sourceWindow(receivedAt,session)!==scope||day(receivedAt)!==day(at))
      return {...meta,status:'session-changed'};
     if(conflicting(packet,receivedAt))return {...meta,status:'source-conflict'};
     return {...meta,...parseCandidate(packet.data,{scope,codes,stage,at:receivedAt})};
@@ -152,7 +152,9 @@ function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,
   if(!enabled()||halted||!primary())return;
   const now=clock(),scope=sourceWindow(now,session);
   if(!scope)return;
-  let codes=env.FAYO_HITHINK_CODES.split(',');
+  const targets=env.FAYO_HITHINK_CODES,grant=env.FAYO_HITHINK_BUDGET_FILE,epoch=authority();
+  const allowed=()=>primary()&&epoch===authority()&&targets===env.FAYO_HITHINK_CODES&&grant===env.FAYO_HITHINK_BUDGET_FILE;
+  let codes=targets.split(',');
   try{
    if(codes.length>2||new Set(codes).size!==codes.length)throw Error();
    codes.forEach(identity);
@@ -160,8 +162,8 @@ function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,
   if(scope==='prices')codes=missingCodes(codes,stocks(),now);
   if(!codes.length){receipts[scope]={status:'primary-covered'};return;}
   if(scope==='auction'&&receipts.auction?.attemptedAt&&day(receipts.auction.attemptedAt)===day(now))return;
-  const outcome=await cadence('hithink-'+scope,day(now),60000,()=>collect(scope,codes,now));
-  if(!primary())return;
+  const outcome=await cadence('hithink-'+scope,day(now),60000,()=>collect(scope,codes,now,grant,allowed));
+  if(!allowed())return;
   receipts[scope]=outcome.status==='fulfilled'?outcome.value:{status:'cadence-blocked'};
  }
  function tick(){

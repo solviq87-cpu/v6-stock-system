@@ -21493,6 +21493,7 @@ const readMarketSource = require('./src/core/market-source-cadence').createMarke
 const hithinkCandidate=process.env.FAYO_HITHINK_BUDGET_FILE && process.env.FAYO_HITHINK_CODES
   ? require('./src/core/hithink-candidate').createHithinkCandidate({
       cadence:readMarketSource,session:marketDisplaySession,stocks:()=>S.stocks||[],
+      authority:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
       primary:()=>!isReplica()&&researchPrimary()&&centerEvidenceEnabled()
     }) : null;
 async function refreshLimitReviewEvidence(expectedDate) {
