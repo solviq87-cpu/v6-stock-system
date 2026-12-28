@@ -1,0 +1,71 @@
+{
+  "commit": "83ee27e7190041b4eceebec9a12cbba81d51e936",
+  "serverSHA256": "5dd2b4c5237f8d74ba5ebf74018e1c41df6fc10b036690e42e85f8c181f2c7ae",
+  "browser": "156.0.8078.79",
+  "scope": "Synthetic local fixture in an isolated loopback network. No live quote, account, disclosure or trading verification.",
+  "digest": "SHA-256 of UTF-8 items[] JSON with sorted keys, literal Unicode, no whitespace, original array order.",
+  "checks": {
+    "FD205": {
+      "endpoint": "/api/auction-resonance",
+      "method": "POST",
+      "inputCount": 62,
+      "displayedCount": 16,
+      "viewerDeniedHTTP": 403,
+      "initialPostItemsSHA256": "270106100b079e1ac335f06906e7c561b50d9666078228e86b1214347a2f6b8f",
+      "browserPosts": [
+        {
+          "width": 1440,
+          "entry": "/",
+          "status": 200,
+          "itemsSHA256": "270106100b079e1ac335f06906e7c561b50d9666078228e86b1214347a2f6b8f",
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "entry": "/m",
+          "status": 200,
+          "itemsSHA256": "270106100b079e1ac335f06906e7c561b50d9666078228e86b1214347a2f6b8f",
+          "overflow": 0
+        }
+      ],
+      "sameFullResponseBytes": true,
+      "metadataDifferences": [],
+      "browserErrors": 0,
+      "matchingOriginalOrder": true,
+      "canTrade": false,
+      "canNotify": false
+    },
+    "FD187": {
+      "endpoint": "/api/quant-picks",
+      "method": "POST",
+      "inputCount": 62,
+      "displayedCount": 50,
+      "viewerDeniedHTTP": 403,
+      "initialPostItemsSHA256": "5f9cb11ac7e7251caf66112b009f9203fcf4d20fb1d2a4506538a6ae61260a25",
+      "browserPosts": [
+        {
+          "width": 1440,
+          "entry": "/",
+          "status": 200,
+          "itemsSHA256": "5f9cb11ac7e7251caf66112b009f9203fcf4d20fb1d2a4506538a6ae61260a25",
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "entry": "/m",
+          "status": 200,
+          "itemsSHA256": "5f9cb11ac7e7251caf66112b009f9203fcf4d20fb1d2a4506538a6ae61260a25",
+          "overflow": 0
+        }
+      ],
+      "sameFullResponseBytes": false,
+      "metadataDifferences": [
+        ".snapshotId"
+      ],
+      "browserErrors": 0,
+      "matchingOriginalOrder": true,
+      "canTrade": false,
+      "canNotify": false
+    }
+  }
+}
