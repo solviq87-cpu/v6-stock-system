@@ -2,6 +2,7 @@
 const {isPublicDiscovery}=require('./intraday-discoveries');
 // Public journal review only; not a new strategy evaluator, trade gate or ranker.
 const {originalRuleFamily}=require('./radar-rule-execution');
+const {historicalReceiptOK}=require('./historical-market-receipt');
 // Compare only a single priced, same-version group. A family is a
 // classification, never evidence of independent predictive performance.
 function familyReview(rules,blocked){
@@ -44,6 +45,8 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
     Object.hasOwn(p,'firstQuoteAt')&&(!atDay(p.firstQuoteAt)||p.firstQuoteAt>(p.firstDiscoveredAt??p.observedAt??now)))return {...base,familyReview:null};
  const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
  let missing=0;
+ const revisionAt=p.observedAt??row.observedAt??now;
+ if(!historicalReceiptOK(p,revisionAt))conflicts.add('original-rule-receipt-conflict');
  if(raw.length&&(!str(p.strategyVersion)||Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==p.strategyVersion))
   conflicts.add('record-rule-version-mismatch');
  if(quoteConflict===true||p.kind==='conflict'||row.kind==='conflict')conflicts.add('original-quote-conflict');
@@ -52,6 +55,9 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
   if(!str(hit?.id)||!str(hit?.version)||!str(hit?.source)||!atDay(hit?.quoteAt)||!atDay(hit?.firstSeenAt)){missing++;continue;}
   if(p.observedAt!=null&&(hit.quoteAt>p.observedAt||hit.firstSeenAt>p.observedAt)){
    missing++;conflicts.add('rule-after-revision');continue;
+  }
+  if(!historicalReceiptOK(hit,revisionAt)){
+   missing++;conflicts.add('original-rule-receipt-conflict');continue;
   }
   if(Object.hasOwn(hit,'price')&&!positive(hit.price)){
    missing++;conflicts.add('invalid-rule-price');continue;

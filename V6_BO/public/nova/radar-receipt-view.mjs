@@ -1,4 +1,5 @@
 import {h,dateTime,format,percent} from './ui.js';
+import {rowRejection} from './muse-wiring-state.mjs';
 import {createRadarCohortPanel,radarWeekend} from './radar-cohort-view.mjs';
 // Read only the original dedicated public receipts. No new ranking or polling.
 const count=v=>Number.isSafeInteger(v)&&v>=0;
@@ -227,6 +228,34 @@ export function notificationReceiptLines(row,role,now){
 const grades={'risk-review':'风险审查','evidence-review':'证据审查','confirmed-observation':'原确认时点对齐','waiting-observation':'等待原确认','archive-review':'仅归档观察',unknown:'待核验'};
 // The first rule hit can be much older than the current revision.
 // A cached rule confirmation must still have been observable at display time.
+// Independently rederive the public classification in radar-rule-execution.
+// Neither a stored aggregate nor a display label can define a new family.
+const radarFamilies=Object.freeze({'radar/market-discovery':'intraday','radar/prior-high':'trend',
+ 'radar/small-up':'latent','radar/flow-trend':'funds','radar/limit-observation':'relay'});
+const nativeFamilies=[[/竞价/,'auction'],[/连板|涨停|反包/,'relay'],[/龙头/,'leader'],[/资金|大单|流入/,'funds'],
+ [/回踩|修复|弱转强/,'repair'],[/趋势|突破/,'trend'],[/板块|轮动/,'sector'],[/公告|事件|业绩/,'event']];
+function publicFamily(id){
+ if(Object.hasOwn(radarFamilies,id))return radarFamilies[id];
+ if(!id.startsWith('native/'))return null;
+ return nativeFamilies.find(([expression])=>expression.test(id.slice(7)))?.[1]??null;
+}
+const adverseRuleStatus=/^(?:withdrawn|retracted|revoked|superseded|invalidated|expired|conflict(?:ing)?|unavailable|partial|stale|simulated|synthetic|fixture|mock)$/i;
+const ruleClocks=['publishedAt','firstKnownAt','knownAt','availableAt','firstObservedAt','receivedAt','retrievedAt',
+ 'capturedAt','recordedAt','observedAt','revisedAt','sourceTimestamp','quoteAt','vendorQuoteAt','quoteAvailableAt','priceKnownAt','amountKnownAt'];
+function ruleReceiptKnown(hit,at,depth=0){
+ if(!hit||typeof hit!=='object'||Array.isArray(hit)||depth>4||rowRejection(hit))return false;
+ if(['status','state','evidenceStatus','feedStatus','quoteStatus'].some(k=>typeof hit[k]==='string'&&adverseRuleStatus.test(hit[k].trim()))||
+    ['withdrawn','revoked','retracted','invalidated','superseded','expired','conflict','sourceConflict','quoteConflict',
+     'quoteSourceConflict','partial','stale','simulated','synthetic','fixture','mock','testSample'].some(k=>Object.hasOwn(hit,k)&&hit[k]!==false)||
+    ['withdrawnAt','revokedAt','retractedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>hit[k]!=null)||
+    ['complete','isClosed','closed','final','finalized','valid','usable','ok'].some(k=>Object.hasOwn(hit,k)&&hit[k]!==true))return false;
+ for(const k of ruleClocks){
+  if(!Object.hasOwn(hit,k)||hit[k]===null&&(k==='sourceTimestamp'||k==='quoteAt'))continue;
+  if(!time(hit[k])||hit[k]>at)return false;
+ }
+ if(hit.firstKnownAt>hit.knownAt)return false;
+ return ['quality','feed','sourceReceipt','provenance'].every(k=>hit[k]==null||ruleReceiptKnown(hit[k],at,depth+1));
+}
 function publicRevisionKnown(row,d,now){
  const parts=Array.isArray(row?.sourceConclusions)?row.sourceConclusions.filter(x=>x?.scope==='public'):[];
  if(parts.length!==1||!time(now))return false;
@@ -241,6 +270,7 @@ function publicRevisionKnown(row,d,now){
     Object.hasOwn(p,'firstQuoteAt')&&!known(p.firstQuoteAt,p.firstDiscoveredAt??observed))return false;
  // A projected confirmation cannot override the source evidence still in the same receipt.
  const rules=row?.publicStrategyReview?.rules;
+ if(!ruleReceiptKnown(p,observed))return false;
  if(!Object.hasOwn(p,'strategyEvidence')||!Array.isArray(rules))return true;
  if(!Array.isArray(p.strategyEvidence)||p.strategyEvidence.length>24||rules.length>24)return false;
  return rules.every(x=>{
@@ -254,7 +284,7 @@ function publicRevisionKnown(row,d,now){
      Object.hasOwn(row,'currentPrice')&&x.price!=null&&row.currentPrice!==x.price||
      Object.hasOwn(row,'currentQuoteAt')&&row.currentQuoteAt!==x.quoteAt||
      Object.hasOwn(row,'currentQuoteSource')&&row.currentQuoteSource!==x.source))return false;
-  return hits.every(h=>h.version===x.version&&h.source===x.source&&h.quoteAt===x.quoteAt&&
+  return hits.every(h=>ruleReceiptKnown(h,observed)&&h.version===x.version&&h.source===x.source&&h.quoteAt===x.quoteAt&&
    known(h.quoteAt,observed)&&known(h.firstSeenAt,observed)&&
    (x.price==null||x.price===h.price)&&['code','symbol'].every(k=>!Object.hasOwn(h,k)||h[k]===row.code));
  });
@@ -304,6 +334,8 @@ export function strategyReadout(row,d,now){
  }
  if(f!=null){
   const first=r.rules[0];
+  const families=new Set(r.rules.map(x=>publicFamily(x.id)));
+  if(families.has(null)||families.size!==f.distinctFamilies)return unknown;
   if(f.rankingModified!==false||f.ruleCount!==r.rules.length||f.ruleCount<2||!count(f.distinctFamilies)||
      f.distinctFamilies<1||f.distinctFamilies>f.ruleCount||r.conflicts.length||r.missingEvidenceCount||
      !['current-source-time-aligned','archive-only'].includes(f.scope)||
@@ -333,9 +365,10 @@ export function radarSourceRules(source,selectedDay,asOf){
  // First seen belongs to the rule version. A later revision may carry a later quote.
  const observed=source.observedAt;
  if(observed!=null&&(!time(observed)||observed>asOf||chinaDay(observed)!==selectedDay))return [];
+ if(!ruleReceiptKnown(source,observed??asOf))return [];
  const rules=new Map();
  for(const hit of source.strategyEvidence){
-  if(!text(hit?.id)||!text(hit.version)||!text(hit.source)||!time(hit.firstSeenAt)||!time(hit.quoteAt)||
+  if(!ruleReceiptKnown(hit,observed??asOf)||!text(hit?.id)||!text(hit.version)||!text(hit.source)||!time(hit.firstSeenAt)||!time(hit.quoteAt)||
      hit.quoteAt>(observed??hit.firstSeenAt)||hit.firstSeenAt>(observed??asOf)||chinaDay(hit.quoteAt)!==selectedDay||
      chinaDay(hit.firstSeenAt)!==selectedDay)continue;
   const key=JSON.stringify([hit.id,hit.version]),old=rules.get(key);
