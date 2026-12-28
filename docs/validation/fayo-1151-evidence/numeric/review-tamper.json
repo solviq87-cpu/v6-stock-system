@@ -1,0 +1,77 @@
+{
+  "audits": [
+    "a67ca30f35bd41d749957a809d79ee6b3d93123ffa9bb40820ba233c915d3c78",
+    "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+  ],
+  "candidate": "538b6b2f911c5de66fb8ace1e34bb73a9e2f01da7b03c825152b721bc00d7725",
+  "archive": "8806c7b694d83dcd5f8ff6f3abd30fcb3f8524c1b31b87323f5ea36151c885bb",
+  "predecessor": "cd7ba0271433b0f58bc7de2ff1bf1ebe58e03757580818f4a4cd33ac55bafac8",
+  "original": "d8b834223a496bca6dc3c5ba909b1b4024f4b183c48dbbf13904e89b1e4de0a1",
+  "tamperProbes": 16,
+  "rejected": [
+    {
+      "case": "candidate drift",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "prior source replay",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "foreign audit",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151-review/manifest.json",
+      "guard": "DTL #1151 review continuity manifest changed"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151-review/review-case-contract.js.gz",
+      "guard": "DTL #1151 review archive changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151/manifest.json",
+      "guard": "DTL #1151 source continuity manifest changed"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151/review-case-contract.js.gz",
+      "guard": "DTL #1151 source archive changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered intermediate source",
+      "guard": "DTL #1151 review predecessor changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "candidate drift",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "prior source replay",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "foreign audit",
+      "guard": "DTL #1151 review candidate or audit changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151-review/manifest.json",
+      "guard": "DTL #1151 review continuity manifest changed"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151-review/review-case-contract.js.gz",
+      "guard": "DTL #1151 review archive changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151/manifest.json",
+      "guard": "DTL #1151 source continuity manifest changed"
+    },
+    {
+      "case": "altered V6_BO/docs/validation/digital-twin-20261211/source-continuity-1151/review-case-contract.js.gz",
+      "guard": "DTL #1151 source archive changed: V6_BO/src/core/review-case-contract.js"
+    },
+    {
+      "case": "altered intermediate source",
+      "guard": "DTL #1151 review predecessor changed: V6_BO/src/core/review-case-contract.js"
+    }
+  ]
+}

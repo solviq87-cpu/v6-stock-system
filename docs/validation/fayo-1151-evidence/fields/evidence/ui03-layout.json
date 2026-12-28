@@ -1,0 +1,663 @@
+{
+  "id": "UI03",
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "source": {
+    "public/nova/tianshu.html": "a224382029ca2156d440c8515907a91a56834f30f81235bb66f3a076be0bb9af"
+  },
+  "scope": "Private isolated owner store. Real browser gesture, viewport and safe-inset CSS checks only. No claim of physical devices or external services.",
+  "devices": [
+    {
+      "entry": "/m",
+      "viewports": [
+        {
+          "width": 390,
+          "height": 840,
+          "mode": "mobile",
+          "rootOverflow": 0,
+          "cap": [
+            88.921875,
+            310,
+            2,
+            46
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                128.859375,
+                212.875,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点\n5\ns",
+              "rect": [
+                216.875,
+                270.046875,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                152.859375,
+                246.046875,
+                23,
+                42
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": 10,
+          "bottomHeight": 64,
+          "shellBottom": 90,
+          "bottomActions": [
+            {
+              "name": "home",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "opp",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "assets",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "stock",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "review",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "bottomMore",
+              "height": 54,
+              "reachable": true
+            }
+          ],
+          "drawerStateRestored": true,
+          "inset34": {
+            "gap": 44,
+            "padding": 124
+          }
+        },
+        {
+          "width": 375,
+          "height": 840,
+          "mode": "mobile",
+          "rootOverflow": 0,
+          "cap": [
+            88.921875,
+            295,
+            2,
+            46
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                121.359375,
+                205.375,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点\n4\ns",
+              "rect": [
+                209.375,
+                262.546875,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                145.359375,
+                238.546875,
+                23,
+                42
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": 10,
+          "bottomHeight": 64,
+          "shellBottom": 90,
+          "bottomActions": [
+            {
+              "name": "home",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "opp",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "assets",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "stock",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "review",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "bottomMore",
+              "height": 54,
+              "reachable": true
+            }
+          ],
+          "drawerStateRestored": true,
+          "inset34": {
+            "gap": 44,
+            "padding": 124
+          }
+        },
+        {
+          "width": 402,
+          "height": 840,
+          "mode": "mobile",
+          "rootOverflow": 0,
+          "cap": [
+            122.84375,
+            322,
+            2,
+            46
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                151.828125,
+                235.84375,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点\n3\ns",
+              "rect": [
+                239.84375,
+                293.015625,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                175.828125,
+                269.015625,
+                23,
+                42
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": 10,
+          "bottomHeight": 64,
+          "shellBottom": 90,
+          "bottomActions": [
+            {
+              "name": "home",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "opp",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "assets",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "stock",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "review",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "bottomMore",
+              "height": 54,
+              "reachable": true
+            }
+          ],
+          "drawerStateRestored": true,
+          "inset34": {
+            "gap": 44,
+            "padding": 124
+          }
+        },
+        {
+          "width": 430,
+          "height": 840,
+          "mode": "mobile",
+          "rootOverflow": 0,
+          "cap": [
+            122.84375,
+            350,
+            2,
+            46
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                165.828125,
+                249.84375,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点\n2\ns",
+              "rect": [
+                253.84375,
+                307.015625,
+                6,
+                23
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                189.828125,
+                283.015625,
+                23,
+                42
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": 10,
+          "bottomHeight": 64,
+          "shellBottom": 90,
+          "bottomActions": [
+            {
+              "name": "home",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "opp",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "assets",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "stock",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "review",
+              "height": 54,
+              "reachable": true
+            },
+            {
+              "name": "bottomMore",
+              "height": 54,
+              "reachable": true
+            }
+          ],
+          "drawerStateRestored": true,
+          "inset34": {
+            "gap": 44,
+            "padding": 124
+          }
+        }
+      ],
+      "fold": {
+        "id": "homeNextPlan",
+        "persistedAcrossReload": true,
+        "restored": true
+      }
+    },
+    {
+      "entry": "/",
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 840,
+          "mode": "desktop",
+          "rootOverflow": 0,
+          "cap": [
+            291.953125,
+            862.234375,
+            11,
+            55
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                318.953125,
+                402.96875,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capUpdated",
+              "text": "更新 未判定",
+              "rect": [
+                408.96875,
+                473.40625,
+                27,
+                41
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点重试\n5\ns",
+              "rect": [
+                479.40625,
+                556.578125,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-sep cap-hide-fail cap-rail-hide",
+              "text": "·",
+              "rect": [
+                562.578125,
+                574.59375,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg cap-hide-fail cap-rail-hide cap-hide-m",
+              "text": "板块\n60\ns",
+              "rect": [
+                580.59375,
+                641.296875,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-sep cap-hide-fail cap-rail-hide",
+              "text": "·",
+              "rect": [
+                647.296875,
+                659.3125,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg cap-hide-fail cap-rail-hide cap-hide-m",
+              "text": "全市场\n90\ns",
+              "rect": [
+                665.3125,
+                738.015625,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                744.015625,
+                837.203125,
+                23.5,
+                42.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-chev",
+              "text": "▾",
+              "rect": [
+                843.203125,
+                849.234375,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": null,
+          "bottomHeight": 0,
+          "shellBottom": 52,
+          "bottomActions": [],
+          "drawerStateRestored": true
+        },
+        {
+          "width": 1024,
+          "height": 840,
+          "mode": "desktop",
+          "rootOverflow": 0,
+          "cap": [
+            228,
+            546.453125,
+            11,
+            55
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                295.625,
+                379.640625,
+                13.5,
+                30.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capUpdated",
+              "text": "更新 未判定",
+              "rect": [
+                400.015625,
+                464.453125,
+                16,
+                30
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点重试\n4\ns",
+              "rect": [
+                299.046875,
+                376.21875,
+                34.5,
+                51.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                385.640625,
+                478.828125,
+                33.5,
+                52.5
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": null,
+          "bottomHeight": 0,
+          "shellBottom": 52,
+          "bottomActions": [],
+          "drawerStateRestored": true
+        },
+        {
+          "width": 1280,
+          "height": 840,
+          "mode": "desktop",
+          "rootOverflow": 0,
+          "cap": [
+            228,
+            730.234375,
+            11,
+            55
+          ],
+          "statuses": [
+            {
+              "id": "capMarketState",
+              "text": "市场状态未判定",
+              "rect": [
+                255,
+                339.015625,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capUpdated",
+              "text": "更新 未判定",
+              "rect": [
+                345.015625,
+                409.453125,
+                27,
+                41
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-seg",
+              "text": "重点重试\n3\ns",
+              "rect": [
+                415.453125,
+                492.625,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "capState",
+              "text": "拉取失败 · 重试",
+              "rect": [
+                498.625,
+                591.8125,
+                23.5,
+                42.5
+              ],
+              "inside": true,
+              "clip": false
+            },
+            {
+              "id": "cap-chev",
+              "text": "▾",
+              "rect": [
+                597.8125,
+                603.84375,
+                24.5,
+                41.5
+              ],
+              "inside": true,
+              "clip": false
+            }
+          ],
+          "bottomGap": null,
+          "bottomHeight": 0,
+          "shellBottom": 52,
+          "bottomActions": [],
+          "drawerStateRestored": true
+        }
+      ],
+      "fold": {
+        "id": "homeNextPlan",
+        "persistedAcrossReload": true,
+        "restored": true
+      }
+    }
+  ]
+}

@@ -51,6 +51,35 @@
         "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
       ]
     },
+    "42.b": {
+      "原验收标准": "成功案例研究 · 区分统计优势和偶然市场上涨",
+      "原条件定位": "FAYO.xlsx 剩余原条件 42.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "按原triage同窗同成本核超额及不确定性。WB122原24股H1训练止7/17，7/20起留出109日，108日成熟。原前三净正47日，其中26日同期同费等权篮子为正、9日未跑赢。全窗日均超额1.76基点，按日聚类95%区间−17.74至21.25，后段54日转−4.93。独立深综指同期84日同费区间亦跨零。三日纸面账本两臂231平仓逐分可核，109日净值超额区间跨零。不能确认统计优势。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/condition-review-20261215/triage-83.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-42b-20261215/42b.json",
+        "docs/validation/fayo-wb122-real-market-input-20261225.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/action-source.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/raa52/alignment.json",
+        "V6_BO/src/core/wb129-research-evidence.cjs",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs",
+        "V6_BO/src/core/factor-redundancy.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/relabel.json",
+        "docs/validation/fayo-1151-evidence/numeric/stat-study.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/stat-study.json.gz",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": null,
+      "适用范围": "只核原历史成功研究中的市场基准、成本与不确定性区分，不能证明优势。原42.a留存接力56条仅33有全市场基准，不把WB122视作原接力样本，不认定其余23有同板位对照。档内后段独立于训练拟合，不是首次盲样或前向实盘。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/stat-study.cjs",
+        "bash docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh"
+      ]
+    },
     "44.a": {
       "原验收标准": "漏选案例研究 · 分析明显上涨股票未选原因",
       "原条件定位": "FAYO.xlsx 剩余原条件 44.a",
@@ -99,6 +128,36 @@
         "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
       ]
     },
+    "80.i": {
+      "原验收标准": "全系统最终实验评价 · 形成四类样本研究",
+      "原条件定位": "FAYO.xlsx 剩余原条件 80.i",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "补原第36批撤回所缺同一真实成熟分母。12/18 盘后榜原封板50股，原票/原门/次日价/晋级逐股交叉。按41.a–d，入选涨5、跌3，排除后收封晋级6、收跌9。另列入选平1与排除后涨未封26，未知与重复0，17炸板不属榜。原projectFourTypeSampleStudy全50核验、四类皆有；重复两行同拒、缺窗一行拒。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-1149-relay-ranking.json",
+        "docs/validation/fayo-1149-pool-review.json",
+        "docs/validation/fayo-1149-pool-recovered.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/aa52/push-time.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/lineage.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cohort.csv",
+        "docs/validation/fayo-1151-evidence/numeric/relay.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/relay.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/condition-review-20261215/triage-83.json",
+        "V6_BO/src/core/review-case-contract.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "docs/validation/fayo-1151-evidence/numeric/four-study.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/four-study.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "限同一原接力榜的四类研究形成。原54.a的0/5研究示例仅作并列敏感性校对，投影为6/3/11/30，包含平盘与未封上涨，不冒充原41.a–d四类数；保留原realSamplesEstablished=false固定值，真实性由异源原档证明。未认定中央冻结、实盘、交易可行、统计优势、阈值审批、训练或过滤价值。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/four-study.cjs"
+      ]
+    },
     "C12": {
       "原验收标准": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
       "原条件定位": "FAYO.xlsx 卡片 + Muse L15",
@@ -119,6 +178,200 @@
         "python3 docs/validation/fayo-1151-evidence/fields/c12_archive.py",
         "bash docs/validation/fayo-1151-evidence/fields/run.sh c12",
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh c12 <私有复盘原档目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L15",
+          "修复提交": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+          "验证对象": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+          "实测": "原就绪回包增加非实时候选观测的可见消费。观测测试原 3 败，修后连同原行情与同花顺测试 44/44 通过。快照标明批次最新时间，竞价标明组装时间，成交量不猜单位。均不生成逐股报价对象。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/desktop/observation-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/desktop/observation-after.tap.gz",
+            "V6_BO/tests/hithink-observation-view.test.js"
+          ],
+          "仍缺条件": "本机未取得可持久使用的授权和免费额度凭据，未发供应商请求。",
+          "适用范围": "C12 已签。仅核验候选观察的字段、安全边界和拒绝分支。",
+          "复核": [
+            "cd V6_BO && node --test tests/hithink-*.test.js tests/fayo-market-evidence.test.js"
+          ]
+        }
+      ]
+    },
+    "C15": {
+      "原验收标准": "设备授权与管理 · 批准、拒绝及撤销按真实动作二次确认，核对目标唯一性、返回计数并回读",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L18",
+      "修复提交": null,
+      "验证对象": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+      "实测": "临时所有者两浏览器。原终端一次性找回完成，重放被拒。桌面确认撤销第二设备，返回 1 且读回消失。持仓、设备、模拟账本、状态、就绪、推送日志六路原凭证均由 200 变为 403，服务重启和新凭证恢复后仍全部 403。新凭证六路均 200。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/desktop/auth6/owner.json",
+        "docs/validation/fayo-1151-evidence/desktop/auth.py",
+        "docs/validation/fayo-1151-evidence/desktop/run",
+        "docs/validation/fayo-1151-evidence/desktop/exercise.sh"
+      ],
+      "仍缺条件": "设备批准及私密验证码实收未在本人设备核验。",
+      "适用范围": "Linux 独立空目录、无外网、安装包内原启动脚本，1440 和 390 为浏览器宽度。无 Windows 图形首启或本人实机结论。",
+      "复核": [
+        "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
+        "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
+      ]
+    },
+    "C37": {
+      "原验收标准": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L40",
+      "修复提交": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "同份控制原 1 过 7 败。修复同期限目标日、声明、基准和可知时点冲突，迟到回执不再参与该次研究，错期案例不入草案。关联 147/147，原链 3/3，集成复核 49/49，两笔原审计的 16 个篡改反例全部拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/numeric/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/chain.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/prior-continuity.txt",
+        "docs/validation/fayo-1151-evidence/combined.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "docs/validation/fayo-1151-evidence/numeric/regress.sh"
+      ],
+      "仍缺条件": "未凭这组隔离验证认定全卡真实回验及到账。",
+      "适用范围": "原历史清单、指纹、断言不改，保留上一版精确字节并核对新增前像。未更改正式参数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ]
+    },
+    "FN057": {
+      "原验收标准": "revoke · 撤销设备 POST /api/lock/revoke",
+      "原条件定位": "FAYO.xlsx 原117 L60 #/settings/devices",
+      "修复提交": null,
+      "验证对象": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+      "实测": "临时所有者两浏览器。原终端一次性找回完成，重放被拒。桌面确认撤销第二设备，返回 1 且读回消失。持仓、设备、模拟账本、状态、就绪、推送日志六路原凭证均由 200 变为 403，服务重启和新凭证恢复后仍全部 403。新凭证六路均 200。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/desktop/auth6/owner.json",
+        "docs/validation/fayo-1151-evidence/desktop/auth.py",
+        "docs/validation/fayo-1151-evidence/desktop/run",
+        "docs/validation/fayo-1151-evidence/desktop/exercise.sh"
+      ],
+      "仍缺条件": null,
+      "适用范围": "Linux 独立空目录、无外网、安装包内原启动脚本，1440 和 390 为浏览器宽度。无 Windows 图形首启或本人实机结论。",
+      "复核": [
+        "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
+        "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
+      ]
+    },
+    "FN070": {
+      "原验收标准": "setup · 首次配置 POST /api/lock/setup",
+      "原条件定位": "FAYO.xlsx 原117 L73 authorization gate",
+      "修复提交": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+      "验证对象": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+      "实测": "同一延迟条件，原 f5b48036 首次登录后 8.455 秒仍等待助手历史及状态。修后 3.665 秒显示工作台，不再自动请求这两项及副本拒绝的飞书设置。保留手动入口。新账户显示无快照、不能判定命中数。关联原测试 179 过 2 败，均为既有 460/456 冻结依赖差异。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/desktop/exactbefore.log.gz",
+        "docs/validation/fayo-1151-evidence/desktop/exactbefore/requests.json",
+        "docs/validation/fayo-1151-evidence/desktop/fixed.log.gz",
+        "docs/validation/fayo-1151-evidence/desktop/fixed/requests.json",
+        "docs/validation/fayo-1151-evidence/desktop/exercise.sh",
+        "docs/validation/fayo-1151-evidence/desktop/desktop.py",
+        "docs/validation/fayo-1151-evidence/desktop/run",
+        "docs/validation/fayo-1151-evidence/desktop/routes.tap.gz"
+      ],
+      "仍缺条件": "真实 Windows 可见首启尚缺。",
+      "适用范围": "Linux 独立空目录、无外网、安装包内原启动脚本，1440 和 390 为浏览器宽度。无 Windows 图形首启或本人实机结论。",
+      "复核": [
+        "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
+        "ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
+      ]
+    },
+    "FD187": {
+      "原验收标准": "C03 POST /api/quant-picks items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L190 candidate E",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "12/21 10:01 同时段原档隔离双宽主动重算，5582行中判定2877、命中373，原接口首50行逐股同源。复核命中编号、历史接收不晚于原报价、前一交易日28行及当日22行。首份保存明细，原脚本强制其余每次返回与首份逐行一致。12/23另有390三批150行，单列。现版双宽从正式入口至原重算按钮，仅回放已存字段，按默认评分及原始顺序逐股核对价格、分数及非即时状态。现服务旧身份实际重算均403。只核items[]，不认定即时价、策略完整性或交易权限。",
+      "原始证据": [
+        "docs/validation/fayo-1149-quant184.json",
+        "V6_BO/scripts/verify_quant184.py",
+        "docs/validation/fayo-1149-pool-actions.json",
+        "docs/validation/fayo-1149-quant-post-20261223.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fd187-205-archive.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/pool-projection.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "自然盘中重算及对应逐股字段，双端逐值验证。只读不发重算。分列同日自然盘中原始重算和当前页面字段回放；不签任何实时价格或全覆盖。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh pool_projection",
+        "python3 docs/validation/fayo-1151-evidence/fields/fd_archives.py"
+      ]
+    },
+    "FD205": {
+      "原验收标准": "C03 POST /api/auction-resonance items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L208 candidate E",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "12/21 09:42 同时段原档隔离双宽主动重算，4605只中返回16行。原脚本逐次校对每股代码、来源、开盘与其后记录价，存一份共同明细。独立确认同版16行，09:28:54观察与09:30:48原档保存分列，不声称09:25撮合或成交额已认证。现版双宽从正式入口至原重算按钮，仅回放已存字段，按默认评分及原始顺序逐股核对价格、分数及非即时状态。现服务旧身份实际重算均403。只核items[]，不认定即时价、策略完整性或交易权限。",
+      "原始证据": [
+        "docs/validation/fayo-1149-pool183.json",
+        "V6_BO/scripts/verify_pool183.py",
+        "docs/validation/fayo-1149-pool-actions.json",
+        "docs/validation/fayo-1149-signoff-23.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fd187-205-archive.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/pool-projection.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "自然盘中重算及对应逐股字段，双端逐值验证。只读不发重算。分列同日自然盘中原始重算和当前页面字段回放；不签任何实时价格或全覆盖。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh pool_projection",
+        "python3 docs/validation/fayo-1151-evidence/fields/fd_archives.py"
+      ]
+    },
+    "REVIEW10": {
+      "原验收标准": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+      "原条件定位": "Muse冻结对应表·13复盘",
+      "修复提交": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "同份控制原 1 过 7 败。修复同期限目标日、声明、基准和可知时点冲突，迟到回执不再参与该次研究，错期案例不入草案。关联 147/147，原链 3/3，集成复核 49/49，两笔原审计的 16 个篡改反例全部拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/numeric/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/chain.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/prior-continuity.txt",
+        "docs/validation/fayo-1151-evidence/combined.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "docs/validation/fayo-1151-evidence/numeric/regress.sh"
+      ],
+      "仍缺条件": "仍需原冻结名单与各固定交易持有期实绩，可知时点逐项可复算。",
+      "适用范围": "原历史清单、指纹、断言不改，保留上一版精确字节并核对新增前像。未更改正式参数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ]
+    },
+    "REVIEW11": {
+      "原验收标准": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+      "原条件定位": "Muse冻结对应表·13复盘",
+      "修复提交": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "同份控制原 1 过 7 败。修复同期限目标日、声明、基准和可知时点冲突，迟到回执不再参与该次研究，错期案例不入草案。关联 147/147，原链 3/3，集成复核 49/49，两笔原审计的 16 个篡改反例全部拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/numeric/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/chain.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/prior-continuity.txt",
+        "docs/validation/fayo-1151-evidence/combined.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "docs/validation/fayo-1151-evidence/numeric/regress.sh"
+      ],
+      "仍缺条件": "原策略版本、成本后收益及完整可比样本仍须独立核对。",
+      "适用范围": "原历史清单、指纹、断言不改，保留上一版精确字节并核对新增前像。未更改正式参数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
       ]
     },
     "MD13": {
@@ -168,6 +421,99 @@
       "适用范围": "历史冻结对照 181e14e3e1db80d2a77c1abe603303ed328f5272。旧版日线错误接纳错交易所、未来、错股、撤回四类反例。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/ci/replay.sh"
+      ]
+    },
+    "STR08": {
+      "原验收标准": "未来数据泄漏 · 只用当时可得的行情、财报、公告及版本。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "同份控制原 1 过 7 败。修复同期限目标日、声明、基准和可知时点冲突，迟到回执不再参与该次研究，错期案例不入草案。关联 147/147，原链 3/3，集成复核 49/49，两笔原审计的 16 个篡改反例全部拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/numeric/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/chain.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/prior-continuity.txt",
+        "docs/validation/fayo-1151-evidence/combined.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "docs/validation/fayo-1151-evidence/numeric/regress.sh"
+      ],
+      "仍缺条件": "仅覆盖复盘样本与草案的时点过滤，其他行情、财报、公告仍需按原范围独审。",
+      "适用范围": "原历史清单、指纹、断言不改，保留上一版精确字节并核对新增前像。未更改正式参数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
+        "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ]
+    },
+    "UI03": {
+      "原验收标准": "保持Muse结构、交互、图表与自适应，逐页比对",
+      "原条件定位": "Muse正式接线及补充验收",
+      "修复提交": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "对照历史正式目录，原 / 与 /m 授权账户实点各12页、40卡及22池，逐卡布局去向和锚点一致，手机抽屉7次回首页。375至1440七种宽度逐字量取顶部状态与重试文字，均未裁切。两端折叠记忆跨刷新，移动端六按钮可触及，34像素安全区留白相符。修复历史日线被标成重点行情且来源显示 null，原12/25历史100根逐值比对，日周月年切换、点选及四档缺分钟清旧一致。仅核原交互、入口与布局，未认定实机或实时行情。",
+      "原始证据": [
+        "docs/validation/fayo-1149-chart-controls.json",
+        "docs/validation/fayo-1149-chart-retry.json",
+        "docs/validation/fayo-1149-layout253.json",
+        "docs/validation/fayo-1151-browser/catalog.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui03-compare.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui03-layout.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui03-chart-before.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui03-chart.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/historical-node.tap.gz",
+        "docs/validation/fayo-1151-evidence/fields/historical-node.sh"
+      ],
+      "仍缺条件": null,
+      "适用范围": "以原菜单与历史图表为界，原图表回归在隔离副本少文档时先失败，补原 SHA 对应文档后 112/112。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh screens",
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh layout",
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh chart \"$APPROVED_ARCHIVE\"",
+        "python3 docs/validation/fayo-1151-evidence/fields/ui03_compare.py",
+        "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/fields/historical-node.sh"
+      ]
+    },
+    "UI13": {
+      "原验收标准": "剩余编辑写链逐项迁移及幂等核验",
+      "原条件定位": "Muse正式接线及补充验收",
+      "修复提交": null,
+      "验证对象": "f5b480362109473f4b0a815bc43c57cdbfdabebb",
+      "实测": "对照#168原始items.csv核实27组卡片与路由、118个字段位置，含87个独立字段及禁止写入位置。逐份复核17个既有回执和两份专项原始记录。继承同树所有者CI。现版隔离账户1440/390原入口实测C24、C40模板4笔及C38接收、自选6笔，双击均只一笔，保存后阻断回执，手动回读、重放、另端及服务重启复核一致。旧角色10次403，旧版接收请求409、同标识异内容422，删除后重放未复活。仅签软件写链，不涉及真实通知或实机送达。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/review-4d7a387a/ui13/checks.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui13-archive.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui13-current.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui13-watch.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/ui13-owner.log"
+      ],
+      "仍缺条件": null,
+      "适用范围": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。B 线已于 #168 登记，补充同号复核，不重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13",
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13_watch",
+        "python3 docs/validation/fayo-1151-evidence/fields/ui13_archive.py \"$BROWSER_7B30_ZIP\""
+      ]
+    },
+    "STATE07": {
+      "原验收标准": "权限受限 · 全链路异常传播与恢复验证",
+      "原条件定位": "8种状态与恢复",
+      "修复提交": null,
+      "验证对象": "f8c7d137f3fe22510d71a530961f86d2669c24a2",
+      "实测": "临时所有者两浏览器。原终端一次性找回完成，重放被拒。桌面确认撤销第二设备，返回 1 且读回消失。持仓、设备、模拟账本、状态、就绪、推送日志六路原凭证均由 200 变为 403，服务重启和新凭证恢复后仍全部 403。新凭证六路均 200。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/desktop/auth6/owner.json",
+        "docs/validation/fayo-1151-evidence/desktop/auth.py",
+        "docs/validation/fayo-1151-evidence/desktop/run",
+        "docs/validation/fayo-1151-evidence/desktop/exercise.sh"
+      ],
+      "仍缺条件": "权限传播原范围的其他业务链单独核对。",
+      "适用范围": "Linux 独立空目录、无外网、安装包内原启动脚本，1440 和 390 为浏览器宽度。无 Windows 图形首启或本人实机结论。",
+      "复核": [
+        "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
+        "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
       ]
     },
     "MD36": {
