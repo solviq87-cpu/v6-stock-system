@@ -1,31 +1,86 @@
 // Share the existing editor-only workspace read among cards on the same route.
 const reads = new WeakMap();
+const stamp=t=>Number.isSafeInteger(t)&&t>0;
+const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+// The compact receipt and full workbook show the same original price. A
+// dated rejection on any declared layer cannot be hidden by its outer label.
+export function archivePriceValid(bar,owner,asOf){
+  if(!validDay(bar?.date)||!stamp(asOf)||!Number.isFinite(bar.close)||bar.close<=0||
+     !stamp(bar.knownAt)||bar.knownAt>asOf)return false;
+  const settled=Date.parse(bar.date+'T15:10:00+08:00');
+  for(const row of [bar,bar.quality,bar.feed,bar.feed?.quality].filter(x=>x!=null)){
+    if(typeof row!=='object'||Array.isArray(row)||
+       ['code','symbol'].some(k=>row[k]!=null&&row[k]!==owner.symbol)||
+       ['source','provider'].some(k=>row[k]!=null&&row[k]!==owner.provider)||
+       ['priceBasis','adjust','adjustment'].some(k=>row[k]!=null&&row[k]!==owner.priceBasis)||
+       row.priceAdjustment!=null&&row.priceAdjustment?.mode!==owner.priceBasis||
+       ['date','tradeDate'].some(k=>row[k]!=null&&row[k]!==bar.date)||
+       ['frequency','period'].some(k=>row[k]!=null&&!['1d','day','daily','日K','101',101].includes(row[k]))||
+       ['complete','closed','isClosed','final','finalized'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)||
+       ['revoked','retracted','withdrawn','superseded','invalidated','expired','stale','conflict','sourceConflict',
+        'quoteSourceConflict','simulated','mock','fixture','synthetic','testSample'].some(k=>Object.hasOwn(row,k)&&row[k]!==false||row[k+'At']!=null)||
+       ['status','evidenceStatus','quoteStatus'].some(k=>/^(?:unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(String(row[k]??'').trim()))||
+       row.usable===false||row.fresh===false||row.currency!=null&&row.currency!=='CNY')return false;
+    if(['knownAt','firstKnownAt','firstObservedAt','priceKnownAt','availableAt','receivedAt','retrievedAt','recordedAt']
+       .some(k=>row[k]!=null&&(!stamp(row[k])||row[k]<settled||row[k]>asOf||row.recordedAt!=null&&row[k]>row.recordedAt))||
+       ['observedAt','sourceTimestamp','firstKnownAt'].some(k=>row[k]!=null&&(!stamp(row[k])||row[k]>bar.knownAt))||
+       row.sourceTimestamp!=null&&row.observedAt!=null&&row.sourceTimestamp>row.observedAt)return false;
+  }
+  return true;
+}
 export function verifyArchiveView(view, query) {
   const run=view?.selectedRun,code=query.get('symbol'),id=query.get('runId');
   if(view?.schemaVersion!==1||view.mode!=='research-workspace'||view.researchOnly!==true||
      view.canTrade!==false||view.canNotify!==false||view.productionWeightsChanged!==false||
-     !Number.isSafeInteger(view.asOf)||view.asOf<=0||query.has('asOf')&&Number(query.get('asOf'))!==view.asOf)
+     !stamp(view.asOf)||view.asOf>Date.now()||query.has('asOf')&&Number(query.get('asOf'))!==view.asOf||
+     view.storageReview?.asOf!==undefined&&view.storageReview.asOf!==view.asOf)
     throw Error('研究档案模式或截点不一致');
+  const catalog=view.runs,availability=view.storageReview?.availability;
+  if(catalog!==undefined&&(!Number.isSafeInteger(catalog?.total)||catalog.total<0||
+     !Array.isArray(catalog.rows)||catalog.rows.length>catalog.total||Boolean(run)!==(catalog.total>0))||
+     view.storageReview&&availability!=='verified'&&(run||availability!=='not-present'))
+    throw Error('研究档案目录与所选记录不一致');
   if(run===null&&!id)return view;
-  if(!run||code&&run.symbol!==code)throw Error('归档证券不一致');
+  if(!run||typeof run.symbol!=='string'||!/^\d{6}$/.test(run.symbol)||code&&run.symbol!==code)throw Error('归档证券不一致');
   if(!/^[a-f0-9]{64}$/.test(run.id)||id&&id!==run.id||
-     !Number.isSafeInteger(run.recordedAt)||run.recordedAt<=0||run.recordedAt>view.asOf)
+     !stamp(run.recordedAt)||run.recordedAt>view.asOf||
+     run.asOf!==undefined&&(!stamp(run.asOf)||run.asOf>run.recordedAt)||
+     run.canTrade===true||run.canNotify===true||run.productionWeightsChanged===true||run.researchOnly===false)
     throw Error('归档版本或写入时点不一致');
+  // A pinned record may be outside this catalog page. The default selection
+  // must match the latest original on the first page.
+  const entry=catalog?.rows.find(r=>r?.id===run.id);
+  if(catalog&&!id&&!Number(query.get('offset'))&&catalog.rows[0]?.id!==run.id||
+     entry&&['symbol','tradeDate','provider','recordedAt'].some(k=>entry[k]!==run[k]))
+    throw Error('归档目录与原件身份不一致');
+  if(Array.isArray(run.bars)&&run.bars.length&&
+     (run.bars.at(-1)?.date!==run.tradeDate||run.bars.some((b,i)=>!archivePriceValid(b,run,run.asOf)||i&&b.date<=run.bars[i-1].date)))
+    throw Error('归档日线来源、身份或首次可知时点不一致');
   return view;
 }
 export async function readCardArchive(ctx, symbol) {
-  const scope = ctx.signal || ctx;
+  const signal=ctx.signal,scope=signal||ctx;
+  const checkAccess=()=>{
+    if(signal?.aborted||ctx.signal!==signal||ctx.canEdit===false||ctx.role!==undefined&&ctx.role!=='edit')
+      throw Error('研究档案授权或页面已变化，请重新核验');
+  };
+  checkAccess();
   const code = typeof symbol === 'object' && symbol ? (symbol.code || symbol.symbol) : symbol;
   if (code && !/^\d{6}$/.test(code)) throw Error('归档证券代码无效');
   const previous = reads.get(scope);
-  if (previous && previous.code === code) return previous.job;
+  if (previous && previous.ctx===ctx && previous.code === code) return previous.job;
   const query = new URLSearchParams({limit:'1'});
   if (code) query.set('symbol',code);
   const job = ctx.api('/api/research/workspace?' + query,{signal:ctx.signal}).then(response => {
+    checkAccess();
     if (response?.ok !== true || !response.result) throw Error('研究档案暂时无法读取');
-    return verifyArchiveView(response.result,query);
+    const view=verifyArchiveView(response.result,query);
+    if(view.readCompatibility?.selected?.numericalEvaluation==='unavailable')
+      throw Error('原件结构不完整，请到研究档案查看原记录及原因');
+    return view;
   });
-  reads.set(scope,{code,job});
+  reads.set(scope,{ctx,code,job});
   try { return await job; }
   finally { if (reads.get(scope)?.job === job) reads.delete(scope); }
 }
@@ -34,7 +89,8 @@ export function projectCardArchive(view, section) {
   const run = view.selectedRun;
   if (!run) {
     if (section==='decision' && view.dailyConclusion?.sourceScreenId &&
-        view.screening?.runId===view.dailyConclusion.sourceScreenId && Number.isSafeInteger(view.screening.inputTotal)) return {result:{
+        view.screening?.runId===view.dailyConclusion.sourceScreenId && Number.isSafeInteger(view.screening.inputTotal)&&view.screening.inputTotal>=0&&
+        (view.asOf===undefined||stamp(view.dailyConclusion.sourceScreenAsOf)&&view.dailyConclusion.sourceScreenAsOf<=view.asOf)) return {result:{
       source:'封存筛选',asOf:view.dailyConclusion.sourceScreenAsOf,archiveHash:view.dailyConclusion.sourceScreenId,
       scope:view.dailyConclusion.scope,priority:view.dailyConclusion.priority,watch:view.dailyConclusion.watch}};
     return {result:{status:'此范围缺少封存研究记录'},archiveMissing:true};

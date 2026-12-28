@@ -1,6 +1,7 @@
 import {radarCardCheck} from './radar-card-check.mjs';
 import {projectLearningFusion} from './learning-readout.mjs';
 import {archiveMatches} from './observation-archive.mjs';
+import {archivePriceValid} from './research-card-archive.mjs';
 import {checkedIndexClose} from './reference-index-read.mjs';
 import {labelFacts} from './close-labels.mjs';
 import {monthlyFacts} from './etf-monthly-facts.mjs';
@@ -35,7 +36,7 @@ export function verifyArchiveReceipt(raw,code){
     ![a.runId,a.version,a.observationHash].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||
     ![a.total,a.bars,a.analysisAt,a.recordedAt,a.asOf,b?.knownAt].every(v=>count(v)&&v>0)||
     b.knownAt>a.analysisAt||a.analysisAt>a.recordedAt||a.recordedAt>a.asOf||a.asOf>Date.now()||
-    !isStrictDateString(a.tradeDate)||b.date!==a.tradeDate||b.provider!==a.provider||
+    !isStrictDateString(a.tradeDate)||b.date!==a.tradeDate||b.provider!==a.provider||!archivePriceValid(b,a,a.analysisAt)||
     !['eastmoney','tencent'].includes(a.provider)||b.priceBasis!==a.priceBasis||
     a.priceBasis!=='unadjusted'||!Number.isFinite(b.close)||b.close<=0||
     typeof a.deliveryStage!=='string'||!a.deliveryStage||typeof a.receiverConfirmed!=='boolean'||

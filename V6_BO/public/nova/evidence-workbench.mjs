@@ -47,7 +47,7 @@ function select(options,selected,aria){
 }
 function noWrite(value){return value?.researchOnly===true&&value.canTrade===false&&value.canNotify===false&&value.accountMutated===false&&value.productionWeightsChanged===false;}
 async function get(ctx,query,signal=ctx.signal){const response=await ctx.api(endpoint+'?'+new URLSearchParams(query),{signal,timeoutMs:55000});
- if(!response.ok||!noWrite(response.result))throw Error('研究证据响应未通过只读合同');return response.result;}
+ if(response?.ok!==true||!noWrite(response.result))throw Error('研究证据响应未通过只读合同');return response.result;}
 function refs(values){return arr(values).join('、')||'未提供具体引用';}
 function scalarDetails(value,depth=0){
  if(value==null)return '未知';if(typeof value==='string'||typeof value==='number'||typeof value==='boolean')return text(value);
@@ -60,8 +60,11 @@ const supportLabels={superseded:'已被后续版本替代','security-removed':'�
 const eventValue=(key,value)=>key==='supportStatus'?(supportLabels[value]||'未知'):['current','associated','eligibleForResearchSupport'].includes(key)?(value===true?'是':value===false?'否':'未知'):
  (/At$/.test(key)&&stamp(value))?dateTime(value):scalarDetails(value);
 function showEvent(m,selectedDay){const d=m.detail||{},url=safe(d.url);
+ const changed=m.kind==='news'&&stamp(d.revisedAt);
  return h('article',{class:'fy-item'},h('strong',{},(kindLabels[m.kind]||m.kind)+' · '+(d.title||d.type||d.side||d.day||'')),
- h('p',{},'原始来源：'+(m.source||'未知')+' · '+(d.timeBasis==='archive-receipt'?'归档定位 ':'发生 ')+dateTime(m.at)+'；首次可知 '+dateTime(m.knownAt)),
+ h('p',{},'原始来源：'+(m.source||'未知')+' · '+(d.timeBasis==='archive-receipt'?'归档定位 ':changed?'本版变更 ':'发生 ')+dateTime(m.at)+'；首次可知 '+dateTime(m.knownAt)),
+ changed?h('p',{class:'fy-note'},[d.status,'原发布时间 '+(stamp(d.originalPublishedAt)?dateTime(d.originalPublishedAt):'未知'),
+  '本版接收 '+(stamp(d.receivedAt)?dateTime(d.receivedAt):'未知')].filter(Boolean).join(' · ')):null,
  typeof d.reportHash==='string'&&d.reportHash?h('small',{class:'fy-evidence-ref'},'日报指纹：'+d.reportHash):null,
  d.supportStatus!==undefined?h('p',{class:'fy-note'},'研究支持状态：'+eventValue('supportStatus',d.supportStatus)+'；归档不等于独立核验。'):null,
  d.timeBasis==='archive-receipt'?note('原发生时点未知，仅按归档定位。'):null,
@@ -113,12 +116,52 @@ export function researchReadFailure(error,subject){
   return subject+'读取超时，尚不能判断有无证据。';
  return error?.message||subject+'暂时无法读取';
 }
+function replayPointValid(p,key,date,r){
+ if(p==null)return true;
+ if(!finite(p.value)||key==='close'&&p.value<=0||!stamp(p.knownAt)||p.knownAt>r.asOf||
+    p.knownAt<Date.parse(date+'T15:00:00+08:00')||typeof p.source!=='string'||!p.source.trim()||!validHash(p.ref))return false;
+ const id=p.identity;
+ // Older daily-change receipts had no instrument descriptor. Current prices
+ // must bind the nested instrument as well as the outer query.
+ if(!id)return p.kind==='daily-change';
+ if(!validHash(p.seriesIdentity)||id.provider!==p.source||id.frequency!=='1d'||typeof id.code!=='string'||!id.code.trim())return false;
+ if(key==='stock'||key==='close')return id.type==='stock'&&id.code===r.symbol&&id.priceBasis==='unadjusted'&&
+  (key==='close'?p.kind==='unadjusted-close'&&id.returnBasis==='close':['unadjusted-price-change','frozen-same-window'].includes(p.kind));
+ return id.type===key&&(key!=='sector'||id.code===r.selectedBoard?.code&&(id.category??null)===(r.selectedBoard.category??null));
+}
+function replayMarkerValid(m,r){
+ if(!noWrite(m)||!stamp(m.at)||!stamp(m.knownAt)||m.at>m.knownAt||m.knownAt>r.asOf||day(m.knownAt)<r.from||
+    typeof m.ref!=='string'||!m.ref.trim()||typeof m.source!=='string'||!m.source.trim())return false;
+ const d=m.detail;
+ if(d?.symbol!=null&&d.symbol!==r.symbol||d?.code!=null&&d.code!==r.symbol)return false;
+ if(m.kind!=='news')return true;
+ // A correction may remove this stock. The original trace remains visible
+ // without reattaching its former issuer or accepting it as current support.
+ if(d?.subject!=null&&d.subject!==r.symbol||d?.associated===false&&(d.subject!=null||d.eligibleForResearchSupport===true)||
+    d?.securities!=null&&(!Array.isArray(d.securities)||d.securities.includes(r.symbol)!==(d.associated!==false)))return false;
+ if(d?.timeBasis==='source-declared'&&(!stamp(d.receivedAt)||m.at>d.receivedAt||m.at!==(d.revisedAt??d.originalPublishedAt))||
+    d?.timeBasis==='archive-receipt'&&(m.at!==m.knownAt||d.eligibleForResearchSupport===true)||
+    d?.originalPublishedAt!=null&&d.revisedAt!=null&&d.originalPublishedAt>d.revisedAt||
+    d?.issuerBodyReview&&(d.issuerBodyReview.symbol!==r.symbol||d.issuerBodyReview.eventHash!==m.ref||d.issuerBodyReview.knownAt!==m.knownAt))return false;
+ return ['receivedAt','originalPublishedAt','revisedAt'].every(k=>d?.[k]==null||stamp(d[k])&&d[k]<=m.knownAt);
+}
+function replayCalendarValid(cal,r){
+ if(cal==null)return true;
+ if(cal.day!==r.to)return false;
+ if(cal.status==='unknown')return true;
+ const known=typeof cal.observedAt==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(cal.observedAt)?Date.parse(cal.observedAt):cal.observedAt;
+ return ['session','closed'].includes(cal.status)&&stamp(known)&&known<=r.asOf&&validHash(cal.sha256);
+}
 function replayResultValid(r,symbol,cutoff,w){
  return noWrite(r)&&r.protocol==='fayo-evidence-replay-v1'&&r.symbol===symbol&&r.asOf===cutoff&&
+  (r.mode===undefined||r.mode==='replay')&&(r.runId===null||validHash(r.runId))&&replayCalendarValid(r.calendarAtCutoff,r)&&
+  (r.selectedBoard==null||arr(r.boards).some(b=>b?.code===r.selectedBoard.code&&(b?.category??null)===(r.selectedBoard.category??null)))&&
   ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.window===w&&[7,14,30].includes(w)&&
-  r.from===day(cutoff-(w-1)*86400000)&&r.to===day(cutoff)&&r.rows.length<=w&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date>=r.from&&x.date<=r.to&&
-    ['stock','sector','index','close'].every(k=>!x[k]||finite(x[k].value)&&stamp(x[k].knownAt)&&x[k].knownAt<=cutoff&&typeof x[k].source==='string'&&validHash(x[k].ref)))&&
-  Array.isArray(r.markers)&&r.markers.length<=500&&r.markers.every(m=>stamp(m.at)&&stamp(m.knownAt)&&m.at<=m.knownAt&&m.knownAt<=cutoff&&typeof m.ref==='string'&&noWrite(m));
+  r.from===day(cutoff-(w-1)*86400000)&&r.to===day(cutoff)&&r.rows.length<=w&&r.rows.every((x,i)=>
+    typeof x?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Number.isFinite(Date.parse(x.date))&&day(Date.parse(x.date))===x.date&&
+    (!i||x.date>r.rows[i-1].date)&&x.date>=r.from&&x.date<=r.to&&(!x.stock||!x.close||x.stock.source===x.close.source)&&
+    ['stock','sector','index','close'].every(k=>x[k]==null||r.runId&&replayPointValid(x[k],k,x.date,r)))&&
+  Array.isArray(r.markers)&&r.markers.length<=500&&r.markers.every(m=>replayMarkerValid(m,r));
 }
 export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=ctx.signal,memory=null}={}){
  const candidate=memory?.replayContext,saved=!code(symbol)||candidate?.symbol===symbol?candidate:null;
@@ -126,7 +169,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  const stock=h('input',{type:'text',inputmode:'numeric',maxlength:'6','aria-label':'回放证券代码',value:initial,disabled:!!symbol});
  const at=h('input',{type:'datetime-local',step:'0.001','aria-label':'回放截点 北京时间',value:asOf?beijing(asOf):saved?.cutoff||''});
  // Preserve millisecond cutoff when the selected archive is opened without editing.
- let pinned=stamp(asOf),boardValue=saved?.symbol===initial?saved.board||'':'',data=null,turn=0,request=null,selectedDay=null;
+ let pinned=stamp(asOf),boardValue=saved?.symbol===initial?saved.board||'':'',data=null,turn=0,request=null,selectedDay=null,denied=false;
  const window=select([[7,'7 日'],[14,'14 日'],[30,'30 日']],saved?.window||14,'回放窗口');
  const board=select([['','默认已归档板块']],boardValue,'回放板块');
  const display=h('div',{class:'fy-stack','aria-live':'polite'}),status=h('p',{class:'fy-note',role:'status'},'尚未读取历史档案。不会重新采集行情或使用回放价格下单。');
@@ -140,10 +183,10 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidateOrigin();},'quiet')),status,toggleBar,
    field('缩放可见窗口',zoom),zoomText,display,selected);
  host.dataset.evidenceReplay='true';
- if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='请先验证本人身份，再查看私有历史证据。';return host;}
- function invalidated(){return signal?.aborted||ctx.role!=='edit';}
+ if(invalidated()){loadButton.disabled=true;status.textContent='请先验证本人身份，再查看私有历史证据。';return host;}
+ function invalidated(){return denied||signal?.aborted||ctx.role!=='edit'||ctx.canEdit===false;}
  function invalidate(){
-  turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=false;
+  turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=invalidated();
   status.textContent='条件已改变，请重新读取；旧股票和旧日期的响应不会覆盖当前视图。';
  }
  function invalidateOrigin(){
@@ -151,6 +194,13 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   board.replaceChildren(h('option',{value:''},'默认已归档板块'));
   invalidate();
  }
+ function revoke(){
+  denied=true;stock.value='';at.value='';pinned=null;
+  invalidateOrigin();
+  if(memory)delete memory.replayContext;
+  status.textContent='研究授权已变化，私有回放已清空。';
+ }
+ ctx.onState?.(()=>{if(!denied&&!signal?.aborted&&invalidated())revoke();});
  // Keep navigation preferences, never private evidence or execution prices.
  // A return visit must reread and match the original archive before restoring.
  function remember(){
@@ -228,8 +278,12 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
     ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
-  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+researchReadFailure(error,'回放');}
-  finally{signal?.removeEventListener('abort',abort);if(id===turn&&!invalidated())loadButton.disabled=false;}
+  }catch(error){
+   if(id!==turn||controller.signal.aborted)return;
+   if([401,403].includes(error?.status)||error?.body?.locked||error?.body?.needAuth)revoke();
+   else if(!invalidated())status.textContent='回放未就绪：'+researchReadFailure(error,'回放');
+  }
+  finally{signal?.removeEventListener('abort',abort);if(id===turn){if(invalidated())revoke();else loadButton.disabled=false;}}
  }
  return host;
 }
