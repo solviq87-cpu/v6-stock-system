@@ -1,3 +1,4 @@
+import {receiptOk} from './muse-wiring-state.mjs';
 import {dailyCandleChart} from './daily-candle-chart.mjs';
 const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant'],['/api/strategy/dashboard','scores']]);
 const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
@@ -128,7 +129,7 @@ export function matchScopeText(p){
   if(!c)return '未取得扫描分母'+suffix;
   // An unavailable result can still explain exactly why no rows were
   // assessed. This diagnostic never supplies a hit count.
-  const diagnostic=p.ok===false&&p.status==='unavailable'&&p.count==null&&p.totalScanned===0&&
+  const diagnostic=receiptOk(p)===false&&p.status==='unavailable'&&p.count==null&&p.totalScanned===0&&
    p.completeForScope===false&&c.completeForScope===false&&c.evaluated===0&&reconciledQuantStages(c);
   if(!diagnostic&&!alignedQuantScope(p))return '扫描分母或批次有冲突，扫描范围待核验'+suffix;
   return '收到 '+c.receivedRows+' 行，已评估 '+c.evaluated+' 只'+

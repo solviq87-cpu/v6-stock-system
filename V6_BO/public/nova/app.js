@@ -259,14 +259,17 @@ function poolScope(s){
  return JSON.stringify([s?.marketClock?.day,s?.marketClock?.trading,s?.marketClock?.nextOpenAt,
   s?.closeSession?.day,s?.closeScan?.snapshotId,s?.pushLogRevision?.boot]);
 }
-function context(signal,researchLink=null) {
- const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
+function scopedViewApi(signal) {
  // Share the existing bounded busy policy within this route only. The reader
  // checks the exact read-only paths and never retries exports or mutations.
  const readWorkspace=createWorkspaceReader(api);
- const viewApi=(path,options={})=>signal&&options.signal===signal&&
+ return (path,options={})=>signal&&options.signal===signal&&
   typeof path==='string'&&path.startsWith('/api/research/')&&(options.method||'GET').toUpperCase()==='GET'
    ?readWorkspace(path,options,signal):api(path,options);
+}
+function context(signal,researchLink=null) {
+ const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
+ const api=scopedViewApi(signal);
  return {
   sessionSignal:sessionController?.signal,
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
@@ -300,7 +303,7 @@ function context(signal,researchLink=null) {
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
-  signal,api:viewApi,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,setReadingStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
+  signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,setReadingStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
   navigateResearch:(target,input)=>!signal?.aborted&&navigateResearch(target,input),
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
   onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},

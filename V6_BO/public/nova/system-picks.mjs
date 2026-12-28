@@ -1,3 +1,4 @@
+import {readableSection} from './muse-wiring-state.mjs';
 // Shared by the V6 pool scanner and both dashboard entry points.
 // A research list is not the authoritative decision receipt.
 export function partitionResearchPicks(picks){
@@ -98,7 +99,7 @@ export function selectionUnconfirmed(state,now=Date.now()){
  const d=state.dashboard,trading=state.marketClock?.trading??state.trading??d?.trading;
  const receipt=d?.candidateDisplay;
  if(receipt!=null){
-  if(invalidPoolObservation(receipt)||receipt.pending===true||receipt.ok===false)return true;
+  if(invalidPoolObservation(receipt)||receipt.pending===true||!readableSection(receipt))return true;
   const {receivedAt,finishedAt,observed,scored,published}=receipt;
   if([receivedAt,finishedAt].some(at=>at!=null&&(!Number.isSafeInteger(at)||at<=0||at>now))||
     receivedAt!=null&&finishedAt!=null&&receivedAt>finishedAt)return true;

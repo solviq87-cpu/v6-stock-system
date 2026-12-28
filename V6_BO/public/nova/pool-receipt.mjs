@@ -1,5 +1,5 @@
 import {sha256Hex} from './muse-p3bc21-authority.mjs';
-import {isRejectedOk} from './muse-wiring-state.mjs';
+import {isRejectedOk,readableSection} from './muse-wiring-state.mjs';
 import {alignedQuantScope,liveMatchPageIssue} from './close-scan-panel.mjs';
 export function poolArchiveDate(value){
  if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
@@ -285,7 +285,7 @@ function shortlineWindow(source,day,cutoff){
  for(const r of receiptLayers(source)){
   if(r==null)continue;
   if(rejectedEvidence(r)||r.currentSourceConfirmed===false||r.valid===false||r.complete===false||
-     r.pending||r.blocked||r.error||r.ok===false||r.canNotify===true||r.canTrade===true||
+     r.pending||r.blocked||r.error||!readableSection(r)||r.canNotify===true||r.canTrade===true||
      r.isDelayed||r.readOnlyBackup||r.imported||r.excluded===true||r.baseAnalysisAllowed===false||
      ['quoteMode','mode','quoteSource','quoteProvider','feedStatus'].some(k=>typeof r[k]==='string'&&
       /(?:^|[-_:/.\s])(?:delay|delayed|demo|paper|backtest|replay(?:ed)?|cached?|cache-only|imported|synthetic|mock)(?:$|[-_:/.\s])/i.test(r[k]))||
