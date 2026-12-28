@@ -1,7 +1,7 @@
 'use strict';
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration}=require('./quote-observation-view');
-const {researchCandidateAligned,sameResearchDay,sameResearchBatch,invalidResearchDeclaration}=require('./observed-market-timing');
+const {researchCandidateAligned,sameResearchDay,sameResearchBatch,invalidResearchDeclaration,validResearchContext}=require('./observed-market-timing');
 const dayOk=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
 const codeOf=row=>String(row?.code??row?.symbol??'');
 const artificial=/simulat|synthetic|fixture|mock|demo/i;
@@ -144,7 +144,8 @@ function bindCandidatePublication(state,scope){
  const proof=receipt&&Array.isArray(pool)&&Array.isArray(stocks)&&receipt.observed<=stocks.length&&
    receipt.receivedAt===stocksAt&&receipt.snapshotVersion===stocksVersion&&
    !invalidResearchDeclaration(receipt,capturedAt)&&!invalidResearchDeclaration(receipt.scanEvidence,capturedAt)&&
-   sameResearchDay(receipt,day)&&sameResearchBatch(receipt,receipt.scanEvidence)&&
+   validResearchContext(receipt,day,receipt.finishedAt)&&validResearchContext(receipt.scanEvidence,day,receipt.finishedAt)&&
+   sameResearchBatch(receipt,receipt.scanEvidence)&&
    candidatePublication(receipt,day.replaceAll('-',''),capturedAt,provided);
  const wanted=new Set(prefix.map(codeOf));
  const selectOrigins=()=>structuredClone(stocks.filter(row=>wanted.has(codeOf(row))));

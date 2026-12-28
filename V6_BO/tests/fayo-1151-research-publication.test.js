@@ -162,3 +162,32 @@ for(const name of ['live-market','decision-pipeline']){
   assert.equal(forged.status,400);assert.equal(forged.calls,0);
  });
 }
+test('FN113/114 nested vetoes, original identity and first-known times survive candidate projection',async()=>{
+ const failures=[];
+ for(const name of ['live-market','decision-pipeline'])for(const alter of [
+  s=>s.stocks[0].symbol='600003',s=>s.candidateScanReceipt.knownAt=now+1,
+  s=>s.candidateScanReceipt.scanEvidence.tradeDate=previous,s=>s.candidateScanReceipt.scanEvidence.knownAt=now+1,
+  s=>s.stocks[0].firstKnownAt=now+1,s=>s.stocks[0].quality={withdrawn:true},
+  s=>s.candidatePool[0].feed={sourceConflict:true},s=>s.candidatePool[0].quality={batchId:'B'},
+  s=>s.stocks[0].feed={tradeDate:previous},s=>s.stocks[0].feed={knownAt:now+1},
+  s=>s.candidateScanReceipt.firstKnownAt=now-100,s=>s.candidateScanReceipt.scanEvidence.recordedAt=now+1,
+  s=>s.candidateScanReceipt.feed={supersededAt:now-2000},s=>s.candidateScanReceipt.scanEvidence.quality={delayed:true}
+ ]){
+  const state=publicationState();alter(state);
+  const {body}=await route(name,state);
+  assert.equal(body.ok,true);assert.equal((body.market??body).regime.usable,true);
+  if((body.market??body).riskEvidence.items[0].evidenceReady||body.ranked?.[0].evidenceReady)
+   failures.push(name+' '+alter.toString());
+ }
+ assert.deepEqual(failures,[]);
+});
+test('FN111/113 original score and provider declarations cannot be overwritten by a fresh envelope',async()=>{
+ for(const key of ['scores','stock','snapshot'])for(const patch of [{firstKnownAt:now+1},
+   {feed:{withdrawn:true}},{quality:{conflict:true}},{feed:{knownAt:now+1}},{quality:{batchId:'B'}}]){
+  const {snapshot,request}=input();
+  Object.assign(key==='scores'?request.scores:key==='stock'?snapshot.stocks[0]:snapshot,patch);
+  const r=await researchLiveMarket(request);
+  assert.equal(r.regime.usable,false,key+JSON.stringify(patch));
+  assert.equal(r.riskEvidence.items[0].evidenceReady,false,key+JSON.stringify(patch));
+ }
+});

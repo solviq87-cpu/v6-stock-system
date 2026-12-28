@@ -28,7 +28,7 @@ function sameResearchDay(row,day){
 }
 function researchBatch(){
  const ids=new Map();
- return row=>{
+ const accept=row=>{
   for(const group of batchFields)for(const key of group){
    if(!declared(row,key))continue;
    const value=row[key];
@@ -38,6 +38,7 @@ function researchBatch(){
   }
   return true;
  };
+ return row=>accept(row)&&(!row?.quality||accept(row.quality))&&(!row?.feed||accept(row.feed));
 }
 const sameResearchBatch=(...rows)=>rows.every(researchBatch());
 function invalidResearchDeclaration(row,cutoff){
@@ -50,10 +51,34 @@ function invalidResearchDeclaration(row,cutoff){
  }
  return false;
 }
+// Supplementary quality and feed receipts are vetoes, never a substitute
+// for a missing primary fact. Check them before projecting the source row.
+function validResearchContext(row,day,cutoff,{primary=true}={}){
+ const code=row?.code??row?.symbol;
+ for(const record of [row,row?.quality,row?.feed]){
+  if(record==null||typeof record!=='object')continue;
+  if(!sameResearchDay(record,day)||
+     (primary||record!==row)&&invalidResearchDeclaration(record,cutoff))return false;
+  if(code!=null&&['code','symbol'].some(k=>declared(record,k)&&String(record[k])!==String(code)))return false;
+  // The market capture has its own inter-field chronology below. Candidate
+  // facts and scan evidence must already be known when originally published.
+  const keys=primary||record!==row?
+   ['asOf','observedAt','receivedAt','firstKnownAt','knownAt','availableAt','recordedAt','retrievedAt']:
+   ['firstKnownAt','availableAt','recordedAt'];
+  for(const key of keys){
+   if(!declared(record,key))continue;
+   const t=researchInstant(record[key]);
+   if(t===null||t>cutoff||aShareCalendarDate(t)!==day)return false;
+  }
+  if(declared(record,'firstKnownAt')&&declared(record,'knownAt')&&
+     researchInstant(record.firstKnownAt)>researchInstant(record.knownAt))return false;
+ }
+ return true;
+}
 function researchCandidateAligned(row,stock,snapshot,cutoff,{scores,publication}={}){
  const day=snapshot?.date;
  if(!row||publication&&publication.status!=='matched'||publication?.invalidCodes?.has(String(row.code??row.symbol??''))||
-    !sameResearchDay(row,day)||
+    !validResearchContext(row,day,publication?.finishedAt??cutoff)||
     !sameResearchDay(stock,day)||!sameResearchDay(snapshot,day)||!sameResearchDay(publication,day)||
     !sameResearchBatch(row,stock,snapshot,scores,publication)||invalidResearchDeclaration(row,cutoff))return false;
  // A new public-market fetch can be later than the scan. Its receipt cannot
@@ -109,9 +134,9 @@ function assessObservedTiming(snapshot,scores,cutoff){
  };
  try{
   const inBatch=researchBatch();
-  if(!sameResearchDay(snapshot,day)||!inBatch(snapshot))throw Error('快照内部交易日或批次不一致');
+  if(!validResearchContext(snapshot,day,cutoff,{primary:false})||!inBatch(snapshot))throw Error('快照内部交易日、批次或来源声明不一致');
   if(!sameResearchDay(scores,day)||!inBatch(scores))throw Error('独立评分内部日期或批次与市场快照不一致');
-  if(invalidResearchDeclaration(scores,cutoff))throw Error('独立评分已失效或存在冲突');
+  if(!validResearchContext(scores,day,cutoff))throw Error('独立评分已失效或存在冲突');
   const m=parse(snapshot,[...observed,'startedAt','retrievedAt'],'snapshot');
   const s=parse(scores,[...observed,'retrievedAt','availableAt'],'scores');
   onDay(s.retrievedAt,'评分接收');onDay(s.availableAt,'评分可用');
@@ -146,7 +171,7 @@ function assessObservedTiming(snapshot,scores,cutoff){
   const sourceCutoff=m.asOf??m.observedAt??m.retrievedAt??cutoff;
   let count=0;
   for(const row of snapshot.stocks){
-   if(!sameResearchDay(row,day)||!inBatch(row))throw Error('逐股报价交易日或批次与市场快照不一致');
+   if(!validResearchContext(row,day,cutoff,{primary:false})||!inBatch(row))throw Error('逐股报价交易日、批次或来源声明与市场快照不一致');
    // f124 was normalized upstream to epoch milliseconds. Other timestamp
    // representations are not legal for this provider-specific field.
    if(declared(row,'vendorQuoteAt')&&(!Number.isSafeInteger(row.vendorQuoteAt)||row.vendorQuoteAt<946684800000))
@@ -244,4 +269,4 @@ function projectIntradayResponseChain(events,{asOf=null}={}){
    totalReversals:reversals}:null,
   note:'分段延迟仅在两端时钟齐全且有序时报告；缺段为未知不补零，延迟预算归C/A合同'};
 }
-module.exports={researchInstant,sameResearchDay,sameResearchBatch,invalidResearchDeclaration,researchCandidateAligned,assessObservedTiming,projectIntradayResponseChain};
+module.exports={researchInstant,sameResearchDay,sameResearchBatch,validResearchContext,invalidResearchDeclaration,researchCandidateAligned,assessObservedTiming,projectIntradayResponseChain};
