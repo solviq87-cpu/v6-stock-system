@@ -173,7 +173,7 @@ def owner_predecessor(path, raw, audit_sha, context):
 
 
 def integration_predecessor(path, raw, audit_sha):
-    if path == 'V6_BO/src/core/learning-outcome-integrity.js':
+    if path in ('V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/complete-workbench.js'):
         raw = observation_predecessor(path, raw, audit_sha)
     # The owner, research, original #1151 and #1149 manifests are immutable.
     # Check the live input before handing the exact prior bytes to those checks.
@@ -244,8 +244,6 @@ def observation_predecessor(path, raw, audit_sha):
 
 
 def previous_generation(path, raw, audit_sha):
-    if path == 'V6_BO/src/core/complete-workbench.js':
-        raw = observation_predecessor(path, raw, audit_sha)
     if path == 'V6_BO/src/core/daily-pick-review.js':
         raw = observation_predecessor(path, raw, audit_sha)
     if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
