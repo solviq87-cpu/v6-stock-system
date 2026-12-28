@@ -2,6 +2,7 @@
 // Independent published research selections share the original private journal.
 // They never acquire the decision center's live-quote authority or denominator.
 const path=require('node:path');
+const {isDeepStrictEqual:sameFields}=require('node:util');
 const store=require('./research-workspace-store');
 const {semanticRow,originalRowDay,producerSignalId,producerSignalIdentity}=require('./pick-producer-identity');
 const {aShareCalendarDate,isAShareCalendarDate,knownOnMarketDay}=require('./a-share-calendar');
@@ -161,18 +162,9 @@ function producerTaskStatus(row,task,asOf,historyStatus){
  return 'unverified-original-task';
 }
 
-function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendarFile}={}){
- if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
- if(!clock(input?.capturedAt))throw Error('原策略发布冻结时钟或指纹无效');
- const publication=captureProducerPublication(input,{capturedAt:input?.capturedAt});
- if(publication.key!==input.key||!clock(now)||publication.capturedAt>now)throw Error('原策略发布冻结时钟或指纹无效');
- const dir=directory(root,publication.archiveDay),events=store.readEvents(dir),
-  same=e=>e.data.type===TYPE&&e.data.producer===publication.producer,
-  last=events.filter(same).at(-1);
- // Only the last same-producer publication is idempotent. A→B→A appends A again.
- if(last?.data.key===publication.key)return store.appendEvent(dir,'diagnostic',last.data,{
-  requestId:last.requestId,now,beforeCommit:authorize,
-  beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last.hash});
+// Identical projection on write and replay. Replay must not consult today's
+// calendar, issue replacements for a registration, or edit the source journal.
+function publicationSnapshot(publication,prior,register,outOfOrder=false){
  const counts=new Map();for(const row of publication.rows)if(typeof row?.code==='string')counts.set(rowIdentity(row),(counts.get(rowIdentity(row))||0)+1);
  const badAttribution=attributionConflict(publication);
  const rows=publication.rows.map((raw,ordinal)=>{
@@ -201,21 +193,112 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   const withdrawn=review.contra?.some(x=>x.code==='INVALIDATED_RESEARCH_EVIDENCE')===true;
   const row={ordinal,sourceDay:rowSourceDay,researchEvidence:evidence??null,evidenceKind,code:validCode?raw.code:null,originalCode:raw?.code??null,inputHash,signalId,
    canObserve,status:withdrawn?'withdrawn':canObserve?'selected':review.contra?.length?'contra':'incomplete',reasons:[...new Set(reasons)],raw};
-  const registered=validCode?registration(row,publication,now,calendarFile):{context:null,tasks:[]};
+  if(!register)return row;
+  const registered=validCode?register(row):{context:null,tasks:[]};
   return {...row,registration:registered.context,tasks:registered.tasks};
  });
- const completePublishedList=publication.completePublishedList&&rows.length>0&&publication.sourceDay!==null&&rows.every(row=>row.canObserve&&row.code&&counts.get(rowIdentity(row.raw))===1&&row.sourceDay===publication.sourceDay);
- const prior=last?.data.completePublishedList===true?last:events.filter(e=>same(e)&&e.data.completePublishedList===true).at(-1);
+ const completePublishedList=!outOfOrder&&publication.completePublishedList&&rows.length>0&&publication.sourceDay!==null&&rows.every(row=>row.canObserve&&row.code&&counts.get(rowIdentity(row.raw))===1&&row.sourceDay===publication.sourceDay);
  const codes=new Set(rows.filter(r=>r.code).map(r=>r.code));
  const withdrawn=completePublishedList&&prior?prior.data.rows.filter(r=>r.code&&!codes.has(r.code))
   .map(r=>({code:r.code,sourceDay:r.sourceDay,signalId:r.signalId,from:prior.hash,reason:'producer-no-longer-selected'})):[];
  const dates=[...new Set(rows.map(row=>row.sourceDay))];
  const sourceGroups=dates.map(sourceDay=>({sourceDay,sourceRowCount:rows.filter(row=>row.sourceDay===sourceDay).length,selected:rows.filter(row=>row.sourceDay===sourceDay&&row.canObserve).length,completeReplacement:false}));
- const value={type:TYPE,day:publication.archiveDay,sourceDay:publication.sourceDay,declaredSourceDay:publication.declaredSourceDay,sourceContext:publication.sourceContext,publicationStatus:rows.length?'published-list':'published-empty-unconfirmed',key:publication.key,producer:publication.producer,
+ return {type:TYPE,day:publication.archiveDay,sourceDay:publication.sourceDay,declaredSourceDay:publication.declaredSourceDay,sourceContext:publication.sourceContext,publicationStatus:rows.length?'published-list':'published-empty-unconfirmed',key:publication.key,producer:publication.producer,
   capturedAt:publication.capturedAt,strategyVersion:publication.strategyVersion,ruleFingerprint:publication.ruleFingerprint,
-  completePublishedList,declaredCompletePublishedList:publication.completePublishedList,sourceRowCount:publication.rows.length,rows,withdrawn,
+  completePublishedList,...(outOfOrder?{outOfOrder:true}:{}),declaredCompletePublishedList:publication.completePublishedList,sourceRowCount:publication.rows.length,rows,withdrawn,
   coverage:{scope:'actual-published-list-only',universeComplete:false,sourceRowCount:rows.length,sourceGroups,
    selected:rows.filter(r=>r.canObserve).length,incomplete:rows.filter(r=>r.status==='incomplete').length,contra:rows.filter(r=>r.status==='contra').length,withdrawn:rows.filter(r=>r.status==='withdrawn').length}};
+}
+
+// Compact and legacy full registrations have one identical task identity.
+// Recompute the exact body, including the archived (not current) calendar.
+function originalRegistration(row,publication,recordedAt){
+ if(!Array.isArray(row.tasks))return false;
+ if(!row.code)return row.registration==null&&row.tasks.length===0;
+ if(row.tasks.length!==horizons.length)return false;
+ const context=row.registration??row.tasks[0];
+ if(!context||!(context.calendarHash===null||hash(context.calendarHash)))return false;
+ const first=row.tasks[0]?.target;
+ const prospective=first?recordedAt<open(first):null;
+ const original={producer:publication.producer,sourceDay:row.sourceDay,code:row.code,
+  originalOrdinal:row.ordinal,signalId:row.signalId,calendarHash:context.calendarHash,
+  registeredAt:recordedAt,capturedAt:publication.capturedAt,prospective};
+ if(row.registration!==undefined&&!sameFields(row.registration,original))return false;
+ let previous=row.sourceDay;
+ for(const [i,task] of row.tasks.entries()){
+  const days=horizons[i],target=task?.target;
+  if(target!==null&&(!hash(context.calendarHash)||!previous||!isAShareCalendarDate(target)||target<=previous))return false;
+  const status=!target?'calendar-unknown':!row.canObserve?'original-evidence-incomplete':prospective?'registered':'late-observation';
+  const window={days,target,status};
+  const expected={id:store.digest({...original,...window}),...window,dueAt:target?close(target):null};
+  if(!sameFields(task,row.registration?expected:{...original,...expected}))return false;
+  previous=target;
+ }
+ return true;
+}
+
+// A newly disclosed availability timestamp can only remove an observation.
+// Recover the prior bytes solely for checking the old row and publication
+// identifiers. The new veto stays on the original row returned to consumers.
+function originalInput(row,publication){
+ const raw=row.raw;
+ if(!row.canObserve||!clock(raw?.quoteAvailableAt)||raw.quoteAvailableAt<=publication.capturedAt)return raw;
+ const {quoteAvailableAt,...prior}=raw;
+ return store.digest(semanticRow(prior))===row.inputHash?prior:raw;
+}
+
+function verifiedProducerPublications(events,day,now){
+ const complete=new Map(),latest=new Map(),accepted=[];
+ for(const event of events){
+  const d=event?.data;
+  if(d?.type!==TYPE||!producers.has(d.producer)||event.kind!=='diagnostic'||!hash(event.hash)||
+     !clock(now)||!clock(event.recordedAt)||event.recordedAt>now||!clock(d.capturedAt)||
+     d.capturedAt>event.recordedAt||d.day!==day||
+     !Array.isArray(d.rows)||d.rows.length!==d.sourceRowCount)continue;
+  try{
+   const raw=d.rows.map(row=>originalInput(row,d));
+   const publication=captureProducerPublication({...d,rows:raw,completePublishedList:d.declaredCompletePublishedList},
+    {capturedAt:d.capturedAt});
+   if(publication.key!==d.key||publication.archiveDay!==day)continue;
+   const outOfOrder=d.capturedAt<(latest.get(d.producer)??0);
+   const reference=publicationSnapshot(publication,complete.get(d.producer),null,outOfOrder);
+   const {rows,...meta}=d,{rows:expected,...envelope}=reference;
+   if(!sameFields(meta,envelope)||!rows.every((row,i)=>{
+    const {tasks,registration,...selection}=row;
+    return sameFields({...selection,raw:raw[i]},expected[i])&&originalRegistration(row,publication,event.recordedAt);
+   }))continue;
+   const laterVeto=rows.some((row,i)=>row.raw!==raw[i]);
+   if(laterVeto&&d.withdrawn.length)continue;
+   accepted.push(event);
+   if(!outOfOrder)latest.set(d.producer,d.capturedAt);
+   if(d.completePublishedList&&!laterVeto)complete.set(d.producer,event);
+  }catch{
+   // Isolate malformed publications. Never apply their withdrawals to
+   // earlier valid selections or remove an independent producer's history.
+  }
+ }
+ return accepted;
+}
+
+function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendarFile}={}){
+ if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+ if(!clock(input?.capturedAt))throw Error('原策略发布冻结时钟或指纹无效');
+ const publication=captureProducerPublication(input,{capturedAt:input?.capturedAt});
+ if(publication.key!==input.key||!clock(now)||publication.capturedAt>now)throw Error('原策略发布冻结时钟或指纹无效');
+ const dir=directory(root,publication.archiveDay),events=store.readEvents(dir),
+  same=e=>e.data.type===TYPE&&e.data.producer===publication.producer,
+  source=events.filter(same),last=source.at(-1),
+  verified=verifiedProducerPublications(source,publication.archiveDay,now);
+ // Only the last same-producer publication is idempotent. A→B→A appends A again.
+ if(last?.data.key===publication.key&&verified.at(-1)===last)return store.appendEvent(dir,'diagnostic',last.data,{
+  requestId:last.requestId,now,beforeCommit:authorize,
+  beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last.hash});
+ // Preserve a delayed callback's original registration. It cannot be a
+ // replacement for a more recent capture, even if its own list was complete.
+ const outOfOrder=verified.some(e=>e.data.capturedAt>publication.capturedAt);
+ const prior=verified.filter(e=>e.data.completePublishedList===true&&
+  !e.data.rows.some(row=>originalInput(row,e.data)!==row.raw)).at(-1);
+ const value=publicationSnapshot(publication,prior,row=>registration(row,publication,now,calendarFile),outOfOrder);
  return store.appendEvent(dir,'diagnostic',value,{requestId:store.digest([TYPE,publication.producer,publication.archiveDay,last?.hash||null,publication.key]),
   now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last?.hash});
 }
@@ -228,6 +311,13 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
 // freezes without the field stay unknown; conflicting archives fail
 // closed and are disclosed, never silently trusted.
 function frozenScanStageArchives(events,day){
+ const candidates=(Array.isArray(events)?events:[]).filter(e=>e?.data?.type===TYPE&&e.data.producer==='candidate-pool');
+ // The standalone stage-index utility also accepts projections containing
+ // only a stage archive. Full journal entries require the publication chain.
+ const projected=candidates.every(e=>e.kind===undefined&&e.recordedAt===undefined&&e.data.rows===undefined);
+ return indexScanStages(projected?candidates:verifiedProducerPublications(candidates,day,Date.now()),day);
+}
+function indexScanStages(events,day){
  const {validateScanStageArchive}=require('./candidate-scan-coverage');
  const byHash=new Map(),freezes=[];
  const archiveIdentity=a=>a?JSON.stringify(store.canonical({...a,finishedAt:undefined})):null;
@@ -264,7 +354,8 @@ function frozenScanStageArchives(events,day){
 }
 
 function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={},readHistory){
- const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
+ const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=verifiedProducerPublications(history,day,now);
+ const unverified=history.filter(event=>event.data.type===TYPE).length-freezes.length;
  const cases=new Map(),byDay=new Map();
  const bucket=(producer,date)=>JSON.stringify([producer,date]);
  for(const event of freezes){
@@ -285,7 +376,7 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    if(!byCode)byDay.set(dayKey,byCode=new Map());
    let versions=byCode.get(row.code);
    if(!versions)byCode.set(row.code,versions=[]);
-   for(const prior of versions)if(prior!==item&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
+   if(!p.outOfOrder)for(const prior of versions)if(prior!==item&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
    if(!item){
     const receipt=input&&row.canObserve&&row.sourceDay===p.sourceDay&&row.raw.priceBasis==null&&row.raw.quoteAt==null
      ?closingReceipt(row.raw,p.sourceContext,index):null;
@@ -301,9 +392,10 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    if(item.ruleFingerprint!==(p.ruleFingerprint??null))item.ruleFingerprintConflict=true;
    item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,
     recordedAt:event.recordedAt,status:row.status,...(row!==original?{recordedStatus:original.status}: {})});
-   item.currentStatus=row.status;
+   if(!p.outOfOrder)item.currentStatus=row.status;
+   else item.currentStatus??='late-publication';
   }
-  if(!p.completePublishedList&&p.sourceDay){
+  if(!p.outOfOrder&&!p.completePublishedList&&p.sourceDay){
    const codes=new Set(p.rows.filter(row=>row.code).map(row=>row.code));
    for(const [code,versions] of byDay.get(bucket(p.producer,p.sourceDay))||[]){
     if(!codes.has(code))for(const item of versions)if(item.currentStatus!=='withdrawn')item.currentStatus='unconfirmed-in-later-publication';
@@ -429,14 +521,15 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    missing:group.filter(r=>r.currentStatus==='unconfirmed-in-later-publication').length,withdrawn:group.filter(r=>r.currentStatus==='withdrawn').length,
    incomplete:originals.reduce((n,e)=>n+e.data.coverage.incomplete,0),contra:originals.reduce((n,e)=>n+e.data.coverage.contra,0)}];
  }));
- const scanStageIndex=frozenScanStageArchives(history,day);
+ const scanStageIndex=indexScanStages(freezes,day);
  for(const row of rows){
   if(row.producer!=='candidate-pool'){row.scanStage='unknown';row.scanStageStatus='not-candidate-pool-scan';continue;}
   const archive=freezes.find(e=>e.hash===row.firstFreezeHash)?.data.sourceContext?.scanStages??null;
   const found=require('./candidate-scan-coverage').lookupScanStage(archive,row.code,{day});
   row.scanStage=found.stage;row.scanStageStatus=found.status;row.scanStagesHash=found.stagesHash;
  }
- const result={scope:'independent-dated-producers',status:freezes.length?'recorded':'no-producer-freeze',
+ const result={scope:'independent-dated-producers',status:freezes.length?'recorded':unverified?'unverified-publications':'no-producer-freeze',
+  ...(unverified?{unverifiedPublications:unverified}:{}),
   scanStageEvidence:scanStageIndex.evidence,
   centralCoverageCertified:false,performanceCertified:false,producerCounts,
   freezeCount:freezes.length,sourceHashes:freezes.map(e=>e.hash),rows:summaryOnly?[]:rows,
@@ -546,7 +639,10 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
  const freezes=events.filter(e=>e?.data?.type===TYPE&&e.data.producer==='candidate-pool');
  if(!freezes.length)return {...base,stage:'not-recorded',status:'unknown',
   reason:'no-candidate-pool-freeze-for-day',finishedAt:null,stagesHash:null,freezeHash:null};
- const latest=freezes.at(-1),archive=latest.data.sourceContext?.scanStages??null;
+ const latest=freezes.at(-1);
+ if(latest.data.outOfOrder||!verifiedProducerPublications(freezes,day,now).includes(latest))return {...base,stage:'unknown',status:'conflict',
+  reason:'invalid-candidate-pool-freeze',finishedAt:null,stagesHash:null,freezeHash:latest.hash,freezeCount:freezes.length};
+ const archive=latest.data.sourceContext?.scanStages??null;
  const found=require('./candidate-scan-coverage').lookupScanStage(archive,code,{day});
  return {...base,stage:found.stage,status:found.status,reason:found.reason,
   ...(found.status==='valid'&&found.stage==='published'?{selection:frozenSelection(latest,code,day)}:{}),
@@ -555,4 +651,4 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
   capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,
   freezeCount:freezes.length};
 }
-module.exports={originalSelectionEligible,withClosingReceipts,producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};
+module.exports={verifiedProducerPublications,originalSelectionEligible,withClosingReceipts,producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};

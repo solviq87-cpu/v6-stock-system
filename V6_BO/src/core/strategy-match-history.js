@@ -113,14 +113,15 @@ function quantitative(out,{historyRoot,displayFile,tradeDate,now},budget){
 }
 function publications(out,{dailyRoot,tradeDate,now}){
  const events=dayLedger(dailyRoot,tradeDate,now).rows;
+ const verified=new Set(require('./pick-producer-freeze').verifiedProducerPublications(events,tradeDate,now));
  const withdrawn=new Set();
- for(const {data} of events){
-  if(data.type!=='daily-pick-producer-freeze')continue;
+ for(const {data} of verified){
   for(const v of list(data.withdrawn))withdrawn.add(v.from+'|'+v.signalId);
  }
  for(const event of events){
   const d=event.data;
   if(!['daily-pick-freeze','daily-pick-producer-freeze'].includes(d.type))continue;
+  if(d.type==='daily-pick-producer-freeze'&&!verified.has(event)){out.gap();continue;}
   check(d.day===tradeDate&&event.kind==='diagnostic');
   if(d.type==='daily-pick-freeze'){
    check(before(d.at,event.recordedAt)&&day(d.at)===tradeDate&&Array.isArray(d.selected));

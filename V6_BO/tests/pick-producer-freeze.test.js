@@ -16,6 +16,63 @@ function write(root,p,now=p.capturedAt){return freezeProducerPublication(root,p,
 function receipt(event,verifiedAt=event.recordedAt){return {ok:true,result:{hash:event.hash,key:event.data.key,producer:event.data.producer,day:event.data.day,recordedAt:event.recordedAt,capturedAt:event.data.capturedAt,reused:event.reused===true,verifiedAt,
  sourceRowCount:event.data.sourceRowCount,taskIds:event.data.rows.flatMap(r=>r.tasks.map(t=>t.id))}};}
 const turn=()=>new Promise(setImmediate);
+test('a conflicting reimport cannot replace, withdraw, or become an idempotent reply to a valid publication',t=>{
+ const cfg=setup(t),dir=path.join(cfg.root,day),list=rows(2);
+ const first=write(cfg.root,publication('yier',list,at));
+ const other=write(cfg.root,publication('lianban',rows(1,600002),at+1));
+ const replacement=publication('yier',list.slice(1),at+2);
+ const original=write(path.join(cfg.root,'source'),replacement);
+ const bad=structuredClone(original.data);
+ bad.rows[0].raw.price=9;
+ const imported=store.appendEvent(dir,'diagnostic',bad,{now:at+2,requestId:'conflicting_import'});
+ const previous=store.readEvents(dir);
+ const before=dailyReview({...cfg,day,now:at+3}).producerReview;
+ assert.equal(before.unverifiedPublications,1);
+ assert.deepEqual(before.sourceHashes,[first.hash,other.hash]);
+ assert.equal(before.producerCounts.yier.currentSelected,2);
+ assert.equal(before.producerCounts.yier.withdrawn,0);
+ assert.equal(before.producerCounts.lianban.currentSelected,1);
+ const good=write(cfg.root,replacement,at+3);
+ assert.equal(good.reused,false);
+ assert.notEqual(good.hash,imported.hash);
+ assert.equal(good.data.withdrawn[0].from,first.hash);
+ assert.equal(good.data.withdrawn[0].code,'600000');
+ assert.deepEqual(store.readEvents(dir).slice(0,3),previous);
+ const after=dailyReview({...cfg,day,now:at+4}).producerReview;
+ assert.equal(after.producerCounts.yier.withdrawn,1);
+ assert.equal(after.producerCounts.yier.currentSelected,1);
+ assert.equal(after.producerCounts.lianban.currentSelected,1);
+ assert.equal(write(cfg.root,replacement,at+4).hash,good.hash);
+ const delayed=write(cfg.root,publication('yier',list,at+1),at+5);
+ assert.equal(delayed.data.outOfOrder,true);
+ assert.equal(delayed.data.completePublishedList,false);
+ assert.deepEqual(delayed.data.withdrawn,[]);
+ const late=dailyReview({...cfg,day,now:at+6}).producerReview;
+ assert.equal(late.producerCounts.yier.withdrawn,1);
+ assert.equal(late.producerCounts.yier.currentSelected,1);
+ assert.equal(late.producerCounts.lianban.currentSelected,1);
+});
+test('every window remains bound to its captured issuer, target, horizon, status and calendar',t=>{
+ const cfg=setup(t),frozen=write(cfg.root,publication('yier',rows(1),at));
+ const {reviewProducerPublications}=require('../src/core/pick-producer-freeze');
+ const inspect=event=>reviewProducerPublications({...cfg,events:[event],day,now:at+1});
+ for(const change of [
+  r=>r.registration.originalOrdinal++,r=>r.registration.capturedAt++,r=>r.registration.registeredAt++,
+  r=>r.registration.prospective=false,r=>r.registration.calendarHash='0'.repeat(64),
+  r=>r.tasks.pop(),r=>r.tasks.reverse(),r=>r.tasks[0].id='a'.repeat(64),r=>r.tasks[0].days++,
+  r=>r.tasks[0].target='2026-11-24',r=>r.tasks[0].dueAt++,r=>r.tasks[0].status='observed',
+  r=>r.tasks[0].code='600001',r=>r.tasks[0].observation={changePct:100},
+  r=>r.tasks[0].producer='trend-pool',r=>r.tasks[1]={...r.tasks[0]}
+ ]){
+  const copy=structuredClone(frozen);
+  change(copy.data.rows[0]);
+  const view=inspect(copy);
+  assert.equal(view.unverifiedPublications,1,String(change));
+  assert.equal(view.taskCount,0);
+  assert.equal(view.producerCounts.yier.selected,0);
+ }
+ assert.equal(inspect(frozen).taskCount,5);
+});
 test('same signal under conflicting original rule fingerprints remains unverified for producer evaluation',t=>{
  const cfg=setup(t),first=publication('yier',rows(1));
  write(cfg.root,first);
