@@ -1,0 +1,70 @@
+[
+  {
+    "event": "initial",
+    "at": 1798441962168,
+    "setup": 200,
+    "stored": true,
+    "http": 200,
+    "owner": true,
+    "configured": true
+  },
+  {
+    "event": "logout",
+    "at": 1798441963746,
+    "stored": false,
+    "http": 200,
+    "owner": false,
+    "configured": true
+  },
+  {
+    "event": "wrong",
+    "at": 1798441963920,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": false,
+    "issued": false,
+    "recovery": false
+  },
+  {
+    "event": "forwarded",
+    "at": 1798441963996,
+    "http": 200,
+    "accepted": false,
+    "recovery": false,
+    "issued": false
+  },
+  {
+    "event": "known-password",
+    "at": 1798441964124,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": true,
+    "issued": false,
+    "recovery": false
+  },
+  {
+    "event": "trust",
+    "at": 1798441964268,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": true,
+    "issued": false,
+    "recovery": false
+  },
+  {
+    "event": "return-path",
+    "at": 1798441964531,
+    "guided": false,
+    "opened": false,
+    "cleared": false
+  },
+  {
+    "event": "stopped",
+    "at": 1798441964745,
+    "reason": "AssertionError",
+    "line": 98
+  }
+]

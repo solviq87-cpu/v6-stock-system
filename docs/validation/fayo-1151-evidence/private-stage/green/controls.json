@@ -1,0 +1,14 @@
+{
+  "realStageCount": 14,
+  "filesExamined": 43,
+  "safeSource": [
+    "src/core/refresh-cadence.js",
+    "config/data-source-catalog.json",
+    "scripts/configure-hithink-key.py",
+    "public/nova/tianshu.html",
+    "package.json"
+  ],
+  "unprotected": [],
+  "fullAllows": [],
+  "hostAllows": []
+}
