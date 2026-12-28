@@ -20396,6 +20396,8 @@ const NEWS_EVIDENCE_ROOT=process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'
 const newsRetrievalCoverage=require('./src/core/news-retrieval-coverage').createTracker({now:()=>Date.now()});
 function captureNewsEvidence(raw){
   try{
+    // Never create a replacement journal over a missing, previously verified prefix.
+    if(newsEvidenceCache.invalidTip||newsEvidenceCache.tip&&newsEvidenceCurrent(null,undefined,true).unknown)return false;
     S.news.evidenceIntake=require('./src/core/news-evidence-journal').captureProviderBatch(NEWS_EVIDENCE_ROOT,raw,{now:Date.now()});
     S.news.evidenceRejected=new Set(S.news.evidenceIntake.rejectedEventIds);
   }
@@ -20440,8 +20442,8 @@ function newsEvidenceFileStamp(file){
   if(!s.isFile()||s.isSymbolicLink()||(s.mode&0o077n)!==0n||s.size<2n||s.size>131072n)throw Error('INVALID_PRIVATE_NEWS_FILE');
   return [s.dev,s.ino,s.size,s.mode,s.mtimeNs,s.ctimeNs,s.nlink].join(':');
 }
-function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news'){
-  if(S.news.evidenceIntake?.status==='unknown')return {...newsEvidenceCache,unknown:true};
+function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news',retryIntake=false){
+  if(newsEvidenceCache.invalidTip||!retryIntake&&S.news.evidenceIntake?.status==='unknown')return {...newsEvidenceCache,unknown:true,historyGap:false};
   const now=Date.now();let stamp=null;
   try{
     const journal=require('./src/core/news-evidence-journal');
@@ -20454,7 +20456,7 @@ function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news'){
     // Check the version actually being consumed on every use. The rest of the
     // bounded archive gets a metadata scan at most once per second.
     const referenced=eventId===null?null:(source==='cninfo-operator-pdf'?newsEvidenceCache.issuerLatest:newsEvidenceCache.latest).get(eventId);
-    if(!changed&&!newsEvidenceCache.unknown&&referenced){
+    if(!changed&&(!newsEvidenceCache.unknown||newsEvidenceCache.historyGap)&&referenced){
       const name=String(referenced.sequence).padStart(6,'0')+'.json';
       changed=newsEvidenceFileStamp(NEWS_EVIDENCE_ROOT+'/'+name)!==newsEvidenceCache.files.get(name);
     }
@@ -20472,17 +20474,26 @@ function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news'){
           if(e.evidence.source==='eastmoney-fast-news')latest.set(e.evidence.eventId,e);
           else if(e.evidence.source==='cninfo-operator-pdf')issuerLatest.set(e.evidence.eventId,e);
         }
+        // A valid shorter journal or a different chain cannot clear known risk.
+        // Keep only unchanged, still-present negatives from the last complete read.
+        const {tip,known=newsEvidenceCache.latest}=newsEvidenceCache;
+        if(tip&&rows[tip.sequence-1]?.eventHash!==tip.eventHash){
+          for(const [id,current] of latest)if(known.get(id)?.eventHash!==current.eventHash)latest.delete(id);
+          return newsEvidenceCache={...newsEvidenceCache,stamp,inventory,files,known,latest,unknown:true,historyGap:true,metadataCheckedAt:now};
+        }
         // Keep issuer-document versions separate from provider-news IDs. Index
         // only the current original archive rows, never a replaced/retracted body.
         for(const e of issuerLatest.values())if(e.evidence.kind==='original'&&e.evidence.bodyScope==='pdf-text-layer'&&e.evidence.securities.length===1){
           const code=e.evidence.securities[0],docs=issuerByCode.get(code)||[];
           docs.push(e);issuerByCode.set(code,docs);
         }
-        newsEvidenceCache={stamp,inventory,files,latest,issuerLatest,issuerByCode,assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
+        const last=rows.at(-1);
+        newsEvidenceCache={stamp,inventory,files,latest,issuerLatest,issuerByCode,tip:last&&{sequence:last.sequence,eventHash:last.eventHash},
+          assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
           withdrawn:new Set([...latest].filter(([,e])=>e.evidence.kind==='retracted').map(([id])=>id))};
       }else newsEvidenceCache={...newsEvidenceCache,files,metadataCheckedAt:now};
     }
-  }catch{newsEvidenceCache={...newsEvidenceCache,stamp,unknown:true,metadataCheckedAt:now};}
+  }catch{newsEvidenceCache={...newsEvidenceCache,stamp,unknown:true,historyGap:false,metadataCheckedAt:now};}
   return newsEvidenceCache;
 }
 // A recommendation is held when its news snapshot is unavailable; a successful
@@ -20614,7 +20625,7 @@ function newsCurrentAssessment(current,state=newsEvidenceCache){
 }
 function newsEvidenceAllowsItem(item){
   const id=String(item?.id||''),state=newsEvidenceCurrent(id),current=state.latest.get(id);
-  return !state.unknown&&!!current&&current.evidence.kind!=='retracted'&&!S.news.evidenceRejected?.has(id)&&
+  return (!state.unknown||state.historyGap&&item?.type==='bad')&&!!current&&current.evidence.kind!=='retracted'&&!S.news.evidenceRejected?.has(id)&&
     item.type===newsCurrentAssessment(current,state).type&&
     item.newsEvidence?.eventHash===current.eventHash&&item.newsEvidence?.sourceRevisionId===current.evidence.sourceRevisionId&&
     item.title===current.evidence.title&&item.summary===current.evidence.body.slice(0,90)&&item.publishedAt===current.evidence.publishedAt&&
@@ -20655,6 +20666,24 @@ const HOLIDAY_BUF_CAP = 1200; // 假期新闻缓冲上限（覆盖整个长假�
 //    落盘 saveNews 分别截 300 / 200 / 200 —— **内存与磁盘不一致**（重启读回来凭空少一半），
 //    三个归档之间也不一致。现在统一成这一个常量，内存与落盘共用，谁都不许多留。
 const NEWS_ARCHIVE_CAP = 300;
+// This local rollback check can only hold a decision. It never replaces the
+// original journal or travels with the cross-host news.json projection.
+const NEWS_TIP_FILE=path.join(DURABLE_DIR,'news-journal-tip.json');
+let savedNewsTip;
+try{
+  if(!fs.lstatSync(DURABLE_DIR).isDirectory())throw Error();
+  const file=fs.lstatSync(NEWS_TIP_FILE);
+  if(!file.isFile()||file.nlink!==1||file.size>256)throw Error();
+  const tip=JSON.parse(fs.readFileSync(NEWS_TIP_FILE,'utf8'));
+  if(!Number.isSafeInteger(tip?.sequence)||tip.sequence<1||tip.sequence>NEWS_EVIDENCE_MAX_FILES||
+     typeof tip.eventHash!=='string'||!/^[a-f0-9]{64}$/.test(tip.eventHash))throw Error();
+  newsEvidenceCache.tip=savedNewsTip={sequence:tip.sequence,eventHash:tip.eventHash};
+}catch(error){
+  if(error.code!=='ENOENT'){
+    newsEvidenceCache.invalidTip=true;
+    console.error('[news] 本地日志末端记录异常，请核对私有备份后重启');
+  }
+}
 S.news = { time: null, bad: [], good: [], badAll: [], goodAll: [], neutralAll: [], badCodes: new Set(), goodCodes: new Set(), badSectors: new Set(), goodPushed: new Set(), baseline: false, holidayBuf: [] };
 try { // 3日归档落盘：重启不丢历史
   const nj = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8'));
@@ -20740,6 +20769,17 @@ function newsIsBad(title, summary) {
   return require('./src/core/news-sentiment').assessNews(title || '', summary || '').type === 'bad';
 }
 function saveNews() {
+  const {tip,unknown}=newsEvidenceCurrent();
+  if(!unknown&&tip&&(tip.eventHash!==savedNewsTip?.eventHash||!fs.existsSync(NEWS_TIP_FILE))){
+    try{
+      fs.mkdirSync(DURABLE_DIR,{recursive:true,mode:0o700});
+      if(!fs.lstatSync(DURABLE_DIR).isDirectory()||!atomicWrite(NEWS_TIP_FILE,JSON.stringify(tip)))throw Error();
+      savedNewsTip=tip;
+    }catch{
+      if(S.news.riskSnapshot)S.news.riskSnapshot.status='unknown';
+      _diskFail('新闻日志末端记录');
+    }
+  }
   // ⛔ 三个归档用同一个上限常量（见 NEWS_ARCHIVE_CAP 注释）：内存截多少，磁盘就截多少。
   const _o = atomicWrite(NEWS_FILE, JSON.stringify({ badAll: S.news.badAll.slice(0, NEWS_ARCHIVE_CAP), goodAll: S.news.goodAll.slice(0, NEWS_ARCHIVE_CAP), neutralAll: S.news.neutralAll.slice(0, NEWS_ARCHIVE_CAP), goodPushed: [...S.news.goodPushed].slice(-600), holidayBuf: (S.news.holidayBuf || []).slice(0, HOLIDAY_BUF_CAP), retrievalCoverageSnapshot:newsRetrievalCoverage.snapshot() }));
   // ⛔ 内存里的 Set 必须跟着一起裁：以前只截断落盘的那份，Set 本身只 add 从不删，
@@ -20954,7 +20994,7 @@ async function seedNews() {
       }
     }
     if (!raw.length) { saveNews(); return; }
-    captureNewsEvidence(raw);
+    if(captureNewsEvidence(raw)===false)return;
     const nameOf = new Map(S.stocks.map(s => [s.code, s.name]));
     const items = classifyNews(raw, nameOf);
     const neutral = classifyNeutral(raw, nameOf, items);
@@ -20986,7 +21026,7 @@ async function refreshNews() {
     const complete=rs.length===2&&rs.every(usable);
     for (const r of rs) if (usable(r)) raw.push(...r.value.data.fastNewsList);
     S.news.riskSnapshot={status:'unknown',checkedAt:Date.now(),source:'eastmoney-fast-news',columnsComplete:complete};
-    captureNewsEvidence(raw);
+    if(captureNewsEvidence(raw)===false)return;
     // Preserve successful evidence during partial outages, while holding recommendations.
     if(complete&&S.news.evidenceIntake?.status!=='unknown'&&!(S.news.evidenceIntake?.rejected>0))
       S.news.riskSnapshot={status:'available',checkedAt:Date.now(),source:'eastmoney-fast-news',columnsComplete:true};
