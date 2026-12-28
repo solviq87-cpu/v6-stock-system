@@ -5872,6 +5872,7 @@ async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   const {pickReasons, topSystemPicks, systemPickDay} = await loadSystemPickRules();
   if (!scanIsCurrent() || isReplica() || !isContinuousTrading() || aShareCalendarDate()!==tradeDay) return;
   const now = Date.now();
+  if(poolDay!=null&&systemPickDay({},poolDay,now)!==tradeDay)return;
   const ranked = topSystemPicks(picked.filter(row => systemPickDay(row,poolDay,now)===tradeDay &&
     reviewRecommendationNews(row,now).canRecommend && pickReasons(row).length));
   if (!ranked.length) return;
@@ -5881,8 +5882,13 @@ async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   const account = PAPER.pool;
   const filled = new Set(account.trades.filter(t => t.side === '买入' && Number.isSafeInteger(t.t) &&
     aShareCalendarDate(t.t) === tradeDay && /^系统精选[（(]/.test(t.reason)).map(t => t.code));
+  const selection = require('./src/core/paper-candidate-receipt');
+  const origin = {rows:picked,sourceDay:tradeDay,now,
+    strategyVersion:typeof productionSignalVersion==='function'?productionSignalVersion():null,
+    ruleFingerprint:typeof SIGNAL_RULE_SOURCE_HASH==='string'?SIGNAL_RULE_SOURCE_HASH:null,
+    publication:require('./src/server/daily-pick-runtime').candidatePublicationOf(picked)};
   const pending = ranked.filter(row => !filled.has(row.code) && !account.positions[row.code])
-    .map(row=>({...row,automaticSelection:true}));
+    .map(row=>selection.prepareCandidate(row,origin));
   if(!scanIsCurrent())return;
   if (pending.length) paperBuy('pool', pending, paperPrices(), c => `系统精选(评分${c.score})`);
 }
@@ -20231,6 +20237,11 @@ function paperBuy(key, cands, pm, reasonOf) {
       const at=Date.now();
       if(basis.quoteConstraintsBlock(limits,at)||deadline<at){skipAdd('buyStalePrice');continue;}
       if(Number.isFinite(deadline))executionQuotes[c.code]={...quote,validUntil:deadline};
+      if(key==='pool'&&c.automaticSelection===true){
+        const bound=require('./src/core/paper-candidate-receipt').bindCandidateQuote(c,executionQuotes[c.code]);
+        if(!bound){skipAdd('buyStalePrice');continue;}
+        executionQuotes[c.code]=bound;
+      }
     }
     acc.cash = +(acc.cash - cost - fee).toFixed(2);
     const existingPos = acc.positions[c.code];

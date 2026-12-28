@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {validateInputProvenance}=require('./paper-input-provenance');
+const {candidateReceiptOf,validateCandidateReceipt}=require('./paper-candidate-receipt');
 const {snapshotSourceConflict,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock}=require('./quote-observation-view');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -33,6 +34,7 @@ function validateFillEvidence(value, expected = {}) {
       payload.verifiedLive !== false || payload.canTrade !== false) throw Error('成交报价证据完整性或时点校验失败');
   if (payload.source === 'simulated' && payload.mode !== 'simulated' ||
       payload.source === 'imported' && payload.mode !== 'imported') throw Error('成交报价证据模式与来源不一致');
+  if(Object.hasOwn(payload,'candidateReceipt'))validateCandidateReceipt(payload.candidateReceipt,payload,expected.side);
   if(payload.inputProvenance!=null)validateInputProvenance(payload.inputProvenance,{symbol:payload.symbol,provider:payload.provider,price:payload.quotePrice,
     quoteAt:payload.quoteAt,receivedAt:payload.receivedAt,volume:payload.volume,upperLimit:payload.upperLimit,lowerLimit:payload.lowerLimit,
     suspended:payload.suspended,tradable:payload.tradable});
@@ -121,6 +123,8 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
     inputProvenance:quote?.inputProvenance==null?null:JSON.parse(JSON.stringify(validateInputProvenance(quote.inputProvenance))),
     // This is persisted research evidence, never a reusable execution approval.
     verifiedLive: false, canTrade: false};
+  const selection=candidateReceiptOf(quote);
+  if(selection)payload.candidateReceipt=selection;
   const value = {...payload, fingerprint: fingerprint(payload)};
   validateFillEvidence(value);
   return value;
@@ -129,7 +133,7 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
 function fillEvidenceOf(event) {
   if (event?.fillEvidence == null) return null;
   return validateFillEvidence(event.fillEvidence, {
-    symbol: event.symbol, tradeDate: event.tradeDate ?? event.date,
+    side: event.side, symbol: event.symbol, tradeDate: event.tradeDate ?? event.date,
     price: event.price, executionAt: event.timestamp ?? event.executionAt});
 }
 

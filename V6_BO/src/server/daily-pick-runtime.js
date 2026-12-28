@@ -60,6 +60,22 @@ function historyReceipt(reply,due){
     workspace?.status==='saved'&&typeof workspace.runId==='string'&&/^[a-f0-9]{64}$/.test(workspace.runId))return 'saved';
  return 'failed';
 }
+// Follow the original candidate array without decorating a public row or
+// holding up the scanner on the asynchronous research worker. The key is
+// the queued semantic publication. It is never a claim of a committed event.
+const candidatePublications=new WeakMap();
+function candidatePublicationOf(rows){
+ const ref=candidatePublications.get(rows);
+ return ref?Object.freeze({...ref.publication,...ref.confirmation}):null;
+}
+function queued(input,publication,entry){
+ if(publication.producer==='candidate-pool'){
+  const {rows,sourceDay,key,capturedAt,strategyVersion,ruleFingerprint}=publication;
+  candidatePublications.set(input.rows,{publication:{rows,sourceDay,key,capturedAt,strategyVersion,ruleFingerprint},
+   confirmation:entry.confirmation});
+ }
+ return entry.promise;
+}
 function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()=>[],options,now=Date.now}){
  const attempts=new Map();
  const producerQueue=[],producerFailures=[];let producerBytes=0,producerFailureBytes=0,producerLastClock=0,producerIssue=null,producerDeferred=false;
@@ -165,6 +181,8 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     producerIssue='FREEZE_RECEIPT_UNCONFIRMED';discardProducer(entry,Error('原策略发布尚未取得冻结及任务回执'));continue;
    }
    producerQueue.shift();producerBytes-=entry.bytes;producerIssue=null;
+   // Only the validated reply for this generation can supply a journal hash.
+   entry.confirmation.freezeHash=receipt.hash;entry.confirmation.verifiedAt=receipt.verifiedAt;
    entry.resolve(reply);
   }
   return true;
@@ -179,6 +197,7 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
   return flight;
  }
  function publish(input){
+  if(input?.producer==='candidate-pool'&&Array.isArray(input.rows))candidatePublications.delete(input.rows);
   let publication;
   try{
    const capturedAt=now();if(!enabled()||!stamp(capturedAt)||capturedAt<producerLastClock)throw Error('原策略发布冻结授权或时钟不可用');
@@ -186,13 +205,14 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
   }catch(error){producerIssue='PUBLICATION_REJECTED';return Promise.reject(error);}
   const group=publication.producer+'/'+publication.archiveDay;
   const pending=producerQueue.findLast(entry=>entry.group===group);
-  if(pending?.publication.key===publication.key)return pending.promise;
+  if(pending?.publication.key===publication.key)return queued(input,publication,pending);
   const bytes=Buffer.byteLength(JSON.stringify(publication));
   if(producerQueue.length>=32||bytes>4*1024*1024-producerBytes){producerIssue='PUBLICATION_QUEUE_CAPACITY';return Promise.reject(Error('原策略发布冻结队列达到上限，尚未冻结'));}
   let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});
-  producerQueue.push({group,publication,bytes,promise,resolve,reject,epoch:noticeAuthorityVersion()});producerBytes+=bytes;
+  const entry={group,publication,bytes,promise,resolve,reject,epoch:noticeAuthorityVersion(),confirmation:{freezeHash:null,verifiedAt:null}};
+  producerQueue.push(entry);producerBytes+=bytes;
   if(!flight)void run(false).catch(()=>{producerIssue='FREEZE_RECEIPT_UNCONFIRMED';});
-  return promise;
+  return queued(input,publication,entry);
  }
  function tick(){
   if(!enabled()&&!producerQueue.length)return Promise.resolve();
@@ -201,4 +221,4 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
 
  return {tick,publish,status:()=>({pendingProducerPublications:producerQueue.length,pendingProducerBytes:producerBytes,producerIssue,producerFailures:producerFailures.map(({snapshot,...failure})=>({...failure,snapshotRetained:!!snapshot})),horizonPrecheck})};
 }
-module.exports={createDailyPickRuntime};
+module.exports={createDailyPickRuntime,candidatePublicationOf};

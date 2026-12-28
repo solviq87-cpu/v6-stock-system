@@ -3,6 +3,7 @@
 // They never acquire the decision center's live-quote authority or denominator.
 const path=require('node:path');
 const store=require('./research-workspace-store');
+const {semanticRow,originalRowDay,producerSignalId,producerSignalIdentity}=require('./pick-producer-identity');
 const {aShareCalendarDate,isAShareCalendarDate,knownOnMarketDay}=require('./a-share-calendar');
 const {readResearchCalendar}=require('./research-calendar-source');
 const {horizons}=require('./pick-review-horizons');
@@ -17,14 +18,6 @@ const close=day=>Date.parse(day+'T15:10:00+08:00');
 const open=day=>Date.parse(day+'T09:30:00+08:00');
 const directory=(root,day)=>path.join(store.privateRoot(root),day);
 
-function semanticRow(raw){
- const row=store.canonical(raw);
- // These two clocks identify a repeat calculation, not a new source input.
- // Preserve them in raw; remove no source quote/receipt/availability clocks.
- if(row&&Array.isArray(row.conditionEvidence))row.conditionEvidence=row.conditionEvidence.map(value=>{if(!value||typeof value!=='object'||Array.isArray(value))return value;const {updatedAt,...condition}=value;return condition;});
- if(row&&Array.isArray(row.conditionInputs))row.conditionInputs=row.conditionInputs.map(value=>{if(!value||typeof value!=='object'||Array.isArray(value))return value;const {evaluatedAt,...condition}=value;return condition;});
- return row;
-}
 // Only the three closing scanners stamp both the publication and its rows
 // with the same calculation clock. Never strip a provider or decision clock.
 function repeatableScan(p){
@@ -73,11 +66,6 @@ function withClosingReceipts(rows,basis,stocks,histories,session){
   if(!closingReceipt(row,enriched,i))delete enriched.originalCloses[i];
  }
  return Object.keys(enriched.originalCloses).length?enriched:basis;
-}
-function originalRowDay(raw){
- const value=raw&&typeof raw==='object'&&Object.hasOwn(raw,'researchEvidence')?raw.researchEvidence?.tradeDate:
-  raw?.tradeDate??raw?.sourceTradeDate??(clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null);
- return isAShareCalendarDate(value)?value:null;
 }
 const rowIdentity=raw=>JSON.stringify([raw?.code??null,originalRowDay(raw)]);
 function attributionConflict(publication){
@@ -196,7 +184,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   if(quoteConflict)reasons.push('ORIGINAL_QUOTE_DATE_CONFLICT');
   const quoteTimeConflict=evidenceKind==='same-original-quote-fields'&&raw.quoteAt!=null&&(!clock(raw.quoteAt)||raw.quoteAt>publication.capturedAt||!clock(raw.receivedAt)||raw.receivedAt<raw.quoteAt);
   if(quoteTimeConflict)reasons.push('ORIGINAL_QUOTE_TIME_CONFLICT');
-  const inputHash=store.digest(semanticRow(raw)),signalId=store.digest([publication.producer,rowSourceDay,raw?.code??null,publication.strategyVersion,inputHash]);
+  const {inputHash,signalId}=producerSignalIdentity(publication.producer,rowSourceDay,raw,publication.strategyVersion);
   const canObserve=validCode&&!badAttribution&&counts.get(rowIdentity(raw))===1&&!quoteConflict&&!quoteTimeConflict&&review.canObserve===true;
   const withdrawn=review.contra?.some(x=>x.code==='INVALIDATED_RESEARCH_EVIDENCE')===true;
   const row={ordinal,sourceDay:rowSourceDay,researchEvidence:evidence??null,evidenceKind,code:validCode?raw.code:null,originalCode:raw?.code??null,inputHash,signalId,
@@ -501,7 +489,7 @@ function frozenSelection(event,code,day){
     typeof raw.quoteSource!=='string'||!raw.quoteSource||!Number.isFinite(raw.price)||raw.price<=0||
     typeof d.strategyVersion!=='string'||!d.strategyVersion||!hash(d.ruleFingerprint)||
     row.inputHash!==store.digest(semanticRow(raw))||
-    row.signalId!==store.digest([d.producer,day,code,d.strategyVersion,row.inputHash]))return null;
+    row.signalId!==producerSignalId(d.producer,day,code,d.strategyVersion,row.inputHash))return null;
  const unique=(rows,key,value)=>{
   const matches=Array.isArray(rows)?rows.filter(r=>r?.[key]===value):[];
   return matches.length===1?matches[0]:null;
