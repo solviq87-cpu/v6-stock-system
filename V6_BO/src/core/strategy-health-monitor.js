@@ -180,6 +180,57 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
    productionReady:0},
   note:'策略健康指标基于离线估算，不是统计显著性或可交易资格证明'};
 }
+// A journal preserves JSON values but sorts object keys. Restore only the
+// producer's signed field order, never a missing value or a revised outcome.
+function reviewFingerprintOK(r){
+ const ordered=(value,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,value[k]]));
+ const body=ordered(r,'schemaVersion system status evidenceScope datasetFingerprint evidenceFingerprint evaluatorVersion portfolioVersion splitDate policy rollingStatus rollingReason changePp holdoutTrades holdoutMeanReturnPct maxDrawdownPct holdoutIntegrity portfolioReturnPct portfolioHalted portfolioClosedTrades blockers canTrade canApprove automaticRetirement changesProduction preserveHistory verifiedIneffective');
+ body.policy=ordered(r.policy,'minClosedTrades maxDrawdownAlertPct windowSessions purgeSessions minTradeDays minTrades minEvaluatedCoverage negativeChangePp');
+ body.holdoutIntegrity=ordered(r.holdoutIntegrity,'status reason records paperTrades meanNetReturnPct winRatePct recordFingerprint');
+ return r.fingerprint===crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')&&
+  require('node:util').isDeepStrictEqual(JSON.parse(JSON.stringify(body)),Object.fromEntries(Object.entries(r).filter(([k])=>k!=='fingerprint')));
+}
+// Check the original records against one another without evaluating a current
+// strategy, reconstructing a missing market price, or changing stored evidence.
+function archivedHealthConsistent(report,dates){
+ const d=report.strategyDiagnostics,split=report.audit.splitDay;
+ if(d?.schemaVersion!==1||d.mode!=='four-strategy-research-health'||d.canTrade!==false||d.verifiedLive!==false||
+    d.summary.productionReady!==0||Object.keys(d.systems).length!==SYSTEMS.length||
+    report.nativeEvaluatorVersions.length!==SYSTEMS.length||
+    split!==null&&(!countOK(split)||split>=dates.length))return false;
+ let observed=0,warnings=0,reference;
+ for(const [i,id] of SYSTEMS.entries()){
+  const row=d.systems[id],r=row.review,w=row.rollingDiagnosis,v=report.nativeEvaluatorVersions[i];
+  const a=report.independentPortfolios.systems[id],m=a.metrics,c=report.coverage[id],e=r.holdoutIntegrity;
+  if(v.id!==id||!validVersion(v.version)||row.liveEligible!==false||row.evaluated!==c.evaluated||row.unknown!==c.unknown||
+     row.status!==(!c.evaluated?'not-evaluated':row.warnings.length?'research-warning':'research-observed')||
+     row.paperClosedTrades!==m.closedTrades||row.paperReturnPct!==(returnOK(m.returnPct)?m.returnPct:null)||
+     row.maxDrawdownPct!==m.maxDrawdownPct||!countOK(row.holdoutTrades)||row.holdoutTrades>c.evaluated||
+     !reviewFingerprintOK(r)||r.system!==id||r.schemaVersion!==1||r.evidenceScope!=='offline-paper-estimate'||
+     r.canTrade!==false||r.canApprove!==false||r.changesProduction!==false||r.automaticRetirement!==false||
+     r.verifiedIneffective!==false||r.preserveHistory!==true||r.datasetFingerprint!==report.datasetFingerprint||
+     !hashOK(r.evidenceFingerprint)||r.evidenceFingerprint!==(reference??r.evidenceFingerprint)||
+     r.splitDate!==(split===null?null:dates[split])||r.evaluatorVersion!==null&&r.evaluatorVersion!==v.version||
+     r.portfolioVersion!==null&&r.portfolioVersion!==r.evaluatorVersion||
+     r.portfolioClosedTrades!==m.closedTrades||r.portfolioHalted!==m.halted||r.portfolioReturnPct!==m.returnPct||
+     r.maxDrawdownPct!==m.maxDrawdownPct||r.holdoutTrades!==row.holdoutTrades||
+     row.holdoutMeanReturnPct!==(returnOK(r.holdoutMeanReturnPct)?r.holdoutMeanReturnPct:null)||
+     row.holdoutEvidenceConsistent!==(e.status==='consistent')||
+     JSON.stringify(r.blockers)!==JSON.stringify(row.warnings)||
+     w.canTrade!==false||w.verifiedDecay!==false||w.evidenceScope!==r.evidenceScope||
+     r.rollingStatus!==w.status||r.rollingReason!==w.reason||r.changePp!==w.changePp||
+     !require('node:util').isDeepStrictEqual(r.policy,{minClosedTrades:r.policy.minClosedTrades,
+       maxDrawdownAlertPct:r.policy.maxDrawdownAlertPct,...w.policy}))return false;
+  if(split===null&&(row.holdoutTrades!==0||r.status!=='insufficient-evidence'||row.holdoutEvidenceConsistent))return false;
+  if(e.status==='consistent'&&(!hashOK(e.recordFingerprint)||e.paperTrades!==row.holdoutTrades||
+     e.meanNetReturnPct!==r.holdoutMeanReturnPct||e.winRatePct!==row.holdoutWinRatePct))return false;
+  if(!row.holdoutTrades&&(row.holdoutWinRatePct!==null||r.holdoutMeanReturnPct!==null))return false;
+  reference=r.evidenceFingerprint;
+  if(c.evaluated>0)observed++;
+  if(row.warnings.length)warnings++;
+ }
+ return d.summary.systemsWithObservedEvidence===observed&&d.summary.systemsWithWarnings===warnings;
+}
 // The summary consumes the original projector's validated manual round trip,
 // not a bare status/hash tuple. Its parent binds the frozen decision and symbol;
 // the paired compatibility view and fill identities must remain unchanged.
@@ -362,4 +413,4 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
   scope:'independent-published-selections-only; not the central pool or full scan denominator',
   rankingCertified:false,comparisonEffect:null};
 }
-module.exports={strategyHealth,rollingPaperDiagnosis,frozenPickStrategyEvaluation,frozenProducerStrategyEvaluation};
+module.exports={strategyHealth,archivedHealthConsistent,rollingPaperDiagnosis,frozenPickStrategyEvaluation,frozenProducerStrategyEvaluation};

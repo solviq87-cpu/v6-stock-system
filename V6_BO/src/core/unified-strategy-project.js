@@ -13,6 +13,9 @@ const {projectStrategyRegistryEvidence}=require('./strategy-registry-coverage');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function runUnifiedStrategyProject(history,options={}){
  const validation=validateDataset(history);
+ // The writer validates the original request independently. Passing the bound
+ // history-only fee and risk fields as interactive overrides would reject them.
+ const requested=options;
  if(options.experiment!==undefined)options=require('./native-strategy-experiment').experimentOptions(history,options,validation);
  const execute=experimentPasses=>{
  const native=runNativeDaily(history,{experimentPasses,snapshots:options.snapshots||{},pythonEvidence:options.pythonEvidence||{},splitDay:options.splitDay??history.splitDay,generatedAt:options.generatedAt||'1970-01-01T00:00:00Z'});
@@ -35,6 +38,6 @@ function runUnifiedStrategyProject(history,options={}){
   warnings:['研究排行榜不是交易指令','历史回测和纸面撮合不能证明真实成交或未来收益']};
  return {value,native};
  };
- return options.experiment!==undefined?require('./native-strategy-experiment').runRegisteredExperiment({history,options},execute):execute().value;
+ return options.experiment!==undefined?require('./native-strategy-experiment').runRegisteredExperiment({history,options:requested},execute):execute().value;
 }
 module.exports={runUnifiedStrategyProject};

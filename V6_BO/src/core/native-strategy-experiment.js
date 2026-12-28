@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const S=require('./research-workspace-store');
 const {withAccountLock}=require('./account-process-lock');
 const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
-const {comparisonConfig,describeStrategyComparison}=require('./strategy-portfolio-lab');
+const {comparisonConfig,comparisonProtocol,describeStrategyComparison}=require('./strategy-portfolio-lab');
 const {SYSTEMS}=require('./independent-strategy-attribution');
 const {buildRunAudit}=require('./unified-run-audit');
 const {validateDataset}=require('./historical-validation');
@@ -71,13 +71,19 @@ function singleVersionBindings(native){
 }
 function manifest(history,options){
  const implementation=sourceObservation(),dates=history.stocks[0].bars.map(b=>b.date);
+ const symbols=history.stocks.map(s=>String(s.symbol||s.code)),config=options.portfolioConfig;
+ // The journal sorts keys. Preserve the ordered producer digest before sorting
+ // and independently bind the source declarations and validated date range.
+ const comparisonBinding={schemaVersion:1,protocolFingerprint:jsonHash({config,dates,symbols}),
+  datasetReceipt:S.digest({dataset:validateDataset(history),provider:history.provider||null,retrievedAt:history.retrievedAt??null}),
+  splitDay:options.splitDay??history.splitDay??null};
  // Only the pre-computable input fields/run ID are registered here. No
  // placeholder strategy evidence or outcome is written as observed data.
  const audit=buildRunAudit(history,options,{details:[]},options.pythonExecution);
  return {schemaVersion:1,type:REGISTER,experimentId:options.experiment.experimentId,
   classification:'historical-replay-not-blind-or-prospective-certification',seed:options.experiment.seed,
   randomness:'no-random-draws-in-native-replay; seed-is-registration-metadata',researchAt:options.now,
-  scope:{systems:SYSTEMS.map(id=>({id,programFingerprint:implementation.fingerprint})),symbols:history.stocks.map(s=>String(s.symbol||s.code)),dates},
+  scope:{systems:SYSTEMS.map(id=>({id,programFingerprint:implementation.fingerprint})),symbols,dates},comparisonBinding,
   configuration:options.portfolioConfig,unifiedRunId:audit.runId,inputFingerprints:audit.inputFingerprints,
   implementation,...flags};
 }
@@ -87,12 +93,60 @@ function archivePermissionSafe(data){
  return plain(data)&&data.researchOnly===true&&data.canTrade===false&&data.canNotify===false&&data.productionWeightsChanged===false&&
   ['rankingAuthorized','autoPromotion','verifiedLive','accountMutated'].every(k=>!Object.hasOwn(data,k)||data[k]===false);
 }
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+function archivedComparisonConsistent(report,registered){
+ const {configuration:cfg,scope:{dates,symbols},comparisonBinding:binding}=registered;
+ const {strategyComparison:c,independentPortfolios:p,asOf}=report,d=c.dataset;
+ const {isAShareCalendarDate:day}=require('./a-share-calendar');
+ if(!Array.isArray(dates)||!Array.isArray(symbols)||!symbols.length||symbols.length*dates.length>20000||
+    dates.some((v,i)=>!day(v)||i>0&&dates[i-1]>=v)||new Set(symbols).size!==symbols.length||
+    !count(cfg.startDay)||cfg.startDay<1||cfg.startDay>=dates.length||
+    !day(asOf)||asOf<dates.at(-1)||Date.parse(asOf+'T15:00:00+08:00')>registered.researchAt||
+    p.mode!=='four-independent-native-evidence-paper-portfolios'||c.mode!=='native-strategy-protocol-comparison'||
+    c.scope!=='existing-four-native-systems-only'||c.source!==p.source||c.source!==d.source||
+    [c.asOf,p.asOf,d.asOf].some(x=>x!==asOf)||d.firstDate!==dates[0]||d.lastDate!==dates.at(-1)||
+    d.stocks!==symbols.length||d.barsPerStock!==dates.length||d.verifiedExternal!==false||
+    S.digest(c.protocol)!==S.digest(comparisonProtocol(cfg,dates)))return false;
+ if(Object.hasOwn(registered,'comparisonBinding')){
+  if(!plain(binding)||binding.schemaVersion!==1||binding.protocolFingerprint!==c.protocolFingerprint||
+     binding.datasetReceipt!==S.digest({dataset:d,provider:c.provider,retrievedAt:c.retrievedAt})||
+     binding.splitDay!==report.audit.splitDay||registered.inputFingerprints.portfolioConfig!==p.inputFingerprints?.config)return false;
+ }
+ const total=symbols.length*(dates.length-cfg.startDay),all=dates.length*symbols.length;
+ const common=c.commonEvaluatedSignals,pairs=c.complementarity;
+ if(!count(common)||common>total||c.totalCandidateSignals!==total||c.systems.length!==SYSTEMS.length||
+    pairs.expectedCandidates!==total||pairs.independentEvidenceCertified!==false||pairs.canTrade!==false||
+    pairs.productionWeightsChanged!==false||pairs.pairs.length!==SYSTEMS.length*(SYSTEMS.length-1)/2||
+    pairs.pairs.some(x=>!count(x.commonEvaluated)||x.commonEvaluated<common||x.commonEvaluated+x.unknownEither!==total))return false;
+ let missing=0,unavailable=false;
+ for(const [i,id] of SYSTEMS.entries()){
+  const s=c.systems[i],a=p.systems[id],v=s.coverage,full=report.coverage[id];
+  if(s.id!==id||!count(full.evaluated)||!count(full.unknown)||full.evaluated+full.unknown!==all||
+     v.total!==total||!count(v.evaluated)||!count(v.unknown)||v.evaluated+v.unknown!==total||
+     !count(v.passed)||!count(v.failed)||v.passed+v.failed!==v.evaluated||v.missing!==0||
+     v.evaluated>full.evaluated||v.unknown>full.unknown||v.evaluated<common||
+     a.metrics.initialCash!==cfg.initialCash||s.orderCount!==a.orders.length||
+     s.blockedOrders!==a.metrics.blockedOrders||s.openPositions!==a.metrics.openPositions)return false;
+  missing+=v.unknown;
+  if(s.status==='account-evidence-unavailable'){
+   unavailable=true;
+   if([s.buyFills,s.accountMetrics,s.versionAttribution,s.paperReturnPct,s.paperDrawdownPct].some(x=>x!==null))return false;
+  }else{
+   const bought=a.fills.filter(f=>f.side==='buy').length,assessed=v.evaluated>0;
+   if(s.status!==(!assessed?'not-evaluated':!bought?'no-buy-fills':'paper-estimate')||s.buyFills!==bought||
+      S.digest(s.accountMetrics)!==S.digest(a.metrics)||S.digest(s.versionAttribution)!==S.digest(a.versionAttribution)||
+      s.paperReturnPct!==(assessed&&bought?a.metrics.returnPct:null)||
+      s.paperDrawdownPct!==(assessed&&bought?a.metrics.maxDrawdownPct:null))return false;
+  }
+ }
+ return common>=total-missing&&c.status===(unavailable?'unavailable':common?'shared-protocol-descriptive-only':'insufficient-common-evaluated-signals');
+}
 // A stored outer report is not authority to change the inner fair group.
 function archiveComparisonIdentitySafe(report,registered){
  const c=report.strategyComparison,p=report.independentPortfolios,inputs=registered.inputFingerprints;
  const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  if(!plain(c)||!plain(p)||['canTrain','verifiedLive','weightsChanged','pointInTimeCertified','rankingAuthorized','productionCertified'].some(k=>Object.hasOwn(c,k)&&c[k]!==false))return false;
- if(Object.hasOwn(c,'datasetFingerprint')&&c.datasetFingerprint!==inputs.history)return false;
+ if(!archivedComparisonConsistent(report,registered)||Object.hasOwn(c,'datasetFingerprint')&&c.datasetFingerprint!==inputs.history)return false;
  if(Object.hasOwn(p,'inputFingerprints')){
   const f=p.inputFingerprints;
   if(!plain(f)||f.dataset!==inputs.history||!sealed(f.signals)||c.signalsFingerprint!==f.signals)return false;
@@ -111,7 +165,7 @@ function archiveComparisonIdentitySafe(report,registered){
  // Reconstruct the original producer's key order; the journal sorts keys.
  return S.digest(g.inputs)===S.digest(expected)&&g.fingerprint===jsonHash(expected);
 }
-function archiveReportReadable(report,registered){
+function archiveReportReadable(report,registered,matches){
  const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  if(!plain(report)||!plain(registered)||report.mode!=='unified-offline-strategy-project'||report.gate?.eligible!==false||
   report.independentPortfolios?.canTrade!==false||report.independentPortfolios?.verifiedLive!==false||
@@ -124,7 +178,10 @@ function archiveReportReadable(report,registered){
  const evidenceKeys=STRATEGY_REGISTRY_EVIDENCE_KEYS.filter(k=>Object.hasOwn(report,k));
  if(evidenceKeys.length&&evidenceKeys.length!==STRATEGY_REGISTRY_EVIDENCE_KEYS.length)return false;
  if(evidenceKeys.length&&!strategyRegistryEvidenceConsistent(Object.fromEntries(STRATEGY_REGISTRY_EVIDENCE_KEYS.map(k=>[k,report[k]]))))return false;
- try{return archiveComparisonIdentitySafe(report,registered)&&S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
+ try{return (matches===undefined||plain(matches)&&matches.reportHash===S.digest(report))&&
+  archiveComparisonIdentitySafe(report,registered)&&
+  require('./strategy-health-monitor').archivedHealthConsistent(report,registered.scope.dates)&&
+  S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
   S.digest(report.independentPortfolios.config)===S.digest(registered.configuration);}
  catch{return false;}
 }
@@ -163,7 +220,7 @@ function reusableExperiment(events,reg,history){
  if(!prior.length&&resume)throw Error('实验恢复记录之后无完整结果，需审查中断状态；禁止自动重试');
  if(!prior.length)throw Error('实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果');
  const result=prior[0],report=result.data.report;
- if(!archiveReportReadable(report,reg.data)||report.asOf!==history.asOf)throw Error('实验原报告权限、冻结身份或截至日不一致，禁止复用');
+ if(!archiveReportReadable(report,reg.data,result.data.matches)||report.asOf!==history.asOf)throw Error('实验原报告权限、冻结身份或截至日不一致，禁止复用');
  return response(reg,result,true);
 }
 function response(reg,result,reused){return {schemaVersion:1,mode:'registered-native-strategy-experiment',
@@ -238,6 +295,10 @@ function runRegisteredExperiment({history,options},execute){
     S.digest(value.independentPortfolios?.config)!==S.digest(clean.configuration))throw Error('原回放身份、参数或研究权限边界不一致');
    const comparison=describeStrategyComparison(history,native,value.independentPortfolios);
    if(S.digest(comparison)!==S.digest(value.strategyComparison))throw Error('原完整账户证据与比较报告不一致');
+   const health=require('./strategy-health-monitor').strategyHealth(native,value.independentPortfolios,{
+    ...(options.strategyHealth||{}),sessionDates:clean.scope.dates,universeCount:clean.scope.symbols.length,
+    marketQuality:require('./market-data-quality').auditMarketData(history,options.marketQuality||{})});
+   if(S.digest(health)!==S.digest(value.strategyDiagnostics))throw Error('诊断与原评估器、逐笔证据或独立账户不一致');
    // Preserve the report's original whitelist and fingerprints. Compact
    // pass evidence is a sibling in this same atomic, 2 MiB-bounded receipt.
    // A failed append never leaves a partial index or changes an old report.

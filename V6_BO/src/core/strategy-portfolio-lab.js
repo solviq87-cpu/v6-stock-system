@@ -303,6 +303,10 @@ function recordedExecutionSummary(account,assessed,lineageKnown){
 }
 // Summarize an ALREADY computed independent replay. No new signals, scoring,
 // account ledger, return arithmetic, ranking or promotion logic is created.
+function comparisonProtocol(cfg,dates){
+ return {...cfg,signalStart:dates[cfg.startDay-1],signalEnd:dates.at(-2),entryStart:dates[cfg.startDay],valuationThrough:dates.at(-1),
+  exitPolicy:'next-eligible-session-open-after-entry; T+1/limit/suspension constraints retained'};
+}
 function describeStrategyComparison(history,native,portfolios){
  const dataset=validateDataset(history),dates=history.stocks[0].bars.map(b=>b.date),cfg=portfolios?.config;
  if(portfolios?.mode!=='four-independent-native-evidence-paper-portfolios'||portfolios.source!==history.source||portfolios.asOf!==history.asOf||!cfg||!Number.isSafeInteger(cfg.startDay)||cfg.startDay<1||cfg.startDay>=dates.length||!Array.isArray(native?.signals))throw Error('同条件回放缺少原生信号或独立账本');
@@ -407,10 +411,9 @@ function describeStrategyComparison(history,native,portfolios){
   ...(invalidLineage?{reason:'独立组合买入成交与原信号身份或下一交易日不一致，或普通委托与成交回执不一致，保留诊断但不展示该账户收益'}:{}),
   scope:'existing-four-native-systems-only',datasetFingerprint,signalsFingerprint:digest(native.signals),protocolFingerprint,fairComparisonGroup,
   source:history.source,provider:history.provider||null,asOf:history.asOf,retrievedAt:history.retrievedAt??null,
-  dataset,protocol:{...cfg,signalStart:windowDates[0],signalEnd:windowDates.at(-1),entryStart:dates[cfg.startDay],valuationThrough:dates.at(-1),
-   exitPolicy:'next-eligible-session-open-after-entry; T+1/limit/suspension constraints retained'},
+  dataset,protocol:comparisonProtocol(cfg,dates),
   commonEvaluatedSignals,totalCandidateSignals:total,systems,complementarity,
   limitations:[...portfolios.limitations,'当前取得的历史版本不等于逐日当时已知的完整股票池、因子与证券状态','共同已评估信号不是独立成熟收益样本；没有选出赢家','无评估或无买入成交时，现金未动不显示为策略零收益胜出'],
   canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,weightsChanged:false,pointInTimeCertified:false};
 }
-module.exports={replayStrategyPortfolios,checkConfig,executionBlock,comparisonConfig,describeStrategyComparison};
+module.exports={replayStrategyPortfolios,checkConfig,executionBlock,comparisonConfig,comparisonProtocol,describeStrategyComparison};
