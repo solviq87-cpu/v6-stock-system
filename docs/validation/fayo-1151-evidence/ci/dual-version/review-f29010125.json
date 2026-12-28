@@ -1,0 +1,9 @@
+[
+  ["scripts/factor-shadow-worker.js", "660041533ba43170248ee24c8a21243ef4818142f36fdf5d311fd433b7c63682", "19466ec4bd65752c9dfa0e5d02f494924d0f88b907275b47ff6b0e8a3d28562f", "重启先验证原存档审阅、权限、暂停与恢复出处，矛盾拒绝复用。未改正式权重。"],
+  ["src/core/factor-shadow-evolution.js", "c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb", "bb9e96c689c51d221d195326e4338b99f4233e85cb01c7fcf591911898ca5b5d", "使用原时间线复查同窗研究存档的审阅与回退，保留旧表示，禁止篡改恢复状态或授权。"],
+  ["src/core/pick-producer-freeze.js", "2e2f1f9ee12f2bde6a7f7c7d919eb6a2442f4c0549494a877245b9382c013a9e", "e0b48a898129c0365217418f31385aa07bc72754acb541a3b5a1d099be8d95a7", "发布和读取共用原输入、名册、原策略版本、时间及五项登记检查。错撤回不生效，晚到登记不替换较新名单，同输入后发新名单可正常发布。"],
+  ["src/core/probability-reliability-sources.js", "05b124d5a5f21c37c3e917cbdc37e32d418ca3f91bc2688f8bbe84ab0e98557a", "a36460c1d6d06f4999c4c8aa1dcd3507548cd0abee58d9e1ee123d959511f8c2", "原预测采集时间不得晚于实际归档，按原模型通道核定否决，另一通道保持独立。"],
+  ["src/core/shadow-rollback-executor.js", null, "61fe32cf1ccccae4aacdc4b54f56615eb3544d0b79400f50f49928aea1bbe055", "新增到诊断依赖树的现存模块。被原影子模型校验直接调用，源码未变，保留原正式策略边界。"],
+  ["src/core/signal-evidence-chain.js", "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327", "23088247b27a6f5d1973b21ad2bd5fcc6525bc8f3b521b2cf0d6bbd9c34df65b", "逐项检查触发当时的公告、资金、日线、报价和模型授权，保留原信号内容与通道独立的拒绝理由。"],
+  ["src/core/strategy-match-history.js", "bef0e31c3fd92bda2c47db639f8eb18c2620c6a39b5b91ec6543d18a7d84e7af", "96f642f254526bd01331119b0cd4962268d2418e1476aacd74c5eeca9447e849", "使用验证后的原发布和准确后续撤回清单。区分延迟回调和原始入选，保留独立数据源。"]
+]

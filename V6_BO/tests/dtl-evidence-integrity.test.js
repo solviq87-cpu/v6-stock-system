@@ -114,7 +114,27 @@ assert row['audits']==bindings[name]['audits']
 live=Path(name).read_bytes()
 observed=folder/'source-continuity-1151-observation'
 history=json.loads((observed/'manifest.json').read_bytes())
-assert set(history)=={name,'V6_BO/src/core/daily-pick-review.js','V6_BO/src/core/complete-workbench.js'}
+assert set(history)=={name,'V6_BO/src/core/daily-pick-review.js','V6_BO/src/core/complete-workbench.js','V6_BO/src/core/factor-shadow-evolution.js'}
+model='V6_BO/src/core/factor-shadow-evolution.js'
+chain,=history[model]
+assert chain['source']=='caed97e70dc5d2bdf9b8668de20f0ac29060bb6a' and chain['candidateSource']=='ed9dd78a10cbbfdbb3f8fddc5705a1db3ed87e69'
+assert chain['candidate']==hashlib.sha256(Path(model).read_bytes()).hexdigest()=='bb9e96c689c51d221d195326e4338b99f4233e85cb01c7fcf591911898ca5b5d'
+assert chain['base']=='c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb'
+model_file=observed/'c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb.js.gz'
+assert hashlib.sha256(model_file.read_bytes()).hexdigest()==chain['archive']=='3abece051ee0e65f88a7e443623c98ead1c52bd89ea4cbff267b62ca24ebaf11'
+payload=gzip.decompress(model_file.read_bytes())
+assert hashlib.sha256(payload).hexdigest()==chain['base']
+assert chain['audits']==bindings[model]['audits']
+for audit in chain['audits']:
+    try:read(model,payload,audit)
+    except ValueError:pass
+    else:raise AssertionError('old model read as live')
+    for target in ((observed/'manifest.json').resolve(),model_file.resolve()):
+        with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==target else b'')):
+            try:read(model,Path(model).read_bytes(),audit)
+            except ValueError:continue
+            raise AssertionError('damaged model intermediate accepted')
+
 workbench='V6_BO/src/core/complete-workbench.js'
 link,=history[workbench]
 prior=json.loads((folder/'source-continuity-1151-integration'/'manifest.json').read_bytes())[workbench]

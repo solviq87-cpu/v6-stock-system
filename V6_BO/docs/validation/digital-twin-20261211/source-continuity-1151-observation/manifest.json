@@ -26,6 +26,18 @@
       "source": "a58a6f6442078d0a66c7735dc355b5cb198eb7fa"
     }
   ],
+  "V6_BO/src/core/factor-shadow-evolution.js": [
+    {
+      "archive": "3abece051ee0e65f88a7e443623c98ead1c52bd89ea4cbff267b62ca24ebaf11",
+      "audits": [
+        "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+      ],
+      "base": "c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb",
+      "candidate": "bb9e96c689c51d221d195326e4338b99f4233e85cb01c7fcf591911898ca5b5d",
+      "candidateSource": "ed9dd78a10cbbfdbb3f8fddc5705a1db3ed87e69",
+      "source": "caed97e70dc5d2bdf9b8668de20f0ac29060bb6a"
+    }
+  ],
   "V6_BO/src/core/learning-outcome-integrity.js": [
     {
       "archive": "73b203c09f7a5aa208d184a1e9e42040a5f9665763a326bb9aa60ba81f2142ed",

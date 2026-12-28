@@ -173,7 +173,7 @@ def owner_predecessor(path, raw, audit_sha, context):
 
 
 def integration_predecessor(path, raw, audit_sha):
-    if path in ('V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/complete-workbench.js'):
+    if path in ('V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/factor-shadow-evolution.js'):
         raw = observation_predecessor(path, raw, audit_sha)
     # The owner, research, original #1151 and #1149 manifests are immutable.
     # Check the live input before handing the exact prior bytes to those checks.
@@ -229,7 +229,7 @@ def observation_predecessor(path, raw, audit_sha):
     # before traversing the immutable integration and calendar checkpoints.
     directory = HERE / 'source-continuity-1151-observation'
     manifest = (directory / 'manifest.json').read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != '1cdc9dd633870bb9d96e7a558dbcff3160986905933e05b9d8f21ac5ef0a90b1':
+    if hashlib.sha256(manifest).hexdigest() != '020ccde852ee92f7d975bfb10b63a038d7c4f64a3d4849999976f1e056699e9c':
         raise ValueError('DTL observed source manifest changed')
     for row in reversed(json.loads(manifest)[path]):
         if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
