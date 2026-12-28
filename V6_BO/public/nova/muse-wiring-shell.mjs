@@ -1,6 +1,6 @@
 import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
-import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,dailyEmptyReceipt,poolArchiveDate,publicationVeto,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -314,6 +314,41 @@ function shortlineBoardReceipt(payload){
   envelope.screening.value=Object.create(Object.getPrototypeOf(s),fields);
   return Object.create(Object.getPrototypeOf(payload),envelope);
 }
+// A valid wash scan can contain an uncalibrated repair study, an unavailable
+// hypothetical cost and a notification integration still pending. These three
+// producer fields do not reject the scan. Test the unmodified receipt first,
+// then omit only the known descriptive labels from the generic status check.
+// Keep the original response, all nested vetoes and disabled permissions.
+function washBoardReceipt(payload,day){
+  const ordinaryList=rows=>Array.isArray(rows)&&Reflect.ownKeys(rows).length===rows.length+1&&
+    rows.every((_,i)=>Object.hasOwn(rows,i));
+  if(payload?.repairNotificationStatus!=='assistant-policy-integration-pending'||
+     payload.washCoverage?.receivedRows==null||!ordinaryList(payload.items)||!ordinaryList(payload.repairSignals)||
+     poolReportedCount(payload,'wash',closedPoolArchiveState(payload,day))==null)return payload;
+  function project(value,patch){
+    const properties=Object.getOwnPropertyDescriptors(value);
+    for(const [key,next] of Object.entries(patch)){
+      if(!properties[key]||!('value' in properties[key]))return value;
+      if(next===undefined)delete properties[key];else properties[key].value=next;
+    }
+    const copy=Array.isArray(value)?[]:Object.create(Object.getPrototypeOf(value));
+    return Object.defineProperties(copy,properties);
+  }
+  function study(signal){
+    if(signal?.strategyVersion!=='fayo-repair-patterns-20261130-v1'||signal.schemaVersion!==1||
+       signal.researchStatus!=='unverified'||signal.calibratedProbability!==false||
+       signal.canTrade!==false||signal.canNotify!==false)return signal;
+    const patch={researchStatus:undefined},v=signal.volumeProfile,c=v?.hypotheticalCost;
+    if(v?.version==='fayo-volume-profile-20261130-v1'&&c?.status==='unavailable'&&
+       c.reason==='historical-volume-profile-unavailable'&&c.actualCost===false&&c.method===null&&
+       c.observedModelCoverage===null&&c.estimatedMeanAllocatedCost===null&&c.unobservedInitialMass===null)
+      patch.volumeProfile=project(v,{hypotheticalCost:project(c,{status:undefined})});
+    return project(signal,patch);
+  }
+  return project(payload,{repairNotificationStatus:undefined,
+    items:project(payload.items,payload.items.map(row=>project(row,{repairSignal:study(row.repairSignal)}))),
+    repairSignals:project(payload.repairSignals,payload.repairSignals.map(study))});
+}
 // 第八轮视图层：模拟载荷单独标 simulated（行清空、count=null 不计 0），
 // 不混作 missing/empty/ready 透传。
 const simResult = (def, extra = {}) =>
@@ -369,9 +404,12 @@ function poolResult(def, state, label, rows, extra = {}) {
 // Match the native C03 reader. A returned page is not the publisher's total.
 const receiptPools = new Set(['quant','matches','auction','intraday','wash']);
 function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
+  if(publicationVeto(data,def.id))return poolResult(def,'missing','原扫描凭据失效（不计0）',null,{tradeDate});
   const archive=closedPoolArchiveState(data,expectDay);
   const reported=poolReportedCount(data,def.id,archive);
-  if(!close&&['quant','matches'].includes(def.id)&&reported==null){
+  const unconfirmed=['quant','matches','intraday','wash'].includes(def.id)&&reported==null;
+  if(unconfirmed){
+    meta.publicationUnconfirmed=true;
     // Preserve page rows as observations, never a claimed publisher total.
     delete meta.completeForScope;
     delete meta.totalStocks;
@@ -385,8 +423,8 @@ function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
   }
   const result=poolResult(def,'ready',close?'正常（收盘档案）':
     meta.boardFallback===true?'正常（板块兜底，非原生命中）':'正常',rows,{tradeDate,meta});
-  if(!close&&['quant','matches'].includes(def.id)&&reported==null&&result.state==='ready')
-    result.label='已返回记录，扫描回执待核验';
+  if(unconfirmed&&result.state==='ready')
+    result.label=(meta.boardFallback===true?'板块兜底，非原生命中。':'')+'已返回记录，扫描回执待核验';
   if(reported>0&&result.count===data.items.length&&result.rows.every((r,i)=>r.code===data.items[i].code))
     meta.reportedCount=reported;
   return result;
@@ -460,7 +498,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       }
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (payload?.status==='not-ready') return poolResult(def,'missing','未判定 · 本批次尚未发布',null);
-      let source=payload;
+      let source=def.id==='wash'?washBoardReceipt(payload,expectDay):payload;
       if(def.id==='shortline'&&payload?.screening){
         try{
           if(!shortlineExpiry(payload,opts.now??Date.now())||
@@ -477,7 +515,9 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       }
       // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
       // quant/matches 等仅 candidates 回包被误报真实空池）
-      let rows = rowsFrom(payload);
+      let rows = rowsFrom(source);
+      if(def.id==='wash'&&source!==payload&&rows.length===payload.items.length&&
+          rows.every((row,i)=>row.code===payload.items[i].code))rows=payload.items;
       if (!rows.length && Array.isArray(payload?.candidates))
         rows = payload.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
       const tradeDate = payload?.snapshotDay ?? payload?.day ?? payload?.tradeDate ?? null;

@@ -17,6 +17,7 @@ export function closedPoolArchiveState(data={},target) {
 // Retention proves that a response was stored, not that every candidate was evaluated.
 // Inspect the raw array before rowsFrom discards malformed securities.
 export function verifiedEmptyPool(data,key,archive,now=Date.now()){
+ if(publicationVeto(data,key))return false;
  const matches=key==='matches';
  if(!data||['day','tradeDate'].some(k=>data[k]!=null&&poolArchiveDate(data[k])!==archive?.day))return false;
  if(key==='shortline'){
@@ -79,6 +80,21 @@ const rejectedEvidence=v=>v&&(
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>v[k]!=null)||
  ['status','state','evidenceStatus','quoteStatus'].some(k=>typeof v[k]==='string'&&
   /^(?:invalid|unavailable|missing|partial|derived|unknown|withdrawn|retracted|revoked|conflict|delayed|expired|stale)$/i.test(v[k].trim())));
+// A partial result may describe the rows actually reviewed. An explicitly
+// revoked input cannot certify a published count, even on a retained page.
+const withdrawnReceipt=source=>receiptLayers(source).some(v=>v&&typeof v==='object'&&(
+ ['withdrawn','retracted','revoked','invalidated','superseded','expired','sourceConflict','quoteSourceConflict','conflict']
+  .some(k=>v[k]!=null&&v[k]!==false)||
+ ['withdrawnAt','retractedAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>v[k]!=null)||
+ ['status','state','evidenceStatus','quoteStatus','feedStatus'].some(k=>typeof v[k]==='string'&&
+   /^(?:withdrawn|retracted|revoked|invalidated|superseded|expired|conflict(?:ing)?)$/i.test(v[k].trim()))));
+export function publicationVeto(data,key){
+ if(!['quant','matches','intraday','wash'].includes(key))return false;
+ const scope=key==='intraday'?data?.momentumScope:key==='wash'?data?.washCoverage:data?.scanCoverage;
+ return withdrawnReceipt(data)||withdrawnReceipt(scope)||
+   key==='wash'&&Array.isArray(data?.items)&&data.items.some(row=>
+     withdrawnReceipt(row?.washInputs)||withdrawnReceipt(row?.repairSignal));
+}
 export function originalMomentumSpeed(row,publishedAt=Date.now()){
  const p=row?.speedObservation;
  if(!p||!countOK(publishedAt)||!countOK(row.quoteAt)||!row.quoteAt||row.quoteAt>=8e15||
@@ -172,7 +188,9 @@ function alignedWashCount(data,day){
 // The publisher may retain a longer top list than the one sent to this
 // reader. Its count describes that list, never the entire screened universe.
 export function poolReportedCount(data,key,archive){
+ if(!data||publicationVeto(data,key))return null;
  const {items}=data;
+ if(Array.isArray(items)&&['quant','matches','intraday','wash'].includes(key)&&items.some(withdrawnReceipt))return null;
  const count=key==='matches'?data.totalStocks:data.count;
  if(key==='matches'&&liveMatchPageIssue(data))return null;
  if(key==='quant'){

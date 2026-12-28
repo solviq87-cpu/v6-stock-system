@@ -953,6 +953,12 @@ function poolDenominator(spec, payload, row, opts, poolDay, conflicts) {
       + cands.map(c => `${c.source}=${c.value}`).join(','));
     return null;
   }
+  // The pool reader already checked the original page against its scope.
+  // A rejected publisher total must not reappear via raw route metadata.
+  // Retain the diagnostics above, without making a denominator from them.
+  if (row?.meta?.publicationUnconfirmed || (row && def?.route &&
+      ['quant','matches','intraday','wash'].includes(def.id) && !Array.isArray(row.rows)))
+    return null;
   return cands[0] ?? null;
 }
 

@@ -31708,22 +31708,30 @@ function handle(req, res, u, body) {
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('wash',board,u.searchParams.has('max')?max:50);
     res.setHeader('Cache-Control','private, no-store');
+    // A valid scan result and a still-current cache pointer are separate
+    // conditions. Never export rows against a missing or changed stock day.
+    const sameWashSource=(d,session,now)=>{
+      const c=d?.washCoverage;
+      return !!d&&session.trading&&d.day===session.day&&!d.frozen&&!c?.undatedFunds&&
+        Number.isSafeInteger(d.asOf)&&d.asOf<=now&&now-d.asOf<WASH_TREND_CACHE_MS&&
+        Number.isSafeInteger(d.stockSnapshotAt)&&d.stockSnapshotAt>0&&d.stockSnapshotAt<=d.asOf&&
+        typeof d.stockSnapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)&&
+        d.stockSnapshotVersion===S.stocksVersion&&d.stockSnapshotAt===S.stocksAt&&
+        c?.stockSnapshotAt===d.stockSnapshotAt&&c.stockSnapshotVersion===d.stockSnapshotVersion&&
+        Number.isSafeInteger(c.publishedAt)&&d.asOf<=c.publishedAt&&c.publishedAt<=now&&
+        require('./src/core/market-display-snapshot').originalQuoteDay({stocks:S.stocks},now)===session.day;
+    };
     if(req.method==='GET'){
       const session=marketDisplaySession();
       if(!session.trading)return json(res,closedMarketCard('wash',board,max));
       const cache=_washTrendCache[board],d=cache?.data,now=Date.now();
-      if(!d||d.board!==board||d.day!==session.day||d.frozen||d.ok===false||d.status==='unavailable'||d.washCoverage?.undatedFunds||
-        !Number.isSafeInteger(d.asOf)||d.asOf>now||now-d.asOf>=WASH_TREND_CACHE_MS||
+      if(!d||d.board!==board||d.ok===false||d.status==='unavailable'||!sameWashSource(d,session,now)||
         d.baseResearchUntil!=null&&(!Number.isSafeInteger(d.baseResearchUntil)||now>d.baseResearchUntil)||
-        !Number.isSafeInteger(d.stockSnapshotAt)||d.stockSnapshotAt<=0||d.stockSnapshotAt>d.asOf||
-        typeof d.stockSnapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)||
-        d.stockSnapshotVersion!==S.stocksVersion||d.stockSnapshotAt!==S.stocksAt||
         !boardQuotePublicationCurrent({rows:cache.batch,at:cache.batchAt,version:cache.batchVersion})||
         (cache.sectorsCurrent&&!cache.sectorsCurrent())||(cache.inputsCurrent&&!cache.inputsCurrent(d))||
         !Array.isArray(d.items)||d.items.length!==d.count&&
           !(d.status==='partial'&&d.completeForScope===false&&d.count===null&&!d.items.length&&
-            Number.isSafeInteger(d.washCoverage?.unjudged)&&d.washCoverage.unjudged>0)||
-        require('./src/core/market-display-snapshot').originalQuoteDay({stocks:S.stocks},now)!==session.day)
+            Number.isSafeInteger(d.washCoverage?.unjudged)&&d.washCoverage.unjudged>0))
         return json(res,{status:'not-ready',items:[],board,completeForScope:false,canTrade:false,canNotify:false,
           note:'尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知'});
       return json(res,{...d,items:d.items.slice(0,max),snapshotDay:session.day,publishedOnly:true,
@@ -31746,9 +31754,9 @@ function handle(req, res, u, body) {
         // The promise may settle just before a replacement publication.
         // Recheck before both the optional board retry and serialization.
         const sameScan=result=>{
-          if(!result?.washCoverage||result.frozen)return true;
+          if(!result?.washCoverage)return result?.count==null&&!result?.items?.length;
           const cache=_washTrendCache[result.board];
-          return !result.washCoverage.undatedFunds&&cache?.data===result&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&
+          return sameWashSource(result,marketDisplaySession(),Date.now())&&cache?.data===result&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&
             cache.batchVersion===S.stocksVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent())&&
             (!cache.inputsCurrent||cache.inputsCurrent(result))&&
             (result.baseResearchUntil==null||Date.now()<=result.baseResearchUntil);
