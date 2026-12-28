@@ -489,10 +489,41 @@ test('pool failures are neither a zero-hit archive nor a wider board fallback',a
  }
 });
 
-test('wash POST limits reused busy and fallback rows without truncating the original report',async t=>{
+// The handler rechecks the actual published batch and dated coverage before
+// returning a cached scan, including a board fallback. Preserve object identity.
+const washPublicationFixture=`
+ function publishFixtureWash(data,version=S.stocksVersion){
+  const now=Date.now(),stockSnapshotAt=S.stocksAt;
+  Object.assign(data,{asOf:now,day:'20261116',stockSnapshotAt,stockSnapshotVersion:version,
+    washCoverage:{stockSnapshotAt,stockSnapshotVersion:version,publishedAt:now}});
+  _washTrendCache[data.board]={ts:now,batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data};
+  return data;
+ }
+`;
+test('undated wash rows and an empty board without a batch cannot be used for a read or a fallback',async t=>{
  const f=await fixture(t,`
   const retainedWash={board:'all',count:2,items:[{code:'600000'},{code:'600001'}]};
   washTrendScan=async({board})=>board==='main'?{board,count:0,items:[]}:retainedWash;
+  setTimeout(()=>{
+   const now=Date.now();
+   _washTrendCache.main={ts:now,batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
+    data:{board:'main',day:'20261116',asOf:now,stockSnapshotAt:S.stocksAt,stockSnapshotVersion:S.stocksVersion,
+     items:[{code:'600000',price:10}],count:1}};
+  },0);
+ `);
+ for(const board of ['main','all']){
+  const {body}=await f.request('/api/wash-trend?board='+board+'&max=1','POST',{});
+  assert.equal(body.status,'computing');assert.equal(body.count,null);assert.deepEqual(body.items,[]);
+  assert.equal(body.canNotify,false);assert.equal(body.canTrade,false);assert.notEqual(body.boardFallback,true);
+ }
+ const {body}=await f.request('/api/wash-trend?board=main');
+ assert.equal(body.status,'not-ready');assert.equal(body.count,undefined);assert.deepEqual(body.items,[]);
+});
+test('wash POST limits reused busy and fallback rows without truncating the original report',async t=>{
+ const f=await fixture(t,`
+  ${washPublicationFixture}
+  const retainedWash={board:'all',count:2,items:[{code:'600000'},{code:'600001'}]};
+  washTrendScan=async({board})=>publishFixtureWash(board==='main'?{board,count:0,items:[]}:retainedWash);
  `);
  for(const board of ['all','main']){
   const {body,status}=await f.request('/api/wash-trend?board='+board+'&max=1','POST',{});
@@ -508,13 +539,11 @@ test('wash POST limits reused busy and fallback rows without truncating the orig
 
 test('published wash read never starts the producer, even on a miss, forced request or stale publication',async t=>{
  const f=await fixture(t,`
+  ${washPublicationFixture}
   washTrendScan=async()=>{throw Error('unexpected producer');};
   setTimeout(()=>{
    for(const board of ['main','gem']){
-    const now=Date.now();
-    _washTrendCache[board]={ts:now,batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
-     data:{board,day:'20261116',asOf:now,stockSnapshotAt:S.stocksAt,stockSnapshotVersion:board==='main'?S.stocksVersion:'b'.repeat(64),
-      items:[{code:'600000',price:10}],count:1}};
+    publishFixtureWash({board,items:[{code:'600000',price:10}],count:1},board==='main'?S.stocksVersion:'b'.repeat(64));
    }
   },0);
  `);
@@ -818,15 +847,16 @@ test('live quant scan rejects a shortened turnover denominator and retains indep
 
 test('manual wash deadline covers board fallback, drops late publication and permits the next read',async t=>{
  const f=await fixture(t,`
+  ${washPublicationFixture}
   let late='waiting',round=0;
   washTrendScan=async({board,requestCurrent})=>{
-    if(board==='main')return {board,count:0,items:[]};
+    if(board==='main')return publishFixtureWash({board,count:0,items:[]});
     if(round++===0){
       await new Promise(r=>setTimeout(r,350));
       late=requestCurrent()?'published':'discarded';
       return {board,count:1,items:[{code:'600001'}]};
     }
-    return {board,count:1,items:[{code:'600002'}],late};
+    return publishFixtureWash({board,count:1,items:[{code:'600002'}],late});
   };
  `,10,source.replace('const washReplyBudgetMs=45000;', 'const washReplyBudgetMs=50;'));
  const pending=(await f.request('/api/wash-trend?board=main','POST',{})).body;
