@@ -1,7 +1,7 @@
 'use strict';
 
 const { symbolExchange } = require('../core/research-calendar-source');
-const { isAShareCalendarDate, aShareCalendarDate } = require('../core/a-share-calendar');
+const { isAShareCalendarDate, aShareCalendarDate, knownOnMarketDay } = require('../core/a-share-calendar');
 const { validateScanEvidence } = require('../core/candidate-scan-coverage');
 const { marketEvidenceAdverse } = require('../core/market-evidence-quality');
 const DEFINITIONS = Object.freeze({
@@ -68,7 +68,7 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
   // Identity hashes bind rows, not the summary derived from them. A changed
   // per-strategy denominator must not earn a matched publication badge.
   const conflict=frozen!=null&&(frozen.ok!==true||frozen.source!==sourceKind||
-    !Number.isSafeInteger(frozen.asOf)||frozen.asOf<=0||frozen.asOf>readAt||
+    !knownOnMarketDay(frozen.asOf,scan.day,readAt)||
     frozen.inputHash!==inputHash||frozen.candidatePoolSize!==source.length||
     scan.published!==source.length||sourceRows!==source.length||
     frozen.unresolvedRows!==source.length-knownRows||frozen.explicitUnique!==(knownRows?union.size:null)||

@@ -482,3 +482,21 @@ test('an independent close binds only on first registration and never retrofits 
   }else{assert.equal(r.source,'tx');assert.equal(r.priceBasis,null);assert.equal(r.originalClose,undefined);}
  }
 });
+
+test('candidate attribution from another day cannot reuse the same publication or register outcomes',t=>{
+ const {root}=setup(t);
+ const capture=asOf=>publication('candidate-pool',rows(1),at,{sourceContext:{day,strategyAttribution:{asOf}}});
+ const good=write(root,capture(at-1));
+ assert.equal(good.data.completePublishedList,true);
+ assert.equal(write(root,capture(at)).hash,good.hash);
+ for(const bad of [at-86400000,at+1,'invalid',Number.MAX_SAFE_INTEGER]){
+  const result=write(root,capture(bad));
+  assert.notEqual(result.hash,good.hash);
+  assert.equal(result.data.sourceContext.strategyAttribution.asOf,bad);
+  assert.equal(result.data.completePublishedList,false);
+  assert.equal(result.data.rows[0].canObserve,false);
+  assert.ok(result.data.rows[0].reasons.includes('ORIGINAL_ATTRIBUTION_TIME_CONFLICT'));
+  assert.ok(result.data.rows[0].tasks.every(t=>t.status==='original-evidence-incomplete'));
+  assert.deepEqual(result.data.withdrawn,[]);
+ }
+});

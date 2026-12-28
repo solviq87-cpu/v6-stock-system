@@ -3,7 +3,7 @@
 // They never acquire the decision center's live-quote authority or denominator.
 const path=require('node:path');
 const store=require('./research-workspace-store');
-const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
+const {aShareCalendarDate,isAShareCalendarDate,knownOnMarketDay}=require('./a-share-calendar');
 const {readResearchCalendar}=require('./research-calendar-source');
 const {horizons}=require('./pick-review-horizons');
 const {reviewRecommendationEvidence}=require('./recommendation-evidence-review');
@@ -80,6 +80,12 @@ function originalRowDay(raw){
  return isAShareCalendarDate(value)?value:null;
 }
 const rowIdentity=raw=>JSON.stringify([raw?.code??null,originalRowDay(raw)]);
+function attributionConflict(publication){
+ const {producer,sourceContext,sourceDay,capturedAt}=publication;
+ return producer==='candidate-pool'&&sourceContext?.strategyAttribution!=null&&
+  (sourceContext.day!=null&&sourceContext.day!==sourceDay||
+   !knownOnMarketDay(sourceContext.strategyAttribution.asOf,sourceDay,capturedAt));
+}
 function captureProducerPublication(input,{capturedAt=Date.now()}={}){
  if(!clock(capturedAt)||!input||!producers.has(input.producer)||!Array.isArray(input.rows)||input.rows.length>(input.producer==='trend-pool'?870:200))
   throw Error('原策略发布输入无效');
@@ -106,7 +112,8 @@ function captureProducerPublication(input,{capturedAt=Date.now()}={}){
  if(value.producer==='candidate-pool'&&semantic.sourceContext&&typeof semantic.sourceContext==='object'){
   const context=store.canonical(semantic.sourceContext);delete context.finishedAt;
   if(context.scanStages&&typeof context.scanStages==='object')delete context.scanStages.finishedAt;
-  if(context.strategyAttribution&&typeof context.strategyAttribution==='object')delete context.strategyAttribution.asOf;
+  if(attributionConflict(value))semantic.attributionTimeConflict=true;
+  else if(context.strategyAttribution)delete context.strategyAttribution.asOf;
   semantic.sourceContext=context;
  }
  return immutableSnapshot({...value,key:store.digest(semantic)});
@@ -167,6 +174,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   requestId:last.requestId,now,beforeCommit:authorize,
   beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last.hash});
  const counts=new Map();for(const row of publication.rows)if(typeof row?.code==='string')counts.set(rowIdentity(row),(counts.get(rowIdentity(row))||0)+1);
+ const badAttribution=attributionConflict(publication);
  const rows=publication.rows.map((raw,ordinal)=>{
   const validCode=typeof raw?.code==='string'&&/^\d{6}$/.test(raw.code);
   let evidence=raw?.researchEvidence,evidenceKind='attached-research-evidence';
@@ -181,6 +189,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   catch{review={canObserve:false,contra:[],missing:[{code:'ORIGINAL_REVIEW_UNAVAILABLE'}]};}
   const reasons=[...review.contra,...review.missing].map(x=>x.code);
   if(!validCode)reasons.push('INVALID_ORIGINAL_SECURITY');
+  if(badAttribution)reasons.push('ORIGINAL_ATTRIBUTION_TIME_CONFLICT');
   if(counts.get(rowIdentity(raw))>1)reasons.push('DUPLICATE_ORIGINAL_SECURITY');
   const quoteDay=clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null;
   const quoteConflict=evidenceKind==='same-original-quote-fields'&&quoteDay&&[raw.tradeDate,raw.sourceTradeDate].some(day=>day!=null&&day!==quoteDay);
@@ -188,7 +197,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   const quoteTimeConflict=evidenceKind==='same-original-quote-fields'&&raw.quoteAt!=null&&(!clock(raw.quoteAt)||raw.quoteAt>publication.capturedAt||!clock(raw.receivedAt)||raw.receivedAt<raw.quoteAt);
   if(quoteTimeConflict)reasons.push('ORIGINAL_QUOTE_TIME_CONFLICT');
   const inputHash=store.digest(semanticRow(raw)),signalId=store.digest([publication.producer,rowSourceDay,raw?.code??null,publication.strategyVersion,inputHash]);
-  const canObserve=validCode&&counts.get(rowIdentity(raw))===1&&!quoteConflict&&!quoteTimeConflict&&review.canObserve===true;
+  const canObserve=validCode&&!badAttribution&&counts.get(rowIdentity(raw))===1&&!quoteConflict&&!quoteTimeConflict&&review.canObserve===true;
   const withdrawn=review.contra?.some(x=>x.code==='INVALIDATED_RESEARCH_EVIDENCE')===true;
   const row={ordinal,sourceDay:rowSourceDay,researchEvidence:evidence??null,evidenceKind,code:validCode?raw.code:null,originalCode:raw?.code??null,inputHash,signalId,
    canObserve,status:withdrawn?'withdrawn':canObserve?'selected':review.contra?.length?'contra':'incomplete',reasons:[...new Set(reasons)],raw};

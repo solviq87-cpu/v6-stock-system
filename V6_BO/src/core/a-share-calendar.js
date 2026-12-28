@@ -45,6 +45,12 @@ function aShareCalendarDate(instant=Date.now()){
  if(shifted.getUTCFullYear()<0||shifted.getUTCFullYear()>9999)throw RangeError('A股市场时间超出有效日期范围');
  return shifted.toISOString().slice(0,10);
 }
+// A calculation timestamp may be ignored for repeat publications only if
+// it was already known and belongs to the publication's Shanghai date.
+function knownOnMarketDay(instant,day,asOf){
+ return Number.isSafeInteger(instant)&&instant>0&&instant<=MAX_MARKET_INSTANT&&
+  Number.isSafeInteger(asOf)&&instant<=asOf&&isAShareCalendarDate(day)&&aShareCalendarDate(instant)===day;
+}
 /** Calendar age is a day count in Asia/Shanghai, not a difference of
  * UTC timestamps. At 00:00 China time the UTC clock still shows yesterday. */
 function aShareCalendarAgeDays(barDate,now=Date.now()){
@@ -86,4 +92,4 @@ function assessDailyBarFinality(barDate,{observedAt,now=Date.now()}={}){
   return {usable:false,status:'intraday-unfinished',reason:'当日K线采集于北京时间15:10之前，不能视为已完成日线',providerConfirmed:false};
  return {usable:true,status:barDate<today?'prior-market-date':'after-close-time-gate-not-certified',reason:null,providerConfirmed:false};
 }
-module.exports={aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,SAME_DAY_DAILY_BAR_CUTOFF_MINUTES,isAShareCalendarDate,CHINA_OFFSET_MS,MAX_MARKET_INSTANT};
+module.exports={knownOnMarketDay,aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,SAME_DAY_DAILY_BAR_CUTOFF_MINUTES,isAShareCalendarDate,CHINA_OFFSET_MS,MAX_MARKET_INSTANT};

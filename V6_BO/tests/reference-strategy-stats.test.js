@@ -187,3 +187,24 @@ test('stale, forged or evidence-less scan receipts cannot be shown as verified a
  assert.equal(old.snapshotVersion,undefined);
  assert.equal(old.scanFinishedAt,undefined);
 });
+
+test('the same stock declarations cannot reuse yesterday’s attribution across Shanghai midnight',()=>{
+ const day='2026-12-18', midnight=Date.parse(day+'T00:00:00+08:00');
+ const rows=['rule14','bazi','gpt','python'].map((strategy,i)=>({code:String(600001+i),strategy}));
+ const scan={published:rows.length,day,receivedAt:midnight+1000,finishedAt:midnight+2000,
+  snapshotVersion:'c'.repeat(64),scanEvidence:scanEvidenceFor(day,rows.length)};
+ const receipt=asOf=>buildReferenceStrategyStats(rows,midnight+3000,{sourceRows:rows.length,
+  scan:{...scan,strategyAttribution:buildReferenceStrategyStats(rows,asOf)}});
+ const ok=receipt(midnight);
+ assert.equal(ok.attributionBinding,'matched');
+ assert.deepEqual(Object.values(ok.items).map(x=>x.count),[1,1,1,1]);
+ for(const asOf of [midnight-1,midnight-86400000]){
+  const result=receipt(asOf);
+  assert.equal(result.inputHash,ok.inputHash);
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.unresolvedRows,4);
+  assert.equal(result.day,undefined);
+  assert.equal(result.snapshotVersion,undefined);
+  assert.deepEqual(Object.values(result.items).map(x=>x.count),[null,null,null,null]);
+ }
+});
