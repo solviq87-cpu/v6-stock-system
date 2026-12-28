@@ -1,0 +1,44 @@
+TAP version 13
+# Subtest: STR13 newly triggered decay is baseline monitoring only
+ok 1 - STR13 newly triggered decay is baseline monitoring only
+  ---
+  duration_ms: 1.667787
+  type: 'test'
+  ...
+# {"scope":"synthetic controls","status":"paused-shadow-decay","trial":"not-evaluated","charged":false,"monitored":5,"scored":0,"proposedIC":null,"compared":0,"marginal":[0,0]}
+# Subtest: SYS46 exhausted 6/90 budget allows monitoring but no candidate scores
+ok 2 - SYS46 exhausted 6/90 budget allows monitoring but no candidate scores
+  ---
+  duration_ms: 20.818245
+  type: 'test'
+  ...
+# {"scope":"synthetic controls","status":"paused-shadow-cooldown","trial":"not-evaluated","charged":false,"monitored":10,"scored":0,"proposedIC":null,"compared":0,"marginal":[0,0]}
+# Subtest: STR13 actual recovery day cannot supply a challenger metric
+ok 3 - STR13 actual recovery day cannot supply a challenger metric
+  ---
+  duration_ms: 0.166717
+  type: 'test'
+  ...
+# {"scope":"synthetic controls","status":"shadow-recovered","trial":"not-evaluated","charged":false,"monitored":10,"scored":0,"proposedIC":null,"compared":0,"marginal":[0,0]}
+# Subtest: STR08 four pending holdout days cannot be scored before a trial is charged
+ok 4 - STR08 four pending holdout days cannot be scored before a trial is charged
+  ---
+  duration_ms: 0.133167
+  type: 'test'
+  ...
+# {"scope":"synthetic controls","status":"paused-shadow-cooldown","trial":"not-evaluated","charged":false,"monitored":10,"scored":0,"proposedIC":null,"compared":0,"marginal":[0,0]}
+# Subtest: SYS46 fifth unseen day restores normal paired scoring exactly once
+ok 5 - SYS46 fifth unseen day restores normal paired scoring exactly once
+  ---
+  duration_ms: 25.199615
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381.189351
