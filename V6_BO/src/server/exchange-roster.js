@@ -5,6 +5,7 @@ const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
+const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
 // Keep the optional worksheet column private. The ledger, membership
 // digest and display payload remain unchanged. Never store per-row prices.
@@ -175,6 +176,24 @@ function observeExchangeClose(roster,summary,row,m,batchAt){
  if(m.volumeShares===0&&!m.volumeUnitConflict){out.zeroVolume++;return;}
  const check=compareQuoteShares(cap,row,m,batchAt);
  if(check)out[check.comparison]++;else out.unavailable++;
+}
+
+// Use the existing ST/delisting policy on both admissible names. A quote can
+// still carry yesterday's name. Never rewrite stored rows, fill missing names
+// or use a later roster to change a historical decision.
+function policyNames(roster,cutoff){
+ const vendor=row=>row?.name;
+ if(roster?.identity?.verifiedMembership!==true||!roster.names||
+    !Number.isSafeInteger(roster.receivedAt)||!Number.isSafeInteger(cutoff)||
+    roster.receivedAt<=0||roster.receivedAt>cutoff||cutoff>MAX_MARKET_INSTANT||
+    dayAt(cutoff)!==roster.day||dayAt(roster.receivedAt)!==roster.day)return vendor;
+ const {isJunkName}=require('../../analysis');
+ return row=>{
+  const name=vendor(row);
+  if(typeof name!=='string'||!name.trim()||isJunkName(name))return name;
+  const dated=roster.names.get(row.code);
+  return isJunkName(dated)?dated:name;
+ };
 }
 
 function reconcile(roster,universe,day,cutoff){
@@ -472,4 +491,4 @@ function observePublishedRegime(state,roster,session,payload,now=Date.now()){
   marketReceipt:p,asOf:now,providers,matched:quality.uniqueSymbols,missing:l.expected-quality.uniqueSymbols,
   outside:state.stocks.length-members.length,excluded:quality.excluded,unbound:rows.length-stocks.length,analysis};
 }
-module.exports={observePublishedRegime,quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+module.exports={policyNames,observePublishedRegime,quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

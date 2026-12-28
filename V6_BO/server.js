@@ -5863,8 +5863,10 @@ async function rebuildPool({follow = false} = {}) {
   const tradeKey=await dataTradeDay();
   if(tradeKey!==lease.date||!scanIsCurrent())return superseded();
   const roster=exchangeRoster.forDay(tradeKey);
-  const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
-  const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
+  const {reconcile,policyNames}=require('./src/server/exchange-roster');
+  const listing=reconcile(roster,universe,tradeKey,universeReceivedAt);
+  const policyName=policyNames(roster,universeReceivedAt);
+  const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,name:policyName(row),listedDate:roster.listedDates.get(row.code)})):universe;
   const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,publicationAt:baseAt===null?Date.now():null,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   if(!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
   if(all.length){
@@ -6882,10 +6884,11 @@ async function captureAuction(force) {
   const sourceRows=require('./src/core/auction-source-rows').auctionSourceRows(snaps,_ph,_nd.getTime(),tape);
   const auctionDay=new Date(_nd.getTime()+28800000).toISOString().slice(0,10);
   const roster=exchangeRoster.forDay(auctionDay);
+  const policyName=require('./src/server/exchange-roster').policyNames(roster,_nd.getTime());
   const valid=sourceRows.map(row=>{
     if(!roster||roster.receivedAt>_nd.getTime())return row;
     const listedDate=roster.listedDates.get(row.code);
-    return {...row,listedDate:listedDate||null,listingIdentityUnknown:!listedDate};
+    return {...row,name:policyName(row),listedDate:listedDate||null,listingIdentityUnknown:!listedDate};
   });
   // ⛔ 2026-10-28 修（数据准确性 · 空样本不许覆盖好档）：8:30~9:15 盘前重启/手动刷新时，全A快照的
   //    open 还是 0（当天还没开盘）→ 走 phase=0 口径要求 open>0 → valid 必然全空。旧逻辑照样往下算，
@@ -15843,7 +15846,9 @@ async function quantPicksScan(opts = {}) {
     const {aShareCalendarDate:quantDay,MAX_MARKET_INSTANT:quantMaxAt}=require('./src/core/a-share-calendar');
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
-    const listing=require('./src/server/exchange-roster').reconcile(roster,universe,rosterDay,sourceAt);
+    const {reconcile,policyNames}=require('./src/server/exchange-roster');
+    const listing=reconcile(roster,universe,rosterDay,sourceAt);
+    const policyName=policyNames(roster,sourceAt);
     const {stocks,counts,day}=quantUniverse(universe,now,{publicationAt:sourceAt,live:session.trading,baseResearch,outside:listing?new Set(listing.outside):null});
     // Cross-sectional ranks depend on every admitted input, even non-winners.
     if(session.trading){
@@ -15882,7 +15887,7 @@ async function quantPicksScan(opts = {}) {
     for(const s of stocks){
       if(board==='main'&&!/^(00|60)/.test(s.code)||board==='gem'&&!s.code.startsWith('30'))
         excluded.set(s,'outsideBoard');
-      else if(A.isJunkName(s.name)||capTooSmall(s))excluded.set(s,'excludedByPolicy');
+      else if(A.isJunkName(policyName(s))||capTooSmall(s))excluded.set(s,'excludedByPolicy');
     }
     for await (const group of quantHistoryBatches(stocks,day,priorSession,now,false,excluded)) {
      if(!batchCurrent())return awaitingBatch();
@@ -16791,7 +16796,8 @@ async function intradayStrongScan(opts = {}) {
       return at>=now&&at<=validUntil&&session.day===end.day&&session.trading===end.trading&&(!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window)&&
         (rosterForBatch()?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
     };
-    const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!A.isJunkName(s.name));
+    const policyName=require('./src/server/exchange-roster').policyNames(roster,sourceAt);
+    const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!A.isJunkName(policyName(s)));
     if (!stocks.length) {
       return { asOf:now, board, ...(session.trading?{count:null,total:null,invalidQuote:rejected,momentumScope,stockSnapshotAt:sourceAt??null}:{}),status: 'unavailable', completeForScope:false, items: [], note: '行情未就绪' };
     }
