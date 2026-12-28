@@ -46,7 +46,16 @@ async function exercise(symbol,exchange,market,other,otherMarket){
   }
   assert.equal(await consume(good,unavailable,false),null);
   assert.equal(calls,2);
-  const adverse={symbol:other,exchange:otherMarket,priceBasis:'qfq',adjust:'forward',knownAt:at+1,
+  const close=Date.parse(day+'T15:00:00+08:00');
+  for(const field of ['knownAt','recordedAt','quoteAt','revisedAt']){
+    const packet=response(),row=packet.data.item[0].item.at(-1);
+    row[field]=close;
+    assert.equal(parse(packet).stock.bars.at(-1).date,day);
+    row[field]=close-1;
+    try{parse(packet);failures.push({exchange,field,layer:'before-close'});}
+    catch(error){assert.equal(error.code,'HITHINK_INVALID_BAR_IDENTITY_TIME');}
+  }
+  const adverse={symbol:other,exchange:otherMarket,priceBasis:'qfq',adjust:'forward',knownAt:at+1,revisedAt:at+1,recordedAt:at+1,quoteAt:at+1,
     source:'sina',volumeUnit:'lots',amountUnit:'ten-thousands',withdrawn:true,conflict:true};
   let tested=0,rejected=0;
   for(const layer of ['envelope','data','group','row']){
@@ -71,12 +80,12 @@ async function exercise(symbol,exchange,market,other,otherMarket){
     }
   }
   for(const [field,value] of Object.entries({symbol:other,exchange:otherMarket,priceBasis:'qfq',
-       source:'sina',withdrawn:true,conflict:true,knownAt:at+1})){
+       source:'sina',withdrawn:true,conflict:true,knownAt:at+1,revisedAt:at+1,recordedAt:at+1,quoteAt:at+1})){
     const candidate=structuredClone(good);
     candidate.stock.bars[27][field]=value;
     if(await consume(candidate)!==null)failures.push({exchange,layer:'normalized',field,projected:true});
   }
-  console.log(JSON.stringify({exchange,positive:2,blockedPriorOrDisabled:5,wireTested:tested,wireRejected:rejected,normalizedControls:7}));
+  console.log(JSON.stringify({exchange,positive:2,blockedPriorOrDisabled:5,wireTested:tested,wireRejected:rejected,normalizedControls:10,closeBoundaryControls:8}));
 }
 (async()=>{
   await exercise('302132','SZ','SZSE','600519','SSE');

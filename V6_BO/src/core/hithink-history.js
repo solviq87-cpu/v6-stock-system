@@ -37,9 +37,13 @@ function parseHistory(raw,request,receivedAt){
 // Validate optional declarations before the provider-specific projection
 // discards them. A response business code belongs to the envelope only.
 const knowledgeFields=['knownAt','firstKnownAt','firstObservedAt','availableAt','retrievedAt','receivedAt',
- 'observedAt','publishedAt','sourceAt','sourceTimestamp','priceKnownAt','volumeKnownAt','amountKnownAt'];
+ 'observedAt','recordedAt','quoteAt','revisedAt','publishedAt','sourceAt','sourceTimestamp','priceKnownAt','volumeKnownAt','amountKnownAt'];
 function declarationsMatch(row,symbol,at,{envelope=false,daily=false,auction=false,day=null}={}){
  const owner={code:symbol,feed:{source:SOURCE}}, expected=identity(symbol);
+ // date_ms is a session label, never a declaration of when the final
+ // value became known. Keep incomplete intraday observations separate.
+ const finalBar=daily&&day&&assessDailyBarFinality(day,{observedAt:at,now:at}).usable;
+ const earliest=finalBar?Date.parse(day+'T15:00:00+08:00'):null;
  for(const layer of [row,row?.feed,row?.quality,row?.provenance]){
   if(layer==null)continue;
   if(typeof layer!=='object'||Array.isArray(layer)||marketEvidenceAdverse(layer,{historical:daily}))return false;
@@ -52,7 +56,7 @@ function declarationsMatch(row,symbol,at,{envelope=false,daily=false,auction=fal
   if(day&&['tradeDate','trade_date','date'].some(k=>layer[k]!=null&&![day,day.replaceAll('-','')].includes(layer[k])))return false;
   for(const k of knowledgeFields)if(layer[k]!=null){
    const known=researchInstant(layer[k]);
-   if(known===null||known>at||day&&aShareCalendarDate(known)<day)return false;
+   if(known===null||known>at||day&&aShareCalendarDate(known)<day||finalBar&&known<earliest)return false;
   }
   if(units!=null&&(typeof units!=='object'||Array.isArray(units)))return false;
   if([layer.currency,layer.amountUnit,layer.amount_unit,layer.priceUnit,layer.turnoverUnit,units?.price,units?.amount]
