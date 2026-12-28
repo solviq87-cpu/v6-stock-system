@@ -24,6 +24,13 @@ class Opening(unittest.TestCase):
         with patch.object(capture['time'], 'time', return_value=at(9,14).timestamp()):
             self.assertEqual(capture['preflight_seconds'](True,300),0)
 
+    def test_bse_scope_failure_is_identified_without_source_payload(self):
+        logs = []
+        error = subprocess.CalledProcessError(1, 'exchange', stderr=b'private-data: wrong BSE scope')
+        with tempfile.TemporaryDirectory() as work, patch.object(subprocess, 'run', side_effect=error):
+            self.assertFalse(capture['roster_check'](Path(work), False, lambda **row: logs.append(row)))
+        self.assertEqual(logs, [dict(step='roster', failure='wrong BSE scope', exit=1)])
+
     def test_stale_and_broken_roster_are_not_a_fatal_auction_error(self):
         logs=[]
         stale=subprocess.CalledProcessError(1,'exchange',stderr=b'private-data: stale SZSE report')

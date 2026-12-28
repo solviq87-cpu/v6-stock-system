@@ -1,3 +1,7 @@
+## 2026-12-28 · 盘中只读核验与缺数提示（隔离待集成）
+基线 77a4b9669b818938aa6a99498c95d13647137a58。北交所名册范围校验失败时保留原有拒收，日志仅增加固定错误名。量化未收到任何行且未完成评估时，展示接收与评估数量，保留未知命中、原鉴权及策略条件。同步原缓存生成器输出。未接触生产、无通知。
+离线复核运行 python3 -m unittest discover -s V6_BO/tests -p test_capture_opening_1228.py。在 V6_BO 运行 node --test tests/quant-scan-coverage-http.test.js tests/quant-picks-eod-freeze.test.js tests/sw-cache-version.test.js。隔离工作台仅启用回环，核对新建所有者原始量化 GET/POST 在无行情时 count=null、zeroHitsVerified=false，1440 与 390 宽度均显示未收到行情。没有实时报价、真机或生产数据库验收结论。该变更不修改数据文件或权限。回退时只在干净的隔离副本逆向应用本次差异并核对基线树，保留原业务记录和全部私有凭据。
+
 ## 2026-12-28 · 8f12e034 后续修复
 
 沿用原认证卷、备份与发布流程。收盘缓存使用 settings-paths 的通用写入器，认证仍经 openAccessStore 锁和两次校验。候选以原 sw-cache-version 生成器核对离线外壳，不能缓存私有响应。竞价及名册不再因连续盘缺少 Playwright 而提前退出，仍逐源核许可。连续盘必须在采集环境另行证实浏览器依赖及启动成功。

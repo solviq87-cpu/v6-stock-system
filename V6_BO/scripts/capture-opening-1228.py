@@ -58,7 +58,7 @@ def roster_check(work, live, log):
     except subprocess.CalledProcessError as exc:
         # Persist a bounded diagnostic, never a URL, header or source payload.
         reason = next((v for v in ('stale SZSE report', 'oversize or different-day response',
-                                   'incomplete SSE listing', 'incomplete BSE listing',
+                                   'incomplete SSE listing', 'incomplete BSE listing', 'wrong BSE scope',
                                    'incomplete SZSE workbook', 'HTTP Error 429', 'HTTP Error 403',
                                    'HTTP Error 502', 'HTTP Error 503', 'timed out')
                        if v.encode() in (exc.stderr or b'')), 'exchange-read-failed')

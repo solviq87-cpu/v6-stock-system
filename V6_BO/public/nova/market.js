@@ -2386,7 +2386,18 @@ export function renderOpportunities(route,ctx) {
    }
    if(target){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=target+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
-   else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));if(!background&&!/^正在计算[.。…]*$/.test(error.message))ctx.notify(error.message,'error');}}
+   else{
+    const failed=error.body, coverage=failed?.scanCoverage;
+    const noQuotes=active[0]==='quant'&&failed?.status==='unavailable'&&failed.ok===false&&
+     failed.count===null&&failed.totalScanned===0&&failed.completeForScope===false&&
+     coverage?.receivedRows===0&&coverage.evaluated===0&&coverage.zeroHitsVerified===false;
+    status.textContent=noQuotes?'量化候选 · 未收到行情':error.message;
+    status.className='fy-note error';
+    if(!current.length)body.replaceChildren(empty('此次读取未完成',noQuotes?
+     '收到 '+coverage.receivedRows+' 行行情，评估 '+coverage.evaluated+' 只股票，无法判断命中数量。请检查行情源授权和采集状态。':error.message));
+    if(!background&&!/^正在计算[.。…]*$/.test(error.message))ctx.notify(error.message,'error');
+   }
+  }
   finally{if(turn===loadGeneration){loadMore.disabled=false;readingBoard=null;}}
  }
  ctx.onState?.((_,options)=>load(false,options?.manual===false));

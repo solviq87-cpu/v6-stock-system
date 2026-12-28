@@ -1,3 +1,7 @@
+## 2026-12-28 · 盘中只读核验与缺数提示（隔离待集成）
+基线 77a4b9669b818938aa6a99498c95d13647137a58。北交所名册范围校验失败时保留原有拒收，日志仅增加固定错误名。量化未收到任何行且未完成评估时，展示接收与评估数量，保留未知命中、原鉴权及策略条件。同步原缓存生成器输出。未接触生产、无通知。
+离线复核运行 python3 -m unittest discover -s V6_BO/tests -p test_capture_opening_1228.py。在 V6_BO 运行 node --test tests/quant-scan-coverage-http.test.js tests/quant-picks-eod-freeze.test.js tests/sw-cache-version.test.js。隔离工作台仅启用回环，核对新建所有者原始量化 GET/POST 在无行情时 count=null、zeroHitsVerified=false，1440 与 390 宽度均显示未收到行情。没有实时报价、真机或生产数据库验收结论。该变更不修改数据文件或权限。回退时只在干净的隔离副本逆向应用本次差异并核对基线树，保留原业务记录和全部私有凭据。
+
 ## 2026-12-28 · #1151 原始回执复核
 
 8f12e034 的 [后台索引](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52160834622/artifacts/17997129206) 为 complete=false、48 条失败记录。[WB129](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52160829331/artifacts/17996129813) 187/204，17 条包含在内。保留 460 与 456 的差异、历史摘要及身份合同。当前差量拆分认证与收盘缓存写入器的调用名称，补板块解析隔离环境原依赖，按原生成器更新离线壳缓存，推迟连续盘浏览器依赖加载。本人登录及设备保护不变。
