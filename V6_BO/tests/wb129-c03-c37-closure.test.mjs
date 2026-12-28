@@ -288,7 +288,31 @@ test('六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复�
   assert.equal(r.auditOk, true);
   const po = r.posterior;
   assert.equal(po.engine, 'V6_BO/src/core/daily-pick-review.js::reviewOriginalPriceWindow');
-  assert.equal(po.engineSha256, A.wb128Verification.verification.nextSessionReview.engineSha256);
+  // Run the original assertion against the immutable engine from that
+  // version. The current engine is held to its own reviewed bytes below.
+  const source = require('./versioned-source.cjs');
+  const old = source.historical();
+  const history = A.wb122Input, stocks = history.stocks;
+  const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
+  const prior = require(path.join(old.root,'src/core/wb129-c03-c37-closure.cjs')).posteriorFiveHorizons({
+    root:path.dirname(old.root), business:{candidate:A.wb128Verification.business.candidate},
+    dates:history.tradeDates, bySym, syms:stocks.map(s => s.symbol)
+  });
+  {
+    const po = prior;
+    assert.equal(po.engineSha256, A.wb128Verification.verification.nextSessionReview.engineSha256);
+    assert.equal(po.engineSha256, 'cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d');
+    assert.equal(po.simulatedFillsReviewed,135);
+    assert.deepEqual(po.horizonStats, r.archivedHorizonStats);
+  }
+  assert.equal(po.engineSha256, '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b');
+  assert.equal(po.engineSha256, source.sha(fs.readFileSync(path.join(source.current,'src/core/daily-pick-review.js'))));
+  assert.deepEqual(po.horizonStats, prior.horizonStats);
+  // The candidate additionally keeps the raw, independently recalculable
+  // price change. Every existing field must remain byte-for-value identical.
+  assert.deepEqual(po.detailSample, prior.detailSample.map(row => ({
+    ...row, rawChangePct: row.recomputedChangePct
+  })));
   assert.equal(po.simulatedFillsReviewed, 135);
   assert.equal(po.closedTradesNotUsedAsReview, 132);
   assert.deepEqual(po.horizons, [1, 3, 5, 10, 20]);

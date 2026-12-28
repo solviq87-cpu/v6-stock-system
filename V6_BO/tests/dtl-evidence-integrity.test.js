@@ -59,6 +59,29 @@ for name,row in bindings.items():
             try:read(name,current,audit)
             except ValueError:continue
             raise AssertionError(name)
+# Test each newly reviewed checkpoint in isolation. Mutating only the
+# intermediate bytes must still veto the original evidence.
+receipt_file=folder/'source-continuity-1151-receipts'/'manifest.json'
+receipts=json.loads(receipt_file.read_bytes())
+assert set(receipts)=={'V6_BO/src/core/'+stem for stem in ('decision-model.mjs',
+    'evolution-research-statistics.js','native-strategy-daily-runner.js','daily-pick-review.js')}
+for name,row in receipts.items():
+    current=Path(name).read_bytes()
+    packed=Path(row['location'])
+    assert row['base']==bindings[name]['candidate']
+    assert row['audits']==bindings[name]['audits']
+    assert row['source']=='181e14e3e1db80d2a77c1abe603303ed328f5272'
+    assert hashlib.sha256(current).hexdigest()==row['candidate']
+    assert hashlib.sha256(gzip.decompress(packed.read_bytes())).hexdigest()==row['base']
+    for audit in row['audits']:
+        for changed in (receipt_file.resolve(),packed.resolve()):
+            with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+                try:read(name,current,audit)
+                except ValueError:continue
+                raise AssertionError(name)
+        try:read(name,gzip.decompress(packed.read_bytes()),audit)
+        except ValueError:pass
+        else:raise AssertionError('previous model accepted as current')
 # The extra checkpoint must authenticate the immediately preceding source,
 # not just the original audit. Damage only this generation in each probe.
 checkpoint=folder/'source-continuity-1151-calendar'

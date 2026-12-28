@@ -225,6 +225,23 @@ def research_predecessor(path, raw, audit_sha):
 def previous_generation(path, raw, audit_sha):
     if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
         raw = integration_predecessor(path, raw, audit_sha)
+    # Four independently reviewed source-time and original-receipt changes.
+    # Verify each current file, its archived predecessor and the audit identity
+    # before the unchanged #1151 and #1149 checks below.
+    receipts = (HERE / 'source-continuity-1151-receipts' / 'manifest.json').read_bytes()
+    if hashlib.sha256(receipts).hexdigest() != '9da0375f532f232eb2685cfe9405dfb8f11fb4a8d52ff68bde1e37190d0e82ed':
+        raise ValueError('DTL source receipt manifest changed')
+    record = json.loads(receipts).get(path)
+    if record:
+        if audit_sha not in record['audits'] or hashlib.sha256(raw).hexdigest() != record['candidate']:
+            raise ValueError('DTL source receipt candidate or audit changed: ' + path)
+        packed = (REPO / record['location']).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != record['archive']:
+            raise ValueError('DTL source receipt archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != record['base']:
+            raise ValueError('DTL source receipt predecessor changed: ' + path)
+
     # Window identity fixes add a single predecessor. Require both this
     # exact candidate and the untouched #1151 checkpoint below, in order.
     if path == 'V6_BO/src/core/review-case-contract.js':

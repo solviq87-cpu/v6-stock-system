@@ -1,0 +1,18 @@
+[
+  ["server.js", "f78f4dd6144c8c401e76d0bc8e79fdd91ad9d826c7ec1a46873de2d24fa5a8c7", "b999f7cefdfb7f3fba6980be9a581cd66d477b6c5c0a5ec129b2e8222c2e8ccd", "C03 SYS06 C07 POOL17 POOL18 竞价、盘中强势、洗盘、预选及补涨读回核源和否决，决策及买入沿用最早有效期，私密拒绝及占位退回都归档后才抑制重复健康记录。"],
+  ["src/core/candidate-entry-receipt.js", "b9fba9952d9e9dd550141ea620916d08e9350140f22ee14836832056f711a3c4", "1729ef4ab22f55df7345ff34410c8a7b4480fa365d78fbbc52dc71fcff478262", "STATE01 C03 上游风险和持仓限制压缩成否决位，避免投影后误入和披露账户。"],
+  ["src/core/candidate-scan-coverage.js", "32a7c8e64429323727911d0318130b8dfb7afb85fc4129a14cfcb3b0fdce156b", "4c3f8ad33f59e4cdc89c8705232c288b9cb101cdcfb1eb9c5f5115cc5773660d", "STATE01 SYS06 排名之前按同批原件统计风险排除，保留正式流通市值条件。"],
+  ["src/core/corporate-settlements.js", "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5", "3cfe9cbbc0678e027613bbf63d9279f3d315eb1d1cf4b862cd4c4f3f572c95dc", "ACT15 FN043 新权益结算检查同股、撤回、有效期和首次可知时间，保留已有档案。"],
+  ["src/core/daily-pick-review.js", "3c2d7d1fb69bd1cfc384c69c80a21b3dd1c2a6aa74938d712298450142608bc9", "449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b", "C23 C37 以原分析时钟核对日线与父记录，撤回及冲突按五档窗口传播。"],
+  ["src/core/evolution-research-statistics.js", "3383c27d0b4654ea7ed5455aa02079abb48e610bb533e31a0eb22d2e954c780a", "a3aa572d71fe243ce878bf2ba03bdf66e6146597058d89d2bcd3601b8feeaf46", "C20 FN011 四体系按原信号日和可知样本对齐，反事实筛选保留原系统异议和版本。"],
+  ["src/core/native-experiment-matches.js", null, "c3490da6590ca3e0ef0072d0a7560185e3d1213153f937d334f4860aac4e42ba", "SYS42 STR08 以登记版本、原信号日、各体系原始判断和有效时点封存研究命中，只读回查不复算，不授权交易或训练。"],
+  ["src/core/native-strategy-daily-runner.js", "84dd5b4ded35add2f544af67ecc95ff691fc0550585205b65f20a12d03a7b36f", "648da07c4940690403d8526c3499053949cd351e53fabaf01a4998cc03c812b5", "SYS42 仅登记实验保留原生四体系及 GPT 子策略通过依据，未改变普通运行结果。"],
+  ["src/core/native-strategy-experiment.js", "4e67f9c74f6849881f5659681ab59fb9e7425d5674a5e0ddc43cf0a67c141831", "c70adaef05a94a03f5ab5846fb4d57f3928ff277676d0ff2f36d8aab6450d783", "SYS42 与实验报告同一次原子封存压缩命中索引，保留旧报告格式及大小限制。"],
+  ["src/core/paper-application-service.js", "42b7dbd9536e1a6fbec80bb5a60c1df496b36d3b13cf3753f377b793f1ff926d", "feeb2c551c1ba4745411cc221a391ea59aded8ab0f22c5a58ee68993cefc72f9", "ACT15 SYS06 模拟账户最终替换前复验报价和计划，使用锁内原账户版本，结算重验同日和原凭据。"],
+  ["src/core/paper-decision-plan.js", "0737bc0b7c5c151da6f16438062e09ef325dfd72100b2fba5395d842b84863fe", "1b79a3301700529b05792f6cae90cf5b0ddd43dc35db43c04b2a3be526b883c4", "C37 冻结、现行决策与原候选对照报价，合并原有效期和撤回条件。"],
+  ["src/core/paper-fill-evidence.js", "c43ae6132e905714009fb4f6549f87fc41cdda1665faa1d564560e198e83471d", "491f016017af587db7e043d48c8523a9dd421d791e25b12a3a751e8405f46adc", "ACT15 手工研究和自动模拟成交核对原凭据更短时限及来源反证，旧回执格式和年龄标准不变。"],
+  ["src/core/paper-plan-entry-binding.js", "b566afc5830abd3b5de837f8602eab11d4ee42f3fa6eee09c956f0a9225676b5", "cc39d130a49af9f87972f7d40a446e47a3bb75a25fa13b5ce190f2640e1708b2", "C37 入账绑定保存并核对原计划独立时限，仍不授予执行权。"],
+  ["src/core/paper-plan-observer.js", "f7b9975c25bdfa143d893c3ece1a118fdfa88056fab820256aff15a1d6bd0afd", "470a389726f789698f5577de21bf8cf7766f250b07b0e764e40d532db8aa21c4", "C37 SYS06 保留计划观察价限制，不把禁止通知的记录送入队列。"],
+  ["src/core/quote-observation-view.js", "f59759fc2bbea113c33d0714aeb980110d33720a3c8704a6001e132001595c44", "aa9012811438f6dc296bd2dc14843ec90a68797a4d172ac2f0e223c2ee055817", "SYS06 透传供应商来源及质量层的可得时点、撤回、缺失与最早截止，不能仅凭新包装恢复可用。"],
+  ["src/core/research-workspace-analytics.js", "151df66cc04ca5d1358100d0426f53273fc7b9a59f1cf93e77b83e8499267a1c", "b1661e88f70f82564f35abea9e1684c612ffc33f93cc6904413925435c9d244c", "C20 STR08 以每条原始记录的时钟和父子证据校验竞争与计分，拒绝同一事件内冲突版本。"]
+]
