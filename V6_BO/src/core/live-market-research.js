@@ -26,7 +26,7 @@ function breadthTrackerFor(root,authorize){
   persistentBreadthDaily.set(root,createBreadthDailyTracker({storeRoot:root,authorize}));
  return persistentBreadthDaily.get(root);
 }
-async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,breadthDailyRoot,breadthDailyAuthorize,clock}={}){
+async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,breadthDailyRoot,breadthDailyAuthorize,clock,candidatePublication}={}){
  // The payload cannot advance the decision clock. Physical fetches use the
  // system clock; replay readers stay frozen unless an explicit clock is supplied.
  const defaultRead=fetchSnapshot===fetchEastmoneySnapshot&&now===undefined&&clock===undefined;
@@ -35,6 +35,9 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scor
  if(typeof sampleClock!=='function'||!Number.isSafeInteger(now)||researchInstant(now)===null)
   throw Error('市场研究采样时钟无效');
  const expansion=expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion());
+ // The supplier call must not move the candidate set or the score envelope.
+ if(Array.isArray(candidates))candidates=structuredClone(candidates);
+ if(scores!==undefined)scores=structuredClone(scores);
  let snapshot;
  try{snapshot=defaultRead?await fetchSnapshot():await fetchSnapshot({now,clock:sampleClock});}
  catch(error){
@@ -60,7 +63,8 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scor
   ?classifyObservedMarket(snapshot,{...options,scores,scoreSource,scoreDate})
   :{usable:false,reason:breadth.usable?'未提交独立市场评分，暂不判定市场环境':breadth.reason,regime:null,weights:null};
  const timingClock=decisionAt;
- const candidateIntersection=joinObservedCandidates(snapshot,breadth,candidates,{asOf:timingClock});
+ const publication=candidatePublication?.(snapshot,decisionAt);
+ const candidateIntersection=joinObservedCandidates(snapshot,breadth,candidates,{asOf:timingClock,publication});
  const quoteTimeAudit=auditSnapshotQuoteTimes(snapshot,{asOf:timingClock});
  const sectorBreadth=sectorMembership===undefined?undefined:
   blockedCapture?unavailable('existing-market-sector-research'):bridgeExistingMarketSector(snapshot,sectorMembership,{asOf:timingClock});
@@ -102,7 +106,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scor
   phenomena:reviewMarketPhenomena(snapshot,{asOf:timingClock,minCoverage:Math.max(.8,minCoverage),expansion:marketExpansion,crowding:turnoverCrowding,sectorBreadth,blocked:blockedCapture}),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),
-  riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true,asOf:decisionAt}),
+  riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true,asOf:decisionAt,scores,publication}),
   note:'公开行情请求日期不等于逐股原始报价时点，缺f124原始时间不可判为近期可信行情；供应商自报时间也不是交易所认证'};
 }
 module.exports={researchLiveMarket};

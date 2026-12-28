@@ -408,4 +408,4 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
   }
   return {select};
 }
-module.exports={beforeClose,createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay};
+module.exports={beforeClose,createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay,candidatePublication};

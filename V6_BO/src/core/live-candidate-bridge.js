@@ -1,6 +1,7 @@
 'use strict';
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration}=require('./quote-observation-view');
+const {researchCandidateAligned,sameResearchDay,sameResearchBatch,invalidResearchDeclaration}=require('./observed-market-timing');
 const dayOk=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
 const codeOf=row=>String(row?.code??row?.symbol??'');
 const artificial=/simulat|synthetic|fixture|mock|demo/i;
@@ -15,10 +16,12 @@ function usableRow(row,source){
 }
 /** Research-only candidate/market intersection. Never converts a market quote into
  * a strategy factor, changes scores, or claims that a quote is exchange-verified. */
-function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf}={}) {
+function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf,publication}={}) {
   const unavailable={usable:false,reason:'市场快照覆盖率不足，拒绝生成行情候选交集',items:[]};
   // A blocked market cannot expose a usable intersection. Preserve only
   // dated, demonstrably expired observations for the rejection explanation.
+  if(publication&&publication.status!=='matched')
+    return {...unavailable,reason:'候选扫描发布回执缺失、失效或已变化，暂停交集判断'};
   const blocked=breadth?.decisionUsable===false;
   if(!breadth?.usable||blocked&&breadth.decisionMissingReason!=='qualified-market-coverage-insufficient')return unavailable;
   if (!Array.isArray(candidates)) throw Error('候选池必须为数组');
@@ -26,7 +29,8 @@ function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf
   // A breadth receipt belongs to the same source and date as the snapshot.
   // Retain compatibility with older callers that omit breadth identity.
   if(!snapshot||!Array.isArray(snapshot.stocks)||!dayOk(snapshot.date)||typeof snapshot.source!=='string'||!snapshot.source.trim()||
-    artificial.test(snapshot.source)||breadth.date!==undefined&&breadth.date!==snapshot.date||
+    !sameResearchDay(breadth,snapshot.date)||!sameResearchDay(snapshot,snapshot.date)||
+    !sameResearchBatch(snapshot,breadth,publication)||artificial.test(snapshot.source)||breadth.date!==undefined&&breadth.date!==snapshot.date||
     breadth.source!==undefined&&breadth.source!==snapshot.source)
     return {usable:false,reason:'行情快照与市场覆盖回执来源或日期不一致',items:[]};
   const {originalRetrievedAt,invalidStart}=snapshotCaptureWindow(snapshot),clock=asOf??originalRetrievedAt;
@@ -65,6 +69,9 @@ function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf
     seen.set(code,index+1);
     const observed=byCode.get(code);
     if (!observed) {missing++;disposition.reason=rejectedCodes.has(code)?'rejected-observation':'missing-observation';continue;}
+    if(!researchCandidateAligned(candidate,observed,snapshot,clock,{publication})){
+      missing++;disposition.reason='rejected-observation';continue;
+    }
     totalMatched++;
     // Display limits must not stop the coverage accounting or hide rejected
     // and missing rows later in the original candidate order.
@@ -123,4 +130,68 @@ function freezeCandidateInputScope(candidates,{limit=50,capturedAt=Date.now()}={
   limit,capturedAt,selection:'original-prefix-no-rerank',dispositions:reported,
   unreportedRange:candidates.length>reported.length?{firstRank:reported.length+1,lastRank:candidates.length,reason:'audit-output-budget'}:null}};
 }
-module.exports={joinObservedCandidates,freezeCandidateInputScope};
+// Only server-side state can supply this receipt. Check the same scan,
+// published prefix and stock batch again after I/O. Never send stock rows,
+// scan details or arbitrary caller-provided metadata to the HTTP client.
+function bindCandidatePublication(state,scope){
+ const {isDeepStrictEqual}=require('node:util');
+ const {candidatePublication}=require('./market-display-snapshot');
+ const {aShareCalendarDate}=require('./a-share-calendar');
+ const {coverage}=scope,{capturedAt,provided,limit}=coverage;
+ const {stocks,stocksAt,stocksVersion,candidatePool:pool,candidateScanReceipt:receipt}=state;
+ const original=structuredClone(receipt),prefix=scope.candidates;
+ const day=aShareCalendarDate(capturedAt);
+ const proof=receipt&&Array.isArray(pool)&&Array.isArray(stocks)&&receipt.observed<=stocks.length&&
+   receipt.receivedAt===stocksAt&&receipt.snapshotVersion===stocksVersion&&
+   !invalidResearchDeclaration(receipt,capturedAt)&&!invalidResearchDeclaration(receipt.scanEvidence,capturedAt)&&
+   sameResearchDay(receipt,day)&&sameResearchBatch(receipt,receipt.scanEvidence)&&
+   candidatePublication(receipt,day.replaceAll('-',''),capturedAt,provided);
+ const wanted=new Set(prefix.map(codeOf));
+ const selectOrigins=()=>structuredClone(stocks.filter(row=>wanted.has(codeOf(row))));
+ const origins=proof?selectOrigins():[];
+ const unchanged=()=>state.stocks===stocks&&state.stocksAt===stocksAt&&state.stocksVersion===stocksVersion&&
+   state.candidateScanReceipt===receipt&&state.candidatePool===pool&&pool.length===provided&&
+   isDeepStrictEqual(structuredClone(receipt),original)&&
+   isDeepStrictEqual(structuredClone(pool.slice(0,limit)),prefix)&&isDeepStrictEqual(selectOrigins(),origins);
+ // rebuildPool publishes score, not finalScore. Reflect the original finite
+ // value only on a private research copy. Never repair an explicit finalScore.
+ if(proof)scope.candidates=prefix.map(row=>row&&!Object.hasOwn(row,'finalScore')&&
+   Number.isFinite(row.score)&&row.score>=0&&row.score<=100?{...row,finalScore:row.score}:row);
+ const refuse=status=>(coverage.publication={status});
+ const bind=(snapshot,decisionAt)=>{
+  if(!receipt)return refuse('unavailable');
+  if(!proof||decisionAt<capturedAt||snapshot.date!==day||aShareCalendarDate(decisionAt)!==day||
+     invalidResearchDeclaration(original,decisionAt)||invalidResearchDeclaration(original.scanEvidence,decisionAt)||
+     !sameResearchBatch(original,original.scanEvidence,snapshot))return refuse('conflict');
+  if(!unchanged())return refuse('changed');
+  const invalidCodes=new Set(),source=new Map(),live=new Map();
+  for(const row of snapshot.stocks)if(wanted.has(codeOf(row)))live.set(codeOf(row),row);
+  for(const row of origins){
+   const code=codeOf(row);
+   if(source.has(code))invalidCodes.add(code);
+   source.set(code,row);
+  }
+  const equalFields=['quoteSource','quoteAt','receivedAt','price','pct','priceBasis'];
+  for(const row of prefix){
+   const code=codeOf(row),raw=source.get(code);
+   if(!raw||!Number.isSafeInteger(raw.quoteAt)||!Number.isSafeInteger(raw.receivedAt)||
+      !Number.isFinite(raw.price)||raw.price<=0||typeof raw.quoteSource!=='string'||!raw.quoteSource.trim()||
+      artificial.test(raw.quoteSource)||!sameResearchBatch(row,raw,original,original.scanEvidence,snapshot)||
+      !researchCandidateAligned(raw,live.get(code),snapshot,decisionAt,{publication:{status:'matched',finishedAt:stocksAt}})||
+      raw.tradable===false||['suspended','halt','isST','riskWarning','blocked','riskBlocked'].some(k=>raw[k]===true)||
+      equalFields.some(k=>row?.[k]!=null&&raw[k]!==row[k])||
+      row?.score!==undefined&&row.finalScore!==undefined&&!Object.is(row.score,row.finalScore))invalidCodes.add(code);
+  }
+  const summary=coverage.publication={status:'matched',day,receivedAt:stocksAt,finishedAt:proof.finishedAt,
+    snapshotVersion:stocksVersion,published:provided,rejectedOriginals:invalidCodes.size};
+  return {...summary,batchId:original.batchId??original.scanEvidence.batchId,
+    snapshotId:original.snapshotId??original.scanEvidence.snapshotId,invalidCodes,originals:source};
+ };
+ // Also close the promise-resolution gap before sending a successful result.
+ bind.current=()=>{
+  if(coverage.publication?.status!=='matched'||unchanged())return true;
+  refuse('changed');return false;
+ };
+ return bind;
+}
+module.exports={joinObservedCandidates,freezeCandidateInputScope,bindCandidatePublication};

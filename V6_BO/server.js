@@ -30203,10 +30203,12 @@ function handle(req, res, u, body) {
     if(!payload)return;
     return (async()=>{try{
       const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
+      const candidatePublication=require('./src/core/live-candidate-bridge').bindCandidatePublication(S,inputScope);
       const result=await require('./src/core/live-market-research').researchLiveMarket({
         scores:payload.scores,scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
-        minCoverage:payload.minCoverage,candidates:inputScope.candidates,...breadthDailyOptions()
+        minCoverage:payload.minCoverage,candidates:inputScope.candidates,candidatePublication,...breadthDailyOptions()
       });
+      if(!candidatePublication.current())return reply(200,{ok:false,verifiedLive:false,error:'候选发布已更新，请重新读取'});
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){
       const failed=e?.sourceFailed==='eastmoney-market-snapshot';
@@ -30226,11 +30228,13 @@ function handle(req, res, u, body) {
     if(!payload)return;
     return (async()=>{try{
       const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
+      const candidatePublication=require('./src/core/live-candidate-bridge').bindCandidatePublication(S,inputScope);
       const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({
-        candidates:inputScope.candidates,scores:payload.scores,
+        candidates:inputScope.candidates,candidatePublication,scores:payload.scores,
         scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
         minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores},...breadthDailyOptions()
       });
+      if(!candidatePublication.current())return reply(200,{ok:false,verifiedLive:false,error:'候选发布已更新，请重新读取'});
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){
       const failed=e?.sourceFailed==='eastmoney-market-snapshot';

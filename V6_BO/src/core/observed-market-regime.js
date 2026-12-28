@@ -22,6 +22,8 @@ function classifyObservedMarket(snapshot, options={}){
  if(missing.length)return {usable:false,reason:'市场环境评分缺失或越界: '+missing.join(','),breadth,regime:null,weights:null};
  if(typeof options.scoreSource!=='string'||!options.scoreSource.trim())
   return {usable:false,reason:'市场环境评分缺少来源',breadth,regime:null,weights:null};
+ if(['scoreSource','source'].some(key=>scores[key]!=null&&scores[key]!==options.scoreSource))
+  return {usable:false,reason:'市场环境评分内部来源与声明来源不一致',breadth,regime:null,weights:null};
  if(options.scoreDate!==breadth.date)
   return {usable:false,reason:'市场环境评分日期与股票快照不一致',breadth,regime:null,weights:null};
  const timingEvidence=assessObservedTiming(snapshot,scores,cutoff);
