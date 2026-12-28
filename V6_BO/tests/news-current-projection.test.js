@@ -135,7 +135,10 @@ test('real CLI retraction changes actual pre-buy filtering without a network ref
 });
 for(const count of [100,1000])test('bounded cache cost with '+count+' journal rows and 6000 actual support checks',async t=>{
  const x=fixture(t),rows=Array.from({length:count},(_,i)=>x.raw({code:'event-'+i}));
- J.captureProviderBatch(x.root,rows);x.c.S.news.goodAll=x.c.classifyNews([rows[0]],new Map());x.c.S.news.goodCodes.add('000001');
+ // The reader uses the fixture clock. Writing with the host clock here can
+ // date the entire batch after all 6000 reads. Exercise both boundary times.
+ J.captureProviderBatch(x.root,rows,{now:x.now()});x.c.S.news.goodAll=x.c.classifyNews([rows[0]],new Map());x.c.S.news.goodCodes.add('000001');
+ x.advance(-1);assert.equal(x.c.newsSupportsCode('000001'),false);x.advance(1);
  x.reset();const start=performance.now();for(let i=0;i<6000;i++)assert.equal(x.c.newsSupportsCode('000001'),true);const elapsedMs=performance.now()-start,counts=x.counts();
  assert.equal(counts.reads,0,'classification already verified the unchanged full chain');assert.equal(counts.inventories,0,'one hot referenced version is checked without rescanning all file metadata');
  assert.ok(counts.stats<=6000*3+2,'metadata operations grow with references, not archive size');

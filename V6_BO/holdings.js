@@ -66,10 +66,22 @@ module.exports = function createHoldings(dep) {
       const news = typeof newsContext === 'function' ? newsContext() : null;
       if (news && Array.isArray(news.goodAll) && Array.isArray(news.badAll) &&
           typeof news.goodCodes?.has === 'function' && typeof news.badCodes?.has === 'function' &&
-          ['available','unknown'].includes(news.evidenceStatus)) return news;
+          ['available','unknown'].includes(news.evidenceStatus)) {
+        if (news.evidenceStatus!=='available'||typeof dep.unresolvedHoldingNews!=='function') return news;
+        const unresolved=dep.unresolvedHoldingNews(news);
+        if(unresolved)return {...news,unresolved};
+      }
     } catch {}
     return {evidenceStatus:'unknown',goodAll:[],badAll:[],goodCodes:new Set(),badCodes:new Set()};
   };
+  const newsStatusFor=(news,code)=>news.unresolved?.has(code)?'unknown':news.evidenceStatus;
+  // Cache only the versions relevant to this security. Never serialize the
+  // event identities or invalidate unrelated positions on every provider poll.
+  function newsKey(news,code){
+    return JSON.stringify([newsStatusFor(news,code),news.badCodes.has(code),news.goodCodes.has(code),
+      ...[...news.badAll,...news.goodAll].filter(row=>row?.codes?.includes(code))
+        .map(row=>[row.type,row.id,row.newsEvidence?.eventHash])]);
+  }
   // ⛔ 可注入时钟（默认真实 Date）：watch() 用 getDay() 判「周末跳过止盈/回撤提醒」，
   //    单测若不注入就被"今天星期几"绑架（周六周日恒红、工作日恒绿）—— MEMORY §9 mute 漂红根因。
   //    生产不传 nowDate → 回落真实 Date，行为零变化。
@@ -786,6 +798,7 @@ module.exports = function createHoldings(dep) {
     const mainIn = snap?.code===code?originalFunds(snap,ctx?.observedAt??_nowDate().getTime()):null;
     const mainPct = mainIn!==null&&Number.isFinite(snap.mainPct)?snap.mainPct:null;
     const news = ctx?.newsContext || readNewsContext();
+    const newsStatus=newsStatusFor(news,code);
     const badNews = !!(news.badCodes && news.badCodes.has(code));
     // News remains inspectable context. Title keywords cannot relax an
     // existing stop, position constraint or other price-based risk rule.
@@ -828,7 +841,7 @@ module.exports = function createHoldings(dep) {
         }],
         floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp,
         locked: !!it.locked, tags: it.tags || [], drawdown: 0, hiRef: price,
-        goodNews, goodNote, newsStatus:news.evidenceStatus, suspended: true
+        goodNews, goodNote, newsStatus, suspended: true
       });
     }
 
@@ -908,7 +921,7 @@ module.exports = function createHoldings(dep) {
       const reasons = [];
       if (!quality.canNotify || !number(snap?.pct)) reasons.push('原量价或时点未核实');
       if (!funds.analysisEligible || !(funds.analysisValue > 0)) reasons.push('当前资金流入证据未核实');
-      if (news.evidenceStatus !== 'available' || badNews) reasons.push('新闻风险尚未排除');
+      if (newsStatus !== 'available' || badNews) reasons.push('新闻风险尚未排除');
       if (acts.some(a => a.blocksAdding===true || ['止损','减仓','清仓','止盈','风险'].includes(a.type)))
         reasons.push('已有退出或风险提示');
       if (!validBudget || !number(maxAddPct)) reasons.push('申报资金或组合仓位证据不足');
@@ -987,7 +1000,7 @@ module.exports = function createHoldings(dep) {
       });
     }
 
-    if (news.evidenceStatus !== 'available')
+    if (newsStatus !== 'available')
       acts.push({type:'新闻待核实',urgent:false,quiet:true,canNotify:false,color:'info',
         text:'新闻证据或采集覆盖未就绪，不能据此确认消息面风险已排除。',
         why:'沿用原行情与账户风控；失效、撤稿和未绑定的标题缓存不参与加减仓判断'});
@@ -1025,7 +1038,7 @@ module.exports = function createHoldings(dep) {
         : acts.some(a => !NEUTRAL.has(a.type)) ? 'info' : 'ok';
     return finish({ level, acts, floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp, locked: !!it.locked, tags: it.tags || [],
       drawdown,hiRef,historicalDrawdownPct:drawdown,historicalHigh:hiRef,drawdownBasis:'historical-last-10-bars',holdingDrawdownPct:null,
-      goodNews, goodNote: goodNote || '', newsStatus:news.evidenceStatus, suspended: false });
+      goodNews, goodNote: goodNote || '', newsStatus, suspended: false });
   }
 
   // ---------- 汇总计算（20秒结果缓存：面板5秒轮询不会打爆行情接口） ----------
@@ -1048,8 +1061,15 @@ module.exports = function createHoldings(dep) {
   let _gen = 0;
   async function compute(force) {
     if (!force && _cache.data && Date.now() - _cache.t < 20000) {
-      const marks=noticeBasis.get(_cache.data)?.quotes;
-      if(!marks||![...marks.values()].some(supersededQuote))return _cache.data;
+      const basis=noticeBasis.get(_cache.data);
+      if(!basis)return _cache.data;
+      if(![...basis.quotes.values()].some(supersededQuote)){
+        const news=readNewsContext();
+        if(_cache.data.items.every(x=>basis.news.get(x.code)===newsKey(news,x.code)))return _cache.data;
+        // Reuse the original observations and expiry. A news correction is
+        // neither a fresh market observation nor a reason to request one.
+        return evaluate(_gen,HOLD.items,basis.quotes,basis.rowMap,news,_cache.t);
+      }
     }
     if (_inflight && _inflight.gen === _gen) return _inflight.p;   // 期间无写操作 → 可复用
     const g = _gen;
@@ -1177,6 +1197,10 @@ module.exports = function createHoldings(dep) {
         entries.some(f=>['止损','减仓','清仓','回撤止盈'].includes(f.a.type))?'═══ 🚨 持仓风控警报 · 申报估算 ═══':
         add?'═══ ⚖️ 加减仓风险提醒 · 申报估算 ═══':'═══ 📦 持仓盯盘提醒 · 申报估算 ═══';
       const message=head+'\n'+entries.map(riskLine).join('\n')+pushTail();
+      // A withdrawal can race formatting or dedupe persistence. Recheck only
+      // actions whose original grounds or veto actually depend on news.
+      const citesNews=({x,a,withoutNews})=>!withoutNews&&x.badNews&&['减仓','风险'].includes(a.type);
+      const news=add||entries.some(citesNews)?readNewsContext():null;
       const context=readConfirmedPositionContext(),open=manual||_inDataWindow(),at=_nowDate().getTime();
       const next=[],removed=[];
       let changed=false;
@@ -1185,6 +1209,17 @@ module.exports = function createHoldings(dep) {
         if(!open||x.muted||x.legacyNotificationSuppressed||
            notificationContext(x.code,context).legacyNotificationSuppressed||!currentBasis(result,x,a.type,at)){
           removed.push(entry);
+        }else if(a.type==='加仓'&&(newsStatusFor(news,x.code)!=='available'||news.badCodes.has(x.code))){
+          removed.push(entry);
+        }else if(citesNews(entry)&&(!news.badCodes.has(x.code)||basis.bad.size&&
+          !news.badAll.some(row=>row.codes?.includes(x.code)&&basis.bad.has(row.newsEvidence?.eventHash)))){
+          // Keep a same-type alert independently justified by the original
+          // price or funds. Do not substitute a newly arrived headline.
+          const standalone=verdict(x.code,basis.quotes.get(x.code),basis.rowMap.get(x.code),{
+            observedAt:at,confirmedPositionContext:context,newsContext:{...news,badCodes:new Set()}
+          }).acts.find(candidate=>candidate.type===a.type&&pushable(candidate));
+          if(standalone){next.push({x,a:standalone,withoutNews:true});changed=true;}
+          else removed.push(entry);
         }else if(a.dependsOnFunds&&!(originalFunds(basis.quotes.get(x.code),at)<0)){
           const standalone=basis.independent.get(a.type+':'+x.code);
           if(standalone){next.push({x,a:standalone});changed=true;}
@@ -1219,11 +1254,13 @@ module.exports = function createHoldings(dep) {
     for (const h of items) rowMap.set(h.code, await klineOf(h.code));
     if(gen!==_gen)return pendingDeclaration();
     for(const [code,row] of q)if(supersededQuote(row))q.delete(code);
+    return evaluate(gen,items,q,rowMap,readNewsContext(),Date.now());
+  }
+  function evaluate(gen,items,q,rowMap,currentNews,cacheAt) {
     // 先按市值粗算总仓位，用于加仓建议的仓位约束
     let preMarket = 0;
     for (const h of items) preMarket += num((q.get(h.code) || {}).price) * num(h.shares);
 
-    const currentNews = readNewsContext();
     const confirmedContext=readConfirmedPositionContext();
     // Recheck the complete set after asynchronous K-line reads. Missing/stale
     // marks must not silently reduce the portfolio valuation for add advice.
@@ -1330,8 +1367,10 @@ module.exports = function createHoldings(dep) {
       cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
     };
     // ⛔ 只有"算的过程中没人改过持仓"才准落缓存（详见 compute 上方 2026-10-06 说明）
-    noticeBasis.set(ret,{gen,complete,independent,quotes:new Map([...q].map(([code,row])=>[code,{...row}]))});
-    if (gen == null || gen === _gen) _cache = { t: Date.now(), data: ret };
+    const news=new Map(items.map(h=>[h.code,newsKey(currentNews,h.code)]));
+    const bad=new Set(currentNews.badAll.map(row=>row.newsEvidence?.eventHash).filter(Boolean));
+    noticeBasis.set(ret,{gen,complete,independent,news,bad,rowMap,quotes:new Map([...q].map(([code,row])=>[code,{...row}]))});
+    if (gen == null || gen === _gen) _cache = { t: cacheAt, data: ret };
     return ret;
   }
 

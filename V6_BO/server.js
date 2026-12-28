@@ -20344,7 +20344,7 @@ const NEWS_EVIDENCE_ROOT=process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'
 const newsRetrievalCoverage=require('./src/core/news-retrieval-coverage').createTracker({now:()=>Date.now()});
 function captureNewsEvidence(raw){
   try{
-    S.news.evidenceIntake=require('./src/core/news-evidence-journal').captureProviderBatch(NEWS_EVIDENCE_ROOT,raw);
+    S.news.evidenceIntake=require('./src/core/news-evidence-journal').captureProviderBatch(NEWS_EVIDENCE_ROOT,raw,{now:Date.now()});
     S.news.evidenceRejected=new Set(S.news.evidenceIntake.rejectedEventIds);
   }
   catch{S.news.evidenceIntake={status:'unknown',reason:'private-evidence-unavailable'};}
@@ -20548,7 +20548,12 @@ function newsWarnsSector(sector){
   return (S.news.badAll||[]).some(n=>n.type==='bad'&&(n.sectors||[]).includes(sector)&&newsDecisionAllowsItem(n));
 }
 function newsDecisionAllowsItem(item){
-  return require('./src/core/news-sentiment').newsIsCurrent(item?.publishedAt,Date.now())&&newsEvidenceAllowsItem(item);
+  const now=Date.now();
+  // The archive may be intact while its latest revision is still in the
+  // future after clock rollback. Use the journal entry just validated by
+  // newsEvidenceAllowsItem, never a timestamp copied into a cached title.
+  return require('./src/core/news-sentiment').newsIsCurrent(item?.publishedAt,now)&&newsEvidenceAllowsItem(item)&&
+    newsEvidenceCache.latest.get(String(item.id))?.recordedAt<=now;
 }
 function newsCurrentAssessment(current,state=newsEvidenceCache){
   if(!state.assessments.has(current.eventHash))state.assessments.set(current.eventHash,
@@ -20562,6 +20567,26 @@ function newsEvidenceAllowsItem(item){
     item.newsEvidence?.eventHash===current.eventHash&&item.newsEvidence?.sourceRevisionId===current.evidence.sourceRevisionId&&
     item.title===current.evidence.title&&item.summary===current.evidence.body.slice(0,90)&&item.publishedAt===current.evidence.publishedAt&&
     Array.isArray(item.codes)&&JSON.stringify([...new Set(item.codes)].sort())===JSON.stringify(current.evidence.securities);
+}
+// A missing publication time can keep a direct event out of the three-day
+// list altogether. A missing archive can also leave an unbound cached title.
+// Neither is a clean risk check. Never promote an unbound item to a warning
+// or remove independently bound negatives when coverage is partial.
+function unresolvedHoldingNews(visible){
+  const state=newsEvidenceCurrent(),now=Date.now(),codes=new Set();
+  if(state.unknown)return null;
+  const bound=new Set(visible.badAll.map(row=>row.newsEvidence.eventHash));
+  const {newsIsCurrent}=require('./src/core/news-sentiment');
+  for(const row of S.news.badAll||[])if(!state.latest.has(String(row.id)))
+    for(const code of row.codes||[])codes.add(code);
+  for(const current of state.latest.values()){
+    const e=current.evidence;
+    if(e.kind==='retracted'||!e.securities.length||bound.has(current.eventHash))continue;
+    if(e.publishedAt===null||current.recordedAt>now||
+       (newsIsCurrent(e.publishedAt,now)&&newsCurrentAssessment(current,state).type==='bad'))
+      for(const code of e.securities)codes.add(code);
+  }
+  return codes;
 }
 function newsEvidenceVisibleState(state=S){
   const news=state.news||{};
@@ -25221,6 +25246,7 @@ function sseSendEdit(evt, data) { _write(SSE, evt, data); }
 // 副本那一份必须闭嘴（2026-10-06：副本连发导致手机一次操作收到两条）。
 const HD = createHoldings({ fs, path, dir: __dirname, S, em, sharedDailyRows, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow, isTradingTime, isContinuousTrading,
   confirmedPositionContext:()=>({status:'available',positions:require('./src/core/manual-decision-loop').view(manualResearchLedgerDir()).activePositions}),
+  unresolvedHoldingNews,
   newsContext: () => ({...newsEvidenceVisibleState(S).news,evidenceStatus:newsRiskSnapshotView().status}) });
 // ⛔ lc 轮（2026-10-27）：上一行 dataWindow 注入是风控"盘外不推送"闸的唯一开关 —— la/lb 发布时
 //    并行会话没带上这行，线上只有落盘去重、没有数据窗口闸（holdings.js 里 _inDataWindow 恒放行），
