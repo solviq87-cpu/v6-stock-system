@@ -87,6 +87,11 @@ function evidenceLayers(row){
  const quality=['strong','ok','fake','miss'].includes(row.quality)?null:row.quality;
  return [row,quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality].filter(x=>x!=null);
 }
+// Missing status is a legacy sample. A failed publication is retained under
+// its own ID, never repaired by a later observation or an inherited label.
+function archiveUnavailable(signal){
+ return evidenceLayers(signal).some(x=>x.evidenceArchiveStatus!==undefined&&x.evidenceArchiveStatus!=='archived');
+}
 function incomplete(row){
  return ['partial','suspended','halt','halted','isSuspended','corporateAction'].some(k=>[true,1,'1','true','是'].includes(row[k]))||
   ['closed','complete','final','isClosed','tradable'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)||
@@ -122,7 +127,7 @@ function originConsistent(signal){
  return true;
 }
 function signalVisible(signal,now){
- if(!time(now))return false;
+ if(!time(now)||archiveUnavailable(signal))return false;
  const live=signal?.hist!==true&&signal?.type!=='histzt';
  const registration=live&&time(signal?.ts)?signal.ts:now;
  return registration<=now&&originConsistent(signal)&&compatible(signal,signal,iso(signal?.date),{final:false})&&clocksThrough(signal,registration);
@@ -210,6 +215,7 @@ function usableBars(signal,k,now=Date.now()){
 // A retained label can arrive later than the close. Respect the original
 // receipt when present, and never replace a missing timestamp with read time.
 function outcomeWindow(signal,sameDay,now=Date.now()){
+ if(archiveUnavailable(signal))return 'invalid';
  const result=sameDay?signal?.resolved:signal?.nd;
  if(!result)return 'pending';
  const day=iso(result.date);
@@ -342,7 +348,7 @@ function reviewRelayBase(s,base,now){
 // Today's seal is an input to the two post-close relays, not their next seal.
 function statusCategory(s,now=Date.now()){
  if(!s||typeof s!=='object'||Array.isArray(s))return 'malformed';
- if(s.void)return 'void';
+ if(s.void||archiveUnavailable(s))return 'void';
  if(s.hist===true||s.type==='histzt'||s.resolved?.mode==='历史回测'||s.nd?.mode==='历史回测')return 'backtest';
  if(['zt','ztsent','review'].includes(s.type))return 'posthoc';
  if(s.type==='auczt'&&time(s.ts)&&s.ts<=now&&s.ts>=Date.parse(iso(s.date)+'T15:00:00+08:00'))return 'posthoc';
@@ -378,4 +384,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={trainingBar,dailyTrainingRows,trainingOrder,trainingSource,outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableFollowingBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};
+module.exports={archiveUnavailable,trainingBar,dailyTrainingRows,trainingOrder,trainingSource,outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableFollowingBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};

@@ -105,3 +105,31 @@ test('model provenance never moves ahead of the original model and keeps the leg
   }
  }
 });
+test('a failed journal receipt stays outside same-day, following, review and inherited learning counts',()=>{
+ for(const same of [true,false])for(const layer of layers){
+  const {signal}=sample(same),k=history();
+  const source=meta(signal,layer);
+  assert.equal(L.hasOutcome(signal,now),true);
+  source.evidenceArchiveStatus='archived';
+  assert.equal(L.hasOutcome(signal,now),true);
+  assert.ok(L.usableSameDayBar(signal,k,now));
+  assert.ok(L.usableFollowingBar(signal,k,now));
+  assert.ok(L.usableBars(signal,k,now));
+  const successor=structuredClone(signal);
+  source.evidenceArchiveStatus='unavailable';
+  const before=structuredClone(signal);
+  assert.equal(L.usableSameDayBar(signal,k,now),null);
+  assert.equal(L.usableFollowingBar(signal,k,now),null);
+  assert.equal(L.usableBars(signal,k,now),null);
+  assert.equal(L.hasOutcome(signal,now),false);
+  assert.equal(L.outcomeWindow(signal,same,now),'invalid');
+  assert.equal(L.statusCategory(signal,now),'void');
+  const {counts}=L.status([signal,successor],null,now);
+  assert.equal(counts.total,2);assert.equal(counts.live,1);
+  assert.equal(counts.void,1);assert.equal(counts.matured,1);
+  assert.deepEqual(signal,before);
+  delete signal.nd;delete signal.resolved;
+  assert.equal(L.dueForDeepReview(signal,now),false);
+  assert.equal(L.statusCategory(signal,now),'void');
+ }
+});

@@ -3729,7 +3729,7 @@ function learnFusedReport(target = 'up3Next') {
   for(const s of S.learn.signals||[]){
     audit.total++;
     if(!s||typeof s!=='object'||Array.isArray(s)){audit.invalid++;continue;}
-    if(s.void){audit.voided++;continue;}
+    if(s.void||LearningIntegrity.archiveUnavailable(s)){audit.voided++;continue;}
     if(s.hist===true||s.type==='histzt'||s.resolved?.mode==='历史回测'||s.nd?.mode==='历史回测'){audit.historical++;continue;}
     if(!isLiveSample(s)){audit.posthoc++;continue;}
     if(probabilityContract.targetFor(s.type)!==target){audit.otherTarget++;continue;}
@@ -4274,7 +4274,7 @@ function learnRate(list) {
 //   所以在天数不够但**样本够厚且实测远低于期望**时，依然照实测打折。
 const CORR_REFU_N = 80, CORR_REFU_GAP = 15;
 function recomputeBuckets({allowAdjust=false,historyOnly=false,record=noteLearnChange}={}) {
-  const all = S.learn.signals.filter(s => !s.void && (s.resolved || LearningIntegrity.validNext(s)));
+  const all = S.learn.signals.filter(s => !s.void && !LearningIntegrity.archiveUnavailable(s) && (s.resolved || LearningIntegrity.validNext(s)));
 
   // —— 口径分离（2026-09-29 复盘，正面回答「命中率为什么那么低」）——
   // 以前把【历史回测】和【实盘推送】混成一个池子算，面板显示的那个数是被稀释出来的：
@@ -23992,7 +23992,7 @@ async function computeBuZhang() {
 const runLearnCycle = guard('learn', async (depth) => {
   // 样本太少时用缓存K线做一次历史回测补样本，保证概率校准从一开始就有真实胜率支撑
   try {
-    const _ok = (S.learn.signals || []).filter(s => s.resolved && !s.void).length;
+    const _ok = (S.learn.signals || []).filter(s => s.resolved && !s.void && !LearningIntegrity.archiveUnavailable(s)).length;
     if (_ok < 20) { const r = await seedLearnFromHistory(60, 600, 'auto'); if (r.added) console.log('[learn] 历史回测补样本 +' + r.added); }
   } catch (e) { console.error('[learn] 补样本失败:', e && e.message); }
   try { await resolveSignalsDeep(depth == null ? 30 : depth, 'auto'); } catch (e) { console.error('[learn] 补K线失败:', e && e.message); }
@@ -24647,7 +24647,7 @@ async function init() {
   // 于是「学习」长时间停在 0 样本。多试两次，等数据齐了自然补上。
   const _bootSeed = async () => {
     try {
-      const _ok = (S.learn.signals || []).filter(s => s.resolved && !s.void).length;
+      const _ok = (S.learn.signals || []).filter(s => s.resolved && !s.void && !LearningIntegrity.archiveUnavailable(s)).length;
       if (_ok < 20) {
         const r = await seedLearnFromHistory(60, 600, 'auto');
         if (r.added) console.log('[learn] 启动补样本 +' + r.added + ' 条');
