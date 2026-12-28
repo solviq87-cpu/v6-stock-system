@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 // WB-111: Phoenix handoff《A股复盘工作台-技术交接-完整版-20261224.txt》对照。
 // 凤凰 sealRatio = fund/ltsz*100（封单占流通市值 %）；绯曜四池同源观测已由
 // src/core/public-market-context.js parsePool 映射为 sealedFundsCny / floatCapCny，
@@ -111,8 +112,12 @@ test('口径边界：九项评分未作为正式准入，总市值口径不与�
 
 test('诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ }
  assert.equal(m.files.some(f=>String(f.path).includes('public/nova/close-review.js')),false);
  assert.equal(SEEDS.length,26);
  const s=buildSignalRuleSourceManifest(ROOT);

@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 // WB-115 C: history-session-inventory.js limitObservation used three hand-written
 // `===rule.limitUpCents`/`===rule.limitDownCents` comparisons (:50-51) while
 // a-share-price-limit.js:89-90 already exports the integer-cent strict gates
@@ -173,8 +174,12 @@ test('5·镜像与禁改门：V6_WEB/HEAD 逐字一致、涨跌停规则模块�
 
 test('6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');

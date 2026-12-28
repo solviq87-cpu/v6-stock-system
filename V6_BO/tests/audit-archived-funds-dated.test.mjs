@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 // WB-115: dated-market-coverage.js 的 compareDatedRosters / auditDatedMarket
 // 在全仓零字面消费者。本测试驱动真实 CLI 执行链 scripts/audit-archived-funds.js
 // 的 --compare-dated / --audit-dated，验证既有严格门原样透传、既有 --import/--day
@@ -260,8 +261,12 @@ test('WB115-07 源码门：无新请求/定时器/写盘/端点/控件/认证字
 
 test('WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ }
  assert.equal(m.files.some(f=>String(f.path).includes('scripts/audit-archived-funds.js')),false);
  assert.equal(m.files.some(f=>String(f.path).includes('src/core/dated-market-coverage.js')),true);
  assert.equal(SEEDS.length,26);

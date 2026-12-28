@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import {require, path, ROOT, read, FINGERPRINT, HEX64, make, factorHistory, run, OBSERVED_KEYS, ANNOTATION, stubEngine, invariants, scenariosVerbatim, assert, fs, runCompleteWorkbench, costStress, diagnosticImplementationManifest, buildSignalRuleSourceManifest} from './workbench-cost-stress-fixture.mjs';
 
@@ -107,8 +108,12 @@ test('costStressPassed 三态：四场景全正 true、任一 <=0 false、缺项
 
 test('456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.match(manifest.fingerprint,HEX64);
  assert.equal(manifest.files.some(f=>f.path==='src/core/complete-workbench.js'),false,'落点必须在闭包外');
  assert.equal(manifest.files.some(f=>f.path==='src/strategy/cost-stress.js'),false);

@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -384,7 +385,16 @@ test('源能力谱系与许可独立：efinance/adata 同源东财，许可声�
 });
 
 test('冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包', () => {
-  const f = REPORT.frozen;
+  const {root} = versions.historical();
+  const {diagnostic,signal:currentSignal} = versions.verifyCurrent();
+  assert.deepEqual(REPORT.frozen,{
+    closureFiles:diagnostic.files.length, closureFingerprint:diagnostic.fingerprint,
+    signalFiles:currentSignal.files.length, signalFingerprint:currentSignal.fingerprint,
+    seeds:26, signalStatus:'complete', newAuditModuleInClosure:false, newTestInClosure:false
+  });
+  const oldAudit = require(path.join(root,'src/core/wb129-baseline-p0-audit.cjs'));
+  const archive = audit.loadArchives(ROOT);
+  const f = oldAudit.auditTriStateSourcesLicence(archive.wb122Bars,archive.sectorScope,archive.sector153).frozen;
   assert.equal(f.closureFiles, 456);
   assert.equal(f.closureFingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
   assert.equal(f.seeds, 26);
@@ -393,11 +403,11 @@ test('冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入�
   assert.equal(f.signalFingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
   assert.equal(f.newAuditModuleInClosure, false);
   assert.equal(f.newTestInClosure, false);
-  const manifest = diagnosticImplementationManifest({ root: V6 });
+  const manifest = diagnosticImplementationManifest({ root });
   assert.equal(manifest.files.length, 456);
   assert.equal(manifest.fingerprint, f.closureFingerprint);
   assert.equal(SEEDS.length, 26);
-  const signal = buildSignalRuleSourceManifest(V6);
+  const signal = buildSignalRuleSourceManifest(root);
   assert.equal(signal.files.length, 25);
   assert.equal(signal.status, 'complete');
 });

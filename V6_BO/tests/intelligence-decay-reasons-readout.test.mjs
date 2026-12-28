@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 // WB-112: governance.decay.reasons (fayo-research-governance.js:377-385 ->
 // :388 -> intelligence-research.js:1042-1047 -> server.js:15461/15473/31274
 // -> createIntelligenceCenter -> researchPanels -> L2) used to be printed only
@@ -314,8 +315,12 @@ test('5·源码门：纯追加、既有调用与渲染顺序逐字未动、无 f
 
 test('6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');

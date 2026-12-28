@@ -672,10 +672,15 @@ const REQUIREMENT_GROUPS = [
 // 本段沿用原八阶段×3 的 24 个核验点编号与分母（不是 Radar R01–R24、不新增分母、不改名缩小范围），
 // 每条判据只消费真实运行时/原模块的实际计算与真实回包/档案结果；未满足者如实标未通过或部分完成。
 // ===========================================================================
+const {CANDIDATE} = require('./wb129-architecture-audit.cjs');
+const phoenixServerSha = 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3';
+const pairedDir = 'fayo-1151-evidence/ci/' + CANDIDATE.serverSha256.slice(0,8);
 const SUBSTANCE_EVIDENCE = Object.freeze({
   learningRestore: 'fayo-1151-browser/learning-restore.json',
-  devices: 'fayo-1151-browser/devices.json',
-  notifications: 'fayo-1151-browser/notifications.json',
+  phoenixDevices: 'fayo-1151-browser/devices.json',
+  phoenixNotifications: 'fayo-1151-browser/notifications.json',
+  devices: pairedDir + '/devices.json',
+  notifications: pairedDir + '/notifications.json',
   realInput: REAL_INPUT,
   restoration: 'fayo-wb122-original-archive-restoration-20261225.json',
   intradayRuntime: 'fayo-wb125-intraday-runtime-20261226.json',
@@ -716,10 +721,22 @@ function independentRestore(d, n, serverSha) {
     Array.isArray(r.automaticRotation) && r.automaticRotation.length === 3 &&
     r.automaticRotation.every((t,i) => t?.verified === true && t.encrypted === true &&
       t.files === 4 + r.originalFiles && t.retained === [1,2,2][i] && t.removed === [0,0,1][i]);
-  return !!serverSha && roundtrip(d) && roundtrip(n) && d.sameDevices === 2 &&
-    Array.isArray(d.restoredRoles) && ['edit','view'].every(role => d.restoredRoles.includes(role)) &&
+  if(!serverSha || !roundtrip(d) || !roundtrip(n) || !Array.isArray(d.restoredRoles))return false;
+  // The two-role restore is evidence of the prior binary only. Its retired
+  // credential must be denied by the candidate, including after recovery.
+  const authority = serverSha === phoenixServerSha
+    ? ['edit','view'].every(role => d.restoredRoles.includes(role)) && d.idleHours === 36
+    : serverSha === CANDIDATE.serverSha256 && d.restoredRoles.length === 1 && d.restoredRoles[0] === 'edit' &&
+      d.retiredCredentialDenied === true && d.removedPreferenceDenied === true &&
+      d.ownerPreference === 'digestSilent' && d.setupNoticeAttempts === 0 && n.setupCalls === 0 &&
+      d.sourceLogEntries === n.sourceCount && d.sourceOccurrences === n.sourceCount &&
+      d.originalEvents === n.originalEvents && d.originalFiles === n.originalFiles &&
+      Number.isSafeInteger(d.originalRevision) && d.originalRevision >= 0 &&
+      Array.isArray(d.ownerWidths) && d.ownerWidths.length === 2 &&
+      [390,1440].every(width => d.ownerWidths.includes(width));
+  return authority && d.sameDevices === 2 &&
     d.editorLogin === true && d.expiredShortSessions === 1 && d.privateReadsDenied === 3 &&
-    d.restoredRevision === d.originalRevision + 1 && d.idleHours === 36 &&
+    d.restoredRevision === d.originalRevision + 1 &&
     d.sent === 0 && d.restorationPushCalls === 0 && n.recoveryCalls === 0 && n.externalDelivery === false &&
     n.sourceCount > 0 && n.keys?.keyCount === n.sourceCount && n.keys.added === 0 &&
     n.keys.headUnchanged === true && /^[a-f0-9]{64}$/.test(n.keys.source) &&
@@ -800,7 +817,9 @@ function substanceProbes(root, closure, verification, acceptance) {
   // WB126 recorded the pre-Phoenix server. Require both exact byte identities;
   // never reinterpret the earlier HTTP receipt as a test of this candidate.
   const serverPairVerified = declaredServerSha === '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2' &&
-    serverSha === 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3';
+    independentRestore(a.phoenixDevices, a.phoenixNotifications, phoenixServerSha) &&
+    serverSha === CANDIDATE.serverSha256 &&
+    independentRestore(a.devices, a.notifications, serverSha);
   const contractFaces = a.productionHttp?.phoenixContractFaces ?? null;
   const httpIntegration = a.productionHttp?.realHttpIntegration ?? null;
   const intradayItems = a.intradayRuntime?.intraday8 ?? [];
@@ -994,8 +1013,8 @@ const SUBSTANCE_SPECS = Object.freeze([
           bars.length > 0 && finality === bars.length, [SUBSTANCE_EVIDENCE.realInput]),
         mk('批次原件恢复与冻结指纹真实比对', 'real-field-linkage',
           { restoredArchives: p.a.restoration?.method?.archivesRestored?.length ?? 0, realExecution: p.a.restoration?.method?.realExecution ?? null,
-            priorServerSha: p.declaredServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified },
-          '原档真实恢复且 WB126 原登记及凤凰整合版 server.js 分别匹配各自冻结指纹', p.a.restoration?.method?.realExecution === true && (p.a.restoration?.method?.archivesRestored?.length ?? 0) > 0 && p.serverPairVerified,
+            priorServerSha: p.declaredServerSha, phoenixServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified },
+          '原档真实恢复且 WB126 原登记、凤凰历史版与当前候选分别匹配各自的服务端及恢复证据', p.a.restoration?.method?.realExecution === true && (p.a.restoration?.method?.archivesRestored?.length ?? 0) > 0 && p.serverPairVerified,
           [SUBSTANCE_EVIDENCE.restoration, SUBSTANCE_EVIDENCE.productionHttp]),
       ];
     },
@@ -1203,7 +1222,7 @@ const SUBSTANCE_SPECS = Object.freeze([
       mk('设备安全及备份独立链真实恢复结果', 'real-run-recovery',
         { deviceSecurityChainReceipt: p.a.devices, backupIndependentChainReceipt: p.a.notifications,
           roleProbeRejectedNonEditor: p.roleProbe.viewStatus === 403 },
-        '设备安全与备份独立链真实执行且不削弱门禁', p.serverPairVerified && p.roleProbe.viewStatus === 403 &&
+        '设备安全与备份独立链真实执行且不削弱门禁', p.serverPairVerified && p.serverSha === CANDIDATE.serverSha256 && p.roleProbe.viewStatus === 403 &&
           independentRestore(p.a.devices, p.a.notifications, p.serverSha),
         [SUBSTANCE_EVIDENCE.productionHttp, SUBSTANCE_EVIDENCE.devices, SUBSTANCE_EVIDENCE.notifications]),
     ],
@@ -1436,7 +1455,7 @@ const SUBSTANCE_SPECS = Object.freeze([
           bootstrapDispatchWired: p.a.productionHttp?.productionChain?.bootstrapDispatchWired ?? null,
           routes: p.a.productionHttp?.productionChain?.routes ?? null, writes: p.a.productionHttp?.productionChain?.writes ?? null,
           roleProbeEditStatus: p.roleProbe.editStatus ?? null },
-        '主链真实挂载且真实回包 200、两版服务端各自的字节核对一致、无写入', p.a.productionHttp?.productionChain?.bootstrapDispatchWired === true && p.serverPairVerified && p.roleProbe.editStatus === 200 && p.a.productionHttp?.productionChain?.writes === 'none',
+        '主链真实挂载且真实回包 200、历史及当前服务端各自的字节核对一致、无写入', p.a.productionHttp?.productionChain?.bootstrapDispatchWired === true && p.serverPairVerified && p.roleProbe.editStatus === 200 && p.a.productionHttp?.productionChain?.writes === 'none',
         [SUBSTANCE_EVIDENCE.productionHttp, SUBSTANCE_EVIDENCE.lineage]),
       mk('实际调用图/缓存/多定时器/重复请求/生命周期与性能实测后再去重', 'original-consumer',
         { realCallGraph: null, duplicateTimers: null, performanceMeasuredBeforeDeduplication: null, rollbackStateProtected: null,
@@ -1588,9 +1607,9 @@ const SUBSTANCE_SPECS = Object.freeze([
 // 不是 13 个新项目，更不是 Radar R01–R24。状态由所绑定核验点的真实条件实测结果推导。
 const SUBSTANTIVE_OBJECTS_13 = Object.freeze([
   { id: 'SO-01', name: '原始行情证据绑定', checkpointIds: ['S1-K1'],
-    inheritFrom: 'WB-122/WB-128 已按同一原条件闭合：9336 根真实未复权日线逐根合同零违规、首次可知/收盘最终性逐根核、原档恢复及两版服务端分别与各自冻结指纹一致',
+    inheritFrom: 'WB-122/WB-128 已按同一原条件闭合：9336 根真实未复权日线逐根合同零违规、首次可知/收盘最终性逐根核、原档恢复及历史及当前服务端分别与各自冻结指纹一致',
     measured: p => ({ barsChecked: p.foundation.barsChecked, contractViolations: p.foundation.contractViolations.length,
-      historyComplete: p.foundation.historyCoverage.complete, priorServerSha: p.declaredServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified,
+      historyComplete: p.foundation.historyCoverage.complete, priorServerSha: p.declaredServerSha, phoenixServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified,
       restoredArchives: p.a.restoration?.method?.archivesRestored?.length ?? 0 }) },
   { id: 'SO-02', name: '主备热备和交叉校验', checkpointIds: ['S1-K2'],
     measured: p => ({ netRecovered: p.replay?.netRecovered ?? p.a.intradayRuntime?.replay?.netRecovered ?? null,

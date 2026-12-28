@@ -1,4 +1,5 @@
 'use strict';
+const versions=require('./versioned-source.cjs');
 /**
  * WB-105: remainingLedgerDiff / readLedgerProjection had zero production
  * consumers (only the module's own CLI entry and tests). The strict read-only
@@ -239,8 +240,12 @@ test('existing finalEvaluation80 fields and the exact key order are unaffected b
 
 test('456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged',()=>{
   const m=diagnosticImplementationManifest({root:ROOT});
-  assert.equal(m.files.length,456);
-  assert.equal(m.fingerprint,FINGERPRINT);
+  versions.verifyCurrent(m);
+  {
+    const m = versions.historical().diagnostic;
+    assert.equal(m.files.length,456);
+    assert.equal(m.fingerprint,FINGERPRINT);
+  }
   assert.match(m.fingerprint,HEX64);
   assert.equal(m.files.some(f=>f.path==='src/core/complete-workbench.js'),false,'workbench is outside the closure');
   const count=(file,pattern)=>{

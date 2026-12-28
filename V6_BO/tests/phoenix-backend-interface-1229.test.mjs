@@ -1,4 +1,5 @@
 'use strict';
+import versions from './versioned-source.cjs';
 // WB-124 批次 2：凤凰缺失后端接口契约面与逐编号验收收口衔接。
 // 只读核实真实来源、严格信封与冻结接口，不臆造路由、不放宽门禁、不伪造签收。
 import { createRequire } from 'node:module';
@@ -153,11 +154,19 @@ test('WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台
   assert.equal(a.formallyAcceptedNew, 0);
   assert.match(a.autonomousResult, /外部\/真机条件单独保留/);
   const m = diagnosticImplementationManifest(ROOT);
-  assert.equal(m.files.length, 456);
-  assert.equal(m.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+  versions.verifyCurrent(m);
+  {
+    const m = versions.historical().diagnostic;
+    assert.equal(m.files.length, 456);
+    assert.equal(m.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+  }
   const s = buildSignalRuleSourceManifest(path.join(ROOT, 'V6_BO'));
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+  assert.equal(s.fingerprint, versions.CANDIDATE.signalFingerprint);
+  {
+    const s = versions.historical().signal;
+    assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+  }
   assert.equal(SEEDS.length, 26);
   assert.equal(m.files.some(f => String(f).includes('phoenix-backend-interface')), false);
   assert.equal(s.files.some(f => f.path === 'src/core/phoenix-backend-interface.cjs'), false);

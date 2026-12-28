@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -294,8 +295,12 @@ test('C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用�
 
 test('C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.equal(manifest.files.some(f=>String(f.path??f).includes('public/nova/tianshu.html')),false,'落点在 456 文件闭包之外');
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{

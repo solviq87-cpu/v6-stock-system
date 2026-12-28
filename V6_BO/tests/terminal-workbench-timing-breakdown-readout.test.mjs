@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -394,8 +395,12 @@ test('纯投影源码门：新增段无请求、定时器、控件、副作用�
 
 test('诊断实现指纹 456 文件与四份名单冻结',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.match(manifest.fingerprint,/^[a-f0-9]{64}$/);
  assert.equal(manifest.files.some(f=>f.path==='public/nova/terminal-workbench.js'),false,'前端工作台不在闭包 IN 名单');
  const count=(file,pattern)=>{

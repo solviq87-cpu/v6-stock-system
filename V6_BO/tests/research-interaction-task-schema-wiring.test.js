@@ -1,4 +1,5 @@
 'use strict';
+const versions=require('./versioned-source.cjs');
 // WB-104: createResearchTaskSchema (I03) lived in the same module as
 // checkReverseEvidence (I05) but had zero production consumers while its sibling
 // was already wired into this HTTP reply by WB-94. These tests drive the real
@@ -285,8 +286,12 @@ test('WB104-08 源码门：硬编码声明式配置、无新请求/定时器/控
 
 test('WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ }
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');

@@ -172,6 +172,25 @@ def owner_predecessor(path, raw, audit_sha, context):
     return raw
 
 
+def integration_predecessor(path, raw, audit_sha):
+    # The owner, research, original #1151 and #1149 manifests are immutable.
+    # Check the live input before handing the exact prior bytes to those checks.
+    directory = HERE / 'source-continuity-1151-integration'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != 'c8e7a787446f1cea87ff4da3f9946647bd302481dfef2b49f26ec40e003302f1':
+        raise ValueError('DTL integration continuity manifest changed')
+    row = json.loads(manifest)[path]
+    if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
+        raise ValueError('DTL integration candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != row['archive']:
+        raise ValueError('DTL integration source archive changed: ' + path)
+    prior = gzip.decompress(packed)
+    if hashlib.sha256(prior).hexdigest() != row['base']:
+        raise ValueError('DTL integration predecessor changed: ' + path)
+    return prior
+
+
 def research_predecessor(path, raw, audit_sha):
     # The current DTL74 injector, MD25 workbench, pairs and shadow review each
     # have a reviewed pre-change generation. Only the exact candidate
@@ -183,6 +202,10 @@ def research_predecessor(path, raw, audit_sha):
         'V6_BO/src/core/factor-shadow-evolution.js',
     }:
         return raw
+    if path in {'V6_BO/src/core/research-interaction-workbench.js',
+                'V6_BO/src/core/data-kind-paired-evidence.js',
+                'V6_BO/src/core/factor-shadow-evolution.js'}:
+        raw = integration_predecessor(path, raw, audit_sha)
     directory = HERE / 'source-continuity-1151-research'
     manifest = (directory / 'manifest.json').read_bytes()
     if hashlib.sha256(manifest).hexdigest() != '0d6c3a90e37535455fc504daaabefa51080db0d2918e269ce9c2287287939809':
@@ -200,6 +223,8 @@ def research_predecessor(path, raw, audit_sha):
 
 
 def previous_generation(path, raw, audit_sha):
+    if path in ('V6_BO/src/core/complete-workbench.js',):
+        raw = integration_predecessor(path, raw, audit_sha)
     # Window identity fixes add a single predecessor. Require both this
     # exact candidate and the untouched #1151 checkpoint below, in order.
     if path == 'V6_BO/src/core/review-case-contract.js':

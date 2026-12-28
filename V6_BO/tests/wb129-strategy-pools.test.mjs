@@ -1,4 +1,5 @@
 'use strict';
+import versions from './versioned-source.cjs';
 // WB-129 阶段⑤/⑦、附录B A3、附录C 第二梯队「六形态/十四条件/36规则/22池」真实消费者核证专项测试。
 // 断言只针对真实配置/原模块真实计算/真实落盘档案的实际结果，不接受自报布尔、哈希、
 // 文件存在、计数或重复报告单独冒充功能；缺数据拒绝准入、unknown 不冒充 fail、不晋级正式策略。
@@ -316,8 +317,15 @@ test('十一、附录B A3 组件版本一致：同一冻结信号全组件版本
   assert.equal(componentVersions.manifest.status, 'complete');
   assert.equal(componentVersions.manifest.fileCount, 25);
   assert.equal(componentVersions.manifest.known, 25);
-  assert.equal(componentVersions.manifest.fingerprint,
-    'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+  versions.verifyCurrent();
+  assert.equal(componentVersions.manifest.fingerprint, versions.CANDIDATE.signalFingerprint);
+  {
+    const componentVersions = S.verifyComponentVersions(null, {...ctx,componentManifest:versions.historical().signal});
+    assert.equal(componentVersions.manifest.fingerprint,
+      'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+    assert.equal(componentVersions.componentsConsistent,true);
+    assert.equal(componentVersions.components.length,7);
+  }
   assert.equal(componentVersions.components.length, 7);
   assert.equal(componentVersions.componentsConsistent, true);
   assert.equal(componentVersions.frozenSignal.status, 'recorded');

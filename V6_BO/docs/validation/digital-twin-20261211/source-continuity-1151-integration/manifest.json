@@ -1,0 +1,38 @@
+{
+  "V6_BO/src/core/complete-workbench.js": {
+    "archive": "a6f74b64decafe0b76c3c60e9802b115fdb375d8b1aa7edc72e94988982a24ea",
+    "audits": [
+      "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    ],
+    "base": "7d78afc7508797daaa38670af7958f72232d59203223c76590c610c33c8ee3ae",
+    "candidate": "88faa8ca54848f6921f5182873122759188c90b06301f02a4ebc0975f84072ad",
+    "source": "88851b2f60f5e1e6b041431c1c4dfe067d400b99"
+  },
+  "V6_BO/src/core/data-kind-paired-evidence.js": {
+    "archive": "0d0c1a07222fae47290525f2eb117b2b361831b46fb7051e766703976a6cc953",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "b7897dda35b9ce2629eff3462af5149f65ebe290644dc7d138b8d997df97b8c8",
+    "candidate": "8b8cf041a648710d13b6872086e2045ede9c15d4ac65229f70713848f1cbe935",
+    "source": "88851b2f60f5e1e6b041431c1c4dfe067d400b99"
+  },
+  "V6_BO/src/core/factor-shadow-evolution.js": {
+    "archive": "be3130b9e8aac53a05edf2efcaf762eb2278fc22dea3906bbc990dbce63b7d34",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "e33787549abffee7615844c9f22b3cee2a1df77e3ca95e9166278dc599a69132",
+    "candidate": "c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb",
+    "source": "88851b2f60f5e1e6b041431c1c4dfe067d400b99"
+  },
+  "V6_BO/src/core/research-interaction-workbench.js": {
+    "archive": "5ee98610fafb9b21abd4b53d330e72528e93ebb616825da488c2919e37b1d4e8",
+    "audits": [
+      "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    ],
+    "base": "a33bb05520d1ae6c021a086ef615111a889f5888e125d8bf4c434ff6e50c8f96",
+    "candidate": "8d155dfe74a6688a9d06ccd519dc7cfbf1d48396a8c6939b68351448099dab1b",
+    "source": "0c4d18209584cd9d40b8a375fa8b36f080a88438"
+  }
+}

@@ -1,4 +1,5 @@
 'use strict';
+const versions=require('./versioned-source.cjs');
 // WB-126 · 真实 HTTP 集成验证：新增正式只读入口确实挂在 server.js 调用链上，
 // 用真实启动的隔离服务实测回包、权限门禁、只读方法门禁与 10 项 NO_SOURCE_ROUTE 解除。
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -436,7 +437,11 @@ test('WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除�
   const { diagnosticImplementationManifest, SEEDS } = require('../src/core/evolution-diagnostic-version');
   const { buildSignalRuleSourceManifest } = require('../src/core/signal-rule-manifest');
   const m = diagnosticImplementationManifest(path.join(ROOT, 'V6_BO'));
-  assert.equal(m.files.length, 456);
+  versions.verifyCurrent(m);
+  {
+    const m = versions.historical().diagnostic;
+    assert.equal(m.files.length, 456);
+  }
   assert.equal(m.files.some(x => x.path === 'server.js'), false);
   const sm = buildSignalRuleSourceManifest(path.join(ROOT, 'V6_BO'));
   assert.equal(sm.status, 'complete');

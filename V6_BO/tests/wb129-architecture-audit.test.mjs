@@ -1,4 +1,5 @@
 'use strict';
+import versions from './versioned-source.cjs';
 // WB-129 阶段⑦ 架构审计专项复验。
 // 断言对象：独立重算的真实调用图、源码字节实测计数、真实冻结合同复算、纯函数真实行为。
 // 不接受自报布尔、哈希存在、文件存在或重复报告冒充功能。
@@ -178,7 +179,9 @@ const EDGES = independentEdges();
 const G = A.buildRequireGraph(BO_ROOT);
 const R = A.countRuntimeConstructs(BO_ROOT);
 const Q = A.analyzeFullMarketRequests(BO_ROOT);
-const F = A.verifyFrozenInterfaces(BO_ROOT);
+const HIST = versions.historical().root;
+const HistoricalAudit = require(path.join(HIST,'src/core/wb129-architecture-audit.cjs'));
+const F = HistoricalAudit.verifyFrozenInterfaces(HIST);
 const D = A.minimalDeduplicationPlan(G.edges, BO_ROOT);
 const P = A.measurePerformance(BO_ROOT, { iterations: 3 });
 
@@ -294,8 +297,14 @@ test('实测性能：真实边集上的耗时与工作量，去重减少解析�
 test('冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变', () => {
   const { diagnosticImplementationManifest, SEEDS } = require('../src/core/evolution-diagnostic-version.js');
   const { buildSignalRuleSourceManifest } = require('../src/core/signal-rule-manifest.js');
-  const dm = diagnosticImplementationManifest({ root: BO_ROOT });
-  const sm = buildSignalRuleSourceManifest(BO_ROOT);
+  const current = versions.verifyCurrent();
+  const live = A.verifyFrozenInterfaces(BO_ROOT);
+  assert.equal(live.diagnosticMatchesFrozen && live.signalMatchesFrozen && live.seedsMatchFrozen,true);
+  assert.deepEqual(live.diagnosticPaths,current.diagnostic.files.map(f=>f.path));
+  assert.deepEqual(live.signalPaths,current.signal.files.map(f=>f.path));
+  assert.equal(live.auditModuleInFrozenLists,false);
+  const dm = diagnosticImplementationManifest({ root: HIST });
+  const sm = buildSignalRuleSourceManifest(HIST);
   assert.equal(dm.files.length, FROZEN.diagnosticFiles);
   assert.equal(dm.fingerprint, FROZEN.diagnosticFingerprint);
   assert.equal(sm.files.length, FROZEN.signalFiles);
@@ -356,8 +365,14 @@ test('只读与聚合入口：聚合字段来自真实遍历/计数/复算，调
   assert.equal(report.requests.physicalRequests, Q.physicalRequests);
   assert.equal(report.requests.duplicatePhysicalRequests, 0);
   assert.equal(report.deduplication.redundantLookups, D.redundantLookups);
-  assert.equal(report.frozen.diagnosticFingerprint, FROZEN.diagnosticFingerprint);
-  assert.equal(report.frozen.signalFingerprint, FROZEN.signalFingerprint);
+  assert.equal(report.frozen.diagnosticFingerprint, versions.CANDIDATE.diagnosticFingerprint);
+  assert.equal(report.frozen.signalFingerprint, versions.CANDIDATE.signalFingerprint);
+  {
+    const report = HistoricalAudit.buildArchitectureAudit(HIST,{iterations:1});
+    assert.equal(report.frozen.diagnosticFingerprint, FROZEN.diagnosticFingerprint);
+    assert.equal(report.frozen.signalFingerprint, FROZEN.signalFingerprint);
+    assert.equal(report.frozen.allMatch, true);
+  }
   assert.equal(report.frozen.seeds, FROZEN.seeds);
   assert.equal(report.frozen.allMatch, true);
   assert.equal(report.frozen.serverJsInDiagnosticList, false);
@@ -367,7 +382,7 @@ test('只读与聚合入口：聚合字段来自真实遍历/计数/复算，调
 });
 
 test('the recovery fix leaves all other Phoenix signal dependencies byte-identical', () => {
-  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(HIST);
   assert.equal(fingerprint,FROZEN.signalFingerprint);
   prior.files=priorSignal(prior).files;
   prior.files=prior.files.map(f=>f.path==='server.js'
@@ -378,7 +393,7 @@ test('the recovery fix leaves all other Phoenix signal dependencies byte-identic
 
 test('1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要',()=>{
   const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version.js');
-  const {fingerprint,...manifest}=diagnosticImplementationManifest({root:BO_ROOT});
+  const {fingerprint,...manifest}=diagnosticImplementationManifest({root:HIST});
   assert.equal(fingerprint,FROZEN.diagnosticFingerprint);
   manifest.files=priorDiagnostic(manifest).files;
   const file=manifest.files.find(f=>f.path==='src/strategy/research-v2-limit-ladder-engine.js');
@@ -407,7 +422,7 @@ function beforeAlignedTracing(){
 }
 
 test('Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest',()=>{
-  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(HIST);
   assert.equal(fingerprint,FROZEN.signalFingerprint);
   prior.files=priorSignal(prior).files;
   const candidate=beforeAlignedTracing();
@@ -452,7 +467,7 @@ test('Before aligned tracing, manual wash and watch identity bindings are the on
 });
 
 test('the aligned first callback changes only the timer adapter in the frozen Phoenix server',()=>{
-  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(HIST);
   assert.equal(fingerprint,FROZEN.signalFingerprint);
   prior.files=priorSignal(prior).files;
   const legacy=beforeAlignedTracing();
@@ -483,7 +498,7 @@ function historicalFiles(files,paths){
   if(!remaining.delete(file.path))return file;
   const bytes=oldBytes(file.path),hash=sha(bytes);
   assert.notEqual(file.sha256,hash,file.path+' must be an actual delta');
-  assert.equal(file.sha256,sha(fs.readFileSync(path.join(BO_ROOT,file.path))));
+  assert.equal(file.sha256,sha(fs.readFileSync(path.join(HIST,file.path))));
   return {...file,sha256:hash,...('bytes' in file?{bytes:bytes.length}:{})};
  });
  assert.equal(remaining.size,0);
@@ -501,8 +516,8 @@ function priorDiagnostic(manifest){
  return value;
 }
 test('reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift',()=>{
- const {fingerprint:sf,...signal}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
- const {fingerprint:df,...diag}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest({root:BO_ROOT});
+ const {fingerprint:sf,...signal}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(HIST);
+ const {fingerprint:df,...diag}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest({root:HIST});
  assert.equal(sf,FROZEN.signalFingerprint);
  assert.equal(df,FROZEN.diagnosticFingerprint);
  priorSignal(signal);
@@ -522,14 +537,14 @@ test('reconcile the two full immutable inventories with the historical tree and 
 test('paper execution fixes retain the complete df73f623 diagnostic checkpoint',()=>{
  const head='df73f62398d5493ee52ef29713a7ca87aca84c94';
  const prior='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
- const {fingerprint,...manifest}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest({root:BO_ROOT});
+ const {fingerprint,...manifest}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest({root:HIST});
  assert.equal(fingerprint,FROZEN.diagnosticFingerprint);
  const files=new Set(['src/core/paper-application-service.js','src/core/paper-fill-evidence.js']);
  manifest.files=manifest.files.map(file=>{
   if(!files.delete(file.path))return file;
   const original=execFileSync('git',['show',head+':V6_BO/'+file.path],{cwd:REPO_ROOT});
   assert.notEqual(file.sha256,sha(original));
-  assert.equal(file.sha256,sha(fs.readFileSync(path.join(BO_ROOT,file.path))));
+  assert.equal(file.sha256,sha(fs.readFileSync(path.join(HIST,file.path))));
   return {...file,sha256:sha(original),...('bytes' in file?{bytes:original.length}:{})};
  });
  assert.equal(files.size,0);

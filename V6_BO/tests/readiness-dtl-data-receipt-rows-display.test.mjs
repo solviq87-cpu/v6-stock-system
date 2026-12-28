@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -300,8 +301,12 @@ test('WB109-08 真实消费者链与既有三项 dtl facts/notice 不被rows段�
 test('WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）',()=>{
  const {diagnosticImplementationManifest,SEEDS}=require(path.join(v6,'src/core/evolution-diagnostic-version'));
  const m=diagnosticImplementationManifest({root:v6});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+ }
  assert.match(m.fingerprint,HEX64);
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{

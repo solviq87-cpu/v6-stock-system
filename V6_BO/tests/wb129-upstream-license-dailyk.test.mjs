@@ -1,4 +1,5 @@
 'use strict';
+import versions from './versioned-source.cjs';
 /**
  * WB129 阶段② 同花顺官方日K备用/逐源许可额度/独立上游/缓存历史补齐/跨年日历/MD07 专项复验。
  * 全部断言针对真实落盘档案、既有源码、git 对象与原模块的实算结果；
@@ -139,11 +140,21 @@ test('二、独立上游/许可/数据用途：A7 efinance 实为东财；adata 
 test('三、37c0300e 逐字继承、原实际调用与访问权限；实时未接通不得假绿', async () => {
   const object = git('cat-file', '-p', '37c0300e');
   const files = git('diff-tree', '--no-commit-id', '--name-only', '-r', '37c0300e');
+  const oldRoot = versions.historical().root;
+  const candidate = [
+    ['src/core/hithink-history.js','bbede8e9ef0c802bb00339998a3194504dc8231d8996e9599ae14af8208aa3e7'],
+    ['src/research/close-stock-details.js','358094e1fa379178252ae44587c448aa9979dd3031eb2dbba45b67a0dcedd1c5'],
+    ['src/research/public-history-fallback.js','1cb35b1bae9d16245b74571e5c17cbcadeacf8a9d5cc846f704eafeceb589a0e']
+  ];
+  for(const [file,pin] of candidate){
+    assert.equal(versions.sha(fs.readFileSync(path.join(ROOT,'V6_BO',file))),pin,file);
+    assert.equal(git('hash-object','V6_BO/'+file).trim(),git('rev-parse','HEAD:V6_BO/'+file).trim(),file);
+  }
   const blobs = {
     hithinkAtCommit: git('rev-parse', '37c0300e:V6_BO/src/core/hithink-history.js').trim(),
-    hithinkWorktree: git('hash-object', 'V6_BO/src/core/hithink-history.js').trim(),
+    hithinkWorktree: git('hash-object', path.join(oldRoot,'src/core/hithink-history.js')).trim(),
     closeAtCommit: git('rev-parse', '37c0300e:V6_BO/src/research/close-stock-details.js').trim(),
-    closeWorktree: git('hash-object', 'V6_BO/src/research/close-stock-details.js').trim(),
+    closeWorktree: git('hash-object', path.join(oldRoot,'src/research/close-stock-details.js')).trim(),
   };
   const inherited = M.assessInheritedCommit({ object, files, blobs }, D);
   assert.equal(inherited.parent, '5adcd2478188bec47b881990f4af2a9d54878d28');

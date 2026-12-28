@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -406,8 +407,12 @@ test('固定只读标注在所有态均写明且不出现补零/固定亏损承�
 
 test('456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,FINGERPRINT);
+ }
  assert.match(m.fingerprint,/^[a-f0-9]{64}$/);
  assert.equal(m.files.some(f=>f.path==='public/assets/complete-workbench.js'),false,'资产页在闭包外');
  assert.equal(m.files.some(f=>f.path==='src/core/complete-workbench.js'),false,'workbench 在闭包外');

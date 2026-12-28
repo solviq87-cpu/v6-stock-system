@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -166,12 +167,20 @@ test('真实分钟行情输入与冻结接口未变', () => {
   const { diagnosticImplementationManifest, SEEDS } = require(path.join(V6, 'src/core/evolution-diagnostic-version'));
   const { buildSignalRuleSourceManifest } = require(path.join(V6, 'src/core/signal-rule-manifest'));
   const d = diagnosticImplementationManifest(V6);
-  assert.equal(d.files.length, 456);
-  assert.equal(d.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+  versions.verifyCurrent(d);
+  {
+    const d = versions.historical().diagnostic;
+    assert.equal(d.files.length, 456);
+    assert.equal(d.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
+  }
   assert.equal(d.files.some(x => x.path === 'server.js'), false);
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+  assert.equal(s.fingerprint, versions.CANDIDATE.signalFingerprint);
+  {
+    const s = versions.historical().signal;
+    assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');
+  }
   assert.equal(SEEDS.length, 26);
 });

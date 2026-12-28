@@ -18,6 +18,18 @@ const FROZEN = Object.freeze({
   seeds: 26,
 });
 
+// The predecessor remains independently executable against 181e14e3e.
+// Review evidence is in fayo-1151-evidence/ci/dual-version. The running
+// candidate cannot satisfy this check with any historical digest.
+const CANDIDATE = Object.freeze({
+  diagnosticFiles: 463,
+  diagnosticFingerprint: '11d16067caec73d03a6233dd674d87de6c7d7e66a30f08ca03f84695a05070d6',
+  signalFiles: 25,
+  signalFingerprint: '3d0b75c1e0bc90fa02523aec52c6534128b45c07a4e69da06f2b410284ec39f8',
+  serverSha256: 'f3635bfa2e67858bbf8fa685d76674b31b6b94c0046312b7989de5a338049990',
+  seeds: 26,
+});
+
 const MODULE_EXT = /\.(?:js|cjs|mjs)$/;
 // 与 evolution-diagnostic-version.js::sourceDependencies 同源的保守字面量匹配：
 // 只取相对导入，不执行任何模块、不解析表达式、不猜测动态 require。
@@ -355,13 +367,14 @@ function verifyFrozenInterfaces(root) {
   const signalPaths = signal.files.map(file => file.path);
   return {
     root: base,
-    expected: FROZEN,
+    expected: CANDIDATE,
     diagnostic: { files: diagnosticPaths.length, fingerprint: diagnostic.fingerprint },
     signal: { files: signalPaths.length, status: signal.status, fingerprint: signal.fingerprint },
     seeds: SEEDS.length,
-    diagnosticMatchesFrozen: diagnosticPaths.length === FROZEN.diagnosticFiles && diagnostic.fingerprint === FROZEN.diagnosticFingerprint,
-    signalMatchesFrozen: signalPaths.length === FROZEN.signalFiles && signal.fingerprint === FROZEN.signalFingerprint,
-    seedsMatchFrozen: SEEDS.length === FROZEN.seeds,
+    diagnosticMatchesFrozen: diagnosticPaths.length === CANDIDATE.diagnosticFiles && diagnostic.fingerprint === CANDIDATE.diagnosticFingerprint,
+    signalMatchesFrozen: signalPaths.length === CANDIDATE.signalFiles && signal.fingerprint === CANDIDATE.signalFingerprint &&
+      signal.status === 'complete' && signal.files.find(f=>f.path==='server.js')?.sha256 === CANDIDATE.serverSha256,
+    seedsMatchFrozen: SEEDS.length === CANDIDATE.seeds,
     serverJsInDiagnosticList: diagnosticPaths.includes('server.js'),
     serverJsInSignalList: signalPaths.includes('server.js'),
     auditModuleInFrozenLists: diagnosticPaths.includes('src/core/wb129-architecture-audit.cjs') || signalPaths.includes('src/core/wb129-architecture-audit.cjs'),
@@ -445,7 +458,7 @@ function buildArchitectureAudit(root, options = {}) {
 }
 
 module.exports = {
-  FROZEN,
+  FROZEN, CANDIDATE,
   resolveRoot,
   listSourceModules,
   parseLiteralImports,

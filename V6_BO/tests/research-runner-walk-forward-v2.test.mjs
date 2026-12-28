@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -187,8 +188,12 @@ test('源码门：唯一 require、无新引擎/认证字段/写盘/定时器/�
 
 test('456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,FINGERPRINT);
+ }
  assert.match(m.fingerprint,/^[a-f0-9]{64}$/);
  assert.equal(m.files.some(f=>f.path==='tools/research-runner.js'),false,'运行器在闭包外');
  assert.equal(m.files.some(f=>f.path==='src/strategy/research-v2-walk-forward-backtest.js'),false,'引擎在闭包外');

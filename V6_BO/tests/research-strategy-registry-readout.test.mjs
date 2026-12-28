@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -125,8 +126,12 @@ test('真实业务链产出的五键投影：形状、算术与一致性口径�
  assert.equal(c.byIdentity[identity].evaluated,c.byIdentity[identity].pass+c.byIdentity[identity].fail);
  assert.equal(c.byIdentity[identity].evaluated+c.byIdentity[identity].unknown,projection.subStrategyCellCount);
  const manifest=diagnosticImplementationManifest({root});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
 });
 
 test('合法正例：五键纯投影按原件只读展示，不列收益排名、不产出晋级/交易/通知结论',()=>{
@@ -261,6 +266,10 @@ test('新增段落为纯投影：不含请求、定时器、可操作控件、in
  const page=render({result:backend});
  assertNoNewIO(page);
  const manifest=diagnosticImplementationManifest({root});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
 });

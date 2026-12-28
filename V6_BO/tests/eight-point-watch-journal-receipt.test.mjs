@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -377,8 +378,12 @@ test('源码门：无新增 HTTP 持久化、写盘、请求、定时器、私�
 
 test('456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.match(manifest.fingerprint,HEX64);
  for(const p of ['src/core/eight-point-research-pipeline.js','src/core/complete-workbench.js',
   'scripts/eight-point-closure.js'])

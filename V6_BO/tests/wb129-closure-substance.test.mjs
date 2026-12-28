@@ -1,4 +1,5 @@
 'use strict';
+import versions from './versioned-source.cjs';
 // WB-129 · 长版总任务书 24 个实质核验点「原业务完成条件」专项复验。
 // 执行书第二节第5项/第三节：WB128 的 8×3=24/24 检查条件较原目标弱，不承认自动结案；
 // 不得再发明 24 个更容易过的指标，须逐项核原实质条件，未满足如实标未通过/部分完成。
@@ -178,7 +179,8 @@ test('四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四�
   const declaredServerSha = JSON.parse(fs.readFileSync(path.join(V, 'fayo-wb126-production-http-integration-20261226.json'), 'utf8'))
     .productionChain.serverJsSha256;
   assert.equal(declaredServerSha, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2', '保留 WB126 历史服务端指纹');
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3', '冻结凤凰整合版（含对齐首轮的调度回执）server.js');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), versions.CANDIDATE.serverSha256);
+  assert.equal(sha(path.join(versions.historical().root, 'server.js')), 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3', '冻结凤凰整合版（含对齐首轮的调度回执）server.js');
 });
 
 test('五、既有 wb127/wb128 只读入口与真实业务验收不回归', () => {
@@ -368,7 +370,8 @@ test('八、执行书第48行 13 个未完全闭合实质对象逐项落地，�
   const byId = Object.fromEntries(t.items.map(x => [x.id, x]));
   assert.equal(byId['SO-01'].status, '继承', '原始行情证据绑定已由真实证据确认继承');
   assert.equal(byId['SO-01'].measured.priorServerSha, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2');
-  assert.equal(byId['SO-01'].measured.candidateServerSha, 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3');
+  assert.equal(byId['SO-01'].measured.candidateServerSha, versions.CANDIDATE.serverSha256);
+  assert.equal(byId['SO-01'].measured.phoenixServerSha, 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3');
   assert.equal(byId['SO-01'].measured.serverPairVerified, true);
   assert.equal(byId['SO-02'].status, '部分完成');
   assert.equal(byId['SO-12'].status, '未通过', '完整 Linux/CI 门禁不得用 3 个测试冒充');
@@ -441,7 +444,8 @@ test('九、partitionEvidence 真实发现机制、验证依据与未预填边�
   }
   assert.equal(total, 173, '17 份 wb129 专项测试 172 通过 + runtime-chain 的 fayo-integration-http-1229.test.js 1 通过（后者由正式 HTTP 集成测试单独实测，不计入 wb129 全量 172）');
   assert.equal(d.architecture.serverJsModified, false);
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), versions.CANDIDATE.serverSha256);
+  assert.equal(sha(path.join(versions.historical().root, 'server.js')), 'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3');
 });
 
 test('十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核', () => {
@@ -504,6 +508,10 @@ test('S3-K3 requires both independent restores, the exact server and private-rea
     p => delete p.a.devices, p => delete p.a.notifications, p => p.roleProbe.viewStatus=200,
     p => p.a.devices.privateReadsDenied=2, p => p.a.devices.restorationPushCalls++,
     p => p.a.notifications.keys.added++, p => p.a.notifications.automaticRotation.pop(),
+    p => p.a.devices.restoredRoles.push('view'), p => p.a.devices.retiredCredentialDenied=false,
+    p => p.a.devices.removedPreferenceDenied=false, p => p.a.devices.ownerPreference='other',
+    p => p.a.devices.ownerWidths.pop(), p => p.a.devices.setupNoticeAttempts++,
+    p => p.a.notifications.setupCalls++, p => p.a.notifications.externalDelivery=true,
     p => p.a.notifications.views.pop(), p => p.serverSha='changed'
   ]) {
     const p=structuredClone(probe);

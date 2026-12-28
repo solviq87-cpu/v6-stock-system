@@ -36,8 +36,22 @@ test('WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正�
 
 test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）', () => {
   // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
-  const snapshots = new Set(['V6_BO/server.js', 'V6_BO/src/core/market-request-governor.js',
-    'V6_BO/src/core/market-sector-stock-linkage.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
+  // Original bytes and changed candidate files must both match their own pins.
+  const snapshots = new Map([
+    ['V6_BO/server.js', 'f3635bfa2e67858bbf8fa685d76674b31b6b94c0046312b7989de5a338049990'],
+    ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
+    ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
+    ['V6_BO/public/nova/app.js', 'a28df930c443a0a963229fb9e922e8dddf161428e68388f019e305d5a632a7ec'],
+    ['V6_BO/public/nova/market.js', 'a3cf439e5ec7e6e6c0d53c4ab7f81b0316862a325f9f7af72c729d7596cbabad'],
+    ['V6_BO/public/nova/muse-live.js', '0e54fa9b1b293f4e649e03201bbc33d710d2601027292d1645e3584a9cfb62f6'],
+    ['V6_BO/src/core/market-batch-evidence.js', '97106ed7bf54f82eed2c733ee44a0e33ee5818ceb1d255a3d8b652bade156707'],
+    ['V6_BO/src/core/stock-measurements.js', 'bc2b6b1702194213d30f8173e88433c4b9584c58b1b5346c93ae484145538e51'],
+    ['V6_BO/src/server/research-workspace-job.js', '78d5a861a256abca3377c07a6e5a4574125920a8fbd24537e0814d72c6ad550b'],
+    ['V6_BO/src/core/native-strategy-experiment.js', '4e67f9c74f6849881f5659681ab59fb9e7425d5674a5e0ddc43cf0a67c141831'],
+  ]);
+  for(const [name,digest] of snapshots){
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,name))).digest('hex'),digest,name);
+  }
   let checked = 0;
   for (const x of all) for (const e of x.evidence) {
     if (e.kind !== 'file' || !e.sha256) continue;

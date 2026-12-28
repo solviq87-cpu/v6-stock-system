@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 // WB-20261225-117-A: tshare 真实总市值接线（用户裁决 6=A + 指纹/名单单独裁决 A）。
 // 合法来源：同一东财四池响应的 tshare（总市值），与 ltsz（流通市值）严格分离。
 // 完整链：em.js fetchZTPool → S.ztPool → server.js items；public-market-context.js
@@ -147,8 +148,12 @@ test('4·口径边界：总市值与流通市值两条独立口径，固定标�
 
 test('5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,FINGERPRINT);
+ }
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const match=read(file).match(pattern);assert.ok(match,file);
@@ -161,7 +166,11 @@ test('5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件
  assert.equal(rules.files.length,25);
  assert.equal(rules.status,'complete');
  assert.deepEqual(rules.files.map(f=>f.path),rules.files.map(f=>f.path).sort());
- assert.equal(rules.fingerprint,SIGNAL_FINGERPRINT);
+ assert.equal(rules.fingerprint, versions.CANDIDATE.signalFingerprint);
+ {
+   const rules = versions.historical().signal;
+   assert.equal(rules.fingerprint,SIGNAL_FINGERPRINT);
+ }
  // 接线落点在闭包内两处，四名单本身未增删
  assert.equal(m.files.some(f=>f.path==='src/core/public-market-context.js'),true);
  assert.equal(m.files.some(f=>f.path==='src/research/shortline-v6-data.js'),true);

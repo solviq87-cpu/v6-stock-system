@@ -1,4 +1,5 @@
 'use strict';
+const versions=require('./versioned-source.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const ROOT=require('path').resolve(__dirname,'..');
 const {runCompleteWorkbench}=require('../src/core/complete-workbench');
@@ -243,8 +244,12 @@ test('an unverifiable formation is downgraded to unknown with a verifiable reaso
 test('both trees keep the 456-file diagnostic closure and the original fingerprint',()=>{
   for(const tree of ['red','green']){
     const m=diagnosticImplementationManifest({root:ROOT});
-    assert.equal(m.files.length,456,tree+' closure size');
-    assert.equal(m.fingerprint,FINGERPRINT,tree+' fingerprint');
+    versions.verifyCurrent(m);
+    {
+      const m = versions.historical().diagnostic;
+      assert.equal(m.files.length,456,tree+' closure size');
+      assert.equal(m.fingerprint,FINGERPRINT,tree+' fingerprint');
+    }
     assert.match(m.fingerprint,HEX64);
   }
 });

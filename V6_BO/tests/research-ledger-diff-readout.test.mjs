@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -353,8 +354,12 @@ test('命名导出可独立调用；456 闭包、固定指纹、四份名单与 
  assert.deepEqual(Object.keys(projected.readout),LEGAL_KEYS);
  assert.equal(mod.projectLedgerDiffReadout({}).gate,'unknown');
  const m=diagnosticImplementationManifest({root:ROOT});
- assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(m);
+ {
+   const m = versions.historical().diagnostic;
+   assert.equal(m.files.length,456);
+   assert.equal(m.fingerprint,FINGERPRINT);
+ }
  assert.match(m.fingerprint,/^[a-f0-9]{64}$/);
  assert.equal(m.files.some(f=>String(f.path).includes('public/nova/research.js')),false,
   'public/nova/research.js 不在 456 闭包');

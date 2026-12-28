@@ -1,0 +1,139 @@
+'use strict';
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {execFileSync}=require('node:child_process');
+const versions=require('./versioned-source.cjs');
+const audit=require('../src/core/wb129-architecture-audit.cjs');
+const root=path.dirname(versions.current);
+const ci=path.join(root,'docs/validation/fayo-1151-evidence/ci');
+function reviewed(file,pin){
+ const bytes=fs.readFileSync(path.join(ci,'dual-version',file));
+ assert.equal(versions.sha(bytes),pin,file);
+ return JSON.parse(bytes);
+}
+function index({diagnostic,signal}){
+ const result=new Map();
+ for(const f of [...diagnostic.files,...signal.files]){
+  if(result.has(f.path))assert.equal(result.get(f.path),f.sha256,f.path);
+  result.set(f.path,f.sha256);
+ }
+ return result;
+}
+test('each of the 41 failed source checks is traced to its original location and assertion',()=>{
+ const rows=reviewed('failures.json','9414b24e10780e4b6b7cccd7cbab3422cb5936cb244f4f03f8a3b2155196296d');
+ const before=JSON.parse(fs.readFileSync(path.join(ci,'bdb2037d','exact.json'))).failures;
+ assert.equal(rows.length,41);
+ assert.equal(new Set(rows.map(r=>r[0])).size,41);
+ assert.equal(before.length,44);
+ const expected={'诊断依赖数量':'456','诊断依赖摘要':audit.FROZEN.diagnosticFingerprint,
+  '信号源摘要':audit.FROZEN.signalFingerprint,'服务文件摘要':versions.previousServer};
+ const tally={};
+ for(const [location,kind,old,actual] of rows){
+  const f=before.find(f=>f.file===location);
+  assert.equal(f.contract,kind);assert.equal(String(f.expected),old);
+  assert.equal(old,expected[kind]);assert.notEqual(actual,old);
+  tally[kind]=(tally[kind]||0)+1;
+  const [file,line]=location.split(':');
+  const original=versions.git(['show','0c4d18209584cd9d40b8a375fa8b36f080a88438:V6_BO/tests/'+file]).toString();
+  assert.ok(original.split('\n')[Number(line)-1].includes(f.title),location);
+  assert.ok(fs.readFileSync(path.join(__dirname,file),'utf8').includes(f.title),location);
+ }
+ assert.deepEqual(tally,{'诊断依赖数量':30,'诊断依赖摘要':3,'信号源摘要':5,'服务文件摘要':3});
+});
+test('the reviewed delta is exhaustive, including removed, added and overlapping files',()=>{
+ const source=versions.historical(),candidate=versions.verifyCurrent();
+ const old=index(source),live=index(candidate);
+ const rows=reviewed('review.json','c06372f58b087852e83be68c7685c7dcb5049b7a9de92b24fb4bb515f7d73fa5');
+ assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+ for(const [file,from,to,reason] of rows){
+  assert.ok(reason.trim().length>6,file);
+  assert.equal(old.get(file)??null,from,file);assert.notEqual(from,to,file);
+  if(to===null)old.delete(file);else old.set(file,to);
+ }
+ assert.deepEqual(old,live);
+ for(const [file,digest] of live){
+  const name=path.join(versions.current,file);
+  assert.ok(fs.lstatSync(name).isFile());
+  assert.equal(versions.sha(fs.readFileSync(name)),digest,file);
+ }
+ const previous=audit.verifyFrozenInterfaces(source.root);
+ assert.equal(previous.diagnosticMatchesFrozen,false);
+ assert.equal(previous.signalMatchesFrozen,false);
+ assert.deepEqual(source.signal.files.map(f=>f.path),candidate.signal.files.map(f=>f.path));
+});
+test('real file mutations invalidate the right manifests, including same-size changes and dependency expansion',t=>{
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-source-mutation-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const inputs=index(versions.verifyCurrent());
+ for(const name of inputs.keys()){
+  fs.mkdirSync(path.dirname(path.join(temp,name)),{recursive:true});
+  fs.copyFileSync(path.join(versions.current,name),path.join(temp,name));
+ }
+ function expect(d,s){
+  const result=audit.verifyFrozenInterfaces(temp);
+  assert.equal(result.diagnosticMatchesFrozen,d);
+  assert.equal(result.signalMatchesFrozen,s);
+ }
+ expect(true,true);
+ for(const [name,d,s] of [['server.js',true,false],['myrules.js',false,false],['src/core/factor-capture-provenance.js',false,true]]){
+  const p=path.join(temp,name),bytes=fs.readFileSync(p),modified=Buffer.from(bytes);
+  modified[0]^=1;fs.writeFileSync(p,modified);expect(d,s);
+  fs.writeFileSync(p,bytes);expect(true,true);
+ }
+ fs.writeFileSync(path.join(temp,'unreviewed.js'),"'use strict';\n");
+ fs.appendFileSync(path.join(temp,'analysis.js'),"\nrequire('./unreviewed');\n");
+ assert.equal(audit.verifyFrozenInterfaces(temp).diagnostic.files,versions.CANDIDATE.diagnosticFiles+1);
+ expect(false,false);
+ fs.unlinkSync(path.join(temp,'server.js'));expect(false,false);
+ assert.equal(audit.verifyFrozenInterfaces(temp).signal.status,'partial');
+});
+test('the archived and current recovery pairs are individually content-pinned and server-bound',()=>{
+ const pairs=[
+  ['../../fayo-1151-browser',versions.previousServer,
+   '78a0ecca0ee76aa50b6c6a5ab50b5fd648eefef08a497606d790c09594f49d91','7a42646231e5997a7976298bb87dcfb03df6320de4edf21308a66539acb66b9b'],
+  [versions.CANDIDATE.serverSha256.slice(0,8),versions.CANDIDATE.serverSha256,
+   'e2ebf998862ebfb35b55a818d4195854d9cc9b1464a66672ae15788de69fa5ab','46348ab4cff70fe7519a900065f7f679f6a0bd7ff93de8b03a84dec6209e8c05']
+ ];
+ for(const [dir,server,...hashes] of pairs){
+  for(const [i,file]of ['devices.json','notifications.json'].entries()){
+   const bytes=fs.readFileSync(path.join(ci,dir,file));
+   assert.equal(versions.sha(bytes),hashes[i]);assert.equal(JSON.parse(bytes).serverSha256,server);
+  }
+ }
+});
+test('the integrated DTL source checkpoint rejects swapped audits, older files, modified archives and wrong unpacked bytes',()=>{
+ const program=`
+from pathlib import Path
+import hashlib, gzip, json, runpy
+from unittest.mock import patch
+d=Path('V6_BO/docs/validation/digital-twin-20261211')
+previous=runpy.run_path(str(d/'check_acceptance_80.py'))['integration_predecessor']
+folder=d/'source-continuity-1151-integration'
+manifest=folder/'manifest.json'
+rows=json.loads(manifest.read_bytes())
+read=Path.read_bytes
+unpack=gzip.decompress
+for name,row in rows.items():
+    raw=Path(name).read_bytes()
+    archive=folder/(Path(name).name+'.gz')
+    for audit in row['audits']:
+        old=previous(name,raw,audit)
+        assert hashlib.sha256(old).hexdigest()==row['base']
+        def reject(data,identity):
+            try:previous(name,data,identity)
+            except ValueError:return
+            raise AssertionError(name)
+        reject(raw+b' ',audit)
+        reject(old,audit)
+        reject(raw,'0'*64)
+        for target in (manifest,archive):
+            with patch.object(Path,'read_bytes',lambda p:read(p)+(b' ' if p==target.resolve() else b'')):
+                reject(raw,audit)
+        with patch.object(gzip,'decompress',lambda b:unpack(b)+b' '):
+            reject(raw,audit)
+print(len(rows))
+`;
+ const out=execFileSync(process.env.V6_NATIVE_PYTHON||'python3',['-I','-B','-c',program],{cwd:root,encoding:'utf8'});
+ assert.equal(Number(out),4);
+});

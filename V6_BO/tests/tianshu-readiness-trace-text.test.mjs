@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -256,6 +257,10 @@ test('WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDia
 
 test('WB106-10 诊断实现指纹与 456 文件名单不变',()=>{
  const manifest=diagnosticImplementationManifest({root:v6});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
 });

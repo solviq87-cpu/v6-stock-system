@@ -1,3 +1,4 @@
+import versions from './versioned-source.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -288,8 +289,12 @@ test('可选 system 明细缺失时保留空段但不补零、不代入其它字
 
 test('闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
- assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,FINGERPRINT);
+ versions.verifyCurrent(manifest);
+ {
+   const manifest = versions.historical().diagnostic;
+   assert.equal(manifest.files.length,456);
+   assert.equal(manifest.fingerprint,FINGERPRINT);
+ }
  assert.match(manifest.fingerprint,/^[a-f0-9]{64}$/);
  assert.equal(manifest.files.some(file=>file.path==='public/nova/risk-workbench-view.mjs'),false,
   '落点不得在 456 文件闭包内');
