@@ -51,27 +51,45 @@ function subConditions(sub,ev,registered){
 }
 // Registration can have an earlier cutoff than the retrospective daily
 // evaluator. Only the actual inputs of this program can attest its pass.
-function visibleReceipt(value,cutoff){
- if(Array.isArray(value))return value.every(x=>visibleReceipt(x,cutoff));
- if(!value||typeof value!=='object')return true;
- return [value,value.quality,value.feed,value.feed?.quality,value.sourceReceipt].every(layer=>{
+function inSignalWindow(layer,cutoff){
+ for(const k of ['asOf','decisionAt','revisedAt','capturedAt','publishedAt','generatedAt',
+   'firstObservedAt','priceKnownAt','amountKnownAt','quoteAt']){
+  if(layer[k]==null)continue;
+  const at=researchInstant(layer[k]);if(at===null||at>cutoff)return false;
+ }
+ // validUntil includes the last usable instant. expiresAt is the first
+ // expired instant, as for the native daily bar. Neither can extend the other.
+ for(const k of ['validUntil','expiresAt']){
+  if(layer[k]==null)continue;
+  const end=researchInstant(layer[k]);
+  if(end===null||(k==='expiresAt'?end<=cutoff:end<cutoff))return false;
+ }
+ return true;
+}
+function visibleReceipt(value,cutoff,nested=false){
+ let visited=0;
+ function inspect(layer,depth=0){
   if(!layer||typeof layer!=='object')return true;
-  if(!contextVisible(layer,cutoff)||marketEvidenceAdverse(layer,{historical:true})||layer.partial===true||
-     ['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|invalid|unfinished)$/i.test(layer[k])))return false;
-  return ['revisedAt','capturedAt','publishedAt','generatedAt','firstObservedAt','quoteAt'].every(k=>{
-   if(layer[k]==null)return true;
-   const at=researchInstant(layer[k]);return at!==null&&at<=cutoff;
-  });
- });
+  if(++visited>20000||depth>12)return false;
+  if(Array.isArray(layer))return layer.every(x=>inspect(x,depth+1));
+  if(!contextVisible(layer,cutoff)||!inSignalWindow(layer,cutoff)||
+    marketEvidenceAdverse(layer,{historical:true})||layer.partial===true||
+    ['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|invalid|unfinished)$/i.test(layer[k])))return false;
+  // A shared snapshot includes other strategies. Only enter a complete
+  // subtree when it belongs to the program under review.
+  const children=nested?Object.values(layer):[layer.quality,layer.feed,layer.sourceReceipt];
+  return children.every(x=>inspect(x,depth+1));
+ }
+ return inspect(value);
 }
 function visibleProgram(id,original,cutoff){
  if(!original)return false;
  const ctx=original.context;
- if(id==='python')return [original.python,original.python?.rounds].every(x=>visibleReceipt(x,cutoff));
+ if(id==='python')return visibleReceipt(original.python,cutoff,true);
  if(!visibleReceipt(ctx,cutoff))return false;
  const rows=id==='gpt'?[ctx.gptSnapshot,ctx.market]:id==='bazi'?[ctx.fundDays,ctx.sectorInfo]:
-  [ctx.fourteenEvidence,ctx.sector,ctx.auction,ctx.profitRatio,...Object.values(ctx.fourteenEvidence||{})];
- return rows.every(x=>visibleReceipt(x,cutoff));
+  [ctx.fourteenEvidence,ctx.sector,ctx.auction,ctx.profitRatio];
+ return rows.every(x=>visibleReceipt(x,cutoff,true));
 }
 // Use the signal session only. A later entry gate or an actual paper fill is
 // neither necessary nor sufficient for a research match. Do not reclassify
@@ -79,7 +97,11 @@ function visibleProgram(id,original,cutoff){
 function securityAt(history,reg,stock,bar,symbol,date,quoteAt,cutoff){
  const {barVisibleAt}=require('./native-strategy-daily-runner');
  const state=k=>bar[k]===undefined?stock[k]:bar[k];
- return visibleReceipt(bar,cutoff)&&[history,stock,bar].every(row=>!marketEvidenceAdverse(row,{historical:true}))&&
+ // history.asOf is the valuation date of the entire series. Do not
+ // reinterpret it as a timestamp for every individual historical session.
+ return inSignalWindow({decisionAt:history.decisionAt,validUntil:history.validUntil,expiresAt:history.expiresAt},cutoff)&&
+  [history.quality,history.feed,history.sourceReceipt,stock,bar].every(x=>visibleReceipt(x,cutoff))&&
+  [history,stock,bar].every(row=>!marketEvidenceAdverse(row,{historical:true}))&&
   [undefined,false].includes(state('isST'))&&[undefined,false].includes(state('suspended'))&&
   [undefined,true].includes(state('tradable'))&&
   (bar.quoteAt==null||quoteAt!==null&&quoteAt>=Date.parse(date+'T00:00:00+08:00')&&quoteAt<=cutoff)&&

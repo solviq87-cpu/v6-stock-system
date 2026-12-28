@@ -162,3 +162,72 @@ test('SYS42 the original cutoff rejects late or revoked factor receipts without 
  assert.equal(read(events,last,Date.now()).signals.length,0);
  assert.equal(read(events,day,Date.now()).signals.length,7);
 });
+
+test('SYS42 STR08 freeze global and per-program source clocks before recording original historical hits',t=>{
+ const end=at(day,'23:59:59.999'),future=new Date(end+1).toISOString();
+ const cases=[
+  ['bar',({bars})=>bars[68],0],
+  ['snapshot',(_,s)=>s,0],
+  ['fourteen',(_,s)=>s.fourteenEvidence,6],
+  ['fourteen-sector',(_,s)=>s.fourteenEvidence.sector,6],
+  ['GPT',(_,s)=>s.gptSnapshot,1],
+  ['GPT market',(_,s)=>s.market,1]
+ ];
+ for(const [label,target,expected]of cases){
+  for(const patch of [{asOf:future},{decisionAt:end+1},{validUntil:end-1},{expiresAt:end},
+   {sourceReceipt:{quality:{validUntil:end-1}}}]){
+   const f=input(t),s=f.options.snapshots[symbol+'/'+day];
+   Object.assign(target(f,s),patch);
+   const events=f.execute(),r=read(events,day,events.at(-1).recordedAt);
+   const why=label+JSON.stringify(patch);
+   assert.equal(r.signals.length,expected,why);
+   assert.equal(r.signals.some(x=>x.strategyId==='fourteen'),expected===1,why);
+   assert.equal(r.signals.some(x=>x.strategyId==='gpt'),expected===6,why);
+   assert.equal(read(events,last,Date.now()).signals.length,6,why);
+   assert.deepEqual(S.readEvents(f.root),events);
+  }
+ }
+ const f=input(t),s=f.options.snapshots[symbol+'/'+day];
+ for(const [,target]of cases)Object.assign(target(f,s),{
+  asOf:day+'T15:00:00+08:00',decisionAt:new Date(at(day)).toISOString(),validUntil:end,expiresAt:end+1});
+ assert.equal(read(f.execute(),day,Date.now()).signals.length,7);
+});
+test('SYS42 STR08 registration cutoff, earlier bound and separate Python evidence remain independent',t=>{
+ const f=input(t),cut=at(last,'15:10:00');
+ const context=f.options.snapshots[symbol+'/'+last];
+ context.market.sourceReceipt={expiresAt:cut+10,validUntil:cut};
+ assert.equal(read(f.execute(),last,Date.now()).signals.length,6);
+ const bad=input(t),market=bad.options.snapshots[symbol+'/'+last].market;
+ market.sourceReceipt={validUntil:cut+20,quality:{expiresAt:cut}};
+ const events=bad.execute();
+ assert.equal(read(events,last,Date.now()).signals.length,0);
+ assert.equal(read(events,day,Date.now()).signals.length,7);
+ const py=input(t);
+ py.options.pythonEvidence=Object.fromEntries(dates.map(date=>[symbol+'/'+date,{
+  symbol,date,observedThrough:date,evaluatorVersion:'python-native/isolated-v1',provenance:'python-runtime:isolated-fixture',
+  rounds:[1,2,3].map(round=>({round,observedThrough:date,verdict:date===day?'pass':'fail',reason:'原轮次'+round}))
+ }]));
+ py.options.pythonEvidence[symbol+'/'+day].rounds[1].decisionAt=at(last);
+ const signals=read(py.execute(),day,Date.now()).signals;
+ assert.equal(signals.length,7);assert.ok(!signals.some(x=>x.strategyId==='python'));
+});
+test('SYS42 STR08 valuation date, shared price eligibility and individual strategy cutoffs have distinct scopes',t=>{
+ const end=at(day,'23:59:59.999');
+ const global=input(t);global.history.validUntil=end;
+ const first=global.execute();
+ assert.equal(read(first,day,Date.now()).signals.length,7);
+ assert.equal(read(first,last,Date.now()).signals.length,0);
+ const ticker=input(t);ticker.history.stocks[0].sourceReceipt={quality:{asOf:end+1}};
+ const second=ticker.execute();
+ assert.equal(read(second,day,Date.now()).signals.length,0);
+ assert.equal(read(second,last,Date.now()).signals.length,6);
+ const f=input(t),s=f.options.snapshots[symbol+'/'+day];
+ f.bars.forEach((bar,i)=>{
+  const close=10+i*.02+(i%2?-.06:.06);
+  Object.assign(bar,{open:close-.02,close,low:close-.2,high:close+.02,volume:i%2?10000:15000});
+ });
+ Object.assign(s,{mainInflow:1e8,sectorInfo:{secZT:8,streak:4,leaderPct:7,sourceReceipt:{validUntil:end-1}}});
+ const signals=read(f.execute(),day,Date.now()).signals;
+ assert.ok(!signals.some(x=>x.strategyId==='bazi'));
+ assert.ok(signals.some(x=>x.strategyId==='gpt'));
+});
