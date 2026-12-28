@@ -229,7 +229,7 @@ def observation_predecessor(path, raw, audit_sha):
     # before traversing the immutable integration and calendar checkpoints.
     directory = HERE / 'source-continuity-1151-observation'
     manifest = (directory / 'manifest.json').read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != 'a816c8e9a408d2740cd43e825f536d18ae0cb3b787d72171f71938f277659b7e':
+    if hashlib.sha256(manifest).hexdigest() != '7b844e12c2c16ec365367df30ae1a4344c5993521d130795250c61948d1bccc7':
         raise ValueError('DTL observed source manifest changed')
     for row in reversed(json.loads(manifest)[path]):
         if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:

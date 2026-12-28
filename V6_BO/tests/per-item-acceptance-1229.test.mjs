@@ -39,10 +39,10 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   // Original bytes and changed candidate files must both match their own pins.
   const snapshots = new Map([
     ['V6_BO/src/core/daily-pick-review.js', '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b'],
-    ['V6_BO/server.js', 'a532beff55c23da277d9e72bb3887d5e2d1c017ae0f32677b9297474da37fff0'],
+    ['V6_BO/server.js', '2c303519b410b3b5079dcd6ce516ebf2e3e5ba46db215ea15deb7dc5612af5d6'],
     ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
-    ['V6_BO/public/nova/app.js', 'a28df930c443a0a963229fb9e922e8dddf161428e68388f019e305d5a632a7ec'],
+    ['V6_BO/public/nova/app.js', 'f1dafb61613a830e78f9bfc8b78765a95620235c4eb561f39772039cfea65be0'],
     ['V6_BO/public/nova/market.js', 'df4ee851c3f569f4985ec0c37f3becad5c40007bec0ff7cc70f453b083ab7cac'],
     ['V6_BO/public/nova/muse-live.js', 'b58d07c9436258a4032576c7beee21acd5fc6e4a2c1150db1ca6da67a9f817b5'],
     ['V6_BO/src/core/market-batch-evidence.js', '03f3d681d91251ff106c1ee4dfce0c99c2e073ccfb6e675a7f8a3fcd6621b10d'],

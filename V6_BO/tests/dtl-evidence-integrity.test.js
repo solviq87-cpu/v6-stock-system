@@ -97,10 +97,13 @@ observed=folder/'source-continuity-1151-observation'
 history=json.loads((observed/'manifest.json').read_bytes())
 assert set(history)=={name}
 links=history[name]
-assert len(links)==1 and links[0]['base']=='b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed'
-assert links[-1]['candidate']=='f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2'
+assert len(links)==2 and links[0]['base']=='b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed'
+assert links[0]['candidate']=='f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2'
+assert links[-1]['candidate']=='f951652c6245c5b8534c581c9a7e01c64dca11982e89458359f7d01b51575b40'
 assert links[0]['source']=='bf4e25982794cfa68e1776142f69df6786b40b49'
-assert links[-1]['candidateSource']=='31d5adaf82bd3532858128062ee3e64e5dc90465'
+assert links[0]['candidateSource']=='31d5adaf82bd3532858128062ee3e64e5dc90465'
+assert links[-1]['candidateSource']=='6f2c8d56fb290245df0debb89eacb670701cc746'
+assert links[1]['base']==links[0]['candidate'] and links[1]['source']==links[0]['candidateSource']
 source=live
 for index,item in reversed(list(enumerate(links))):
     assert item['audits']==row['audits']
