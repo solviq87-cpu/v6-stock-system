@@ -1845,6 +1845,52 @@
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
       ]
     },
+    "R16": {
+      "原验收标准": "R16 多策略共振增强 · Radar→原24项对应（高级/详情按需展开）",
+      "原条件定位": "FAYO.xlsx Radar + Muse迁移",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "9 股 17 份互异原件。两端展示的 2 份原件相同。每份内涨停观察与原生涨停同版本、同来源、同价、同时点，不作两份独立策略共振。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-family203.json",
+        "V6_BO/src/core/multi-strategy-engine.js"
+      ],
+      "仍缺条件": "独立策略实际重合时的原回执和增强依据，不复计同一家族。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "R23": {
+      "原验收标准": "R23 全系统回归 · Radar→原24项对应（高级/详情按需展开）",
+      "原条件定位": "FAYO.xlsx Radar + Muse迁移",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "继承 12 月 23 日 215 份文件、9 股，4 股 7 次转移，两端展示一致；原涨停路径为未验证。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-transition221.json",
+        "V6_BO/src/core/radar-scan-readout.js"
+      ],
+      "仍缺条件": "含原涨停链的实际全程及异常恢复，沿用已核转移。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
     "REVIEW04": {
       "原验收标准": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
       "原条件定位": "Muse冻结对应表·13复盘",
@@ -2184,6 +2230,33 @@
         "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
       ]
     },
+    "MD06": {
+      "原验收标准": "按滚动质量动态调整优先级并留痕",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "4 项原调序记录均为样本不足。12 月 22 日重点层最后窗口 18 批，东财 1512 席中 1344 未发、168 不可用。腾讯 1511 席窗内、1 席收时过期。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-1151-evidence/direct/governor.sh",
+        "docs/validation/fayo-1151-evidence/direct/governor.tap.gz",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-focus-route.json",
+        "docs/validation/fayo-1149-focus-comparison.json",
+        "V6_BO/src/core/quote-source-window-quality.js",
+        "docs/validation/fayo-1149-focus-order.json"
+      ],
+      "仍缺条件": "须有按原规则可比较的主备同样本调序及恢复。不可把未发请求当作主源失败。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
     "MD07": {
       "原验收标准": "主备切换不接受更旧值",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -2241,6 +2314,33 @@
       "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
       "复核": [
         "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "独立校验源确认价格，隔离同上游",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+          "实测": "旧档 600519 腾讯及新浪同刻为 1500 元，接收源龄分别 4373、4753 毫秒，东财 302 已拒。两路同价仍无上游独立凭据。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/direct/verify.py",
+            "docs/validation/fayo-1151-evidence/direct/verified.json",
+            "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+            "docs/validation/fayo-1151-evidence/direct/trials.json",
+            "docs/validation/fayo-1151-evidence/study/study-local.json",
+            "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+            "docs/validation/fayo-1149-focus-comparison.json",
+            "docs/validation/fayo-1149-close-flow-conflict.json",
+            "docs/validation/workbuddy-md08-session-evidence-hardening-20261223.json",
+            "V6_BO/src/core/data-source-lineage.js"
+          ],
+          "仍缺条件": "获准的独立上游及同股原时点实证。",
+          "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+          "复核": [
+            "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+            "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+          ]
+        }
       ]
     },
     "MD10": {
@@ -2492,6 +2592,32 @@
         }
       ]
     },
+    "MD18": {
+      "原验收标准": "全市场历史日线补齐及交易日连续性",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "按 3 个历史提交复核。原请求 2987，2658 条可算、1 条无效。修正后 2659，仍缺 328。原当夜独立复算 2653 条，与次日不同，保留各自时点。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/commit/8728b420df457620276ed3c3d614f5c039fe5782",
+        "https://github.com/solviq87-cpu/v6-stock-system/commit/f2e3b7ea0b065d0b5ad821faf1c87215064e6911",
+        "https://github.com/solviq87-cpu/v6-stock-system/commit/742b73585532bca8f3789021f78191c247f326a2",
+        "docs/validation/fayo-1149-history242.json",
+        "docs/validation/fayo-1149-amount243.json"
+      ],
+      "仍缺条件": "名册逐股所需历史和有效交易日连续性，次新股按实际上市期另列。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
     "MD21": {
       "原验收标准": "股手单位及科创板原始成交量精度",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -2573,6 +2699,33 @@
       "复核": [
         "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
         "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "流通盘时点与换手率独立复算",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+          "实测": "原北交所 360 只，350 匹配。按手转股与原流通股本用十进制复算 10 个差异均仍存在。12 月 23 日深北 7 批 22841 行可算，2119 个差异中 1408 个微差。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/direct/verify.py",
+            "docs/validation/fayo-1151-evidence/direct/verified.json",
+            "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+            "docs/validation/fayo-1151-evidence/direct/trials.json",
+            "docs/validation/fayo-1151-evidence/study/study-local.json",
+            "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+            "docs/validation/fayo-1149-bse-turnover.json",
+            "docs/validation/fayo-1149-turnover-rollover.json",
+            "V6_BO/src/core/stock-measurements.js",
+            "docs/validation/fayo-1149-turnover222.json"
+          ],
+          "仍缺条件": "真实流通盘分母及生效时点、沪市覆盖与微差归因。",
+          "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+          "复核": [
+            "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+            "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+          ]
+        }
       ]
     },
     "MD30": {
@@ -2594,6 +2747,32 @@
       "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
       "复核": [
         "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
+      ]
+    },
+    "SYS06": {
+      "原验收标准": "逐次冻结信号命中、排除、风险及通知原始判据",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "17 股 694 条雷达原件双进程合计 694 份新增、694 份复用，逐份相同。另一轮十四条件 59 个候选中 58 缺输入、1 未判、无已报告信号。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-rule224.json",
+        "docs/validation/fayo-1149-transition221.json",
+        "V6_BO/src/core/forward-signal-observer.js",
+        "docs/validation/fayo-1149-mix208.json",
+        "docs/validation/fayo-1149-signal235.json"
+      ],
+      "仍缺条件": "其他信号的原命中、排除、风险、通知逐次证据。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
       ]
     },
     "SYS29": {
@@ -2724,6 +2903,28 @@
         "bash docs/validation/fayo-1151-evidence/study/replay.sh <本地空目录>"
       ]
     },
+    "SYS42": {
+      "原验收标准": "统一命中库跨日全策略游标与跨快照拒绝",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "12 月 21 和 22 日六条件 370 个命中、37 页。同内容重启可读，旧写入拒绝、跨日与重启旧游标均为快照改变。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-match249.json"
+      ],
+      "仍缺条件": "原证据声明只含六条件，未覆盖所有策略。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
     "SYS49": {
       "原验收标准": "完整回归隔离重跑与超时归因",
       "原条件定位": "架构13项、恢复、复用审查及遗留",
@@ -2816,6 +3017,74 @@
             "bash docs/validation/fayo-1151-evidence/ci/port-check.sh"
           ]
         }
+      ]
+    },
+    "STR01": {
+      "原验收标准": "命中准确性 · 按原条件独立复算命中及排除，核对误判漏判。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "原 2652 只独算与修正后 2653 只分开。后者六条件逐一核算命中、排除、未知之和，原发表名单差异 0，命中 330，2 个视口各 282 处排名核对。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-decimal209.json",
+        "V6_BO/scripts/verify-1149-scan-decimal.py",
+        "docs/validation/fayo-1149-amount243.json"
+      ],
+      "仍缺条件": "其余原策略的当时输入及遗漏与排除逐条回验，保留历史样本适用范围。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "STR04": {
+      "原验收标准": "市场分层 · 分别核对不同市场环境的样本、收益及风险。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "样本内指数涨 40 日、跌 32 日，样本外涨 22 日、跌 23 日。各层均为 0 个已成熟信号。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-gap-closure-20261225.json",
+        "docs/validation/fayo-1149-strategy-scope.json"
+      ],
+      "仍缺条件": "各层实际信号和到期收益、成本、风险，当前无均值。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "STR05": {
+      "原验收标准": "多策略共振 · 用同一可比样本对照单策略，共振是否带来真实增益。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "样本内 146、样本外 90 次候选均为判定未知，无可比决策。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-gap-closure-20261225.json",
+        "docs/validation/fayo-1149-strategy-scope.json"
+      ],
+      "仍缺条件": "同样本单策略与共振的可比真实决策和回报。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
       ]
     },
     "STR06": {
@@ -2924,6 +3193,123 @@
           "适用范围": "同一批真实日线历史回放。四个读端的分母重叠，整日缺失为受控反例。",
           "复核": null
         }
+      ]
+    },
+    "STR10": {
+      "原验收标准": "参数过拟合 · 冻结参数版本，记录试验与选择过程，禁止为历史成绩改阈值。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "重算 24 股 109 日、114 份留账及 5 次检查的候选摘要。单一因子包、版本指针、留出期次序和检查点预算一致，原账未改权重、未晋级。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb122-real-market-input-20261225.json",
+        "docs/validation/fayo-wb123-gap-closure-20261225.json",
+        "docs/validation/fayo-1149-strategy-scope.json"
+      ],
+      "仍缺条件": "当时形成的真实选择和试验过程、独立成熟成本及失败案例。历史重放不充作事前登记。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "STR13": {
+      "原验收标准": "失效与预警 · 检验绩效衰减和风险预警，真实历史独立验证前不得自动晋级或改策略。",
+      "原条件定位": "策略真实性与有效性13项",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "重算 24 股 109 日，影子因子按日记录衰减或反向原因 195 次。全部未晋级。旧冷恢复档内 113 个不可比相邻变化在四种读取视图均为未知。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb122-real-market-input-20261225.json",
+        "docs/validation/fayo-wb123-gap-closure-20261225.json",
+        "docs/validation/fayo-1149-strategy-scope.json"
+      ],
+      "仍缺条件": "真实策略绩效衰减预警及效果，影子因子告警不可替代。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "EV04": {
+      "原验收标准": "全策略选股清单独立重算，抽核遗漏及排除",
+      "原条件定位": "逐项证据及独立正确性验证",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "原 2652 只独算与修正后 2653 只分开。后者六条件逐一核算命中、排除、未知之和，原发表名单差异 0，命中 330，2 个视口各 282 处排名核对。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-turnover-roster.json",
+        "docs/validation/fayo-1149-decimal209.json",
+        "V6_BO/src/core/strategy-engine.js",
+        "docs/validation/fayo-1149-amount243.json"
+      ],
+      "仍缺条件": "其余原策略的当时输入及遗漏与排除逐条回验，保留历史样本适用范围。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "EV06": {
+      "原验收标准": "复盘结论和图表逐值回查当时原始记录",
+      "原条件定位": "逐项证据及独立正确性验证",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "原双端 3 股各 60 根、82 个区间逐值对照相同，两端错图拒绝和重试回执完整。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-chart-marks.json",
+        "docs/validation/fayo-1149-chart-retry.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "仍缺条件": "其他复盘结论和图表同批原始值与可知时间。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "EV11": {
+      "原验收标准": "异动3006候选的批次与汇总时效核对",
+      "原条件定位": "逐项证据及独立正确性验证",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "move257 明示受控输入，23 例仅证明原轨迹显示、到期撤回和历史保留。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-move257.json"
+      ],
+      "仍缺条件": "原 3006 名单与同轮源时点、接收、判定和发布，不能用其他轮替代。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
       ]
     },
     "UI02": {
@@ -3107,6 +3493,29 @@
             "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
           ]
         }
+      ]
+    },
+    "SYS50": {
+      "原验收标准": "逐模块核对历史、原实现、调用路径和测试，判别复用、接线、缺陷、重复及确缺",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "复核历史登记 141 路径、22 模块和 138 个原导出，22 个文件当前均在。重新核查不改 B 线既有签收。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/direct/verify.py",
+        "docs/validation/fayo-1151-evidence/direct/verified.json",
+        "docs/validation/fayo-1151-evidence/direct/trials.cjs",
+        "docs/validation/fayo-1151-evidence/direct/trials.json",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-wb123-per-item-acceptance-20261225.json",
+        "docs/validation/fayo-1149-retention223.json",
+        "docs/validation/fayo-168-20261217/reuse.csv"
+      ],
+      "仍缺条件": "原号已由 B 线签收。静态对照不扩大到全部业务能力。",
+      "适用范围": "复用原证据，按原编号独立复算与交叉核对。历史角色仅说明取证时的环境，不授予旧权限。未接生产，未在本批新增正式签收。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
+        "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
       ]
     }
   }

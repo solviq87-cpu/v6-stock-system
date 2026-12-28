@@ -1,0 +1,1897 @@
+{
+  "scope": "Historical replay of public WB122 bars. No independent prospective trial, live proof, strategy change or selection approval.",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "engine": "6a567a42c27c33571f37531c43c427fa27ff499bec10defdc0969b6f7cb61dc4",
+  "symbols": 24,
+  "days": 109,
+  "factors": 5,
+  "first": "2026-07-20",
+  "last": "2026-12-25",
+  "pack": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+  "entries": 114,
+  "checked": [
+    {
+      "fingerprint": "fe692d8bb4ac737d0c724e12e69ece78adfcaacc1eb5ebf84dbcac39895db9e8",
+      "day": "2026-08-17",
+      "holdout": [
+        "2026-08-11",
+        "2026-08-12",
+        "2026-08-13",
+        "2026-08-14",
+        "2026-08-17"
+      ],
+      "trialNumber": 1,
+      "status": "consumed",
+      "candidateFingerprint": "e3fad0f09d56b943babc1acc29c20f7377a56264021970a1f019ebe6fa775e0e"
+    },
+    {
+      "fingerprint": "27fa64b85df15f857c77c50ce02700880d360961b5033408095313339f6dcbcb",
+      "day": "2026-09-10",
+      "holdout": [
+        "2026-09-04",
+        "2026-09-07",
+        "2026-09-08",
+        "2026-09-09",
+        "2026-09-10"
+      ],
+      "trialNumber": 2,
+      "status": "consumed",
+      "candidateFingerprint": "639cb627b86e13209f648235686f14a863be2fb4bb1d858b1f5348492b5c36ad"
+    },
+    {
+      "fingerprint": "38a2556a485e7b58d99c1ba57e9dc99896106c2a7f749eed9736002ffade23d9",
+      "day": "2026-10-14",
+      "holdout": [
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14"
+      ],
+      "trialNumber": 3,
+      "status": "consumed",
+      "candidateFingerprint": "f72fb02603056328c71c5a2476869240b1b34edc697db4914a2172f9789dfd21"
+    },
+    {
+      "fingerprint": "5c0d34d2fd910763bc29abcdad4d57381d1141cf56255e0e2ef3d87207af2294",
+      "day": "2026-11-09",
+      "holdout": [
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09"
+      ],
+      "trialNumber": 4,
+      "status": "consumed",
+      "candidateFingerprint": "70cb86bc8321fadf1b006f20ca45e9418b59418278eef860d3a25dcc0f5d2f57"
+    },
+    {
+      "fingerprint": "1250ae1ca60fd13e25f24fdab89433a04bc9f03744644be483380929b5060476",
+      "day": "2026-12-03",
+      "holdout": [
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03"
+      ],
+      "trialNumber": 5,
+      "status": "consumed",
+      "candidateFingerprint": "b7cff1931537e67500802c989b7231e0e78b253adbba5bcb14dd7d8b1e2cedea"
+    }
+  ],
+  "budget": {
+    "maxTrials": 6,
+    "windowDays": 90,
+    "usedTrials": 5,
+    "remainingTrials": 1,
+    "status": "budget-available",
+    "forcedToExhaust": false
+  },
+  "replay": {
+    "mode": "isolated-real-restore-drill",
+    "restoredTo": "2026-10-27",
+    "isolatedScope": "in-run-immutable-ledger-replay-no-disk-write",
+    "restoredLedgerRecords": 69,
+    "expectedLedgerRecords": 69,
+    "dataPreserved": true,
+    "budgetPreserved": true,
+    "chainPreserved": true,
+    "restoredBudget": {
+      "usedTrials": 3,
+      "remainingTrials": 3,
+      "allTimeTrialCount": 3,
+      "status": "budget-available"
+    },
+    "checkpointBudget": {
+      "usedTrials": 3,
+      "remainingTrials": 3,
+      "allTimeTrialCount": 3,
+      "status": "budget-available",
+      "manifestDayCount": 346
+    },
+    "consumer": "factor-global-trial-budget.assessGlobalTrialBudget",
+    "declaration": "真实隔离回放到检查点并逐项核对试验留账指纹、版本链指针与预算未丢，不以指针存在冒充可回滚"
+  },
+  "warnings": {
+    "insufficient-independent-days": 165,
+    "latest-five-observation-rolling-reversal": 136,
+    "latest-five-session-block-reversal": 135,
+    "recent-factor-decay-or-sign-reversal": 195,
+    "unstable-five-session-block-direction": 145,
+    "unstable-daily-sign": 48,
+    "weak-average-information": 42,
+    "single-day-influence-dominates": 28
+  },
+  "unsupportedMeanShift": 113,
+  "examples": [
+    {
+      "day": "2026-07-20",
+      "factorId": "qlib_cord20",
+      "previous": null,
+      "current": -0.0902,
+      "meanShift": -0.0902
+    },
+    {
+      "day": "2026-07-20",
+      "factorId": "qlib_vsumd20",
+      "previous": null,
+      "current": 0.1162,
+      "meanShift": 0.1162
+    },
+    {
+      "day": "2026-07-20",
+      "factorId": "qlib_wvma20",
+      "previous": null,
+      "current": -0.0522,
+      "meanShift": -0.0522
+    }
+  ],
+  "records": [
+    {
+      "day": "2026-07-20",
+      "trial": "e6e47cb6e3bbb9689ec00e9420ce7d5a970fc678202230637d91546a83226105",
+      "used": 0,
+      "version": "2f7a9ecae0bbd13dc7da029c0fff36b3315d796205cbd114b5502dc5b09ac329",
+      "rollback": "inherited-head-fayo-wb126-lineage-acceptance-1229.json",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-21",
+      "trial": "96a7adf441af48c3e636fc5512ba8f811cfb47b814ba7beca9aea602f06952a7",
+      "used": 0,
+      "version": "99a43989ada0dd1feafdf33015e6c33a576e82748d8ec3f6acfa42f20f4d783b",
+      "rollback": "2f7a9ecae0bbd13dc7da029c0fff36b3315d796205cbd114b5502dc5b09ac329",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-22",
+      "trial": "04f4414f299d665d58559173d32965b1691e876baa995463fb57b628bcec64c3",
+      "used": 0,
+      "version": "9cf766dedc7b4d5c4099079c0f3c73c8d7f8887be1da59b0f3c999e6b82d5117",
+      "rollback": "99a43989ada0dd1feafdf33015e6c33a576e82748d8ec3f6acfa42f20f4d783b",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-23",
+      "trial": "0d9f68fd8d59f8acb84baadf7a5320e21e431ad4e514ce5b94a390fed815a381",
+      "used": 0,
+      "version": "2c1296959f0ed09cdb8d165f630a598b338039c6e23d5ed05ba8ceb56a295dd8",
+      "rollback": "9cf766dedc7b4d5c4099079c0f3c73c8d7f8887be1da59b0f3c999e6b82d5117",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-24",
+      "trial": "fa4e969414d7c4472db4f7b12f606ca2d0040307eba3ef093458b0d14263e991",
+      "used": 0,
+      "version": "0bc6fea38d3bef6bfe97657dbbae15aa926beb70de9da28f7161f74d6e5f97a2",
+      "rollback": "2c1296959f0ed09cdb8d165f630a598b338039c6e23d5ed05ba8ceb56a295dd8",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-27",
+      "trial": "9a26bec3304b27b4ec15a93c55381e7ca76e58fce732f48dbb1e2243f92d247d",
+      "used": 0,
+      "version": "0df90a3e9703622a4c9d994c64c6ad64a2fca83a78e41b92b86249e4ae4e9ba8",
+      "rollback": "0bc6fea38d3bef6bfe97657dbbae15aa926beb70de9da28f7161f74d6e5f97a2",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-28",
+      "trial": "04af8e424601f2e62d48756dd9088efe979409ded23ca822ec2781f8a5748996",
+      "used": 0,
+      "version": "fd60b7bd7968eab8a3215f65db625eaf76ec31e4b3e1f25877557e5ead55bef5",
+      "rollback": "0df90a3e9703622a4c9d994c64c6ad64a2fca83a78e41b92b86249e4ae4e9ba8",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-29",
+      "trial": "c0a66cb578b6b0a1512b7df950fedcb8498ec3b676aa2d21a9891eb968109d6b",
+      "used": 0,
+      "version": "40fd8c8cad5f2a5333a80a827546ea1bcc1ef59b07764b71c117dac01987b3ab",
+      "rollback": "fd60b7bd7968eab8a3215f65db625eaf76ec31e4b3e1f25877557e5ead55bef5",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-30",
+      "trial": "cee5894a81a3752f897489d9c3d84de462422120f00cdedb89dd524e4ee26f92",
+      "used": 0,
+      "version": "f4f1737851ad7532fcccfaf00b4b81a94302f22620c18eff1d065e3fd614d7a0",
+      "rollback": "40fd8c8cad5f2a5333a80a827546ea1bcc1ef59b07764b71c117dac01987b3ab",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-07-31",
+      "trial": "40e1af05d31460b7e0ba52d51fcc70ddc8c01727ad02f8c17d0af68ac03aa350",
+      "used": 0,
+      "version": "ccb70c72b7df08ed9536730aef7f8fe487d52c48f06ccd9e9c74dc0e655ae86b",
+      "rollback": "f4f1737851ad7532fcccfaf00b4b81a94302f22620c18eff1d065e3fd614d7a0",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-03",
+      "trial": "68d9a3499540377e651e64cbd62582714f1fe20d6d6e0e79ead6cd14c3c1ea8d",
+      "used": 0,
+      "version": "1d5ff06001eb2272331cb5f1fa9e9f20b0677b76b1437e2a4a08b5beb1ebf16d",
+      "rollback": "ccb70c72b7df08ed9536730aef7f8fe487d52c48f06ccd9e9c74dc0e655ae86b",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-04",
+      "trial": "ed7d0cf59450bedb7a421dc9907b3720f348ab67367258fa15380f93004b6499",
+      "used": 0,
+      "version": "ac431cdada4db265b968c17bf7c34542d0697bd2506511bf4d89b39033dc2c3a",
+      "rollback": "1d5ff06001eb2272331cb5f1fa9e9f20b0677b76b1437e2a4a08b5beb1ebf16d",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-05",
+      "trial": "cc667bff65fcd471b025594a2d48194f1cf9d3407282327232133890a90b0e39",
+      "used": 0,
+      "version": "d64809d568a3650f6db8308b545e69f2231bccc07bfa91338f271c792619231f",
+      "rollback": "ac431cdada4db265b968c17bf7c34542d0697bd2506511bf4d89b39033dc2c3a",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-06",
+      "trial": "ebfcf516533a93990c68ec2bf1541d2f9c1299733166054b743b8b0606ce4874",
+      "used": 0,
+      "version": "ed5476168e3785b4567ecc148f84bc99a43b4330dfb480ad1bde995d8b993142",
+      "rollback": "d64809d568a3650f6db8308b545e69f2231bccc07bfa91338f271c792619231f",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-07",
+      "trial": "2ba90b00d8be5986c36595ed73b2a0d97098bf8955c28965e21726e067652b39",
+      "used": 0,
+      "version": "f7a41cc141218783e6d86590746a85473cb476f387a3e55eba792063242d915c",
+      "rollback": "ed5476168e3785b4567ecc148f84bc99a43b4330dfb480ad1bde995d8b993142",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-10",
+      "trial": "688629ee766deff185ed87921512c3493cef6273c424ffb3d946fb2699b249bf",
+      "used": 0,
+      "version": "dfd1796bb86110807049227a719b43bf17e71fef941dfde5463f5376761d572e",
+      "rollback": "f7a41cc141218783e6d86590746a85473cb476f387a3e55eba792063242d915c",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-11",
+      "trial": "2c6fb513bee88b5ce98491d86b1c0241c9783cf3510dc26dff3bb892d839ff6d",
+      "used": 0,
+      "version": "7ecc87c3091c9750ad37ecac6cf9cfbb4af63072f3a9d32f0133d10f2f95ae9a",
+      "rollback": "dfd1796bb86110807049227a719b43bf17e71fef941dfde5463f5376761d572e",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-12",
+      "trial": "07f5610e695cb0eec4941c5b141f1623ed1c858a9f8e85c7824c1926cb689470",
+      "used": 0,
+      "version": "5c00e63ca9c621773030d5bd57fe9f3f08a438625a13b9c21bdfb341a47a1111",
+      "rollback": "7ecc87c3091c9750ad37ecac6cf9cfbb4af63072f3a9d32f0133d10f2f95ae9a",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-13",
+      "trial": "592b7916fdcbd979d8cfd4a7cd2345e393c0518cdac901cbf37018e24dc46bb9",
+      "used": 0,
+      "version": "0735c565a86353773a706834a0e90df7c0e6b02c24d3b5429044d96059c624eb",
+      "rollback": "5c00e63ca9c621773030d5bd57fe9f3f08a438625a13b9c21bdfb341a47a1111",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-14",
+      "trial": "8739734d0742f6ead9c97abbfb13a6f0d24bbc981d315389a4ec0dced98e299b",
+      "used": 0,
+      "version": "af8bff08d95d0399b4d78dc3ed1709e4bf78f0ead2b4634a99a2f3319d6ec0a3",
+      "rollback": "0735c565a86353773a706834a0e90df7c0e6b02c24d3b5429044d96059c624eb",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-17",
+      "trial": "fe692d8bb4ac737d0c724e12e69ece78adfcaacc1eb5ebf84dbcac39895db9e8",
+      "used": 1,
+      "version": "7954efa0da9b21e5ab99f46057a7192f4286e0d7013342d80ffa590a005d5a5d",
+      "rollback": "af8bff08d95d0399b4d78dc3ed1709e4bf78f0ead2b4634a99a2f3319d6ec0a3",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-18",
+      "trial": "68620c3555643427c3850b4043cfd99e392af2df0bf871088c905c29490924b4",
+      "used": 1,
+      "version": "b240ed1ec3c73f6b77c3671931859ad68034ccae55e9f5f0d58d13ad78a540b5",
+      "rollback": "7954efa0da9b21e5ab99f46057a7192f4286e0d7013342d80ffa590a005d5a5d",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-19",
+      "trial": "64961d73254552c4fc3cdbe64a6bc113718fc3d970aedcbe1b67fc9497631a1a",
+      "used": 1,
+      "version": "a7cc6e09888ee314d2c9e140179044f56372947f0631992ae65d59b7e51fedd3",
+      "rollback": "b240ed1ec3c73f6b77c3671931859ad68034ccae55e9f5f0d58d13ad78a540b5",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-20",
+      "trial": "e5d46835a604919380a2e340d9563da74c1b01ca2324f0aab04153569dbb1f03",
+      "used": 1,
+      "version": "7dd547187b2d8b3d5beb349be47d08acb51dc844876d089f1d4a530ea3a95332",
+      "rollback": "a7cc6e09888ee314d2c9e140179044f56372947f0631992ae65d59b7e51fedd3",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-21",
+      "trial": "5d4a57fd9c2d21faf462fcd7bc046627cece152def50f8eacaaf563f5b4f0254",
+      "used": 1,
+      "version": "af048ea5494928b3bbbd179792f12fb362a47e2da0b5e0968db0ca75ec085081",
+      "rollback": "7dd547187b2d8b3d5beb349be47d08acb51dc844876d089f1d4a530ea3a95332",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-24",
+      "trial": "0ece12ecc9f754d6bfcdec48bcbd6aed3906d63fc6842a6f7d7a03fbea225454",
+      "used": 1,
+      "version": "ee548fb6d182b0f2b5e304607e9fdeb8919941bd0fe7075f8e6c99056f2de916",
+      "rollback": "af048ea5494928b3bbbd179792f12fb362a47e2da0b5e0968db0ca75ec085081",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-25",
+      "trial": "4a836b76e5727aa2eb356952858f9b927697ebb9d9adf9799072641082d1e636",
+      "used": 1,
+      "version": "269c6ecffb2d95dc2f35ebb5193c3f67aef0a6f1808337b04247cc4f2a040b2b",
+      "rollback": "ee548fb6d182b0f2b5e304607e9fdeb8919941bd0fe7075f8e6c99056f2de916",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-26",
+      "trial": "6603b5a0e46b1022df38bbcc955f63546ca6f193a57ec3da3feb4b16f0f54d86",
+      "used": 1,
+      "version": "043cec0052c50960ed3af515d9eca5d270574e0eda74055f24144ceff347c5e9",
+      "rollback": "269c6ecffb2d95dc2f35ebb5193c3f67aef0a6f1808337b04247cc4f2a040b2b",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-27",
+      "trial": "dbdacf6c0112bc36706f435b98983e0ea99b3f5e24a84a0875dde880863994cc",
+      "used": 1,
+      "version": "399add61ec80b864bf322071778e2a07f39d3b271473e17694f9bd5cf38a8423",
+      "rollback": "043cec0052c50960ed3af515d9eca5d270574e0eda74055f24144ceff347c5e9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-28",
+      "trial": "90a0ebf4dde60d3d15005e2875231e8bc768f70bbffc80ec5476ecf833e982e6",
+      "used": 1,
+      "version": "0c2dae5d305b7cd783fe956f36928757bd970549cf7853b48782f1ebe4f6b096",
+      "rollback": "399add61ec80b864bf322071778e2a07f39d3b271473e17694f9bd5cf38a8423",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-08-31",
+      "trial": "1ca46f57035623931301ef75defc38d51ca1909bc9a805822771b8266d3799b3",
+      "used": 1,
+      "version": "4f450437d966186cfe334136dafb9b5541b5d89370b96250274276f305fa75e4",
+      "rollback": "0c2dae5d305b7cd783fe956f36928757bd970549cf7853b48782f1ebe4f6b096",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-01",
+      "trial": "9ccac0416e59c8b79d907b2300ff882c8d62818f8bc17c6650ce75acc64ebc83",
+      "used": 1,
+      "version": "a7c0d621a5727143bc9b423b70c1d32bbf818963813fb117fc4491b20dba696b",
+      "rollback": "4f450437d966186cfe334136dafb9b5541b5d89370b96250274276f305fa75e4",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-02",
+      "trial": "badc441cc91fdcba9f92a9e0da72b662090f61887c17ac91e21b19ee76789cf0",
+      "used": 1,
+      "version": "592cbffbdcfba5744ba124772936d1416f5b8669b818d4ac4a5e34fd834b9e5c",
+      "rollback": "a7c0d621a5727143bc9b423b70c1d32bbf818963813fb117fc4491b20dba696b",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-03",
+      "trial": "ebbcead8a4487bf062e3d204034b1084af441acc670e1f032f5afd2863939394",
+      "used": 1,
+      "version": "3e547374439fbeb716e483a2c566e0b43ef2e1ae1786c57dd4e6b4cc02e65af9",
+      "rollback": "592cbffbdcfba5744ba124772936d1416f5b8669b818d4ac4a5e34fd834b9e5c",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-04",
+      "trial": "862f149551005688e37c097d4564e66624baf633c2b0986dc4b381f73b86056d",
+      "used": 1,
+      "version": "02e0872518fe6f2e99fe9be937168a4251f696f78faee21befef2d37378f7f00",
+      "rollback": "3e547374439fbeb716e483a2c566e0b43ef2e1ae1786c57dd4e6b4cc02e65af9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-07",
+      "trial": "40386937e8b4430e2a55bdcdf77d1f14e5d268428058eaa31c9a48df3e9960a3",
+      "used": 1,
+      "version": "418688351dd058f7f86d6a5fc1a0c76276bc84ec3303f136a6c3ccddc19af3c1",
+      "rollback": "02e0872518fe6f2e99fe9be937168a4251f696f78faee21befef2d37378f7f00",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-08",
+      "trial": "f8974a3a9c7e2b44bdc764f047a2266d7c03e38ea2b32a0c79a54608df8085ac",
+      "used": 1,
+      "version": "6326392cc76aa419877aa249fde4a06fa7ae5083d76b3bb6f4906e5a8106f872",
+      "rollback": "418688351dd058f7f86d6a5fc1a0c76276bc84ec3303f136a6c3ccddc19af3c1",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-09",
+      "trial": "1e098c5c112bd5152d362f05bc3d599d7a15435231d09dc221eb1c3707a841be",
+      "used": 1,
+      "version": "5cbeb10a4e499dfeea99febec583412355025a1ae7c9c63c2ebb1efa09b50255",
+      "rollback": "6326392cc76aa419877aa249fde4a06fa7ae5083d76b3bb6f4906e5a8106f872",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-10",
+      "trial": "27fa64b85df15f857c77c50ce02700880d360961b5033408095313339f6dcbcb",
+      "used": 2,
+      "version": "b25f835bf14f5849242f4dd1ba2d8fd4271e8a204c750e8c0ff1b03ee5466fe1",
+      "rollback": "5cbeb10a4e499dfeea99febec583412355025a1ae7c9c63c2ebb1efa09b50255",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-11",
+      "trial": "fec406150e8313a2486ddfb25117c1b4ee74aa5f6c911a111a594be280c6d997",
+      "used": 2,
+      "version": "ca1db4269312d6900a63a7ad9c6582335776a33ecfbf8ae13a9383a8fde2cda5",
+      "rollback": "b25f835bf14f5849242f4dd1ba2d8fd4271e8a204c750e8c0ff1b03ee5466fe1",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-14",
+      "trial": "565a7e7429ed123c5290500e2106c44ec7da626be983390ee7b0b0d71a74bb49",
+      "used": 2,
+      "version": "53a037f283d3d0b0de8c19f7e66e6188f773b715e32219e6520a02cf8f87b10a",
+      "rollback": "ca1db4269312d6900a63a7ad9c6582335776a33ecfbf8ae13a9383a8fde2cda5",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-15",
+      "trial": "8318d036a77b9b8da4dec9f2d5f6fb39d2a25efb5b4b6317b802c20379a70ac9",
+      "used": 2,
+      "version": "b1d90229cf5454367755a20f67c1b5234ef9d42402c8341622615930bba8bd93",
+      "rollback": "53a037f283d3d0b0de8c19f7e66e6188f773b715e32219e6520a02cf8f87b10a",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-16",
+      "trial": "3291bab1ae7ff989ae3009bf0d11e3114ab502aa583dbe443ef0e290eb13c848",
+      "used": 2,
+      "version": "c6e898576f1b506d1dde2e03a46f8d567369d04021421a5fabb3adfef5958563",
+      "rollback": "b1d90229cf5454367755a20f67c1b5234ef9d42402c8341622615930bba8bd93",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-17",
+      "trial": "5f12e972f0fa5d9169052f4d402fd550c68cadb94a9d5df98e9e67986043ca36",
+      "used": 2,
+      "version": "87a9ccacb3557e678ae4f7ec2bac77bc39aec6e9d8421a2c141cbb2068ecb33f",
+      "rollback": "c6e898576f1b506d1dde2e03a46f8d567369d04021421a5fabb3adfef5958563",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-18",
+      "trial": "97cda75d927829ef8e4a65dc5417a6d680097de2b809e32326d70be14f4dc286",
+      "used": 2,
+      "version": "bf8ea794eb1d131dc6cb295d7bd95dee0bbbf161c6f1aa5ff2da75bbf0399717",
+      "rollback": "87a9ccacb3557e678ae4f7ec2bac77bc39aec6e9d8421a2c141cbb2068ecb33f",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-21",
+      "trial": "8e6b5d9083af05efa295fc0ed5cf542857df84de5ca192cc772ffa2b93caa85c",
+      "used": 2,
+      "version": "5e40b956634f648491bac38c789a79ce0e87ef07b46b169f0d5240c381948ff9",
+      "rollback": "bf8ea794eb1d131dc6cb295d7bd95dee0bbbf161c6f1aa5ff2da75bbf0399717",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-22",
+      "trial": "8211e3701d716a118e4c6300c329f9712d13ab428648724c15ea1ffefaa9a243",
+      "used": 2,
+      "version": "57cb64cac108ef6676c06a441939ed7b6624d7535599a5da1063dcd4f122e2a0",
+      "rollback": "5e40b956634f648491bac38c789a79ce0e87ef07b46b169f0d5240c381948ff9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-23",
+      "trial": "f2815d405b03670d1d7ba2896d78843884b16d8b742037140d2480f3e8970d64",
+      "used": 2,
+      "version": "6370e1d5a26e74f2b735027c87f6749dc94b9b2e0f0ddb7f30c677aa3d82a8f3",
+      "rollback": "57cb64cac108ef6676c06a441939ed7b6624d7535599a5da1063dcd4f122e2a0",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-24",
+      "trial": "b2802118b16bcd6ede2e60019d3fec714cf75b488d672802bd68e4186dac7bd0",
+      "used": 2,
+      "version": "60619526d14450d89c86be41e1ddfd3267519a01010b7e3b3ef5f12989e38052",
+      "rollback": "6370e1d5a26e74f2b735027c87f6749dc94b9b2e0f0ddb7f30c677aa3d82a8f3",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-28",
+      "trial": "f8e664c6cbd465a52210576345d07b9831d5482a243ea5f52f1d193d8d5151d8",
+      "used": 2,
+      "version": "1f5e4d7b30165d5b7abc70a5ac8d66a02f30c6653754cca99c13f109f8030488",
+      "rollback": "60619526d14450d89c86be41e1ddfd3267519a01010b7e3b3ef5f12989e38052",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-29",
+      "trial": "0c76d2211190e55625cccb349cbd72d80b35a46c5065a547fdd4fa757ef4607b",
+      "used": 2,
+      "version": "5d54137a9236ba8b35286cc7c4bfb16ff18c26ef5e60e4cabdf42dfc56ba6cbd",
+      "rollback": "1f5e4d7b30165d5b7abc70a5ac8d66a02f30c6653754cca99c13f109f8030488",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-09-30",
+      "trial": "bda6a27170565f0515b2d9ff28a5c16f42ead5f09697310b18a70569c5ee3654",
+      "used": 2,
+      "version": "189173d57cfb10c6af616e4b3b6897c212e6550e4aa5ae9cfa0b741ecb8732eb",
+      "rollback": "5d54137a9236ba8b35286cc7c4bfb16ff18c26ef5e60e4cabdf42dfc56ba6cbd",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-08",
+      "trial": "11966787f3fb09883592b84a01b21abf0a64c8090457b3a0588bcd6d21491946",
+      "used": 2,
+      "version": "a0a7306981a3e0d6ec1a03eded9c0e0e3ff2effafebc895bc07e91baabff1716",
+      "rollback": "189173d57cfb10c6af616e4b3b6897c212e6550e4aa5ae9cfa0b741ecb8732eb",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-09",
+      "trial": "bf99b40bde970543dfe84ed6eac808e12ebf83773d13574175d7cb37f17723ec",
+      "used": 2,
+      "version": "96ddf23133ffd35885eece0786f619ceda42d235b890c02f1d9678f386535074",
+      "rollback": "a0a7306981a3e0d6ec1a03eded9c0e0e3ff2effafebc895bc07e91baabff1716",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-12",
+      "trial": "085b477204c270be0da6afdab645a28afcff65abb486a385df697fdfe02a6e11",
+      "used": 2,
+      "version": "e8fa45206018de87ced191693c62233c07f60df68f279d167c59c379b12a5680",
+      "rollback": "96ddf23133ffd35885eece0786f619ceda42d235b890c02f1d9678f386535074",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-13",
+      "trial": "e10bf05a6320a753861e1834dfdc8dca8d3414277472869ce9ecc2754211bffa",
+      "used": 2,
+      "version": "db8ff54f8508e4ab0694bf2449406e38edd93bb0354341b4280281955f4a88e3",
+      "rollback": "e8fa45206018de87ced191693c62233c07f60df68f279d167c59c379b12a5680",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-14",
+      "trial": "38a2556a485e7b58d99c1ba57e9dc99896106c2a7f749eed9736002ffade23d9",
+      "used": 3,
+      "version": "da3c680b23eff57541790393d5006b93060bdc7f5c68a218b4433ee6c5664a64",
+      "rollback": "db8ff54f8508e4ab0694bf2449406e38edd93bb0354341b4280281955f4a88e3",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-15",
+      "trial": "9941a7deee71d0b7e37ca9ea6d654feba59427533d7588fd47df079727f8a3dd",
+      "used": 3,
+      "version": "dddaac46cb6f217d5fe5cefdc9f038d7dba01082d2542e9fdc8589478b29272f",
+      "rollback": "da3c680b23eff57541790393d5006b93060bdc7f5c68a218b4433ee6c5664a64",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-16",
+      "trial": "5c7436b5b72b766e3519769e278e7159ae92d65343b342e07e161374a1cb75ba",
+      "used": 3,
+      "version": "16edf01983c133ad6882ec974123b566aace98fd55daf0922329d552dba578db",
+      "rollback": "dddaac46cb6f217d5fe5cefdc9f038d7dba01082d2542e9fdc8589478b29272f",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-19",
+      "trial": "5af407a18daca4c79e7076ab51be25c92f8d2dcb3c3669746c95fa882673ae3e",
+      "used": 3,
+      "version": "835d4f42e4746ce3fe93b80d54b3edd25fcd7378e691b7294d08f2e841986179",
+      "rollback": "16edf01983c133ad6882ec974123b566aace98fd55daf0922329d552dba578db",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-20",
+      "trial": "1eb6fe8a20f0ca2fea283309037815c511a822f5634cd3e51300624bed456d90",
+      "used": 3,
+      "version": "4ce5905c34c38cabaca42bc271179ba832782f1d250ad80008d4d8ccc21ec6d2",
+      "rollback": "835d4f42e4746ce3fe93b80d54b3edd25fcd7378e691b7294d08f2e841986179",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-21",
+      "trial": "2ae5575a440027310aeea6b293f60565b7433efbf9f01a9e8894270f10e7388c",
+      "used": 3,
+      "version": "cdafd53d8dc04d45a3ce87f1aa020fff7deb3a6e865ef790ef378c223d4784b9",
+      "rollback": "4ce5905c34c38cabaca42bc271179ba832782f1d250ad80008d4d8ccc21ec6d2",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-22",
+      "trial": "b4ad57cbee847813a42f6744455c958033f7fe0ace3b886e9fd2db506ef938bb",
+      "used": 3,
+      "version": "28c0d4669f314d6a257f85422fb4f8766eb58e7227bc16ec6046fe93c7e6465a",
+      "rollback": "cdafd53d8dc04d45a3ce87f1aa020fff7deb3a6e865ef790ef378c223d4784b9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-23",
+      "trial": "24b5d0233859b598af60c74a3e251971058bf8285df49479230c3d8c693ed8d1",
+      "used": 3,
+      "version": "70fb5fcc8e73202198e266567067862b34527f75d0a1053af5c4da09692f64a4",
+      "rollback": "28c0d4669f314d6a257f85422fb4f8766eb58e7227bc16ec6046fe93c7e6465a",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-26",
+      "trial": "183b79569ae15615b19cc6bd25a37fa874b9b70e1dfc950ebabb286af2f582d9",
+      "used": 3,
+      "version": "dfcfa5e7931223b75a50e1f558d529863bc15a82ac6aa90634847b4f56733665",
+      "rollback": "70fb5fcc8e73202198e266567067862b34527f75d0a1053af5c4da09692f64a4",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-27",
+      "trial": "f6c53469a8c2f7a939efedfdcae39da97f5d55c5eda77dfad727e10918f4bfb6",
+      "used": 3,
+      "version": "7905071991c73ee0c5877c44f9cf09a386abe77116d7b73bd8c83408c499b15e",
+      "rollback": "dfcfa5e7931223b75a50e1f558d529863bc15a82ac6aa90634847b4f56733665",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-28",
+      "trial": "5b15995d19245205deb631f4806d11ec30cc4757d09a2376770bf4ad14f7cb34",
+      "used": 3,
+      "version": "085674a97010c004c8ea7d0a1d4d6d34b8dbebcaa92afff3357c9bd5daf3a238",
+      "rollback": "7905071991c73ee0c5877c44f9cf09a386abe77116d7b73bd8c83408c499b15e",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-29",
+      "trial": "ec5e630edd3d173f1badda344f9a4a65ca3b081dc1ff253e9c54b9bd7c3c54a9",
+      "used": 3,
+      "version": "627a51171c6356251fe6a0a884198fb419d8d701e4a4e5de7c2fb670e3ce7546",
+      "rollback": "085674a97010c004c8ea7d0a1d4d6d34b8dbebcaa92afff3357c9bd5daf3a238",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-10-30",
+      "trial": "33e38be818f259e728f5c039c50b0c690061922cc03975a4d68379dc4f672a57",
+      "used": 3,
+      "version": "481d59b2997251a2512f598758ac57b888dc2d78514638aa119ed39c61ca65d0",
+      "rollback": "627a51171c6356251fe6a0a884198fb419d8d701e4a4e5de7c2fb670e3ce7546",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-02",
+      "trial": "6b038d7a98d19dcac8bea6ab19c52dd74f0f6826a2a811e040cf0ca6895ac93e",
+      "used": 3,
+      "version": "776f1b53b965316022a75d9afa8b9e69b9435715ff3a3730ab26e433a2a43b9d",
+      "rollback": "481d59b2997251a2512f598758ac57b888dc2d78514638aa119ed39c61ca65d0",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-03",
+      "trial": "547b6e60f14553d5e2951a30b8c938335cdb56091b5a3cf37792466bc08feb29",
+      "used": 3,
+      "version": "026bb20807917c75c74e7825c2b3ee60f3e55cca28e77536d0113822dc0812a1",
+      "rollback": "776f1b53b965316022a75d9afa8b9e69b9435715ff3a3730ab26e433a2a43b9d",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-04",
+      "trial": "21f9bef64f46fc4a985ed4bfcb2c4beb4b866f03c6ee1460fec59ccc5fa3c74a",
+      "used": 3,
+      "version": "5c235fc334a240bd3c89bbe7165bbd3492f034b29306f5ca282d98c5d3db5e4e",
+      "rollback": "026bb20807917c75c74e7825c2b3ee60f3e55cca28e77536d0113822dc0812a1",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-05",
+      "trial": "b8027fc0f2528a4815797f6746d819b4c9a9da5f9b87c9de3b68fdd18d6ffb12",
+      "used": 3,
+      "version": "54fc950e2d9702f56fdb875143d55e982a9164d99b14d8b87e8553784f0d0510",
+      "rollback": "5c235fc334a240bd3c89bbe7165bbd3492f034b29306f5ca282d98c5d3db5e4e",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-06",
+      "trial": "7dc42988aef3fc96a47c0570d46cb8bdf61b30d1619cbd20989dcd2c752c6eb6",
+      "used": 3,
+      "version": "d14c68172a211c99e1d4146fdb50e2df4e638efdbce89ce7942a59936f31923b",
+      "rollback": "54fc950e2d9702f56fdb875143d55e982a9164d99b14d8b87e8553784f0d0510",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-09",
+      "trial": "5c0d34d2fd910763bc29abcdad4d57381d1141cf56255e0e2ef3d87207af2294",
+      "used": 4,
+      "version": "64ff25ce31c692b32cdccf809d442dad879af9f8008d19712696258f40d9bc8d",
+      "rollback": "d14c68172a211c99e1d4146fdb50e2df4e638efdbce89ce7942a59936f31923b",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-10",
+      "trial": "8f0d2ac2f88ae6b0c379b00d773fbeb5705c82fbf47f6d6901de189e03c5715c",
+      "used": 4,
+      "version": "259942641ad34ebd75c0b4ea7a6a26fbae27ce1b4305a067aed9465eaa5503bb",
+      "rollback": "64ff25ce31c692b32cdccf809d442dad879af9f8008d19712696258f40d9bc8d",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-11",
+      "trial": "291667d2978087f7a91b97727051b0f03e2f74e32e4f08d41babe26d0523abf8",
+      "used": 4,
+      "version": "11a6ddb4a80ae5bbd3f09c11d4b0bee7ac25a3be5c0784e17d9030fc83962634",
+      "rollback": "259942641ad34ebd75c0b4ea7a6a26fbae27ce1b4305a067aed9465eaa5503bb",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-12",
+      "trial": "f357edbf5e96bdc3f823d402b668a93557b0bee5b3a333ff56f547c0dd947896",
+      "used": 4,
+      "version": "e2b584bcedb10208b9291a0cb3cb32eeee61bf3b989be95af96c1d039052006e",
+      "rollback": "11a6ddb4a80ae5bbd3f09c11d4b0bee7ac25a3be5c0784e17d9030fc83962634",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-13",
+      "trial": "5add1ee908c8fd3b1400b8dc6f8e5758b0ac5b058f4fcbe6c4ce0e96a851dea1",
+      "used": 4,
+      "version": "2f9663aa5ae485e8f0ab47cdbe5839e6e93fcca695efa3a1c37c452d1a2aa0d2",
+      "rollback": "e2b584bcedb10208b9291a0cb3cb32eeee61bf3b989be95af96c1d039052006e",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-16",
+      "trial": "eddea11054a668f3916217a85a7bcd5e1fb9d252c73e202836006f04197afeba",
+      "used": 4,
+      "version": "6e8502d720bef3ce48652ce0b7694af21895f210009ffb1580a90c0508b02604",
+      "rollback": "2f9663aa5ae485e8f0ab47cdbe5839e6e93fcca695efa3a1c37c452d1a2aa0d2",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-17",
+      "trial": "4d8abad6ef4b5d9978aea20ba962f6dec3399806520a317fead69f3393be1a19",
+      "used": 4,
+      "version": "dbf167550746d01d103b32744d29184170f81f0066cbfaef0b29d0caa0da35cb",
+      "rollback": "6e8502d720bef3ce48652ce0b7694af21895f210009ffb1580a90c0508b02604",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-18",
+      "trial": "e341e376200d38fd7d8441ee2e6d79e20006179379fb1e676cc55ce01427aafb",
+      "used": 4,
+      "version": "e3c0ae13030123e6bec990c1107b449171df622bccf66ed4a5d102f144a1838c",
+      "rollback": "dbf167550746d01d103b32744d29184170f81f0066cbfaef0b29d0caa0da35cb",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-19",
+      "trial": "cad295a5f2a51781972957dabbb006ee897b217fcb285357e478e810e41679f3",
+      "used": 4,
+      "version": "8b67bd24faf1e17ad951a1c3cd36e85f353f6b3e2d4ef4f6730dd339d4bb61fc",
+      "rollback": "e3c0ae13030123e6bec990c1107b449171df622bccf66ed4a5d102f144a1838c",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-20",
+      "trial": "d9837411475bf17959ff893da198f6ecf59eebcc79bb63a12a2504b1e14c4550",
+      "used": 4,
+      "version": "96d35beab84ea8a75f2a3da534d5a6481e68e717d43075103a0a96d58fb040e9",
+      "rollback": "8b67bd24faf1e17ad951a1c3cd36e85f353f6b3e2d4ef4f6730dd339d4bb61fc",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-23",
+      "trial": "cb03d72ac2887319474bde2b450ebd6a6b8ff9dc99be3005382ac1a946c8fa6c",
+      "used": 4,
+      "version": "12aec7b9cbddf4e5bdacf7b5dd802a03f907f15665c5cfb65e315094f42ec783",
+      "rollback": "96d35beab84ea8a75f2a3da534d5a6481e68e717d43075103a0a96d58fb040e9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-24",
+      "trial": "c860f18f3e638c5b7617f9b027b7ad8cd9a20b4c64c5d6267ee2afafec40a49a",
+      "used": 4,
+      "version": "8bb1de8509c38daa46ce0bdb3da88d75c4a5bc10c8932f2c4672f551d4c74760",
+      "rollback": "12aec7b9cbddf4e5bdacf7b5dd802a03f907f15665c5cfb65e315094f42ec783",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-25",
+      "trial": "9d4da2afe6696bdd074035a2f738b8f89c5cc177bdfb20b885e2a7fadc0a2615",
+      "used": 4,
+      "version": "f0bb098f09f2bc402a20b927eaf789540883341eb52b407dc94e5bbbcfa4f6fd",
+      "rollback": "8bb1de8509c38daa46ce0bdb3da88d75c4a5bc10c8932f2c4672f551d4c74760",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-26",
+      "trial": "8c25627061f16913c14a75a45c16e4e5e113975e50771980acf5c8f8447a1584",
+      "used": 4,
+      "version": "5ca6a7d153b46bf47034172d92d5689c6c62493951a8a1485fdf506496e60ecd",
+      "rollback": "f0bb098f09f2bc402a20b927eaf789540883341eb52b407dc94e5bbbcfa4f6fd",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-27",
+      "trial": "8f9439498eb1364aa9819947ff152cb7eef46d3ad78eb539944dfecfccaf50e9",
+      "used": 4,
+      "version": "4d53c5ba027449d07bc3890798894561304db0e59cd921257e67c5e0862ba167",
+      "rollback": "5ca6a7d153b46bf47034172d92d5689c6c62493951a8a1485fdf506496e60ecd",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-11-30",
+      "trial": "bf8d1a6fd662966343bd9496c0d9a108459aa40ad56088f86db20bdf0f2a75aa",
+      "used": 4,
+      "version": "60b865bbfe769cc6181281a4d20b67992fc86d2012e1ef2ce57a3212564dcc93",
+      "rollback": "4d53c5ba027449d07bc3890798894561304db0e59cd921257e67c5e0862ba167",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-01",
+      "trial": "b69d7f70738fb94ae687ac2e18aadd6cf6de6e7c9bfe8a1a5d669fc0204da5eb",
+      "used": 4,
+      "version": "a096d5541578a44123b00589d75979819c942ed784d8085209742e028474e537",
+      "rollback": "60b865bbfe769cc6181281a4d20b67992fc86d2012e1ef2ce57a3212564dcc93",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-02",
+      "trial": "51ace092c697f9bd6f05eb3d084779d040e294345b00be014b40f951c21c7ce9",
+      "used": 4,
+      "version": "c36060a27ca80fd1c33dc57843c3a585b68ccf0f75c4e6ae53920531a2b21c6c",
+      "rollback": "a096d5541578a44123b00589d75979819c942ed784d8085209742e028474e537",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-03",
+      "trial": "1250ae1ca60fd13e25f24fdab89433a04bc9f03744644be483380929b5060476",
+      "used": 5,
+      "version": "77da983ab0c9bba7473ac0e636dd5ff75af8b66aeb61a0bb9f70b8b171396387",
+      "rollback": "c36060a27ca80fd1c33dc57843c3a585b68ccf0f75c4e6ae53920531a2b21c6c",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-04",
+      "trial": "03a6bcb5f6471f9ee528d2bfbd6c390351f9de4e3214f74a641bb7135ea71ba0",
+      "used": 5,
+      "version": "45b66838d479420a27869d82ea86504248bc647d63c2667d2f3ccfb0ab4349b5",
+      "rollback": "77da983ab0c9bba7473ac0e636dd5ff75af8b66aeb61a0bb9f70b8b171396387",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-07",
+      "trial": "07d1323b905d1c138e2e4f57a4221613e957751d231cf799e66dc7d70ddba56f",
+      "used": 5,
+      "version": "c6ae18e2fb9d5a6fa7cb51b83cc670b6488ebb9df986b115ebe1fc8640bd3e90",
+      "rollback": "45b66838d479420a27869d82ea86504248bc647d63c2667d2f3ccfb0ab4349b5",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-08",
+      "trial": "357042b6d0154969e6fb8a2354bdf464e8ba0d61be7f3c779c0775ca514629bc",
+      "used": 5,
+      "version": "c7936d0da6d005854c79cc977ef6a52e58d6c3c56d294b8cb7af1fc537ee37cb",
+      "rollback": "c6ae18e2fb9d5a6fa7cb51b83cc670b6488ebb9df986b115ebe1fc8640bd3e90",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-09",
+      "trial": "95ae05cd2d690c6152da00bc28dc6cfa92e778ffc9567e3de47dec93c5f9bd9d",
+      "used": 5,
+      "version": "efc50fb51510bd9a9aee0abd272d11dad033671db6c00deec2f8191a01f4be97",
+      "rollback": "c7936d0da6d005854c79cc977ef6a52e58d6c3c56d294b8cb7af1fc537ee37cb",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-10",
+      "trial": "6a88799f9c6ac570ffed7bf3237cb7a02d3d601b875494b5f36a56af9c377a5f",
+      "used": 5,
+      "version": "0871b6d95bd1ca6921446eada0810d1e634a1d86216852ebd6afb0d589938c07",
+      "rollback": "efc50fb51510bd9a9aee0abd272d11dad033671db6c00deec2f8191a01f4be97",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-11",
+      "trial": "6c4a0adde6bd0147bee415595091db90f790981ca70f9ea9899ce4fb95da9810",
+      "used": 5,
+      "version": "2952187609132ca631e245b31440a1c8260b010cfcce00c80bf9760a0a91db4d",
+      "rollback": "0871b6d95bd1ca6921446eada0810d1e634a1d86216852ebd6afb0d589938c07",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-14",
+      "trial": "a5b28065c3694a702a23d713d7b7a8d788ebe6d90ac2bdd10c7041bc43622f45",
+      "used": 5,
+      "version": "36ec394b312952757de5e937ffdfe34f3a62626eadbfd196eaa1e87b8b4c10c4",
+      "rollback": "2952187609132ca631e245b31440a1c8260b010cfcce00c80bf9760a0a91db4d",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-15",
+      "trial": "c4199ea7424e9539b5a1ef2d8104bf7f33e5d15a33683d9206d20a45cc90e799",
+      "used": 5,
+      "version": "0e8ca159b30a7098bce65ac5423cc55965665389556e457cd63134997d5251f9",
+      "rollback": "36ec394b312952757de5e937ffdfe34f3a62626eadbfd196eaa1e87b8b4c10c4",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-16",
+      "trial": "b55a4bb2d48f1023abc6474ae4f58c2f4230a85db2b2dc99d476902fc0d406ae",
+      "used": 5,
+      "version": "f5195d8eaf28bfbbb52506550289e0421dbb17cbbcb7f2e26c063c451ec32cd4",
+      "rollback": "0e8ca159b30a7098bce65ac5423cc55965665389556e457cd63134997d5251f9",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-17",
+      "trial": "d2255b3c8b9c9ed25fdac85608b8acf7246d27d2d97b24e6b734f49b3fdb8581",
+      "used": 5,
+      "version": "036d8e71305acd5a3689ac0e559795b0dd4e0d4d304a899b8b69e109509392ff",
+      "rollback": "f5195d8eaf28bfbbb52506550289e0421dbb17cbbcb7f2e26c063c451ec32cd4",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-18",
+      "trial": "87ee68d08cb04e12b96d856ea622f73cc0f429dd73786caced5cb07e891df5bc",
+      "used": 5,
+      "version": "32da498b565c9b6ce41ea946ed64b18644b800b817e172391e7cbacecf1380fd",
+      "rollback": "036d8e71305acd5a3689ac0e559795b0dd4e0d4d304a899b8b69e109509392ff",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-21",
+      "trial": "207f719fc5809fc117fdbcc371cfa8d45a54b005c5e2638468a36762bf72a20c",
+      "used": 5,
+      "version": "aa971da531476f3da4e73c475e782c61a75f50e23297d915742fff54530acd5f",
+      "rollback": "32da498b565c9b6ce41ea946ed64b18644b800b817e172391e7cbacecf1380fd",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-22",
+      "trial": "bbf19879027f75f9ffe8a35225356c12527137b1f7f75b1125aa0cbc2c679f00",
+      "used": 5,
+      "version": "1fdad83834337fa6503c4d390b1a938a28753c6238c702a4e23f3102ccfdcd21",
+      "rollback": "aa971da531476f3da4e73c475e782c61a75f50e23297d915742fff54530acd5f",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-23",
+      "trial": "f5088adf42ba3d60c8437172c0d05b90af75b5a8a1ad69cb69f7db93bb332f40",
+      "used": 5,
+      "version": "871b2faec9279894305520c791bd0941abe1996d879bc6f993c03871de5b3e3c",
+      "rollback": "1fdad83834337fa6503c4d390b1a938a28753c6238c702a4e23f3102ccfdcd21",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-24",
+      "trial": "fc256fc281635557b99207c6460e9689256e54de8f8a5d248a36568ef8769066",
+      "used": 5,
+      "version": "1c617936277e76ab8eb615627ffefaea23284e7ccb24bb3176604f68677a113f",
+      "rollback": "871b2faec9279894305520c791bd0941abe1996d879bc6f993c03871de5b3e3c",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    },
+    {
+      "day": "2026-12-25",
+      "trial": "6b031bc2ed7a783cdbe8ad605a471f3aa99c618863461faf0582bacb3e57c86c",
+      "used": 5,
+      "version": "7534864a0d87cda8fa0817fdd15e72793bb242f996a3209a14776b6f352f6b2c",
+      "rollback": "1c617936277e76ab8eb615627ffefaea23284e7ccb24bb3176604f68677a113f",
+      "approved": {
+        "state": "research-only-not-promoted",
+        "approvedByOwner": false,
+        "promotions": 0,
+        "productionWeightsChanged": false,
+        "decision": "rejected-unauthorized",
+        "reviewer": "owner-approval-required"
+      },
+      "promoted": 0
+    }
+  ]
+}
