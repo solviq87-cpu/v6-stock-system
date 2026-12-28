@@ -72,8 +72,9 @@ function requireExecutionWindow(quote, now) {
   const row = {...quote, quoteAt:quote?.quoteAt ?? quote?.timestamp,
     quoteSource:quote?.quoteSource ?? quote?.provider};
   if (!timestamp(now) || quoteConstraintsBlock(quoteConstraints(row), now) ||
-      [quote?.quality,quote?.feed].some(part=>part!=null&&
-        (typeof part!=='object'||part.complete!==undefined&&part.complete!==true))) {
+      quote?.valid!==undefined&&quote.valid!==true ||
+      [quote?.quality,quote?.feed,quote?.feed?.quality,quote?.sourceReceipt,quote?.sourceReceipt?.quality]
+        .some(part=>part!=null&&typeof part!=='object')) {
     const error = Error('成交报价证据来源、口径或原时点冲突，已过期或尚不可用');
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;

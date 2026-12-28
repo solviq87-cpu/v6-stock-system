@@ -35,16 +35,19 @@ const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||dela
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 // Additional receipts can only restrict the original quote. Store the most
 // restrictive clock/permission, never a supplier object or a new source time.
-const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt'];
+const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt','observedAt','asOf'];
 const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|pending|unknown|failed|not-realtime)$/i;
 function quoteConstraints(row,prior){
  let start=0,end=Infinity,invalid=false,denyNotify=false;
  const readTime=v=>validObservationTime(v)?v:require('./observed-market-timing').researchInstant(v);
  const code=row?.code??row?.symbol;
- for(const part of [row,row?.quality,row?.feed,prior]){
+ // Keep negative declarations on the original source receipt, including
+ // its own quality envelope, before projecting the row to a smaller view.
+ for(const part of [row,row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality,prior]){
   if(!part||typeof part!=='object')continue;
   const nested=part!==row&&part!==prior;
   if(nested&&(Array.isArray(part)||negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||
+    ['complete','valid'].some(k=>part[k]!==undefined&&part[k]!==true)||
     ['code','symbol'].some(k=>part[k]!=null&&part[k]!==code)||
     ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==row.quoteAt)||
     part.tradeDate!=null&&part.tradeDate!==aShareCalendarDate(row.quoteAt)||
@@ -55,7 +58,7 @@ function quoteConstraints(row,prior){
   if(part.partial!==undefined&&part.partial!==false||
      ['status','state','evidenceStatus','feedStatus','quoteStatus'].some(k=>typeof part[k]==='string'&&extraQuoteStatus.test(part[k].trim())))invalid=true;
   if(part.canNotify!==undefined&&part.canNotify!==true)denyNotify=true;
-  for(const key of nested?[...extraQuoteClocks,'receivedAt','observedAt','asOf']:extraQuoteClocks){
+  for(const key of nested?[...extraQuoteClocks,'receivedAt']:extraQuoteClocks){
    if(part[key]==null)continue;
    const at=readTime(part[key]);
    if(at===null||validObservationTime(row?.quoteAt)&&aShareCalendarDate(at)!==aShareCalendarDate(row.quoteAt))invalid=true;

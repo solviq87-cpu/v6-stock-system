@@ -18,7 +18,8 @@ test('new settlements reject conflicting identities, withdrawals and future rece
  const x=setup(t),before=fs.readFileSync(x.file),book=x.app.read();
  for(const fields of [{code:'600001'},{complete:false},{withdrawn:true},{invalidatedAt:now-1},
   {firstKnownAt:new Date(now+1).toISOString()},{knownAt:now+1},{revisedAt:now+1},{receivedAt:now+1},
-  {firstKnownAt:now,knownAt:now-1},{quality:{revoked:true}},{evidence:{sourceRecordId:'other'}},
+  {firstKnownAt:now,knownAt:now-1},{asOf:now+1},{sourceReceipt:{knownAt:now+1}},
+  {sourceReceipt:{quality:{revoked:true}}},{feed:{quality:{validUntil:now-1}}},{quality:{revoked:true}},{evidence:{sourceRecordId:'other'}},
   {feed:{expiresAt:now-1}},{status:'withdrawn'},{evidenceStatus:'invalidated'}]){
   assert.throws(()=>x.app.settle(event(fields),book.revision),/已知证据/);
   assert.deepEqual(fs.readFileSync(x.file),before);

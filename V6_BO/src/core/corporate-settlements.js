@@ -30,7 +30,7 @@ const adverse=['revoked','retracted','withdrawn','invalidated','expired','supers
 function requireSettlementSource(e,now){
  const time=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15?v:validPublication(v)?Date.parse(v):null;
  const fail=()=>{throw Error('公司行为结算缺少有效来源、日期或已知证据，原时点冲突或凭据已失效');};
- for(const part of [e,e.quality,e.feed,e.evidence]){
+ for(const part of [e,e.quality,e.feed,e.feed?.quality,e.sourceReceipt,e.sourceReceipt?.quality,e.evidence,e.evidence?.quality]){
   if(part==null)continue;
   if(typeof part!=='object'||Array.isArray(part)||
      ['code','symbol'].some(k=>part[k]!=null&&part[k]!==e.symbol)||
@@ -39,7 +39,7 @@ function requireSettlementSource(e,now){
      [...adverse,'conflict','sourceConflict','partial','stale'].some(k=>part[k]!==undefined&&part[k]!==false)||
      adverse.some(k=>part[k+'At']!=null)||
      ['state','status','feedStatus','evidenceStatus'].some(k=>typeof part[k]==='string'&&sourceStatuses.test(part[k].trim())))fail();
-  for(const k of ['knownAt','firstKnownAt','publishedAt','receivedAt','availableAt','recordedAt','observedAt','revisedAt','retrievedAt','capturedAt']){
+  for(const k of ['knownAt','firstKnownAt','publishedAt','receivedAt','availableAt','recordedAt','observedAt','asOf','revisedAt','retrievedAt','capturedAt']){
    if(part[k]!=null&&(time(part[k])===null||time(part[k])>now))fail();
   }
   if(part.firstKnownAt!=null&&part.knownAt!=null&&time(part.firstKnownAt)>time(part.knownAt))fail();

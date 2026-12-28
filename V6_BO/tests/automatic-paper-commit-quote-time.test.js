@@ -331,7 +331,8 @@ test('manual research cannot convert withdrawn, future or incomplete nested obse
  const create=fields=>createFillEvidence({...quote,...fields},{executionKind:'research-manual',executionAt:at,
   symbol:quote.symbol,tradeDate:day(at),price:10});
  assert.equal(create({knownAt:at,feed:{complete:true,validUntil:at}}).quoteAt,at-180000);
- for(const patch of [{firstKnownAt:at+1},{feed:{withdrawn:true}},{quality:{complete:false}},
+ for(const patch of [{firstKnownAt:at+1},{asOf:at+1},{observedAt:at+1},{feed:{quality:{revoked:true}}},
+   {sourceReceipt:{quality:{knownAt:at+1}}},{sourceReceipt:{expiresAt:at-1}},{feed:{withdrawn:true}},{quality:{complete:false}},
    {quality:{status:'revoked'}},{feed:{sourceConflict:true}},{quality:{delayed:true}},
    {quality:{validUntil:new Date(at-1).toISOString()}}])assert.throws(()=>create(patch),/原时点冲突/);
 });
