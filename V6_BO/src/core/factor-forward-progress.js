@@ -10,7 +10,7 @@ const {evaluateForward}=require('./forward-signal-observer');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
 const {isAShareCalendarDate:validDay,aShareCalendarDate:day}=require('./a-share-calendar');
 const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
-const {readAgentStatus}=require('./factor-research-agent');
+const {readResearchCycleStatus}=require('./factor-research-agent');
 const {adverse}=require('./factor-capture-provenance');
 const policy=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,autoPromotion:false,
  eligibleForPromotion:false,productionWeightsChanged:false,prospectiveCertified:false,verifiedLive:false});
@@ -209,12 +209,12 @@ function recordProgress(config,event,now){
  if(event?.status!==ready)return event;
  try{
   need(qualified(event,now)&&event.checkTime===now);
-  need(readAgentStatus(config.outputDir).eventFingerprint===event.eventFingerprint);
+  need(readResearchCycleStatus(config.outputDir,now).eventFingerprint===event.eventFingerprint);
   const p=build(config,event);
   validate(p,event);
   const file=target(config,event),dir=path.dirname(file);
   fs.mkdirSync(dir,{recursive:true,mode:0o700});
-  need((fs.lstatSync(dir).mode&0o077)===0&&readAgentStatus(config.outputDir).eventFingerprint===event.eventFingerprint);
+  need((fs.lstatSync(dir).mode&0o077)===0&&readResearchCycleStatus(config.outputDir,now).eventFingerprint===event.eventFingerprint);
   const integrity=hash(p);
   writeImmutable(file,JSON.stringify({...p,integrity})+'\n');
   writeImmutable(file+'.counts',JSON.stringify({event:event.eventFingerprint,projection:integrity})+'\n');

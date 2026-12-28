@@ -6,7 +6,7 @@ const {performance}=require('node:perf_hooks');
 const MAX=8*1024*1024;
 const hash=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-function readRegular(file,limit,budget){const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>limit)throw Error('拒单审计文件无效或超过上限');if(budget)budget.read(st.size);const bytes=Buffer.allocUnsafe(st.size+1);let n=0;while(n<bytes.length){const count=fs.readSync(fd,bytes,n,bytes.length-n,null);if(!count)break;n+=count;}if(n!==st.size||fs.fstatSync(fd).size!==st.size)throw Error('拒单审计文件无效或超过上限');return bytes.subarray(0,n);}finally{fs.closeSync(fd);}}
+function readRegular(file,limit,budget){const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>limit)throw Error('拒单审计文件无效或超过上限');if(budget){budget.read(st.size);budget.record?.(file,fd);}const bytes=Buffer.allocUnsafe(st.size+1);let n=0;while(n<bytes.length){const count=fs.readSync(fd,bytes,n,bytes.length-n,null);if(!count)break;n+=count;}if(n!==st.size||fs.fstatSync(fd).size!==st.size)throw Error('拒单审计文件无效或超过上限');return bytes.subarray(0,n);}finally{fs.closeSync(fd);}}
 function entryExists(file){try{fs.lstatSync(file);return true;}catch(e){if(e.code==='ENOENT')return false;throw e;}}
 function createSegmentedAuditStore(file,{maxBytes=MAX,faultInjector=null}={}){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1024||maxBytes>MAX||faultInjector!==null&&typeof faultInjector!=='function')throw Error('审计分段配置无效');
@@ -54,28 +54,59 @@ function createSegmentedAuditStore(file,{maxBytes=MAX,faultInjector=null}={}){
   publishArchive(name,bytes);inject('before-index-switch');atomicWrite(file,encoded);inject('after-index-switch');
   return {rotated:true,total,head,archiveCount:next.archives.length,archive:name};
  }
- function append(payload){return withAccountLock(file,()=>{let state=load();const {sequence:ignored1,previousHash:ignored2,fingerprint:ignored3,...values}=payload;
+ function append(payload){return withAccountLock(file,()=>appendLocked(load(),payload));}
+ function appendLocked(state,payload){const {sequence:ignored1,previousHash:ignored2,fingerprint:ignored3,...values}=payload;
   const event={sequence:state.total+1,previousHash:state.head,...values};event.fingerprint=hash(event);
   if(!Number.isSafeInteger(event.sequence))throw Error('审计序号超出范围');if(Buffer.byteLength(JSON.stringify([event]))>maxBytes)throw Error('单条审计证据超过容量，拒绝丢失证据');let root={...state.root,events:[...state.root.events,event]};let encoded=JSON.stringify(seal(root))+'\n';
   if((Buffer.byteLength(JSON.stringify(root.events))>maxBytes||Buffer.byteLength(encoded)>MAX)&&state.root.events.length){rotateLocked(state);state=load();root={...state.root,events:[event]};encoded=JSON.stringify(seal(root))+'\n';}
   if(Buffer.byteLength(JSON.stringify(root.events))>maxBytes||Buffer.byteLength(encoded)>MAX)throw Error('单条审计证据或归档索引超过容量，拒绝丢失证据');atomicWrite(file,encoded);observedTotal=event.sequence;observedHead=event.fingerprint;return event;
- });}
+ }
  function read({afterSequence=0,limit=100}={}){if(!Number.isSafeInteger(afterSequence)||afterSequence<0||!Number.isSafeInteger(limit)||limit<1||limit>500)throw Error('审计分页无效');const state=load({afterSequence,limit});return {events:state.events,total:state.total,head:state.head,verified:true};}
  // One validation pass, without retaining an array of all events. A visitor's
  // observations are provisional until this call returns verified:true; it must
  // not publish decisions or write source files during the callback. The time
  // budget is cooperative between bounded synchronous reads, not an I/O deadline.
- function scan({visit=()=>{},maxReadBytes=17*MAX,maxEvents=100000,maxElapsedMs=2000}={}){
+ function scan(options){return boundedScan(options);}
+ // Never unlock between validating the original identities and committing
+ // their next batch. Visitors receive copies, not mutable index entries.
+ // The capability expires on return and cannot reuse a stale snapshot.
+ function scanAndAppend(options,consume){
+  if(typeof consume!=='function')throw Error('审计写入回调无效');
+  return withAccountLock(file,()=>boundedScan(options,consume));
+ }
+ function boundedScan({visit=()=>{},maxReadBytes=17*MAX,maxEvents=100000,maxElapsedMs=2000}={},consume){
   if(typeof visit!=='function'||!Number.isSafeInteger(maxReadBytes)||maxReadBytes<1||maxReadBytes>17*MAX||!Number.isSafeInteger(maxEvents)||maxEvents<1||maxEvents>100000||!Number.isFinite(maxElapsedMs)||maxElapsedMs<=0||maxElapsedMs>2000)throw Error('审计单次扫描配置无效');
   let bytesRead=0,visited=0;const started=performance.now();
   const fail=()=>{throw Object.assign(Error('审计扫描超过预算，未确认完整历史'),{code:'AUDIT_SCAN_BUDGET'});};
   const check=()=>{if(performance.now()-started>maxElapsedMs)fail();};
   const budget={check,read(bytes){check();if(bytes>maxReadBytes-bytesRead)fail();bytesRead+=bytes;},event(){check();if(++visited>maxEvents)fail();}};
-  const state=load({visit,budget});check();
-  return {verified:true,total:state.total,head:state.head,files:state.files,visited,bytesRead,elapsedMs:performance.now()-started};
+  // Recheck identity at the write boundary. A writer ignoring the advisory
+  // lock must not be able to replace an inspected index or immutable segment.
+  const versions=new Map();
+  const identity=st=>[st.dev,st.ino,st.size,st.ctimeNs,st.mtimeNs,st.nlink,st.mode].join(':');
+  if(consume)budget.record=(name,fd)=>versions.set(name,identity(fs.fstatSync(fd,{bigint:true})));
+  const state=load({visit:consume?event=>visit(structuredClone(event)):visit,budget});check();
+  const receipt={verified:true,total:state.total,head:state.head,files:state.files,visited,bytesRead,elapsedMs:performance.now()-started};
+  if(!consume)return receipt;
+  let open=true,first=true;
+  const commit=payload=>{
+   if(!open)throw Error('审计写入事务已结束');
+   const initial=first;first=false;
+   try{
+    if(initial){
+     if(!versions.has(file)&&entryExists(file))throw Error('审计索引在扫描后出现');
+     for(const [name,version] of versions)
+      if(identity(fs.lstatSync(name,{bigint:true}))!==version)throw Error('审计来源在扫描后发生变化');
+     check();
+    }
+    return appendLocked(initial?state:load(),payload);
+   }
+   catch(error){open=false;throw error;}
+  };
+  try{return consume(receipt,commit);}finally{open=false;}
  }
  function rotate(){return withAccountLock(file,()=>rotateLocked(load()));}
  function storageFiles(){const state=load();return {files:state.files,total:state.total,head:state.head,archiveDirectory:dir};}
- return {append,read,scan,rotate,storageFiles};
+ return {append,read,scan,scanAndAppend,rotate,storageFiles};
 }
 module.exports={createSegmentedAuditStore};

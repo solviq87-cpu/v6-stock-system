@@ -2,7 +2,7 @@
 // A read-only view of the agent's current plan and separately its journal.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
-const {runAgent,readAgentStatus,validateConfig}=require('./factor-research-agent');
+const {runAgent,readAgentStatus,readResearchCycleStatus,validateConfig}=require('./factor-research-agent');
 const {checkSource}=require('./factor-daily-research-cycle');
 const MAX=65536;
 const actions=new Set(['run-capture-research-cycle','run-observe-research-cycle','provide-current-day-authorized-source','provide-causal-current-day-picks-and-factor-evidence','await-next-source-or-research-lineage','audit-private-research-artifacts-before-retry','provide-sealed-prior-research-or-explicit-preregistration','await-signals-frozen-after-preregistration','await-independent-matured-h5-days','await-preregistered-prefix-h5-maturity','await-global-trial-budget','configure-private-research-agent']);
@@ -93,7 +93,14 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
   report.configuration.status='configured';
  }catch{report.overall='blocked';report.nextAction='check-private-configuration';return report;}
  try{
-  const last=readAgentStatus(config.outputDir,{asOf:now});
+  // The installed HTTP and CLI readers always use the process environment.
+  // An isolated replay can supply its own cycle clock and private sources.
+  // Earlier cutoffs still select a prefix, with the execution guard intact.
+  const replay=env!==process.env&&now>Date.now()&&
+   (!process.env.V6_FACTOR_AGENT_CONFIG_FILE||path.resolve(process.env.V6_FACTOR_AGENT_CONFIG_FILE)!==path.resolve(file))&&
+   (!process.env.V6_FACTOR_AGENT_DIR||path.resolve(process.env.V6_FACTOR_AGENT_DIR)!==path.resolve(config.outputDir));
+  const last=replay?readResearchCycleStatus(config.outputDir,now):readAgentStatus(config.outputDir,{asOf:now});
+  if(replay)report.clockMode='research-replay';
   if(last.status==='blocked-invalid-agent-journal')throw Error('journal');
   if(last.status!=='unconfigured')report.lastRun=last;
   if(modelKeys.some(k=>(env[k]||'')!==(process.env[k]||'')))throw Error('environment');

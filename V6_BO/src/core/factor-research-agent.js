@@ -262,7 +262,14 @@ function readAgentStatus(dir,{asOf}={}){
  // Policy projection only. Never rewrite sealed journal bytes.
  return {...readJournalStatus(dir,asOf),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
 }
-function readJournalStatus(dir,asOf){
+// A cycle is evaluated at the same trusted clock supplied to runAgent.
+// The status API never accepts this clock. Its asOf remains bounded by the
+// wall clock, including when a later event is already present on disk.
+function readResearchCycleStatus(dir,cycleTime){
+ if(!clockOk(cycleTime))throw Error('agent-invalid-cycle-time');
+ return {...readJournalStatus(dir,cycleTime,cycleTime),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
+}
+function readJournalStatus(dir,asOf,now=Date.now()){
  if(!dir)return summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  try{
   privatePath(dir);
@@ -270,7 +277,7 @@ function readJournalStatus(dir,asOf){
   // A historical read can ask for an earlier, verified prefix. A rollback
   // of the actual clock is different: never fall back to an older success
   // while a later check or an interrupted run is ahead of this machine.
-  const now=Date.now(),cutoff=asOf===undefined?now:asOf;
+  const cutoff=asOf===undefined?now:asOf;
   if(!clockOk(now)||!clockOk(cutoff)||cutoff>now)throw Error('agent-invalid-status-time');
   requireClock(events,now);
   if(pending&&pending.entry.summary.checkTime>now)throw Error('agent-clock-rollback');
@@ -442,4 +449,4 @@ function plan(perception,events,now,{acknowledged=false,allowRetry=false,dtlPrev
   sourceDay:perception.sourceDay,captureDays:perception.captureDays,nextAction:perception.nextAction,checkTime:now,
   ...(dtlPreview??{})})};
 }
-module.exports={runAgent,readAgentStatus,validateConfig};
+module.exports={runAgent,readAgentStatus,readResearchCycleStatus,validateConfig};

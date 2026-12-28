@@ -91,7 +91,7 @@ function createPushLogArchive(file,options={}){
     const wanted=new Set(pending.keys()),found=new Set();
     const open=new Map();
     let recordCount=0;
-    const state=store.scan({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
+    return store.scanAndAppend({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
       if(event.kind!=='pushlog-original-records'||!Array.isArray(event.records)||!event.records.length)throw problem('PUSHLOG_ORIGINAL_ARCHIVE_INVALID');
       for(const item of event.records){
        if(++recordCount>limits.maxScanRecords)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
@@ -100,7 +100,7 @@ function createPushLogArchive(file,options={}){
        const key=item.recordHash+':'+item.occurrence;
        if(wanted.has(key)){if(found.has(key))throw problem('PUSHLOG_ORIGINAL_IDENTITY_DUPLICATED');found.add(key);}
       }
-    }});
+    }},(state,commit)=>{
     for(const key of found){const value=pending.get(key);pending.delete(key);pendingBytes-=value.bytes;}
     // Same full-record hash/occurrence means the same observed original, not a
     // newly certified send attempt. Mirror replay does not increase multiplicity.
@@ -127,12 +127,13 @@ function createPushLogArchive(file,options={}){
       throw problem('PUSHLOG_ORIGINAL_RECEIPT_CAPACITY');
      }
      recordCount+=count;
-     const event=store.append({kind:'pushlog-original-records',records:batch.map(([,value])=>value.item)});
+     const event=commit({kind:'pushlog-original-records',records:batch.map(([,value])=>value.item)});
      total=event.sequence;head=event.fingerprint;offset+=count;
      for(const [key,value]of batch){found.add(key);pending.delete(key);pendingBytes-=value.bytes;}
     }
     verifiedKeys=found;verifiedHead=head;verifiedTotal=total;
     return true;
+    });
    });
   }catch(error){
    if(error&&error.code==='AUDIT_SCAN_BUDGET')error=Object.assign(problem('PUSHLOG_ORIGINAL_SCAN_LIMIT'),{cause:error});

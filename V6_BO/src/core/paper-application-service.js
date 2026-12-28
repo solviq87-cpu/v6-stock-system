@@ -125,12 +125,20 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(rejected)throw error;
    const uncertain=error.code==='SETTINGS_RESTORE_UNCERTAIN';
    const code=uncertain?'PAPER_WRITE_UNCERTAIN':'PAPER_WRITE_FAILED';
-   // Preserve the legacy disk failure category for diagnostic consumers.
-   // Never copy OS exception text, paths or private ledger bytes to the UI.
-   const disk=['EIO','ENOSPC','EDQUOT','EROFS'].includes(error.code);
-   throw Object.assign(Error(uncertain?'模拟账户写入结果未确认，请先核对原委托、成交及账户版本，勿重复提交。':
-    '模拟账户写入失败，请核对存储与原账户后再试。'),{code,reasonCodes:[code],
-    ...(disk?{name:'PaperAccountError (disk failure)'}:{})});
+   // Keep diagnostic categories without forwarding arbitrary storage errors,
+   // account text, paths or OS exception details to the UI or the journal.
+   const failure=Object.assign(Error(uncertain?'模拟账户写入结果未确认，请先核对原委托、成交及账户版本，勿重复提交。':
+    '模拟账户写入失败，请核对存储与原账户后再试。'),{code,reasonCodes:[code]});
+   if(!uncertain){
+    failure.name='PaperAccountError (disk failure)';
+    // Some storage adapters report a path-free operation and stage. Preserve
+    // only a bounded vocabulary in the in-process diagnostic string.
+    const detail=error.message;
+    if(typeof detail==='string'&&detail.length<=96&&!/[\r\n]/.test(detail)&&
+       /^(?:(?:injected|initial|final|staged|temporary|snapshot|backup|directory) ){0,5}(?:fsync|rename|open|read|write|close|rollback) failure$/.test(detail))
+     Object.defineProperty(failure,'toString',{value(){return Error.prototype.toString.call(this)+' ('+detail+')';}});
+   }
+   throw failure;
   }
   return next;
  }
