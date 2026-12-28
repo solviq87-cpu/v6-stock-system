@@ -1,0 +1,277 @@
+{
+  "base": "4cbd11c9304d966a98e19604a1dfc76b93b33528",
+  "ids": [
+    "POOL01",
+    "EV10"
+  ],
+  "scope": "只核原系统精选，未重复执行其他池。所有新增验证使用合成隔离数据及临时登录，无外部网络或真实账户。",
+  "inherited": {
+    "path": "docs/validation/fayo-1151-browser/pools-25.json",
+    "sourceSha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+    "sha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+    "live": false,
+    "physicalDevice": false,
+    "views": [
+      {
+        "width": 1440,
+        "length": 0,
+        "stamp": "未判定",
+        "result": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选"
+      },
+      {
+        "width": 390,
+        "length": 0,
+        "stamp": "未判定",
+        "result": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选"
+      }
+    ]
+  },
+  "EV10": "现存交接记录载 518、55 及失效 2 股。检索当前基线原始记录、原有验证档及本地可用归档索引，未定位同一批次的逐股差集和通知隔离凭证。未用当前数据或其他池补算。",
+  "POOL01": "系统精选原批次价与 C03 独立报价分开展示。单列入选价未提供则保留未知。未据隔离回放宣称盘中实测。",
+  "unit": {
+    "node": "22.23.4",
+    "before": {
+      "newTests": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "after": {
+      "existingAndNewSelectedTests": 11,
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "browser": [
+    {
+      "width": 1440,
+      "path": "/",
+      "index": "available",
+      "retiredHttp": 403,
+      "retiredDashboard": false,
+      "before": [
+        {
+          "offsetMs": 0,
+          "serverFocus": 10.2,
+          "serverVeto": null,
+          "card": 10.2
+        },
+        {
+          "offsetMs": 10000,
+          "serverFocus": 9.8,
+          "serverVeto": null,
+          "card": 10.2
+        },
+        {
+          "offsetMs": 12000,
+          "serverFocus": null,
+          "serverVeto": "conflict",
+          "card": 10.2
+        },
+        {
+          "offsetMs": 22000,
+          "serverFocus": 10.5,
+          "serverVeto": null,
+          "card": 10.2
+        }
+      ],
+      "after": [
+        {
+          "offsetMs": 0,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.2,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 10000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 9.8,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 12000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 22000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.5,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 36000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.5,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 36001,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": 10.1
+        },
+        {
+          "offsetMs": 479000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": 10.1
+        },
+        {
+          "offsetMs": 479001,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": null
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "path": "/m",
+      "index": "missing",
+      "retiredHttp": 403,
+      "retiredDashboard": false,
+      "before": [
+        {
+          "offsetMs": 0,
+          "serverFocus": 10.2,
+          "serverVeto": null,
+          "card": 10.2
+        },
+        {
+          "offsetMs": 10000,
+          "serverFocus": 9.8,
+          "serverVeto": null,
+          "card": 10.2
+        },
+        {
+          "offsetMs": 12000,
+          "serverFocus": null,
+          "serverVeto": "conflict",
+          "card": 10.2
+        },
+        {
+          "offsetMs": 22000,
+          "serverFocus": 10.5,
+          "serverVeto": null,
+          "card": 10.2
+        }
+      ],
+      "after": [
+        {
+          "offsetMs": 0,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.2,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 10000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 9.8,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 12000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 22000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.5,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 36000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": 10.5,
+          "base10Min": null
+        },
+        {
+          "offsetMs": 36001,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": 10.1
+        },
+        {
+          "offsetMs": 479000,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": 10.1
+        },
+        {
+          "offsetMs": 479001,
+          "originalRow": 10.1,
+          "explicitSelectionPrice": null,
+          "current": null,
+          "base10Min": null
+        }
+      ]
+    }
+  ],
+  "header": {
+    "before": {
+      "width": 1440,
+      "searchRight": 1464,
+      "poolWidth": [
+        884,
+        884
+      ]
+    },
+    "after": {
+      "widths": [
+        390,
+        1280,
+        1420,
+        1421,
+        1430,
+        1440,
+        1480,
+        1536,
+        1920
+      ],
+      "width1440SearchRight": 1418,
+      "button": [
+        44,
+        44
+      ],
+      "opened": {
+        "focus": "searchInput",
+        "open": true,
+        "scroll": 0
+      },
+      "overflow": false
+    }
+  },
+  "logSha256": {
+    "red.tap": "4ce500f4509d357c6d3b240409f6719cb40b332c22985d8512dfc57e663e0bfa",
+    "green.tap": "4372e7e5210a0cb7a65df445db0e3d1451195dc6b490760bd7265d58f3580a0b",
+    "before-1440.log": "ac6c427480002c512325d25772ef9dde6fc07680b011b30fca43686b3f40a9cc",
+    "before-390.log": "96d732a5d52233da0899ee92b5c264fa4b102375a7ed8afab6f86f50b2b6e8f0",
+    "old-width-1440.log": "6f0fda96f185c060408fbd2364f8b8724d7e8deaec4ee3e20d6ab8f1df06c779",
+    "style-1440.log": "d5f64fff153bb1955c6e42da3e3a176a328ec705fe2964fd7ace68823752cb60",
+    "final-390.log": "524c92d0a2b6030c49e950006b5f8d3485a38cb522ee01d81986d6ae938fe432",
+    "pools-25.json": "cacab3601fea0f42b169b5499b95df249c0127644b664bdf215c7ba3457f5e18"
+  },
+  "patchSha256": {
+    "ranked.patch": "06e6e6f73b8639e0979ef5ef2bf4999d713a4a0c49879a123c99068e7f2439e5",
+    "header.patch": "d38eb56930718ec43c734bfed6474e341de3e79abbb4e624008efa73ce4d4492",
+    "full.patch": "427f2741485a1589bac342fbc0c2dfd27b17b052a8245d1737aa5b37e3677fb0"
+  }
+}

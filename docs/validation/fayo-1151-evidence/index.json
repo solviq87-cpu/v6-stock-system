@@ -2296,6 +2296,32 @@
         "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
       ]
     },
+    "POOL01": {
+      "原验收标准": "01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）",
+      "原条件定位": "Muse冻结对应表·22池",
+      "修复提交": "e7e6a8c6cfbaa79827222d400f0a3aa5ca65df95",
+      "验证对象": "e7e6a8c6cfbaa79827222d400f0a3aa5ca65df95",
+      "实测": "原系统精选打开后独立报价停留在旧值。修复后 390 和 1440 两个原登录入口各 8 步，原记录价 10.10 不替代未给出的入选价，独立观察 10.20→9.80→撤回→10.50。重点源龄 15001ms 后只剩基础价，基础价 600001ms 后也撤下。撤权均为 403。修复过期文案使 1440 右侧搜索按钮出界，右缘 1464→1418，9 宽控件实查。合并后 67/67。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/pool1-cross/merge.sh",
+        "docs/validation/fayo-1151-evidence/pool1-cross/target.sh",
+        "docs/validation/fayo-1151-evidence/pool1-cross/width-check.cjs",
+        "docs/validation/fayo-1151-evidence/pool1-cross/style-check.cjs",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-browser.log.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/rebuilt.log.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/evidence/summary.json",
+        "V6_BO/tests/phoenix-ranked-quotes.test.mjs",
+        "docs/validation/fayo-1151-browser/pools-25.json"
+      ],
+      "仍缺条件": "自然有效的系统精选原批次、逐笔真实依据和拒绝原因。",
+      "适用范围": "原 HTTP 与页面，合成上游。旧 12 月 25 日无有效系统精选回执，不据此认定零命中。",
+      "复核": [
+        "unshare -rn bash docs/validation/fayo-1151-evidence/pool1-cross/target.sh",
+        "bash docs/validation/fayo-1151-evidence/pool1-cross/merge.sh"
+      ]
+    },
     "POOL10": {
       "原验收标准": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
       "原条件定位": "Muse冻结对应表·22池",
@@ -3087,6 +3113,29 @@
         }
       ]
     },
+    "MD14": {
+      "原验收标准": "增量更新断档补采、缺页检测与去重",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "8b5b085db2d965ead5aaac852040cbd20bed9f7c",
+      "验证对象": "8b5b085db2d965ead5aaac852040cbd20bed9f7c",
+      "实测": "板块异步任务原可跨轮重入并发布迟到信号。修复后同版板块在途峰值 2→1。重点与两个板块交叉时同一证券请求 3→1，其余证券仅补缺。源更换、同刻冲突、迟到、重点撤回和私有观察不复用。隔离计数 23/23，关联 112/112，原板块强度脚本 12/12。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/scheduler-cross/run.sh",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/count.cjs",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/pre.log.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/dedup-base.log.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/dedup-after.log.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/legacy-hashes.log.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/count.log.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/strength.log.gz"
+      ],
+      "仍缺条件": "同名册自然增量断档、补回与发布。",
+      "适用范围": "不更改全市场 10 分钟、重点刷新 10 秒上限或信号 15 秒源龄。离线计数与受控时钟。旧辅助 _test_sector_surge_dedup.js 在前后均失败，旧脚本依赖写法及未注入 require，独立哨兵函数未改。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO <临时回执目录>"
+      ]
+    },
     "MD15": {
       "原验收标准": "自然盘中同名册核主源缺口及备用净救回",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -3809,6 +3858,33 @@
           "复核": [
             "按 181e14e3 与 2b9e069e 的干净检出目录 original、candidate 在同级执行 node docs/validation/fayo-1151-evidence/ci/2b9e069e/manifest.cjs"
           ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "01e80dbc4c996d6e77f99a85ec82638882604dc8",
+          "实测": "主 CI 19429/19475，46 项含 WB129 17 项及原冻结 16 项。新增两项同因，缓存生成已在 1beaf4d1 修复且 e7e6a8c6 复核。浏览器 80/81，学习工作台 1536 截图等待元素稳定超时。隔离首轮仅启用回环，学习页处于离线状态。启用无外网虚拟网卡后，锁定 Playwright 1.57.0，未改脚本与 30 秒时限。学习独立 48 张，原四脚本组 4/4 含学习 48 张。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/01e80dbc/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/01e80dbc/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/01e80dbc/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/01e80dbc/manifest.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/01e80dbc/browser-8b0f6c7716a6.log.gz",
+            "docs/validation/fayo-1151-evidence/learning-ci/run.sh",
+            "docs/validation/fayo-1151-evidence/learning-ci/before.log.gz",
+            "docs/validation/fayo-1151-evidence/learning-ci/original.log.gz",
+            "docs/validation/fayo-1151-evidence/learning-ci/group.log.gz",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238063471",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238063386",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238063460",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238055958"
+          ],
+          "仍缺条件": "远端浏览器须在下一候选重跑。保留原冻结差异，离线结果不替代远端。",
+          "适用范围": "CI 各自同树比对，浏览器环境版本不同，不能断定远端超时根因已消除。保留完整失败。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/learning-ci/run.sh same-group scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js"
+          ]
         }
       ]
     },
@@ -4107,6 +4183,32 @@
       "复核": [
         "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
         "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "EV10": {
+      "原验收标准": "系统精选518/55输入与失效隔离追踪",
+      "原条件定位": "逐项证据及独立正确性验证",
+      "修复提交": "e7e6a8c6cfbaa79827222d400f0a3aa5ca65df95",
+      "验证对象": "e7e6a8c6cfbaa79827222d400f0a3aa5ca65df95",
+      "实测": "原系统精选打开后独立报价停留在旧值。修复后 390 和 1440 两个原登录入口各 8 步，原记录价 10.10 不替代未给出的入选价，独立观察 10.20→9.80→撤回→10.50。重点源龄 15001ms 后只剩基础价，基础价 600001ms 后也撤下。撤权均为 403。修复过期文案使 1440 右侧搜索按钮出界，右缘 1464→1418，9 宽控件实查。合并后 67/67。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/pool1-cross/merge.sh",
+        "docs/validation/fayo-1151-evidence/pool1-cross/target.sh",
+        "docs/validation/fayo-1151-evidence/pool1-cross/width-check.cjs",
+        "docs/validation/fayo-1151-evidence/pool1-cross/style-check.cjs",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-browser.log.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/main-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/rebuilt.log.gz",
+        "docs/validation/fayo-1151-evidence/pool1-cross/evidence/summary.json",
+        "V6_BO/tests/phoenix-ranked-quotes.test.mjs",
+        "docs/validation/fayo-1151-browser/pools-25.json"
+      ],
+      "仍缺条件": "须取得指定 518/55 原始批次逐票差集与 2 只失效隔离凭证。",
+      "适用范围": "原 HTTP 与页面，合成上游。旧 12 月 25 日无有效系统精选回执，不据此认定零命中。",
+      "复核": [
+        "unshare -rn bash docs/validation/fayo-1151-evidence/pool1-cross/target.sh",
+        "bash docs/validation/fayo-1151-evidence/pool1-cross/merge.sh"
       ]
     },
     "EV11": {
@@ -4415,6 +4517,29 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
             "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "8b5b085db2d965ead5aaac852040cbd20bed9f7c",
+          "验证对象": "8b5b085db2d965ead5aaac852040cbd20bed9f7c",
+          "实测": "板块异步任务原可跨轮重入并发布迟到信号。修复后同版板块在途峰值 2→1。重点与两个板块交叉时同一证券请求 3→1，其余证券仅补缺。源更换、同刻冲突、迟到、重点撤回和私有观察不复用。隔离计数 23/23，关联 112/112，原板块强度脚本 12/12。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/scheduler-cross/run.sh",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/count.cjs",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/pre.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/dedup-base.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/dedup-after.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/legacy-hashes.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/count.log.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/logs/merge/strength.log.gz"
+          ],
+          "仍缺条件": "真实重点逐股实收间隔、源端和接收延迟。",
+          "适用范围": "不更改全市场 10 分钟、重点刷新 10 秒上限或信号 15 秒源龄。离线计数与受控时钟。旧辅助 _test_sector_surge_dedup.js 在前后均失败，旧脚本依赖写法及未注入 require，独立哨兵函数未改。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO <临时回执目录>"
           ]
         }
       ]
