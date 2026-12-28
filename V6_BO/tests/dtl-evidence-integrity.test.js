@@ -69,13 +69,22 @@ row=pinned[name]
 assert row['source']=='1e9469d84063fbc5449cd0c56b59e9b3d5f9d639'
 assert row['candidateSource']=='4d83e93720024061b8505e5c3f62f4246ce16e48'
 assert row['audits']==bindings[name]['audits']
-current=Path(name).read_bytes()
+active=Path(name).read_bytes()
+link=runpy.run_path(str(folder/'check_acceptance_80.py'))['integration_predecessor']
+current=link(name,active,row['audits'][0])
+assert current!=active
+assert hashlib.sha256(active).hexdigest()==json.loads((folder/'source-continuity-1151-integration'/'manifest.json').read_bytes())[name]['candidate']
 packed=(checkpoint/(Path(name).name+'.gz')).read_bytes()
 prior=gzip.decompress(packed)
 assert hashlib.sha256(current).hexdigest()==row['candidate']
 assert hashlib.sha256(packed).hexdigest()==row['archive']
 assert hashlib.sha256(prior).hexdigest()==row['base']==bindings[name]['candidate']
+calendar_candidate=current
+current=active
 for audit in row['audits']:
+    try:read(name,calendar_candidate,audit)
+    except ValueError:pass
+    else:raise AssertionError('prior calendar candidate accepted as current')
     assert hashlib.sha256(read(name,current,audit)).hexdigest()==rows[name]['base']
     for data,identity in [(prior,audit),(current+b' ',audit),(current,'0'*64)]:
         try:read(name,data,identity)

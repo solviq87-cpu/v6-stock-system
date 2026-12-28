@@ -3182,14 +3182,14 @@ function resolveSignalsDeep(limit=30,kind='force'){return runLearningOperation(k
 //   limitPct 用 analysis.js 的口径（板块/ST 分别对待），避免把 ST 的 5% 当 10% 算距涨停空间。
 // ── 自学模型缓存 ────────────────────────────────────────────────────────
 // predictML 每调用一次要查几十个 cell，选股一轮几百只票 —— 每只都 fs.readFileSync 一遍
-// 2MB 的库会把 CPU 和磁盘打满。这里做内存缓存，只在入库后刷新。
+// 仅复用仍对应原文件身份的已提交对象，读取撤回或损坏不沿用旧缓存。
 let LA_DB = null;
 function laDb() {
-  if (LA_DB) return LA_DB;
-  try { LA_DB = LEARNALL.load(); } catch { LA_DB = null; }
+  if (LA_DB && LEARNALL.isCurrent(LA_DB)) return LA_DB;
+  try { LA_DB = LEARNALL.load({persisted:true}); } catch { LA_DB = null; }
   return LA_DB;
 }
-function laRefresh() { try { LA_DB = LEARNALL.load(); } catch {} return LA_DB; }
+function laRefresh() { LA_DB=null; return laDb(); }
 
 // ── 涨停前形态学习：模型缓存 + 全市场每日扫描 ──────────────────────────────
 // 用户原话：「必须学习当日涨停的票涨停前都是什么走势，分析涨停前走势/量价/指标信号/
@@ -3201,8 +3201,8 @@ function laRefresh() { try { LA_DB = LEARNALL.load(); } catch {} return LA_DB; }
 //   次日实际封板 18.0%（全市场基准 2.1%，约 8.5 倍）。
 let ZP_DB = null;
 function zpDb() {
-  if (ZP_DB) return ZP_DB;
-  try { ZP_DB = ZTPRE.load(); } catch { ZP_DB = null; _zpProg.ingest={status:'unavailable',reason:'形态库无法读取，保留原档待恢复'}; }
+  if (ZP_DB && ZTPRE.isCurrent(ZP_DB)) return ZP_DB;
+  try { ZP_DB = ZTPRE.load({persisted:true}); } catch { ZP_DB = null; _zpProg.ingest={status:'unavailable',reason:'形态库无法读取，保留原档待恢复'}; }
   return ZP_DB;
 }
 function zpRefresh() { ZP_DB=null; return zpDb(); }
@@ -3376,7 +3376,7 @@ async function scanZtPre(topN) {
       return failed;
     }
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
-    if (typeof ZP_DB!=='undefined' && ZP_DB!==db) {
+    if (typeof ZP_DB!=='undefined' && (ZP_DB!==db||zpDb()!==db)) {
       const changed={ok:false,error:'模型已更换，未发布旧轮次'};
       zpProgSet(changed);
       return changed;
@@ -3428,11 +3428,11 @@ function runZtpreIngest(){
 }
 async function ingestSettledShapes() {
   const readDay=scanDayReader();
-  const rowsByCode = {}, names = {};
+  const rowsByCode = {}, names = {},receipts={};
   let inspected=0;
   for(const [code,k] of Array.from(S.klines.entries())){
     if(++inspected%SCAN_YIELD_EVERY===0)await new Promise(resolve=>setImmediate(resolve));
-    if(k?.rows?.length>=40&&readDay(k,code)){rowsByCode[code]=k.rows;names[code]=k.name||'';}
+    if(k?.rows?.length>=40&&readDay(k,code)){rowsByCode[code]=k.rows;receipts[code]=k;names[code]=k.name||'';}
   }
   try {
     let _yi = 0;                                       // mv 轮：让出计数
@@ -3443,7 +3443,7 @@ async function ingestSettledShapes() {
       if (rowsByCode[code]) continue;
       try {
         const k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8'));
-        if (k && Array.isArray(k.rows) && k.rows.length >= 40 && readDay(k,code)) { rowsByCode[code] = k.rows; names[code] = k.name || ''; }
+        if (k && Array.isArray(k.rows) && k.rows.length >= 40 && readDay(k,code)) { rowsByCode[code] = k.rows; receipts[code]=k; names[code] = k.name || ''; }
       } catch { }
     }
   } catch { }
@@ -3457,9 +3457,8 @@ async function ingestSettledShapes() {
   // Never mutate the database pinned by a scan while it yields to other jobs.
   try {
     // Readers keep the last committed model while the private copy advances.
-    if(!zpDb())throw Error('形态库无法读取');
     ZTPRE.load();
-    const r=await ZTPRE.ingestCooperatively(rowsByCode,{names});
+    const r=await ZTPRE.ingestCooperatively(rowsByCode,{names,receipts});
     const groups={};
     for(const reason of Object.values(r.pending))groups[reason]=(groups[reason]||0)+1;
     if(!zpRefresh())throw Error('形态库落盘复读失败');
@@ -3704,12 +3703,18 @@ function learnFusedReport(target = 'up3Next') {
     kind: 'historical-event-frequency', calibrationCertified: false, independentHoldout: false };
 }
 
+function learningReceiptText(result){
+  if(!Number.isSafeInteger(result?.total)||result.total<0)return result?.error||'学习库未加载，等待原档核验';
+  const waiting=Object.keys(result.pending||{}).length;
+  const suffix=waiting?'，另有 '+waiting+' 只待核验，未跨过缺口':result.ok===false?'，'+(result.error||'部分输入待核验'):'';
+  return '新增 '+result.added+' 条，累计 '+result.total+' 条样本'+suffix;
+}
 async function runLearnallIngest() {
   const rowsByCode = {};
   // ① 内存
   for (const [code, k] of S.klines.entries()) {
     if (k && Array.isArray(k.rows) && k.rows.length >= 6) {
-      rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+      rowsByCode[code] = { sourceReceipt:k, rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
     }
   }
   // ② 磁盘缓存（线上沙箱没内存 K 线时靠这里）
@@ -3725,12 +3730,12 @@ async function runLearnallIngest() {
       try {
         const k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8'));
         if (k && Array.isArray(k.rows) && k.rows.length >= 6)
-          rowsByCode[code] = { rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
+          rowsByCode[code] = { sourceReceipt:k, rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
       } catch {}
     }
   } catch (e) { console.error('[learnall] 读磁盘缓存失败:', e && e.message); }
   const cnt = Object.keys(rowsByCode).length;
-  if (!cnt) { const db = laDb(); return { added: 0, total: db ? db.n : 0, buckets: {} }; }
+  if (!cnt) { const db = laDb(); return { ok:false, added:0, total:db?.n??null, buckets:{}, error:'没有可核验的日线输入' }; }
   const r = LEARNALL.ingestAll(rowsByCode);
   // Keep inference only when the original persisted model bytes are unchanged.
   // Older adapters still take the original refresh path.
@@ -3739,6 +3744,8 @@ async function runLearnallIngest() {
   if (r.modelChanged !== false || !sameCachedModel) {
     laRefresh();
     _laCache = new Map();
+    if(!r.modelFingerprint||!LA_DB||LEARNALL.modelFingerprint(LA_DB)!==r.modelFingerprint)
+      return {...r,ok:false,total:null,error:'学习库未加载或版本已变化，请核验原档'};
     try{sseSendEdit('learning',{updated:true});}catch{/* Learning persistence already completed. */}
   }
   return r;
@@ -3880,7 +3887,7 @@ async function scanTrendUniverse(topN) {
       return failed;
     }
     out.sort((a,b)=>a.lift==null?(b.lift==null?0:1):b.lift==null?-1:(b.lift-a.lift)||(b.ztP-a.ztP));
-    if (LA_DB !== db) {
+    if (LA_DB !== db || laDb() !== db) {
       const changed = { ok: false, error: '模型已更换，未发布旧轮次' };
       tsProgSet(changed);
       return changed;
@@ -4010,7 +4017,7 @@ async function scanSteadyUp(topN) {
     return failed;
   }
   out.sort((a,b)=>(b.run-a.run)||((b.ztP??-1)-(a.ztP??-1)));
-  if(!readDay.current()||model!==LA_DB){
+  if(!readDay.current()||model!==LA_DB||model!==laDb()){
     const changed={ok:false,error:'扫描期间行情批次、模型或日期已变更，保留原榜'};
     taskSet('steadyUp',{...changed,n:null,ms:null});
     return changed;
@@ -5891,7 +5898,7 @@ async function rebuildPool({follow = false} = {}) {
   // independently of the scan queue. The original captured generation owns its effects.
   const scanIsCurrent=()=>typeof snapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshotVersion)&&
     universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
-    scanPaths===S.learn.paths&&scanModel===LA_DB&&baseCurrent()&&lease.current(Date.now());
+    scanPaths===S.learn.paths&&scanModel===LA_DB&&scanModel===laDb()&&baseCurrent()&&lease.current(Date.now());
   const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
   const {prescreenCandidates,twoDayTurnover,scanCoverage,reconcileScanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
@@ -14328,8 +14335,11 @@ function buildLearnReport() {
   m += `📊 K线补齐：今日扫描 ${kbfToday.scanned || 0} 只 · 补齐 ${kbfToday.added || 0} 只 · 失败 ${kbfToday.fail || 0} 只\n`;
   m += `   磁盘缓存 ${klineTotal} 只 / 全市场 ${totalStocks} 只（覆盖率 ${coverage}%）\n`;
   m += `\n📚 学习库规模\n`;
-  m += `   全A走势学习：${la.n || 0} 条样本 · 基准涨≥3% ${la.base ? (la.base * 100).toFixed(1) : '-'}% · 封板 ${la.baseZt ? (la.baseZt * 100).toFixed(1) : '-'}%\n`;
-  m += `   涨停前形态：${zp.n || 0} 条样本 · 次日封板基准 ${zp.baseZt ? (zp.baseZt * 100).toFixed(1) : '-'}%\n`;
+  const learnedRate=(db,field)=>db.n>0&&Number.isFinite(db[field])?(db[field]*100).toFixed(1)+'%':'待核验';
+  m+=la.n==null?'   全A走势学习：模型未加载，等待原档核验\n':
+    `   全A走势学习：${la.n} 条样本 · 基准涨≥3% ${learnedRate(la,'base')} · 封板 ${learnedRate(la,'baseZt')}\n`;
+  m+=zp.n==null?'   涨停前形态：模型未加载，等待原档核验\n':
+    `   涨停前形态：${zp.n} 条样本 · 次日封板基准 ${learnedRate(zp,'baseZt')}\n`;
   if (bucketRows.length) {
     m += `\n🎯 实测命中率（全部信号·分档）\n   ${bucketRows.join(' · ')}\n`;
   }
@@ -15009,7 +15019,7 @@ function sharedMarketRead(kind,edit) {
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit){
     state.pushLogRevision={boot:RUNNING_RELEASE.capturedAt,revision:PUSH_LOG.readRevision||0};
-    state.learningRevision=typeof LEARNALL.modelFingerprint==='function'?LEARNALL.modelFingerprint(LA_DB):null;
+    state.learningRevision=LA_DB&&LEARNALL.isCurrent(LA_DB)?LEARNALL.modelFingerprint(LA_DB):null;
     state.systemReadiness=systemReadinessFor();
     // Local installation diagnostics are a read-time projection. They never
     // enable a provider or disclose credentials, file paths or remote URLs.
@@ -18590,6 +18600,8 @@ function pushAuctionResonanceTop3(items) {
 }
 
 function buildDashboardState(_stEdit = false) {
+    if(LA_DB&&!LEARNALL.isCurrent(LA_DB))LA_DB=null;
+    if(ZP_DB&&!ZTPRE.isCurrent(ZP_DB))ZP_DB=null;
     const display=marketDisplayState(), D=_stEdit?display.state:{...display.state,
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
     const asOf=Date.now();
@@ -24271,8 +24283,8 @@ async function init() {
     learnallDate = ds;                  // 先标记，避免并发重复跑（即使失败今天也不再试）
     try {
       const r = await runLearnallIngest();
-      console.log(`[learnall] ${ds} 入库完成：新增 ${r.added} 条，累计 ${r.total} 条`);
-      if (!isReplica()) pushLog('🧠 全A股学习', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本，分桶命中率已更新` });
+      console.log('[learnall]',ds,learningReceiptText(r));
+      if (!isReplica()) pushLog('🧠 全A股学习', '═══ 🧠 全A股走势学习 ═══', { note: learningReceiptText(r) });
     } catch (e) { console.error('[learnall] 入库失败:', e && e.message); }
   // ⛔ 2026-10-08 修：用户催「学习快点」，检查间隔从 5 分钟缩短到 2 分钟，
   //   15:40 窗口一到更快触发入库。
@@ -24310,11 +24322,11 @@ async function init() {
     try {
       const db0 = laDb();
       if (db0 && db0.n >= 50000) { console.log(`[learnall] 模型已就绪：${db0.n} 样本，跳过回填`); return; }
-      console.log('[learnall] 样本不足（' + ((db0 && db0.n) || 0) + '），开始全量回填历史K线…');
+      console.log('[learnall]',db0?db0.n+' 条样本':'尚未加载','尝试核验并回填历史K线');
       const r = await runLearnallIngest();
-      console.log(`[learnall] 回填完成：新增 ${r.added} 条，累计 ${r.total} 条；基准 涨≥3% ${((r.base || 0) * 100).toFixed(2)}% / 封板 ${((r.baseZt || 0) * 100).toFixed(2)}%`);
+      console.log('[learnall] 回填',learningReceiptText(r));
       if (!isReplica() && r.added > 0)
-        pushLog('🧠 自学模型回填', '═══ 🧠 全A股走势学习 ═══', { note: `回填 ${r.added} 条历史样本，累计 ${r.total} 条，自学加权已生效` });
+        pushLog('🧠 自学模型回填', '═══ 🧠 全A股走势学习 ═══', { note: learningReceiptText(r) });
     } catch (e) { console.error('[learnall] 回填失败:', e && e.message); }
   }), 8 * 60 * 1000);
   // ⛔ 2026-10-06 修（本轮角度：状态锁的配对 —— guard 是**按名字**加锁的）：
@@ -27400,8 +27412,11 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/ztpre' && req.method === 'GET') {
+    if (!requireEditor(res, u.searchParams.get('token') || '', req)) return;
+    res.setHeader('Cache-Control','private, no-store');
     const db = zpDb();
-    json(res, { ok: !!db, n: db ? db.n : null, baseZt: db ? +(db.baseZt * 100).toFixed(2) : null,
+    if(!db)return json(res,{ok:false,error:'形态库未加载或原档需要核验',n:null,baseZt:null,rules:[],items:[],basis:null});
+    json(res, { ok: true, n: db.n, baseZt: db.n ? +(db.baseZt * 100).toFixed(2) : null,
       rules: (db && db.rules || []).slice(0, 10), prog: _zpProg, items: S.ztPre || [], basis: S.ztPreBasis || null });
     return;
   }
@@ -27996,7 +28011,9 @@ function handle(req, res, u, body) {
       return json(res,{ok:true,source:'dated-close-labels',day:scan.day,snapshotId:scan.snapshotId,knownAt:scan.knownAt,
         historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:false,...scan.learning},req);
     }
-    const db = laDb() || LEARNALL.load();
+    res.setHeader('Cache-Control','private, no-store');
+    const db = laDb();
+    if(!db)return json(res,{ok:false,error:'学习库未加载或原档需要核验',n:null,rate:null,rateZt:null});
     const days = Object.keys(db.days || {}).sort();
     const lastDay = days.length ? days[days.length - 1] : '';
     // top N 挖到的TOP规律（给面板展示"机器学到了什么"）
@@ -28053,7 +28070,7 @@ function handle(req, res, u, body) {
     if (!requireEditor(res, laTok, req)) return;
     json(res, { ok: true, pending: true, note: '全市场入库中（需遍历K线缓存，约1-3分钟）' });
     (async () => {
-      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: `新增 ${r.added} 条，累计 ${r.total} 条样本` }); }
+      try { const r = await runLearnallIngest(); pushLog('🧠 全A股学习入库', '═══ 🧠 全A股走势学习 ═══', { note: learningReceiptText(r) }); }
       catch (e) { console.error('[learnall] ingest 失败', e && e.message); pushLog('❌ 学习入库失败', '全A股走势学习', { error: e && e.message }); }
     })();
     return;

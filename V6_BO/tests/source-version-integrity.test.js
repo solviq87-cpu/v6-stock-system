@@ -135,5 +135,5 @@ for name,row in rows.items():
 print(len(rows))
 `;
  const out=execFileSync(process.env.V6_NATIVE_PYTHON||'python3',['-I','-B','-c',program],{cwd:root,encoding:'utf8'});
- assert.equal(Number(out),4);
+ assert.equal(Number(out),6);
 });

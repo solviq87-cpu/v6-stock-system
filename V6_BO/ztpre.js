@@ -26,6 +26,9 @@ const A = require('./analysis.js');
 
 const VER = 1;
 const DB_FILE = path.join(__dirname, 'ztpre.json');
+const labels = require('./src/core/learning-outcome-integrity');
+const {createModelSource,validateModel} = require('./src/core/learning-model-source');
+const source = createModelSource(DB_FILE);
 // 命中口径：与全局一致，次日最高涨幅 ≥ HIT_THR 才算"涨到了"；封板另算
 const HIT_THR = 3;
 
@@ -191,7 +194,7 @@ function extract(rows, i, opt = {}, series = []) {
 // ── 标签：次日是否封板 / 次日是否涨≥3%（只用 i+1 的真实数据）──────────────
 function labelOf(rows, i, opt = {}) {
   const nx = rows[i + 1];
-  if (!nx) return null;
+  if (!nx||!labels.trainingBar(nx,opt.code,opt.asOf??Date.now())) return null;
   const c = nN(rows[i], ['close', 'c']);
   const hi = nx.high ?? nx.h, pct = nx.pct;
   if (!(c>0) || !Number.isFinite(hi) || hi<=0 || !Number.isFinite(pct) ||
@@ -210,38 +213,35 @@ function newDb() {
   return { ver: VER, n: 0, zt: 0, hit: 0, stat: {}, rules: [], prog: {}, days: {}, updatedAt: 0, baseZt: 0, baseHit: 0 };
 }
 let _db = null;
-function db() {
-  if (_db) return _db;
-  let txt;
-  try { txt=fs.readFileSync(DB_FILE,'utf8'); }
-  catch(error){
-    if(error.code!=='ENOENT') throw error;
-    return _db=newDb();
-  }
-  // Keep the exact source in place for recovery, including after a restart.
+function readModel(persisted){
+  const entry=source.read();
+  if(!entry)return persisted?null:source.bind(newDb(),null);
   let j;
-  try { j=JSON.parse(txt); } catch { throw Error('形态库损坏，已停写并保留原档'); }
-  const record=x=>x && typeof x==='object' && !Array.isArray(x);
-  if (!j || j.ver!==VER || !record(j.stat) || !record(j.prog) || !record(j.days) ||
-      ('throughDay' in j && !record(j.throughDay)) ||
-      ![j.n,j.zt,j.hit].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=j.n))
-    throw Error('形态库版本或结构异常，已停写并保留原档');
-  return _db=j;
+  try { j=JSON.parse(entry.text); } catch { throw Error('形态库损坏，已停写并保留原档'); }
+  validateModel(j,VER,['zt','hit']);
+  return source.bind(j,entry);
+}
+function db() {
+  return _db??=readModel(false);
 }
 function save() {
   const d=db(),updatedAt=Date.now();
   try {
-    require('./src/core/market-data-center').atomicWrite(DB_FILE,JSON.stringify({...d,updatedAt}));
+    validateModel(d,VER,['zt','hit']);
+    const bytes=JSON.stringify({...d,updatedAt});
+    source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}));
     d.updatedAt=updatedAt;
   } catch(error) {
     _db=null;
     throw error;
   }
 }
-function load() {
-  _db = null;
-  const d = db();
-  if (!d.rules || !d.rules.length) { d.rules = mineRules(d); }
+function load({persisted=false}={}) {
+  // The cooperative writer owns _db until commit. Independent readers
+  // must never see partial work or replace the writer's object on a yield.
+  if(!persisted)_db=null;
+  const d=persisted?readModel(true):db();
+  if(d&&(!d.rules||!d.rules.length))d.rules=mineRules(d);
   return d;
 }
 
@@ -254,6 +254,7 @@ function ingest(rows, code, opt = {}) {
   const d = db();
   if (!Array.isArray(rows) || rows.length < 40) return { added:0, pending:'short-history' };
   if(!/^\d{6}$/.test(code))return {added:0,pending:'invalid-code'};
+  rows=labels.dailyTrainingRows(rows);
   const dates=rows.map(r=>r?.date);
   for(let i=0;i<dates.length;i++){
     if(!validBarDay(dates[i]) || (i>0 && dates[i]<=dates[i-1]))return {added:0,pending:'invalid-day-order'};
@@ -264,11 +265,16 @@ function ingest(rows, code, opt = {}) {
   if(last && dates.at(-1)<=last)return {added:0,n:d.n,baseZt:d.baseZt};
   const from=last ? dates.indexOf(last) : 30;
   if(from<30)return {added:0,pending:'window-gap'};
+  const now=Date.now(),receipt=opt.receipts?.[code];
+  if(!labels.trainingSource(receipt??{code,rows},code,now))return {added:0,pending:'invalid-source'};
+  const asOf=receipt?.receivedAt??now;
+  if(!rows.slice(0,from+1).every(row=>labels.trainingBar(row,code,asOf)))
+    return {added:0,pending:'incomplete-history'};
   const series=[];
   let added = 0, pending;
   for (let i = from; i < rows.length - 1; i++) {
     const f = extract(rows, i, opt, series);
-    const lb = labelOf(rows, i, opt);
+    const lb = labelOf(rows, i, {...opt,code,asOf});
     if (!f || !lb) { pending='incomplete-sample'; break; }
     for (let di = 0; di < f.keys.length; di++) {
       let e = d.stat[f.keys[di]];
@@ -454,5 +460,5 @@ function whyText(pred, f) {
 
 module.exports = {
   VER, DIMS, HIT_THR, extract, labelOf, ingest, ingestAll, ingestCooperatively, mineRules, predict, whyText,
-  scoreOf, db, load, save, newDb
+  isCurrent:source.current, scoreOf, db, load, save, newDb
 };

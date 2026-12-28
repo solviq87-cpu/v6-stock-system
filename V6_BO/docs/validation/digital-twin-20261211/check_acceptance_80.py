@@ -177,7 +177,7 @@ def integration_predecessor(path, raw, audit_sha):
     # Check the live input before handing the exact prior bytes to those checks.
     directory = HERE / 'source-continuity-1151-integration'
     manifest = (directory / 'manifest.json').read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != 'c8e7a787446f1cea87ff4da3f9946647bd302481dfef2b49f26ec40e003302f1':
+    if hashlib.sha256(manifest).hexdigest() != '3fe5c136f2eaa7c0f992d7999fcec5bcca9ff99128af64a64bae77508cf431b7':
         raise ValueError('DTL integration continuity manifest changed')
     row = json.loads(manifest)[path]
     if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
@@ -223,7 +223,7 @@ def research_predecessor(path, raw, audit_sha):
 
 
 def previous_generation(path, raw, audit_sha):
-    if path in ('V6_BO/src/core/complete-workbench.js',):
+    if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
         raw = integration_predecessor(path, raw, audit_sha)
     # Window identity fixes add a single predecessor. Require both this
     # exact candidate and the untouched #1151 checkpoint below, in order.

@@ -26,6 +26,27 @@
     "candidate": "c40715e7b258c0b7c11188668a5971627c58bc43f60dd0fe119fb20ac03717eb",
     "source": "88851b2f60f5e1e6b041431c1c4dfe067d400b99"
   },
+  "V6_BO/src/core/learning-outcome-integrity.js": {
+    "archive": "a6730ebcc5a8a3567357b0eeb1a06170847d56930633b652009aacff9d41184d",
+    "audits": [
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    ],
+    "base": "bbc8cd0a4fd637393d7a7c9a550fbdc17d8d8369446143b1ba6829b5a9977c80",
+    "candidate": "b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed",
+    "source": "0c4d18209584cd9d40b8a375fa8b36f080a88438"
+  },
+  "V6_BO/src/core/observed-market-regime.js": {
+    "archive": "dc19a3f0da3f26a51d8c2e2a7e78cdc1b5970fa9e4e97fc2e5cdcf477279451e",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21",
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
+      "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
+      "710da0d3fc1dae74673f63a9ddbd37bc2ccac537d7bb141a2e6df3a8c53af722"
+    ],
+    "base": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+    "candidate": "beb5fc9d6140ddd83fb17493f93bfa169c9f327dbf3c3305f757e8004cadcdca",
+    "source": "0c4d18209584cd9d40b8a375fa8b36f080a88438"
+  },
   "V6_BO/src/core/research-interaction-workbench.js": {
     "archive": "5ee98610fafb9b21abd4b53d330e72528e93ebb616825da488c2919e37b1d4e8",
     "audits": [

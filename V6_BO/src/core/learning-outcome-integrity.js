@@ -73,34 +73,91 @@ const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','conflict'].s
 const badWithQuality=x=>badEvidence(x)||badEvidence(x?.quality)||badEvidence(x?.feed);
 const hasBadIdentity=(row,signal)=>{const aliases=[row?.code,row?.symbol].filter(x=>x!=null);const expected=signal?.code??signal?.symbol;return new Set(aliases).size>1||expected!=null&&aliases.some(x=>x!==expected);};
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+const receipts=['receivedAt','knownAt','recordedAt','availableAt','firstKnownAt','retrievedAt','revisedAt','firstObservedAt','capturedAt'];
+const sourceClocks=['sourceTimestamp','observedAt','quoteAt','vendorQuoteAt'];
+// resolved/nd.quality can be the established price-outcome classification.
+// Only structured quality records describe the evidence source.
+const evidenceLayers=row=>[row,['strong','ok','fake','miss'].includes(row?.quality)?null:row?.quality,row?.feed].filter(x=>x!=null);
+function incomplete(row){
+ return ['partial','suspended','halt','halted','isSuspended','corporateAction'].some(k=>[true,1,'1','true','是'].includes(row[k]))||
+  ['closed','complete','final','isClosed','tradable'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)||
+  ['status','evidenceStatus','quoteStatus'].some(k=>/^(?:halt|halted|suspended|partial|incomplete|停牌)$/i.test(String(row[k]??'').trim()));
+}
+function compatible(row,signal,day,{final=true}={}){
+ return evidenceLayers(row).every(layer=>typeof layer==='object'&&!Array.isArray(layer)&&
+  !hasBadIdentity(layer,signal)&&!badEvidence(layer)&&(!final||!incomplete(layer))&&
+  (!day||['tradeDate','tradeDay','date','sourceTradeDate'].every(k=>!Object.hasOwn(layer,k)||iso(layer[k])===day)));
+}
+function clocksThrough(row,now){
+ return evidenceLayers(row).every(layer=>[...receipts,...sourceClocks].every(k=>!Object.hasOwn(layer,k)||time(layer[k])&&layer[k]<=now));
+}
 function barReceiptValid(b,receivedAt){
- const closeAt=Date.parse(iso(b.date)+'T15:00:00+08:00'),keys=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt','retrievedAt'];
- if(!keys.every(k=>!Object.hasOwn(b,k)||time(b[k])&&b[k]>=closeAt&&b[k]<=receivedAt))return false;
+ if(!time(receivedAt)||!iso(b?.date)||!compatible(b,b,iso(b.date))||!clocksThrough(b,receivedAt))return false;
+ const closeAt=Date.parse(iso(b.date)+'T15:00:00+08:00');
+ for(const layer of evidenceLayers(b)){
+  if([...receipts,'quoteAt','vendorQuoteAt'].some(k=>Object.hasOwn(layer,k)&&layer[k]<closeAt))return false;
+ }
+ const keys=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt','retrievedAt'];
  const original=['sourceTimestamp','observedAt'].filter(k=>Object.hasOwn(b,k));
  if(original.some(k=>!time(b[k])||b[k]>receivedAt))return false;
  if(original.some(k=>keys.some(r=>Object.hasOwn(b,r)&&b[r]<b[k])))return false;
  if(Object.hasOwn(b,'recordedAt')&&keys.some(k=>k!=='recordedAt'&&Object.hasOwn(b,k)&&b[k]>b.recordedAt))return false;
  return !Object.hasOwn(b,'sourceTimestamp')||!Object.hasOwn(b,'observedAt')||b.sourceTimestamp<=b.observedAt;
 }
-function barValid(b){return !!b&&!badWithQuality(b)&&b.complete!==false&&b.tradable!==false&&b.corporateAction!==true&&(!Object.hasOwn(b,'final')||b.final===true)&&b.closed!==false&&b.isClosed!==false&&['open','high','low','close','volume'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&b.suspended!==true&&b.status!=='suspended';}
+function barValid(b){return !!b&&compatible(b,b,iso(b.date))&&!badWithQuality(b)&&b.complete!==false&&b.tradable!==false&&b.corporateAction!==true&&(!Object.hasOwn(b,'final')||b.final===true)&&b.closed!==false&&b.isClosed!==false&&['open','high','low','close','volume'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&b.suspended!==true&&b.status!=='suspended';}
+// The original pattern engines use successive recorded bars. Do not infer
+// zero returns for missing labels or skip over an unverified observation.
+function trainingBar(row,code,now=Date.now()){
+ const day=iso(row?.date);
+ if(!day||!time(now)||!compatible(row,{code},day)||!barReceiptValid(row,now)||
+    now<Date.parse(day+'T15:10:00+08:00'))return false;
+ const price=(...keys)=>{
+  const fields=keys.filter(k=>Object.hasOwn(row,k));
+  if(!fields.length)return undefined;
+  const first=row[fields[0]];
+  return fields.every(key=>row[key]===first)?first:NaN;
+ };
+ const open=price('open','o'),close=price('close','c'),low=price('low','l'),high=price('high','h');
+ const volume=price('volume','v','vol');
+ const amount=price('amount','amt');
+ if(amount!==undefined&&(!finite(amount)||amount<0))return false;
+ return [open,high,low,close,volume].every(v=>finite(v)&&v>0)&&high>=Math.max(open,close)&&
+   low<=Math.min(open,close)&&finite(row.pct);
+}
+function dailyTrainingRows(rows){
+ if(!Array.isArray(rows)||!rows.some(r=>/^\d{8}$/.test(String(r?.date))))return rows;
+ return rows.map(r=>r&&{...r,date:iso(r.date)});
+}
+function trainingOrder(rows){
+ return rows.every((r,i)=>typeof r?.date==='string'&&isAShareCalendarDate(r.date)&&
+   (!i||r.date>rows[i-1].date));
+}
+function trainingSource(source,code,now=Date.now()){
+ return time(now)&&!!source&&compatible(source,{code},null)&&clocksThrough(source,now)&&
+   require('./kline-source-continuity').dailyKlineMetadataValid(source);
+}
 // Auction labels use the same original source identity, finality and receipt
 // contract as next-day labels, without borrowing a later session or duplicate.
 function usableSameDayBar(signal,k,now=Date.now()){
  const day=iso(signal?.date);
+ if(!compatible(signal,signal,day,{final:false})||!clocksThrough(signal,now)||
+    !compatible(k,signal,null)||!clocksThrough(k,now))return null;
  if(!day||!tradeDay(day)||badWithQuality(signal)||badWithQuality(k)||hasBadIdentity(signal,signal)||hasBadIdentity(k,signal)||
   !Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src.trim()||
   !time(now)||!time(k.receivedAt)||k.receivedAt<Date.parse(day+'T15:10:00+08:00')||k.receivedAt>now)return null;
  if(k.rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
  const rows=k.rows.filter(r=>iso(r.date)===day),bar=rows[0];
- if(rows.length!==1||!barValid(bar)||hasBadIdentity(bar,signal)||!barReceiptValid(bar,k.receivedAt)||
+ if(rows.length!==1||!barValid(bar)||!compatible(bar,signal,day)||!barReceiptValid(bar,k.receivedAt)||
    bar.priceBasis!=null&&bar.priceBasis!==k.adjust||!finite(bar.pct))return null;
  return bar;
 }
 function usableBars(signal,k,now=Date.now()){
+ if(!compatible(signal,signal,iso(signal?.date),{final:false})||!clocksThrough(signal,now)||
+    !compatible(k,signal,null)||!clocksThrough(k,now))return null;
  const target=nextDay(signal?.date);if(!target||badWithQuality(signal)||badWithQuality(k)||hasBadIdentity(signal,signal)||hasBadIdentity(k,signal)||!Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src||!Number.isSafeInteger(k.receivedAt)||k.receivedAt<Date.parse(target+'T15:10:00+08:00')||k.receivedAt>now)return null;
  const rows=k.rows;if(rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
  const day=iso(signal.date),base=rows.filter(r=>iso(r.date)===day),next=rows.filter(r=>iso(r.date)===target);
- if(base.length!==1||next.length!==1||!barValid(base[0])||!barValid(next[0])||[base[0],next[0]].some(b=>hasBadIdentity(b,signal)||!barReceiptValid(b,k.receivedAt)||b.priceBasis!=null&&b.priceBasis!==k.adjust)||!finite(next[0].pct)||!Number.isSafeInteger(now)||now<Date.parse(target+'T15:10:00+08:00'))return null;
+ if(base.length!==1||next.length!==1||!barValid(base[0])||!barValid(next[0])||[base[0],next[0]].some(b=>!compatible(b,signal,iso(b.date))||!barReceiptValid(b,k.receivedAt)||b.priceBasis!=null&&b.priceBasis!==k.adjust)||!finite(next[0].pct)||!Number.isSafeInteger(now)||now<Date.parse(target+'T15:10:00+08:00'))return null;
  return {base:base[0],next:next[0],target};
 }
 // A retained label can arrive later than the close. Respect the original
@@ -111,6 +168,15 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
  const day=iso(result.date);
  if(!day||!time(now)||badWithQuality(signal)||badWithQuality(result)||badWithQuality(result.integrity)||
     hasBadIdentity(signal,signal)||hasBadIdentity(result,signal)||!finite(result.nextPct)||!finite(result.maxGain))return 'invalid';
+ if(!compatible(signal,signal,iso(signal.date),{final:false})||!compatible(result,signal,day)||
+    !compatible(result.integrity,signal,day))return 'invalid';
+ for(const layer of evidenceLayers(signal)){
+  for(const key of [...receipts,...sourceClocks]){
+   if(!Object.hasOwn(layer,key))continue;
+   if(!time(layer[key]))return 'invalid';
+   if(layer[key]>now)return 'pending';
+  }
+ }
  if(sameDay){
   if(iso(signal.date)!==day||!tradeDay(day)||typeof result.hit!=='boolean'||typeof result.limitUp!=='boolean')return 'invalid';
  }else if(result.integrity?.version!=='calendar-final-ohlcv-v1'||result.integrity.targetDate!==day||
@@ -118,9 +184,13 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
     Math.abs(result.openGap)>MAX_ABS_OPEN_GAP_PCT))||nextDay(signal.date)!==day)return 'invalid';
  const finalAt=Date.parse(day+'T15:10:00+08:00');
  let knownAt=finalAt;
- for(const row of [result,result.integrity]){
-  if(!row)continue;
-  for(const key of ['receivedAt','knownAt','recordedAt','availableAt']){
+ for(const row of [...evidenceLayers(result),...evidenceLayers(result.integrity)]){
+  for(const key of sourceClocks){
+   if(!Object.hasOwn(row,key))continue;
+   if(!time(row[key]))return 'invalid';
+   knownAt=Math.max(knownAt,row[key]);
+  }
+  for(const key of receipts){
    if(!Object.hasOwn(row,key))continue;
    if(!time(row[key])||row[key]<finalAt)return 'invalid';
    knownAt=Math.max(knownAt,row[key]);
@@ -260,4 +330,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};
+module.exports={trainingBar,dailyTrainingRows,trainingOrder,trainingSource,outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};

@@ -176,16 +176,34 @@ ok('access.json 零裸写', !/fs\.writeFileSync\(ACCESS_FILE/.test(SRC));
   const persist = cfgStore.slice(cfgStore.indexOf('function persist(candidate, expectedRevision)'), cfgStore.indexOf('return {initial:'));
   ok('config.json 通过原设置正本 CAS 和可靠 writer 保存', /userConfigStore\.persist\(S\.config\)/.test(save) && /userConfigStore\.persist\(next, expectedRevision\)/.test(commit) && /Object\.assign\(S\.config, patch,/.test(commit) && commit.indexOf('userConfigStore.persist(') < commit.indexOf('Object.assign(') && /withAccountLock\(file,/.test(persist) && /const current = verify\(\)/.test(persist) && /expectedRevision !== current/.test(persist) && /const serialized = JSON\.stringify\(next, null, 2\)/.test(persist) && /const persisted = validateShape\(JSON\.parse\(serialized\)\)/.test(persist) && /persisted\.userSettingsRevision !== current \+ 1/.test(persist) && /writePrivateSettings\(file, serialized,\s*\{beforeRename:verify\}\)/.test(persist) && /saved = persisted;/.test(persist) && persist.indexOf('const persisted = validateShape(') < persist.indexOf('writePrivateSettings(') && persist.indexOf('writePrivateSettings(') < persist.indexOf('saved = persisted;') && persist.indexOf('expectedRevision !== current') < persist.indexOf('writePrivateSettings(') && /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) && directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
 }
-ok('learnall.js 原子写', /function atomicWrite\(file, text\)/.test(LEA) && /fs\.renameSync\(tmp, file\)/.test(LEA));
-ok('learnall.js 解析失败留档（不再静默 freshDb）', /\.corrupt-/.test(LEA));
+// The pre-migration audit still runs on its own Git revision. Active
+// writers must use the complete shared durability chain, including CAS.
+const lifetime=strip(fs.readFileSync(path.join(__dirname,'src/core/learning-model-source.js'),'utf8'));
+const modelCommit=lifetime.slice(lifetime.indexOf('function commit(model,text,write)'),lifetime.indexOf('return {read,bind,current,commit}'));
+const verifyModel=durable && /identity\(\)!==original/.test(modelCommit) &&
+  /check\(\);\s*write\(check\);\s*const saved=read\(\);\s*if\(!saved\|\|saved.text!==text\)throw/.test(modelCommit);
+const preserveModel=lifetime.includes("if(e.code==='ENOENT')return null;throw e;") &&
+  /if\(seen\)throw Error\(/.test(lifetime) && lifetime.includes('readBoundedEvidenceBytes(file,');
+const modelWriter=strip(LEA),shapeWriter=strip(ZTP);
+ok('learnall.js 原子写', verifyModel &&
+  /source\.commit\(db,serialized,beforeRename=>\s*require\('\.\/src\/server\/settings-paths'\)\.writePrivateSettings\(FILE,serialized,\{io:fs,beforeRename\}\)\)/.test(modelWriter) &&
+  !/fs\.(?:writeFileSync|appendFileSync)\(FILE/.test(modelWriter));
+ok('learnall.js 解析失败留档（不再静默 freshDb）', preserveModel &&
+  /try\s*\{db=JSON\.parse\(entry.text\);\}\s*catch\s*\{throw Error\('学习库损坏，已停写并保留原档'\);\}/.test(modelWriter) &&
+  modelWriter.includes("validateModel(db,VER,['hits','hitsZt']);") &&
+  !/fs\.(?:unlinkSync|rmSync|renameSync)\(FILE/.test(modelWriter));
 const ztCenter=fs.readFileSync(path.join(__dirname,'src/core/market-data-center.js'),'utf8');
-ok('ztpre.js 原子写', ZTP.includes("require('./src/core/market-data-center').atomicWrite(DB_FILE,JSON.stringify({...d,updatedAt}))") &&
+ok('ztpre.js 原子写', verifyModel &&
+  shapeWriter.includes('const bytes=JSON.stringify({...d,updatedAt});') &&
+  shapeWriter.includes("source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}))") &&
   ztCenter.includes("return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename})") &&
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
   directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE) &&
   !/fs\.(?:writeFileSync|appendFileSync)\(DB_FILE/.test(ZTP));
-ok('ztpre.js 解析失败留档', /try\s*\{\s*j=JSON\.parse\(txt\);\s*\}\s*catch\s*\{\s*throw Error\('形态库损坏，已停写并保留原档'\);\s*\}/.test(ZTP) &&
-  ZTP.includes("if(error.code!=='ENOENT') throw error;") && !/fs\.(?:unlinkSync|rmSync|renameSync)\(DB_FILE/.test(ZTP));
+ok('ztpre.js 解析失败留档', preserveModel &&
+  /try\s*\{\s*j=JSON\.parse\(entry.text\);\s*\}\s*catch\s*\{\s*throw Error\('形态库损坏，已停写并保留原档'\);\s*\}/.test(shapeWriter) &&
+  shapeWriter.includes("validateModel(j,VER,['zt','hit']);") &&
+  !/fs\.(?:unlinkSync|rmSync|renameSync)\(DB_FILE/.test(ZTP));
 ok('holdings.js 原子写', /writePrivateSettings\(HOLD_FILE, next, \{io:fs, temporary:tmp\}\)/.test(HLD) &&
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
   directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
