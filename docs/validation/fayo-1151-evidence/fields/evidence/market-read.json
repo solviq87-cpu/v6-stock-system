@@ -1,0 +1,203 @@
+{
+  "sha": "c798e631498099f33a2faf57b07aea29a4b24df7",
+  "scope": "Historical December 25 replay with controlled server and browser weekend time, existing archive. No live or external call. No physical device.",
+  "sha256": "96c07a48d8c0375c72ceba71a7862a87bfd9875c0b3b69e47c7d43ccb6bd9587",
+  "counts": {
+    "up": 733,
+    "down": 4787,
+    "flat": 55,
+    "observed": 5575,
+    "universeSize": 5584,
+    "omittedCount": 9,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "views": [
+    {
+      "realClientTimeAgainstExpiredWeekend": {
+        "now": 1798433708535,
+        "nextOpenAt": 1798420500000,
+        "receiptAvailable": false
+      },
+      "width": 1440,
+      "route": "/",
+      "status": 200,
+      "snapshot": "b2fc4b26b81028b8f3133946",
+      "observedAt": 1798186500000,
+      "liveRatio": null,
+      "closeRatio": 13.147982062780269,
+      "cards": {
+        "C01": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C02": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C38": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C17": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        }
+      },
+      "pools": [
+        {
+          "pool": "quant",
+          "route": "/api/quant-picks",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+          "textDigest": "62500047678a6624a3767079c9d10b0a61a08febb5809a2abd54475d4f940f74",
+          "count": null,
+          "totalScanned": null,
+          "snapshotDay": null,
+          "status": null,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false,
+          "completeForScope": null,
+          "items": 0
+        },
+        {
+          "pool": "focused",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "5c82d3ce9fbe0fae255142aaf05dfde9fa05c6c9c8b55e5b121b9670ae89e087",
+          "textDigest": "c997551bf0c758899413898c92d1ff20bb09a46b3e7239f7a374e9d055452cb7"
+        },
+        {
+          "pool": "pre",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "d1cdeffb86ab25476a9d0354f3a15d6bb31fe40d3c07f717d73c05898fb12841",
+          "textDigest": "c997551bf0c758899413898c92d1ff20bb09a46b3e7239f7a374e9d055452cb7"
+        },
+        {
+          "pool": "buzhang",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "323ff498841ca18515a80f06c7150bf10687c68798fd23bdd67d0b7d9bd46f87",
+          "textDigest": "7ea0597b07c7c3bce144a3573dda1880fc245ba72582a9f0f3aadef5606f6dff"
+        },
+        {
+          "pool": "wash",
+          "route": "/api/wash-trend",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+          "textDigest": "62500047678a6624a3767079c9d10b0a61a08febb5809a2abd54475d4f940f74",
+          "count": null,
+          "totalScanned": null,
+          "snapshotDay": null,
+          "status": null,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false,
+          "completeForScope": null,
+          "items": 0
+        }
+      ],
+      "writeCalls": []
+    },
+    {
+      "realClientTimeAgainstExpiredWeekend": {
+        "now": 1798433732419,
+        "nextOpenAt": 1798420500000,
+        "receiptAvailable": false
+      },
+      "width": 390,
+      "route": "/m",
+      "status": 200,
+      "snapshot": "b2fc4b26b81028b8f3133946",
+      "observedAt": 1798186500000,
+      "liveRatio": null,
+      "closeRatio": 13.147982062780269,
+      "cards": {
+        "C01": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C02": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C38": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        },
+        "C17": {
+          "dashboard.mood.upRatio": "未提供",
+          "reviewDashboard.mood.upRatio": "13.15%（上涨 733 / 有效 5575）"
+        }
+      },
+      "pools": [
+        {
+          "pool": "quant",
+          "route": "/api/quant-picks",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+          "textDigest": "62500047678a6624a3767079c9d10b0a61a08febb5809a2abd54475d4f940f74",
+          "count": null,
+          "totalScanned": null,
+          "snapshotDay": null,
+          "status": null,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false,
+          "completeForScope": null,
+          "items": 0
+        },
+        {
+          "pool": "focused",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "5f2051caba3b8b97278cd8a956853fbb25384bd7469c234e74f91eb95aedf504",
+          "textDigest": "c997551bf0c758899413898c92d1ff20bb09a46b3e7239f7a374e9d055452cb7"
+        },
+        {
+          "pool": "pre",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "8ee6e253fd6c8a048502a53d9014c41ad98acdb1768e8c5e56d1976856f30219",
+          "textDigest": "c997551bf0c758899413898c92d1ff20bb09a46b3e7239f7a374e9d055452cb7"
+        },
+        {
+          "pool": "buzhang",
+          "route": "/api/state",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "26196b1fefe621d6b64bda5396aef224385933cad57e683ddf297963fc1a23e0",
+          "textDigest": "7ea0597b07c7c3bce144a3573dda1880fc245ba72582a9f0f3aadef5606f6dff"
+        },
+        {
+          "pool": "wash",
+          "route": "/api/wash-trend",
+          "http": 200,
+          "stamp": "未判定",
+          "bodyDigest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+          "textDigest": "62500047678a6624a3767079c9d10b0a61a08febb5809a2abd54475d4f940f74",
+          "count": null,
+          "totalScanned": null,
+          "snapshotDay": null,
+          "status": null,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false,
+          "completeForScope": null,
+          "items": 0
+        }
+      ],
+      "writeCalls": []
+    }
+  ]
+}

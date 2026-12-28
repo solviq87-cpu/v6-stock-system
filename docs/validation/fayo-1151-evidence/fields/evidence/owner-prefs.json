@@ -1,0 +1,150 @@
+{
+  "ids": [
+    "C07",
+    "C25",
+    "C11"
+  ],
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "files": {
+    "public/nova/tianshu.html": "a224382029ca2156d440c8515907a91a56834f30f81235bb66f3a076be0bb9af",
+    "public/nova/research.js": "10b0c40d54ada01f959cc388694c51c672cf2b48497c00540db65eac999bb3a9",
+    "src/server/public-factor-job.js": "e22e199071d8d29c5f54a20507e9a8d8c8a3e941678c8b061188f36567d04ede",
+    "src/strategy/public-factor-features.js": "c5726bee529fff1fba750507a17feafa3411022e459bb78e1f2f82f82f4d4074"
+  },
+  "scope": "Includes independent FN093 changes outside notification paths. Authenticated desktop and mobile browsers, isolated preference store, no external notification or delivery.",
+  "views": [
+    {
+      "width": 1440,
+      "phase": "initial",
+      "revision": 0,
+      "ordinaryDailyLimit": 15,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。"
+    },
+    {
+      "width": 390,
+      "phase": "initial",
+      "revision": 0,
+      "ordinaryDailyLimit": 15,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。"
+    },
+    {
+      "width": 1440,
+      "phase": "saved",
+      "revision": 1,
+      "ordinaryDailyLimit": 7,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。"
+    },
+    {
+      "width": 390,
+      "phase": "conflict",
+      "revision": 1,
+      "ordinaryDailyLimit": 7,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。"
+    },
+    {
+      "width": 390,
+      "phase": "lostResponse",
+      "revision": 2,
+      "ordinaryDailyLimit": 0,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。"
+    },
+    {
+      "width": 1440,
+      "phase": "restart",
+      "revision": 3,
+      "ordinaryDailyLimit": 9,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。",
+      "channelHTTP": 200,
+      "channelStatus": "配置版本 3"
+    },
+    {
+      "width": 390,
+      "phase": "restart",
+      "revision": 3,
+      "ordinaryDailyLimit": 9,
+      "configSwitches": 4,
+      "configRanges": 10,
+      "privateReadOnly": true,
+      "notice": "仅通过本人绑定的私密飞书发送。平台受理不代表已送达，失败或结果未知时不会转发或重复发送。",
+      "channelHTTP": 200,
+      "channelStatus": "配置版本 3"
+    }
+  ],
+  "attempts": [
+    {
+      "width": 1440,
+      "phase": "cancel",
+      "steps": []
+    },
+    {
+      "width": 1440,
+      "phase": "saved",
+      "steps": [
+        [
+          "POST",
+          200
+        ],
+        [
+          "GET"
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "phase": "conflict",
+      "steps": [
+        [
+          "POST",
+          409
+        ],
+        [
+          "GET"
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "phase": "lostResponse",
+      "steps": [
+        [
+          "POST",
+          200
+        ],
+        [
+          "GET"
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "phase": "lostReadback",
+      "steps": [
+        [
+          "POST"
+        ],
+        [
+          "GET"
+        ]
+      ]
+    }
+  ],
+  "notificationPosts": 0
+}

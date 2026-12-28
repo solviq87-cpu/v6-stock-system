@@ -3,6 +3,419 @@
   "conditions": "docs/validation/fayo-168-20261217/items.csv",
   "note": "按原编号独立复核。修复提交为空表示无代码改动，按验证对象及原档复算。索引不是签收台账，正式登记以 #168 为准。路径相对仓库根，原始私有档不外发。",
   "items": {
+    "09.p": {
+      "原验收标准": "近期A股真实行情专项 · 研究明显退化策略",
+      "原条件定位": "FAYO.xlsx 剩余原条件 09.p",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "11 个策略分支两段切分共 22 窗，20 窗可估。11 窗下降，10 窗经换手与风格调整仍降，3 窗原始区间上限小于零，多重校正最小 p=0.417582。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json"
+      ],
+      "仍缺条件": "原时点下其他策略缺可比窗口，部分策略的变化不能认定全范围明显退化。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "09.r": {
+      "原验收标准": "近期A股真实行情专项 · 研究行情异常导致漏选",
+      "原条件定位": "FAYO.xlsx 剩余原条件 09.r",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "12/18 深市封板 32 对 32，炸板 7 对 9，差 000818、000859。12/21 的 603109 首个五分钟触板，原池未见。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/minutes.csv"
+      ],
+      "仍缺条件": "核对同一资格、原扫描时间与行情缺失前后的同股入选差，不能把口径差直接判成漏选。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "11.a": {
+      "原验收标准": "全市场大面积下跌 · 研究普跌、恐慌抛售、风险扩散、策略集体退化",
+      "原条件定位": "FAYO.xlsx 剩余原条件 11.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "深市近 60 个交易日 174101 个可观察股日，18 日下跌家数占比超过 80%，11/20 为 2752/2902。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/cross-summary.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.json"
+      ],
+      "仍缺条件": "补同范围全市场时序、扩散路径及策略同期退化分母，深市广度不能独立证明。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "11.b": {
+      "原验收标准": "全市场大面积下跌 · 分析不同策略风险暴露、错误入选比例、风险过滤价值",
+      "原条件定位": "FAYO.xlsx 剩余原条件 11.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "下跌占多数时原六形态组合可计价 739 次、净负 492 次，其他时段 776 次、净负 539 次。未将净损自动视为错误入选。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/cross-summary.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/warm-technical.csv"
+      ],
+      "仍缺条件": "补各策略原准入、风险过滤前后对照和错误入选定义下的完整分母。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "12.a": {
+      "原验收标准": "千股跌停及流动性枯竭 · 研究大量跌停、连续跌停、成交不足、无法合理退出",
+      "原条件定位": "FAYO.xlsx 剩余原条件 12.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "29709 条真实日级极端样本中，2015/7/8 跌停开盘 723 次，2025/4/7、4/8 各 122、55 次，均被卖出闸拒绝。原输出实际可退出性未知。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extremes.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extreme.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "尚需同股连续锁板期间队列、成交与可合理退出证据。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "13.a": {
+      "原验收标准": "千股涨停及极端普涨 · 研究普涨、大量同时命中、涨停排队和买不进",
+      "原条件定位": "FAYO.xlsx 剩余原条件 13.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "2024/10/8 样本中触上界 1305、开盘上界 931、封板 460。拒买不证明排队能否成交。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extremes.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extreme.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补同窗原策略同时命中与资金占用、真实排队和成交结果。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "15.a": {
+      "原验收标准": "盘中突然跳水 · 研究指数、板块、个股快速下跌",
+      "原条件定位": "FAYO.xlsx 剩余原条件 15.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "继承 5 股 25 个股日 6050 根分时。指数和板块的现存日级记录无法定位同分钟急跌。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv"
+      ],
+      "仍缺条件": "补当时指数、板块及有效成员同周期分时和急跌响应。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "17.a": {
+      "原验收标准": "冲高回落与突破失败 · 研究放量冲高回落、假突破、诱多、价格资金背离",
+      "原条件定位": "FAYO.xlsx 剩余原条件 17.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "冲高回落 813 个候选，705 个有价格后效，其中 469 个净值非正、236 个为正。603069 开盘触板、开收跌幅 6.25%。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/extension-results.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/minutes.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-source.json"
+      ],
+      "仍缺条件": "同股同分钟成交量、已知资金与原突破信号缺失，无法据日线判定诱多或价资背离。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "18.a": {
+      "原验收标准": "天地板与地天板 · 研究极端日内反转、信号状态快速变化",
+      "原条件定位": "FAYO.xlsx 剩余原条件 18.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "19 个真实双向触板股日已区分低先 12、高先 7；原响应归档中可证的信号翻转仍为 0。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/order.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/order-runtime.json"
+      ],
+      "仍缺条件": "补对应盘中信号和风险状态的原生时间戳，价格顺序不等于信号变化。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "20.a": {
+      "原验收标准": "热点快速轮动 · 研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+      "原条件定位": "FAYO.xlsx 剩余原条件 20.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "19 行业按成交额占比变化有 9 个排序日、8 个可观察次日，首位变化 6 次。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/industry.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/rotation.csv"
+      ],
+      "仍缺条件": "补当时成员、可验证资金迁移、热点持续时间跨窗变化和策略响应时刻。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "21.b": {
+      "原验收标准": "大小盘严重分化 · 评价各策略适配范围",
+      "原条件定位": "FAYO.xlsx 剩余原条件 21.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "84 日 11 指数共 924 个数据格。末 60 日 399330 对 399010 领先 26、落后 33、持平 1；原评价器能评价 11/54 个策略分支。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json"
+      ],
+      "仍缺条件": "补时点有效的大小盘成分与各策略同日持股、命中及收益分布。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "22.b": {
+      "原验收标准": "缩量反弹与放量暴跌 · 区分弱反弹、趋势修复、风险释放和真实反转",
+      "原条件定位": "FAYO.xlsx 剩余原条件 22.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "60 日中出现 9 日指数广度背离，后半段成交额收缩。原始弱反弹判据为 unknown-qs-definition-required。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/cross-summary.json"
+      ],
+      "仍缺条件": "须按原策略定义区分弱反弹、趋势修复、风险释放、真实反转并补独立后效。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "25.a": {
+      "原验收标准": "市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "原条件定位": "FAYO.xlsx 剩余原条件 25.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "实证含 60 日广度、量能与 924 个指数格，13 个分组含全样本等统计切片。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/cross-summary.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv"
+      ],
+      "仍缺条件": "补原状态定义的时点特征和标签验证，切片不能改称牛熊、退潮或修复状态。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "27.a": {
+      "原验收标准": "全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵",
+      "原条件定位": "FAYO.xlsx 剩余原条件 27.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "54 个分支 × 13 组得到 702 格，可供数 130 格，余 572 格。原评价器有价分支 11。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补尚缺分支和环境格的时点输入与独立历史表现。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "28.a": {
+      "原验收标准": "策略生存能力 · 研究极端下仍有统计优势和明显退化的策略",
+      "原条件定位": "FAYO.xlsx 剩余原条件 28.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原组合在下跌占多数的 33 个配对日平均差 −51.74bp，其他 22 日 +50.43bp；两组区间均跨零，退化检验校正后最小 p=0.417582。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/warm-technical.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/drift.json"
+      ],
+      "仍缺条件": "补独立极端样本及原策略版本一致的收益、风险比较，当前不足以识别稳定优势或实质退化。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "31.a": {
+      "原验收标准": "全策略独立实验 · 全部现有正式策略独立历史验证",
+      "原条件定位": "FAYO.xlsx 剩余原条件 31.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "1167 股中 1149 股齐 84 日，18 股原价量不齐；1149×84×4 个正式系统信号共 386064 个均未知。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-extra.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补四套正式系统各自原时点输入、决策与独立后效；缺项不能视为未命中。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "31.b": {
+      "原验收标准": "全策略独立实验 · 全部现有研究策略独立历史验证",
+      "原条件定位": "FAYO.xlsx 剩余原条件 31.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "36 个研究分支完整分母 2520720，命中 25470、拒绝 435036、未知或范围外 2060214，8 个有价后效。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/projection.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补其余分支冻结前置输入和独立有效后效，不把范围外当作失败。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "32.j": {
+      "原验收标准": "六大形态专项验证 · 分析实际可成交表现",
+      "原条件定位": "FAYO.xlsx 剩余原条件 32.j",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原六形态组 1793 个命中中可计价 1515，开盘上界 49、收盘下界 40、未成熟 174、停牌或无额 2、除权标记 13。未叠加补丁样本。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/warm-technical.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extremes.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extreme.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补原时点订单、成交量占用和排队、部分成交及退出实证。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "40.a": {
+      "原验收标准": "机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+      "原条件定位": "FAYO.xlsx 剩余原条件 40.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原容量复核 5 条混合输入中已知 3、可执行 1、不可 2、未知 2，原结果为样本不足。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/edge-after.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/market/extreme.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补决策时同源规模、成交量和市场流动性联合分组及策略实际可执行结果。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
     "41.c": {
       "原验收标准": "四类样本体系 · 研究未选中但后来表现突出的股票",
       "原条件定位": "FAYO.xlsx 剩余原条件 41.c",
@@ -128,6 +541,263 @@
         "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
       ]
     },
+    "45.b": {
+      "原验收标准": "正确拒绝研究 · 验证过滤条件真实价值",
+      "原条件定位": "FAYO.xlsx 剩余原条件 45.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原 50 股费用敏感性 400 行，单边 5bp 仅取可计价情景，3 日入选 7 对排除 32，净差 −97.71bp，5 日 8 对 28，+310.84bp；两期共同稳定标的 27。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cost.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/balanced.json"
+      ],
+      "仍缺条件": "期限变化伴样本构成变化。补同资格同资金可退出的过滤前后对照与独立窗口，后效方向不等于过滤价值。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "48.c": {
+      "原验收标准": "因子消融实验 · 识别有效因子",
+      "原条件定位": "FAYO.xlsx 剩余原条件 48.c",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "12330 个因子值，2700 个排序逐一复核一致；五项主消融校正 p 均为 1，未证稳定正贡献。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/transfer.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/transfer-summary.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/raa52/transfer-ranks.json"
+      ],
+      "仍缺条件": "补独立窗口净费用后仍稳定有效的消融对照；排名复算仅证一致。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "48.e": {
+      "原验收标准": "因子消融实验 · 识别无效因子",
+      "原条件定位": "FAYO.xlsx 剩余原条件 48.e",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "去除 WVMA20 的原差值按每日样本 25 日 +4.20bp，原尾窗 10 日 −34.98bp，严格样本 5 日 −147.88bp，方向不稳。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/transfer.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/transfer-summary.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/raa52/transfer-ranks.json"
+      ],
+      "仍缺条件": "须按原独立窗口与经济性条件识别无效因子。不显著不能直接认定无效。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "49.b": {
+      "原验收标准": "数据增量价值实验 · 研究资金独立贡献",
+      "原条件定位": "FAYO.xlsx 剩余原条件 49.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "180 个真实股日四档之和逐条等于总额，总额减 r0 均不等于 r1，总额与主力反向 40 次；隔离评价 135 对中 41 个判断变化，决策当时可用为 0。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-source.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-after.json",
+        "docs/validation/fayo-1151-evidence/numeric/flow-evidence.py",
+        "docs/validation/fayo-1151-evidence/numeric/flow-evidence.json",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow-old-contracts.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow-regress.sh",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow-regress.tap.gz",
+        "docs/validation/fayo-1151-evidence/numeric/previous-proposal/flow.patch.gz"
+      ],
+      "仍缺条件": "须在决策前合法取得分档资金并用同分母成熟样本检验增量；旧总额充主力的判断不能继承。",
+      "适用范围": "仅为历史对照，旧提案的六个失败保留在 previous-proposal 内，不作为在用代码。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/flow-evidence.py"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "数据增量价值实验 · 研究资金独立贡献",
+          "原条件定位": "FAYO.xlsx 剩余原条件 49.b",
+          "修复提交": "cea086e3f6b4aace4b341f2da75c26e4f213104f",
+          "验证对象": "cea086e3f6b4aace4b341f2da75c26e4f213104f",
+          "实测": "证券与日期绑定、分档合计和数值单位校验，原解析、恢复和明细链隔离反例 5 败转 5 过。原关联回归 216/216。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/numeric/flow-guard-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-guard-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/flow-integration.tap.gz",
+            "V6_BO/test/fayo-sina-flow-identity.test.mjs",
+            "docs/validation/fayo-1151-evidence/numeric/flow-v2-regress.sh"
+          ],
+          "仍缺条件": "仍须检验正式消费层主力口径与决策时点的真实资金增量。",
+          "适用范围": "保护输入，未改变策略投票。",
+          "复核": [
+            "cd V6_BO && node --test test/fayo-sina-flow-identity.test.mjs",
+            "bash docs/validation/fayo-1151-evidence/numeric/flow-v2-regress.sh"
+          ]
+        },
+        {
+          "原验收标准": "数据增量价值实验 · 研究资金独立贡献",
+          "原条件定位": "FAYO.xlsx 剩余原条件 49.b",
+          "修复提交": "da25c32f064dc15a2005ef76ed7deb86eb24e954",
+          "验证对象": "da25c32f064dc15a2005ef76ed7deb86eb24e954",
+          "实测": "原收盘成交额修订后，旧舍入比值不可沿用。反例先失败，修复后 32/32，集成选测 27/27。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/numeric/flow-basis-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-basis-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/flow-basis.tap.gz"
+          ],
+          "仍缺条件": "决策前可知和同分母样本的增量检验。",
+          "适用范围": "同日成交额更正和恢复路径。",
+          "复核": [
+            "cd V6_BO && node --test test/fayo-sina-flow-identity.test.mjs tests/market-recovery-detail-commit.test.js"
+          ]
+        }
+      ]
+    },
+    "49.e": {
+      "原验收标准": "数据增量价值实验 · 研究基本面独立贡献",
+      "原条件定位": "FAYO.xlsx 剩余原条件 49.e",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "累计和单季各 12 条。事件日、12/25 收盘及缺单季时原评分为空，12/27 实际取得齐后为 100。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r1973/financial-reader.json"
+      ],
+      "仍缺条件": "补原决策前已接收的真实财报及含与不含基本面的成熟同样本配对，禁止按报告期倒填。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "49.g": {
+      "原验收标准": "数据增量价值实验 · 研究历史经验独立贡献",
+      "原条件定位": "FAYO.xlsx 剩余原条件 49.g",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "20 个交易日 40 次查询，决策时可见 0，真实预测配对 0。持有期校正覆盖 5 个有真实锚点的边界，仍未产生可用贡献样本。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/raa52/source-window.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/raa52/pair-horizon.json",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "须有原决策时生效的历史经验与未引入经验对照、等期限成熟后效。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "51.a": {
+      "原验收标准": "公平策略排名 · 全部策略同数据口径",
+      "原条件定位": "FAYO.xlsx 剩余原条件 51.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "统一 70020 个股日中 57777 个完整，51602 个可计价；54 个分支仅 11 个具备共同输入。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common-days.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.csv"
+      ],
+      "仍缺条件": "其余 43 个分支缺同口径原始输入，不能当作零分排名。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "51.b": {
+      "原验收标准": "公平策略排名 · 全部策略同时间范围",
+      "原条件定位": "FAYO.xlsx 剩余原条件 51.b",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "统一 60 日中至少一个策略可计价 55 日，11 个可评价分支同时有价 50 日。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common-days.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.csv"
+      ],
+      "仍缺条件": "将 43 个缺失分支补入同一冻结时间窗并核对共同成熟日。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "51.c": {
+      "原验收标准": "公平策略排名 · 全部策略同基准",
+      "原条件定位": "FAYO.xlsx 剩余原条件 51.c",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "可评子集中超跌策略共同参考 −84.15bp，差值 +26.30bp，区间 −40.08 至 +104.89bp。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common-days.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.csv"
+      ],
+      "仍缺条件": "补全部策略同日、同期限、同基准后效；局部比较不外推全排名。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
+    "51.d": {
+      "原验收标准": "公平策略排名 · 全部策略同可成交条件",
+      "原条件定位": "FAYO.xlsx 剩余原条件 51.d",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "同日可比价分支 11 个，所有篮子均可计价日 0。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-unified-20261226/open.csv",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.py",
+        "docs/validation/fayo-1151-evidence/numeric/audit-ledger.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common-days.csv",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/common.csv",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.sh",
+        "docs/validation/fayo-1151-evidence/numeric/supplemental-tests.tap.gz"
+      ],
+      "仍缺条件": "补全部策略同一成交约束、费用、资金和可退出依据，未计价不得按可成交处理。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/numeric/audit-ledger.py"
+      ]
+    },
     "80.i": {
       "原验收标准": "全系统最终实验评价 · 形成四类样本研究",
       "原条件定位": "FAYO.xlsx 剩余原条件 80.i",
@@ -156,6 +826,104 @@
       "适用范围": "限同一原接力榜的四类研究形成。原54.a的0/5研究示例仅作并列敏感性校对，投影为6/3/11/30，包含平盘与未封上涨，不冒充原41.a–d四类数；保留原realSamplesEstablished=false固定值，真实性由异源原档证明。未认定中央冻结、实盘、交易可行、统计优势、阈值审批、训练或过滤价值。",
       "复核": [
         "node docs/validation/fayo-1151-evidence/numeric/four-study.cjs"
+      ]
+    },
+    "C01": {
+      "原验收标准": "刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L4",
+      "修复提交": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+      "验证对象": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+      "实测": "原首页用新鲜指数替重点股判就绪。按每只重点股原价和源时判定后，隔离反例 3 败转 3 过。原入口 360 / 1440 两宽通过。相关回归 84/87，含两处 460 对 456 与工作树对 HEAD 差异，提交后复核 36/37，工作树比较通过，仍有 456 合同。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/focus/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/focus/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/focus/integrated.tap.gz",
+        "docs/validation/fayo-1151-evidence/focus/post.tap.gz",
+        "docs/validation/fayo-1151-evidence/focus/live.log",
+        "V6_BO/tests/phoenix-focus-clock.test.mjs"
+      ],
+      "仍缺条件": "实盘核重点报价的时点、接收时间、切后台前后页面。",
+      "适用范围": "不要求基础轮转的每只股票 15 秒刷新。仅核即时确认，计数不替代行情回包。",
+      "复核": [
+        "cd V6_BO && node --test tests/phoenix-focus-clock.test.mjs",
+        "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
+      ]
+    },
+    "C03": {
+      "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "七池原档实点与同批分页、撤回已有。12/25 实收档隔离回放，两宽本人原量化接口 200，盘后原条件 20 股复算、9 股命中，逐行展开核证价格日线及依据，回包摘要一致。同期盘中原池 count=null 显示未判定。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/c03-c37.json",
+        "docs/validation/fayo-1151-browser/pools-25.json",
+        "docs/validation/fayo-1151-browser/matches-25.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/close-quant-detail.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "尚缺同批短线池真实入选、有效空集及真机逐项核读，盘后结果不作盘中依据。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh close_quant <私有复盘原档目录>",
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+          "验证对象": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+          "实测": "原首页用新鲜指数替重点股判就绪。按每只重点股原价和源时判定后，隔离反例 3 败转 3 过。原入口 360 / 1440 两宽通过。相关回归 84/87，含两处 460 对 456 与工作树对 HEAD 差异，提交后复核 36/37，工作树比较通过，仍有 456 合同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/focus/before.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/post.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/live.log",
+            "V6_BO/tests/phoenix-focus-clock.test.mjs"
+          ],
+          "仍缺条件": "原七池按各自的状态和结果继续复核，首页重点计数不代替实选。",
+          "适用范围": "不要求基础轮转的每只股票 15 秒刷新。仅核即时确认，计数不替代行情回包。",
+          "复核": [
+            "cd V6_BO && node --test tests/phoenix-focus-clock.test.mjs",
+            "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
+          ]
+        }
+      ]
+    },
+    "C07": {
+      "原验收标准": "自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L10",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "单所有者双宽原 C07/C25 取消不写，保存后版本 1，另端陈旧版本 409 后重读。丢回执重读版本 2、零值保留，回读失败清旧、重启两端版本 3。隔离外发 0。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/notifications.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/owner-prefs.json"
+      ],
+      "仍缺条件": "缺本人明确许可下单私密通道按规则产生的一次真实推送与实收对照。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
+      ]
+    },
+    "C11": {
+      "原验收标准": "推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L14",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "两宽原流水可分页，断线清旧。历史网关受理未冒充终端确认，拒绝、超时及未知已有隔离证据。本次禁外发。",
+      "原始证据": [
+        "docs/validation/fayo-1149-logs239.json",
+        "docs/validation/fayo-1151-browser/notification-status.json",
+        "docs/validation/fayo-1151-browser/notifications.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/owner-prefs.json"
+      ],
+      "仍缺条件": "缺同一私密发送任务的原日志、单条回执与本人终端确认。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
       ]
     },
     "C12": {
@@ -218,6 +986,70 @@
         "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
       ]
     },
+    "C20": {
+      "原验收标准": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L23",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原双宽可核策略版和同版 510 只收盘评分，跨版追加拒绝，无实时六项输入未冒充校准胜率。",
+      "原始证据": [
+        "docs/validation/fayo-1149-attribution-readback.json",
+        "docs/validation/fayo-1149-strategy-comparison.json",
+        "docs/validation/fayo-1149-shared-intake.json"
+      ],
+      "仍缺条件": "需四套策略同一时期的原始标注与参赛样本，按原版本与分母核对。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "C23": {
+      "原验收标准": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L26",
+      "修复提交": null,
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "12/25 有 8 个独立信号共 40 个期限，原中心 18 次冻结覆盖不全。新校验拒绝期限矛盾和迟到样本。",
+      "原始证据": [
+        "docs/validation/fayo-1149-scope221.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "docs/validation/fayo-1149-matrix207.json",
+        "docs/validation/fayo-1151-browser/10584ca5/pick-review.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json"
+      ],
+      "仍缺条件": "缺正式入选的同批五期限，须分列尚未到期、无法估值与实际零变动。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "C25": {
+      "原验收标准": "通知路由与通道 · 公共与私密通道独立。编辑需版本和验证，失败与超时不得自动重发或换通道",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L28",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "按本人裁定以唯一私密通道核实，原配置版本、重读、中断清旧和 403 证据保留。本人双宽读通道及设置重启后版本一致，未实发。",
+      "原始证据": [
+        "docs/validation/fayo-1149-channel217.json",
+        "docs/validation/fayo-1151-browser/notifications.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/owner-prefs.json"
+      ],
+      "仍缺条件": "本人授权后核私密通道真实验证、唯一送达与失败不自动改道或重发。无需恢复公共通道。",
+      "适用范围": "本人已将旧双通道裁定为单所有者单私密通道，保留等效安全与真实送达条件",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
+      ]
+    },
+    "C32": {
+      "原验收标准": "模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L35",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原双宽核未配置与后台暂停，503 保留原因及上次成功为空，研究容量分列。",
+      "原始证据": [
+        "docs/validation/fayo-1149-learn-workflow.json",
+        "docs/validation/fayo-1149-runtime-capacity.json",
+        "docs/validation/fayo-1149-agent-authority.json"
+      ],
+      "仍缺条件": "需私有运行环境授权输入的实际推理、成功时点及资源不足回读。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
     "C37": {
       "原验收标准": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
       "原条件定位": "FAYO.xlsx 卡片 + Muse L40",
@@ -242,6 +1074,34 @@
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
       ]
     },
+    "FN011": {
+      "原验收标准": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "原条件定位": "FAYO.xlsx 原117 L14 #/lab/strategies",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原比较统计读取四套原标签计数均为空。编辑读取 25 条独立历史复核、查看隔离，重试不触发研究。",
+      "原始证据": [
+        "docs/validation/fayo-1149-attribution-readback.json",
+        "docs/validation/fayo-1149-strategy-comparison.json"
+      ],
+      "仍缺条件": "需同期原标注计数与 GET 回读比对，不以独立历史评分反推。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN043": {
+      "原验收标准": "authority.settle · 导入权益结算 POST /api/research/order-account",
+      "原条件定位": "FAYO.xlsx 原117 L46 #/assets/authority",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "隔离模拟账户真实结算接口对重复请求只入一笔，损坏回读未误报，现金、数量和已实现盈亏一致。",
+      "原始证据": [
+        "docs/validation/fayo-1149-paper-maintenance.json",
+        "docs/validation/fayo-1149-authority-menus.json"
+      ],
+      "仍缺条件": "需授权权益原凭据与同账户原导入入口核账，不发实盘订单。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
     "FN057": {
       "原验收标准": "revoke · 撤销设备 POST /api/lock/revoke",
       "原条件定位": "FAYO.xlsx 原117 L60 #/settings/devices",
@@ -260,6 +1120,20 @@
         "python3 -B V6_BO/scripts/build-windows-host-bundle.py --sha f8c7d137f3fe22510d71a530961f86d2669c24a2 --output \"$TMPDIR/owner.zip\"",
         "SCRIPT=auth.py ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
       ]
+    },
+    "FN061": {
+      "原验收标准": "bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "原条件定位": "FAYO.xlsx 原117 L64 #/settings/security",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原绑定、取消、错码、过期、换绑和重载脱敏回读已验，限临时隔离身份。",
+      "原始证据": [
+        "docs/validation/fayo-1149-recovery-ui.json",
+        "docs/validation/fayo-1149-phone220.json"
+      ],
+      "仍缺条件": "需本人实际设备及号码归属验证，未获实发授权不触发投递。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
     },
     "FN070": {
       "原验收标准": "setup · 首次配置 POST /api/lock/setup",
@@ -284,6 +1158,32 @@
         "ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
       ]
     },
+    "FN073": {
+      "原验收标准": "forgot · 发送找回验证码 POST /api/lock/forgot",
+      "原条件定位": "FAYO.xlsx 原117 L76 authorization gate",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "双宽原找回登录门临时签发、核验、改密，隔离截收，错误码和重复消费拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1149-recovery-ui.json"
+      ],
+      "仍缺条件": "需本人号码归属与真实找回验证码投递，不以本地截收作实收。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN083": {
+      "原验收标准": "sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations",
+      "原条件定位": "FAYO.xlsx 原117 L86 #/lab/sources",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原入口选目录及重叠关联可读，真实同刻捕获资料缺失，保留 503。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/10584ca5/sector-readback.json"
+      ],
+      "仍缺条件": "需同日同刻板块成员、资金、行情及消息的首次可知原件，按批复核重叠与相关。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
     "FN093": {
       "原验收标准": "publicFactors · 因子计算 POST /api/research/public-factors",
       "原条件定位": "FAYO.xlsx 原117 L96 #/lab/strategies",
@@ -304,6 +1204,211 @@
       "复核": [
         "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/fields/factor-node.sh",
         "bash docs/validation/fayo-1151-evidence/fields/run.sh factor_contract \"$APPROVED_ARCHIVE\""
+      ]
+    },
+    "FN096": {
+      "原验收标准": "complete · 完整历史研究 POST /api/research/complete-run",
+      "原条件定位": "FAYO.xlsx 原117 L99 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "原始证据": [
+        "docs/validation/fayo-1149-public-comparisons.json"
+      ],
+      "仍缺条件": "需同基准的合法未复权日线、当时可知的状态与可成交原件，在原双端完成一次有共同可判窗口的完整实验。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN099": {
+      "原验收标准": "learnRun · 更新学习 POST /api/learn-status",
+      "原条件定位": "FAYO.xlsx 原117 L102 #/lab/learning",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "冻结双端已接确认处理和回执。原历史副本仅核补齐机制，待事前真实信号和独立目标日证据，不以空库或历史回测代签。",
+      "原始证据": [
+        "docs/validation/fayo-1149-learn-cache.json",
+        "docs/validation/fayo-1149-learning-entry.json"
+      ],
+      "仍缺条件": "需事前真实跨日信号及独立目标日原证据，按原入口更新学习并核对回执。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN103": {
+      "原验收标准": "scan · 导入历史扫描 POST /api/research/scan",
+      "原条件定位": "FAYO.xlsx 原117 L106 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。原档首次观测当日 1 根、后补 119 根，待连续当日证据及证券状态，不外推历史可成交。",
+      "原始证据": [
+        "docs/validation/fayo-1149-history-observation.json",
+        "docs/validation/fayo-1149-frozen-import-ledger.json"
+      ],
+      "仍缺条件": "需连续的当日可知未复权序列和历史证券状态，双端原扫描核价。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN104": {
+      "原验收标准": "ledger · 导入历史账本 POST /api/research/ledger",
+      "原条件定位": "FAYO.xlsx 原117 L107 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。",
+      "原始证据": [
+        "docs/validation/fayo-1149-history-observation.json",
+        "docs/validation/fayo-1149-frozen-import-ledger.json"
+      ],
+      "仍缺条件": "需逐日原证券状态及可知时间，原历史账本成功例核对订单、净值和持仓。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN106": {
+      "原验收标准": "cacheLedger · 内存回测 POST /api/research/cache-ledger",
+      "原条件定位": "FAYO.xlsx 原117 L109 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
+      "原始证据": [
+        "docs/validation/fayo-1149-cache-startup.json",
+        "docs/validation/fayo-1149-cache-chain.json"
+      ],
+      "仍缺条件": "需带首次可知时间和历史状态的合法未复权输入，内存回测及期末复算。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN109": {
+      "原验收标准": "diskLedger · 磁盘回测 POST /api/research/disk-ledger",
+      "原条件定位": "FAYO.xlsx 原117 L112 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
+      "原始证据": [
+        "docs/validation/fayo-1149-cache-startup.json",
+        "docs/validation/fayo-1149-cache-chain.json"
+      ],
+      "仍缺条件": "需带首次可知时间和历史状态的合法未复权输入，磁盘回测全范围独立抽核。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN115": {
+      "原验收标准": "ruleComparison · 四体系对照 POST /api/research/rule-comparison",
+      "原条件定位": "FAYO.xlsx 原117 L118 #/lab/strategies",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。",
+      "原始证据": [
+        "docs/validation/fayo-1149-shared-observation.json"
+      ],
+      "仍缺条件": "需同日同股十四条件、八字、GPT 与 Python 四套独立原件及原入口真机核对。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FN116": {
+      "原验收标准": "nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research",
+      "原条件定位": "FAYO.xlsx 原117 L119 #/lab/backtest",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "C20 编辑双宽实入原生回放，900 根未复权日线核交易及 ST 状态，四体系 3600 条逐页查看与导出。均未判定，待首次可知时点、同日因子和 Python 原生证据正向集成。",
+      "原始证据": [
+        "docs/validation/fayo-1149-native-entry.json"
+      ],
+      "仍缺条件": "需首次可知时点、同日因子与 Python 原生证据，四体系逐日可判样本及真机复核。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FD139": {
+      "原验收标准": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "原条件定位": "FAYO.xlsx 页面字段 L142 percentage points | null M",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "12/25 同一档案两宽四卡的盘中原字段为未提供，盘后独立字段按 733/5575 复算为 13.15%，9 只缺失未入分母。时钟过期不再显示旧档。",
+      "原始证据": [
+        "docs/validation/fayo-1149-market-close.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "缺盘中原 dashboard 字段上升数为 0 且分母为正的同批实值，盘后字段不替代。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "FD155": {
+      "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+      "原条件定位": "FAYO.xlsx 页面字段 L158 symbol E",
+      "修复提交": null,
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "已核独立信号与失败中心档分列，中心冻结无可判定正式入选行。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/10584ca5/pick-review.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json"
+      ],
+      "仍缺条件": "需同日正式入选的六位 code 与 C23、C37 及原始目标行逐值一致。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FD156": {
+      "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+      "原条件定位": "FAYO.xlsx 页面字段 L159 digest E",
+      "修复提交": null,
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "继承冻结 64 位摘要与独立发布记录，未将生产者摘要当作正式入选行。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/10584ca5/pick-review.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json"
+      ],
+      "仍缺条件": "需同一决策日、版本和生产者的正式入选 freezeHash 与后效回执匹配。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FD157": {
+      "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+      "原条件定位": "FAYO.xlsx 页面字段 L160 price | null E",
+      "修复提交": null,
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "继承独立档正价格及报价、接收时间。中心档覆盖不足，不把观察价写作正式入选价。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/10584ca5/pick-review.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json"
+      ],
+      "仍缺条件": "需正式冻结行同一时点记录价、报价及接收时间，核两卡缺值和无效零价。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FD158": {
+      "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L161 window E",
+      "修复提交": null,
+      "验证对象": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+      "实测": "独立信号按 1/3/5/10/20 交易日分列。原中心无完整资格，期限篡改及迟到观察被拒绝。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/10584ca5/pick-review.json",
+        "docs/validation/fayo-1151-evidence/numeric/review-tamper.json"
+      ],
+      "仍缺条件": "需正式入选行五期限独立行情与首次可知时间，分开观察零、待到期及缺值。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
+    },
+    "FD179": {
+      "原验收标准": "C03 GET /api/quant-picks count",
+      "原条件定位": "FAYO.xlsx 页面字段 L182 integer M",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "继承自然时段两宽原 GET，5582 行实判 2877 命中 373、实判 3007 命中 403，返回上限 50 未作分母。12/25 原 62 项分页 50+12。本人原入口六个隔离分支核 3、2、已核零和未核零，旧角色 403。另在两宽实档回放核盘中 count=null 未判定，盘后独立 20 股实算命中 9。仅核 count 读端，隔离零不代表市场零。",
+      "原始证据": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-quant186.json",
+        "docs/validation/fayo-1149-pool-readout.json",
+        "docs/validation/fayo-1149-quant184.json",
+        "docs/validation/fayo-1151-browser/pools-25.json",
+        "docs/validation/fayo-1151-browser/matches-25.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fd179-isolated.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/close-quant-detail.json",
+        "docs/validation/fayo-1149-handoff-latest.md"
+      ],
+      "仍缺条件": "原交接明确仍缺真实完整范围零命中。在实际窗口核同批原始 GET、完整分母、已评估数量及原页面的 0。隔离反例不签收。",
+      "适用范围": "核原值、口径、时点、页面、缺值与真零，按当批声明范围判定",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh fd179",
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh close_quant <私有复盘原档目录>"
       ]
     },
     "FD187": {
@@ -346,6 +1451,148 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/fields/run.sh pool_projection",
         "python3 docs/validation/fayo-1151-evidence/fields/fd_archives.py"
+      ]
+    },
+    "FD243": {
+      "原验收标准": "C03 GET /api/wash-trend items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L246 candidate E",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "GET 明细。历史 5574 只回放量价初选 574，市值条件剔除 75，499 只缺板块归属。保留失效与未判定，不作零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1149-wash185.json",
+        "docs/validation/fayo-1149-read-delta.json",
+        "docs/validation/fayo-1151-browser/wash-deadline.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "需同刻真实板块归属和热度，原读取非空项及依据逐股回对两宽。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "FD244": {
+      "原验收标准": "C03 GET /api/wash-trend count",
+      "原条件定位": "FAYO.xlsx 页面字段 L247 integer E",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "GET 数量。历史 5574 只回放量价初选 574，市值条件剔除 75，499 只缺板块归属。保留失效与未判定，不作零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1149-wash185.json",
+        "docs/validation/fayo-1149-read-delta.json",
+        "docs/validation/fayo-1151-browser/wash-deadline.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "需完整可判的同批原始 GET 数量、分母及零命中依据，未判定不能填零。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "FD251": {
+      "原验收标准": "C03 POST /api/wash-trend items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L254 candidate E",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "POST 明细。历史 5574 只回放量价初选 574，市值条件剔除 75，499 只缺板块归属。保留失效与未判定，不作零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1149-wash185.json",
+        "docs/validation/fayo-1149-cap-boundaries.json",
+        "docs/validation/fayo-1151-browser/wash-deadline.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "需自然盘中同日板块热度及原重算入选行，核两宽逐股依据。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "FD252": {
+      "原验收标准": "C03 POST /api/wash-trend count",
+      "原条件定位": "FAYO.xlsx 页面字段 L255 integer E",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "POST 数量。历史 5574 只回放量价初选 574，市值条件剔除 75，499 只缺板块归属。保留失效与未判定，不作零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1149-wash185.json",
+        "docs/validation/fayo-1149-cap-boundaries.json",
+        "docs/validation/fayo-1151-browser/wash-deadline.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json"
+      ],
+      "仍缺条件": "需自然盘中有效同批重算，原 POST 数量、分母及两宽展示一致。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "POOL10": {
+      "原验收标准": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
+      "原条件定位": "Muse冻结对应表·22池",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "原收盘行受控入池、单股撤回与恢复两宽已核。本次两宽本人原入口 HTTP200，缺盘中冻结，不认定空集。",
+      "原始证据": [
+        "docs/validation/fayo-1149-ranked-observations.json",
+        "docs/validation/fayo-1149-pool-withdrawal.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json"
+      ],
+      "仍缺条件": "需重点跟踪自然入池、同刻依据、排除与风险原件。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "POOL17": {
+      "原验收标准": "17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）",
+      "原条件定位": "Muse冻结对应表·22池",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "原蓄势旧档隔离、未判定及恢复已核。本次两宽本人原入口 HTTP200，缺盘中冻结，不认定空集。",
+      "原始证据": [
+        "docs/validation/fayo-1149-board-hold.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json"
+      ],
+      "仍缺条件": "需蓄势同批真实入池、排除和风险原件。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "POOL18": {
+      "原验收标准": "18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）",
+      "原条件定位": "Muse冻结对应表·22池",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "原补涨旧档隔离、未判定及恢复已核。本次两宽本人原入口 HTTP200，缺盘中冻结，不认定空集。",
+      "原始证据": [
+        "docs/validation/fayo-1149-board-hold.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json"
+      ],
+      "仍缺条件": "需补涨链同批真实入池、排除和风险原件。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ]
+    },
+    "POOL20": {
+      "原验收标准": "20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）",
+      "原条件定位": "Muse冻结对应表·22池",
+      "修复提交": null,
+      "验证对象": "c798e631498099f33a2faf57b07aea29a4b24df7",
+      "实测": "原洗盘板块缺证回放及失效隔离已核。本次两宽本人原入口 HTTP200，缺盘中冻结，不认定空集。",
+      "原始证据": [
+        "docs/validation/fayo-1149-wash185.json",
+        "docs/validation/fayo-1149-pool-expiry.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/market-read.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json"
+      ],
+      "仍缺条件": "需洗盘同日板块归属与热度、自然入池、排除与风险原件。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": [
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
       ]
     },
     "REVIEW10": {
@@ -443,6 +1690,21 @@
       "适用范围": "历史冻结对照 181e14e3e1db80d2a77c1abe603303ed328f5272。旧版日线错误接纳错交易所、未来、错股、撤回四类反例。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/ci/replay.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "f5b480362109473f4b0a815bc43c57cdbfdabebb",
+          "实测": "真实远端工作流，浏览器 81/81，Windows 构建成功，后台 44 败。WB129 187/204，17 个失败包含在后台 44 内，原 64 组 48 过。未修改测试和冻结清单。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/f5b48036.json"
+          ],
+          "仍缺条件": "后台冻结与相互冲突的历史合同。",
+          "适用范围": "逐个比对实际失败标识，临时合并提交及候选的 source tree 相同。",
+          "复核": null
+        }
       ]
     },
     "STR08": {
@@ -468,6 +1730,20 @@
         "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
       ]
+    },
+    "UI02": {
+      "原验收标准": "核仓库原型字节及预览哈希、PR最终检查",
+      "原条件定位": "Muse正式接线及补充验收",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "仓库原件 476513 字节。原 PR 最终 17 检查和 1 状态成功。预览前缀匹配，另有 680 字节点击脚本，整页哈希不同。",
+      "原始证据": [
+        "docs/validation/fayo-1149-prototype-identity.json",
+        "docs/validation/fayo-1151-browser/10584ca5/system-checks.json"
+      ],
+      "仍缺条件": "需预览方解释原附加脚本与实际边界，或提供与仓库整页哈希一致的预览。",
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
     },
     "UI03": {
       "原验收标准": "保持Muse结构、交互、图表与自适应，逐页比对",
@@ -497,6 +1773,20 @@
         "python3 docs/validation/fayo-1151-evidence/fields/ui03_compare.py",
         "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/fields/historical-node.sh"
       ]
+    },
+    "UI04": {
+      "原验收标准": "逐模块退出演示数据，缺项不回填",
+      "原条件定位": "Muse正式接线及补充验收",
+      "修复提交": null,
+      "验证对象": "dab9e451aecc5b188e641e77b46e921db27db37b",
+      "实测": "B 线已登记。继承原卡、隔离新本人账户 1440 和 390 两宽各 12 页证据，未发现指定演示标记填入缺项，不重复计数。",
+      "原始证据": [
+        "docs/validation/fayo-1151-browser/catalog.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/screens.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null
     },
     "UI13": {
       "原验收标准": "剩余编辑写链逐项迁移及幂等核验",
@@ -558,6 +1848,29 @@
       "复核": [
         "node docs/validation/fayo-1151-evidence/market/check.cjs",
         "cd V6_BO && node --test --test-reporter=tap tests/{market-layer-isolation.test.mjs,wb129-realtime-gates.test.mjs,refresh-cadence-ssot.test.js,quote-observation-view.test.js,market-batch-evidence.test.js,market-source-cadence.test.js,hithink-candidate.test.js}"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+          "验证对象": "9c19fb8f4129a7eb2954ab4f944a5153b5269646",
+          "实测": "原首页用新鲜指数替重点股判就绪。按每只重点股原价和源时判定后，隔离反例 3 败转 3 过。原入口 360 / 1440 两宽通过。相关回归 84/87，含两处 460 对 456 与工作树对 HEAD 差异，提交后复核 36/37，工作树比较通过，仍有 456 合同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/focus/before.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/post.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/live.log",
+            "V6_BO/tests/phoenix-focus-clock.test.mjs"
+          ],
+          "仍缺条件": "自然交易段有授权的重点股实收、同股同源的时钟推进和间隔。",
+          "适用范围": "不要求基础轮转的每只股票 15 秒刷新。仅核即时确认，计数不替代行情回包。",
+          "复核": [
+            "cd V6_BO && node --test tests/phoenix-focus-clock.test.mjs",
+            "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
+          ]
+        }
       ]
     }
   }
