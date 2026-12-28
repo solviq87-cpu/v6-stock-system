@@ -71,8 +71,47 @@ async function readIndicator(event,save,clock=Date.now,read=em.fetchAuctionTicks
   const knownAt=clock(), recovered=indicator(event.backup,knownAt);
   return recovered ? age(recovered,knownAt) : null;
 }
+// The paired adapter can reuse a parsed result or receive multiple packets
+// from one provider. A provider name alone cannot tie a symbol to its bytes.
+// Preserve every packet; only project a uniquely matching observation.
+function originalOpening(row,packets) {
+  if (!['tencent','eastmoney'].includes(row.quoteSource) || row.volumeUnit!=='lots' ||
+      row.amountUnit!=='CNY' || row.priceBasis!=='unadjusted') return null;
+  const matches=[];
+  for(const {source,bytes,receivedAt} of packets){
+    if(source!==row.quoteSource || !Number.isSafeInteger(receivedAt) ||
+       receivedAt<row.quoteAt || receivedAt>row.receivedAt)continue;
+    try{
+      if(source==='tencent'){
+        // The original Tencent reader stamps the bytes and row together.
+        if(row.receivedAt!==receivedAt)continue;
+        const {parse,decodeQuote}=require('../src/core/public-market');
+        const symbol=(row.code.startsWith('6')?'sh':'sz')+row.code;
+        const lines=Array.from(decodeQuote(source,bytes).matchAll(/v_(sh|sz|bj)(\d{6})="([^"\r\n]*)"/g))
+          .filter(m=>m[1]+m[2]===symbol);
+        if(lines.length!==1)continue;
+        const fields=lines[0][3].split('~'),quote=parse('tencent',lines[0][0],row.code);
+        if(fields.length<46 || !/^\d+(?:\.\d+)?$/.test(fields[37]) ||
+           quote.timestamp!==row.quoteAt || quote.price!==row.price || quote.previousClose!==row.preClose ||
+           +fields[5]!==row.open || quote.volume!==row.volume*100 || Number(fields[37]+'e4')!==row.amount)continue;
+      }else{
+        const packet=JSON.parse(bytes.toString('utf8'));
+        if(!validWireRow(packet,source,receivedAt) || !validWireRow(packet.data,source,receivedAt) ||
+           !Array.isArray(packet.data.diff))continue;
+        const items=packet.data.diff.filter(v=>v?.f12===row.code);
+        if(items.length!==1)continue;
+        const [item]=items;
+        if(String(item.f13)!==emId(row.code)[0] || !validWireRow(item,source,receivedAt) ||
+           item.f124*1000!==row.quoteAt || item.f2!==row.price || item.f17!==row.open ||
+           item.f18!==row.preClose || item.f5!==row.volume || item.f6!==row.amount)continue;
+      }
+      matches.push({receivedAt,wireSha256:createHash('sha256').update(bytes).digest('hex')});
+    }catch{ /* A malformed attempt is retained in raw but cannot prove a quote. */ }
+  }
+  return matches.length===1?matches[0]:null;
+}
 function openingFields(event,now,receipts) {
-  const eligible=auctionSourceRows(event.response,3,now);
+  const eligible=now>=cutoff&&now<end?auctionSourceRows(event.response,3,now):[];
   event.missing={};
   event.baseOnly=[];
   const result=[];
@@ -82,11 +121,12 @@ function openingFields(event,now,receipts) {
       event.missing[code]=event.response.some(r=>r.code===code)?'ineligible-opening-field':'missing-quote';
       continue;
     }
-    if(receipts && !receipts.has(row.quoteSource)){
+    const wire=receipts&&originalOpening(row,receipts);
+    if(receipts && (!wire || !auctionSourceRows([{...row,...wire}],3,now).length)){
       event.missing[code]='missing-wire-receipt';
       continue;
     }
-    const timed=age(row,now);
+    const timed=age({...row,...wire},now);
     const observation={...timed,knownAt:now,canTrade:false,canNotify:false};
     if (!timed.within15s) {
       event.missing[code]='stale-at-publication';
@@ -204,8 +244,11 @@ async function route(event, save, allowed, {clock=Date.now,wire=requestResearchB
     return row?age(row,knownAt):null;
   }
   if(event.stage==='opening-field') {
-    const receipts=new Set();
-    const recordBytes=(id,bytes,at)=>{ save(id,bytes,at); receipts.add(id); };
+    const receipts=[];
+    const recordBytes=(source,bytes,receivedAt)=>{
+      save(source,bytes,receivedAt);
+      if(allowed.includes(source))receipts.push({source,bytes:Buffer.from(bytes),receivedAt});
+    };
     event.response=tx && east ? await adapter.fetchBatchSnapshot(codes,{recordBytes}) :
       tx ? await adapter.fetchBatchSnapshotTx(codes,{recordBytes}) : await emOpen(recordBytes,wire,clock);
     return openingFields(event,clock(),receipts);

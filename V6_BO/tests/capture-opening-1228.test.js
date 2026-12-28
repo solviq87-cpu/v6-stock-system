@@ -383,3 +383,62 @@ test('an earlier envelope receipt cannot validate a source timestamp on a nested
     assert.equal(result?.bars[0].quoteAt??null,sourceAt>packet.receivedAt?null:now-5000);
   }
 });
+
+test('a raw receipt must contain the actual security, source time and opening amounts before the projection',async()=>{
+  const item={f12:'600000',f13:1,f2:10,f17:10,f18:9.9,f5:100,f6:100000,f124:cutoff/1000,f3:1};
+  const parsed={code:item.f12,price:10,open:10,preClose:9.9,amount:100000,volume:100,
+    priceBasis:'unadjusted',volumeUnit:'lots',amountUnit:'CNY',quoteSource:'eastmoney',eastmoneyMarketId:1,
+    quoteAt:cutoff,receivedAt:cutoff+1000,canTrade:true,canNotify:true};
+  const bytes=diff=>Buffer.from(JSON.stringify({rc:0,data:{diff}}));
+  for(const [diff,receivedAt,pass] of [
+    [[item],cutoff+950,true],
+    [[item],cutoff-1,false],[[item],cutoff+1001,false],
+    [[{...item,f12:'000001',f13:0}],cutoff+950,false],
+    [[{...item,f124:item.f124-1}],cutoff+950,false],
+    [[{...item,f6:100001}],cutoff+950,false],
+    [[{...item,withdrawn:true}],cutoff+950,false],
+    [[item,item],cutoff+950,false],
+  ]){
+    const event={stage:'opening-field',raw:[]};
+    const out=await route(event,(...a)=>event.raw.push(receipt(...a)),['eastmoney','tencent'],{
+      clock:()=>cutoff+2000,adapter:{fetchBatchSnapshot:async(_,options)=>{
+       options.recordBytes('eastmoney',bytes(diff),receivedAt);
+       return [parsed];
+      }}});
+    assert.deepEqual(event.raw,[receipt('eastmoney',bytes(diff),receivedAt)]);
+    assert.equal(out.length,Number(pass));
+    if(pass){
+      assert.equal(out[0].receivedAt,receivedAt);
+      assert.equal(out[0].wireSha256,event.raw[0].sha256);
+      assert.equal(out[0].knownAt,cutoff+2000);
+    }
+  }
+});
+test('Tencent receipt must use this market and amount, even for a previously parsed valid row',async()=>{
+  const row={code:'000001',price:10,open:10,preClose:9.9,amount:101000,volume:100,
+    priceBasis:'unadjusted',volumeUnit:'lots',amountUnit:'CNY',quoteSource:'tencent',
+    quoteAt:cutoff,receivedAt:cutoff+1000,canTrade:true,canNotify:true};
+  const fields=Array(50).fill('0');
+  Object.assign(fields,{2:row.code,3:'10',4:'9.9',5:'10',6:'100',30:'20261228092500',37:'10.1'});
+  for(const [symbol,amount,at,pass] of [
+    ['sz000001','10.1',row.receivedAt,true],
+    ['sh000001','10.1',row.receivedAt,false],
+    ['sz000001','10',row.receivedAt,false],
+    ['sz000001','10.1',row.receivedAt-1,false]
+  ]){
+    fields[37]=amount;
+    const raw=Buffer.from('v_'+symbol+'="'+fields.join('~')+'";');
+    const event={stage:'opening-field',raw:[]};
+    const out=await route(event,(...a)=>event.raw.push(receipt(...a)),['tencent'],{
+      clock:()=>cutoff+2000,adapter:{fetchBatchSnapshotTx:async(_,options)=>{
+       options.recordBytes('tencent',raw,at);return [row];
+      }}});
+    assert.equal(out.length,Number(pass));
+    if(pass)assert.equal(out[0].wireSha256,event.raw[0].sha256);
+  }
+});
+test('a valid-looking opening quote from another session cannot enter the selected archive',()=>{
+  const stamp=cutoff-3*86400000;
+  assert.deepEqual(openingFields({response:[{code,quoteSource:'eastmoney',price:10,open:10,preClose:9,
+    volume:100,amount:1000,quoteAt:stamp,receivedAt:stamp+1000,canTrade:true,canNotify:true}]},stamp+1500),[]);
+});
