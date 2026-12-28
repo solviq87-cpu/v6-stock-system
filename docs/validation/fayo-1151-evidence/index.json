@@ -2188,6 +2188,36 @@
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh close_quant <私有复盘原档目录>"
       ]
     },
+    "FD182": {
+      "原验收标准": "C03 GET /api/quant-picks items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L185 observation | null M",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 GET /api/quant-picks HTTP 200。收盘冻结，未留存短线快照，count 未知，无逐股对象，不能判定零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "需原次真实入选行的 currentCardObservation.quote 及对应读取时点。",
+      "适用范围": "同一主机包真实回包与摘要。盘后缺档不是盘中核验。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ]
+    },
     "FD187": {
       "原验收标准": "C03 POST /api/quant-picks items[]",
       "原条件定位": "FAYO.xlsx 页面字段 L190 candidate E",
@@ -2209,6 +2239,66 @@
         "python3 docs/validation/fayo-1151-evidence/fields/fd_archives.py"
       ]
     },
+    "FD191": {
+      "原验收标准": "C03 POST /api/quant-picks items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L194 observation | null E",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 POST /api/quant-picks HTTP 200。收盘冻结，未留存短线快照，count 未知，无逐股对象，不能判定零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "需原次真实入选行的 currentCardObservation.quote 及对应读取时点。",
+      "适用范围": "同一主机包真实回包与摘要。盘后缺档不是盘中核验。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ]
+    },
+    "FD200": {
+      "原验收标准": "C03 GET /api/auction-resonance items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L203 observation | null M",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 GET /api/auction-resonance HTTP 200。收盘冻结，未留存短线快照，count 未知，无逐股对象，不能判定零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "需原次真实入选行的 currentCardObservation.quote 及对应读取时点。",
+      "适用范围": "同一主机包真实回包与摘要。盘后缺档不是盘中核验。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ]
+    },
     "FD205": {
       "原验收标准": "C03 POST /api/auction-resonance items[]",
       "原条件定位": "FAYO.xlsx 页面字段 L208 candidate E",
@@ -2228,6 +2318,66 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/fields/run.sh pool_projection",
         "python3 docs/validation/fayo-1151-evidence/fields/fd_archives.py"
+      ]
+    },
+    "FD209": {
+      "原验收标准": "C03 POST /api/auction-resonance items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L212 observation | null E",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 POST /api/auction-resonance HTTP 200。收盘冻结，未留存短线快照，count 未知，无逐股对象，不能判定零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "需原次真实入选行的 currentCardObservation.quote 及对应读取时点。",
+      "适用范围": "同一主机包真实回包与摘要。盘后缺档不是盘中核验。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ]
+    },
+    "FD229": {
+      "原验收标准": "C03 GET /api/intraday-strong items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L232 observation | null M",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 GET /api/intraday-strong HTTP 200。收盘冻结，未留存短线快照，count 未知，无逐股对象，不能判定零命中。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "需原次真实入选行的 currentCardObservation.quote 及对应读取时点。",
+      "适用范围": "同一主机包真实回包与摘要。盘后缺档不是盘中核验。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
       ]
     },
     "FD243": {
@@ -2466,6 +2616,36 @@
       "复核": [
         "python3 -B docs/validation/fayo-1151-evidence/direct/verify.py",
         "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
+      ]
+    },
+    "R17": {
+      "原验收标准": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+      "原条件定位": "FAYO.xlsx Radar + Muse迁移",
+      "修复提交": null,
+      "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+      "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 桌面、移动端 opportunityRadar.status 均为 not-yet-observed，0 行。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+        "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+      ],
+      "仍缺条件": "自然雷达命中样本与原因子、条件及展示的同口径结果。",
+      "适用范围": "仅归档元数据、原请求摘要和必要非私密字段。未重复请求供应商。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+      "复核": [
+        "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+        "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
       ]
     },
     "R23": {
@@ -3187,6 +3367,38 @@
       "适用范围": "不更改全市场 10 分钟、重点刷新 10 秒上限或信号 15 秒源龄。离线计数与受控时钟。旧辅助 _test_sector_surge_dedup.js 在前后均失败，旧脚本依赖写法及未注入 require，独立哨兵函数未改。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO <临时回执目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "增量更新断档补采、缺页检测与去重",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+          "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 三个公开批量源尚待授权。同花顺未绑定本机授权、目标及免费预算，调用 0 次。两个只读核验入口发现服务异常，不据此推定远端无行情。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+          ],
+          "仍缺条件": "同源同名册自然增量断档及补回、发布回执。",
+          "适用范围": "仅归档元数据、原请求摘要和必要非私密字段。未重复请求供应商。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+          "复核": [
+            "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+            "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+          ]
+        }
       ]
     },
     "MD15": {
@@ -3229,6 +3441,36 @@
           "复核": [
             "FAYO_TEST_LISTING_ROOT=<私有三所名册目录> bash docs/validation/fayo-1151-evidence/sweep/run.sh",
             "bash docs/validation/fayo-1151-evidence/sweep/run.sh tests/em-request-budget.test.js tests/em-funds-unknown.test.js tests/market-consumer-contract.test.js tests/cloud-quote-consumption-integrity.test.js tests/batch-quote-publication.test.js"
+          ]
+        },
+        {
+          "原验收标准": "自然盘中同名册核主源缺口及备用净救回",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+          "实测": "北京时间 15:00:04、15:05:02 复核，22 份交易所名册原件复用。主机包核验 SHA256 后隔离安装。临时本人会话桌面、移动摘要同日同名册 5584，只含证券标识；两宽代码及名称共 6 组，无报价。 三个公开批量源尚待授权。同花顺未绑定本机授权、目标及免费预算，调用 0 次。两个只读核验入口发现服务异常，不据此推定远端无行情。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/market/close-1228/150004.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/150502.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/production-1505.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/receipt.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/close.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/run",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/exercise.sh",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505.log.gz",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/api.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/search.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/host/at1505/routes.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/session.py",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505/api.json",
+            "docs/validation/fayo-1151-evidence/market/close-1228/clean/pm1505.log.gz",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183"
+          ],
+          "仍缺条件": "同一轮名册实际主源缺口、按需补缺、独立上游净救回。",
+          "适用范围": "仅归档元数据、原请求摘要和必要非私密字段。未重复请求供应商。全市场每 10 分钟按原条件独立验收；重点层以原 10 秒间隔上限复核，15 秒逐股源龄只用于需实时确认的重点报价和实时信号。未使用同花顺批次时点代替逐股时点。",
+          "复核": [
+            "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
+            "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
           ]
         }
       ]

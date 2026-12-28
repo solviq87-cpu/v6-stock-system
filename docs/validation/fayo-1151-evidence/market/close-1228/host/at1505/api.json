@@ -1,0 +1,458 @@
+{
+  "scope": "original host bundle, temporary local owner, no outbound route; not market data or physical devices",
+  "reads": [
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441519962,
+      "http": 200,
+      "noBody": true
+    },
+    {
+      "path": "/api/paper/ledger",
+      "method": "GET",
+      "time": 1798441521193,
+      "http": 200,
+      "digest": "d17eb94ad4cd4d84bb8e0621eb125e17570fdb73b18399410a65ccd2ea1a0be0",
+      "ok": true
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441521196,
+      "http": 200,
+      "digest": "fb419e63d42cd050012f5b50ad938712821c996eaf515fa731b7ec6309cd382a",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      },
+      "exchangeListing": {
+        "day": "2026-12-28",
+        "receivedAt": 1798435780913,
+        "listed": 5584,
+        "sha256": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+        "hasQuotes": false
+      }
+    },
+    {
+      "path": "/api/diag",
+      "method": "GET",
+      "time": 1798441521318,
+      "http": 200,
+      "digest": "173a2b05d5f2739d39c8d696c184f8664cf74194b35641e1d2fb5423470771e2",
+      "ok": false
+    },
+    {
+      "path": "/api/system/readiness",
+      "method": "GET",
+      "time": 1798441521323,
+      "http": 200,
+      "digest": "b07647d5e138f39955480fc18f280c354a0da781f95c01175f135c5d5a871fd0",
+      "ok": true
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "GET",
+      "time": 1798441521396,
+      "http": 200,
+      "digest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/risk-workbench",
+      "method": "GET",
+      "time": 1798441521950,
+      "http": 200,
+      "digest": "52d6aeb71555e5e6756ce950cbc4198c2cd842fa5b4bd0fb841985f910451b14",
+      "ok": true
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441522733,
+      "http": 200,
+      "digest": "bdc00e351ee9abbe75df7893ace0897ddbfcebcd19c5ddb2089adf5ec58c5c5e",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      },
+      "exchangeListing": {
+        "day": "2026-12-28",
+        "receivedAt": 1798435780913,
+        "listed": 5584,
+        "sha256": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+        "hasQuotes": false
+      }
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441525675,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526126,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526190,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526248,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526288,
+      "http": 200,
+      "digest": "f7d4f196ea6c4b5ef614c8bd5e8007058a52d5978e76ecf021ebab1afedbe51a",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526353,
+      "http": 200,
+      "digest": "f7d4f196ea6c4b5ef614c8bd5e8007058a52d5978e76ecf021ebab1afedbe51a",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526463,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441526608,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527411,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527493,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527554,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527674,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527783,
+      "http": 200,
+      "digest": "f7d4f196ea6c4b5ef614c8bd5e8007058a52d5978e76ecf021ebab1afedbe51a",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441527822,
+      "http": 200,
+      "digest": "beedfd354ae32716d677f6f37cdfa16a04383a5fb84f22ad48ce12512e84605d",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      },
+      "exchangeListing": {
+        "day": "2026-12-28",
+        "receivedAt": 1798435780913,
+        "listed": 5584,
+        "sha256": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+        "hasQuotes": false
+      }
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441527933,
+      "http": 200,
+      "digest": "f7d4f196ea6c4b5ef614c8bd5e8007058a52d5978e76ecf021ebab1afedbe51a",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441528036,
+      "http": 200,
+      "digest": "d22ad396a6d2c2729f5ab23a8ee894afb984304c8f33608df0335ecb3b24a902",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441528097,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441529086,
+      "http": 200,
+      "digest": "53e4f4d5322f223e4c5333743e709fd88e5f03eeebd5bd6b369db4d4d76f265f",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      },
+      "exchangeListing": {
+        "day": "2026-12-28",
+        "receivedAt": 1798435780913,
+        "listed": 5584,
+        "sha256": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+        "hasQuotes": false
+      }
+    },
+    {
+      "path": "/api/mobile-digest",
+      "method": "GET",
+      "time": 1798441529123,
+      "http": 200,
+      "digest": "2483f55b1c822ac821bf4479e455da78b76e7549db188246c60ba9c871146902",
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "marketFrozen": true,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "exchangeListing": {
+        "day": "2026-12-28",
+        "receivedAt": 1798435780913,
+        "listed": 5584,
+        "sha256": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+        "hasQuotes": false
+      }
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "GET",
+      "time": 1798441529138,
+      "http": 200,
+      "digest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "POST",
+      "time": 1798441529144,
+      "http": 200,
+      "digest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/auction-resonance",
+      "method": "GET",
+      "time": 1798441529153,
+      "http": 200,
+      "digest": "1289e6bbc5aaf863f559cb089b4f78179f8c580c2ec70f756786c66496fb474c",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/auction-resonance",
+      "method": "POST",
+      "time": 1798441529163,
+      "http": 200,
+      "digest": "768e6396aaf886423a3e90523709af00401a6f53d154bf0d87ce9858b3045415",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/intraday-strong",
+      "method": "GET",
+      "time": 1798441529172,
+      "http": 200,
+      "digest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/v6/matches",
+      "method": "GET",
+      "time": 1798441529185,
+      "http": 200,
+      "digest": "048d791021cace91200e2131456fd8eb858ad7c7bc26572defc1696a4bf98521",
+      "ok": false,
+      "status": "not-ready"
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "time": 1798441529194,
+      "http": 200,
+      "digest": "8a8dc8ac662ddf6763bddac64e31f5289837260cc07facdbec657a286cd8b271",
+      "ok": true,
+      "itemRows": 1
+    },
+    {
+      "path": "/api/analyze",
+      "method": "GET",
+      "time": 1798441529210,
+      "http": 200,
+      "digest": "fd98f981f3be2ad7ff14d85a3ab1977967407753f8ad00d5a680b9ade0b5efe7",
+      "ok": false,
+      "code": "600519"
+    },
+    {
+      "path": "/api/kline",
+      "method": "GET",
+      "time": 1798441529231,
+      "http": 200,
+      "digest": "eb470ff7ad7f9004b62bbc2f0285cbcae5d066427c883db9b6a461c45937697d",
+      "ok": false,
+      "code": "600519"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "method": "GET",
+      "time": 1798441529243,
+      "http": 200,
+      "digest": "dbb5a5dd98461195028c6422086ff6265a93f41b43bac037aac3b08b058616ea",
+      "ok": true
+    },
+    {
+      "path": "/api/paper/ledger",
+      "method": "GET",
+      "time": 1798441529253,
+      "http": 200,
+      "digest": "bba17ca66fe6f4874cdac2b1a3e624b09fd6af9e9d6073b8d9385f1d09350b2a",
+      "ok": true
+    }
+  ]
+}
