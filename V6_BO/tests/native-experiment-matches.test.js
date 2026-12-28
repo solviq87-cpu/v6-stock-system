@@ -33,7 +33,7 @@ test('SYS42 real registered evaluator passes retain independent identities and c
  assert.equal(r.runs,1);assert.equal(r.unknown,1);
  assert.equal(r.signals.length,7);
  for(const signal of r.signals){
-  assert.equal(signal.at,done.recordedAt);assert.equal(signal.quoteAt,at(day));assert.equal(signal.reference,done.hash);
+  assert.equal(signal.basisDay,day);assert.equal(signal.at,done.recordedAt);assert.equal(signal.quoteAt,at(day));assert.equal(signal.reference,done.hash);
   assert.equal(signal.code,symbol);assert.equal(signal.name,'测试证券');assert.equal(signal.source,'fixture');
   assert.match(signal.quality,/模拟/);assert.match(signal.window,/历史回测.*账户信号窗口/);
   assert.ok(signal.conditions.length>0);assert.ok(!Object.hasOwn(signal,'canTrade'));

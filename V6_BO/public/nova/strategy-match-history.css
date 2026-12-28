@@ -1,0 +1,27 @@
+.fy-match-history {
+  grid-column:1/-1;
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--product-line, var(--line-soft, currentColor));
+  border-radius:12px;
+  background:var(--product-paper, transparent);
+  color:inherit;
+  overflow-wrap:anywhere;
+  line-height:1.65;
+}
+.fy-match-history summary {cursor:pointer; font-weight:650; padding-block:8px;}
+.fy-match-history p {margin:6px 0;}
+.fy-match-history .fy-field,.fy-match-history input {min-width:0; max-width:100%; box-sizing:border-box;}
+.fy-match-history [hidden] {display:none;}
+.fy-match-actions {display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-block:12px;}
+.fy-match-actions span {align-self:center; font-variant-numeric:tabular-nums;}
+.fy-match-list details {border-top:1px solid var(--product-line, var(--line-soft, currentColor)); padding:4px 0;}
+.fy-match-list details[open] > div {padding:0 4px 8px 12px;}
+.fy-match-list ol {padding-left:20px;}
+.fy-match-list small {color:var(--product-muted, inherit);}
+
+.fy-match-history .fy-field {display:grid; gap:4px;}
+.fy-match-history input {padding:8px; color:inherit; background:var(--surface, transparent); border:1px solid var(--product-line, var(--line-soft, currentColor)); border-radius:8px;}
+.fy-match-history input[type=search] {width:100%;}
+.fy-match-history button {white-space:normal; max-width:100%; min-height:40px;}
+#outPools .fy-match-history button {padding:8px; border-radius:8px;}

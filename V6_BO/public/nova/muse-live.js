@@ -1,3 +1,4 @@
+import {strategyHistory} from './strategy-match-history.mjs';
 import {isRuntime,previousSuccess} from './learning-readout.mjs';
 import {backupPublicationBreakdown} from './market-batch-timing.mjs';
 import {exchangeTurnoverSummary,exchangeTurnoverPanel} from './exchange-turnover.mjs';
@@ -851,7 +852,7 @@ function retireNavigation(){
  navigationRetired=true;
  navigationReady=false;navigationKey=null;navStack.length=0;forwardNavigation=[];backPending=false;
  request++;chartTurn++;refreshTurn++;series=null;selection=[];
- moduleFlight?.abort();poolFlight?.abort();selectionFlight?.abort();
+ moduleFlight?.abort();poolFlight?.abort();selectionFlight?.abort();archiveFlight?.abort();
  clearNavigationContext();closeKlineFull();closeSearch();closeSheet();
  $('#sheet').replaceChildren();main.replaceChildren();
 }
@@ -865,7 +866,7 @@ function go(id,back=false,prepare){
  prepare?.();
  closeKlineFull();
  if(!back&&id==='review'){selectedPool='limits';poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
- moduleFlight?.abort();poolFlight?.abort();selectionFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
+ moduleFlight?.abort();poolFlight?.abort();selectionFlight?.abort();archiveFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
  main.scrollTop=0;scrollTo(0,0);
  if(id==='command'&&navStack.length)void poll();
  if(id==='stock'&&current)return detail(current);
@@ -924,7 +925,7 @@ function review(){
  const day=dateOf(state.ztReviewPoolMeta?.tradeDate);
  return sameDayRows(state.ztReviewPool,day).filter(r=>dateOf(r.tradeDate)===day&&r.canNotify===false&&r.canTrade===false);
 }
-let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight;
+let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight,archiveFlight;
 function archivedLevel(row){
  if(row.src==='em'&&boardWindowMismatch(row.streak,row.limitUpCount))return 'unknown';
  return row.streakCont!==false&&Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount>0?String(row.limitUpCount):'unknown';
@@ -1487,6 +1488,13 @@ async function readPool(){
  const box=$('#poolBody'),def=POOLS.find(p=>p[0]===selectedPool);
  if(!box||!def)return;
  const [id,,,path,role]=def,turn=request;
+ archiveFlight?.abort();
+ box.parentElement.querySelector(':scope > .fy-match-history')?.remove();
+ if(id==='matches'&&state.sessionRole==='edit'&&state.authenticated===true){
+  archiveFlight=new AbortController();
+  box.before(strategyHistory({state,api,signal:archiveFlight.signal,
+   get role(){return state.authenticated===true?state.sessionRole:null;},selectStock:(code,row)=>openStock(code,row)}));
+ }
  if(role==='edit'&&state.sessionRole!=='edit'){box.textContent='所有者身份待核验，未请求私密数据。';return}
  try{
   let data;

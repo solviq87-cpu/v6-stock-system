@@ -279,3 +279,38 @@ test('decision and producer receipts keep every source separately, with subseque
  assert.deepEqual(decisions[0].conditions,[{id:'values',text:'原量价条件',value:0,threshold:-1,operator:'>',updatedAt:now}]);
  assert.equal(JSON.stringify(page).includes('PRIVATE'),false);
 });
+
+test('SYS42 browser checks every archived code, condition group and end marker including negative pages',async t=>{
+ const {appendStrategyPage:join}=await import('../public/nova/strategy-match-history.mjs');
+ const {roots,publish,read}=context(t);
+ const input=experimentInput(roots.workspaceRoot);runUnifiedStrategyProject(input.history,input.options);
+ publish(day);publish(last);
+ for(const date of [day,last]){
+  let view=null;
+  do{
+   const p=await read(date,{limit:50,cursor:view?.cursor});
+   const count=view?.rows.length||0;
+   const row=p.items[0],more=p.hasMore;
+   const changes=[
+    q=>q.totalSignals++,q=>q.tradeDate='2018-10-02',q=>q.canTrade=true,q=>q.canTrain=true,
+    q=>q.liveCertified=true,q=>q.allStrategyEngines=true,q=>q.sources[0].signals++,
+    q=>q.sources[0].source='other',q=>q.items.push(q.items[0]),q=>q.items[0].code='wrong',
+    q=>q.items[0].signals.push(q.items[0].signals[0]),q=>q.items[0].signals[0].kind='unknown',
+    q=>q.offset++,q=>q.hasMore=!more,q=>q.nextCursor=more?null:'old',q=>q.items[0].signals[0].at=0,
+    q=>q.items[0].signals[0].conditions=[null],q=>q.incompleteSignals=q.totalSignals+1
+   ];
+   if(view)changes.push(q=>q.items[0].code=view.rows[0].code,q=>q.snapshotId='a'.repeat(64),
+    q=>q.items[0].signals[0].id=view.rows[0].signals[0].id);
+   for(const modify of changes){
+    const copy=structuredClone(p);modify(copy);assert.throws(()=>join(view,copy,date),/archive-mismatch/);
+   }
+   assert.equal(view?.rows.length||0,count);
+   view=join(view,p,date);
+   assert.deepEqual(view.rows[count],row);
+  }while(view.cursor);
+  assert.equal(view.rows.length,250);assert.equal(view.ids.size,date===day?507:506);
+ }
+ const d='2020-07-03',empty=await read(d,{limit:50});
+ assert.equal(join(null,empty,d).signals,null);
+ assert.throws(()=>join(null,{...empty,totalSignals:0},d),/archive-mismatch/);
+});

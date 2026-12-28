@@ -1,3 +1,4 @@
+import {strategyHistory} from './strategy-match-history.mjs';
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 import {shortlineScope,shortlineExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {shortlineScope,baseWindowClose,alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
@@ -2112,6 +2113,7 @@ export function renderOpportunities(route,ctx) {
   view.append(simpleNavigation(ctx,active[0]),opportunityDirectory(ctx,active[0]),
    h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults,recompute),status);
  }
+ if(active[0]==='matches'&&ctx.role==='edit')view.append(strategyHistory(ctx));
  if(active[0]==='shortline'&&ctx.role==='edit')view.append(shortlineCloseFacts(ctx));
  if(['quant','matches'].includes(active[0])){setResearchBatch(null);view.append(researchNote);}
  const evidence=['movement','conditions'].includes(active[0])?createPoolEvidence(active[0]):null;

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="stylesheet" href="/nova/strategy-match-history.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>绯曜 FAYO · 候选正式入口（未签收）</title>
@@ -275,6 +276,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <script type="module">
 import {mountScan} from './close-scan-panel.mjs';
+import {strategyHistory} from './strategy-match-history.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import { POOLS22, PATTERNS6, escapeHtml, classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
 import { marketOverview, analyzeView, createSearchSession } from './muse-wiring-boards.mjs';
@@ -744,7 +746,7 @@ const historyOnly=Symbol('historyOnly');
 async function apiGet(route) {
   return guardedGet(route,null);
 }
-async function guardedGet(route,previousPage) {
+async function guardedGet(route,previousPage,signal) {
   const requestIdentity = gen.identity;
   const probePath = route.split('?')[0];
   if (!clientApi) throw new Error('owner-session-required');
@@ -765,7 +767,7 @@ async function guardedGet(route,previousPage) {
     e.code = 'PERMISSION'; e.reason = perm.reason;
     throw e;
   }
-  let data = await clientApi(route, {method:'GET',timeoutMs:10000});
+  let data = await clientApi(route, {method:'GET',timeoutMs:10000,signal});
   if (requestIdentity !== gen.identity) throw new Error('session-changed');
   if (probePath === '/api/state' && (data?.sessionRole !== 'edit' || data.authenticated !== true)) {
     clearAll('401');throw new Error('owner-session-required');
@@ -791,12 +793,21 @@ async function guardedGet(route,previousPage) {
         !('reviewUnavailableReason' in quote)) data = {...quote, reviewUnavailableReason:review.reason};
   }
   if (businessRejected(data)) {
+    // Keep the original denial. This endpoint explicitly distinguishes an
+    // unavailable archive from a verified count. Never project its rows.
+    if(probePath==='/api/v6/matches'&&route.startsWith('/api/v6/matches?scope=strategies&')&&
+        data?.ok===true&&data.status==='unavailable'&&data.scope==='strategies'&&
+        data.totalSignals===null&&data.totalStocks===null&&Array.isArray(data.items)&&!data.items.length){
+      throw Object.assign(new Error('原档不可核对'),{archiveUnavailable:true});
+    }
     throw new Error(redactText(data?.error?.message ?? data?.error ?? data?.reason ?? '业务拒绝'));
   }
   return data;
 }
 
+let archiveFlight;
 function clearAll(reason) {
+  archiveFlight?.abort();
   centerShell.reset();
   $('inPaperReplay').value = ''; $('outPaperReplay').innerHTML = '';
   resetScan();
@@ -936,6 +947,7 @@ async function loadAuthRoutes() {
   } catch (error) { if (error?.status === 401) return; }
 }
 async function loadPools() {
+  archiveFlight?.abort();
   const g = ++gen.pools;
   let closeScan=null;
   setStep(2, 'current', '查询中…');
@@ -993,6 +1005,14 @@ async function loadPools() {
     }
   }
   mountScan($('outPools'),statePayload,'/api/v6/matches',apiGet,code=>{ $('inCode').value=code; selectStock(code,'pool:close'); });
+  if(sessionRole==='edit'&&sessionAuthenticated===true){
+    archiveFlight=new AbortController();
+    $('outPools').append(strategyHistory({
+      get role(){return sessionAuthenticated===true?sessionRole:null;},state:statePayload,signal:archiveFlight.signal,
+      api:(url,options)=>guardedGet(url,null,options.signal),
+      selectStock:code=>{ $('inCode').value=code; selectStock(code,'pool:history'); }
+    }));
+  }
   $('outPools').querySelectorAll('button[data-pool]').forEach((b) => {
     b.onclick = () => selectPool(b.dataset.pool);
   });
@@ -1835,6 +1855,7 @@ async function refreshAll() {
       ]);
     }
     else {
+      archiveFlight?.abort();
       // 市场失败时清空旧池，不用旧池数据冒充本次结果
       poolsView = []; poolPayloadAll = {}; matchesPayload = null;
       $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';

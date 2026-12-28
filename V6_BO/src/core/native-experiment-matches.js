@@ -219,7 +219,7 @@ function projectDay(reg,done,day){
    const conditions=matches.dictionary[basis];
    requireMatch(Array.isArray(conditions)&&conditions.length>0&&conditions.every(c=>plain(c)&&
     (c.id===null||safe(c.id))&&(c.text===null||safe(c.text))));
-   signals.push({code:symbols[si],name,...program[slot],at:done.recordedAt,quoteAt,
+   signals.push({code:symbols[si],name,...program[slot],at:done.recordedAt,basisDay:day,quoteAt,
     source:safe(provider)||safe(source),quality:simulated?'模拟输入，仅供历史研究':'历史输入未经独立行情核验',risk:null,
     conditions:conditions.map(({id,text})=>({id,text})),reference:done.hash,
     window:member&&slot<systems.length?'历史回测·账户信号窗口':
