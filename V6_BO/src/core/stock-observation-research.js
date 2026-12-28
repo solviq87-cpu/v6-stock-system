@@ -74,12 +74,13 @@ function priceFormation(stock,asOf){
   historicalEligible:false,calendarContinuityVerified:false,patterns:detectPatterns({...stock,bars}),...flags};
 }
 const {dailyMemberMatch}=require('./market-sector-stock-linkage');
+const {stockFundSessions}=require('./market-evidence-quality');
 function observedLinkage(result){
  const date=result.history.tradeDate,market=result.marketContext,sector=result.evidenceBundle?.sectorContext;
  const current=sector?.current,boards=Array.isArray(current?.boards)?current.boards:[];
  const memberBoards=boards.filter(b=>b.membershipComplete&&Array.isArray(b.members)&&b.members.includes(result.stock.symbol));
- const sameDate=market?.tradeDate===date,stockFlow=market?.funds?.stock;
- const flow=stockFlow?.symbol===result.stock.symbol?stockFlow.records.find(r=>r.tradeDate===date):null;
+ const sameDate=market?.tradeDate===date;
+ const [flow]=stockFundSessions(market,result.stock.symbol,[date],result.asOf);
  const index=sameDate?market?.indices?.records?.find(r=>r.tradeDate===date):null;
  return {status:'descriptive-unverified',tradeDate:date,marketTradeDate:market?.tradeDate||null,
   sameMarketTradeDate:sameDate,indices:index||null,stockMainNetInflow:typeof flow?.mainNetInflow==='number'?flow.mainNetInflow:null,

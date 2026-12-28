@@ -10,22 +10,21 @@ const stamp=x=>Number.isSafeInteger(x)?x:typeof x==='string'&&/T.*(?:Z|[+-]\d\d:
 const flags={canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
 
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const {flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK}=require('./market-evidence-quality');
+const {flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK,completeFlowDeclaration,stockFlowIdentity}=require('./market-evidence-quality');
 function flowIdentityOK(row,kind,parent){
  if(kind==='stock')return typeof parent.symbol==='string'&&/^\d{6}$/.test(parent.symbol)&&
-   ['symbol','code'].every(k=>row[k]==null||row[k]===parent.symbol);
+   stockFlowIdentity(row,parent.symbol,row===parent?null:row.tradeDate,row.mainNetInflow);
  if(kind==='sector')return typeof parent.sectorCode==='string'&&/^BK\d{4}$/.test(parent.sectorCode)&&
    ['sectorCode','code'].every(k=>row[k]==null||row[k]===parent.sectorCode);
  return true;
 }
-function closedFlowResearch(row,flow,received){
+function closedFlowResearch(row,flow,received,context){
  const cutoff=Date.parse(row.tradeDate+'T15:10:00+08:00');
  // A batch receipt must not turn an unfinished or older original observation
  // into a completed daily estimate. The cutoff is local, not provider certification.
- if(!flowClock(flowTime(flow.retrievedAt))||received<cutoff||flow.partial===true||row.partial===true||
-    flow.closed===false||flow.isClosed===false||row.closed===false||row.isClosed===false||
-    flow.dailyResearchEligible===false||row.dailyResearchEligible===false)return false;
- return flowClocksOK(flow,received,null,cutoff)&&flowClocksOK(row,received,row.tradeDate,cutoff);
+ if(!flowClock(flowTime(flow.retrievedAt))||received<cutoff||![context,flow,row].every(completeFlowDeclaration))return false;
+ return flowClocksOK(context,flowTime(context.retrievedAt),null,cutoff)&&
+  flowClocksOK(flow,received,null,cutoff)&&flowClocksOK(row,received,row.tradeDate,cutoff);
 }
 function publicContextView(context,asOf){
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -39,7 +38,7 @@ function publicContextView(context,asOf){
  const fundsAvailable=flowMetadataOK(context)&&flowClocksOK(context,retrievedAt);
  for(const [key,input] of [['market','marketFlow'],['sector','sectorFlow'],['stock','stockFlow']]){
   const flow=context[input];
-  if(!fundsAvailable||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow))continue;
+  if(!fundsAvailable||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow)||key==='stock'&&!stockFlowIdentity(context,flow.symbol))continue;
   const received=flow.retrievedAt===undefined?retrievedAt:flowTime(flow.retrievedAt);
   const sourceAt=flow.sourceTimestamp==null?null:flowTime(flow.sourceTimestamp);
   if(!flowClock(received)||received>retrievedAt||!flowClocksOK(flow,received))continue;
@@ -53,7 +52,7 @@ function publicContextView(context,asOf){
    sectorCode:/^BK\d{4}$/.test(flow.sectorCode||'')?flow.sectorCode:null,rawHash:/^[a-f0-9]{64}$/.test(flow.rawHash||'')?flow.rawHash:null,
    retrievedAt:received,sourceTimestamp:sourceAt,status:'observed-unverified',unit:'CNY',
    partial:flow.partial===true?true:null,finalityBasis:'local-1510-cutoff-not-provider-certified',...flags,
-   records:rows.map(r=>({tradeDate:r.tradeDate,dailyResearchEligible:closedFlowResearch(r,flow,received),...Object.fromEntries(['mainNetInflow','smallNetInflow','midNetInflow','bigNetInflow','superNetInflow'].map(k=>[k,finite(r[k])?r[k]:null]))}))};
+   records:rows.map(r=>({tradeDate:r.tradeDate,dailyResearchEligible:closedFlowResearch(r,flow,received,context),...Object.fromEntries(['mainNetInflow','smallNetInflow','midNetInflow','bigNetInflow','superNetInflow'].map(k=>[k,finite(r[k])?r[k]:null]))}))};
   if(key==='market')out.indices={source:'eastmoney',tradeDate:rows.at(-1)?.tradeDate||null,retrievedAt:received,sourceTimestamp:sourceAt,
    rawHash:out.funds.market.rawHash,records:rows.map(r=>({tradeDate:r.tradeDate,...Object.fromEntries(['shanghaiClose','shanghaiChangePct','shenzhenClose','shenzhenChangePct'].map(k=>[k,finite(r[k])?r[k]:null]))})),...flags};
  }

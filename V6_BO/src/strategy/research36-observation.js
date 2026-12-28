@@ -2,6 +2,7 @@
 // Adapt the existing immutable observation pipeline. Never relabel local receipt
 // as exchange publication, or feed a newly downloaded history into an earlier run.
 const {evaluateResearch36,settings,declaredProofProblem,dailyPatterns}=require('./research36');
+const {stockFundSessions}=require('../core/market-evidence-quality');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const clock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -80,9 +81,9 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
  const context=observation.marketContext,flow=context?.funds?.stock;
  if(last&&usableRow(flow,code,flow?.retrievedAt)&&flow?.symbol===code&&flow.source==='eastmoney'&&flow.unit==='CNY'&&flow.fundsMethod==='vendor-order-size-estimate'&&hash(flow.rawHash)&&
    clock(flow.retrievedAt)&&flow.retrievedAt<=asOf&&flow.retrievedAt>=last.observedAt+600000&&Array.isArray(flow.records)&&flow.records.length<=120){
-  const dates=range(tradingDates,last.date,5),rows=flow.records.filter(r=>day(r?.tradeDate)&&dates.includes(r.tradeDate));
-  if(dates.length===5&&rows.length===5&&new Set(rows.map(r=>r.tradeDate)).size===5&&rows.every(r=>usableRow(r,code,flow.retrievedAt)&&finite(r.mainNetInflow)&&r.dailyResearchEligible!==false&&r.partial!==true&&r.closed!==false&&r.isClosed!==false&&r.simulated!==true&&r.retracted!==true)){
-   rows.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));let positive=0;
+  const dates=range(tradingDates,last.date,5),rows=stockFundSessions(context,code,dates,asOf);
+  if(dates.length===5&&rows.length===5&&rows.every(r=>usableRow(r,code,flow.retrievedAt))){
+   let positive=0;
    for(let i=4;i>=0&&rows[i].mainNetInflow>0;i--)positive++;
    const total=rows.reduce((n,r)=>n+r.mainNetInflow,0),p=(value,unit)=>proof(value,unit,'eastmoney-order-size-estimate',flow.rawHash,last.observedAt,flow.retrievedAt);
    if(finite(total)){features.netFlow5=p(total,'CNY');features.positiveFlowDays=p(positive,'trading-days');features.flowCoverageDays=p(5,'trading-days');}
