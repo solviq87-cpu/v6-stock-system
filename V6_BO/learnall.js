@@ -40,7 +40,7 @@ const A = require('./analysis.js');
 
 const FILE = path.join(__dirname, 'learnall.json');
 const labels = require('./src/core/learning-outcome-integrity');
-const {createModelSource,validateModel} = require('./src/core/learning-model-source');
+const {createModelSource,createModelValidator} = require('./src/core/learning-model-source');
 const source = createModelSource(FILE);
 const LABEL_THR = 3;          // 次日涨幅≥3% 算「上涨」标签（与全局 HIT_THR 一致）
 // ⚠️ v3 = 新增 6 个趋势形态维度（maBull/ma20slope/dd60/runUp/volTrend/zt60）。
@@ -593,6 +593,7 @@ function hasDerivedRules(db) {
     Object.hasOwn(db.rules, key) && (db.rules[key] === null ||
       typeof db.rules[key] === 'object' && !Array.isArray(db.rules[key])));
 }
+const validateModel=createModelValidator(DIMS,{targetNames:TARGET_NAME,computeBuckets});
 function freshDb() {
   return { ver: VER, n: 0, hits: 0, hitsZt: 0, stat: {}, prog: {}, days: {}, buckets: {}, rules: null, base: 0, updatedAt: 0 };
 }

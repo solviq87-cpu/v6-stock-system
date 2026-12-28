@@ -7,42 +7,166 @@ const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const count=(n,total)=>Number.isSafeInteger(n)&&n>=0&&n<=total;
 const statsKey=/^(?:S:\d+:\d+|P:\d+:\d+:\d+:\d+)$/;
 
-// Both learners retain their own version and target definitions. Only the
-// envelope, integer counters and private-file freshness checks are shared.
-function validateModel(model,version,targets){
- const invalid=()=>{throw Error('学习库版本或统计异常，已停写并保留原档');};
- if(!record(model)||model.ver!==version||!record(model.stat)||!record(model.days)||!record(model.prog)||
-    !count(model.n,Number.MAX_SAFE_INTEGER)||targets.some(key=>!count(model[key],model.n))||
-    !count(model.updatedAt,Date.now()))invalid();
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {aShareCalendarDate}=require('./a-share-calendar');
+
+function invalid(){
+ throw Error('学习库版本或统计异常，已停写并保留原档');
+}
+function positiveSource(row){
+ return record(row)&&!marketEvidenceAdverse(row,{historical:true})&&
+  !['partial','stale','invalid','retracted','withdrawn','revoked','simulated','mock','superseded','expired'].includes(String(row.status??'').trim().toLowerCase())&&
+  ['partial','stale','invalid','unavailable'].every(k=>!Object.hasOwn(row,k)||row[k]===false);
+}
+const equal=(left,right)=>left.every((value,i)=>value===right[i]);
+function add(map,key,values){
+ const sum=map.get(key)??[0,0,0];
+ for(let i=0;i<3;i++){
+  sum[i]+=values[i];
+  if(!Number.isSafeInteger(sum[i]))invalid();
+ }
+ map.set(key,sum);
+}
+// Check all three marginals. An individual cell can be in range even
+// when a sample is missing, duplicated, or assigned to an impossible bin.
+function validateCube(model,dims,totals,shape){
+ const singles=new Map(),pairs=new Map(),rows=new Map();
  for(const [key,values]of Object.entries(model.stat)){
-  if(!statsKey.test(key)||!Array.isArray(values)||values.length!==3||!count(values[0],model.n)||
+  const [kind,a,i,b,j]=key.split(':');
+  const pair=kind==='P';
+  const validBin=(d,k)=>count(+d,dims.length-1)&&count(+k,dims[d].bins.length-1);
+  if(!statsKey.test(key)||/\b0\d/.test(key)||!validBin(a,i)||pair&&(!validBin(b,j)||+a>=+b)||
+     !Array.isArray(values)||values.length!==3||!values[0]||!count(values[0],model.n)||
      !count(values[1],values[0])||!count(values[2],values[0])||
-     values[1]>model[targets[0]]||values[2]>model[targets[1]])invalid();
+     values.some((n,i)=>n>totals[i]))invalid();
+  if(!pair){add(singles,+a,values);continue;}
+  add(pairs,a+':'+b,values);
+  add(rows,'S:'+a+':'+i+':'+b,values);
+  add(rows,'S:'+b+':'+j+':'+a,values);
  }
- let total=0;
- for(const [date,n]of Object.entries(model.days)){
-  if(!isAShareCalendarDate(date)||!count(n,model.n))invalid();
-  total+=n;
- }
- if(total!==model.n||model.n>0&&!Object.keys(model.stat).length)invalid();
- const shape=targets[0]==='zt';
- for(const [code,cursor] of Object.entries(model.prog)){
-  if(!/^\d{6}$/.test(code)||!(shape?count(cursor,Number.MAX_SAFE_INTEGER):isAShareCalendarDate(cursor)))invalid();
- }
- if(shape){
-  if(model.throughDay!==undefined&&(!record(model.throughDay)||Object.entries(model.throughDay)
-     .some(([code,day])=>!Object.hasOwn(model.prog,code)||!isAShareCalendarDate(day))))invalid();
-  if(model.rules!=null&&!Array.isArray(model.rules))invalid();
-  if(model.baseZt!==(model.n?model.zt/model.n:0)||model.baseHit!==(model.n?model.hit/model.n:0))invalid();
- }else{
-  if(model.rules!=null&&!record(model.rules))invalid();
-  for(const [rate,hits]of [['base','hits'],['baseZt','hitsZt']]){
-   const expected=model.n?+(model[hits]/model.n).toFixed(6):0;
-   if(model[rate]!==expected&&!(model.n===0&&model[rate]===undefined))invalid();
+ const zero=[0,0,0];
+ // Early version 1 shape models counted singles only. A legacy prefix
+ // may lack pairs, but every dimension pair must cover the same suffix.
+ const covered=shape?pairs.get('0:1')??zero:totals;
+ if(covered.some((n,i)=>n>totals[i]||totals[i]-n>totals[0]-covered[0]))invalid();
+ for(let a=0;a<dims.length;a++){
+  if(!equal(singles.get(a)??zero,totals))invalid();
+  for(let b=a+1;b<dims.length;b++){
+   if(!equal(pairs.get(a+':'+b)??zero,covered))invalid();
   }
  }
- return model;
+ const prefix=new Map();
+ for(const [key,values]of rows){
+  const single=key.slice(0,key.lastIndexOf(':')),parent=model.stat[single];
+  if(!parent||values.some((n,i)=>n>parent[i]||parent[i]-n>parent[0]-values[0]))invalid();
+  const previous=prefix.get(single);
+  if(previous&&!equal(previous,values))invalid();
+  prefix.set(single,values);
+ }
+ // Equal totals alone cannot disprove a partial pair moved to another bin.
+ for(const [key,values]of prefix){
+  const a=+key.split(':')[1];
+  for(let b=0;b<dims.length;b++)if(a!==b&&!equal(rows.get(key+':'+b)??zero,values))invalid();
+ }
 }
+
+function shapeRules(model,dims){
+ if(model.rules==null)return;
+ if(!Array.isArray(model.rules)||model.rules.length>40)invalid();
+ const seen=new Set(),quota={S:20,P:20};
+ for(const rule of model.rules){
+  if(!positiveSource(rule)||typeof rule.key!=='string'||!statsKey.test(rule.key)||seen.has(rule.key))invalid();
+  const c=model.stat[rule.key];
+  const [kind,a,i,b,j]=rule.key.split(':'),pair=kind==='P';
+  if(!c||--quota[kind]<0||rule.n!==c[0]||rule.n<(pair?200:60))invalid();
+  seen.add(rule.key);
+  const rate=c[1]/c[0]*100,base=model.baseZt*100;
+  const first=dims[a],second=dims[b],name=pair?first.name+'×'+second.name:first.name;
+  const bin=first.bins[i][2]+(pair?' × '+second.bins[j][2]:'');
+  if(rate<=base||rule.rate!==+rate.toFixed(2)||rule.hitRate!==+(c[2]/c[0]*100).toFixed(2)||
+     rule.lift!==+(rate-base).toFixed(2)||rule.dim!==(pair?'pair':first.key)||rule.name!==name||rule.bin!==bin)invalid();
+ }
+}
+function marketRules(model,dims,names){
+ if(model.rules==null)return;
+ if(!positiveSource(model.rules)||Object.keys(model.rules).some(key=>!['up3','zt'].includes(key)))invalid();
+ for(const [key,index,hits]of [['up3',1,model.hits],['zt',2,model.hitsZt]]){
+  const rules=model.rules[key];
+  if(rules===undefined)continue; // old files can lack the derived cache
+  if(!hits){if(rules!==null)invalid();continue;}
+  const base=hits/model.n;
+  if(!positiveSource(rules)||rules.target!==key||rules.name!==names[key]||
+     rules.base!==+base.toFixed(4)||rules.minN!==150||rules.minPairN!==80||
+     !count(rules.minedAt,model.updatedAt))invalid();
+  for(const pair of [false,true]){
+   const entries=pair?rules.pair:rules.single,seen=new Set();
+   if(!Array.isArray(entries)||entries.length>(pair?40:16))invalid();
+   let last=Infinity;
+   for(const e of entries){
+    if(!positiveSource(e))invalid();
+    const indices=pair?[e.a,e.ia,e.b,e.ib]:[e.d,e.i];
+    const k=(pair?'P:':'S:')+indices.join(':'),c=model.stat[k];
+    if(!indices.every(Number.isSafeInteger)||!c||seen.has(k)||e.n!==c[0]||e.hits!==c[index]||
+       e.n<(pair?rules.minPairN:rules.minN))invalid();
+    seen.add(k);
+    const rate=c[index]/c[0],lift=+(rate/base).toFixed(2);
+    const text=pair?dims[e.a].bins[e.ia][2]+' × '+dims[e.b].bins[e.ib][2]:dims[e.d].bins[e.i][2];
+    if(e.txt!==text||e.rate!==+(rate*100).toFixed(1)||e.lift!==lift||lift<(pair?1.25:1.15)||
+       e.score!==+(Math.log(lift)*(e.n/(e.n+(pair?800:400)))).toFixed(4)||e.score>last)invalid();
+    last=e.score;
+   }
+  }
+ }
+}
+
+function createModelValidator(dims,{targetNames,computeBuckets}={}){
+ return function validateModel(model,version,targets){
+  if(!positiveSource(model)||['quality','feed','sourceReceipt','provenance'].some(k=>Object.hasOwn(model,k)&&!positiveSource(model[k]))||
+     model.ver!==version||!record(model.stat)||!record(model.days)||!record(model.prog)||
+     !count(model.n,Number.MAX_SAFE_INTEGER)||targets.some(key=>!count(model[key],model.n))||
+     !count(model.updatedAt,Date.now()))invalid();
+  const shape=targets[0]==='zt',asOf=aShareCalendarDate(model.updatedAt);
+  const known=day=>isAShareCalendarDate(day)&&day<=asOf;
+  let total=0;
+  for(const [date,n]of Object.entries(model.days)){
+   if(!known(date)||date===asOf||!n||!count(n,model.n))invalid();
+   total+=n;
+  }
+  const codes=Object.keys(model.prog);
+  // A legacy ztpre offset with no throughDay is quarantined by ingest().
+  // It does not prove that this stock contributed even one sample.
+  if(total!==model.n||!shape&&codes.length>model.n||model.n>0&&!codes.length)invalid();
+  for(const [code,cursor]of Object.entries(model.prog)){
+   if(!/^\d{6}$/.test(code)||!(shape?count(cursor,Number.MAX_SAFE_INTEGER)&&cursor>0:known(cursor)&&Object.hasOwn(model.days,cursor)))invalid();
+  }
+  validateCube(model,dims,[model.n,...targets.map(k=>model[k])],shape);
+  if(shape){
+   if(model.throughDay!==undefined&&(!record(model.throughDay)||Object.keys(model.throughDay).length>model.n||Object.entries(model.throughDay)
+      .some(([code,day])=>!Object.hasOwn(model.prog,code)||!known(day))))invalid();
+   if(model.baseZt!==(model.n?model.zt/model.n:0)||model.baseHit!==(model.n?model.hit/model.n:0))invalid();
+   shapeRules(model,dims);
+  }else{
+   for(const [rate,hits]of [['base','hits'],['baseZt','hitsZt']]){
+    const expected=model.n?+(model[hits]/model.n).toFixed(6):0;
+    if(model[rate]!==expected&&!(model.n===0&&model[rate]===undefined))invalid();
+   }
+   if(model.buckets!=null){
+    if(!record(model.buckets))invalid();
+    const expected=computeBuckets(model);
+    if(model.n||Object.keys(model.buckets).length){
+     if(Object.keys(model.buckets).length!==Object.keys(expected).length)invalid();
+     for(const [k,b]of Object.entries(expected)){
+      const actual=model.buckets[k];
+      if(!positiveSource(actual)||['n','hits','rate'].some(field=>b[field]!==actual[field]))invalid();
+     }
+    }
+   }
+   marketRules(model,dims,targetNames);
+  }
+  return model;
+ };
+}
+
 function createModelSource(file){
  const snapshots=new WeakMap();
  let seen=false,highWater=0;
@@ -89,4 +213,4 @@ function createModelSource(file){
  }
  return {read,bind,current,commit};
 }
-module.exports={validateModel,createModelSource};
+module.exports={createModelValidator,createModelSource};

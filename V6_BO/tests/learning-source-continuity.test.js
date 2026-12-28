@@ -83,3 +83,41 @@ test('the original 104-check audit executes unchanged against the exact previous
  assert.equal(code,0,lines.filter(line=>line.includes('❌')).join('\n'));
  assert.ok(lines.some(s=>s.includes('104 通过 / 0 失败')));
 });
+for(const name of ['ztpre','learnall']){
+ test(name+' validates original dates, complete marginals, provenance, and the source of displayed rules',t=>{
+  const {api,load,saved,read,file}=trial(t,name);
+  const priced=Array.from({length:100},(_,i)=>{
+   const close=i%4===3?11:10;
+   return {...rows[0],date:new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),
+    high:close,close,volume:500000,amount:5000000,turnover:1,complete:true,
+    pct:(close/(i&&i%4===0?11:10)-1)*100};
+  });
+  const input=Object.fromEntries(Array.from({length:24},(_,i)=>[String(+code+i),priced]));
+  assert.ok(api.ingestAll(input).added>1000);
+  const original=saved(),db=read(),shape=name==='ztpre';
+  const rules=m=>shape?m.rules:m.rules.up3.single;
+  assert.ok(rules(db).length>0);
+  const single=Object.keys(db.stat).find(k=>k.startsWith('S:')&&db.stat[k][0]>Math.max(...db.stat[k].slice(1))+1);
+  const pair=Object.keys(db.stat).find(k=>k.startsWith('P:'));
+  const invalid=[
+   m=>{m.withdrawn=true;},m=>{m.quality={revoked:true};},m=>{m.feed={complete:false};},
+   m=>{const day=Object.keys(m.days)[0];m.days['2097-01-01']=m.days[day];delete m.days[day];},
+   m=>{(shape?m.throughDay:m.prog)[code]='2097-01-01';},
+   m=>{m.stat[single][0]--;},m=>{delete m.stat[pair];},
+   m=>{m.stat['S:999:1']=m.stat[single];delete m.stat[single];},
+   m=>{rules(m)[0].n++;},m=>{rules(m)[0].rate=0;},m=>{rules(m)[0].lift+=0.01;},
+   m=>{rules(m).push(rules(m)[0]);},
+   m=>{if(shape)rules(m)[0].bin='forged';else m.rules.up3.base=2;},
+   m=>{if(shape)rules(m)[0].hitRate=-1;else Object.values(m.buckets)[0].n++;},
+  ];
+  for(const change of invalid){
+   const raw=JSON.parse(original);change(raw);const forged=Buffer.from(JSON.stringify(raw));
+   assert.notDeepEqual(forged,original);
+   fs.writeFileSync(file,forged);
+   assert.throws(read,/统计异常/,String(change));
+   assert.throws(()=>load().ingestAll(input),/统计异常/,String(change));
+   assert.deepEqual(saved(),forged);
+  }
+  fs.writeFileSync(file,original);assert.equal(read().n,db.n);assert.deepEqual(saved(),original);
+ });
+}

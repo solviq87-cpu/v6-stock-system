@@ -27,7 +27,7 @@ const A = require('./analysis.js');
 const VER = 1;
 const DB_FILE = path.join(__dirname, 'ztpre.json');
 const labels = require('./src/core/learning-outcome-integrity');
-const {createModelSource,validateModel} = require('./src/core/learning-model-source');
+const {createModelSource,createModelValidator} = require('./src/core/learning-model-source');
 const source = createModelSource(DB_FILE);
 // 命中口径：与全局一致，次日最高涨幅 ≥ HIT_THR 才算"涨到了"；封板另算
 const HIT_THR = 3;
@@ -209,6 +209,7 @@ function labelOf(rows, i, opt = {}) {
 }
 
 // ── 库 ───────────────────────────────────────────────────────────────────────
+const validateModel=createModelValidator(DIMS);
 function newDb() {
   return { ver: VER, n: 0, zt: 0, hit: 0, stat: {}, rules: [], prog: {}, days: {}, updatedAt: 0, baseZt: 0, baseHit: 0 };
 }
@@ -227,7 +228,8 @@ function db() {
 function save() {
   const d=db(),updatedAt=Date.now();
   try {
-    validateModel(d,VER,['zt','hit']);
+    if(d.rules==null)d.rules=mineRules(d);
+    validateModel({...d,updatedAt},VER,['zt','hit']);
     const bytes=JSON.stringify({...d,updatedAt});
     source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}));
     d.updatedAt=updatedAt;
@@ -302,6 +304,7 @@ function ingest(rows, code, opt = {}) {
     (d.throughDay??={})[code]=dates[i+1];
     d.prog[code]=i+1;
   }
+  if(added)d.rules=null;
   d.baseZt = d.n ? d.zt / d.n : 0;
   d.baseHit = d.n ? d.hit / d.n : 0;
   return { added, n: d.n, baseZt: d.baseZt, ...(pending?{pending}:{}) };
