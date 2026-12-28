@@ -11,6 +11,7 @@
 const {aShareCalendarDate}=require('./src/core/a-share-calendar');
 const {nextDay,tradeDay}=require('./src/core/learning-outcome-integrity');
 const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+const {visibleUntil,archiveUntil,shortlineBinding,rowObservation,watchShortline}=require('./src/core/shortline-screening-receipt');
 async function fetchThsPool(date){
   const day=String(date).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
   if(!tradeDay(day))return null;
@@ -95,21 +96,16 @@ function shortlineBoards(row,q,day,finishedAt){
   const value=values[0];
   return Number.isSafeInteger(value)&&value>=0&&values.every(v=>v===value)?value:null;
 }
-function shortlineCandidates(S,stage,day,now){
+function shortlineCandidates(S,stage,day,now,stageUntil){
   const receipt=S.candidateScanReceipt;
   const primary=Array.isArray(S.candidatePool)&&S.candidatePool.length;
   const pool=primary?S.candidatePool:S.preselect?.items;
   const binding=primary?receipt:S.preselect;
   const result={candidates:[],excluded:null,unjudged:null,source:null,bound:false};
-  if(!Array.isArray(pool)||!pool.length||!binding||!Number.isSafeInteger(binding.finishedAt)||
-    binding.day!=null&&binding.day!==day||primary&&binding.published!=null&&binding.published!==pool.length||
-    binding.finishedAt>now||binding.finishedAt<S.stocksAt||binding.receivedAt!==S.stocksAt||
-    !Number.isSafeInteger(S.stocksAt)||aShareCalendarDate(S.stocksAt)!==day||now-S.stocksAt>BASE_QUOTE_MAX_AGE_MS||
-    binding.snapshotVersion!==S.stocksVersion||!/^[a-f0-9]{64}$/.test(S.stocksVersion||'')||
-    !Array.isArray(S.stocks))return result;
+  const bindingUntil=shortlineBinding(S,pool,binding,day,now);
+  if(bindingUntil==null)return result;
   const quotes=new Map();
   for(const q of S.stocks)if(q?.code)quotes.set(q.code,quotes.has(q.code)?null:q);
-  const {baseQuoteEligibility,snapshotSourceConflict,negativeQuoteDeclaration}=require('./src/core/quote-observation-view');
   const seen=new Set(),duplicates=new Set();
   for(const row of pool){
     if(seen.has(row?.code))duplicates.add(row?.code);
@@ -118,23 +114,32 @@ function shortlineCandidates(S,stage,day,now){
   Object.assign(result,{bound:true,submitted:pool.length,qualified:0,truncated:0,excluded:0,unjudged:0,source:primary?'candidatePool':'preselect'});
   result.snapshotVersion=S.stocksVersion;
   result.stockSnapshotAt=S.stocksAt;
-  for(const row of pool){
+  result.finishedAt=binding.finishedAt;
+  result.validUntil=Math.min(bindingUntil,stageUntil??Infinity);
+  result.reasons={};
+  const skip=(reason,key='unjudged')=>{
+    result[key]++;
+    result.reasons[reason]=(result.reasons[reason]||0)+1;
+  };
+  for(const [index,row] of pool.entries()){
     const q=quotes.get(row?.code);
-    if(!q||!/^\d{6}$/.test(q.code)||duplicates.has(q.code)||!baseQuoteEligibility(q,now).screeningEligible||
-       q.receivedAt>S.stocksAt||row.blocked===true||row.suspended===true||row.heldRecord||
-       row.currentSourceConfirmed===false||snapshotSourceConflict(row)||negativeQuoteDeclaration(row,{expiredInstant:true})||
-       row.tradeDate!=null&&row.tradeDate!==day||row.snapshotVersion!=null&&row.snapshotVersion!==S.stocksVersion||
-       ['quoteAt','receivedAt','quoteSource','price','pct'].some(k=>Object.hasOwn(row,k)&&row[k]!==q[k])){
-      result.unjudged++;continue;
+    if(!q||typeof q.code!=='string'||!/^\d{6}$/.test(q.code)||duplicates.has(q.code)){
+      skip('identity');continue;
     }
+    const observation=rowObservation(q,row,binding,day,now);
+    if(observation.reason){skip(observation.reason);continue;}
+    // All adjudicated candidates affect the counts, including those not
+    // returned after ranking. A ten-row page cannot extend the receipt.
+    result.validUntil=Math.min(result.validUntil,observation.validUntil);
     const boards=shortlineBoards(row,q,day,binding.finishedAt);
     if(stage==='亢奋期'||stage==null){
-      if(boards==null||stage==null&&boards>=3){result.unjudged++;continue;}
-      if(boards>=3){result.excluded++;continue;}
+      if(boards==null||stage==null&&boards>=3){skip('board');continue;}
+      if(boards>=3){skip('height','excluded');continue;}
     }
     result.qualified++;
     if(result.candidates.length>=10){result.truncated++;continue;}
-    result.candidates.push({evidenceAt:binding.finishedAt,code:q.code,name:q.name,price:q.price,pct:q.pct,
+    result.candidates.push({evidenceAt:binding.finishedAt,originalRank:index+1,shortlineSource:result.source,
+      validUntil:Math.min(observation.validUntil,bindingUntil,stageUntil??Infinity),code:q.code,name:q.name,price:q.price,pct:q.pct,
       quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource,tradeDate:day,boards,
       score:Number.isFinite(row.score)?row.score:null,prob:Number.isFinite(row.prob)?row.prob:null,
       sector:row.sector||row.industry||'',reason:row.reason||row.why||(Array.isArray(row.paths)?row.paths.filter(x=>typeof x==='string').join('、'):''),
@@ -178,12 +183,16 @@ function shortlineResult(S,day,prior,packet,now){
   const book=packet?.pool?.value,seal=book?.sealed;
   const validClock=t=>Number.isSafeInteger(t)&&t<=now&&now-t<=BASE_QUOTE_MAX_AGE_MS&&aShareCalendarDate(t)===day;
   const rows=seal?.records;
-  const aligned=validClock(packet?.pool?.receivedAt)&&seal?.complete===true&&seal.tradeDate===day&&
+  const poolAt=packet?.pool?.receivedAt;
+  const poolUntil=validClock(poolAt)&&Array.isArray(rows)?visibleUntil([packet.pool,book,seal,...rows],day,poolAt,now):null;
+  const aligned=poolUntil!=null&&seal?.complete===true&&seal.tradeDate===day&&
     Array.isArray(rows)&&rows.length>0&&rows.length===seal.totalCount&&rows.every(x=>/^\d{6}$/.test(x.symbol)&&
       /^\d{2}:\d{2}:\d{2}$/.test(x.lastSealTime)&&Date.parse(day+'T'+x.lastSealTime+'+08:00')<=packet.pool.receivedAt)&&
     new Set(rows.map(x=>x.symbol)).size===rows.length;
-  const matched=aligned&&prior&&nextDay(prior.day)===day&&prior.source===seal.source&&prior.scope===seal.scope&&
-    prior.knownAt<=now&&prior.codes.length>0&&new Set(prior.codes).size===prior.codes.length;
+  const priorUntil=prior&&tradeDay(prior.day)?archiveUntil([prior],prior.day,now):null;
+  const matched=aligned&&priorUntil!=null&&nextDay(prior.day)===day&&prior.source===seal.source&&prior.scope===seal.scope&&
+    Number.isSafeInteger(prior.knownAt)&&prior.knownAt>=Date.parse(prior.day+'T15:10:00+08:00')&&prior.knownAt<=now&&Array.isArray(prior.codes)&&prior.codes.length>0&&
+    prior.codes.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))&&new Set(prior.codes).size===prior.codes.length;
   const common=matched?prior.codes.filter(code=>rows.some(x=>x.symbol===code)):[];
   const rate=matched?strongPositiveRate(rows.map(x=>({code:x.symbol})),prior.codes.map(code=>({code}))):null;
   const down=aligned&&Number.isSafeInteger(book.down)&&book.down>=0?book.down:null;
@@ -194,7 +203,8 @@ function shortlineResult(S,day,prior,packet,now){
   const timing=indexReady?{...trendTiming(bars),through:day,source:packet.index.source,receivedAt:packet.index.receivedAt,
     observations:bars.map(({date,close})=>({date,close}))}:
     {pass:null,note:'未取得连续至今日的上证指数日线'};
-  const {candidates,...screening}=shortlineCandidates(S,cycle.stage,day,now);
+  const stageUntil=aligned?Math.min(poolUntil,matched?priorUntil:Infinity,poolAt+BASE_QUOTE_MAX_AGE_MS):null;
+  const {candidates,...screening}=shortlineCandidates(S,cycle.stage,day,now,stageUntil);
   return {strongPositiveRate:rate,cycle,timing,candidates,screening,generatedAt:now,
     snapshotDay:day.replaceAll('-',''),completeForScope:false,canNotify:false,canTrade:false,liveCertified:false,
     evidence:matched?{source:seal.source,scope:seal.scope,day,priorDay:prior.day,priorCount:prior.codes.length,
@@ -209,6 +219,7 @@ function shortlineResult(S,day,prior,packet,now){
 async function analyzeShortline(S,em,options={}){
   const now=Date.now(),day=aShareCalendarDate(now);
   if(!tradeDay(day))return shortlineResult({},day,null,null,now);
+  const current=watchShortline(S);
   const prior=options.readPrior?.(day);
   let timeout;
   const bounded=new Promise(resolve=>{
@@ -216,6 +227,8 @@ async function analyzeShortline(S,em,options={}){
   });
   const [packet,archive]=await Promise.all([Promise.race([observation(day,now,em),bounded]),prior]).finally(()=>clearTimeout(timeout));
   if(day!==aShareCalendarDate(Date.now()))return {status:'not-ready',candidates:[],completeForScope:false,note:'交易日切换，等待刷新'};
+  if(!current())return {status:'not-ready',candidates:[],completeForScope:false,canTrade:false,canNotify:false,
+    note:'短线原批次在读取时发生变更，请读取最新结果。'};
   return shortlineResult(S,day,archive,packet,Date.now());
 }
 module.exports={analyzeShortline,strongPositiveRate,sentimentCycle,trendTiming,fetchThsPool,fetchSinaKline,shortlineResult};

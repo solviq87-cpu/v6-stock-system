@@ -1,6 +1,6 @@
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
-import {boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
-export {alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
+import {shortlineScope,shortlineExpiry,baseWindowClose,boardPoolHeld,boardLinkMatches,boardCoverageLines,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+export {shortlineScope,baseWindowClose,alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
 import {turnoverDetails} from './exchange-turnover.mjs';
@@ -132,15 +132,6 @@ export function retainedShortline(data,archive,now=Date.now()){
     e.continued.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))&&
     data.strongPositiveRate===e.continued.length/e.priorCount;
 }
-export function shortlineScope(data){
- const s=data?.screening;
- if(!s?.bound||!Array.isArray(data.candidates)||
-    ![s.submitted,s.qualified,s.excluded,s.unjudged,s.truncated].every(n=>Number.isSafeInteger(n)&&n>=0)||
-    !s.submitted||s.submitted!==s.qualified+s.excluded+s.unjudged||
-    data.candidates.length!==Math.min(10,s.qualified)||s.qualified!==data.candidates.length+s.truncated)return null;
- return '原池送评 '+s.submitted+' 条 · 符合 '+s.qualified+' 条 · 排除 '+s.excluded+' 条 · 未判定 '+s.unjudged+' 条'+
-  (s.truncated?' · 仅列前 10 条，另有 '+s.truncated+' 条未展示':'');
-}
 export function rowsFrom(value,depth=0) {
  if(depth>4||!value)return [];
  if(Array.isArray(value))return value.flatMap(row=>row&&typeof row==='object'&&/^\d{6}$/.test(String(row.code||row.symbol||''))?[{...row,code:String(row.code||row.symbol)}]:rowsFrom(row,depth+1));
@@ -242,6 +233,14 @@ export function candidateMeasures(row){
 export function stockCardFieldLines(row,now=Date.now()){
  const source=row&&typeof row==='object'?row:{};
  const lines=[];
+ if(['candidatePool','preselect'].includes(source.shortlineSource)&&Number.isSafeInteger(source.originalRank)&&
+    source.originalRank>0&&source.canTrade===false&&source.canNotify===false&&
+    [source.quoteAt,source.receivedAt,source.evidenceAt].every(t=>Number.isSafeInteger(t)&&t>0&&t<=now)&&
+    source.quoteAt<=source.receivedAt&&source.receivedAt<=source.evidenceAt){
+  lines.push((source.shortlineSource==='candidatePool'?'精选原池':'预选原池')+'第 '+source.originalRank+' 条 · '+
+    (source.boards==null?'连板高度待核':'原记录 '+source.boards+' 连板')+' · 仅供研究');
+  lines.push('原报价 '+dateTime(source.quoteAt)+' · 实收 '+dateTime(source.receivedAt)+' · 入选 '+dateTime(source.evidenceAt));
+ }
  if(source.boardLink){
   const link=source.boardLink,valid=boardLinkMatches(source,now);
   lines.push(valid&&link.status==='observed'?'东财成分 '+link.boardCode+' · 行情 '+dateTime(link.memberAt)+
@@ -443,13 +442,6 @@ export function independentCardQuote(state,row,now=Date.now()){
  if(!usable)return null;
  if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis','quoteRecordId'].every(key=>shared[key]===quote[key]))return null;
  return quote;
-}
-export function baseWindowClose(at){
- if(!Number.isSafeInteger(at)||at<=0||at>8e15)return null;
- const china=new Date(at+28800000),minute=china.getUTCHours()*60+china.getUTCMinutes();
- if(china.getUTCDay()===0||china.getUTCDay()===6)return null;
- const close=minute>=570&&minute<690?690:minute>=780&&minute<897?897:null;
- return close===null?null:Math.floor((at+28800000)/86400000)*86400000-28800000+close*60000;
 }
 export function independentCardBaseQuote(state,row,now=Date.now()){
  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code)||state?.marketClock?.trading!==true||state.trading===false||
@@ -1699,30 +1691,7 @@ export function poolExpiry(key,data,now=Date.now()){
  if(key==='movement'&&data.movementUntil!=null)
   return {deadline:data.movementUntil+1,message:'异动扫描已过期，原记录仅供回查，请读取最新批次。'};
  if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
- if(key==='shortline'&&(data.screening?.bound===true||data.candidates?.length)){
-  const at=data.screening?.stockSnapshotAt,close=baseWindowClose(now);
-  const day=close&&new Date(close+28800000).toISOString().slice(0,10);
-  if(!close||baseWindowClose(at)!==close||baseWindowClose(data.generatedAt)!==close||
-     data.generatedAt<at||data.generatedAt>now||data.snapshotDay!==day.replaceAll('-','')||
-     !shortlineScope(data)||!/^[a-f0-9]{64}$/.test(data.screening.snapshotVersion)||
-     data.canNotify!==false||data.canTrade!==false||data.liveCertified!==false)
-   throw Error('短线原池批次无法核验，入选数量待核。');
-  let deadline=Math.min(close,at+600001);
-  const seen=new Set();
-  for(const row of data.candidates){
-   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
-      row.tradeDate!==day||baseWindowClose(row.quoteAt)!==close||
-      !Number.isSafeInteger(row.receivedAt)||!Number.isSafeInteger(row.evidenceAt)||
-      row.quoteAt>row.receivedAt||row.receivedAt>at||at>row.evidenceAt||row.evidenceAt>data.generatedAt||
-      row.canTrade!==false||row.canNotify!==false)
-    throw Error('短线入选依据与批次不一致，请重新读取。');
-   seen.add(row.code);
-   deadline=Math.min(deadline,row.quoteAt+600001);
-  }
-  const message='本批短线初筛已过期，请读取最新结果。';
-  if(now>=deadline)throw Error(message);
-  return {deadline,message};
- }
+ if(key==='shortline')return shortlineExpiry(data,now);
  const until=key==='intraday'?data.momentumScope?.validUntil:
   (key==='wash'||key==='auction')?data.baseResearchUntil:null;
  if(until==null)return null;
@@ -2367,6 +2336,9 @@ export function renderOpportunities(route,ctx) {
        h('p',{},'缺少连续两日同口径封板池，正反馈率待核验。'),
       e&&h('p',{},'上期档案 '+dateTime(e.priorKnownAt)+' · 本次取得 '+dateTime(e.receivedAt)+' · 连续封板 '+(e.continued.join('、')||'无')),
       h('p',{},(retained?'原批次择时 · ':'')+data.timing.note+(data.timing.through?' · '+data.timing.source+' '+data.timing.through+' 未收盘日线 · 取得 '+dateTime(data.timing.receivedAt):'')),
+      !retained&&data.screening.bound&&data.screening.validUntil!=null&&
+       h('p',{},'行情批次 '+dateTime(data.screening.stockSnapshotAt)+' · 原池发布 '+dateTime(data.screening.finishedAt)+
+        ' · 本批初筛有效至 '+dateTime(data.screening.validUntil)),
       h('p',{},data.note+(data.screening.bound?' '+(shortlineScope(data)||'原池数量待核验')+'。':'')+'仅供研究。')));
    }
    if(['quant','matches'].includes(active[0]))setResearchBatch(outsideSession?null:data);

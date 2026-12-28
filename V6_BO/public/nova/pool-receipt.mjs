@@ -212,6 +212,92 @@ export function dailyEmptyReceipt(state,key,now=Date.now()){
 }
 const boardDay=at=>countOK(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10):null;
 const stockCode=code=>typeof code==='string'&&/^\d{6}$/.test(code);
+export function shortlineScope(data){
+ const s=data?.screening;
+ if(!s?.bound||!Array.isArray(data.candidates)||
+    ![s.submitted,s.qualified,s.excluded,s.unjudged,s.truncated].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !s.submitted||s.submitted!==s.qualified+s.excluded+s.unjudged||
+    data.candidates.length!==Math.min(10,s.qualified)||s.qualified!==data.candidates.length+s.truncated)return null;
+ const reasons=s.reasons,labels={identity:'同股缺失或重复',quote:'原报价不符',security:'资格或风险限制',
+  candidate:'入选依据冲突',board:'高度或周期待核',height:'亢奋期高位排除'};
+ if(reasons!=null&&(typeof reasons!=='object'||Array.isArray(reasons)||
+    !Object.entries(reasons).every(([k,n])=>Object.hasOwn(labels,k)&&countOK(n))||
+    (reasons.height??0)!==s.excluded||Object.values(reasons).reduce((n,value)=>n+value,0)!==s.excluded+s.unjudged))return null;
+ const detail=Object.entries(reasons??{}).map(([key,n])=>labels[key]+' '+n+' 条').join('，');
+ return '原池送评 '+s.submitted+' 条 · 符合 '+s.qualified+' 条 · 排除 '+s.excluded+' 条 · 未判定 '+s.unjudged+' 条'+
+  (s.truncated?' · 仅列前 10 条，另有 '+s.truncated+' 条未展示':'')+(detail?'。'+detail:'');
+}
+export function baseWindowClose(at){
+ if(!Number.isSafeInteger(at)||at<=0||at>8e15)return null;
+ const china=new Date(at+28800000),minute=china.getUTCHours()*60+china.getUTCMinutes();
+ if(china.getUTCDay()===0||china.getUTCDay()===6)return null;
+ const close=minute>=570&&minute<690?690:minute>=780&&minute<897?897:null;
+ return close===null?null:Math.floor((at+28800000)/86400000)*86400000-28800000+close*60000;
+}
+function shortlineWindow(source,day,cutoff){
+ let deadline=Infinity;
+ for(const r of receiptLayers(source)){
+  if(r==null)continue;
+  if(rejectedEvidence(r)||r.currentSourceConfirmed===false||r.valid===false||r.complete===false||
+     r.pending||r.blocked||r.error||r.ok===false||r.canNotify===true||r.canTrade===true||
+     ['day','tradeDate','snapshotDay'].some(k=>r[k]!=null&&poolArchiveDate(r[k])!==day)||
+     ['knownAt','firstKnownAt','asOf','availableAt','observedAt','revisedAt','capturedAt','publishedAt',
+      'receivedAt','retrievedAt','recordedAt','quoteAvailableAt'].some(k=>r[k]!=null&&
+       (!countOK(r[k])||!r[k]||r[k]>cutoff||new Date(r[k]+28800000).toISOString().slice(0,10)!==day)))
+    throw Error('短线候选已失效或来源不一致。');
+  for(const k of ['validUntil','expiresAt'])if(r[k]!=null){
+   if(!countOK(r[k]))throw Error('短线候选截止时点无法核验。');
+   deadline=Math.min(deadline,r[k]+1);
+  }
+ }
+ return deadline;
+}
+export function shortlineExpiry(data,now=Date.now()){
+ const s=data?.screening;
+ if(data?.marketFrozen||data?.freezeUnavailable||!s?.bound&&!data?.candidates?.length)return null;
+ const at=s?.stockSnapshotAt,close=baseWindowClose(now);
+ const day=close&&new Date(close+28800000).toISOString().slice(0,10);
+ const structured=s&&(s.reasons!=null||s.validUntil!=null||s.finishedAt!=null);
+ if(!close||baseWindowClose(at)!==close||baseWindowClose(data.generatedAt)!==close||
+    data.generatedAt<at||data.generatedAt>now||data.snapshotDay!==day.replaceAll('-','')||
+    !shortlineScope(data)||!/^[a-f0-9]{64}$/.test(s.snapshotVersion)||
+    data.canNotify!==false||data.canTrade!==false||data.liveCertified!==false||
+    data.items!=null||
+    structured&&(!['candidatePool','preselect'].includes(s.source)||!s.reasons||
+     !countOK(s.finishedAt)||s.finishedAt<at||s.finishedAt>data.generatedAt||
+     !countOK(s.validUntil)||s.validUntil<at||s.validUntil>at+600000||s.validUntil>=close))
+  throw Error('短线原池批次无法核验，入选数量待核。');
+ let deadline=Math.min(close,at+600001,shortlineWindow(data,day,data.generatedAt),
+   shortlineWindow(s,day,s.finishedAt??data.generatedAt)),lastRank=0;
+ const seen=new Set();
+ for(const row of data.candidates){
+  if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
+     row.tradeDate!==day||baseWindowClose(row.quoteAt)!==close||
+     !Number.isSafeInteger(row.receivedAt)||!Number.isSafeInteger(row.evidenceAt)||
+     row.quoteAt>row.receivedAt||row.receivedAt>at||at>row.evidenceAt||row.evidenceAt>data.generatedAt||
+     row.canTrade!==false||row.canNotify!==false||structured&&
+      (row.evidenceAt!==s.finishedAt||row.shortlineSource!==s.source||!countOK(row.originalRank)||
+       row.originalRank<=lastRank||row.originalRank>s.submitted||!countOK(row.validUntil)||
+       row.validUntil<s.validUntil||row.validUntil>row.quoteAt+600000||
+       !Number.isFinite(row.price)||row.price<=0||!row.quoteSource||
+       row.boards!=null&&!countOK(row.boards)||
+       (data.cycle?.stage==null||data.cycle.stage==='亢奋期')&&(row.boards==null||row.boards>=3)))
+    throw Error('短线入选依据与批次不一致，请重新读取。');
+  for(const record of receiptLayers(row)){
+   if(record==null)continue;
+   if(record.code!=null&&record.code!==row.code||record.symbol!=null&&record.symbol!==row.code||
+      record.tradable===false||record.quoteScreeningVeto||record.isST||record.suspended||record.halt||
+      record.riskBlocked||record.canOpen===false||['suspended','halted'].includes(record.tradeStatus))
+     throw Error('短线候选已失效或来源不一致。');
+  }
+  seen.add(row.code);
+  lastRank=row.originalRank;
+  deadline=Math.min(deadline,row.quoteAt+600001,shortlineWindow(row,day,row.evidenceAt));
+ }
+ const message='本批短线初筛已过期，请读取最新结果。';
+ if(now>=deadline)throw Error(message);
+ return {deadline,message};
+}
 export function boardLinkMatches(row,now=Date.now()){
  const link=row?.boardLink;
  if(!link||!stockCode(row.code)||row.code!==link.code||!row.sector||row.sector!==link.sector||

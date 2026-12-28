@@ -4,6 +4,7 @@
 const {strongPositiveRate,sentimentCycle,trendTiming}=require('../../_shortline');
 const {tradeDay,nextDay}=require('../core/learning-outcome-integrity');
 const {createHash}=require('node:crypto');
+const {archiveUntil}=require('../core/shortline-screening-receipt');
 const safe={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:false,
  liveCertified:false,completeForScope:false,snapshotRetained:false};
 const unique=rows=>rows?.length===1?rows[0]:null;
@@ -16,7 +17,7 @@ function sealed(state,date,now){
     pool.source!=='同花顺涨停聚焦'||!received(pool.knownAt,date,now)||!Array.isArray(pool.sealed)||
     !pool.sealed.length||pool.sealed.length!==pool.totalCount||
     !pool.sealed.every(r=>/^\d{6}$/.test(r?.code)&&typeof r.code==='string')||
-    new Set(pool.sealed.map(x=>x.code)).size!==pool.totalCount)return null;
+    new Set(pool.sealed.map(x=>x.code)).size!==pool.totalCount||archiveUntil([row,pool,...pool.sealed],date,now)==null)return null;
  return pool;
 }
 function themeComparison(today,prior){
@@ -65,7 +66,9 @@ function priorSealReceipt(archive,previous,day,now){
  if(!tradeDay(day)||!tradeDay(previous)||nextDay(previous)!==day||!archive?.ok||state?.scope!=='live'||
    !Array.isArray(state.market)||!validHash(receipt?.sha256)||state.revision!==receipt.revision)return null;
  const pool=sealed(state,previous,now);
- return pool?{codes:pool.sealed.map(r=>r.code),day:previous,knownAt:pool.knownAt,scope:pool.scope,
-   source:pool.source,sha256:receipt.sha256}:null;
+ if(!pool)return null;
+ const validUntil=archiveUntil([state.market.find(r=>r.date===previous),pool,...pool.sealed,receipt],previous,now);
+ return validUntil==null?null:{codes:pool.sealed.map(r=>r.code),day:previous,knownAt:pool.knownAt,scope:pool.scope,
+   source:pool.source,sha256:receipt.sha256,...(Number.isFinite(validUntil)?{validUntil}:{})};
 }
 module.exports={review,priorSealReceipt};
