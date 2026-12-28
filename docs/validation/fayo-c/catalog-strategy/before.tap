@@ -1,0 +1,170 @@
+TAP version 13
+# Subtest: 原 16 个菜单逐项给出依据、限制及权限，既有 32 条归档保留
+not ok 1 - 原 16 个菜单逐项给出依据、限制及权限，既有 32 条归档保留
+  ---
+  duration_ms: 2.569881
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'related-sources-only'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'related-sources-only'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:22:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 六形态与 Radar 原版本、十四条件及 22 池名称逐条一致
+not ok 2 - 六形态与 Radar 原版本、十四条件及 22 池名称逐条一致
+  ---
+  duration_ms: 0.241965
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'radarPatterns')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    /workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:12:54
+    Array.flatMap (<anonymous>)
+    all (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:12:33)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:29:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 保持 36 条原条件和失效语义、54 个注册来源与 13 个旁路的边界
+not ok 3 - 保持 36 条原条件和失效语义、54 个注册来源与 13 个旁路的边界
+  ---
+  duration_ms: 7.94037
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:42:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    /workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:43:20
+    Array.flatMap (<anonymous>)
+    catalog (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:42:25)
+    columns (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:14:21)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:43:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: 缺原始目录或原判据漂移时不接受不完整映射
+not ok 4 - 缺原始目录或原判据漂移时不接受不完整映射
+  ---
+  duration_ms: 0.413659
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '/workspace/v6/V6_BO/src/core/strategy-family-menu.cjs'
+    Require stack:
+    - /workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs
+    - /workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    core (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:12:22)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:56:32)
+  ...
+# Subtest: 列顺序或日期变化、重复成员、补填未知及错位时钟均被拒
+not ok 5 - 列顺序或日期变化、重复成员、补填未知及错位时钟均被拒
+  ---
+  duration_ms: 93.804178
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:71:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    /workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:43:20
+    Array.flatMap (<anonymous>)
+    catalog (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:42:25)
+    columns (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:14:21)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:75:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: 同股日同源去重不把菜单当独立票，未评估路径保持未知
+not ok 6 - 同股日同源去重不把菜单当独立票，未评估路径保持未知
+  ---
+  duration_ms: 8.472387
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:88:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    /workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:43:20
+    Array.flatMap (<anonymous>)
+    catalog (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:42:25)
+    review (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:111:30)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:89:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: T+1 到 T+5 原逐笔成本核对，可估与不可估分别保留，四档增量固定分母
+not ok 7 - T+1 到 T+5 原逐笔成本核对，可估与不可估分别保留，四档增量固定分母
+  ---
+  duration_ms: 11.111979
+  type: 'test'
+  location: '/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:102:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    /workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:43:20
+    Array.flatMap (<anonymous>)
+    catalog (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:42:25)
+    review (/workspace/v6/scripts/fayo-c/catalog-strategy/review.cjs:111:30)
+    TestContext.<anonymous> (/workspace/v6/scripts/fayo-c/catalog-strategy/menu.test.cjs:103:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 417.420871

@@ -1,0 +1,3230 @@
+{
+  "summarySha": "0adfeadd4ccb0ab5d34f6fa531df96d6a7cb3ed6a7dec1c7ace8d6ca8688115f",
+  "dailySha": "8ba8e197a87d2443986b41a8d3420fa2cceff585463cc96f3349d6f70a47eab5",
+  "configHashes": {
+    "research36.json": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2",
+    "research-playbooks.json": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751"
+  },
+  "registrySha": "b8130be0655d01f75352f25326542ee43c475da7a5dfe6ce55ca97f77acb42f1",
+  "archiveSha": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "from": "2026-07-20",
+  "to": "2026-12-25",
+  "budget": 100000,
+  "fees": {
+    "version": "panel-plan",
+    "feeBps": 8,
+    "minFee": 5,
+    "transferBps": 0.1,
+    "sellTaxBps": 5
+  },
+  "slips": [
+    0,
+    5,
+    25,
+    50
+  ],
+  "priced": 1216,
+  "originalResearch36Overlap": {
+    "cells": 534,
+    "ruleHits": 899,
+    "familyCellPairs": 621,
+    "repeatedWithinFamily": 222,
+    "multipleOriginalFamilies": 75
+  },
+  "retrospectiveOnly": true,
+  "pitVerified": false,
+  "canTrade": false,
+  "canTrain": false,
+  "autoPromotion": false,
+  "ranking": null,
+  "families": [
+    {
+      "id": "S-A",
+      "title": "市场环境过滤",
+      "status": "related-sources-only",
+      "qs44": [
+        "09",
+        "10"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:adaptive",
+          "sourceId": "adaptive",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "环境自适应",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "regimeAgreement",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "regimeEvidenceComplete",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "ensembleScore",
+              "op": "gte",
+              "value": 70,
+              "type": "number",
+              "unit": "score",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "环境证据缺失或状态切换",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [],
+      "pools": [
+        {
+          "key": "scan",
+          "name": "全市场扫描"
+        }
+      ],
+      "limits": "指数、等权宽度、资金参与及情绪须同时可知。缺项或状态切换暂停判断。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-B",
+      "title": "主线共振",
+      "status": "related-sources-only",
+      "qs44": [
+        "08",
+        "10"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:sector_resonance",
+          "sourceId": "sector_resonance",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "板块共振",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "relativeReturn20Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sectorBreadthPct",
+              "op": "gte",
+              "value": 60,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "板块强度或广度下降",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:industry_leader",
+          "sourceId": "industry_leader",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "景气龙头",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "industryGrowthPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "industryRevenueRank",
+              "op": "between",
+              "value": [
+                1,
+                3
+              ],
+              "type": "number",
+              "unit": "rank",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "roePct",
+              "op": "gte",
+              "value": 10,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "行业景气或龙头地位变化",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:leader_divergence",
+          "sourceId": "leader_divergence",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "龙头分歧承接",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "leaderRank",
+              "op": "eq",
+              "value": 1,
+              "type": "number",
+              "unit": "rank",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "divergenceSupportHeld",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "龙头身份或板块共识失效",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "linked:sector_market_relative20",
+          "sourceId": "sector_market_relative20",
+          "sourceRef": "V6_BO/src/strategy/linked-factor-research.js",
+          "scope": "related-research",
+          "label": "大盘—板块—个股20日相对动量",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:leader_sector",
+          "sourceId": "leader_sector",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:leader_sector",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 5,
+          "name": "热点题材板块效应"
+        }
+      ],
+      "pools": [
+        {
+          "key": "buzhang",
+          "name": "补涨链"
+        }
+      ],
+      "limits": "须有市场允许和当期板块扩散，分开检验同期与领先，行业强弱不能证明共振增益。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-C",
+      "title": "趋势温和连阳",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "11"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:ma_trend",
+          "sourceId": "ma_trend",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "均线多头",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "ma5Over10",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "ma10Over20",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeOver20",
+              "op": "gte",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "均线跌破或趋势反转",
+          "status": "formula-only",
+          "pass": 419,
+          "rejected": 993,
+          "unknown": 1204,
+          "priced": 339,
+          "unpriced": {
+            "action-in-label": 20,
+            "below-one-lot": 37,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 21
+          },
+          "loss": [
+            188,
+            192,
+            213,
+            231
+          ],
+          "flips": [
+            0,
+            4,
+            25,
+            43
+          ],
+          "counterexample": {
+            "date": "2026-07-20",
+            "symbol": "002594",
+            "entry": "2026-07-21",
+            "exit": "2026-07-27",
+            "netBp": [
+              -172.712,
+              -182.0285,
+              -219.2945,
+              -265.877
+            ],
+            "inputDigest": "1837461345b0354dd70a4362286a12d48d44d8198d46afc3564b528db823a2b7"
+          }
+        },
+        {
+          "key": "research36:price_volume",
+          "sourceId": "price_volume",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "量价齐升",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "dailyReturnPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.5,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "放量滞涨或回落",
+          "status": "formula-only",
+          "pass": 79,
+          "rejected": 1333,
+          "unknown": 1204,
+          "priced": 71,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 4,
+            "immature": 3
+          },
+          "loss": [
+            37,
+            37,
+            43,
+            47
+          ],
+          "flips": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "counterexample": {
+            "date": "2026-07-30",
+            "symbol": "000002",
+            "entry": "2026-07-31",
+            "exit": "2026-08-06",
+            "netBp": [
+              -111.915,
+              -121.83825,
+              -161.53125,
+              -211.1475
+            ],
+            "inputDigest": "52efefe6613e19bd07fd2e794002f5b1933c51b34f36fa0f8bdd2d52f21f2a24"
+          }
+        },
+        {
+          "key": "gpt:trend",
+          "sourceId": null,
+          "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+          "scope": "native-leaf",
+          "label": "gpt:trend",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "quality:obv_volume_accumulation20",
+          "sourceId": "obv_volume_accumulation20",
+          "sourceRef": "V6_BO/src/strategy/quality-volume-reversal-research.js",
+          "scope": "related-research",
+          "label": "能量潮量价累积20日",
+          "status": "formula-only",
+          "pass": 156,
+          "rejected": 1256,
+          "unknown": 1204,
+          "priced": 114,
+          "unpriced": {
+            "action-in-label": 9,
+            "below-one-lot": 25,
+            "immature": 8
+          },
+          "loss": [
+            59,
+            59,
+            69,
+            75
+          ],
+          "flips": [
+            0,
+            0,
+            10,
+            16
+          ],
+          "counterexample": {
+            "date": "2026-07-29",
+            "symbol": "600006",
+            "entry": "2026-07-30",
+            "exit": "2026-08-05",
+            "netBp": [
+              -109.548,
+              -119.48655,
+              -159.24075,
+              -208.9335
+            ],
+            "inputDigest": "a2331a9757fac7a3cc99607bf4009bcc6e2112f50361d31b7c7984e29721bfb5"
+          }
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 3,
+          "name": "均线多头/粘合突破/上升通道"
+        }
+      ],
+      "pools": [
+        {
+          "key": "steady",
+          "name": "稳态上行"
+        },
+        {
+          "key": "smallyang",
+          "name": "小阳线"
+        }
+      ],
+      "limits": "均线或单日放量未证明温和连阳。阳线串缺失、过热或量价不同日均不能确认。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-D",
+      "title": "均线收敛再扩张",
+      "status": "related-sources-only",
+      "qs44": [
+        "11",
+        "14"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:bollinger",
+          "sourceId": "bollinger",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "布林带突破",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "closeOverUpperBand",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "bandWidthRatio",
+              "op": "gte",
+              "value": 1.1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "回落带内且波动收缩",
+          "status": "formula-only",
+          "pass": 68,
+          "rejected": 1344,
+          "unknown": 1204,
+          "priced": 53,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 8,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "loss": [
+            30,
+            30,
+            31,
+            33
+          ],
+          "flips": [
+            0,
+            0,
+            1,
+            3
+          ],
+          "counterexample": {
+            "date": "2026-07-29",
+            "symbol": "600006",
+            "entry": "2026-07-30",
+            "exit": "2026-08-05",
+            "netBp": [
+              -109.548,
+              -119.48655,
+              -159.24075,
+              -208.9335
+            ],
+            "inputDigest": "a2331a9757fac7a3cc99607bf4009bcc6e2112f50361d31b7c7984e29721bfb5"
+          }
+        },
+        {
+          "key": "adaptive:ma_cross",
+          "sourceId": "ma_cross",
+          "sourceRef": "V6_BO/src/core/adaptive-market-lab.js",
+          "scope": "related-research",
+          "label": "双均线金叉",
+          "status": "formula-only",
+          "pass": 37,
+          "rejected": 1375,
+          "unknown": 1204,
+          "priced": 32,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 4
+          },
+          "loss": [
+            15,
+            15,
+            17,
+            19
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-08-18",
+            "symbol": "688981",
+            "entry": "2026-08-19",
+            "exit": "2026-08-25",
+            "netBp": [
+              -667.992,
+              -675.5181,
+              -705.6225,
+              -743.253
+            ],
+            "inputDigest": "df01b96e5d1985121015e3ec60bf2374c66e9507c583b1c5436be97bc2ec5df7"
+          }
+        },
+        {
+          "key": "sma15_30_aroon25",
+          "sourceId": "sma15_30_aroon25",
+          "sourceRef": "V6_BO/src/strategy/signal-confirmation-research.js",
+          "scope": "related-research",
+          "label": "15/30日均线金叉＋Aroon趋势确认",
+          "status": "formula-only",
+          "pass": 21,
+          "rejected": 1391,
+          "unknown": 1204,
+          "priced": 17,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 2
+          },
+          "loss": [
+            10,
+            10,
+            12,
+            12
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "counterexample": {
+            "date": "2026-07-20",
+            "symbol": "002594",
+            "entry": "2026-07-21",
+            "exit": "2026-07-27",
+            "netBp": [
+              -172.712,
+              -182.0285,
+              -219.2945,
+              -265.877
+            ],
+            "inputDigest": "1837461345b0354dd70a4362286a12d48d44d8198d46afc3564b528db823a2b7"
+          }
+        }
+      ],
+      "radarPatterns": [
+        {
+          "name": "均线粘合",
+          "id": "fourteen/ma-glue-break",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "windowBars": 60
+        }
+      ],
+      "fourteen": [
+        {
+          "i": 3,
+          "name": "均线多头/粘合突破/上升通道"
+        }
+      ],
+      "pools": [
+        {
+          "key": "pre",
+          "name": "蓄势池"
+        }
+      ],
+      "limits": "需完整收窄到向上扩张的轨迹、错峰验证及风险许可。布林带和金叉仅作关联对照。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-E",
+      "title": "窄幅平台突破",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "11"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:platform",
+          "sourceId": "platform",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "平台突破",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "closeOverPrior20High",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.5,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "回落至突破平台内",
+          "status": "formula-only",
+          "pass": 30,
+          "rejected": 1382,
+          "unknown": 1204,
+          "priced": 25,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 3,
+            "immature": 1
+          },
+          "loss": [
+            13,
+            13,
+            15,
+            17
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-07-30",
+            "symbol": "000002",
+            "entry": "2026-07-31",
+            "exit": "2026-08-06",
+            "netBp": [
+              -111.915,
+              -121.83825,
+              -161.53125,
+              -211.1475
+            ],
+            "inputDigest": "52efefe6613e19bd07fd2e794002f5b1933c51b34f36fa0f8bdd2d52f21f2a24"
+          }
+        },
+        {
+          "key": "research36:new_high",
+          "sourceId": "new_high",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "阶段新高",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "closeOverPrior60High",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.2,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "突破失败或量能衰减",
+          "status": "formula-only",
+          "pass": 31,
+          "rejected": 1381,
+          "unknown": 1204,
+          "priced": 24,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 5
+          },
+          "loss": [
+            12,
+            12,
+            13,
+            14
+          ],
+          "flips": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "counterexample": {
+            "date": "2026-09-28",
+            "symbol": "600006",
+            "entry": "2026-09-29",
+            "exit": "2026-10-12",
+            "netBp": [
+              -493.028,
+              -502.76675,
+              -541.72175,
+              -590.4155
+            ],
+            "inputDigest": "855b855f0dd6cda599b21032f57748d25badc0f565f5441605f62b35afe04334"
+          }
+        },
+        {
+          "key": "research36:chip_breakout",
+          "sourceId": "chip_breakout",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "筹码突破",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "chipResistanceBroken",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.5,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "筹码模型口径失效或突破失败",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "gpt:breakout",
+          "sourceId": null,
+          "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+          "scope": "native-leaf",
+          "label": "gpt:breakout",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:platform_breakout",
+          "sourceId": "platform_breakout",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:platform_breakout",
+          "status": "formula-only",
+          "pass": 41,
+          "rejected": 1371,
+          "unknown": 1204,
+          "priced": 35,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 4,
+            "immature": 1
+          },
+          "loss": [
+            20,
+            20,
+            22,
+            24
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-07-30",
+            "symbol": "000002",
+            "entry": "2026-07-31",
+            "exit": "2026-08-06",
+            "netBp": [
+              -111.915,
+              -121.83825,
+              -161.53125,
+              -211.1475
+            ],
+            "inputDigest": "52efefe6613e19bd07fd2e794002f5b1933c51b34f36fa0f8bdd2d52f21f2a24"
+          }
+        },
+        {
+          "key": "adaptive:donchian_breakout",
+          "sourceId": "donchian_breakout",
+          "sourceRef": "V6_BO/src/core/adaptive-market-lab.js",
+          "scope": "related-research",
+          "label": "前20日高点突破",
+          "status": "formula-only",
+          "pass": 83,
+          "rejected": 1329,
+          "unknown": 1204,
+          "priced": 63,
+          "unpriced": {
+            "action-in-label": 4,
+            "below-one-lot": 10,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "loss": [
+            34,
+            34,
+            37,
+            40
+          ],
+          "flips": [
+            0,
+            0,
+            3,
+            6
+          ],
+          "counterexample": {
+            "date": "2026-07-29",
+            "symbol": "600006",
+            "entry": "2026-07-30",
+            "exit": "2026-08-05",
+            "netBp": [
+              -109.548,
+              -119.48655,
+              -159.24075,
+              -208.9335
+            ],
+            "inputDigest": "a2331a9757fac7a3cc99607bf4009bcc6e2112f50361d31b7c7984e29721bfb5"
+          }
+        },
+        {
+          "key": "linked:donchian20_liquidity",
+          "sourceId": "donchian20_liquidity",
+          "sourceRef": "V6_BO/src/strategy/linked-factor-research.js",
+          "scope": "related-research",
+          "label": "唐奇安20日放量突破",
+          "status": "formula-only",
+          "pass": 46,
+          "rejected": 1366,
+          "unknown": 1204,
+          "priced": 37,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 6,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "loss": [
+            18,
+            18,
+            20,
+            22
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-07-30",
+            "symbol": "000002",
+            "entry": "2026-07-31",
+            "exit": "2026-08-06",
+            "netBp": [
+              -111.915,
+              -121.83825,
+              -161.53125,
+              -211.1475
+            ],
+            "inputDigest": "52efefe6613e19bd07fd2e794002f5b1933c51b34f36fa0f8bdd2d52f21f2a24"
+          }
+        },
+        {
+          "key": "linked:narrow_range_expansion",
+          "sourceId": "narrow_range_expansion",
+          "sourceRef": "V6_BO/src/strategy/linked-factor-research.js",
+          "scope": "related-research",
+          "label": "窄幅蓄势后放量启动",
+          "status": "formula-only",
+          "pass": 37,
+          "rejected": 1375,
+          "unknown": 1204,
+          "priced": 29,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 5,
+            "immature": 2
+          },
+          "loss": [
+            15,
+            15,
+            18,
+            19
+          ],
+          "flips": [
+            0,
+            0,
+            3,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-10-08",
+            "symbol": "600007",
+            "entry": "2026-10-09",
+            "exit": "2026-10-15",
+            "netBp": [
+              -107.372,
+              -117.2744,
+              -156.884,
+              -206.396
+            ],
+            "inputDigest": "0283e0b23c3d2560681afa10e104174fdcf6cfaf8200095772e2b44d5a3e35c5"
+          }
+        },
+        {
+          "key": "opensource:vnpy_boll_cci_atr",
+          "sourceId": "vnpy_boll_cci_atr",
+          "sourceRef": "V6_BO/src/strategy/open-source-research-signals.js",
+          "scope": "related-research",
+          "label": "布林突破+CCI+ATR（日线研究）",
+          "status": "formula-only",
+          "pass": 80,
+          "rejected": 1332,
+          "unknown": 1204,
+          "priced": 65,
+          "unpriced": {
+            "action-in-label": 3,
+            "below-one-lot": 9,
+            "entry-upper-limit": 1,
+            "immature": 2
+          },
+          "loss": [
+            36,
+            36,
+            37,
+            39
+          ],
+          "flips": [
+            0,
+            0,
+            1,
+            3
+          ],
+          "counterexample": {
+            "date": "2026-07-27",
+            "symbol": "300750",
+            "entry": "2026-07-28",
+            "exit": "2026-08-03",
+            "netBp": [
+              -53.952,
+              -61.8586,
+              -93.485,
+              -133.018
+            ],
+            "inputDigest": "a09130bcc477a256e0f2968a1562dae35e739d3bc10f5248b399d036682b4fa8"
+          }
+        }
+      ],
+      "radarPatterns": [
+        {
+          "name": "箱体突破",
+          "id": "research/web-box-break-close",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "windowBars": 16
+        },
+        {
+          "name": "倍量过左峰",
+          "id": "fourteen/volume-left-peak",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "windowBars": 61
+        }
+      ],
+      "fourteen": [
+        {
+          "i": 10,
+          "name": "筹码密集突破/锁仓"
+        },
+        {
+          "i": 13,
+          "name": "倍量过左峰"
+        }
+      ],
+      "pools": [
+        {
+          "key": "ztpre",
+          "name": "形态前沿"
+        }
+      ],
+      "limits": "平台只用此前窗口。收盘、平台宽度、量价和执行空间须确认，冲高回落或逼近涨停不得放行。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-F",
+      "title": "缩量回踩再承接",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "11"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:pullback",
+          "sourceId": "pullback",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "趋势回踩",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "ma5Over10",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "ma10Over20",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeOver10",
+              "op": "between",
+              "value": [
+                1,
+                1.03
+              ],
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "lte",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "跌破中期均线",
+          "status": "formula-only",
+          "pass": 146,
+          "rejected": 1266,
+          "unknown": 1204,
+          "priced": 111,
+          "unpriced": {
+            "action-in-label": 6,
+            "below-one-lot": 17,
+            "exit-lower-limit": 1,
+            "immature": 11
+          },
+          "loss": [
+            59,
+            61,
+            69,
+            75
+          ],
+          "flips": [
+            0,
+            2,
+            10,
+            16
+          ],
+          "counterexample": {
+            "date": "2026-07-30",
+            "symbol": "600884",
+            "entry": "2026-07-31",
+            "exit": "2026-08-06",
+            "netBp": [
+              -228.587,
+              -238.36985,
+              -277.50125,
+              -326.4155
+            ],
+            "inputDigest": "4bfdabbad8a0e2a72c4d860880c20356a58ddce131e87dac18b96e2e9911570e"
+          }
+        },
+        {
+          "key": "research36:restart",
+          "sourceId": "restart",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "二次启动",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "priorBreakoutRetestHeld",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeOverPrior5High",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.2,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "回踩支撑失效",
+          "status": "formula-only",
+          "pass": 2,
+          "rejected": 1410,
+          "unknown": 1204,
+          "priced": 2,
+          "unpriced": {},
+          "loss": [
+            1,
+            1,
+            1,
+            2
+          ],
+          "flips": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "counterexample": {
+            "date": "2026-11-18",
+            "symbol": "600011",
+            "entry": "2026-11-19",
+            "exit": "2026-11-25",
+            "netBp": [
+              -345.748,
+              -355.573,
+              -394.873,
+              -443.998
+            ],
+            "inputDigest": "8418bbe077add2f89cce48bb9bf2f34b1be1544578769a9bf055903e5d9cadf2"
+          }
+        },
+        {
+          "key": "research36:turnover",
+          "sourceId": "turnover",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "换手承接",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "turnoverPct",
+              "op": "between",
+              "value": [
+                3,
+                15
+              ],
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeLocation",
+              "op": "gte",
+              "value": 0.7,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "dailyReturnPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "承接衰减或过度换手",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:trend_pullback",
+          "sourceId": "trend_pullback",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:trend_pullback",
+          "status": "formula-only",
+          "pass": 189,
+          "rejected": 1223,
+          "unknown": 1204,
+          "priced": 149,
+          "unpriced": {
+            "action-in-label": 6,
+            "below-one-lot": 20,
+            "exit-lower-limit": 1,
+            "immature": 13
+          },
+          "loss": [
+            80,
+            82,
+            91,
+            98
+          ],
+          "flips": [
+            0,
+            2,
+            11,
+            18
+          ],
+          "counterexample": {
+            "date": "2026-07-20",
+            "symbol": "002594",
+            "entry": "2026-07-21",
+            "exit": "2026-07-27",
+            "netBp": [
+              -172.712,
+              -182.0285,
+              -219.2945,
+              -265.877
+            ],
+            "inputDigest": "1837461345b0354dd70a4362286a12d48d44d8198d46afc3564b528db823a2b7"
+          }
+        }
+      ],
+      "radarPatterns": [
+        {
+          "name": "老鸭头",
+          "id": "research/old-duck-head",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "windowBars": 80
+        }
+      ],
+      "fourteen": [],
+      "pools": [
+        {
+          "key": "wash",
+          "name": "洗盘趋势"
+        }
+      ],
+      "limits": "需先升后缩量回落并有实际承接，原低点和波幅失效证据缺失时不能判断洗盘。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-G",
+      "title": "趋势延续与强弱切换",
+      "status": "related-sources-only",
+      "qs44": [
+        "10",
+        "11"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:macd",
+          "sourceId": "macd",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "MACD转强",
+          "originalFamily": "trend",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "macdHist",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "priorMacdHist",
+              "op": "lte",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeOver20",
+              "op": "gte",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "MACD重新转负",
+          "status": "formula-only",
+          "pass": 36,
+          "rejected": 1376,
+          "unknown": 1204,
+          "priced": 31,
+          "unpriced": {
+            "below-one-lot": 2,
+            "immature": 3
+          },
+          "loss": [
+            17,
+            17,
+            19,
+            21
+          ],
+          "flips": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "counterexample": {
+            "date": "2026-08-27",
+            "symbol": "688981",
+            "entry": "2026-08-28",
+            "exit": "2026-09-03",
+            "netBp": [
+              -163.476,
+              -170.982,
+              -201.006,
+              -238.536
+            ],
+            "inputDigest": "5194c79d9752674ed67b76193a04da35c6dd7dbea2a1fd88ee87e27003bc0c18"
+          }
+        },
+        {
+          "key": "research36:relative_strength",
+          "sourceId": "relative_strength",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "相对强弱RS",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "relativeReturn20Pct",
+              "op": "gt",
+              "value": 5,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "relativeReturn60Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "相对基准转弱",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "gpt:momentum",
+          "sourceId": null,
+          "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+          "scope": "native-leaf",
+          "label": "gpt:momentum",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:momentum_acceleration",
+          "sourceId": "momentum_acceleration",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:momentum_acceleration",
+          "status": "formula-only",
+          "pass": 365,
+          "rejected": 1047,
+          "unknown": 1204,
+          "priced": 308,
+          "unpriced": {
+            "action-in-label": 16,
+            "below-one-lot": 24,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 15
+          },
+          "loss": [
+            174,
+            175,
+            193,
+            209
+          ],
+          "flips": [
+            0,
+            1,
+            19,
+            35
+          ],
+          "counterexample": {
+            "date": "2026-07-20",
+            "symbol": "002594",
+            "entry": "2026-07-21",
+            "exit": "2026-07-27",
+            "netBp": [
+              -172.712,
+              -182.0285,
+              -219.2945,
+              -265.877
+            ],
+            "inputDigest": "1837461345b0354dd70a4362286a12d48d44d8198d46afc3564b528db823a2b7"
+          }
+        },
+        {
+          "key": "quality:linear_trend_quality20",
+          "sourceId": "linear_trend_quality20",
+          "sourceRef": "V6_BO/src/strategy/quality-volume-reversal-research.js",
+          "scope": "related-research",
+          "label": "回归趋势质量20日",
+          "status": "formula-only",
+          "pass": 106,
+          "rejected": 1306,
+          "unknown": 1204,
+          "priced": 73,
+          "unpriced": {
+            "action-in-label": 16,
+            "below-one-lot": 17
+          },
+          "loss": [
+            31,
+            31,
+            36,
+            43
+          ],
+          "flips": [
+            0,
+            0,
+            5,
+            12
+          ],
+          "counterexample": {
+            "date": "2026-08-03",
+            "symbol": "600006",
+            "entry": "2026-08-04",
+            "exit": "2026-08-10",
+            "netBp": [
+              -490.358,
+              -500.1107,
+              -539.1215,
+              -587.885
+            ],
+            "inputDigest": "dc385532501440867557f1199f4a28bad0b07183cfcfacabd97968cf20fd0340"
+          }
+        },
+        {
+          "key": "macd12_26_9_sma30",
+          "sourceId": "macd12_26_9_sma30",
+          "sourceRef": "V6_BO/src/strategy/signal-confirmation-research.js",
+          "scope": "related-research",
+          "label": "MACD金叉＋30日均线趋势确认",
+          "status": "formula-only",
+          "pass": 23,
+          "rejected": 1389,
+          "unknown": 1204,
+          "priced": 19,
+          "unpriced": {
+            "below-one-lot": 2,
+            "immature": 2
+          },
+          "loss": [
+            8,
+            8,
+            8,
+            10
+          ],
+          "flips": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "counterexample": {
+            "date": "2026-09-04",
+            "symbol": "000002",
+            "entry": "2026-09-07",
+            "exit": "2026-09-11",
+            "netBp": [
+              -487.053,
+              -496.80285,
+              -535.80225,
+              -584.5515
+            ],
+            "inputDigest": "430f34906c0917f247876208cf1fcab3ef3e271f5801f3db808b6ee3042c119d"
+          }
+        }
+      ],
+      "radarPatterns": [
+        {
+          "name": "强势趋势",
+          "id": "analysis/strong-trend-shape",
+          "version": "native-analysis-shapes-v1",
+          "kind": "native",
+          "windowBars": 60
+        }
+      ],
+      "fourteen": [],
+      "pools": [
+        {
+          "key": "trend",
+          "name": "趋势轨道"
+        },
+        {
+          "key": "shortline",
+          "name": "短线速览"
+        }
+      ],
+      "limits": "高低点和相对强度多期限差须共同验证，阶段权重试验须先登记。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-H",
+      "title": "竞价与连续交易确认",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "19"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:auction",
+          "sourceId": "auction",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "竞价确认",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "auctionReturnPct",
+              "op": "between",
+              "value": [
+                1,
+                5
+              ],
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "op": "gte",
+              "value": 0.05,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "auctionFinal",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 15000
+            }
+          ],
+          "invalidation": "竞价未终结或来源时点失效",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:weak_to_strong",
+          "sourceId": "weak_to_strong",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "弱转强",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "priorWeakClose",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "auctionReturnPct",
+              "op": "between",
+              "value": [
+                1,
+                6
+              ],
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "openSupportConfirmed",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 15000
+            }
+          ],
+          "invalidation": "开盘确认被跌破",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:late_confirm",
+          "sourceId": "late_confirm",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "尾盘确认",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "minutesToClose",
+              "op": "between",
+              "value": [
+                1,
+                15
+              ],
+              "type": "number",
+              "unit": "minutes",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "closeLocation",
+              "op": "gte",
+              "value": 0.8,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "dailyReturnPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 15000
+            }
+          ],
+          "invalidation": "尾盘回落或数据延迟",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 6,
+          "name": "竞价换手0.6-1.5%·涨幅3-6%"
+        },
+        {
+          "i": 7,
+          "name": "竞价红柱多绿柱少"
+        },
+        {
+          "i": 8,
+          "name": "竞流比/封流比/封成比/竞昨比"
+        },
+        {
+          "i": 14,
+          "name": "竞价尾盘抢筹上翘"
+        }
+      ],
+      "pools": [
+        {
+          "key": "auction",
+          "name": "竞价共振"
+        },
+        {
+          "key": "intraday",
+          "name": "盘中强势"
+        }
+      ],
+      "limits": "虚拟撮合、竞价终值与开盘后真实承接分开，日线或尾盘证据不能回填早盘机会。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-I",
+      "title": "涨停后延续与炸板风险",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "20"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:first_board",
+          "sourceId": "first_board",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "首板",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "limitStreak",
+              "op": "eq",
+              "value": 1,
+              "type": "number",
+              "unit": "trading-days",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sealedAtClose",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sealTurnoverRatio",
+              "op": "gte",
+              "value": 0.05,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "封板打开或流动性不足",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:first_pullback",
+          "sourceId": "first_pullback",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "首板回踩",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "daysSinceFirstBoard",
+              "op": "between",
+              "value": [
+                1,
+                3
+              ],
+              "type": "number",
+              "unit": "trading-days",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "firstBoardLowHeld",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "lte",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "首板低点失守",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:one_to_two",
+          "sourceId": "one_to_two",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "一进二",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "priorLimitStreak",
+              "op": "eq",
+              "value": 1,
+              "type": "number",
+              "unit": "trading-days",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "auctionReturnPct",
+              "op": "between",
+              "value": [
+                1,
+                6
+              ],
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 15000
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "op": "gte",
+              "value": 0.05,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 15000
+            }
+          ],
+          "invalidation": "竞价承接不足或开盘失效",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:first_board_quality",
+          "sourceId": "first_board_quality",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:first_board_quality",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:first_to_second",
+          "sourceId": "first_to_second",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:first_to_second",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:second_to_third",
+          "sourceId": "second_to_third",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:second_to_third",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:reseal_strength",
+          "sourceId": "reseal_strength",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:reseal_strength",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 4,
+          "name": "涨停基因+堆量"
+        },
+        {
+          "i": 9,
+          "name": "首板·硬板·封单大"
+        },
+        {
+          "i": 11,
+          "name": "排除4连板以上"
+        }
+      ],
+      "pools": [
+        {
+          "key": "relay-first",
+          "name": "一进二"
+        },
+        {
+          "key": "relay-second",
+          "name": "二进三"
+        },
+        {
+          "key": "relay-next",
+          "name": "连板接力"
+        },
+        {
+          "key": "limits",
+          "name": "涨停图谱"
+        },
+        {
+          "key": "preseal",
+          "name": "封板前哨"
+        }
+      ],
+      "limits": "封板、回封、板块和次日后效须各有时点证据。封死涨停不能当作买入成交。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-J",
+      "title": "公告事件研究",
+      "status": "related-sources-only",
+      "qs44": [
+        "07",
+        "14"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:earnings_event",
+          "sourceId": "earnings_event",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "业绩公告",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "earningsSurprisePct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "earningsGrowthPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "announcementVerified",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "公告更正或预期反转",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:repurchase",
+          "sourceId": "repurchase",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "回购进展",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "repurchaseExecutedPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "repurchasePlanActive",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "回购暂停或进度证据过期",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:news",
+          "sourceId": "news",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "新闻事件",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "newsPolarity",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "polarity",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "newsOriginalVerified",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "newsRetracted",
+              "op": "eq",
+              "value": false,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "新闻修订撤稿或事实未证实",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:dragon_tiger",
+          "sourceId": "dragon_tiger",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "龙虎榜观察",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "lhbNetBuy",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "lhbInstitutionNetBuy",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "席位结构变化或事件数据失效",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 12,
+          "name": "大游资介入"
+        }
+      ],
+      "pools": [
+        {
+          "key": "movement",
+          "name": "异动轨迹"
+        }
+      ],
+      "limits": "须核首发、实质进展、修订和异常量价，传闻或采集时点不能替代首次披露。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-K",
+      "title": "板块轮动与扩散",
+      "status": "related-sources-only",
+      "qs44": [
+        "05",
+        "08"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:rotation",
+          "sourceId": "rotation",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "行业轮动",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sectorStrengthChange",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "score",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "sectorBreadthPct",
+              "op": "gte",
+              "value": 60,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "轮动扩散不足",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:etf",
+          "sourceId": "etf",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "ETF联动",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "etfFlow5",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "etfRelativeReturn20Pct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "membershipVerified",
+              "op": "eq",
+              "value": true,
+              "type": "boolean",
+              "unit": "boolean",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "ETF资金转向或成员变更",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:fund_persistence",
+          "sourceId": "fund_persistence",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "资金持续性",
+          "originalFamily": "flow",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "positiveFlowDays",
+              "op": "gte",
+              "value": 3,
+              "type": "number",
+              "unit": "trading-days",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "flowCoverageDays",
+              "op": "gte",
+              "value": 5,
+              "type": "number",
+              "unit": "trading-days",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "netFlow5",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "采样不连续或资金转负",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:money_flow_continuation",
+          "sourceId": "money_flow_continuation",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:money_flow_continuation",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [],
+      "pools": [],
+      "limits": "须用当期成员核广度、集中和重叠。未获样本外证据不能推断领先。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-L",
+      "title": "低波与流动性防御",
+      "status": "related-sources-only",
+      "qs44": [
+        "04",
+        "20"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:roe",
+          "sourceId": "roe",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "ROE质量",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "roePct",
+              "op": "gte",
+              "value": 12,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "roePriorYearPct",
+              "op": "gte",
+              "value": 10,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 47520000000
+            },
+            {
+              "field": "debtAssetsPct",
+              "op": "lte",
+              "value": 60,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "盈利质量下滑",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:cashflow",
+          "sourceId": "cashflow",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "现金流质量",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "operatingCashToProfit",
+              "op": "gte",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "freeCashflow",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "CNY",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "现金与利润背离",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:value_growth",
+          "sourceId": "value_growth",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "估值成长",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "earningsGrowthPct",
+              "op": "gte",
+              "value": 15,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "pe",
+              "op": "between",
+              "value": [
+                0.01,
+                40
+              ],
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "peg",
+              "op": "between",
+              "value": [
+                0.01,
+                1.5
+              ],
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "增长兑现不足或估值口径变化",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:dividend_lowvol",
+          "sourceId": "dividend_lowvol",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "红利低波",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "dividendYieldPct",
+              "op": "gte",
+              "value": 3,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "volatilityPercentile",
+              "op": "lte",
+              "value": 30,
+              "type": "number",
+              "unit": "percentile",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "payoutPct",
+              "op": "between",
+              "value": [
+                0,
+                80
+              ],
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "分红不可持续或波动上升",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "research36:earnings_accel",
+          "sourceId": "earnings_accel",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "盈利加速",
+          "originalFamily": "quality",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "earningsGrowthPct",
+              "op": "gte",
+              "value": 15,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "earningsGrowthAccelerationPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            },
+            {
+              "field": "revenueGrowthPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 10368000000
+            }
+          ],
+          "invalidation": "盈利或收入趋势回落",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "gpt:quality",
+          "sourceId": null,
+          "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+          "scope": "native-leaf",
+          "label": "gpt:quality",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "playbook:low_vol_quality",
+          "sourceId": "low_vol_quality",
+          "sourceRef": "V6_BO/strategies/research-playbooks.json",
+          "scope": "playbook",
+          "label": "playbook:low_vol_quality",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [
+        {
+          "i": 1,
+          "name": "流通市值50-100亿"
+        },
+        {
+          "i": 2,
+          "name": "股价<40元"
+        }
+      ],
+      "pools": [],
+      "limits": "须核下行波动、回撤、盘口流动性及基本面风险。低波不证明可成交。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-M",
+      "title": "超跌反转",
+      "status": "related-sources-only",
+      "qs44": [
+        "06",
+        "11"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:oversold",
+          "sourceId": "oversold",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "超跌修复",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "drawdown20Pct",
+              "op": "lte",
+              "value": -15,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "rsi14",
+              "op": "between",
+              "value": [
+                20,
+                40
+              ],
+              "type": "number",
+              "unit": "score",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "dailyReturnPct",
+              "op": "gt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "继续下跌或基本面恶化",
+          "status": "formula-only",
+          "pass": 39,
+          "rejected": 1373,
+          "unknown": 1204,
+          "priced": 38,
+          "unpriced": {
+            "immature": 1
+          },
+          "loss": [
+            22,
+            22,
+            26,
+            27
+          ],
+          "flips": [
+            0,
+            0,
+            4,
+            5
+          ],
+          "counterexample": {
+            "date": "2026-07-23",
+            "symbol": "000586",
+            "entry": "2026-07-24",
+            "exit": "2026-07-30",
+            "netBp": [
+              -283.919,
+              -293.7232,
+              -332.94,
+              -381.961
+            ],
+            "inputDigest": "0e65ed57f0dc12593099e2dc4789b5c1b7d5a08350177ec0e09376bcf7f793b6"
+          }
+        },
+        {
+          "key": "research36:engulfing",
+          "sourceId": "engulfing",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "反包",
+          "originalFamily": "hot",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "priorDailyReturnPct",
+              "op": "lt",
+              "value": 0,
+              "type": "number",
+              "unit": "percent",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "closeOverPriorHigh",
+              "op": "gt",
+              "value": 1,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "volumeRatio",
+              "op": "gte",
+              "value": 1.2,
+              "type": "number",
+              "unit": "ratio",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "回落前日高点之下",
+          "status": "formula-only",
+          "pass": 49,
+          "rejected": 1363,
+          "unknown": 1204,
+          "priced": 45,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "loss": [
+            30,
+            30,
+            31,
+            33
+          ],
+          "flips": [
+            0,
+            0,
+            1,
+            3
+          ],
+          "counterexample": {
+            "date": "2026-07-23",
+            "symbol": "600010",
+            "entry": "2026-07-24",
+            "exit": "2026-07-30",
+            "netBp": [
+              -21.174,
+              -31.162,
+              -71.114,
+              -121.054
+            ],
+            "inputDigest": "c7a30baca398cde6e66242ae97193b1b6d6378e5846281b1e3966bfe5c978c66"
+          }
+        },
+        {
+          "key": "gpt:reversal",
+          "sourceId": null,
+          "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+          "scope": "native-leaf",
+          "label": "gpt:reversal",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "adaptive:bollinger_reentry",
+          "sourceId": "bollinger_reentry",
+          "sourceRef": "V6_BO/src/core/adaptive-market-lab.js",
+          "scope": "related-research",
+          "label": "布林下轨回归",
+          "status": "formula-only",
+          "pass": 42,
+          "rejected": 1370,
+          "unknown": 1204,
+          "priced": 40,
+          "unpriced": {
+            "immature": 2
+          },
+          "loss": [
+            20,
+            20,
+            24,
+            27
+          ],
+          "flips": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "counterexample": {
+            "date": "2026-09-07",
+            "symbol": "600884",
+            "entry": "2026-09-08",
+            "exit": "2026-09-14",
+            "netBp": [
+              -347.448,
+              -357.2262,
+              -396.339,
+              -445.23
+            ],
+            "inputDigest": "7a38b655a7fd2375c2b39b1cb797dba983d47a975d16c6d1c10b0cb139b57778"
+          }
+        },
+        {
+          "key": "opensource:vnpy_atr_rsi",
+          "sourceId": "vnpy_atr_rsi",
+          "sourceRef": "V6_BO/src/strategy/open-source-research-signals.js",
+          "scope": "related-research",
+          "label": "ATR波动+RSI5恢复（日线研究）",
+          "status": "formula-only",
+          "pass": 110,
+          "rejected": 1302,
+          "unknown": 1204,
+          "priced": 92,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 4,
+            "entry-upper-limit": 1,
+            "immature": 11
+          },
+          "loss": [
+            46,
+            46,
+            55,
+            63
+          ],
+          "flips": [
+            0,
+            0,
+            9,
+            17
+          ],
+          "counterexample": {
+            "date": "2026-07-21",
+            "symbol": "688981",
+            "entry": "2026-07-22",
+            "exit": "2026-07-28",
+            "netBp": [
+              -1176.327,
+              -1185.108,
+              -1220.232,
+              -1264.137
+            ],
+            "inputDigest": "6efd1f34a10578ab67271935f0e7b1255308d5ad23844609eed115e79a16c82b"
+          }
+        },
+        {
+          "key": "quality:rsv14_reversal_confirmation",
+          "sourceId": "rsv14_reversal_confirmation",
+          "sourceRef": "V6_BO/src/strategy/quality-volume-reversal-research.js",
+          "scope": "related-research",
+          "label": "低位区间恢复确认14日",
+          "status": "formula-only",
+          "pass": 21,
+          "rejected": 1391,
+          "unknown": 1204,
+          "priced": 19,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "loss": [
+            13,
+            13,
+            14,
+            15
+          ],
+          "flips": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "counterexample": {
+            "date": "2026-07-21",
+            "symbol": "688981",
+            "entry": "2026-07-22",
+            "exit": "2026-07-28",
+            "netBp": [
+              -1176.327,
+              -1185.108,
+              -1220.232,
+              -1264.137
+            ],
+            "inputDigest": "6efd1f34a10578ab67271935f0e7b1255308d5ad23844609eed115e79a16c82b"
+          }
+        }
+      ],
+      "radarPatterns": [
+        {
+          "name": "N字反转",
+          "id": "research/n-reversal",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "windowBars": 7
+        }
+      ],
+      "fourteen": [],
+      "pools": [],
+      "limits": "须有市场及板块回稳和跌后承接。趋势继续下跌为反证。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-N",
+      "title": "多策略共振与冲突裁决",
+      "status": "related-sources-only",
+      "qs44": [
+        "12",
+        "16"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [
+        {
+          "key": "research36:multifactor",
+          "sourceId": "multifactor",
+          "sourceRef": "V6_BO/strategies/research36.json",
+          "scope": "research36",
+          "label": "多因子共振",
+          "originalFamily": "event",
+          "version": "research36-20261113-v1-data1",
+          "enabled": true,
+          "predicates": [
+            {
+              "field": "qualityPercentile",
+              "op": "gte",
+              "value": 70,
+              "type": "number",
+              "unit": "percentile",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "momentumPercentile",
+              "op": "gte",
+              "value": 70,
+              "type": "number",
+              "unit": "percentile",
+              "maxAgeMs": 259200000
+            },
+            {
+              "field": "valuationPercentile",
+              "op": "gte",
+              "value": 50,
+              "type": "number",
+              "unit": "percentile",
+              "maxAgeMs": 259200000
+            }
+          ],
+          "invalidation": "因子退化或高度相关",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "native:fourteen",
+          "sourceId": "fourteen",
+          "sourceRef": "V6_BO/myrules.js",
+          "scope": "native-leaf",
+          "label": "native:fourteen",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "native:bazi",
+          "sourceId": "bazi",
+          "sourceRef": "V6_BO/bazi.js",
+          "scope": "native-leaf",
+          "label": "native:bazi",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        },
+        {
+          "key": "native:python",
+          "sourceId": "python",
+          "sourceRef": "V6_BO/src/core/python-three-round-evidence.js",
+          "scope": "native-leaf",
+          "label": "native:python",
+          "status": "unknown-or-incomplete",
+          "unknown": 2616
+        }
+      ],
+      "radarPatterns": [],
+      "fourteen": [],
+      "pools": [
+        {
+          "key": "ranked",
+          "name": "系统精选"
+        },
+        {
+          "key": "quant",
+          "name": "量化候选"
+        },
+        {
+          "key": "conditions",
+          "name": "十四条件"
+        },
+        {
+          "key": "matches",
+          "name": "全部命中"
+        }
+      ],
+      "limits": "按原独立方法去重，风险优先。共用特征或同源命中不能增加投票权。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-O",
+      "title": "组合风险刹车与退出",
+      "status": "related-sources-only",
+      "qs44": [
+        "18",
+        "20"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [],
+      "radarPatterns": [],
+      "fourteen": [],
+      "pools": [
+        {
+          "key": "focused",
+          "name": "重点跟踪"
+        }
+      ],
+      "limits": "组合层须核持仓相关、行业集中、冷静期、跳空及退出可行性。单股命中不替代账户回执。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    },
+    {
+      "id": "S-P",
+      "title": "反过拟合与退化保护",
+      "status": "related-sources-only",
+      "qs44": [
+        "14",
+        "24",
+        "26"
+      ],
+      "dtl": [
+        "27.a",
+        "27.b",
+        "28.a",
+        "31.a",
+        "31.b",
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d"
+      ],
+      "registryCompleteness": "pending-owner-ruling",
+      "references": [],
+      "radarPatterns": [],
+      "fourteen": [],
+      "pools": [],
+      "limits": "研究层须核时序、预注册、试验消耗、独立留出、净化与回退。历史复算不得充当前向验证。",
+      "canTrade": false,
+      "canTrain": false,
+      "autoPromotion": false,
+      "familyValidated": false
+    }
+  ]
+}
