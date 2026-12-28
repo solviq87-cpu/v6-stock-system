@@ -1,21 +1,10 @@
 'use strict';
 /** Offline paper-intent simulator. Never connects to a broker or mutates inputs. */
 const crypto = require('node:crypto');
-const { preflightPaperExecution, priceWithinReference, buyLimitBlock } = require('./paper-execution-preflight');
-const { quoteMeasureFields } = require('./quote-observation-view');
+const { preflightPaperExecution, priceWithinReference, buyLimitBlock, participationShares } = require('./paper-execution-preflight');
 const scalar = v => typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-
-function participationShares(row) {
-  const volume = scalar(row.volume);
-  // Old offline plans expressed bare volume in shares. Never apply that
-  // fallback to an explicit unit, alternate measure or lot-size declaration.
-  if (row.volumeUnitConflict != null && row.volumeUnitConflict !== false) return null;
-  if (!Object.hasOwn(row,'volumeUnit') && row.volumeShares == null && row.sharesPerLot == null)
-    return Number.isSafeInteger(volume) ? volume : null;
-  return quoteMeasureFields({...row,volume}).volumeShares;
-}
 
 function simulatePaperIntents(plan, snapshot, account, options = {}) {
   const cfg = { slippageBps: 10, feeBps: 8, minCommission: 5, maxParticipationPct: 10, ...options };
@@ -25,18 +14,6 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
   }
   const fillPrice = open => round(open * (1 + cfg.slippageBps / 10000));
   const volumeCap = volume => Math.floor(volume * cfg.maxParticipationPct / 100 / 100) * 100;
-  // Reject impossible orders before they consume the next symbol's cash budget.
-  const gate = preflightPaperExecution(plan, snapshot, account, (row,intent) => {
-    const open = scalar(row.open), volume = participationShares(row);
-    if (!Number.isFinite(open) || open <= 0) return '缺少有效开盘价';
-    if (!Number.isFinite(volume) || volume <= 0) return '缺少有效成交量';
-    if (intent.quantity > volumeCap(volume)) return '委托量超过成交量参与率限制';
-    const price = fillPrice(open);
-    const reason = buyLimitBlock(row, price);
-    if (reason) return reason;
-    return priceWithinReference(open, intent.referencePrice) && priceWithinReference(price, intent.referencePrice)
-      ? '' : '开盘价或计入滑点后的模拟成交价偏离计划价格超过3%，须重新核对';
-  });
   const initialCash = Number(account.cash);
   if (!Number.isFinite(initialCash) || initialCash < 0) throw new Error('模拟盘现金无效');
   const positions = JSON.parse(JSON.stringify(account.positions || {}));
@@ -48,31 +25,28 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     if (!Number.isSafeInteger(fill.quantity) || fill.quantity <= 0) throw new Error('当日模拟流水成交量无效');
     usedVolume.set(fill.symbol, (usedVolume.get(fill.symbol) ?? 0) + fill.quantity);
   }
-  const marketBySymbol = new Map(snapshot.symbols.map(x => [x.symbol, x]));
   let cash = initialCash;
-  const fills = [], blocked = [];
-
-  // Preflight produces exactly one decision per original intent, in input order.
-  // Display fields are not an identity: another intent can have a different frozen price.
-  for (const [index, decision] of gate.decisions.entries()) {
-    const intent = plan.intents[index];
-    if (!intent) { blocked.push({ ...decision, reason: '无法定位原始委托意图' }); continue; }
+  const fills = [];
+  // Reconcile each original intent once in input order. Only fills recorded
+  // in this local simulation consume cash, volume and the preflight estimate.
+  const gate = preflightPaperExecution(plan, snapshot, account, (row,intent,affordable) => {
     const intentId = hash({ fingerprint: plan.datasetFingerprint, intent });
-    if (seen.has(intentId)) { blocked.push({ ...decision, reason: '重复意图，幂等保护拒绝重复撮合' }); continue; }
-    if (decision.status !== 'preflight-pass') { blocked.push({ ...decision, reason: decision.reason || '预检未通过' }); continue; }
-    const row = marketBySymbol.get(intent.symbol);
+    if (seen.has(intentId)) return '重复意图，幂等保护拒绝重复撮合';
     const open = scalar(row.open), volume = participationShares(row);
-    const maxQty = volumeCap(volume);
+    if (!Number.isFinite(open) || open <= 0) return '缺少有效开盘价';
+    if (!Number.isFinite(volume) || volume <= 0) return '缺少有效成交量';
     const consumed = usedVolume.get(intent.symbol) ?? 0;
-    if (intent.quantity > maxQty - consumed) { blocked.push({ ...decision, reason: '委托量超过成交量参与率限制' }); continue; }
-    if (row.suspended === true || row.tradable === false || row.atUpperLimit === true) {
-      blocked.push({ ...decision, reason: '撮合时行情状态不可交易' }); continue;
-    }
+    if (intent.quantity > volumeCap(volume) - consumed) return '委托量超过成交量参与率限制';
     const price = fillPrice(open);
+    const reason = buyLimitBlock(row, price);
+    if (reason) return reason;
+    if (!priceWithinReference(open, intent.referencePrice) || !priceWithinReference(price, intent.referencePrice))
+      return '开盘价或计入滑点后的模拟成交价偏离计划价格超过3%，须重新核对';
+    if (!affordable) return ''; // Preflight records the original estimate refusal.
     const gross = round(price * intent.quantity);
     const fee = round(Math.max(cfg.minCommission, gross * cfg.feeBps / 10000));
     const total = round(gross + fee);
-    if (total > cash + 1e-8) { blocked.push({ ...decision, reason: '计入滑点和费用后现金不足' }); continue; }
+    if (total > cash + 1e-8) return '计入滑点和费用后现金不足';
     cash = round(cash - total);
     const old = positions[intent.symbol] || { quantity: 0, sellable: 0, averageCost: 0, lots: [] };
     const oldQty = Number(old.quantity || 0), newQty = oldQty + intent.quantity;
@@ -85,7 +59,9 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
       sellableDate: '下一交易日及以后（T+1）' };
     usedVolume.set(intent.symbol, consumed + intent.quantity);
     fills.push(fill); ledger.push(fill); seen.add(intentId);
-  }
+    return '';
+  });
+  const blocked = gate.decisions.filter(d=>d.status==='blocked');
   const result = { schemaVersion: 1, mode: 'offline-paper-intent-simulation', canTrade: false,
     executed: false, brokerConnected: false, accountMutated: false, datasetFingerprint: plan.datasetFingerprint,
     asOf: snapshot.asOf, preflightId: gate.preflightId, initialCash, cash, positions, fills, blocked, ledger,
