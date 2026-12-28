@@ -104,7 +104,7 @@ const CHECKPOINT_SPECS = Object.freeze([
   ['S5-K3', 'S5', '去冗余秩相关与样本外增益逐项验证、未证实不晋级', '任务书第七章智能与净化；第四章', (c, v) => v.factorVerification.outOfSample.daysEvaluated > 0 && v.factorVerification.promoted === 0],
   // S6 自主学习及净化
   ['S6-K1', 'S6', '109 天逐日真实学习（日报结果互不相同）', '任务书第五章；第⑥阶段', (c, v) => v.dailyLearning.days === c.learning.dailyReportDays && v.dailyLearning.distinctHealthResults > 1],
-  ['S6-K2', 'S6', '因子净化/衰减淘汰/影子试验的真实逐日执行', '任务书第五章第4、6条', (c, v) => v.dailyLearning.shadowTrialDays > 0 && v.dailyLearning.retiredFormalFactors === 0],
+  ['S6-K2', 'S6', '因子净化/衰减淘汰/影子试验的真实逐日执行', '任务书第五章第4、6条', (c, v) => v.dailyLearning.trialLedger.inspectedTrials > 0 && v.dailyLearning.retiredFormalFactors === 0],
   ['S6-K3', 'S6', '策略动态评价、影子权重与回滚（不改正式权重）', '任务书第五章；第⑥阶段', (c, v) => v.dailyLearning.productionWeightsChanged === false && v.dailyLearning.rollbackAvailable === true],
   // S7 全系统融合与接口冻结
   ['S7-K1', 'S7', '唯一调用链、零第二套系统、接口冻结指纹未变', '任务书第六章；第七章共同工程质量门禁', c => c.architecture.secondSystemCreated === false && c.architecture.serverJsModified === false],
@@ -501,6 +501,7 @@ const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]); // 原任务书第九�
 // source or override a suspension, adjustment or corporate action.
 const {barValid: replayBarValid} = require('./learning-outcome-integrity');
 const {validPublication: replayClockValid} = require('./corporate-actions');
+const {consistentReceipt} = require('./wb122-receipt');
 function replayBarUsable(bar, day, symbol) {
   // A map key cannot overrule a different security declared on a target bar.
   if (symbol != null && bar && (bar.code != null && bar.code !== symbol ||
@@ -510,7 +511,9 @@ function replayBarUsable(bar, day, symbol) {
       bar.corporateAction || bar.halt || !replayBarValid(bar) ||
       !replayClockValid(bar.knownAt) || !replayClockValid(bar.observedAt)) return false;
   const known = Date.parse(bar.knownAt), observed = Date.parse(bar.observedAt);
-  return known >= Date.parse(day + 'T15:00:00+08:00') && known <= observed && observed <= closeOf(day) + 1000;
+  const close = Date.parse(day + 'T15:00:00+08:00');
+  return known >= close && known <= observed && observed <= closeOf(day) + 1000 &&
+    consistentReceipt(bar, close, known, observed);
 }
 // Missing company-action declarations are unknown. The dated WB128
 // calculation remains available for exact reproduction of its old assumptions.
@@ -1072,6 +1075,8 @@ function dailyLearning(root, dates, syms, bySym, split, factorIds) {
     noFutureData: futureLeakDays === 0, futureLeakDays,
     distinctHealthResults: healthDigests.size, versionChainIntact: chainIntact,
     versionChainHead: head, shadowTrialDays, retiredFormalFactors, approvedPromotions,
+    shadowTrialDaysBasis: 'historical-report-days-including-monitoring',
+    historicalInspectionDays: inspectedCount, historicalReplayOnly: true,
     productionWeightsChanged: weightsChanged || false,
     rollbackAvailable: chainIntact && dataPreserved && budgetPreserved && chainPreserved,
     recoveryDrill,
@@ -1084,7 +1089,7 @@ function dailyLearning(root, dates, syms, bySym, split, factorIds) {
       usedTrials: lastBudget.usedTrials, remainingTrials: lastBudget.remainingTrials,
       status: lastBudget.status, forcedToExhaust: false },
     dailyReport: reports,
-    declaration: '原自动盘后队列真实闭环：freezeCohort 预注册 → evaluateForward/reviewOriginalPriceWindow 按 [1,3,5,10,20] 与 [1,5,20,60] 各自原期限成熟真实后验 → 质量与收益漂移分离 → assessFactorReliability 候选评估/影子净化 → 原生试验档案持久留账与 assessGlobalTrialBudget 6次/90独立信号日预算 → 版本留痕、审批拒绝、隔离恢复演练；无成熟标签或真实试验记录不计 shadowTrialDays；正式权重/阈值不变、无未来数据污染、不依赖外部大模型',
+    declaration: 'WB-128 历史回放。shadowTrialDays 沿用含监控日的日报计数。historicalInspectionDays 只计回放中的留出检查。独立持久档案及审批见 WB-129 实质核验，正式权重不变。',
   };
 }
 

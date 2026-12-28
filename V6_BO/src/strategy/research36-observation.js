@@ -1,7 +1,7 @@
 'use strict';
 // Adapt the existing immutable observation pipeline. Never relabel local receipt
 // as exchange publication, or feed a newly downloaded history into an earlier run.
-const {evaluateResearch36,settings,declaredProofProblem}=require('./research36');
+const {evaluateResearch36,settings,declaredProofProblem,dailyPatterns}=require('./research36');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const clock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -69,21 +69,13 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
  const last=bars.at(-1),proof=(value,unit,src=source,refs='observation:'+version,at=last?.observedAt,known=bars.length?Math.max(...bars.map(b=>b.recordedAt)):null)=>({
   code,value,unit,source:src,evidenceId:refs,observedAt:at,availableAt:known,recordedAt:known,
   timeBasis:'session-period-end; conservative-local-availability',verifiedExternal:false});
+ const patterns=dailyPatterns(bars);
+ if(finite(patterns.bandWidthRatio))features.bandWidthRatio=proof(patterns.bandWidthRatio,'ratio');
+ if(typeof patterns.priorBreakoutRetestHeld==='boolean')
+  features.priorBreakoutRetestHeld=proof(patterns.priorBreakoutRetestHeld,'boolean');
  if(bars.length>=21){
-  const width=rows=>{const mean=rows.reduce((n,b)=>n+b.close,0)/rows.length;return 4*Math.sqrt(rows.reduce((n,b)=>n+(b.close-mean)**2,0)/rows.length)/mean;};
-  const previous=width(bars.slice(-21,-1)),current=width(bars.slice(-20));
-  if(previous>0&&finite(current/previous))features.bandWidthRatio=proof(current/previous,'ratio');
   const p=bars.at(-2),earlier=bars.at(-3);
   if(p.high>p.low)features.priorWeakClose=proof(p.close<=earlier.close&&(p.close-p.low)/(p.high-p.low)<=.35,'boolean');
- }
- if(bars.length>=36){
-  let breakout=-1,level=null;
-  for(let i=bars.length-11;i<bars.length-1;i++){
-   const high=Math.max(...bars.slice(i-20,i).map(b=>b.high));
-   if(bars[i].close>high){breakout=i;level=high;}
-  }
-  const retest=breakout>=0?bars.slice(breakout+1,-1):[];
-  features.priorBreakoutRetestHeld=proof(retest.length>0&&retest.some(b=>b.low<=level)&&retest.every(b=>b.close>=level),'boolean');
  }
  const context=observation.marketContext,flow=context?.funds?.stock;
  if(last&&usableRow(flow,code,flow?.retrievedAt)&&flow?.symbol===code&&flow.source==='eastmoney'&&flow.unit==='CNY'&&flow.fundsMethod==='vendor-order-size-estimate'&&hash(flow.rawHash)&&

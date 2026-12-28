@@ -10,6 +10,33 @@ const instant=x=>{if(typeof x!=='string')return false;const m=x.match(/^(\d{4}-\
 const mean=a=>a.reduce((n,v)=>n+v,0)/a.length;
 const INDEX_IDS=['shanghai','shenzhen','chinext','a50'];
 const RULES=[{id:'ma_cross',label:'双均线金叉',source:'https://www.backtrader.com/docu/strategy-reference/'},{id:'donchian_breakout',label:'前20日高点突破',source:'https://www.backtrader.com/recipes/indicators/donchian/donchian/'},{id:'bollinger_reentry',label:'布林下轨回归',source:'https://www.backtrader.com/docu/indautoref/'},...['fourteen','bazi','gpt','python'].map(id=>({id,label:'原体系证据 '+id,source:'explicit-originalRuleSignals'}))];
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {clockFields,nullableSourceFields,revisionReceiptCovered}=require('../strategy/model-evidence-clock');
+const {researchInstant}=require('./observed-market-timing');
+const availabilityKeys=[...clockFields,'firstObservedAt','publishedAt'];
+function availableTime(row){
+ if(marketEvidenceAdverse(row,{historical:true}))throw Error('研究输入存在失效或冲突证据');
+ const clocks={};
+ for(const key of availabilityKeys){
+  if(!Object.hasOwn(row,key)||row[key]===null&&nullableSourceFields.includes(key))continue;
+  const t=researchInstant(row[key]);
+  if(t===null)throw Error('研究收件时点无效');
+  clocks[key]=t;
+ }
+ if(!revisionReceiptCovered(clocks))throw Error('研究修订时点缺少对应回执');
+ return Math.max(0,...Object.values(clocks));
+}
+// An enclosing file has to be available at the run cutoff. Its later batch
+// download is not a timestamp for every historical row inside the file.
+function checkBatch(batch,cutoff){
+ if(availableTime(batch)>cutoff)throw Error('研究批次收件时点晚于决策');
+}
+// Keep supplied bytes for the fingerprint. Only the working copy changes.
+function receivedEvidence(row){
+ if(!instant(row.knownAt))throw Error('研究获知时点无效');
+ const at=availableTime(row);
+ return at===Date.parse(row.knownAt)?row:{...row,knownAt:new Date(at).toISOString()};
+}
 function visibleBars(input,asOf,at,{a50=false}={}){
  if(!date(asOf)||!Number.isSafeInteger(at)||at<0)throw Error('历史可用时点无效');
  if(!Array.isArray(input)||input.length>600)throw Error('每条历史须为不超过600条数组');
@@ -22,7 +49,11 @@ function visibleBars(input,asOf,at,{a50=false}={}){
   if(!instant(closeAt)||Date.parse(closeAt)<Date.parse(b.date+'T00:00:00+08:00')||Date.parse(closeAt)>Date.parse(b.date+'T00:00:00+08:00')+2*86400000||Date.parse(closeAt)>Date.parse(b.knownAt))throw Error('日线收盘时点缺失或早于收盘即宣称已知');
   if(![b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)||b.open<=0||b.close<=0||b.low<=0||b.low>Math.min(b.open,b.close)||b.high<Math.max(b.open,b.close)||b.volume<0||!Number.isSafeInteger(b.volume))throw Error('OHLCV无效');
   // Do not join two observations across an explicitly unavailable session.
-  if(!gap)out.push({...b});
+  if(!gap){
+   const visible=receivedEvidence(b);
+   if(Date.parse(visible.knownAt)>at)gap=true;
+   else out.push({...visible});
+  }
  }
  return out;
 }
@@ -40,6 +71,7 @@ function indexForecast(bars,at=Infinity){
   const closeAt=b.sessionCloseAt??b.date+'T15:00:00+08:00';
   if(!instant(closeAt)||Date.parse(closeAt)<Date.parse(b.date+'T00:00:00+08:00')||Date.parse(closeAt)>Date.parse(b.date+'T00:00:00+08:00')+2*86400000||Date.parse(closeAt)>Date.parse(b.knownAt))throw Error('指数预测收盘时点无效');last=b.date;
  }
+ bars=bars.map(receivedEvidence);
  const buckets={},history=[],feedback=[];let evaluated=0,brier=0,hits=0,probabilitySum=0,upSum=0;
  const calibration=Array.from({length:5},(_,i)=>({lower:i/5,upper:(i+1)/5,count:0,probabilitySum:0,upSum:0}));
  // Fixed, trailing prequential residuals. The current label is scored before
@@ -131,19 +163,28 @@ function runAdaptiveResearch(input,{now=Date.now()}={}){
  if(policy.excludedSectors!==undefined&&(!Array.isArray(policy.excludedSectors)||policy.excludedSectors.length>50||policy.excludedSectors.some(s=>typeof s!=='string'||!s.trim()||s.length>80)))throw Error('回避行业列表无效');policy.excludedSectors=(policy.excludedSectors||[...DEFENSIVE]).map(s=>s.trim().toLowerCase());
  const learningConfig={minimumSamples:20,priorStrength:2,...input.learningConfig};if(!Number.isSafeInteger(learningConfig.minimumSamples)||learningConfig.minimumSamples<20||learningConfig.minimumSamples>200||!Number.isFinite(learningConfig.priorStrength)||learningConfig.priorStrength<2||learningConfig.priorStrength>100)throw Error('学习参数无效');
  const costBps=input.learningCostBps??41;if(!Number.isFinite(costBps)||costBps<0||costBps>1000)throw Error('学习成本参数无效');
+ checkBatch(input,at);
  const sectors=(input.sectorEvidence||[]);if(!Array.isArray(sectors)||sectors.length>1000)throw Error('行业证据超过上限');
- const sectorRecords=sectors.filter(r=>date(r?.tradeDate)&&r.tradeDate<=input.asOf&&Date.parse(r.knownAt)<=at).map(r=>validateEvidence(r,at));
- if(sectorRecords.some(r=>r.classificationAsOf>new Date(Date.parse(r.knownAt)+8*3600000).toISOString().slice(0,10)))throw Error('行业分类生效时点晚于证据获知日');
+ const sectorsKnown=sectors.filter(r=>date(r?.tradeDate)&&r.tradeDate<=input.asOf&&Date.parse(r.knownAt)<=at);
+ const sectorRecords=sectorsKnown.map(r=>{
+  validateEvidence(r,at);
+  return receivedEvidence(r);
+ }).filter(r=>Date.parse(r.knownAt)<=at&&Date.parse(r.knownAt)<=Date.parse(r.tradeDate+'T23:59:59.999+08:00'))
+   .map(r=>validateEvidence(r,at));
+ if(sectorsKnown.some(r=>r.classificationAsOf>new Date(Date.parse(r.knownAt)+8*3600000).toISOString().slice(0,10)))throw Error('行业分类生效时点晚于证据获知日');
  if(sectorRecords.some(r=>r.kind!=='sector'))throw Error('行业证据类型不符');
  const weights=input.weightEvidence||[];if(!Array.isArray(weights)||weights.length>1000)throw Error('权重证据超过上限');
- const weightRecords=weights.filter(r=>date(r?.tradeDate)&&r.tradeDate<=input.asOf&&Date.parse(r.knownAt)<=at);
- for(const r of weightRecords)if(r.source!=='imported'||typeof r.provider!=='string'||!r.provider.trim()||r.provider.length>160||typeof r.version!=='string'||!r.version.trim()||r.version.length>160||!date(r.weightsAsOf)||r.weightsAsOf>r.tradeDate||!instant(r.knownAt)||r.weightsAsOf>new Date(Date.parse(r.knownAt)+8*3600000).toISOString().slice(0,10)||!instant(r.publishedAt)||Date.parse(r.publishedAt)>Date.parse(r.knownAt)||!r.weights||typeof r.weights!=='object')throw Error('指数权重时点或来源无效');
+ const weightsKnown=weights.filter(r=>date(r?.tradeDate)&&r.tradeDate<=input.asOf&&Date.parse(r.knownAt)<=at);
+ for(const r of weightsKnown)if(r.source!=='imported'||typeof r.provider!=='string'||!r.provider.trim()||r.provider.length>160||typeof r.version!=='string'||!r.version.trim()||r.version.length>160||!date(r.weightsAsOf)||r.weightsAsOf>r.tradeDate||!instant(r.knownAt)||r.weightsAsOf>new Date(Date.parse(r.knownAt)+8*3600000).toISOString().slice(0,10)||!instant(r.publishedAt)||Date.parse(r.publishedAt)>Date.parse(r.knownAt)||!r.weights||typeof r.weights!=='object')throw Error('指数权重时点或来源无效');
+ const weightRecords=weightsKnown.map(receivedEvidence).filter(r=>Date.parse(r.knownAt)<=at);
  const indexModels={};for(const id of INDEX_IDS){const series=input.indices?.[id];if(!series){indexModels[id]={usable:false,reason:'MISSING_INDEX_HISTORY'};continue;}
   if(typeof series.provider!=='string'||!series.provider.trim()||series.provider.length>160||typeof series.version!=='string'||!series.version.trim()||series.version.length>160||id==='a50'&&!['index','future'].includes(series.instrument))throw Error('指数来源、版本或A50品种缺失');
+  checkBatch(series,at);
   const bars=visibleBars(series.bars,input.asOf,at,{a50:id==='a50'}),forecast=indexForecast(bars,at);indexModels[id]={forecastReady:forecast.latest?.upProbability!=null,usable:bars.length>=21&&bars.at(-1)?.date===input.asOf,provider:series.provider,version:series.version,instrument:series.instrument||'index',asOf:bars.at(-1)?.date||null,...forecast};
  }
  const marketAt=day=>{const rows=INDEX_IDS.map(id=>indexModels[id].history?.find(r=>r.date===day));if(rows.some(r=>!r?.state))return {usable:false,regime:'unknown'};const falling=rows.filter(r=>r.state==='below-down').length,rising=rows.filter(r=>r.state==='above-up').length;return {usable:true,regime:falling>=3?'risk_off':rising>=3?'risk_on':'mixed',upProbability:rows.every(r=>Number.isFinite(r.upProbability))?mean(rows.map(r=>r.upProbability)):null};};
  if(!Array.isArray(input.stocks)||input.stocks.length>50)throw Error('股票池须为不超过50只数组');
+ for(const stock of input.stocks)checkBatch(stock,at);
  let stocks=input.stocks.map(s=>({...s,bars:visibleBars(s.bars,input.asOf,at)}));
  if(stocks.reduce((n,s)=>n+s.bars.length,0)>20000)throw Error('股票历史总行数超过20000');
  let dataset=null;if(stocks.length){dataset=validateDataset({source:input.source,asOf:input.asOf,stocks});if(dataset.lastDate!==input.asOf)throw Error('股票历史未覆盖目标日');}

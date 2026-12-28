@@ -621,19 +621,8 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
    canTrade:false,productionWeightsChanged:false};
  }
  // Recovery observations are monitoring evidence, never candidate holdout evidence.
- const postRecoveryTest=previousCooldown?.cooldown?.phase==='recovered'?
+ const observedAfterRecovery=previousCooldown?.cooldown?.phase==='recovered'?
   freshTest.filter(d=>d.day>previousCooldown.cooldown.recoveryDay):freshTest;
- const baselineValidation=dailyIC(valid,ids,oldWeights),
-   evolvedValidation=dailyIC(valid,ids,proposal),
-   baselineTest=dailyIC(postRecoveryTest,ids,oldWeights),
-   evolvedTest=dailyIC(postRecoveryTest,ids,proposal);
- const validStability=pairedStability(valid,ids,oldWeights,proposal,dailyIC),
-   testStability=postRecoveryTest.length>=5?
-    pairedStability(postRecoveryTest,ids,oldWeights,proposal,dailyIC):
-    {comparableDays:baselineTest.days,earlyDeltaIC:null,recentDeltaIC:null,
-     positiveDayFractionPct:null,halfPeriodsConsistent:false};
- const validationDelta=finite(evolvedValidation.meanIC)&&finite(baselineValidation.meanIC)?evolvedValidation.meanIC-baselineValidation.meanIC:null,
-   testDelta=finite(evolvedTest.meanIC)&&finite(baselineTest.meanIC)?evolvedTest.meanIC-baselineTest.meanIC:null;
  // Compare the already-accepted research weights against the immutable
  // original factor-pack baseline on NEW observations only. A persistent loss
  // pauses further research promotion and emits a rollback-review alert.
@@ -678,6 +667,41 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
  const shock=marketContext===undefined?null:assessMarketShock(marketContext,{asOf:now});
  const paused=shock?.deferLearningUpdate===true;
  const candidateChanged=ids.some(id=>proposal[id]!==oldWeights[id]);
+ // Even a rejected or unchanged candidate has inspected the whole paired
+ // holdout once. Persist its last used trading day and candidate identity in
+ // an immutable model report; later trials must see five strictly NEW days.
+ // Market-shock deferral does not erase already INSPECTED holdout scores:
+ // changing only the market flag cannot buy a free second candidate trial.
+ const consumed=!activeCooldown&&!recoveredNow;
+ if(trialBudget!==null&&(
+   !Number.isSafeInteger(trialBudget.maxTrials)||trialBudget.maxTrials!==6||
+   !Number.isSafeInteger(trialBudget.windowTradingDays)||trialBudget.windowTradingDays!==90||
+   !Number.isSafeInteger(trialBudget.usedTrials)||trialBudget.usedTrials<0||
+   !Number.isSafeInteger(trialBudget.remainingTrials)||
+   trialBudget.remainingTrials!==Math.max(0,6-trialBudget.usedTrials)||
+   !day(trialBudget.windowStartDay)||
+   trialBudget.asOfDay!==sorted.at(-1).day||
+   trialBudget.status!==(trialBudget.remainingTrials?'budget-available':'budget-exhausted')))
+  throw Error('全局研究预算协议或交易日不一致');
+ // A pause-only audit may still record new mature observations even when
+ // all trial slots are exhausted. Do not silently expend a new slot.
+ if(consumed&&trialBudget&&trialBudget.remainingTrials===0)
+  throw Error('全局研究试验预算已耗尽，候选不可再次查看样本外数据');
+ // Monitoring may compare only the accepted and official baselines. An
+ // uncharged challenger must not see per-day, style or ablation results.
+ // Keep the number of available days separate from scored holdout days.
+ const postRecoveryTest=consumed?observedAfterRecovery:[];
+ const baselineValidation=dailyIC(valid,ids,oldWeights),
+   evolvedValidation=dailyIC(valid,ids,proposal),
+   baselineTest=dailyIC(postRecoveryTest,ids,oldWeights),
+   evolvedTest=dailyIC(postRecoveryTest,ids,proposal);
+ const validStability=pairedStability(valid,ids,oldWeights,proposal,dailyIC),
+   testStability=postRecoveryTest.length>=5?
+    pairedStability(postRecoveryTest,ids,oldWeights,proposal,dailyIC):
+    {comparableDays:baselineTest.days,earlyDeltaIC:null,recentDeltaIC:null,
+     positiveDayFractionPct:null,halfPeriodsConsistent:false};
+ const validationDelta=finite(evolvedValidation.meanIC)&&finite(baselineValidation.meanIC)?evolvedValidation.meanIC-baselineValidation.meanIC:null,
+   testDelta=finite(evolvedTest.meanIC)&&finite(baselineTest.meanIC)?evolvedTest.meanIC-baselineTest.meanIC:null;
  // Neither the recovery decision day nor a previous accepted model's holdout
  // can become "new" evidence for the next promotion.
  // Each immutable report retains the paired fixed-baseline / accepted /
@@ -715,26 +739,6 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
     (postRecoveryGain>.002&&postRecoveryStability.halfPeriodsConsistent&&
      postRecoveryEvolved.meanIC>0));
  const weights=accepted?proposal:oldWeights;
- // Even a rejected or unchanged candidate has inspected the whole paired
- // holdout once. Persist its last used trading day and candidate identity in
- // an immutable model report; later trials must see five strictly NEW days.
- // Market-shock deferral does not erase already INSPECTED holdout scores:
- // changing only the market flag cannot buy a free second candidate trial.
- const consumed=!activeCooldown&&!recoveredNow;
- if(trialBudget!==null&&(
-   !Number.isSafeInteger(trialBudget.maxTrials)||trialBudget.maxTrials!==6||
-   !Number.isSafeInteger(trialBudget.windowTradingDays)||trialBudget.windowTradingDays!==90||
-   !Number.isSafeInteger(trialBudget.usedTrials)||trialBudget.usedTrials<0||
-   !Number.isSafeInteger(trialBudget.remainingTrials)||
-   trialBudget.remainingTrials!==Math.max(0,6-trialBudget.usedTrials)||
-   !day(trialBudget.windowStartDay)||
-   trialBudget.asOfDay!==sorted.at(-1).day||
-   !['budget-available','budget-exhausted'].includes(trialBudget.status)))
-  throw Error('全局研究预算协议或交易日不一致');
- // A pause-only audit may still record new mature observations even when
- // all trial slots are exhausted. Do not silently expend a new slot.
- if(consumed&&trialBudget&&trialBudget.remainingTrials===0)
-  throw Error('全局研究试验预算已耗尽，候选不可再次查看样本外数据');
  const globalTrialBudget=trialBudget?
   {...trialBudget,consumedThisRun:consumed,
    remainingAfterRun:Math.max(0,trialBudget.remainingTrials-(consumed?1:0))}:
@@ -758,7 +762,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   packFingerprint:PACK_HASH,factorIds:ids,feed,trainingEnd,
   lastObservationDay:sorted.at(-1).day,previousFingerprint:accepted?previousFingerprint:
    previous?.fingerprint||null,
-  trainDays:train.length,validationDays:valid.length,testDays:postRecoveryTest.length,
+  trainDays:train.length,validationDays:valid.length,testDays:observedAfterRecovery.length,
   freshHoldoutOnly:previous!==null,
   marketRegimeDays:Object.fromEntries(['systemic-selloff','not-systemic-selloff','unknown']
    .map(label=>[label,train.filter(x=>x.regime===label).length])),
@@ -771,7 +775,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   factorLearning:icByFactor,factorRedundancy,
   validation:{baseline:baselineValidation,evolved:evolvedValidation,
    deltaIC:validationDelta,stability:validStability},
-  holdout:{baseline:baselineTest,evolved:evolvedTest,deltaIC:testDelta,
+  holdout:{candidateEvaluated:consumed,baseline:baselineTest,evolved:evolvedTest,deltaIC:testDelta,
    stability:testStability,firstFreshDay:postRecoveryTest[0]?.day??null},
   shadowWeights:weights,proposedShadowWeights:proposal,
   shadowWeightsChanged:accepted,pausedForMarketShock:paused,

@@ -21,7 +21,7 @@ const { marketEvidenceAdverse } = require('./market-evidence-quality');
 const { sampleEvidenceTime, evidenceVisibleAt } = require('./sample-quality');
 const { freezeCohort, evaluateForward, HORIZONS } = require('./forward-signal-observer.js');
 const { freezeHealthBaseline, evaluateFactorHealth } = require('./factor-health.js');
-const { assessGlobalTrialBudget, MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
+const { MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
 const pack = require('../../strategies/extended-factor-pack.json');
 const VERIFY = require('./taskbook-real-verification-runtime.cjs');
 
@@ -121,8 +121,34 @@ function replayBars(stocks) {
     return [s.symbol, rows];
   }));
 }
-function businessLoop(root) {
-  const input = readJson(root, REAL_INPUT);
+// Opt-in historical comparison only. The independent review archived two
+// counterexamples, not the private workbook rows. Never extrapolate them.
+function archivedSZSELimits(proofBytes, archiveBytes, cutoff) {
+  const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+  // c1a8e6f3, recheck/business/raw/3e29ad44/execution.json.
+  const sourceDigest = 'a469f83d92d7150c96cfa11b7d7d0f581719473f08bb7534827e4b86c32135fe';
+  if (!Buffer.isBuffer(proofBytes) || digest(proofBytes) !== sourceDigest)
+    throw Error('深交所事后前收凭据不匹配');
+  const proof = JSON.parse(proofBytes);
+  if (digest(archiveBytes) !== proof.sourceSHA256) throw Error('历史行情档案不匹配');
+  if (!Number.isSafeInteger(cutoff) || cutoff > Date.now()) throw Error('历史比较截止时间无效');
+  const rows = new Map();
+  for (const r of proof.counterexamples) {
+    const receipts = proof.workbooks.filter(w => {
+      const q = new URL(w.url).searchParams;
+      return q.get('txtBeginDate') <= r.day && q.get('txtEndDate') >= r.day;
+    });
+    if (receipts.length !== 1 || !(Date.parse(receipts[0].knownAt) <= cutoff))
+      throw Error('参考价原回执未到或不唯一');
+    rows.set(r.code + '/' + r.day, { pre: r.exchangeReferenceFen, receivedAt: receipts[0].knownAt });
+  }
+  return { rows, sourceDigest };
+}
+function businessLoop(root, { postCloseSZSEProof, evidenceCutoff = Date.now() } = {}) {
+  const bytes = fs.readFileSync(path.join(root, VALIDATION, REAL_INPUT));
+  const refs = postCloseSZSEProof === undefined ? null :
+    archivedSZSELimits(postCloseSZSEProof, bytes, evidenceCutoff);
+  const input = JSON.parse(bytes);
   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
   const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
   const syms = stocks.map(s => s.symbol);
@@ -144,13 +170,24 @@ function businessLoop(root) {
     const m = (legacy ? bySym : usable).get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
     return a > 0 && b > 0 ? b / a - 1 : null;
   }
-  function limitFor(code, i) {
-    const pre = bySym.get(code).get(dates[i - 1]);
-    return pre ? exactLimitPrices({ code, preClose: pre.close, st: false, asOf: dates[i] }) : null;
-  }
   // WB127/128 are immutable replay contracts. Re-run both on the same
   // bars and ledger. Never use a terminal liquidation as a fixed-horizon exit.
   function run(useSignal, liquidateAtEnd) {
+    const limitEvidence = refs && { postCloseOnly: true, verifiedAtOpen: false, eligibilityConfirmed: false,
+      sourceDigest: refs.sourceDigest, previousCloseProxyChecks: 0, corrected: [] };
+    function limitFor(code, i) {
+      const day = dates[i], prior = bySym.get(code).get(dates[i - 1]);
+      const ref = refs?.rows.get(code + '/' + day);
+      if (!ref) {
+        if (limitEvidence) limitEvidence.previousCloseProxyChecks++;
+        return prior ? exactLimitPrices({ code, preClose: prior.close, st: false, asOf: day }) : null;
+      }
+      const limits = exactLimitPrices({ code, preClose: ref.pre / 100, st: false, asOf: day });
+      if (limits.status !== 'ok') throw Error('事后参考价缺少适用限价规则');
+      limitEvidence.corrected.push({ code, day, prior: priceToTickCents(prior.close), ...ref,
+        upper: limits.limitUpCents, lower: limits.limitDownCents });
+      return limits;
+    }
     const ledger = createPaperOrderLedger({ initialCash, feeBps, sellTaxBps, lotSize });
     const pending = new Map(), constraints = [], constraintChecks = [], reviews = [], equity = [], signals = [];
     const check = (code, day, side, name, passed, reason) => {
@@ -254,6 +291,7 @@ function businessLoop(root) {
     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
     return {
       useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
+      ...(limitEvidence ? { limitEvidence } : {}),
       exitPolicy: liquidateAtEnd ? 'legacy-end-of-archive' : 'full-sessions-only',
       earlyExitCount: reviews.filter(t => t.holdDays < holdDays).length,
       openAtEnd: [...pending].map(([code, p]) => ({ code, buyDay: p.buyDay, shares: p.shares,
@@ -354,15 +392,16 @@ function distillationLoop(root, business) {
   const base = resolveRoot(root);
   const inRepo = path.join(base, 'V6_BO', 'src', 'core');
   const coreDir = fs.existsSync(inRepo) ? inRepo : path.join(base, 'src', 'core');
+  const references = require('./strategy-family-menu.cjs').strategyFamilyMenu(base);
   const families = Object.entries(FAMILY_MODULES).map(([id, mods]) => ({
-    id, mode: 'reuse-existing-module', modules: mods,
+    id, mode: 'reuse-existing-module', modules: mods, research: references[id],
     archives: mods.map(m => ({ file: 'V6_BO/src/core/' + m, exists: fs.existsSync(path.join(coreDir, m)),
       sha256: fs.existsSync(path.join(coreDir, m)) ? crypto.createHash('sha256').update(fs.readFileSync(path.join(coreDir, m))).digest('hex') : null })),
     formallyPromoted: false,
   }));
   const packFactors = Array.isArray(pack.factors) ? pack.factors : [];
   const groups = ['A 大盘环境', 'B 板块与联动', 'C 个股趋势动量', 'D 量价与执行信号', 'E 反转与趋势衰减', 'F 风险和流动性', 'G 新闻事件与基本面', 'H 组合/净化状态'];
-  const candidates = groups.map((g, i) => ({ group: g, candidateCount: 8, existingPackFactors: packFactors.slice(i * 3, i * 3 + 3).map(f => f.id), mode: 'research-catalog-reuse' }));
+  const candidates = factorMenuCatalog(groups, packFactors);
   return {
     sourceTaskbook: '12月23日《绯曜FAYO全系统工程质量、攻防智能、底层架构与业务闭环统一优化总任务书》第四章（16 策略家族 + 64 项因子/状态候选）',
     familyCount: families.length, families,
@@ -382,6 +421,61 @@ function distillationLoop(root, business) {
 // ---------------------------------------------------------------------------
 // 四、内部自主学习 / 每日学习日报 / 因子净化 / 衰减淘汰 / 策略动态评价 / 影子权重与回滚
 // ---------------------------------------------------------------------------
+// The historical daily simulation has its own immutable lineage. Never put its
+// reconstructed inspections in the original shadow archive or refund an
+// inspected trial because its approval or its registration cannot be verified.
+function shadowArchiveEvidence(root, dates) {
+  const { persistentRecords, trialWindow } = require('./wb129-learning-ledger.cjs');
+  const digest = data => crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex');
+  const packHash = digest(pack);
+  const source = persistentRecords({ root, packHash, lastRealDay: dates.at(-1) });
+  const { budget, files } = trialWindow(source.trialArchives, dates, packHash);
+  const reviews = new Map(source.promotionReviews.map(x => [x.file, x.review]));
+  const seeds = new Map(source.preregistrations.filter(x => x.verified).map(x => [x.record.fingerprint, x]));
+  const inspected = source.trialArchives.filter(({ report: r }) =>
+    r.schemaVersion === 1 && r.shadowOnly === true && r.trialAudit?.status === 'consumed');
+  const linked = [];
+  for (const { file, report: r } of inspected) {
+    const a = r.trialAudit, p = r.preregistration, v = reviews.get(file);
+    const seed = seeds.get(p?.registrationFingerprint), s = seed?.record;
+    // These are cross-references to a seed, not re-verification of unavailable
+    // feature bodies, proof of statistical independence, or human approval.
+    if (!s || !v || s.packFingerprint !== r.packFingerprint || !dates.includes(r.lastObservationDay) ||
+        p.status !== 'candidate-committed-before-new-signal' || p.status !== v.preregistrationStatus ||
+        p.canTrade !== false || p.productionWeightsChanged !== false ||
+        p.registeredAt !== s.registeredAt || p.recordedAt !== s.recordedAt ||
+        p.frozenPrefixDays !== s.frozenPrefixFingerprints.length ||
+        p.holdoutFirstDay !== a.firstHoldoutDay || v.holdoutFirstDay !== a.firstHoldoutDay ||
+        v.holdoutLastDay !== a.lastHoldoutDay || v.trialStatus !== a.status ||
+        !(s.recordedAt < Date.parse(a.firstHoldoutDay + 'T00:00:00+08:00')) ||
+        a.previousAcceptedFingerprint !== s.parentAcceptedFingerprint ||
+        a.previousTrialFingerprint !== s.parentTrialFingerprint ||
+        !r.trainingEnd || digest(s.factorIds) !== digest(r.factorIds ?? null) ||
+        digest(s.candidateWeights) !== digest(r.proposedShadowWeights ?? null) ||
+        a.candidateFingerprint !== digest({ factorIds: s.factorIds, oldWeights: s.acceptedWeights,
+          proposal: s.candidateWeights, trainingEnd: r.trainingEnd }) ||
+        v.originalShadowOutcome !== (r.status === 'shadow-updated' ? 'shadow-updated' : 'shadow-unchanged')) continue;
+    linked.push({ file, registration: seed.file, day: r.lastObservationDay,
+      reportFingerprint: r.fingerprint, shadowOutcome: v.originalShadowOutcome });
+  }
+  // Even an expired excess must stay visible on replay. The original global
+  // validator checks lineage and charges legacy summaries conservatively.
+  const charged = source.trialArchives.filter(({ report: r }) => r.trialAudit?.status === 'consumed' ||
+    (!r.trialAudit && ['shadow-updated', 'shadow-retained', 'paused-market-shock'].includes(r.status)));
+  const slots = new Map(dates.map((d,i) => [d,i]));
+  const days = charged.map(a => slots.get(a.report.lastObservationDay)).filter(Number.isInteger).sort((a,b) => a-b);
+  const exceeded = days.some((d,i) => i >= MAX_TRIALS && d - days[i - MAX_TRIALS] < WINDOW_DAYS);
+  const windowCheck = budget.archiveEvidence === 'sealed-native-verified' && budget.windowHistoryComplete &&
+    days.length === budget.allTimeTrialCount && days.length === inspected.length && days.length > 0 &&
+    !exceeded && budget.usedTrials <= MAX_TRIALS;
+  return { trialBudget: { ...budget, windowDays: WINDOW_DAYS, basis: 'historical-calendar-only' },
+    activity: { archivePaths: files, persistentTrialRecords: inspected.length,
+      persistedTrialDays: new Set(inspected.map(x => x.report.lastObservationDay)).size,
+      verifiedSeedMetadata: seeds.size, linkedShadowDecisions: linked,
+      independentTrialsCertified: budget.independenceCertified, windowCheck,
+      rollbackReceiptPaths: source.rollbackReceipts.map(x => x.file) } };
+}
+
 function learningLoop(root, foundation, business) {
   const input = readJson(root, REAL_INPUT);
   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
@@ -421,7 +515,12 @@ function learningLoop(root, foundation, business) {
   // WB-128 缺陷3修复：按历史当日可知数据逐日真实学习，不复用同一份健康结果。
   const learning = VERIFY.dailyLearning(resolveRoot(root), dates, syms, bySym, split, factorIds);
   const health = learning.dailyReport.at(-1).health;
-  const budget = assessGlobalTrialBudget([], dates, crypto.createHash('sha256').update(JSON.stringify(pack)).digest('hex'));
+  const { trialBudget, activity } = shadowArchiveEvidence(resolveRoot(root), dates);
+  const inspected = new Set(learning.trialLedger.entries.filter(r => r.trialAudit?.status === 'consumed')
+    .map(r => r.fingerprint));
+  activity.replayReportDays = learning.dailyReport.length;
+  activity.replayInspectionDays = learning.dailyReport.filter(r => r.shadowTrial.inspectedTrial === true &&
+    inspected.has(r.shadowTrial.realTrialRecord)).length;
 
   const observedByHorizon = HORIZONS.map((h, i) => ({
     tradingDays: h, observed: forward.records.reduce((n, r) => n + (r.windows[i].status === 'observed' ? 1 : 0), 0),
@@ -445,16 +544,16 @@ function learningLoop(root, foundation, business) {
     strategyEvaluation: { candidate: { realizedPnl: business.candidate.realizedPnl, maxDrawdownPct: business.candidate.maxDrawdownPct, winRate: business.candidate.winRate, executionRate: business.candidate.executionRate },
       ablation: business.independentGain, descriptiveOnly: true },
     shadowWeight: { proposals: 0, promoted: 0, productionWeightsChanged: false,
-      trialBudget: { maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS, usedTrials: budget.usedTrials,
-        remainingTrials: budget.remainingTrials, status: budget.status, archiveEvidence: budget.archiveEvidence },
-      rollback: { available: true, pointer: learning.versionChainHead, changedFiles: [] } },
+      trialBudget, activity,
+      rollback: { available: learning.rollbackAvailable, basis: 'historical-replay-only',
+        pointer: learning.versionChainHead, changedFiles: [] } },
     dailyLearning: learning,
     dailyReport: learning.dailyReport.map(r => ({ day: r.day, asOfKnownData: r.asOfKnownData,
       noFutureData: r.noFutureData, inputQuality: r.health, shadowTrial: r.shadowTrial,
       purification: r.purification, patternChanges: r.patternChanges, version: r.version.versionId,
       productionWeightsChanged: r.version.productionWeightsChanged })),
     dailyReportDays: learning.days,
-    declaration: '真实冻结信号→等真实交易日标签成熟→按当日可知前缀逐日真实学习/评价/净化/影子试验→版本链留痕与审批→不晋级→可回退；断外网仍可从已存冻结档运行，不依赖外部大模型，未经验证不改正式策略权重。',
+    declaration: '历史冻结信号和成熟标签逐日回放，回放的检查、预算、版本和恢复与持久档案分列。独立前向和真实审批须另证。未改正式策略权重。',
   };
 }
 
@@ -1274,22 +1373,31 @@ const SUBSTANCE_SPECS = Object.freeze([
     object: '逐日成熟标签、真实预注册、独立影子试验、试验预算、批准拒绝、版本留痕与真实 T+1/3/5/10/20 及 1/5/20/60 原期限',
     source: '《统一最终执行书》第二节第3项「assessGlobalTrialBudget([],…) 每天传空试验记录，仅有budget.status即累加shadowTrialDays，proposals=0、promoted=0、forwardLabelsMatured=0…改为原自动盘后队列…使用持久原试验记录，原6次/90个独立信号日不可绕过」；第三节阶段⑥',
     predicate: '使用持久原试验记录而非空数组；逐日真实成熟标签、真实预注册、独立影子试验与审批留账；6 次/90 独立信号日预算不被绕过',
-    resultSource: 'VERIFY.dailyLearning() 逐日真实报告中的 shadowTrial/strategyEvaluation 实际字段 + 执行书第二节第3项原条件',
+    resultSource: 'VERIFY.dailyLearning() 历史日报 + WB-129 persistentRecords / trialWindow 原档、时钟、预算、注册与审阅关联',
     conditions: (p, mk) => {
       const reports = p.v.dailyLearning.dailyReport;
+      const { activity: a, trialBudget: b } = p.learning.shadowWeight;
+      const matured = reports.filter(r => r.strategyEvaluation?.forwardLabelsMatured > 0);
+      const decisions = a.linkedShadowDecisions;
       return [
         mk('真实成熟标签/预注册/独立影子试验与审批逐日留账', 'original-consumer',
-          { forwardLabelsMatured: reports.reduce((n, r) => n + (r.strategyEvaluation?.forwardLabelsMatured ?? 0), 0),
-            proposals: reports.reduce((n, r) => n + (r.shadowTrial?.proposals ?? 0), 0),
-            promoted: reports.reduce((n, r) => n + (r.shadowTrial?.promoted ?? 0), 0),
-            persistentTrialRecords: null, preregistrationReceipts: null, approvalDecisions: null },
-          '持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账', reports.reduce((n, r) => n + (r.strategyEvaluation?.forwardLabelsMatured ?? 0), 0) > 0 && reports.reduce((n, r) => n + (r.shadowTrial?.proposals ?? 0), 0) > 0 && p.receipts.preregistration > 0,
+          { replayForwardLabelsMatured: matured.reduce((n,r) => n + r.strategyEvaluation.forwardLabelsMatured, 0),
+            replayProposals: reports.reduce((n,r) => n + (r.shadowTrial?.proposals ?? 0), 0),
+            persistentTrialRecords: a.persistentTrialRecords, verifiedSeedMetadata: a.verifiedSeedMetadata,
+            linkedShadowDecisions: decisions, independentTrialsCertified: a.independentTrialsCertified },
+          '持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账',
+          a.independentTrialsCertified === true && a.windowCheck && decisions.length > 0 &&
+            decisions.length === a.persistentTrialRecords &&
+            decisions.every(x => matured.some(r => r.day === x.day && r.shadowTrial.proposals > 0)),
           [SUBSTANCE_EVIDENCE.wb128Evidence]),
         mk('原 1/3/5/10/20 与 1/5/20/60 期限真实成熟标签与试验预算', 'runtime-computation',
           { horizons: p.v.nextSessionReview.horizons, forwardHorizons: p.learning.forwardObservation.horizons,
-            budget: p.v.dailyLearning.budget, shadowTrialDays: p.v.dailyLearning.shadowTrialDays,
-            approvedPromotions: p.v.dailyLearning.approvedPromotions },
-          '两套原期限各自真实成熟标签且不绕过 6 次/90 独立信号日预算', p.v.nextSessionReview.horizonStats.every(h => h.observed > 0) && p.learning.forwardObservation.observedByHorizon.every(h => h.observed > 0) && reports.filter(r => (r.strategyEvaluation?.forwardLabelsMatured ?? 0) > 0).length === 109,
+            budget: b, archivePaths: a.archivePaths, replayReportDays: a.replayReportDays,
+            replayInspectionDays: a.replayInspectionDays, shadowTrialDays: a.persistedTrialDays,
+            historicalWindowChecked: a.windowCheck },
+          '两套原期限各自真实成熟标签且不绕过 6 次/90 独立信号日预算',
+          a.windowCheck && p.v.nextSessionReview.horizonStats.every(h => h.observed > 0) &&
+            p.learning.forwardObservation.observedByHorizon.every(h => h.observed > 0) && matured.length === 109,
           [SUBSTANCE_EVIDENCE.realInput, SUBSTANCE_EVIDENCE.wb128Evidence]),
       ];
     },
@@ -2062,6 +2170,116 @@ function summary(root) {
 }
 
 module.exports = { ROUTE, resolveRoot, buildClosure, summary, paperReviewSummary, marketFoundation, businessLoop,
-  distillationLoop, learningLoop, architectureLoop, acceptanceLoop,
+  distillationLoop, learningLoop, shadowArchiveEvidence, architectureLoop, acceptanceLoop,
   PHASES, SUBSTANCE_SPECS, SUBSTANCE_KINDS, SUBSTANCE_STATUSES, SUBSTANCE_EVIDENCE,
   substanceProbes, substanceVerification };
+
+// 目录只给出对照入口。formula 是既有公式，component 仅是构件，均不代表本次已计算。
+// 同一实现或因子包可以关联多项，不能据此叠加权重或扩大独立样本。
+function factorMenuCatalog(groups, packFactors) {
+  const ma = 'strategy/historical-indicators.js#barsToIndicators';
+  const atr = 'strategy/open-source-research-signals.js#evaluateOpenSourceRules';
+  const pattern = 'strategy/a-share-patterns.js#detectPatterns';
+  const sector = 'strategy/daily-sector-strength.js#evaluateDailySectorStrength';
+  const relations = 'strategy/sector-relations.js#analyzeSectorRelations';
+  const features = 'strategy/model-features.js#featuresAt';
+  const volume = 'strategy/volume-process-research.js#evaluateVolumeProcess';
+  const publicFeatures = 'strategy/public-factor-features.js#featureObservation';
+  const pathRisk = 'core/ohlc-volatility-research.js#ohlcVolatilityResearch';
+  const financial = 'core/public-stock-financials.js#financialFeatures';
+  const issuer = 'strategy/issuer-event-linkage.js#linkIssuerEvents';
+  const portfolio = 'core/advanced-portfolio-evidence.js#';
+  const evidence = 'core/wb129-research-evidence.cjs#';
+  const menu = [
+    [
+      ['指数均线标准化斜率', ma, '均线输入，须固定指数口径、窗口及斜率分母'],
+      ['指数区间净收益与ATR之比', atr, '复用真实波幅，指数区间收益须另行同单位对齐'],
+      ['市场MA20与MA50上方占比', pattern, '个股均线条件，不代替全市场逐日名册和分母', 'market_breadth'],
+      ['涨跌平家数与变化率', 'core/market-breadth-daily.js#projectBreadthDay', '逐日实测家数，变化率另需可比名册', 'market_breadth'],
+      ['涨停、跌停与炸板压力', 'core/limit-review-pool.js#buildLimitReviewPool', '板池证据，各类覆盖及分母分列', 'seal_quality reopen_reseal'],
+      ['沪深实报金额相对历史中位数', 'core/market-breadth.js#turnoverSample', '只取实报样本，全量覆盖、历史分母与阈值授权另核'],
+      ['等权与市值加权收益差', 'core/research-sector-structure.js#indexContribution', '等权及权重贡献，须另证当日市值权重'],
+      ['尾部亏损占比与波动阶段', 'core/observed-market-regime.js#classifyObservedMarket', '环境分类不提供完整尾损分布', 'sentiment_cycle'],
+    ],
+    [
+      ['板块超额收益', sector, '同日板块收益减市场收益 relativeToMarketPct', 'sector_heat', 'formula'],
+      ['板块上涨宽度', sector, '同口径成分上涨比例 upPct', 'sector_heat', 'formula'],
+      ['板块均线扩散率', sector, '复用成员覆盖门槛，另需当时成员的完整均线序列'],
+      ['板块成交额历史对比', relations, '仅实报同币种 amountCny，历史比较另需口径连续'],
+      ['领涨集中度与参与广度', sector, '前二正涨幅占比及上涨宽度，非资金贡献', 'leader_strength', 'formula'],
+      ['板块轮动排名变化', 'strategy/sector-rotation-history.js#evaluateSectorRotation', '轮动历史，必须使用同期分类及可比截面'],
+      ['去重成分后的板块领先滞后', relations, '同期相关不证明先后，另需历史同月、去重成分与样本外验证'],
+      ['个股相对板块强度残差', relations, '可借鉴市场残差法，板块间残差相关不能充当个股残差'],
+    ],
+    [
+      ['20日剔除末5日动量', 'core/total-taskbook-closure-runtime.cjs#businessLoop', '开盘决策使用上一完整交易日为基准，取 i-6 与 i-21', '', 'formula'],
+      ['60日剔除末5日动量', features, 'momentum60Skip5，与 momentumSplit(60,5) 同源', '', 'formula'],
+      ['短中动量差', features, 'return5 与 return20 是输入，期限差不能再算独立收益'],
+      ['动量加速度', features, '同口径动量的时间变化，须与期限差区分'],
+      ['多均线斜率与收敛', ma, '分列多窗口均线，离散度需价格或ATR归一'],
+      ['前高与突破位距离', pattern, '此前20日最高价，突破布尔值不是连续距离'],
+      ['完整连阳天数及累计涨幅', pattern, '三阳形态不是任意连阳计数，阳线与收涨分开'],
+      ['同日RPS与板块内排名', 'strategy/sector-cohort-rps.js#evaluateSectorCohortRps', '队列内排名，不能外推全市场'],
+    ],
+    [
+      ['实报日量相对前期均量', volume, 'relativeVolume20 前20完整日均量，不含当日', '', 'formula'],
+      ['同刻成交额相对历史', volume, 'sameTime.cumulativeAmountRatio，须实报人民币及相同完成分钟', '', 'formula'],
+      ['换手率历史对比', volume, 'turnover20 依赖逐日有效流通股本'],
+      ['量能与收益相关', publicFeatures, 'qlib_cord20 是相关构件，异常时点与秩相关另核'],
+      ['日内收盘位置', features, '非零波幅时 (closeLocation+1)/2，零波幅须未知'],
+      ['缩量回踩及量价恢复', volume, 'pullback_contraction 与 breakout_retest_hold 仍需后续确认'],
+      ['隔夜与盘内收益分解', pathRisk, '分段波动分解，完整日收盘后可用，非盘前已知收益'],
+      ['主动方向及盘口承接', 'core/deep-research-evidence.js#buildDepthResearch', '仅有权真实逐笔和盘口原件，缺方向不推断'],
+    ],
+    [
+      ['5日负收益反转', features, 'return5 需反号，和近端动量同源，不触发逆势买入'],
+      ['20日负收益反转', features, 'return20 需反号，和中期收益同源'],
+      ['收盘距区间高低与平台', 'strategy/quality-volume-reversal-research.js#evaluateQualityMomentumResearch', '区间位置构件，平台边界须事前固定'],
+      ['回撤恢复速度', pathRisk, '水下时长不等同恢复速度，未修复不可视为已恢复'],
+      ['前高突破失败率', volume, 'false_breakout 是事件，频率另需成熟突破分母'],
+      ['高成交额弱收盘背离', volume, '金额窗口须与弱收盘对齐，放量滞涨不能代替实报金额'],
+      ['涨跌日收益与量能不对称', volume, 'upDownVolume20 分组量，另需同组收益'],
+      ['RSI、ADX与MACD联合状态', ma, 'RSI和MACD同族，未据此补造ADX或叠加得分'],
+    ],
+    [
+      ['ATR相对价格', atr, 'atrPct14 与 atrPct22 均按收盘价归一', 'low_volatility', 'formula'],
+      ['20日与60日实现波动', features, 'volatility20 仅覆盖20日，60日须同收益与年化口径', 'low_volatility'],
+      ['下行波动', 'core/research-risk-adjusted-strength.js#riskAdjustedStrength', 'downsideDeviation 以全窗为分母，对负部取均方根', '', 'formula'],
+      ['滚动峰值回撤', pathRisk, '窗口内 pathRisk.maxDrawdownPct', '', 'formula'],
+      ['Amihud非流动性', publicFeatures, 'amihud_illiq20_rmb 要求真实金额，不能充当成交冲击成本', '', 'formula'],
+      ['最大跳空损失与跌停频率', 'core/overnight-gap-risk-evaluation.js#evaluateOvernightGapRisk', '跳空诊断另需除息核验、历史跌停状态和完整样本'],
+      ['退市、ST、停牌、新股及限价适用性', 'core/wb129-pit-security-identity.cjs#verifyDailyLifecycle', '逐日状态证据，另核证券身份及适用交易规则'],
+      ['成交容量与预计滑点', portfolio + 'capacityScenarios', '仅作容量情景，缺真实成交及执行回执不确认滑点'],
+    ],
+    [
+      ['业绩变动与披露修正', financial, '利润增长变化，修正另需原文、版本和首次公开时钟'],
+      ['盈利质量与现金利润匹配', financial, 'operatingCashToProfit 同报告期核对，非正利润不机械排序', 'cashflow_quality'],
+      ['盈利及估值变化', financial, 'basicEps 等财务输入，PE、ROE变化另需同期可知数据', 'roe_quality valuation_safety'],
+      ['回购及增减持进度', issuer, '事件线索须核公告正文及实际数量，计划不等于实施'],
+      ['订单、重组及控制权公告阶段', issuer, '主体及公告关联不能代替正式阶段确认'],
+      ['机构与龙虎榜披露', 'core/lhb-evidence.js#groupLhbSeats', '按真实席位聚合，另核首次可知时间及机构身份'],
+      ['风险公告、监管、诉讼、质押与解禁', 'core/security-lifecycle-evidence.js#readSecurityLifecycleEvidence', '质押与解禁等标题线索，不能确认全类风险或生效状态'],
+      ['重复消息与修订衰减', 'core/research-announcement-chain.js#createAnnouncementChain', '版本链用于去重，另需首次可知时钟与衰减口径'],
+    ],
+    [
+      ['单票、行业与主题集中度', portfolio + 'tailRisk', '按有效账户权重及分类核贡献，不用重叠主题重复计仓'],
+      ['目标波动与现金风险预算', portfolio + 'previewPlanBatch', '现金和联合预算预览，不自动设定目标波动'],
+      ['持仓相关与同质暴露', portfolio + 'tailRisk', '同窗相关及聚类，仅作暴露诊断', '', 'formula'],
+      ['组合尾部风险与压力', portfolio + 'tailRisk', 'historicalVaR 与 historicalES 要求足量尾部样本，仅诊断', '', 'formula'],
+      ['扣费滑点后的可成交增量', evidence + 'ablationNetGain', '历史纸面差值不是实际成交，另需核价、滑点及回执'],
+      ['成熟期RankIC、ICIR及有效率', evidence + 'dailyCrossSectionRankIC', '按同日成熟截面统计，需并列原始分母与缺失'],
+      ['因子相关、残差IC及消融', evidence + 'residualICStudy', '残差诊断与同窗消融、相关性并列，不能单独晋级'],
+      ['分布漂移、连亏与冷却', 'core/factor-health.js#evaluateFactorHealth', '漂移诊断，另核损失序列及冷却日志'],
+    ],
+  ];
+  const available = new Set(packFactors.map(f => f.id));
+  return groups.map((group, index) => {
+    const entries = menu[index].map(([name, source, scope, packIds = '', coverage = 'component'], i) => ({
+      position: i + 1, name, source: 'V6_BO/src/' + source, scope, coverage,
+      relatedPackFactors: packIds.split(' ').filter(id => id && available.has(id)),
+      evaluated: false, formallyPromoted: false,
+    }));
+    return { group, candidateCount: entries.length, entries,
+      existingPackFactors: [...new Set(entries.flatMap(e => e.relatedPackFactors))], mode: 'research-catalog-reuse' };
+  });
+}

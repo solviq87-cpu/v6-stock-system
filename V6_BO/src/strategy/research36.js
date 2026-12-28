@@ -110,6 +110,43 @@ function proofProblem(p,r,code,asOf){
     r.unit==='minutes'&&v<0)return '数值超出字段定义范围';
  return null;
 }
+// Formula inputs only. This calculation cannot establish receipt times,
+// issue a signal, or substitute for technicalFeatures and proofProblem.
+function dailyPatterns(bars){
+ const values={};
+ if(bars.length>=21){
+  const width=rows=>{const mean=rows.reduce((n,b)=>n+b.close,0)/rows.length;return 4*Math.sqrt(rows.reduce((n,b)=>n+(b.close-mean)**2,0)/rows.length)/mean;};
+  const previous=width(bars.slice(-21,-1)),current=width(bars.slice(-20));
+  if(previous>0&&finite(current/previous))values.bandWidthRatio=current/previous;
+ }
+ if(bars.length>=36){
+  let breakout=-1,level=null;
+  for(let i=bars.length-11;i<bars.length-1;i++){
+   const high=Math.max(...bars.slice(i-20,i).map(b=>b.high));
+   if(bars[i].close>high){breakout=i;level=high;}
+  }
+  const retest=breakout>=0?bars.slice(breakout+1,-1):[];
+  values.priorBreakoutRetestHeld=(retest.length>0&&retest.some(b=>b.low<=level)&&retest.every(b=>b.close>=level));
+ }
+ return values;
+}
+function dailyValues(bars){
+ if(bars.length<27)return {};
+ const ind=barsToIndicators(bars),prev=barsToIndicators(bars.slice(0,-1));if(!ind.valid||!prev.valid)return {};
+ const last=bars.at(-1),before=bars.at(-2),ratio=(a,b)=>finite(a)&&finite(b)&&b>0?a/b:null;
+ const previous=bars.slice(0,-1),closes=bars.slice(-20).map(b=>b.close);
+ const mean=closes.reduce((a,b)=>a+b,0)/closes.length;
+ const sd=Math.sqrt(closes.reduce((a,b)=>a+(b-mean)**2,0)/closes.length);
+ const values={ma5Over10:ratio(ind.ma5,ind.ma10),ma10Over20:ratio(ind.ma10,ind.ma20),closeOver20:ratio(last.close,ind.ma20),closeOver10:ratio(last.close,ind.ma10),
+  closeOverPrior20High:ratio(last.close,Math.max(...previous.slice(-20).map(b=>b.high))),
+  closeOverPrior60High:bars.length>=61?ratio(last.close,Math.max(...previous.slice(-60).map(b=>b.high))):null,
+  closeOverPrior5High:ratio(last.close,Math.max(...previous.slice(-5).map(b=>b.high))),closeOverPriorHigh:ratio(last.close,before.high),
+  volumeRatio:ind.volumeRatio,macdHist:ind.macd.hist,priorMacdHist:prev.macd.hist,closeOverUpperBand:ratio(last.close,mean+2*sd),
+  dailyReturnPct:(last.close/before.close-1)*100,priorDailyReturnPct:(before.close/bars.at(-3).close-1)*100,rsi14:ind.rsi14,
+  closeLocation:last.high>last.low?(last.close-last.low)/(last.high-last.low):null,
+  drawdown20Pct:(last.close/Math.max(...closes)-1)*100};
+ return {...values,...dailyPatterns(bars)};
+}
 // Technical features use only completed, causally available daily bars. No source
 // time is invented from the evaluation clock or from the batch receive time.
 function technicalFeatures(stock,asOf){
@@ -136,23 +173,11 @@ function technicalFeatures(stock,asOf){
   prior=b.date;
  }
  if(new Set(bars.map(b=>b.source)).size!==1)return {};
- const ind=barsToIndicators(bars),prev=barsToIndicators(bars.slice(0,-1));if(!ind.valid||!prev.valid)return {};
- const last=bars.at(-1),before=bars.at(-2),ratio=(a,b)=>finite(a)&&finite(b)&&b>0?a/b:null;
- const previous=bars.slice(0,-1),closes=bars.slice(-20).map(b=>b.close);
- const mean=closes.reduce((a,b)=>a+b,0)/closes.length;
- const sd=Math.sqrt(closes.reduce((a,b)=>a+(b-mean)**2,0)/closes.length);
- const values={ma5Over10:ratio(ind.ma5,ind.ma10),ma10Over20:ratio(ind.ma10,ind.ma20),closeOver20:ratio(last.close,ind.ma20),closeOver10:ratio(last.close,ind.ma10),
-  closeOverPrior20High:ratio(last.close,Math.max(...previous.slice(-20).map(b=>b.high))),
-  closeOverPrior60High:bars.length>=61?ratio(last.close,Math.max(...previous.slice(-60).map(b=>b.high))):null,
-  closeOverPrior5High:ratio(last.close,Math.max(...previous.slice(-5).map(b=>b.high))),closeOverPriorHigh:ratio(last.close,before.high),
-  volumeRatio:ind.volumeRatio,macdHist:ind.macd.hist,priorMacdHist:prev.macd.hist,closeOverUpperBand:ratio(last.close,mean+2*sd),
-  dailyReturnPct:(last.close/before.close-1)*100,priorDailyReturnPct:(before.close/bars.at(-3).close-1)*100,rsi14:ind.rsi14,
-  closeLocation:last.high>last.low?(last.close-last.low)/(last.high-last.low):null,
-  drawdown20Pct:(last.close/Math.max(...closes)-1)*100};
+ const values=dailyValues(bars),last=bars.at(-1);
  const definitions=new Map(catalog.strategies.flatMap(s=>s.rules.map(r=>[r.field,r]))),out={};
  const proof={code:stock.code,source:last.source,evidenceId:'daily-prefix:'+hash(bars),observedAt:last.observedAt,
   availableAt:Math.max(...bars.map(b=>b.availableAt)),recordedAt:Math.max(...bars.map(b=>b.recordedAt))};
- for(const [field,value] of Object.entries(values))if(finite(value))out[field]={...proof,value,unit:definitions.get(field).unit};
+ for(const [field,value] of Object.entries(values))if(finite(value)||typeof value==='boolean')out[field]={...proof,value,unit:definitions.get(field).unit};
  return out;
 }
 function evaluateResearch36({stock,asOf,config={}}={}){
@@ -403,4 +428,4 @@ function compareResearch36(input={}){
  const definitions=[...settings(input.config||{}),{id:NATIVE_REVERSAL,family:'reversal-confirmation',rules:[]}];
  return compareResearchFamilies(input,definitions,backtestResearch36);
 }
-module.exports={getCatalog,settings,technicalFeatures,declaredProofProblem,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};
+module.exports={dailyPatterns,dailyValues,accepts,getCatalog,settings,technicalFeatures,declaredProofProblem,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};

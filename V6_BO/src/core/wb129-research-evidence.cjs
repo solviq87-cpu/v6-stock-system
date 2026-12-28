@@ -16,6 +16,7 @@ const crypto = require('node:crypto');
 const CLOSURE = require('./total-taskbook-closure-runtime.cjs');
 const VERIFY = require('./taskbook-real-verification-runtime.cjs');
 const { barOwnersMatch } = require('../strategy/kline-bar-validation');
+const {validPublication} = require('./corporate-actions');
 const RED = require('./factor-redundancy.js');
 const MARG = require('./factor-marginal-contribution.js');
 const STATS = require('./evolution-research-statistics.js');
@@ -234,15 +235,31 @@ function dailyCrossSectionRankIC(frame, factorIds, { minRows = inferMinimumPairR
     declaration: '逐日同批截面 RankIC 只以真实成熟标签为分母；缺 IC 不补 0、样本不足不当中性、不使用第三方固定窗口数或演示默认阈值' };
 }
 
+// Use the same matured prefix for fitting, registration and each rolling fold.
+// VERIFY.replayBarUsable checks the underlying archive. Also bind each IC
+// to its declared target and to the fold close when consuming cached panels.
+function matureTrainingRows(daily, id, horizon, split) {
+  const days = daily.byFactor[id][horizon].days;
+  if (!Number.isSafeInteger(horizon) || horizon <= 0 || !Number.isSafeInteger(split) ||
+      split < 1 || split > days.length) throw Error('因子训练切分日期或期限无效');
+  const cutoff = Date.parse(days[split - 1].day + 'T16:00:00+08:00');
+  return days.slice(0, Math.max(0, split - horizon)).filter((d, i) => {
+    if (d.status !== 'evaluated' || !finite(d.ic) || Math.abs(d.ic) > 1 ||
+        !validDay(d.day) || !validDay(d.targetDate) || d.targetDate !== days[i + horizon].day ||
+        d.targetDate <= d.day || !validPublication(d.labelKnownAt)) return false;
+    const at = Date.parse(d.labelKnownAt), latest = Date.parse(d.targetDate + 'T15:10:01+08:00');
+    return at >= Date.parse(d.targetDate + 'T15:00:00+08:00') && at <= Math.min(latest, cutoff);
+  });
+}
+
 // 训练折内拟合：方向、权重、指纹；留出不被窥视。
 function fitTrainingOnly(daily, factorIds, horizon, split, archiveSha256) {
   const fitDays = {};
   let orientation = {}, weights = {}, meanIC = {};
   // 标签跨度 purge/embargo：训练折最后 horizon 日的成熟标签跨入留出首日，不得参与拟合。
-  const purgedFromIndex = split - horizon;
+  const purgedFromIndex = Math.max(0, split - horizon);
   const ids = factorIds.filter(id => {
-    const days = daily.byFactor[id][horizon].days.slice(0, purgedFromIndex)
-      .filter(d => d.status === 'evaluated');
+    const days = matureTrainingRows(daily, id, horizon, split);
     fitDays[id] = days.map(d => d.day);
     meanIC[id] = mean(days.map(d => d.ic));
     return meanIC[id] !== null;
@@ -253,7 +270,7 @@ function fitTrainingOnly(daily, factorIds, horizon, split, archiveSha256) {
   const fingerprint = sha(JSON.stringify([archiveSha256, ids, horizon, split, orientation, weights, fitDays,
     PREREG.currentResearchCodeFingerprint()]));
   return { mode: 'training-fold-only-fit', horizonSessions: horizon, trainCutoffIndex: split,
-    purgedFromIndex, purgedTrainingDays: horizon, retainedFactorIds: ids, orientation, weights,
+    purgedFromIndex, purgedTrainingDays: split - purgedFromIndex, retainedFactorIds: ids, orientation, weights,
     trainingMeanIC: Object.fromEntries(ids.map(id => [id, round(meanIC[id])])),
     fitDays, fitDayCounts: Object.fromEntries(ids.map(id => [id, fitDays[id].length])),
     fingerprint, algorithmFingerprint: PREREG.currentResearchCodeFingerprint(),
@@ -292,6 +309,8 @@ function syntheticScores(rows, ids, orientation, weights) {
 
 // 去同义消融：原因子冗余模块（训练折）+ 抑制后合成 RankIC 对照。
 function redundancyAblation(frame, daily, fit, ids, horizon) {
+  if (fit.trainCutoffIndex !== frame.split || fit.horizonSessions !== horizon)
+    throw Error('因子净化与训练截止或期限不符');
   const trainPanels = frame.panels.slice(0, frame.split);
   const projected = [], excludedDays = [];
   for (const p of trainPanels) {
@@ -306,7 +325,7 @@ function redundancyAblation(frame, daily, fit, ids, horizon) {
   const requiredPairDays = RED.assessFactorRedundancy(projected, ids,
     Object.fromEntries(ids.map(id => [id, { reliable: false, meanIC: null }]))).requiredPairDays;
   const reliability = Object.fromEntries(ids.map(id => [id, {
-    reliable: (daily.byFactor[id][horizon].days.filter(d => d.status === 'evaluated' && d.day < frame.panels[frame.split].day).length >= requiredPairDays),
+    reliable: fit.fitDayCounts[id] >= requiredPairDays,
     meanIC: fit.trainingMeanIC[id] ?? null }]));
   const redundancy = RED.assessFactorRedundancy(projected, ids, reliability);
   const suppressed = redundancy.suppressedFactorIds;
@@ -403,7 +422,7 @@ function freezePreregistration(archives, frame, fit, daily, ids, horizon) {
     p.rows.map(r => [r.symbol, ids.map(id => r.values?.[id] ?? null), r.knownAt])])));
   const packFingerprint = sha(fs.readFileSync(path.join(archives.root, FILES.extendedPack)));
   const budget = BUDGET.assessGlobalTrialBudget([], dates, packFingerprint);
-  const trainICDays = daily.byFactor[ids[0]][horizon].days.filter(d => d.status === 'evaluated' && d.day < dates[split] && d.targetDate < dates[split]);
+  const trainICDays = matureTrainingRows(daily, ids[0], horizon, split);
   // 真实跨界标签如实登记并 purge，不隐藏、不补零。
   const labelBoundaryViolations = frame.panels.slice(0, split).filter(p => p.targetDates[horizon] && p.targetDates[horizon] >= dates[split]).map(p => p.day);
   const registration = { schemaVersion: 1, mode: 'wb129-frozen-prefix-preregistration-v1',
@@ -443,7 +462,7 @@ function rollingFolds(frame, daily, fit, ids, horizon) {
     if (!test.length) break;
     const trainPanels = frame.panels.slice(0, frame.split + start);
     const trainIC = ids.map(id => {
-      const days = daily.byFactor[id][horizon].days.filter(d => d.status === 'evaluated' && d.targetDate && d.targetDate < test[0].day);
+      const days = matureTrainingRows(daily, id, horizon, trainPanels.length);
       return mean(days.map(d => d.ic));
     });
     const orientation = Object.fromEntries(ids.map((id, i) => [id, trainIC[i] === null ? 1 : trainIC[i] < 0 ? -1 : 1]));

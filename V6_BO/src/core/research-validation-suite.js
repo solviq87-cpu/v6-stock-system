@@ -4,7 +4,7 @@ const {validateDataset}=require('./historical-validation');
 const {ledgerBacktest}=require('../strategy/research-v2-position-ledger-backtest');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const crypto=require('node:crypto');
-const {validateFeeSchedules}=require('./trading-fees');
+const {doubleCommission}=require('./research-commission-stress');
 function evaluateResearchSuite(data,{windows=3,testDays=20,gapDays=1,feeBps=8,slippageBps=10,sellTaxBps=5,topN=3,initialCash=100000,maxPositionPct=30,holdDays=2}={}){
  const provenance=validateDataset(data);
  assertUnadjustedExecutionPriceBasis(data);
@@ -27,13 +27,7 @@ function evaluateResearchSuite(data,{windows=3,testDays=20,gapDays=1,feeBps=8,sl
   stopLossPct:data.stopLossPct??null,drawdownAlertPct:data.drawdownAlertPct??null,
   maxDrawdownPausePct:data.maxDrawdownPausePct??null,maxDailyLossPausePct:data.maxDailyLossPausePct??null,
   maxParticipationPct:data.maxParticipationPct??null,minPriorTurnover:data.minPriorTurnover??null};
- validateFeeSchedules(context.feeSchedules);
- // With a dated schedule the ledger ignores the flat commission. Create a
- // separately named research scenario instead of silently omitting stress.
- // Keep the original effective dates, taxes, transfer charges and time gates.
- const stressedFees=context.feeSchedules?.map(row=>({...row,version:row.version+':research-commission-x2',
-  source:'derived-research-stress',feeBps:row.feeBps*2,minFee:row.minFee*2}))??null;
- if(stressedFees)try{validateFeeSchedules(stressedFees);}catch{throw Error('两倍佣金压力情景超出原费用配置范围，拒绝静默截断');}
+ const stressedFees=doubleCommission(context.feeSchedules);
  const options={stocks:data.stocks,source:data.source,feeBps,slippageBps,sellTaxBps,topN,initialCash,maxPositionPct,holdDays,...context};
  const folds=[];
  for(let k=0;k<windows;k++){

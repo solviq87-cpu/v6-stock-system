@@ -19,6 +19,8 @@ const { discoverCaptureGaps, createManifest, verifyCanonicalManifestLineage } = 
 const { captureRecoveryPlan } = require('./factor-daily-research-cycle.js');
 const { verifySeedRegistrationMetadata, SEED_MODE } = require('./factor-candidate-prereg.js');
 const { validateShadowReview, readShadowRollbackReceipt } = require('./shadow-rollback-executor.js');
+const { consistentReceipt } = require('./wb122-receipt');
+const { marketEvidenceAdverse } = require('./market-evidence-quality');
 const { barValid } = require('./learning-outcome-integrity.js');
 // WB128 运行时由另一代理独占修改（自主学习闭环 380–402），此处只读 require：
 // 若该文件正处于不可解析的中间态，回退到与 WB128 同构的逐日前缀投影（真实 bar 计算），
@@ -97,6 +99,13 @@ function loadContext(r) {
   const days = reports.map(x => x.day);
   const dates = input.tradeDates;
   const syms = input.stocks.map(s => s.symbol);
+  if (marketEvidenceAdverse(input, {historical:true}) ||
+      input.stocks.some(s => marketEvidenceAdverse(s, {historical:true}) ||
+        Object.hasOwn(s,'code') && s.code !== s.symbol))
+    throw Error('学习历史批次或证券存在失效或冲突证据');
+  if (!Number.isSafeInteger(input.splitDay) || input.splitDay < 0 ||
+      dates.length !== input.splitDay + days.length || days.some((d,i) => d !== dates[input.splitDay+i]))
+    throw Error('学习历史留出窗口与原日报日期不一致');
   if (input.provider !== PROVIDER || input.priceAdjustment?.mode !== 'unadjusted' ||
       input.priceAdjustment?.provider !== PROVIDER || !syms.length || new Set(syms).size !== syms.length ||
       input.stocks.some(s => !/^\d{6}$/.test(s.symbol) || s.provider !== PROVIDER ||
@@ -185,7 +194,8 @@ function availableAt(bar, day, asOf) {
       known: sourceClock(bar.knownAt), observed: sourceClock(bar.observedAt) };
     parsedClocks.set(bar, t);
   }
-  return t.known >= t.close && t.known <= t.observed && t.observed <= asOf ? t.observed : null;
+  return t.known >= t.close && t.known <= t.observed && t.observed <= asOf &&
+    consistentReceipt(bar, t.close, t.known, t.observed) ? t.observed : null;
 }
 function lastObservation(bySym, day) {
   const at = cutoff(day);
@@ -710,6 +720,10 @@ function buildDailyReport(ctx, n, prepared) {
   const decay = decayForDay(ctx, prepared.ic, day);
   const currentIC = prepared.ic.find(row => row.next === day);
   const capture = captureThrough(prepared.capture.gaps, day);
+  // This report diagnoses the inputs. It does not originate proposals.
+  // Archived trial consumption remains separate from proposals made here.
+  const shadowTrial = { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
+      realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected };
   return {
     day, completedAt: iso(h.nowMs), completedAtBasis: 'historical-diagnostic-clock',
     actualLearningCompletedAt: null, actualLearningSamples: null,
@@ -740,16 +754,17 @@ function buildDailyReport(ctx, n, prepared) {
     competition,
     factorDecay: decay,
     purification: { mode: 'shadow-only', retiredFormalFactors: 0, watchReasons: h.reasons,
-      shadowCandidatesMarked: h.reasons.length, formalWeightsChanged: false,
+      inputWarningCount: h.reasons.length,
+      affectedInputs: h.slim.filter(f => f.reasons.length).map(f => f.factorId),
+      shadowCandidatesMarked: shadowTrial.proposals, formalWeightsChanged: false,
       engine: MODULE.reliability + ' / ' + MODULE.health,
-      note: '仅标记影子候选与输入质量原因；无证据不写成坏因子、不补 0、不删除正式因子' },
+      note: '仅记录输入预警。候选数取本日报实际提议数。缺样本不补零，不删除正式因子。' },
     trialBudget: { engine: MODULE.budget, status: budget.status, usedTrials: budget.usedTrials,
       remainingTrials: budget.remainingTrials, maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS,
       windowStartDay: budget.windowStartDay, asOfDay: budget.asOfDay, allTimeTrialCount: budget.allTimeTrialCount,
       archiveEvidence: budget.archiveEvidence, independenceCertified: budget.independenceCertified,
       persistentArchives: files.length, emptyTrialRecordsNotCountedAsShadowTrialDays: budget.archiveEvidence === 'empty-input' },
-    shadowTrial: { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
-      realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected },
+    shadowTrial,
     approval: { approvedPromotions: 0, rejectedProposals: 0,
       rejectionReason: archive.promotionReviews.length ? '原影子回执仅供研究，正式晋级仍需负责人审批' : archive.reviewRefusal,
       requiresOriginalHumanApproval: true,
