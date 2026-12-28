@@ -14,6 +14,7 @@ const {freezeResearchEvidenceBundle,readResearchEvidenceBundle}=require('./resea
 const {advancePriceEventResearch,readPriceEventResearch}=require('./price-event-research-agent');
 const {scheduleStockResearchFollowup}=require('./stock-research-followups');
 const {buildDecisionReview}=require('./research-decision-review');
+const {workspacePriceReceipt}=require('./research-workspace-decision');
 function researchPaths(options){
  const base=path.dirname(options.observationRoot);
  return {evidenceRoot:options.evidenceRoot||path.join(base,'stock-research-evidence'),
@@ -179,7 +180,14 @@ async function observeStock(options,dependencies={}){
   sourceEvidence:rawEvidence,calendar:{status:'unavailable'},observation:null,memory:{status:'not-requested'},readiness:{blockers:['没有取得可归档的日K']},...flags};
  if(!rawEvidence)throw Error('可用历史缺少原始响应档案');
  const proof=history.provenance;
- if(options.provider&&options.provider!=='auto'&&options.provider!==history.provider||
+ // Validate before the store projects out the raw declarations. A mismatch
+ // may retain the original bytes but must never create a stock observation.
+ const captureReceipt=row=>workspacePriceReceipt(row,history.stock,history.retrievedAt);
+ if(history.source!==history.provider||!captureReceipt(history)||!captureReceipt(history.stock)||proof!=null&&!captureReceipt(proof)||
+  !Array.isArray(history.stock.bars)||history.stock.bars.some(b=>!b||!workspacePriceReceipt(
+    {...b,knownAt:b.knownAt??history.retrievedAt},history.stock,history.retrievedAt,{daily:true})||
+    b.provenance!=null&&!captureReceipt(b.provenance))||
+  options.provider&&options.provider!=='auto'&&options.provider!==history.provider||
   history.priceBasis!==undefined&&history.priceBasis!==history.stock.priceBasis||
   history.stock.code!==undefined&&history.stock.code!==options.symbol||
   proof?.rawHash!==undefined&&proof.rawHash!==history.rawHash||

@@ -123,9 +123,47 @@ const requestId=()=>globalThis.crypto?.randomUUID?.()||`fayo-${Date.now()}-${Mat
 export function originalBarsReceipt(run,reply){
  const {stock,observation:obs,history}=reply||{},bars=list(stock?.bars);
  const time=t=>Number.isSafeInteger(t)&&t>0&&t<=run.recordedAt;
- const days=new Map(bars.map(b=>[b.date,b]));
+ // This endpoint returns the immutable store projection, not a second
+ // research assessment. Its protocol carries explicit original-source
+ // fields even when the selected run predates those optional columns.
+ const fields=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>keys.includes(k));
+ const rawFields=['date','open','high','low','close','volume','amount','source','provider','priceBasis',
+  'knownAt','firstObservedAt','priceKnownAt','amountKnownAt','availableAt','complete','pct','suspended','tradable',
+  'isST','market','ipoNoLimit','corporateAction','limitUpPrice','limitReferencePrice','noPriceLimit','limitPct',
+  'statusKnownAt','corporateActionKnownAt','limitKnownAt','provenance','derivation'];
+ const daily=(b,i)=>{
+  if(!fields(b,rawFields)||typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||
+     !Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date||i>0&&b.date<=bars[i-1].date||
+     b.provider!==run.provider||b.source!==run.provider||b.priceBasis!==run.priceBasis||
+     !time(b.knownAt)||b.knownAt>obs.observedAt||b.firstObservedAt!==b.knownAt||
+     b.complete!=null&&b.complete!==true||b.availableAt!=null&&b.availableAt!==b.knownAt)return false;
+  const settled=Date.parse(b.date+'T15:10:00+08:00'),known=t=>time(t)&&t>=settled&&t<=b.knownAt;
+  const p=b.provenance;
+  if(p!=null&&(!fields(p,['symbol','code','source','provider','priceBasis','rawHash','sha256','endpoint','url','requestUrl',
+      'firstObservedAt','retrievedAt','sourceTimestamp','firstKnownAt','receivedAt','recordedAt','capturedAt','revisedAt'])||
+     ['source','provider'].some(k=>p[k]!=null&&p[k]!==run.provider)||['symbol','code'].some(k=>p[k]!=null&&p[k]!==run.symbol)||
+     p.priceBasis!=null&&p.priceBasis!==run.priceBasis||
+     ['firstObservedAt','retrievedAt','sourceTimestamp','firstKnownAt','receivedAt','recordedAt','capturedAt','revisedAt']
+       .some(k=>p[k]!=null&&(!time(p[k])||p[k]>obs.observedAt))))return false;
+  return known(b.priceKnownAt)&&(b.amount==null?b.amountKnownAt==null:
+    Number.isFinite(b.amount)&&b.amount>=0&&(b.amountKnownAt==null&&b.provider==='sina'||known(b.amountKnownAt)))&&
+    ['open','high','low','close'].every(k=>Number.isFinite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close)&&
+    b.low<=Math.min(b.open,b.close)&&Number.isSafeInteger(b.volume)&&b.volume>=0;
+ };
+ const days=new Map(bars.map(b=>[b?.date,b]));
  if(!validHash(run.observationHash)||run.observationHash!==obs?.observationHash||
-    reply.scope!=='archive-bars-only'||reply.asOf!==run.recordedAt||reply.canTrade!==false||reply.canNotify!==false||
+    !fields(reply,['schemaVersion','status','scope','asOf','stock','history','observation','observationLimits',
+      'researchOnly','canTrade','canNotify','verifiedLive','productionWeightsChanged','autoPromotion'])||
+    reply.schemaVersion!==1||reply.status!=='captured'||reply.scope!=='archive-bars-only'||
+    reply.asOf!==run.recordedAt||!time(run.recordedAt)||run.recordedAt>Date.now()||
+    reply.canTrade!==false||reply.canNotify!==false||reply.researchOnly!==true||reply.verifiedLive!==false||
+    reply.autoPromotion!==false||reply.productionWeightsChanged!==false||
+    !fields(obs,['revision','observationHash','observationCount','recordedAt','observedAt'])||obs.revision!==obs.observationCount||
+    !fields(stock,['symbol','name','source','provider','priceBasis','observedAt','bars'])||
+    !fields(history,['status','source','provider','priceBasis','retrievedAt','sourceTimestamp','archiveReadOnly','tradeDate'])||
+    history.status!=='stored-observation'||history.source!==run.provider||history.priceBasis!==run.priceBasis||
+    history.retrievedAt!==obs.observedAt||history.sourceTimestamp!==null||stock.source!==run.provider||
+    !['tencent','eastmoney','sina'].includes(run.provider)||!bars.every(daily)||
     stock?.symbol!==run.symbol||stock.provider!==run.provider||history?.provider!==run.provider||
     stock.priceBasis!=='unadjusted'||run.priceBasis!==stock.priceBasis||history.archiveReadOnly!==true||
     history.tradeDate!==run.tradeDate||bars.at(-1)?.date!==run.tradeDate||!bars.length||days.size!==bars.length||
@@ -134,7 +172,10 @@ export function originalBarsReceipt(run,reply){
     !list(run.bars).length||run.bars.at(-1).date!==run.tradeDate||
     run.bars.some((b,i)=>!days.has(b.date)||i>0&&b.date<=run.bars[i-1].date||
       !time(b.knownAt)||b.knownAt>run.asOf||!Number.isFinite(b.close)||b.close<=0||
-      ['open','high','low','close','volume','amount','knownAt'].some(k=>days.get(b.date)[k]!==b[k])))
+      ['open','high','low','close','volume','amount','knownAt'].some(k=>days.get(b.date)[k]!==b[k])||
+      ['source','provider','priceBasis','statusKnownAt','corporateActionKnownAt','limitKnownAt','suspended','isST',
+       'tradable','corporateAction','limitUpPrice','limitReferencePrice','limitPct','noPriceLimit']
+       .some(k=>Object.hasOwn(b,k)&&days.get(b.date)[k]!==b[k])))
   throw Error('观察版本、价格或可知时间与原研究不符');
  return {revision:obs.revision,count:run.bars.length,recordedAt:obs.recordedAt,last:bars.at(-1)};
 }
