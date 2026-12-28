@@ -62,6 +62,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
   // Auction and end-of-session publications still need a same-day provider
   // clock. Historical replay never supplies a live publication cutoff.
   const {baseQuoteEligibility,publicationQuote}=require('./quote-observation-view');
+  const {candidateRiskVeto}=require('./candidate-entry-receipt');
   const inspect=baseAt!==null?s=>baseQuoteEligibility(s,baseAt,sourceAt??baseAt).screeningEligible:
     publicationAt!==null?s=>publicationQuote(s,tradeDay,publicationAt):null;
   const seen=new Set(),ambiguous=new Set();
@@ -76,6 +77,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
   const exclusions={'invalid-code':0,'duplicate-source-security':0,'missing-name':0,'source-conflict':0,
    'synthetic-or-simulated':0,'junk-name':0,'listed-under-30d':0,'price-unavailable':0,'board-excluded':0,'cap-too-small':0};
   if(inspect)exclusions['base-quote-unavailable']=0;
+  exclusions['source-risk-exclusion']=0;
   const eligible=[];
   for(const s of universe){
     const listed=s?.listedDate?listedDaysAgo(s.listedDate):null;
@@ -87,8 +89,9 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
      s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
      !positive(s.price)?'price-unavailable':
      inspect&&!inspect(s)?'base-quote-unavailable':
+     candidateRiskVeto(s)?'source-risk-exclusion':
      s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
-     capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
+     capTooSmall(s)?'cap-too-small':null; // 保留原流通市值规则
     if(reason)exclusions[reason]++;else eligible.push(s);
   }
   // Detached copies: downstream funds enrichment mutates prescreened rows;

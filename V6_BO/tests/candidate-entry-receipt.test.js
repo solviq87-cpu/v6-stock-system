@@ -41,3 +41,19 @@ test('instant timeout keeps an explicit base observation without restoring insta
   assert.equal(candidateCurrent(project({...stale,...bad}),now,state),false,JSON.stringify(bad));
  }
 });
+
+test('an upstream holding or risk veto is counted before ranking, without projecting private details',()=>{
+ const {prescreenCandidates}=require('../src/core/candidate-scan-coverage');
+ for(const patch of [{heldRecord:{cost:9,shares:100}},{canOpen:false},{tradeStatus:'halted'},
+  {quoteScreeningVeto:true},{currentSourceConfirmed:false},{riskBlocked:true},{isST:true},
+  {decisionReview:{action:'sell'}},{blacklisted:true},{bad:true},{cap:'空仓'}]){
+  const source={...quote,...patch,turnover:1},c=project(source);
+  assert.equal(c.quoteScreeningVeto,true,JSON.stringify(patch));
+  for(const key of ['heldRecord','blacklisted','decisionReview','shares','cost'])assert.ok(!Object.hasOwn(c,key));
+  assert.equal(candidateCurrent(c,now,state),false);
+  const screen=prescreenCandidates([source],{baseAt:now,sourceAt:state.stocksAt,tradeDay:day,
+   isJunkName:()=>false,listedDaysAgo:()=>100,capTooSmall:()=>false});
+  assert.equal(screen.exclusions['source-risk-exclusion'],1);
+  assert.equal(screen.set.size,0);
+ }
+});

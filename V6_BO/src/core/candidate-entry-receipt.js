@@ -5,12 +5,17 @@ const {baseQuoteEligibility,quoteConstraints,nestedScreeningVeto,publicationQuot
 const {aShareCalendarDate}=require('./a-share-calendar');
 const vetoes=['riskBlocked','riskWarning','isST','blocked','suspended','halt','excluded','bad','blacklisted',
  'heldRecord','buyHeld','fixture','mock','synthetic','simulated','quoteScreeningVeto'];
+// Deliberately reduce account and permission metadata to a veto. Do not
+// expose a position, its cost, a blacklist or a decision record to readers.
+function candidateRiskVeto(row){
+ return !row||row.symbol!=null&&row.symbol!==row.code||vetoes.some(key=>row[key]===true)||
+   !!row.heldRecord||row.canOpen===false||row.currentSourceConfirmed===false||
+   row.tradable===false||row.selectionEvidenceStatus==='incomplete'||row.cap==='空仓'||
+   ['suspended','halted'].includes(row.tradeStatus)||row.decisionReview?.action==='sell';
+}
 function allowed(row){
- return !!row&&typeof row.code==='string'&&/^\d{6}$/.test(row.code)&&
-  (row.symbol==null||row.symbol===row.code)&&!/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name||'').trim())&&
-  !vetoes.some(key=>row[key]===true)&&!row.heldRecord&&row.canOpen!==false&&row.currentSourceConfirmed!==false&&
-  row.tradable!==false&&row.selectionEvidenceStatus!=='incomplete'&&row.cap!=='空仓'&&
-  !['suspended','halted'].includes(row.tradeStatus)&&row.decisionReview?.action!=='sell';
+ return !candidateRiskVeto(row)&&typeof row.code==='string'&&/^\d{6}$/.test(row.code)&&
+  !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name||'').trim());
 }
 function candidateCurrent(row,now,state,{display=false}={}){
  if(!allowed(row))return false;
@@ -30,7 +35,7 @@ function candidateCurrent(row,now,state,{display=false}={}){
 function screeningFields(row,now){
  const limits=quoteConstraints(row);
  const fields={...limits};
- if(nestedScreeningVeto(row)||row?.baseAnalysisAllowed===false)fields.quoteScreeningVeto=true;
+ if(candidateRiskVeto(row)||nestedScreeningVeto(row)||row?.baseAnalysisAllowed===false)fields.quoteScreeningVeto=true;
  if(row?.baseAnalysisAllowed===true&&row.quoteFreshness==='stale'&&
     baseQuoteEligibility(row,now).screeningEligible){
   fields.baseAnalysisAllowed=true;
@@ -41,4 +46,4 @@ function screeningFields(row,now){
  }
  return fields;
 }
-module.exports={candidateCurrent,screeningFields};
+module.exports={candidateCurrent,screeningFields,candidateRiskVeto};
