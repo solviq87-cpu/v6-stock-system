@@ -33,7 +33,9 @@ function Read-Distribution {
     return $name
 }
 function Verify-Archive {
-    & $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -Mode Verify
+    $checks=@()
+    if($Mode -eq 'Setup') { $checks=@('-CheckDesktop') }
+    & $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -Mode Verify @checks
     if($LASTEXITCODE -ne 0) { throw '完整性校验未通过。请勿使用来历不明或损坏的安装程序。' }
 }
 if($Mode -eq 'Probe') {
@@ -67,10 +69,18 @@ try {
         return ([Windows.Forms.MessageBox]::Show($message,'天枢智策 V6 · 安装向导',
             'YesNo','Question','Button2') -eq [Windows.Forms.DialogResult]::Yes)
     }
-    # Stage a verified application/controller copy only. Previous WSL account is untouched.
-    & $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -Mode StageOnly
-    if($LASTEXITCODE -ne 0) { throw '安装运行文件失败；已存在的账户没有被初始化或替换。' }
-    $controller=Join-Path $staged 'windows-host.ps1'
+    # A new machine needs a resumable desktop entry before WSL setup. On
+    # reinstall keep the working launcher until both pages and the existing
+    # backend match the verified candidate.
+    $installed=([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'source.json')) | ConvertFrom-Json).sourceSha
+    if($installed -isnot [string] -or $installed -cnotmatch '^[a-f0-9]{40}$') { throw '安装包版本无效。' }
+    $hadLauncher=Test-Path -LiteralPath $staged
+    function Stage-Controls {
+        & $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -Mode StageOnly -ExpectedSha $installed
+        if($LASTEXITCODE -ne 0) { throw '无法安放已验证的运行文件，原有账户未被替换。请检查桌面同名快捷方式和安装目录。' }
+    }
+    if(-not $hadLauncher) { Stage-Controls }
+    $controller=Join-Path $PSScriptRoot 'windows-host.ps1'
     if(-not (Test-Path -LiteralPath $controller -PathType Leaf)) { throw '本地运行控制器未就绪。' }
     $wsl=Get-Command wsl.exe -ErrorAction SilentlyContinue
     if($null -eq $wsl) {
@@ -152,7 +162,7 @@ try {
             Notice '可以将官方固定版本及校验清单放入本机 offline-runtime 目录，然后重新打开安装向导。'
             exit 0
         }
-        $linux=(& $wsl.Source --distribution $chosen --exec wslpath -a -u $staged | Out-String).Trim()
+        $linux=(& $wsl.Source --distribution $chosen --exec wslpath -a -u $PSScriptRoot | Out-String).Trim()
         if($LASTEXITCODE -ne 0 -or -not $linux.StartsWith('/')) { throw 'Windows 到 Ubuntu 的安装路径转换失败。' }
         & $wsl.Source --distribution $chosen --exec bash ($linux.TrimEnd('/')+'/install-node.sh') @installArgs
         if($LASTEXITCODE -ne 0 -or -not (Node-Ready $chosen)) { throw 'Node.js 安装包读取、校验或安装失败。请核对架构、固定版本和官方校验清单。' }
@@ -175,8 +185,6 @@ try {
         if($line.Count -ne 1) { throw ('无法可靠读取 '+$action+' 的后台状态。') }
         return ($line[0] | ConvertFrom-Json)
     }
-    $installed=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
-    if($installed -cnotmatch '^[a-f0-9]{40}$') { throw '安装包版本无效。' }
     $status=Run-Control 'Status'
     # Reinstallation is not consent to start or stop a different backend.
     if($status.code -ne 'not-initialized' -and $status.sourceSha -cne $installed) {
@@ -207,7 +215,7 @@ try {
         throw '后台未通过本机健康检查。运行目录和备份保持原样。'
     }
     # The Phoenix home and the owner login shell are distinct HTTP entries.
-    $checkedPackage=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    $checkedPackage=([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'source.json')) | ConvertFrom-Json).sourceSha
     if($checkedPackage -cne $installed -or $ready.sourceSha -cne $installed) {
         throw '运行版本与安装包不同。已保留原账户，请在桌面管理器核对原版本，勿重复初始化。'
     }
@@ -218,18 +226,28 @@ try {
         }
         $page.RawContentStream.Position=0
         $actual=(Get-FileHash -InputStream $page.RawContentStream -Algorithm SHA256).Hash
-        $expected=(Get-FileHash -LiteralPath (Join-Path $staged $asset) -Algorithm SHA256).Hash
+        $expected=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $asset) -Algorithm SHA256).Hash
         Assert-PageIdentity ([string]$page.Headers['Content-Type']) $actual $expected $runningHash
     }
     Check-Entry 'http://127.0.0.1:8787/' 'payload/public/nova/tianshu.html' 'id="bootStatus"' $ready.entry.home
     Check-Entry 'http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu' 'payload/public/nova/index.html' 'id="fayo-root"' $ready.entry.login
     $confirmed=Run-Control 'Entry'
-    $finalPackage=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    $finalPackage=([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'source.json')) | ConvertFrom-Json).sourceSha
     if ($finalPackage -cne $installed -or $confirmed.sourceSha -cne $installed -or
         $confirmed.entry.instance -cne $ready.entry.instance -or
         $confirmed.entry.home -cne $ready.entry.home -or $confirmed.entry.login -cne $ready.entry.login -or
         (Read-Distribution) -cne $chosen) {
         throw '检查页面期间后台已切换，请在桌面管理器重新核对版本。'
+    }
+    if($hadLauncher) { Stage-Controls }
+    $controller=Join-Path $staged 'windows-host.ps1'
+    $published=Run-Control 'Entry'
+    $publishedPackage=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    if ($publishedPackage -cne $installed -or $published.sourceSha -cne $installed -or
+        $published.entry.instance -cne $ready.entry.instance -or
+        $published.entry.home -cne $ready.entry.home -or $published.entry.login -cne $ready.entry.login -or
+        (Read-Distribution) -cne $chosen) {
+        throw '安放桌面入口期间运行版本已改变，请在桌面管理器重新核对。'
     }
     Start-Process 'http://127.0.0.1:8787/'
     Notice '安装并启动成功！以后双击桌面「天枢智策 V6」即可打开。首次设置口令时，请在所选 Ubuntu 中运行 cat ~/.tian-shu-local/run/owner-setup-token，将结果仅填入本机页面的「私有初始化凭证」，请勿转发或截图；手机远程访问、云端联动与自动应用更新仍需单独验收。'
