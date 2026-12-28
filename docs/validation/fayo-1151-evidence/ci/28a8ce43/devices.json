@@ -1,0 +1,65 @@
+{
+  "encrypted": true,
+  "verified": true,
+  "emptyTarget": true,
+  "originalEvents": 2,
+  "originalFiles": 1,
+  "archiveHeadMatched": true,
+  "identical": [
+    "config.json",
+    "access.json",
+    "pushgov.json",
+    "pushlog.json"
+  ],
+  "overwriteRefused": true,
+  "automaticRotation": [
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 1,
+      "removed": 0,
+      "createdAt": "2026-12-28T11:51:32.406Z"
+    },
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 2,
+      "removed": 0,
+      "createdAt": "2026-12-28T11:51:33.702Z"
+    },
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 2,
+      "removed": 1,
+      "createdAt": "2026-12-28T11:51:35.169Z"
+    }
+  ],
+  "scope": "disposable identities and settings, retained non-delivery logs only",
+  "restoredRoles": [
+    "edit"
+  ],
+  "ownerWidths": [
+    390,
+    1440
+  ],
+  "retiredCredentialDenied": true,
+  "sameDevices": 2,
+  "expiredShortSessions": 1,
+  "editorLogin": true,
+  "privateReadsDenied": 3,
+  "originalRevision": 0,
+  "restoredRevision": 1,
+  "ownerPreference": "digestSilent",
+  "removedPreferenceDenied": true,
+  "sourceLogEntries": 2,
+  "sourceOccurrences": 2,
+  "sent": 0,
+  "setupNoticeAttempts": 0,
+  "restorationPushCalls": 0,
+  "serverSha256": "28a8ce4327009bb0b12a386484ea68ff2b88ce9b2addac1c938f5c20bb23b78e",
+  "verifiedAt": "2026-12-28T11:51:44.771856+00:00"
+}

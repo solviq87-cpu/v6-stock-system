@@ -45,7 +45,8 @@ test('the reviewed delta is exhaustive, including removed, added and overlapping
  const source=versions.historical(),candidate=versions.verifyCurrent();
  const old=index(source),live=index(candidate);
  const reviews=[reviewed('review.json','c06372f58b087852e83be68c7685c7dcb5049b7a9de92b24fb4bb515f7d73fa5'),
-   reviewed('review-4da7d2f2c.json','d7445376bc2949bc764bcf0be73f8e450b1747a307013ee9964908e7647c974f')];
+   reviewed('review-4da7d2f2c.json','d7445376bc2949bc764bcf0be73f8e450b1747a307013ee9964908e7647c974f'),
+   reviewed('review-74f0a28f7.json','bb035b00a102dc5b342b37d10edbf6ecbd8ad09ee183d62acd770e49eef2c8c6')];
  for(const rows of reviews){
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
  for(const [file,from,to,reason] of rows){
@@ -97,8 +98,10 @@ test('the archived and current recovery pairs are individually content-pinned an
    '78a0ecca0ee76aa50b6c6a5ab50b5fd648eefef08a497606d790c09594f49d91','7a42646231e5997a7976298bb87dcfb03df6320de4edf21308a66539acb66b9b'],
   ['f3635bfa','f3635bfa2e67858bbf8fa685d76674b31b6b94c0046312b7989de5a338049990',
    'e2ebf998862ebfb35b55a818d4195854d9cc9b1464a66672ae15788de69fa5ab','46348ab4cff70fe7519a900065f7f679f6a0bd7ff93de8b03a84dec6209e8c05'],
+  ['2b9e6bcc','2b9e6bccdf24b1b744b1095f83833fc474c7a9916300c04e5260b12a402586c6',
+   '15840f74dee0b48c83375ea10812be62f718bd7041ba49b705acbe5d8e49cf3e','11b6ac8631215da60d993c802eae326d42f1e0d00a17e0857e9a26fb20017e10'],
   [versions.CANDIDATE.serverSha256.slice(0,8),versions.CANDIDATE.serverSha256,
-   '15840f74dee0b48c83375ea10812be62f718bd7041ba49b705acbe5d8e49cf3e','11b6ac8631215da60d993c802eae326d42f1e0d00a17e0857e9a26fb20017e10']
+   '809bfd34b3a9b8041cdf532a7e6d2075cb60a519369a32ad3ac70ee0e7a4f56a','422e27c56e054a35738d13dead4cc3d5cef3ef4a165a194f57b0c79b08eebd56']
  ];
  for(const [dir,server,...hashes] of pairs){
   for(const [i,file]of ['devices.json','notifications.json'].entries()){

@@ -38,11 +38,11 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
   // Original bytes and changed candidate files must both match their own pins.
   const snapshots = new Map([
-    ['V6_BO/server.js', '2b9e6bccdf24b1b744b1095f83833fc474c7a9916300c04e5260b12a402586c6'],
+    ['V6_BO/server.js', '28a8ce4327009bb0b12a386484ea68ff2b88ce9b2addac1c938f5c20bb23b78e'],
     ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
     ['V6_BO/public/nova/app.js', 'a28df930c443a0a963229fb9e922e8dddf161428e68388f019e305d5a632a7ec'],
-    ['V6_BO/public/nova/market.js', 'a3cf439e5ec7e6e6c0d53c4ab7f81b0316862a325f9f7af72c729d7596cbabad'],
+    ['V6_BO/public/nova/market.js', '01ab837ca2fb6bfb0dbba3fa03917d8f3faa3aa5e0523ca87f8d21cd8b487ba3'],
     ['V6_BO/public/nova/muse-live.js', '0e54fa9b1b293f4e649e03201bbc33d710d2601027292d1645e3584a9cfb62f6'],
     ['V6_BO/src/core/market-batch-evidence.js', '97106ed7bf54f82eed2c733ee44a0e33ee5818ceb1d255a3d8b652bade156707'],
     ['V6_BO/src/core/stock-measurements.js', 'bc2b6b1702194213d30f8173e88433c4b9584c58b1b5346c93ae484145538e51'],

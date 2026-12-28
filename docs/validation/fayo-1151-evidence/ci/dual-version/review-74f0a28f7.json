@@ -1,0 +1,10 @@
+[
+  ["learnall.js", "1eca69d630528c4e10f8fe5844e421b041ea96277c9d0f1ad9e45099a9617666", "343c7aa94cb364c7c039c575ad8a1f4cd0b667c7b0ea6760c8621ae350e98bb8", "EV09 全市场学习进度与日期同时核对，按原策略定义核验推导分桶和规则。"],
+  ["server.js", "2b9e6bccdf24b1b744b1095f83833fc474c7a9916300c04e5260b12a402586c6", "28a8ce4327009bb0b12a386484ea68ff2b88ce9b2addac1c938f5c20bb23b78e", "SYS41 C07 SYS23 同刻拒绝保留至模拟账户和持仓，POOL04 POOL20 在取数、重算及分页前复核原批次与观察回执。"],
+  ["src/core/intraday-discoveries.js", "ea0fd820ac8ee6c228d20972005f6a710c444176781e6141a557f0c0180fc7f2", "5db4dc53468931255aacf080be0bf349324e837283b5528e5449081296a7e90a", "SYS23 原始价格与归档信号的来源、时点和通知权限分别核对，部分归档不能洗掉原始报价否决。"],
+  ["src/core/learning-model-source.js", "ab13711a9a6a804fd0672441b24d0c48f84fc6b1c6f92e93d4036105410f2f25", "23d32caa8808c1ee2a1f82962461d1149396dadbf4fc316d527f9d6ec1325b88", "EV09 核对原日期、游标、各维度分桶、边际、命中率和派生规则，拒绝撤回、回拨、未来来源和统计矛盾。"],
+  ["src/core/paper-application-service.js", "d455b148c7aa3dc58558830765d209bf325906be99b41cc72738d2aca165389f", "065539b2f0816ee204f405a3591756ee49505f80b9eb0c68798a48cc785894b5", "SYS22 FN043 保留原磁盘故障分类及回滚不确定分类，不输出原始私有路径和账本信息。"],
+  ["src/core/quote-observation-view.js", "054ec3011c03d3ef28cb8e56f2e2c9647d8a126c1c99a6be44fb0fc900417cfd", "c1f5095ad288ec557b56c9412e18cefed7b26c233760b0fa7081726a08b8bef7", "C07 SYS41 原行情质量、有效期和通知权限沿用到读回，POOL04 原生涨速与成交量价单位分别核对。"],
+  ["src/core/research-workspace-decision.js", "3b3326e88df1648e6c328f9a7e6bc20d2f3cd49a1bd766cb7e9fe43ada6891ae", "1eacbf7d44de9667dae443b93b6d3d1fc3b85803ab1cbe740df1b6f25e2a3406", "C24 C40 归档价格纳入修订与采集时点、原件冲突、部分结果和停用声明，拒绝未来回执。"],
+  ["ztpre.js", "da5903bdc2845d1fc44f83150c5f171c8e8e27954f3ec86479f2c7c7f73febdc", "58f7fbd013051720f101266180e8970e51d31bec2e46d89f20ddc3aa0606a5b6", "EV09 形态库按原组合统计与次日结果游标核对，增量保存前清除旧推导规则并重新挖掘。"]
+]
