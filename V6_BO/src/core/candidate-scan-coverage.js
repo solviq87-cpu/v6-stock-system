@@ -395,6 +395,13 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null,publ
 function quantCoverage(counts,evaluated,hotSectorsReady,hitCount){
  if(!counts||!Number.isSafeInteger(evaluated)||counts.evaluated!==evaluated)return null;
  const clean={};
+ // Only the original unsliced all-board pass knows the hit total. Subsequent
+ // projections preserve it; a legacy page length must never create one.
+ const original=counts.reportedHits;
+ if([hitCount,original].some(n=>n!==undefined&&(!Number.isSafeInteger(n)||n<0||n>evaluated))||
+   original!==undefined&&hitCount!==undefined&&original!==hitCount)return null;
+ if(original!==undefined)clean.reportedHits=original;
+ else if(hitCount!==undefined&&!Object.hasOwn(counts,'scope'))clean.reportedHits=hitCount;
  for(const key of ['receivedRows',...quantStages,...quantFields]){
   const n=counts[key];
   if(!Number.isSafeInteger(n)||n<0||n>counts.receivedRows||quantFields.includes(key)&&n>evaluated)return null;
@@ -451,4 +458,17 @@ function quantCoverage(counts,evaluated,hotSectorsReady,hitCount){
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',
   scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified});
 }
-module.exports={quantUniverse,quantCoverage,scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};
+// The public list can be shorter than the total. Validate the optional
+// unsliced observation at both archive boundaries without upgrading old files.
+function quantHitCountAligned(value){
+ const c=value?.scanCoverage;
+ if(c?.reportedHits===undefined)return true;
+ if(value.board!=='all'||value.count!==c.reportedHits||!Array.isArray(value.items)||
+   value.items.length>value.count||value.count>0&&!value.items.length||
+   value.stockSnapshotAt!=null&&value.stockSnapshotAt!==c.stockSnapshotAt||
+   value.stockSnapshotVersion!=null&&value.stockSnapshotVersion!==c.stockSnapshotVersion)return false;
+ const checked=quantCoverage(c,value.totalScanned,c.rule5==='available',c.reportedHits);
+ return !!checked&&checked.completeForScope===c.completeForScope&&c.completeForScope===value.completeForScope&&
+   checked.zeroHitsVerified===c.zeroHitsVerified;
+}
+module.exports={quantUniverse,quantCoverage,quantHitCountAligned,scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};

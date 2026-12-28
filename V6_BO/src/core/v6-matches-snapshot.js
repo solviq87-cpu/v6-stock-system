@@ -133,7 +133,9 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const scanCoverage=evidence.scanCoverage==null?null:require('./candidate-scan-coverage')
       .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady,
         evidence.scanCoverage.zeroHitsVerified===true?items.length:undefined);
-    if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf))return {ok:false,error:'invalid scan denominator'};
+    if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf||
+        scanCoverage.reportedHits!==undefined&&scanCoverage.reportedHits!==items.length))
+      return {ok:false,error:'invalid scan denominator'};
     // Completion order is not market order. Keep the current page set (and
     // its cursor) when an earlier scan or an earlier batch finishes late.
     const batchAt=scanCoverage?.stockSnapshotAt,priorAt=active?.scanCoverage?.stockSnapshotAt;

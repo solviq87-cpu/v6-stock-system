@@ -102,3 +102,61 @@ test('C03 a zero requires a fully reconciled denominator and cannot borrow anoth
   assert.equal(owner({...q,...patch}).verifiedEmpty,false);
  }
 });
+
+test('FD179 the original unsliced count survives pagination, both retained readers and cold restart',async t=>{
+ const {mkdtempSync,rmSync}=await import('node:fs'),{tmpdir}=await import('node:os'),{join}=await import('node:path');
+ const {createMarketResponseSnapshot}=await import('../src/core/market-response-snapshot.js');
+ const {createClosingCardSnapshot}=await import('../src/core/closing-card-snapshot.js');
+ const root=mkdtempSync(join(tmpdir(),'fayo-quant-publication-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const {quant:q,first,store}=scan(),atDay=day.replaceAll('-','');
+ const response=()=>createMarketResponseSnapshot({file:join(root,'response.json'),clock:()=>at});
+ const cards=()=>createClosingCardSnapshot({file:join(root,'cards.json'),clock:()=>at});
+ const cold=()=>createV6MatchesSnapshotStore({file:join(root,'matches.json')});
+ const context={sourceDay:atDay,session:{day:atDay,trading:true}};
+ const rest=store.page({cursor:first.nextCursor,limit:50});
+ const full=[...first.items,...rest.items];
+ const activate=(items,coverage=q.scanCoverage)=>cold().publish({items,board:'all',asOf:q.asOf,totalScanned:q.totalScanned,
+  evidence:{hotSectorsReady:true,scanCoverage:coverage}});
+ assert.equal(q.scanCoverage.reportedHits,62);
+ assert.equal(first.scanCoverage.reportedHits,62);
+ assert.equal(rest.scanCoverage.reportedHits,62);
+ assert.equal(activate(full).ok,true);
+ assert.equal(cold().page().scanCoverage.reportedHits,62);
+ assert.equal(response().remember('quant','all',q,{day:atDay}),true);
+ assert.equal(cards().remember('quant:all',q,context),true);
+ const page=response().read('quant','all',{max:8});
+ assert.equal(page.items.length,8);
+ assert.equal(page.count,62);
+ assert.equal(count(page),62);
+ assert.equal(cards().read('quant:all').value.scanCoverage.reportedHits,62);
+ for(const id of [0,50,63]){
+  const wrong={...q,count:id};
+  assert.equal(count(wrong),null);
+  assert.equal(owner(wrong).count,null);
+  assert.equal(activate(full,{...q.scanCoverage,reportedHits:id}).ok,false);
+  assert.equal(liveMatchPageIssue({...first,scanCoverage:{...first.scanCoverage,reportedHits:id}})?.state,'invalid');
+  assert.equal(cold().page().totalStocks,62);
+ }
+ assert.equal(activate(first.items).ok,false);
+ for(const wrong of [{...q,count:50},{...q,count:63},{...q,items:[]}]){
+  const fresh=createMarketResponseSnapshot({clock:()=>at});
+  assert.equal(fresh.remember('quant','all',wrong,{day:atDay}),false);
+  assert.equal(createClosingCardSnapshot({clock:()=>at}).remember('quant:all',wrong,context),false);
+ }
+});
+
+test('reported hits are an optional original observation, never reconstructed from archived page length',()=>{
+ const {quant:q}=scan(),c=q.scanCoverage;
+ for(const n of [-1,101,0.5,'62',null]){
+  assert.equal(quantCoverage({...c,reportedHits:n},100,true),null);
+  assert.equal(quantCoverage(c,100,true,n),null);
+ }
+ const {reportedHits,...archived}=c;
+ assert.equal(quantCoverage(archived,100,true).reportedHits,undefined);
+ assert.equal(count({...q,scanCoverage:archived}),62);
+ const {quant:partial}=scan(0,3);
+ assert.equal(partial.scanCoverage.reportedHits,0);
+ assert.equal(partial.scanCoverage.zeroHitsVerified,false);
+ assert.equal(count(partial),null);
+});

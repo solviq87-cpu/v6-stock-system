@@ -198,6 +198,7 @@ function validKey(key) {
 // into a current-session snapshot. State/mobile retain their per-field dates.
 function candidateCaptureEligible(kind, value, sourceDay, now) {
   if (kind === 'state' || kind === 'mobile') return true;
+  if (kind === 'quant' && !require('./candidate-scan-coverage').quantHitCountAligned(value)) return false;
   if (kind === 'quant' && value?.scanCoverage?.zeroHitsVerified === true) {
     const c = value.scanCoverage;
     if (value.board !== 'all' || value.count !== 0 || !Array.isArray(value.items) || value.items.length ||

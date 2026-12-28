@@ -100,6 +100,7 @@ export function alignedQuantScope(p){
    p.completeForScope!==c.completeForScope||c.fullMarketCertified===true||
    p.boardFallback||p.completeForBoard===false||p.stockSnapshotAt!=null&&p.stockSnapshotAt!==c.stockSnapshotAt||
    p.stockSnapshotVersion!=null&&p.stockSnapshotVersion!==c.stockSnapshotVersion||
+   c.reportedHits!==undefined&&c.reportedHits!==n||
    [p.total,p.totalStocks,p.count].some(v=>v!=null&&v!==n)||
    [p,c].some(v=>v.pending||v.retracted||v.withdrawn||v.revoked||v.invalidated||v.sourceConflict||v.conflict||
     v.zeroHitsVerified===true&&(n!==0||!p.completeForScope)))return false;
