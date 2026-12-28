@@ -244,9 +244,25 @@ export function stockCardFieldLines(row,now=Date.now()){
  const lines=[];
  const flow=[['成交额',cardNum(source.amount),v=>money(v)+' 元'],
   ['换手率',cardNum(source.turnover),v=>format(v,2)+'%'],
-  ['量比',cardNum(source.volumeRatio??source.volRatio),v=>format(v,2)]]
+  ...(source.volRatioBasis==='reported-amount'
+   ?[['量比',cardNum(source.volumeRatio),v=>format(v,2)],['成交额 / 前5日均额',cardNum(source.volRatio),v=>format(v,2)+' 倍']]
+   :[['量比',cardNum(source.volumeRatio??source.volRatio),v=>format(v,2)]])]
   .filter(([,v])=>v!==null&&v>=0).map(([label,v,f])=>label+' '+f(v));
  if(flow.length)lines.push(flow.join(' · '));
+ if(source.volRatioBasis==='reported-amount'){
+  const v=source.contraction;
+  const valid=v?.status==='observed'&&v.code===source.code&&v.researchOnly===true&&
+   Number.isSafeInteger(v.receivedAt)&&v.receivedAt>0&&v.receivedAt<=now&&
+   [v.start,v.recentStart,v.end].every(d=>poolArchiveDate(d)===d)&&v.start<v.recentStart&&v.recentStart<v.end&&
+   v.end<=new Date(v.receivedAt+28800000).toISOString().slice(0,10)&&
+   Number.isSafeInteger(source.quoteAt)&&source.quoteAt>0&&source.quoteAt<=now&&
+   v.end<new Date(source.quoteAt+28800000).toISOString().slice(0,10)&&
+   Number.isSafeInteger(v.recent5Shares)&&v.recent5Shares>0&&Number.isSafeInteger(v.recent5Shares*3)&&
+   Number.isSafeInteger(v.prior15Shares)&&v.prior15Shares>0&&v.contracted===(v.recent5Shares*3<v.prior15Shares);
+  lines.push(valid?'截至 '+v.end+' · 近5日共 '+v.recent5Shares+' 股，前15日共 '+v.prior15Shares+
+    ' 股 · 近5日均量'+(v.contracted?'缩小':'未缩小')+'，仅作观察':
+   '历史缩量未判定 · 缺少同股、连续且已收盘的成交量依据');
+ }
  const caps=[['总市值',source.totalCap==null?candidateCapCny(source,now):cardNum(source.totalCap)],['流通市值',cardNum(source.floatCap)]]
   .filter(([,v])=>v!==null&&v>0).map(([label,v])=>label+' '+money(v)+' 元');
  if(caps.length)lines.push(caps.join(' · '));

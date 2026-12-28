@@ -8955,6 +8955,9 @@ async function klineRows(code) {
   const cacheOnly = arguments[2]?.cacheOnly===true;
   // Per-call evidence belongs to this scan, never to the shared chart metadata.
   const audit = arguments[2]?.scanAudit,receipt=arguments[2]?.receipt;
+  // A caller may capture this exact read without opting into a larger
+  // indicator request or retaining a partial source in the shared cache.
+  const readMetadata=arguments[2]?.readMetadata;
   if (!Number.isInteger(minimumBars) || minimumBars < 1 || minimumBars > 240) throw Error('日K请求窗口无效');
   const requestedDate = latestTradeDate(), requestNow = Date.now();
   const requestClock = new Date(requestNow + 28800000);
@@ -8994,7 +8997,7 @@ async function klineRows(code) {
       }
       return rows;
     }
-    if(receipt)receipt.meta={snapshot:{...snapshot,rows:undefined},cacheLayer,cacheAt,lastAttemptAt,targetDate:target};
+    if(receipt||readMetadata)(receipt??readMetadata).meta={snapshot:{...snapshot,rows:undefined},cacheLayer,cacheAt,lastAttemptAt,targetDate:target};
     if(!cacheOnly&&typeof _klineReadMeta!=='undefined'){
       if(_klineReadMeta.size>1500)_klineReadMeta.clear();
       _klineReadMeta.set(code,{snapshot:{src:snapshot?.src,source:snapshot?.source,
@@ -9176,7 +9179,7 @@ async function klineRows(code) {
       const ld = klineLastDate(k.rows);
       const concurrentLast=klineLastDate(concurrent?.rows);
       if(concurrent&&(concurrentLast>ld||concurrentLast===ld&&(concurrent.receivedAt||0)>=(k.receivedAt||0))){
-        return klineRows(code,minimumBars,{cacheOnly:true,receipt,scanAudit:audit});
+        return klineRows(code,minimumBars,{cacheOnly:true,receipt,readMetadata,scanAudit:audit});
       }
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
       const curLast = klineLastDate(curBest);
@@ -23282,7 +23285,8 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
       const before=out.length;
       requireCurrent();
       try {
-        const rows = await klineRows(s.code);
+        const receipt={};
+        const rows = await klineRows(s.code,1,{readMetadata:receipt});
         requireCurrent();
         if(!Array.isArray(rows)||rows.length<20||
            !rows.slice(-20).every(r=>r?.close>0&&r.low>0&&r.high>=r.close&&r.low<=r.close)){
@@ -23297,14 +23301,10 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
         const r5 = rows.slice(-5).map(x => x.close);
         const ma5 = r5.length >= 5 ? r5.reduce((a, b) => a + b, 0) / 5 : null;
         const aboveMa5 = ma5 ? s.price > ma5 : null;
-        // 量能比：今日成交额 / 近5日均额（放大=有资金开始动手）
-        const meta = typeof _klineReadMeta === 'undefined' ? null : _klineReadMeta.get(s.code)?.snapshot;
-        const history = require('./src/core/kline-score-rows').reportedAmountRows(rows.slice(-6,-1),meta,5);
-        const volToday = Number.isFinite(s.amount) && (s.amountMethod == null || s.amountMethod === 'reported') &&
-          (s.amountUnit == null || s.amountUnit === 'CNY') ? s.amount : null;
-        const vol5 = history.length === 5 && history.every(x=>Number.isFinite(x.amount))
-          ? history.reduce((a,x)=>a+x.amount,0) / 5 : null;
-        const volRatio = vol5 > 0 && volToday > 0 ? +(volToday / vol5).toFixed(2) : null;
+        // 保留原成交额评分。另核上一交易日结束的完整20日成交股数，盘中量不与整日量比较。
+        const meta=receipt.meta??(typeof _klineReadMeta==='undefined'?null:_klineReadMeta.get(s.code));
+        const {volToday,vol5,volRatio,contraction}=require('./src/core/pre-breakout-volume').preBreakoutVolume({
+          stock:s,rows,meta,now:scoredAt,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null});
         // 平台整理：前 10 日振幅越小，越像"憋着的票"
         const win10 = rows.slice(-10);
         const amp = win10.length >= 10 ? +(((Math.max(...win10.map(x => x.high)) - Math.min(...win10.map(x => x.low))) / Math.min(...win10.map(x => x.low)) * 100).toFixed(1)) : null;
@@ -23316,8 +23316,8 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
         let prob = 30; const why = [];
         prob += Math.min(c.ztN * 3.5, 22); why.push(`板块【${c.sec}】${c.ztN}只涨停`);
         if (c.lb >= 2) { prob += Math.min((c.lb - 1) * 4, 12); why.push(`龙头${c.lb}连板扩散`); }
-        if (volRatio != null && volRatio >= 1.5) { prob += 10; why.push(`量能放大${volRatio}倍`); }
-        else if (volRatio != null && volRatio >= 1.2) { prob += 5; why.push(`量能略增${volRatio}倍`); }
+        if (volRatio != null && volRatio >= 1.5) { prob += 10; why.push(`成交额为前5日均额的${volRatio}倍`); }
+        else if (volRatio != null && volRatio >= 1.2) { prob += 5; why.push(`成交额为前5日均额的${volRatio}倍`); }
         if (mainPct > 0) { prob += Math.min(mainPct * 1.5, 12); why.push(`主力净占比${mainPct.toFixed(1)}%`); }
         if (aboveMa5 === true) { prob += 6; why.push(`站上5日线${ma5 && ma5.toFixed(2)}`); }
         if (gapToHigh20 != null && gapToHigh20 >= 5) { prob += 6; why.push(`距20日高点还有${gapToHigh20}%空间`); }
@@ -23384,7 +23384,7 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
           code: s.code, name: s.name, sector: c.sec, price: s.price, pct: +(s.pct).toFixed(2),
           mainPct: fundsRounded(mainPct,1), mainInflow: fundsRounded(mainInflow),
           ...(c.sectorFlow?{sectorFlowReceipt:c.sectorFlow}:{}),
-          secZT: c.ztN, leaderLb: c.lb, volRatio, aboveMa5, gapToHigh20, amp, prob, ztP,
+          secZT: c.ztN, leaderLb: c.lb, volRatio, volRatioBasis:'reported-amount', contraction, aboveMa5, gapToHigh20, amp, prob, ztP,
           probKind: 'score', eventTarget: null, calibrationCertified: false,
           ztPKind: 'historical-pattern-frequency', ztPTarget: 'ztNext',
           ztBase: ztP!=null ? +(prZ.base * 100).toFixed(1) : null,
@@ -23399,7 +23399,7 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
           ['not-sealed','原成分股未封板',Number(c.ztCodes.has(s.code)),0,'<='],
           ['capital-or-model','市值或历史模型例外的原组合',Number((_capYi||0)>=35||(ztP!=null&&ztP>=25)||prob>=80),1,'>=']],
           ['HOT_SECTOR_BRANCH_AND_LA_MODEL_CHIP_VOL_INTERNALS_NOT_FULLY_EXPANDED','LOGIC_AND_NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN'],
-          {evaluationBars:rows,isEarlyWindow,maxPct,sector:c.sec,sectorZT:c.ztN,leaderLb:c.lb,capYi:_capYi,volToday,vol5,volRatio,ma5,aboveMa5,gapToHigh20,amp,chipScore,ztP,
+          {evaluationBars:rows,isEarlyWindow,maxPct,sector:c.sec,sectorZT:c.ztN,leaderLb:c.lb,capYi:_capYi,volToday,vol5,volRatio,contraction,ma5,aboveMa5,gapToHigh20,amp,chipScore,ztP,
             learnedModel:prZ||null,logic:_at,rankWithinSector:wi+1,staleBoard,mainPct,mainInflow,
             fundsSourceAt:useFunds?s.fundsSourceTimestamp:null,fundsRetrievedAt:useFunds?s.fundsRetrievedAt:null,
             scoreBranchThresholds:{volume:[1.2,1.5],gapToHigh20:5,amplitude:25,lowReturn:1.5,capYi:35,exceptionZtP:25,exceptionScore:80,clamp:[20,88],learnBlend:[0.45,0.55]}});
@@ -23444,7 +23444,7 @@ async function scanPrePush() {
     const nowMin2 = new Date().getHours() * 60 + new Date().getMinutes();
     const isEarlyPush = nowMin2 >= 570 && nowMin2 < 600;
     const ztPThr = isEarlyPush ? 7 : 12;
-    const top = list.filter(x => (x.ztP || 0) >= ztPThr&&(!x.sectorFlowReceipt||
+    const top = list.filter(x => x.contraction?.status!=='unavailable'&&(x.ztP || 0) >= ztPThr&&(!x.sectorFlowReceipt||
       require('./src/core/candidate-fund-evidence').currentSectorReceipt(x.sectorFlowReceipt,S.sectors,Date.now())))
       .slice().sort((a, b) => ((b.ztP || 0) - (a.ztP || 0)) || ((b._fz && b._fz.prob) || b.prob) - ((a._fz && a._fz.prob) || a.prob)).slice(0, 5);
     if (!top.length) return;
