@@ -121,20 +121,23 @@ function declaredObservationProblem(row,identity,at){
 function workspacePriceReceipt(row,owner,at,{daily=false}={}){
  if(!row||!owner||!time(at))return false;
  const identity={symbol:owner.symbol,provider:owner.provider,source:owner.provider,priceBasis:owner.priceBasis,currency:'CNY'};
- const layers=[row,row.quality,row.feed,row.feed?.quality].filter(x=>x!=null);
+ const layers=[row,row.quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality].filter(x=>x!=null);
  if(!dailyKlineMetadataValid(identity,{expectedBasis:identity.priceBasis,rows:layers})||
     layers.some(x=>x.market!=null||x.exchange!=null)&&!barOwnersMatch({symbol:identity.symbol,feed:{source:identity.provider}},layers))return false;
  const settled=daily&&dayValid(row.date)?Date.parse(row.date+'T15:10:00+08:00'):null;
  if(daily&&(!settled||!known(row.knownAt,at)||row.knownAt<settled||!finite(row.close)||row.close<=0))return false;
  for(const x of layers){
   if(declaredObservationProblem(x,identity,at)||!dailyEvidenceAvailable(x,at)||marketEvidenceAdverse(x,{historical:true})||
-     x.usable===false||x.fresh===false||x.finalized!=null&&x.finalized!==true)return false;
+     x.usable===false||x.fresh===false||x.finalized!=null&&x.finalized!==true||
+     ['partial','stale'].some(k=>own(x,k)&&x[k]!==false)||
+     ['state','status','feedStatus','quoteStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|invalid|unavailable|unknown|partial-evidence|stale|expired|withdrawn|retracted|revoked|invalidated|superseded|conflict(?:ing)?|simulation|simulated|synthetic|fixture|mock)$/i.test(String(x[k]??'').trim()))||
+     ['revisedAt','capturedAt'].some(k=>x[k]!=null&&!known(x[k],at)))return false;
   if(!daily)continue;
   if(x.date!=null&&x.date!==row.date||x.tradeDate!=null&&x.tradeDate!==row.date)return false;
-  const receipts=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','firstObservedAt','priceKnownAt']
+  const receipts=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','firstObservedAt','priceKnownAt','amountKnownAt','revisedAt','capturedAt']
    .map(k=>x[k]).filter(v=>v!=null);
   if(receipts.some(v=>v<settled||x.recordedAt!=null&&v>x.recordedAt)||
-     ['sourceTimestamp','observedAt','firstKnownAt'].some(k=>x[k]!=null&&x[k]>row.knownAt)||
+     ['sourceTimestamp','observedAt','firstKnownAt','revisedAt','priceKnownAt','amountKnownAt'].some(k=>x[k]!=null&&x[k]>row.knownAt)||
      x.sourceTimestamp!=null&&x.observedAt!=null&&x.sourceTimestamp>x.observedAt)return false;
  }
  return true;

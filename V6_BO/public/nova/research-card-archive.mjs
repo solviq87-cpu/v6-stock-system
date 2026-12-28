@@ -3,31 +3,48 @@ const reads = new WeakMap();
 const stamp=t=>Number.isSafeInteger(t)&&t>0;
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
  Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
-// The compact receipt and full workbook show the same original price. A
-// dated rejection on any declared layer cannot be hidden by its outer label.
-export function archivePriceValid(bar,owner,asOf){
-  if(!validDay(bar?.date)||!stamp(asOf)||!Number.isFinite(bar.close)||bar.close<=0||
-     !stamp(bar.knownAt)||bar.knownAt>asOf)return false;
-  const settled=Date.parse(bar.date+'T15:10:00+08:00');
-  for(const row of [bar,bar.quality,bar.feed,bar.feed?.quality].filter(x=>x!=null)){
-    if(typeof row!=='object'||Array.isArray(row)||
+// Exchange and board labels have different meanings. Only Eastmoney uses
+// numeric market identifiers, with 0 shared by Shenzhen and Beijing.
+function venueValid(row,owner){
+  if(row.market==null&&row.exchange==null)return true;
+  const code=owner.symbol,sh=/^[569]/.test(code),sz=/^[023]/.test(code);
+  const venues=sh?['SH','SSE']:sz?['SZ','SZSE']:/^(4|8|92)/.test(code)?['BJ','BSE']:[];
+  if(!venues.length||row.exchange!=null&&!venues.includes(String(row.exchange).trim().toUpperCase()))return false;
+  if(row.market==null)return true;
+  const key=String(row.market).trim().toUpperCase();
+  return venues.includes(key)||key==='CN'||key==='MAIN'&&(sh||sz)||key==='STAR'&&sh||
+   key==='CHINEXT'&&sz||owner.provider==='eastmoney'&&key===(sh?'1':'0');
+}
+// The compact receipt and full workbook show the same original price. Keep
+// the journal write separate from the cutoff on all price declarations.
+export function archivePriceMetadataValid(input,owner,asOf,bar=null){
+  if(!input||!owner||!stamp(asOf))return false;
+  const settled=bar?Date.parse(bar.date+'T15:10:00+08:00'):null;
+  for(const row of [input,input.quality,input.feed,input.feed?.quality,input.sourceReceipt,input.sourceReceipt?.quality].filter(x=>x!=null)){
+    if(typeof row!=='object'||Array.isArray(row)||!venueValid(row,owner)||
        ['code','symbol'].some(k=>row[k]!=null&&row[k]!==owner.symbol)||
        ['source','provider'].some(k=>row[k]!=null&&row[k]!==owner.provider)||
        ['priceBasis','adjust','adjustment'].some(k=>row[k]!=null&&row[k]!==owner.priceBasis)||
        row.priceAdjustment!=null&&row.priceAdjustment?.mode!==owner.priceBasis||
-       ['date','tradeDate'].some(k=>row[k]!=null&&row[k]!==bar.date)||
+       bar&&['date','tradeDate'].some(k=>row[k]!=null&&row[k]!==bar.date)||
        ['frequency','period'].some(k=>row[k]!=null&&!['1d','day','daily','日K','101',101].includes(row[k]))||
        ['complete','closed','isClosed','final','finalized'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)||
        ['revoked','retracted','withdrawn','superseded','invalidated','expired','stale','conflict','sourceConflict',
-        'quoteSourceConflict','simulated','mock','fixture','synthetic','testSample'].some(k=>Object.hasOwn(row,k)&&row[k]!==false||row[k+'At']!=null)||
-       ['status','evidenceStatus','quoteStatus'].some(k=>/^(?:unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(String(row[k]??'').trim()))||
-       row.usable===false||row.fresh===false||row.currency!=null&&row.currency!=='CNY')return false;
-    if(['knownAt','firstKnownAt','firstObservedAt','priceKnownAt','availableAt','receivedAt','retrievedAt','recordedAt']
-       .some(k=>row[k]!=null&&(!stamp(row[k])||row[k]<settled||row[k]>asOf||row.recordedAt!=null&&row[k]>row.recordedAt))||
-       ['observedAt','sourceTimestamp','firstKnownAt'].some(k=>row[k]!=null&&(!stamp(row[k])||row[k]>bar.knownAt))||
+        'quoteSourceConflict','simulated','mock','fixture','synthetic','testSample','partial','readOnlyBackup']
+        .some(k=>Object.hasOwn(row,k)&&row[k]!==false||row[k+'At']!=null)||
+       ['state','status','feedStatus','evidenceStatus','quoteStatus'].some(k=>/^(?:partial|incomplete|invalid|unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|conflict(?:ing)?|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(String(row[k]??'').trim()))||
+       row.mode==='simulation'||row.usable===false||row.fresh===false||row.currency!=null&&row.currency!=='CNY')return false;
+    if(['knownAt','firstKnownAt','firstObservedAt','priceKnownAt','amountKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','capturedAt','revisedAt']
+       .some(k=>row[k]!=null&&(!stamp(row[k])||bar&&row[k]<settled||row[k]>asOf||row.recordedAt!=null&&row[k]>row.recordedAt))||
+       ['observedAt','sourceTimestamp','firstKnownAt','revisedAt','priceKnownAt','amountKnownAt']
+       .some(k=>row[k]!=null&&(!stamp(row[k])||row[k]>(bar?.knownAt??asOf)))||
        row.sourceTimestamp!=null&&row.observedAt!=null&&row.sourceTimestamp>row.observedAt)return false;
   }
   return true;
+}
+export function archivePriceValid(bar,owner,asOf){
+  return validDay(bar?.date)&&stamp(asOf)&&Number.isFinite(bar.close)&&bar.close>0&&
+    stamp(bar.knownAt)&&bar.knownAt<=asOf&&archivePriceMetadataValid(bar,owner,asOf,bar);
 }
 export function verifyArchiveView(view, query) {
   const run=view?.selectedRun,code=query.get('symbol'),id=query.get('runId');
@@ -54,7 +71,9 @@ export function verifyArchiveView(view, query) {
   if(catalog&&!id&&!Number(query.get('offset'))&&catalog.rows[0]?.id!==run.id||
      entry&&['symbol','tradeDate','provider','recordedAt'].some(k=>entry[k]!==run[k]))
     throw Error('归档目录与原件身份不一致');
-  if(Array.isArray(run.bars)&&run.bars.length&&
+  const {recordedAt,...observation}=run;
+  if(!archivePriceMetadataValid(observation,run,run.asOf??recordedAt)||
+     run.bars!=null&&!Array.isArray(run.bars)||Array.isArray(run.bars)&&run.bars.length&&
      (run.bars.at(-1)?.date!==run.tradeDate||run.bars.some((b,i)=>!archivePriceValid(b,run,run.asOf)||i&&b.date<=run.bars[i-1].date)))
     throw Error('归档日线来源、身份或首次可知时点不一致');
   return view;
