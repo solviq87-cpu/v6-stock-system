@@ -114,7 +114,21 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   validateAccount(next.account);assertAccountReconciliation(next,reservationClock());defensiveStatus(next);if(next.legacy)next.legacy=projectLegacy(next);next.revision=previousRevision+1;delete next.fingerprint;next.fingerprint=hash(next);
   const encoded=JSON.stringify(next)+'\n';if(Buffer.byteLength(encoded)>20*1024*1024)throw Error('账户快照超过20MiB上限，拒绝覆盖原文件');
   if(validateBeforeWrite)validateBeforeWrite();
-  atomicWrite(file,encoded,{beforeRename:validateBeforeWrite?()=>validateBeforeWrite(true):undefined});return next;
+  // Validation can still veto an expiring quote during staging. Distinguish
+  // that denial from storage failures, especially an unconfirmed rollback.
+  let rejected=false;
+  try{
+   atomicWrite(file,encoded,{beforeRename:validateBeforeWrite?()=>{
+    try{validateBeforeWrite(true);}catch(error){rejected=true;throw error;}
+   }:undefined});
+  }catch(error){
+   if(rejected)throw error;
+   const uncertain=error.code==='SETTINGS_RESTORE_UNCERTAIN';
+   const code=uncertain?'PAPER_WRITE_UNCERTAIN':'PAPER_WRITE_FAILED';
+   throw Object.assign(Error(uncertain?'模拟账户写入结果未确认，请先核对原委托、成交及账户版本，勿重复提交。':
+    '模拟账户写入失败，请核对存储与原账户后再试。'),{code,reasonCodes:[code]});
+  }
+  return next;
  }
  function mutate(fn){if(readOnly)throw Error('只读账户服务禁止修改');return withAccountLock(file,()=>{
   rejectionAudit.read({limit:1});
@@ -555,7 +569,12 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    let snapshot=null;try{snapshot=read();}catch{}
    const codes=error.reasonCodes||['BUSINESS_REJECTED'];
    try{rejectionAudit.append({action,input,reasonCodes:codes,policyVersion:snapshot?.riskPolicy?.version,revision:snapshot?.revision,valuation,riskInput:error.riskInput,at:clock()});}
-   catch(auditError){throw Error(error.message+'；拒单审计写入失败：'+auditError.message);}
+   catch(auditError){
+    if(['PAPER_WRITE_UNCERTAIN','PAPER_WRITE_FAILED'].includes(error.code)){
+     error.message+=' 故障审计未写入。';throw error;
+    }
+    throw Error(error.message+'；拒单审计写入失败：'+auditError.message);
+   }
    throw error;
   }}
  // Only observe the original calls. Lock, validation, serialization,

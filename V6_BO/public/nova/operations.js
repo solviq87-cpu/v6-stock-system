@@ -515,6 +515,7 @@ function paperEvidencePicker(ctx,initial,accountId,account){
     return el('div',{'data-paper-receipt':accountId,'data-day':selected},
       notice(accountScopeLabel(accountId)+' · '+selected+' · 版本 '+e.revision+' · 原账本委托 '+e.orders+' · 成交 '+e.fills+
         ' · 拒绝 '+(r?r.count:'待核验')),
+      r?.storageFaults?notice('整份审计另有 '+r.storageFaults+' 条写入故障，未计为拒单。请核对原委托与成交。'):null,
       r?.undated?notice('另有 '+r.undated+' 条拒绝记录缺原交易日，未分配到当天。'):null,
       e.legacyOpening?notice('期初导入的 '+e.legacyOpening+' 条历史流水单列，不推断原始委托。'):null,detail,
       el('a',{class:'btn ghost sm',href:'/nova/index.html#/assets/authority?focus=orders-'+accountId},'核对完整委托和拒单审计'),
@@ -1607,7 +1608,8 @@ function authority(ctx) {
         table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],
         ['操作',r=>r.action==='settle'?'权益结算':r.action==='submit'?'提交委托':r.action==='fill'?'模拟成交':text(r.action)],
         ['资产',r=>text(r.request?.symbol)],
-        ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).join(' · ')||'未知'],
+        ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).map(code=>code==='PAPER_WRITE_UNCERTAIN'?'写入结果未确认，请先核对成交':
+          code==='PAPER_WRITE_FAILED'?'存储失败，请核对原账':code).join(' · ')||'未知'],
         ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
       if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100),{total,head,forward:false,boundary:rows[0].previousHash})));
       if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length,{total,head,forward:true,boundary:rows.at(-1).fingerprint})));

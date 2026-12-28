@@ -29187,7 +29187,10 @@ function handle(req, res, u, body) {
       else if(b.action==='read')result=service.read();
       else throw Error('未知账户操作');
       return reply(200,{ok:true,accountId:b.accountId,paperOnly:true,verifiedLive:false,brokerConnected:false,result});
-    }catch(e){return reply(400,{ok:false,error:projection?(e.code==='ENOENT'?'尚无可读取的模拟账户快照':'账务查询未确认，请核对参数和账户完整性'):String(e.message).slice(0,200)});}
+    }catch(e){
+      if(['PAPER_WRITE_UNCERTAIN','PAPER_WRITE_FAILED'].includes(e.code))
+        return reply(503,{ok:false,code:e.code,error:e.message,reconcileRequired:true,paperOnly:true,brokerConnected:false});
+      return reply(400,{ok:false,error:projection?(e.code==='ENOENT'?'尚无可读取的模拟账户快照':'账务查询未确认，请核对参数和账户完整性'):String(e.message).slice(0,200)});}
   }
   if (p==='/api/research/stock-observation-status') {
     if(!requireEditor(res,req.__tok,req))return;

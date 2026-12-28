@@ -20,7 +20,7 @@ function writeFault(file,action,second){
     if(replaced&&!failed&&fs.fstatSync(fd).isDirectory()){failed=true;throw eio();}
     return sync.apply(this,arguments);
   };
-  try{assert.throws(action);}
+  try{assert.throws(action,e=>e.code===(second?'PAPER_WRITE_UNCERTAIN':'PAPER_WRITE_FAILED'));}
   finally{fs.fsyncSync=sync;fs.renameSync=rename;}
   assert.ok(failed);
   assert.equal(restoreFailed,second);
@@ -46,6 +46,7 @@ function scenario(dir,second){
   assert.ok(journal.verified);
   assert.deepEqual(journal.events[0],genuine.events[0]);
   const faultRows=journal.events.slice(1);
+  assert.deepEqual(faultRows.map(e=>e.reasonCodes),[[second?'PAPER_WRITE_UNCERTAIN':'PAPER_WRITE_FAILED']]);
   const business=faultRows.filter(row=>row.reasonCodes?.includes('BUSINESS_REJECTED')).length;
   issue();
   const after=create().read();
