@@ -222,7 +222,28 @@ def research_predecessor(path, raw, audit_sha):
     return prior
 
 
+def observation_predecessor(path, raw, audit_sha):
+    # New closed-pool evidence must match its own reviewed implementation
+    # before traversing the immutable integration and calendar checkpoints.
+    directory = HERE / 'source-continuity-1151-observation'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != 'a816c8e9a408d2740cd43e825f536d18ae0cb3b787d72171f71938f277659b7e':
+        raise ValueError('DTL observed source manifest changed')
+    for row in reversed(json.loads(manifest)[path]):
+        if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
+            raise ValueError('DTL observed source or audit changed: ' + path)
+        packed = (directory / (row['base'] + '.js.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != row['archive']:
+            raise ValueError('DTL observed source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != row['base']:
+            raise ValueError('DTL observed source predecessor changed: ' + path)
+    return raw
+
+
 def previous_generation(path, raw, audit_sha):
+    if path == 'V6_BO/src/core/learning-outcome-integrity.js':
+        raw = observation_predecessor(path, raw, audit_sha)
     if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
         raw = integration_predecessor(path, raw, audit_sha)
     # Four independently reviewed source-time and original-receipt changes.

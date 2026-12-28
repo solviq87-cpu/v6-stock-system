@@ -39,15 +39,15 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   // Original bytes and changed candidate files must both match their own pins.
   const snapshots = new Map([
     ['V6_BO/src/core/daily-pick-review.js', '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b'],
-    ['V6_BO/server.js', 'b999f7cefdfb7f3fba6980be9a581cd66d477b6c5c0a5ec129b2e8222c2e8ccd'],
+    ['V6_BO/server.js', 'a532beff55c23da277d9e72bb3887d5e2d1c017ae0f32677b9297474da37fff0'],
     ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
     ['V6_BO/public/nova/app.js', 'a28df930c443a0a963229fb9e922e8dddf161428e68388f019e305d5a632a7ec'],
-    ['V6_BO/public/nova/market.js', '7af7db825a2195dd2961b5863abe4b36d67c09193a579b216cd71c66126e2a05'],
-    ['V6_BO/public/nova/muse-live.js', '8ef3b2ccb977b86a528b4f139672efeb8879913f881d4bc37ebc7d0e879946f1'],
-    ['V6_BO/src/core/market-batch-evidence.js', '97106ed7bf54f82eed2c733ee44a0e33ee5818ceb1d255a3d8b652bade156707'],
+    ['V6_BO/public/nova/market.js', 'df4ee851c3f569f4985ec0c37f3becad5c40007bec0ff7cc70f453b083ab7cac'],
+    ['V6_BO/public/nova/muse-live.js', 'b58d07c9436258a4032576c7beee21acd5fc6e4a2c1150db1ca6da67a9f817b5'],
+    ['V6_BO/src/core/market-batch-evidence.js', '03f3d681d91251ff106c1ee4dfce0c99c2e073ccfb6e675a7f8a3fcd6621b10d'],
     ['V6_BO/src/core/stock-measurements.js', 'bc2b6b1702194213d30f8173e88433c4b9584c58b1b5346c93ae484145538e51'],
-    ['V6_BO/src/server/research-workspace-job.js', '78d5a861a256abca3377c07a6e5a4574125920a8fbd24537e0814d72c6ad550b'],
+    ['V6_BO/src/server/research-workspace-job.js', '62b4baee92d71ab221a2865c21af0ac1f409f86dcefa47234c6d543b675ea8c7'],
     ['V6_BO/src/core/native-strategy-experiment.js', 'c70adaef05a94a03f5ab5846fb4d57f3928ff277676d0ff2f36d8aab6450d783'],
   ]);
   for(const [name,digest] of snapshots){

@@ -92,7 +92,39 @@ row=pinned[name]
 assert row['source']=='1e9469d84063fbc5449cd0c56b59e9b3d5f9d639'
 assert row['candidateSource']=='4d83e93720024061b8505e5c3f62f4246ce16e48'
 assert row['audits']==bindings[name]['audits']
-active=Path(name).read_bytes()
+live=Path(name).read_bytes()
+observed=folder/'source-continuity-1151-observation'
+history=json.loads((observed/'manifest.json').read_bytes())
+assert set(history)=={name}
+links=history[name]
+assert len(links)==1 and links[0]['base']=='b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed'
+assert links[-1]['candidate']=='f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2'
+assert links[0]['source']=='bf4e25982794cfa68e1776142f69df6786b40b49'
+assert links[-1]['candidateSource']=='31d5adaf82bd3532858128062ee3e64e5dc90465'
+source=live
+for index,item in reversed(list(enumerate(links))):
+    assert item['audits']==row['audits']
+    assert hashlib.sha256(source).hexdigest()==item['candidate']
+    frozen=observed/(item['base']+'.js.gz')
+    saved_bytes=frozen.read_bytes()
+    assert hashlib.sha256(saved_bytes).hexdigest()==item['archive']
+    source=gzip.decompress(saved_bytes)
+    assert hashlib.sha256(source).hexdigest()==item['base']
+    for audit in item['audits']:
+        try:read(name,source,audit)
+        except ValueError:pass
+        else:raise AssertionError('old observation source accepted as current')
+        for changed in (frozen.resolve(),(observed/'manifest.json').resolve()):
+            with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+                try:read(name,live,audit)
+                except ValueError:continue
+                raise AssertionError('damaged observed input')
+        unpack=gzip.decompress
+        with patch.object(gzip,'decompress',lambda b:source+b' ' if b==saved_bytes else unpack(b)):
+            try:read(name,live,audit)
+            except ValueError:pass
+            else:raise AssertionError('damaged observed predecessor')
+active=source
 link=runpy.run_path(str(folder/'check_acceptance_80.py'))['integration_predecessor']
 current=link(name,active,row['audits'][0])
 assert current!=active
@@ -103,7 +135,7 @@ assert hashlib.sha256(current).hexdigest()==row['candidate']
 assert hashlib.sha256(packed).hexdigest()==row['archive']
 assert hashlib.sha256(prior).hexdigest()==row['base']==bindings[name]['candidate']
 calendar_candidate=current
-current=active
+current=live
 for audit in row['audits']:
     try:read(name,calendar_candidate,audit)
     except ValueError:pass

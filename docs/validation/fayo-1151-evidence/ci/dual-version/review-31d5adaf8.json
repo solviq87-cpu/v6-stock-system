@@ -1,0 +1,21 @@
+[
+  ["_shortline.js", "dd92d6e6b1b1dd9c90394bda6609a5c9cbfd16fef58a0a2defe725550eb3ea7e", "59e5628bea9efee98b85cb682a20177719b975b08620d0c3c96e8d29bea7296e", "FD116 POOL22 逐股核对原池排序、报价批次和封板高度。未展示样本也约束整批截止，不把缺项算作筛除。"],
+  ["server.js", "b999f7cefdfb7f3fba6980be9a581cd66d477b6c5c0a5ec129b2e8222c2e8ccd", "a532beff55c23da277d9e72bb3887d5e2d1c017ae0f32677b9297474da37fff0", "SYS42 只读同日原档与本人会话、失效撤权。SYS06 STATE01 将送审副本和原发布分离，私有引用仅绑定已封存同批同股的触发。C03 明确流通市值，校验封板先后、异动原始日线及模拟买入来源。"],
+  ["src/core/decision-market-input.js", "4bb3155d508dcd7577412d54e7919d97b97b535f9b57bba012661b2e6a805255", "142d17b484ea68713d5e6a736696cfc7c84618c07c0a6cd8fe7b541d385c5f13", "C38 POOL08 日线判据逐层拒绝不完整、越过截点或错股的嵌套原件，计入 asOf。"],
+  ["src/core/learning-outcome-integrity.js", "b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed", "f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2", "POOL21 盘后注册再查原涨停池成员证据，拒绝异批、跨日、撤回及重复接力，保留前版学习原件和独立校验。"],
+  ["src/core/limit-pool-observation.js", null, "36a08b3b04145cdf17b5f3d5bbd311fd349d263eef245adf7f8121b72dcee0a5", "C03 POOL21 区分原池首次封板、发现事件及补录时点，保留历史观察并明确有效期，不能为当下报价背书。"],
+  ["src/core/market-research-context.js", "5636e2f2728c8e51feeb0fdf87ce53b076c9af364b15da9f9c0f1d894780051e", "1d9bc09b51d601a3de5a3f5563a95c24b2792078436ecbfdc7a44caffa51bb7d", "C38 POOL08 将来源回执和两层质量对象纳入同日、同批及失效判定，限制在声明的六层。"],
+  ["src/core/native-experiment-matches.js", "c3490da6590ca3e0ef0072d0a7560185e3d1213153f937d334f4860aac4e42ba", "77f207326d87876e4631c2f02a93b927aba2c8405bf5cbf6bd3372e9336b25ba", "SYS42 历史实验保留原交易日与实际计算归档时点，避免同一回测不同历史日混号。"],
+  ["src/core/paper-candidate-receipt.js", null, "bafa25e12157bcb38bb331ea11c42aea59c0738119113595a042a9a9737c8bac", "STATE01 SYS06 引用原版候选摘要、来源日、版本和归档序号。仅自动模拟买入可绑定，超前或错股拒绝，未确认字段保持空值。"],
+  ["src/core/paper-fill-evidence.js", "491f016017af587db7e043d48c8523a9dd421d791e25b12a3a751e8405f46adc", "7652bf507249bdd825ad3a78f26f3031eba677b4290be1e423bbb54bfcfb6c4e", "STATE01 将候选回执随原买入依据保存并按成交方向复核，旧记录不回填。"],
+  ["src/core/pick-producer-freeze.js", "94d16786e1826e9598a41bcca311f205333b56ba19e9635411bacbfddb915c74", "cc19ce0f398a1489eb556d0bd71d3ae3579a90b45adaa28a0fdc75884482e314", "STATE01 冻结写入和读回复用原摘要计算，仍按原输入、交易日、策略版本和代码查验。"],
+  ["src/core/pick-producer-identity.js", null, "f4c1ec871872867481c56e73880cb25e69ed8fdf436d7c4b919a4324cb91098b", "STATE01 提取原发布身份算法。仅排除原两类重复计算时钟，原报价和接收时间仍参与。"],
+  ["src/core/production-signal-journal.js", "9c64fb9e981504b8de0ce62dd46ca46c62f5dae90d10935d001f388eb2a685dc", "11b400b912e156150198b704a29b98622cfd44ad13891cc60608f58c345f51a1", "SYS42 私有逐日顺序读取，核验归档权限和代次，限制证券、条数与读取体积，分区变化拒绝。"],
+  ["src/core/quote-observation-view.js", "aa9012811438f6dc296bd2dc14843ec90a68797a4d172ac2f0e223c2ee055817", "11b8d93e6e387755bf3ec881205e8d5b1558e731e4dc08df632bbdb03a0bb12e", "C38 FD116 公开时刻与来源质量同时校验，继承深层禁止通知、拒绝基础分析和失效声明。"],
+  ["src/core/research-workspace-decision.js", "084edd946a1f31d4336cc67b40187c0ee4a5c2ac65c6946dc5a210367b284964", "158cbc4c2507b7ace86039cb70fe65da719e5f0edd4234a48ead812966b38559", "SYS42 只在研究筛选原运行记录上附带可核对的条件明细，沿用原研究上下文。"],
+  ["src/core/strategy-match-history.js", null, "d7295f8faba074a1b47a936b7fa351dfb288b5a766e0c2e0e8bc837d017f4eb8", "SYS42 逐来源读取六类原档，按股保留多信号、缺项和条件，执行业务时点、分页上限、快照稳定性与只读标识。"],
+  ["src/core/strategy-match-receipts.js", null, "92ca64d99ca2aeec602f79a10c12b07a98ac1ae9d08013582ecedcf52320056f", "SYS42 封存原筛选命中、六条件批次和配置摘要，限制解压大小。旧归档或缺少条件明确降级。"],
+  ["src/core/v6-matches-snapshot.js", null, "629f3b21c5cd79c61acb179b4c81ba4d67215d1c7480ecc37746c9c5c9d79bc9", "SYS42 在原量化发布后独立写入选定交易日归档，失败报告错误，不影响旧快照。"],
+  ["src/server/research-workspace-job.js", "78d5a861a256abca3377c07a6e5a4574125920a8fbd24537e0814d72c6ad550b", "62b4baee92d71ab221a2865c21af0ac1f409f86dcefa47234c6d543b675ea8c7", "SYS31 REPORT10 并发视图在原准入窗外有界等待，逐个唤醒时重验身份，写入优先。SYS42 原档在独立只读作业中处理。"],
+  ["src/strategy/strategy-run.js", "6a604afcd38ef374ca3b046ccfca8e89850c0239721347f945f256ec1abe81f7", "1b689f3be9ce08c5efaa8a75229b790d7365d91831a195545130dcc082cc8295", "SYS42 在当前进程绑定原策略、规则、形态及观察记录的摘要，拒绝移植或改写结果，保留复核所需规则字段。"]
+]
