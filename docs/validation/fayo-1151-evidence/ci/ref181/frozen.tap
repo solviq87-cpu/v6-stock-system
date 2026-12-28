@@ -1,0 +1,282 @@
+TAP version 13
+# Subtest: WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 1 - WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 387.536664
+  type: 'test'
+  ...
+# Subtest: 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+ok 2 - 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+  ---
+  duration_ms: 260.70757
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+ok 3 - 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+  ---
+  duration_ms: 303.123839
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+ok 4 - 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+  ---
+  duration_ms: 243.949311
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹与四份名单保持不变
+ok 5 - 456 文件诊断闭包、冻结指纹与四份名单保持不变
+  ---
+  duration_ms: 297.312095
+  type: 'test'
+  ...
+# Subtest: WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 6 - WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 309.752453
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+ok 7 - 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+  ---
+  duration_ms: 269.467808
+  type: 'test'
+  ...
+# Subtest: WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 8 - WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 270.111459
+  type: 'test'
+  ...
+# Subtest: both trees keep the 456-file diagnostic closure and the original fingerprint
+ok 9 - both trees keep the 456-file diagnostic closure and the original fingerprint
+  ---
+  duration_ms: 504.227275
+  type: 'test'
+  ...
+# Subtest: 456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged
+ok 10 - 456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged
+  ---
+  duration_ms: 374.085765
+  type: 'test'
+  ...
+# Subtest: 6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+ok 11 - 6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+  ---
+  duration_ms: 244.098782
+  type: 'test'
+  ...
+# Subtest: 6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+ok 12 - 6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+  ---
+  duration_ms: 271.339538
+  type: 'test'
+  ...
+# Subtest: 真实输入档案与冻结接口未变
+ok 13 - 真实输入档案与冻结接口未变
+  ---
+  duration_ms: 355.486473
+  type: 'test'
+  ...
+# Subtest: WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实
+ok 14 - WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实
+  ---
+  duration_ms: 305.929303
+  type: 'test'
+  ...
+# Subtest: 真实分钟行情输入与冻结接口未变
+ok 15 - 真实分钟行情输入与冻结接口未变
+  ---
+  duration_ms: 240.173384
+  type: 'test'
+  ...
+# Subtest: WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）
+ok 16 - WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）
+  ---
+  duration_ms: 342.282309
+  type: 'test'
+  ...
+# Subtest: WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）
+ok 17 - WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）
+  ---
+  duration_ms: 278.213024
+  type: 'test'
+  ...
+# Subtest: 命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价
+ok 18 - 命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价
+  ---
+  duration_ms: 457.25627
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+not ok 19 - 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+  ---
+  duration_ms: 264.555159
+  type: 'test'
+  location: '/workspace/accept28/ref181/V6_BO/tests/research-runner-walk-forward-v2.test.mjs:188:1'
+  failureType: 'testCodeFailure'
+  error: 'fail-closed 负例数'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/accept28/ref181/V6_BO/tests/research-runner-walk-forward-v2.test.mjs:207:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: 真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实
+ok 20 - 真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实
+  ---
+  duration_ms: 205.06715
+  type: 'test'
+  ...
+# Subtest: 新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生
+ok 21 - 新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生
+  ---
+  duration_ms: 127.446305
+  type: 'test'
+  ...
+# Subtest: 闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）
+ok 22 - 闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）
+  ---
+  duration_ms: 234.10785
+  type: 'test'
+  ...
+# Subtest: 诊断实现指纹 456 文件与四份名单冻结
+ok 23 - 诊断实现指纹 456 文件与四份名单冻结
+  ---
+  duration_ms: 274.596407
+  type: 'test'
+  ...
+# Subtest: C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）
+ok 24 - C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）
+  ---
+  duration_ms: 243.652011
+  type: 'test'
+  ...
+# Subtest: WB106-10 诊断实现指纹与 456 文件名单不变
+ok 25 - WB106-10 诊断实现指纹与 456 文件名单不变
+  ---
+  duration_ms: 220.340539
+  type: 'test'
+  ...
+# Subtest: 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+ok 26 - 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+  ---
+  duration_ms: 331.500096
+  type: 'test'
+  ...
+# Subtest: 冻结接口与本轮边界未变
+ok 27 - 冻结接口与本轮边界未变
+  ---
+  duration_ms: 277.248563
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 28 - 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 216.932895
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 29 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 1327.233847
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 30 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 81.056592
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 31 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 183.213223
+  type: 'test'
+  ...
+# Subtest: Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 32 - Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 384.67512
+  type: 'test'
+  ...
+# Subtest: the aligned first callback changes only the timer adapter in the frozen Phoenix server
+ok 33 - the aligned first callback changes only the timer adapter in the frozen Phoenix server
+  ---
+  duration_ms: 170.278283
+  type: 'test'
+  ...
+# Subtest: reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+ok 34 - reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+  ---
+  duration_ms: 491.299103
+  type: 'test'
+  ...
+# Subtest: paper execution fixes retain the complete df73f623 diagnostic checkpoint
+ok 35 - paper execution fixes retain the complete df73f623 diagnostic checkpoint
+  ---
+  duration_ms: 126.9129
+  type: 'test'
+  ...
+# Subtest: 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+ok 36 - 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+  ---
+  duration_ms: 145.078687
+  type: 'test'
+  ...
+# Subtest: 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+ok 37 - 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+  ---
+  duration_ms: 25.737522
+  type: 'test'
+  ...
+# Subtest: 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+ok 38 - 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+  ---
+  duration_ms: 52.15696
+  type: 'test'
+  ...
+# Subtest: 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+ok 39 - 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+  ---
+  duration_ms: 4.295103
+  type: 'test'
+  ...
+# Subtest: S3-K3 requires both independent restores, the exact server and private-read denial
+ok 40 - S3-K3 requires both independent restores, the exact server and private-read denial
+  ---
+  duration_ms: 3.498263
+  type: 'test'
+  ...
+# Subtest: 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+ok 41 - 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+  ---
+  duration_ms: 10.167461
+  type: 'test'
+  ...
+# Subtest: 十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行
+ok 42 - 十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行
+  ---
+  duration_ms: 2.306726
+  type: 'test'
+  ...
+# Subtest: 三、37c0300e 逐字继承、原实际调用与访问权限；实时未接通不得假绿
+ok 43 - 三、37c0300e 逐字继承、原实际调用与访问权限；实时未接通不得假绿
+  ---
+  duration_ms: 80.790198
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 42
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17662.386486

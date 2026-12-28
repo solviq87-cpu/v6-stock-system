@@ -1,0 +1,85 @@
+{
+  "id": "C12",
+  "scope": "Original field/display contracts only. No live-source admission or delivery finding. Windows overlap and must not be added.",
+  "evidence": {
+    "docs/validation/fayo-1149-diagnostics-batch.json": "f6bde4f3381f24b48e9512d6213597c3ab9904302b34649cd2ba4e04f1fa0c81",
+    "docs/validation/fayo-1149-transport-clocks.json": "ed8cba44d7f00d956050d1aafcb666229859c6e28cfe5a52fb39c241409e227b",
+    "docs/validation/fayo-1149-focus-afternoon.json": "b43208e1676cf3953556e4f204a6d8a5561683fbe4e56e718bbae8dad75d93f6"
+  },
+  "close": {
+    "day": "2026-12-18",
+    "observed": 5577,
+    "total": 5582,
+    "quoteAt": 1797581700000,
+    "knownAt": 1797722175957,
+    "source": "腾讯收盘行情 · 新浪名册",
+    "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+    "historicalOnly": true
+  },
+  "archive": {
+    "ready": true,
+    "lastSuccessAt": 1797796996339,
+    "lastFailureAt": null,
+    "reason": null,
+    "rejectedCalls": 0,
+    "retryAfter": 0,
+    "scope": "original-log-and-dispatch-evidence",
+    "receiverDeliveryCertified": false
+  },
+  "transportDesktopAndTouch": true,
+  "revision": "a6acc29cc6b7d8479c40d3a476a16fba64a2c13f",
+  "screens": [
+    {
+      "observationStartAfterWorkerMs": 1350,
+      "width": 1440,
+      "version": "93a92d192ed581523ac9e702c75384d60f43c9352b8f7a0a2ae3d7256e6ea218",
+      "timing": "快照 2026-12-22 13:28:04.266 · 发布 2026-12-22 13:28:04.442 北京时间 · 整轮 26907 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3599 · 收到时已超时 441 · 收到后至发布超时 1542 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "observationStartAfterWorkerMs": 1350,
+      "width": 390,
+      "version": "93a92d192ed581523ac9e702c75384d60f43c9352b8f7a0a2ae3d7256e6ea218",
+      "timing": "快照 2026-12-22 13:28:04.266 · 发布 2026-12-22 13:28:04.442 北京时间 · 整轮 26907 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3599 · 收到时已超时 441 · 收到后至发布超时 1542 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "focus": [
+    {
+      "width": 1440,
+      "provider": "eastmoney",
+      "at": 1797918012226,
+      "asOf": 1797918011764,
+      "batches": 128,
+      "pairedEmpty": 19,
+      "eligible": 0
+    },
+    {
+      "width": 1440,
+      "provider": "tencent",
+      "at": 1797918012226,
+      "asOf": 1797918011764,
+      "batches": 128,
+      "pairedEmpty": 19,
+      "eligible": 3058
+    },
+    {
+      "width": 390,
+      "provider": "eastmoney",
+      "at": 1797918015384,
+      "asOf": 1797918011764,
+      "batches": 128,
+      "pairedEmpty": 19,
+      "eligible": 0
+    },
+    {
+      "width": 390,
+      "provider": "tencent",
+      "at": 1797918015384,
+      "asOf": 1797918011764,
+      "batches": 128,
+      "pairedEmpty": 19,
+      "eligible": 3058
+    }
+  ]
+}

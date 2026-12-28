@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: 真实 CLI 执行链：walk-forward-v2 合法输入产出引擎原始回执
+ok 1 - 真实 CLI 执行链：walk-forward-v2 合法输入产出引擎原始回执
+  ---
+  duration_ms: 395.59094
+  type: 'test'
+  ...
+# Subtest: Object.hasOwn 模式门与用法提示：非法 mode/缺 file 一律 fail-closed
+ok 2 - Object.hasOwn 模式门与用法提示：非法 mode/缺 file 一律 fail-closed
+  ---
+  duration_ms: 1608.570701
+  type: 'test'
+  ...
+# Subtest: 既有 Array.isArray(payload.stocks) 门：缺/非数组/空 stocks 一律 fail-closed
+ok 3 - 既有 Array.isArray(payload.stocks) 门：缺/非数组/空 stocks 一律 fail-closed
+  ---
+  duration_ms: 789.775317
+  type: 'test'
+  ...
+# Subtest: 非法 JSON / 空文件 / 不存在文件不得产出回执
+ok 4 - 非法 JSON / 空文件 / 不存在文件不得产出回执
+  ---
+  duration_ms: 1120.2587
+  type: 'test'
+  ...
+# Subtest: 引擎参数门逐项保持不包装、不预填默认值
+ok 5 - 引擎参数门逐项保持不包装、不预填默认值
+  ---
+  duration_ms: 2179.851088
+  type: 'test'
+  ...
+# Subtest: 既有 7 个模式键/顺序/行为逐字不变，仅追加模式
+ok 6 - 既有 7 个模式键/顺序/行为逐字不变，仅追加模式
+  ---
+  duration_ms: 909.043835
+  type: 'test'
+  ...
+# Subtest: 源码门：唯一 require、无新引擎/认证字段/写盘/定时器/端点
+ok 7 - 源码门：唯一 require、无新引擎/认证字段/写盘/定时器/端点
+  ---
+  duration_ms: 1.136951
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+ok 8 - 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+  ---
+  duration_ms: 316.484741
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7503.219284

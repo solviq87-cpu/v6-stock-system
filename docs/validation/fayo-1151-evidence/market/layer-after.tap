@@ -1,0 +1,628 @@
+TAP version 13
+# Subtest: one existing cadence slot, only missing symbols, no batch clock as per-symbol age
+ok 1 - one existing cadence slot, only missing symbols, no batch clock as per-symbol age
+  ---
+  duration_ms: 42.519554
+  type: 'test'
+  ...
+# Subtest: auction final after 09:25 only, once, does not certify day or share units
+ok 2 - auction final after 09:25 only, once, does not certify day or share units
+  ---
+  duration_ms: 2.838267
+  type: 'test'
+  ...
+# Subtest: missing key, malformed targets, missing grants, replica and uncovered sessions stay offline
+ok 3 - missing key, malformed targets, missing grants, replica and uncovered sessions stay offline
+  ---
+  duration_ms: 1.268652
+  type: 'test'
+  ...
+# Subtest: abort on authority loss or primary recovery between reservation queue and dispatch
+ok 4 - abort on authority loss or primary recovery between reservation queue and dispatch
+  ---
+  duration_ms: 3.644235
+  type: 'test'
+  ...
+# Subtest: bad response fields, duplicates and future batch timestamps cannot certify a quote
+ok 5 - bad response fields, duplicates and future batch timestamps cannot certify a quote
+  ---
+  duration_ms: 1.520097
+  type: 'test'
+  ...
+# Subtest: rate limit, redirect or denial stops source; no automatic retry or secrets in report
+ok 6 - rate limit, redirect or denial stops source; no automatic retry or secrets in report
+  ---
+  duration_ms: 9.91614
+  type: 'test'
+  ...
+# Subtest: on-disk exclusive allowance survives restart; no quota credit after transport failure
+ok 7 - on-disk exclusive allowance survives restart; no quota credit after transport failure
+  ---
+  duration_ms: 23.440798
+  type: 'test'
+  ...
+# Subtest: delayed queue, revoked key and delayed reserve never cross authority or lunch boundary
+ok 8 - delayed queue, revoked key and delayed reserve never cross authority or lunch boundary
+  ---
+  duration_ms: 0.916795
+  type: 'test'
+  ...
+# Subtest: an authorization denial permanently retires that grant even after restart
+ok 9 - an authorization denial permanently retires that grant even after restart
+  ---
+  duration_ms: 12.707381
+  type: 'test'
+  ...
+# Subtest: one acquisition separates policy exclusions, missing inputs, stale records and expiry at commit
+ok 10 - one acquisition separates policy exclusions, missing inputs, stale records and expiry at commit
+  ---
+  duration_ms: 34.276696
+  type: 'test'
+  ...
+# Subtest: replaced, withdrawn, duplicated and older observations cannot be promoted from a prior computation
+ok 11 - replaced, withdrawn, duplicated and older observations cannot be promoted from a prior computation
+  ---
+  duration_ms: 10.652306
+  type: 'test'
+  ...
+# Subtest: incomplete movement coverage does not establish zero, including after a failed history read or market close
+ok 12 - incomplete movement coverage does not establish zero, including after a failed history read or market close
+  ---
+  duration_ms: 5.226306
+  type: 'test'
+  ...
+# Subtest: intraday endpoint requires original receipt, calendar adjacency, identity and previous close agreement
+ok 13 - intraday endpoint requires original receipt, calendar adjacency, identity and previous close agreement
+  ---
+  duration_ms: 4.090359
+  type: 'test'
+  ...
+# Subtest: retained closing quotes veto inconsistent prices, bases and volumes without becoming live
+ok 14 - retained closing quotes veto inconsistent prices, bases and volumes without becoming live
+  ---
+  duration_ms: 0.917548
+  type: 'test'
+  ...
+# Subtest: publication age separates late arrivals, queue expiry, missing receipts and off-roster symbols
+ok 15 - publication age separates late arrivals, queue expiry, missing receipts and off-roster symbols
+  ---
+  duration_ms: 1.786324
+  type: 'test'
+  ...
+# Subtest: queued work cannot follow later mutation of the same quote object or a revised unit contract
+ok 16 - queued work cannot follow later mutation of the same quote object or a revised unit contract
+  ---
+  duration_ms: 4.284944
+  type: 'test'
+  ...
+# Subtest: a relabelled prior-day roster or numeric identity cannot define same-day coverage
+ok 17 - a relabelled prior-day roster or numeric identity cannot define same-day coverage
+  ---
+  duration_ms: 1.504783
+  type: 'test'
+  ...
+# Subtest: concurrent batch callbacks serialize history reads and finish waits for both
+ok 18 - concurrent batch callbacks serialize history reads and finish waits for both
+  ---
+  duration_ms: 24.668306
+  type: 'test'
+  ...
+# Subtest: same roster rescue requires a unique current backup at publication, and excludes conflicts and duplicates
+ok 19 - same roster rescue requires a unique current backup at publication, and excludes conflicts and duplicates
+  ---
+  duration_ms: 2.707706
+  type: 'test'
+  ...
+# Subtest: deduplicated caller or changed roster cannot backfill a rescue claim
+ok 20 - deduplicated caller or changed roster cannot backfill a rescue claim
+  ---
+  duration_ms: 0.620461
+  type: 'test'
+  ...
+# Subtest: roster buckets exclude outsiders, conserve the original denominator and freeze receipt facts
+ok 21 - roster buckets exclude outsiders, conserve the original denominator and freeze receipt facts
+  ---
+  duration_ms: 1.101258
+  type: 'test'
+  ...
+# Subtest: newer repair replaces earlier staged work and preserves per-batch wait evidence
+ok 22 - newer repair replaces earlier staged work and preserves per-batch wait evidence
+  ---
+  duration_ms: 1.00661
+  type: 'test'
+  ...
+# Subtest: local movement evidence separates arrival, decision and publication on the same roster
+ok 23 - local movement evidence separates arrival, decision and publication on the same roster
+  ---
+  duration_ms: 2.699201
+  type: 'test'
+  ...
+# Subtest: transport-only receipts cannot fabricate a strategy run, successful quote or receive time
+ok 24 - transport-only receipts cannot fabricate a strategy run, successful quote or receive time
+  ---
+  duration_ms: 0.409675
+  type: 'test'
+  ...
+# Subtest: a conflicting instant blocks repeat and delayed ticks, not a later source observation
+ok 25 - a conflicting instant blocks repeat and delayed ticks, not a later source observation
+  ---
+  duration_ms: 2.741647
+  type: 'test'
+  ...
+# Subtest: only strictly newer eligible backup can supersede an earlier primary conflict
+ok 26 - only strictly newer eligible backup can supersede an earlier primary conflict
+  ---
+  duration_ms: 4.113983
+  type: 'test'
+  ...
+# Subtest: a repeat delivery does not invalidate the original matching strategy receipt
+ok 27 - a repeat delivery does not invalidate the original matching strategy receipt
+  ---
+  duration_ms: 0.841763
+  type: 'test'
+  ...
+# Subtest: same-size roster substitution and knowledge after primary start cannot certify a rescue
+ok 28 - same-size roster substitution and knowledge after primary start cannot certify a rescue
+  ---
+  duration_ms: 21.174622
+  type: 'test'
+  ...
+# Subtest: the first local history group is evaluated before the next read; late records cannot renew eligibility
+ok 29 - the first local history group is evaluated before the next read; late records cannot renew eligibility
+  ---
+  duration_ms: 7.283289
+  type: 'test'
+  ...
+# Subtest: a partial history stream reports failure without inventing decisions for unread stocks
+ok 30 - a partial history stream reports failure without inventing decisions for unread stocks
+  ---
+  duration_ms: 2.265983
+  type: 'test'
+  ...
+# Subtest: a session closing during evaluation cannot stage the result or process the next security
+ok 31 - a session closing during evaluation cannot stage the result or process the next security
+  ---
+  duration_ms: 0.985098
+  type: 'test'
+  ...
+# Subtest: same instant backup with missing primary percentage is re-evaluated, but disagreements are never a rescue
+ok 32 - same instant backup with missing primary percentage is re-evaluated, but disagreements are never a rescue
+  ---
+  duration_ms: 7.693743
+  type: 'test'
+  ...
+# Subtest: mixed direct history group reads resident stocks before a stalled file, but market ordering stays intact
+ok 33 - mixed direct history group reads resident stocks before a stalled file, but market ordering stays intact
+  ---
+  duration_ms: 42.747233
+  type: 'test'
+  ...
+# Subtest: a second tick with missing daily bars cannot inherit a history from an earlier streamed group or this one
+ok 34 - a second tick with missing daily bars cannot inherit a history from an earlier streamed group or this one
+  ---
+  duration_ms: 3.050066
+  type: 'test'
+  ...
+# Subtest: time-window observations never certify a lunch, crossed, holiday or unanchored acquisition
+ok 35 - time-window observations never certify a lunch, crossed, holiday or unanchored acquisition
+  ---
+  duration_ms: 39.539755
+  type: 'test'
+  ...
+# Subtest: lunch keeps one separate same-day, same-roster aggregate without prior raw rows, signals or stacked history
+ok 36 - lunch keeps one separate same-day, same-roster aggregate without prior raw rows, signals or stacked history
+  ---
+  duration_ms: 28.319664
+  type: 'test'
+  ...
+# Subtest: a held primary cannot credit the backup with a rescue or assert primary absence
+ok 37 - a held primary cannot credit the backup with a rescue or assert primary absence
+  ---
+  duration_ms: 13.235309
+  type: 'test'
+  ...
+# Subtest: spare admission veto is only a diagnostic label and never fabricates a receipt clock
+ok 38 - spare admission veto is only a diagnostic label and never fabricates a receipt clock
+  ---
+  duration_ms: 1.508239
+  type: 'test'
+  ...
+# Subtest: ten-minute completion, roster membership, instantaneous qualification and comparable publication gaps remain separate
+ok 39 - ten-minute completion, roster membership, instantaneous qualification and comparable publication gaps remain separate
+  ---
+  duration_ms: 18.172393
+  type: 'test'
+  ...
+# Subtest: a disabled evaluator, a blocked quote and an actual read are distinct batch facts
+ok 40 - a disabled evaluator, a blocked quote and an actual read are distinct batch facts
+  ---
+  duration_ms: 1.196883
+  type: 'test'
+  ...
+# Subtest: a native observation can fill only a matching missing field, never the price, daily return or source clock
+ok 41 - a native observation can fill only a matching missing field, never the price, daily return or source clock
+  ---
+  duration_ms: 1.631077
+  type: 'test'
+  ...
+# Subtest: one roster reports usable, missing, invalid, zero, expired and conflicted fields on separate denominators
+ok 42 - one roster reports usable, missing, invalid, zero, expired and conflicted fields on separate denominators
+  ---
+  duration_ms: 0.916724
+  type: 'test'
+  ...
+# Subtest: late same-tick field repair refreshes the evaluation only with the original price ID and both receipts
+ok 43 - late same-tick field repair refreshes the evaluation only with the original price ID and both receipts
+  ---
+  duration_ms: 6.617852
+  type: 'test'
+  ...
+# Subtest: same-record turnover and volume audit separates an out-of-range amount from a missing field or a price veto
+ok 44 - same-record turnover and volume audit separates an out-of-range amount from a missing field or a price veto
+  ---
+  duration_ms: 0.915077
+  type: 'test'
+  ...
+# Subtest: MD36 coverage is by original ten-minute tick, never the arrival or cache read
+ok 45 - MD36 coverage is by original ten-minute tick, never the arrival or cache read
+  ---
+  duration_ms: 10.0341
+  type: 'test'
+  ...
+# Subtest: a late same-scope speed is useful only to base screens, never to the live channel
+ok 46 - a late same-scope speed is useful only to base screens, never to the live channel
+  ---
+  duration_ms: 3.509747
+  type: 'test'
+  ...
+# Subtest: MD13 only the base consumer can pair delayed same-tick provider fields
+ok 47 - MD13 only the base consumer can pair delayed same-tick provider fields
+  ---
+  duration_ms: 0.803052
+  type: 'test'
+  ...
+# Subtest: MD07 the primary receipt remains binding when no primary batch was staged
+ok 48 - MD07 the primary receipt remains binding when no primary batch was staged
+  ---
+  duration_ms: 2.028878
+  type: 'test'
+  ...
+# Subtest: MD12 price-equivalent deliveries cannot silently change f10/f11 or their receipts
+ok 49 - MD12 price-equivalent deliveries cannot silently change f10/f11 or their receipts
+  ---
+  duration_ms: 3.725596
+  type: 'test'
+  ...
+# Subtest: MD12 same-tick f10/f11-only repair stays in its original time window
+ok 50 - MD12 same-tick f10/f11-only repair stays in its original time window
+  ---
+  duration_ms: 9.498082
+  type: 'test'
+  ...
+# Subtest: MD07 MD12 duplicate primary receipts retain the newest clock and all same-tick witnesses
+ok 51 - MD07 MD12 duplicate primary receipts retain the newest clock and all same-tick witnesses
+  ---
+  duration_ms: 22.397235
+  type: 'test'
+  ...
+# Subtest: page repair credit follows only the matching primary tick through same-roster publication
+ok 52 - page repair credit follows only the matching primary tick through same-roster publication
+  ---
+  duration_ms: 20.698764
+  type: 'test'
+  ...
+# Subtest: batch pressure belongs to enqueue, and a failed sampler never drops a quote
+ok 53 - batch pressure belongs to enqueue, and a failed sampler never drops a quote
+  ---
+  duration_ms: 1.720387
+  type: 'test'
+  ...
+# Subtest: WB04 the original market commit now consumes lineage and normalized quote projections
+ok 54 - WB04 the original market commit now consumes lineage and normalized quote projections
+  ---
+  duration_ms: 4.526275
+  type: 'test'
+  ...
+# Subtest: WB04 a real missing quote field vetoes the same-batch accounting certificate
+ok 55 - WB04 a real missing quote field vetoes the same-batch accounting certificate
+  ---
+  duration_ms: 4.905398
+  type: 'test'
+  ...
+# Subtest: MD13: a full ten-minute round is independent of the optional 15-second diagnostics
+ok 56 - MD13: a full ten-minute round is independent of the optional 15-second diagnostics
+  ---
+  duration_ms: 38.676536
+  type: 'test'
+  ...
+# Subtest: MD13: incomplete, overdue, wrong-round or missing denominator cannot pass even with perfect instant diagnostics
+ok 57 - MD13: incomplete, overdue, wrong-round or missing denominator cannot pass even with perfect instant diagnostics
+  ---
+  duration_ms: 266.283036
+  type: 'test'
+  ...
+# Subtest: Focus: a ten-second gap and 15-second source age are inclusive and independent
+ok 58 - Focus: a ten-second gap and 15-second source age are inclusive and independent
+  ---
+  duration_ms: 15.04852
+  type: 'test'
+  ...
+# Subtest: Focus cross-check: future, stale at decision, and repeated publisher are not independent live confirmation
+ok 59 - Focus cross-check: future, stale at decision, and repeated publisher are not independent live confirmation
+  ---
+  duration_ms: 20.110983
+  type: 'test'
+  ...
+# Subtest: 重复读合并为一轮请求，快慢来源按各自节奏更新
+ok 60 - 重复读合并为一轮请求，快慢来源按各自节奏更新
+  ---
+  duration_ms: 2.083351
+  type: 'test'
+  ...
+# Subtest: 失败也进入冷却，收盘或交易日换档重新取数
+ok 61 - 失败也进入冷却，收盘或交易日换档重新取数
+  ---
+  duration_ms: 1.794351
+  type: 'test'
+  ...
+# Subtest: 时钟回拨不得重新请求或返回未来缓存，恢复后仍遵守原冷却
+ok 62 - 时钟回拨不得重新请求或返回未来缓存，恢复后仍遵守原冷却
+  ---
+  duration_ms: 0.30027
+  type: 'test'
+  ...
+# Subtest: 非法时钟或换档期间回拨不得触发请求
+ok 63 - 非法时钟或换档期间回拨不得触发请求
+  ---
+  duration_ms: 0.284649
+  type: 'test'
+  ...
+# Subtest: 采集中时钟倒退，原结果和并发消费者均拒绝且保留冷却
+ok 64 - 采集中时钟倒退，原结果和并发消费者均拒绝且保留冷却
+  ---
+  duration_ms: 0.283943
+  type: 'test'
+  ...
+# Subtest: 跨来源共享时钟高水位，异常完成和抛出时钟错误均不可污染缓存
+ok 65 - 跨来源共享时钟高水位，异常完成和抛出时钟错误均不可污染缓存
+  ---
+  duration_ms: 0.405001
+  type: 'test'
+  ...
+# Subtest: queued collection rechecks the clock at actual dispatch and shares rejection
+ok 66 - queued collection rechecks the clock at actual dispatch and shares rejection
+  ---
+  duration_ms: 0.45814
+  type: 'test'
+  ...
+# Subtest: throwing dispatch clock does not invoke the queued collector
+ok 67 - throwing dispatch clock does not invoke the queued collector
+  ---
+  duration_ms: 0.169595
+  type: 'test'
+  ...
+# Subtest: delayed actual dispatch starts the success cooldown at the wire attempt
+ok 68 - delayed actual dispatch starts the success cooldown at the wire attempt
+  ---
+  duration_ms: 0.38581
+  type: 'test'
+  ...
+# Subtest: delayed failed dispatch also starts cooldown at the actual attempt
+ok 69 - delayed failed dispatch also starts cooldown at the actual attempt
+  ---
+  duration_ms: 0.817274
+  type: 'test'
+  ...
+# Subtest: display reports provider time with strict 15-second bounds and never grants trade certification
+ok 70 - display reports provider time with strict 15-second bounds and never grants trade certification
+  ---
+  duration_ms: 4.824402
+  type: 'test'
+  ...
+# Subtest: missing or malformed original evidence stays unknown despite recent receive times
+ok 71 - missing or malformed original evidence stays unknown despite recent receive times
+  ---
+  duration_ms: 1.346085
+  type: 'test'
+  ...
+# Subtest: candidate snapshot never borrows timestamp or source from a different full-A or cached price
+ok 72 - candidate snapshot never borrows timestamp or source from a different full-A or cached price
+  ---
+  duration_ms: 47.153632
+  type: 'test'
+  ...
+# Subtest: fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+ok 73 - fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+  ---
+  duration_ms: 0.850075
+  type: 'test'
+  ...
+# Subtest: snapshot regeneration expires original rows without changing their price or strategy ordering
+ok 74 - snapshot regeneration expires original rows without changing their price or strategy ordering
+  ---
+  duration_ms: 11.401136
+  type: 'test'
+  ...
+# Subtest: explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+ok 75 - explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+  ---
+  duration_ms: 2.171693
+  type: 'test'
+  ...
+# Subtest: negative quote mode aliases and malformed supplied date survive candidate projection
+ok 76 - negative quote mode aliases and malformed supplied date survive candidate projection
+  ---
+  duration_ms: 3.764738
+  type: 'test'
+  ...
+# Subtest: a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact
+ok 77 - a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact
+  ---
+  duration_ms: 0.760678
+  type: 'test'
+  ...
+# Subtest: cross-date funds remain dated estimates but cannot enter current analysis; genuine zero stays zero
+ok 78 - cross-date funds remain dated estimates but cannot enter current analysis; genuine zero stays zero
+  ---
+  duration_ms: 1.895889
+  type: 'test'
+  ...
+# Subtest: generic clocks cannot qualify funds carried beside a price observation
+ok 79 - generic clocks cannot qualify funds carried beside a price observation
+  ---
+  duration_ms: 1.670205
+  type: 'test'
+  ...
+# Subtest: legacy funds receipts and independently timed flows preserve their original clocks
+ok 80 - legacy funds receipts and independently timed flows preserve their original clocks
+  ---
+  duration_ms: 0.415989
+  type: 'test'
+  ...
+# Subtest: explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence
+ok 81 - explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence
+  ---
+  duration_ms: 18.507634
+  type: 'test'
+  ...
+# Subtest: ordinary observed prices and dated historical marks keep their distinct display semantics
+ok 82 - ordinary observed prices and dated historical marks keep their distinct display semantics
+  ---
+  duration_ms: 0.926274
+  type: 'test'
+  ...
+# Subtest: risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use
+ok 83 - risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use
+  ---
+  duration_ms: 0.388985
+  type: 'test'
+  ...
+# Subtest: base quote f22 supplement keeps daily and five-minute percentages distinct
+ok 84 - base quote f22 supplement keeps daily and five-minute percentages distinct
+  ---
+  duration_ms: 4.173034
+  type: 'test'
+  ...
+# Subtest: cadence layers keep 重点5s/板块流60s/全市场10分钟 without conflating the 10s board tick
+ok 85 - cadence layers keep 重点5s/板块流60s/全市场10分钟 without conflating the 10s board tick
+  ---
+  duration_ms: 2.147572
+  type: 'test'
+  ...
+# Subtest: panel intervals are the SSOT budgets with the new ten-minute universe budget
+ok 86 - panel intervals are the SSOT budgets with the new ten-minute universe budget
+  ---
+  duration_ms: 0.626934
+  type: 'test'
+  ...
+# Subtest: panel budget exceeded degrades to cache with retry time; unknown module cannot bypass
+ok 87 - panel budget exceeded degrades to cache with retry time; unknown module cannot bypass
+  ---
+  duration_ms: 0.609466
+  type: 'test'
+  ...
+# Subtest: server timers and source cadence calls consume the SSOT, no drift literals remain
+ok 88 - server timers and source cadence calls consume the SSOT, no drift literals remain
+  ---
+  duration_ms: 9.271808
+  type: 'test'
+  ...
+# Subtest: countdown derives only from a real pull start; missing evidence stays unknown
+ok 89 - countdown derives only from a real pull start; missing evidence stays unknown
+  ---
+  duration_ms: 1.213003
+  type: 'test'
+  ...
+# Subtest: source cadence health next-eligible time tracks the real dispatch
+ok 90 - source cadence health next-eligible time tracks the real dispatch
+  ---
+  duration_ms: 1.035943
+  type: 'test'
+  ...
+# Subtest: nova snapshot poll consumes the focus cadence SSOT, no second literal clock
+ok 91 - nova snapshot poll consumes the focus cadence SSOT, no second literal clock
+  ---
+  duration_ms: 11.433974
+  type: 'test'
+  ...
+# Subtest: one acquisition slot per ten minutes in continuous hours, no midday or weekend credit
+ok 92 - one acquisition slot per ten minutes in continuous hours, no midday or weekend credit
+  ---
+  duration_ms: 3.329046
+  type: 'test'
+  ...
+# Subtest: base scan starts at the upcoming exchange bucket even after a late pre-open restart
+ok 93 - base scan starts at the upcoming exchange bucket even after a late pre-open restart
+  ---
+  duration_ms: 0.497556
+  type: 'test'
+  ...
+# Subtest: focus scheduler waits for settlement, skips backlog and preserves the minimum start gap
+ok 94 - focus scheduler waits for settlement, skips backlog and preserves the minimum start gap
+  ---
+  duration_ms: 1.678441
+  type: 'test'
+  ...
+# Subtest: 一、可被既有真实调用链 require 的纯函数集合，且只依赖只读真实档案
+ok 95 - 一、可被既有真实调用链 require 的纯函数集合，且只依赖只读真实档案
+  ---
+  duration_ms: 33.378298
+  type: 'test'
+  ...
+# Subtest: 二、全市场原10分钟门：5 轮真实同批名册逐股原报价10分钟覆盖与时间门逐值复算
+ok 96 - 二、全市场原10分钟门：5 轮真实同批名册逐股原报价10分钟覆盖与时间门逐值复算
+  ---
+  duration_ms: 0.96711
+  type: 'test'
+  ...
+# Subtest: 三、重点原15秒门：40 个真实重点窗口、78 定向复取、17 轮提名、同证券双源15秒交叉
+ok 97 - 三、重点原15秒门：40 个真实重点窗口、78 定向复取、17 轮提名、同证券双源15秒交叉
+  ---
+  duration_ms: 0.821206
+  type: 'test'
+  ...
+# Subtest: 四、两门分别核证：不拿两票分钟或全市场10分钟层冒充全市场/15秒门
+ok 98 - 四、两门分别核证：不拿两票分钟或全市场10分钟层冒充全市场/15秒门
+  ---
+  duration_ms: 0.320392
+  type: 'test'
+  ...
+# Subtest: 五、旧报价不能以 GET 时点变新；时效锚点恒为原报价时点
+ok 99 - 五、旧报价不能以 GET 时点变新；时效锚点恒为原报价时点
+  ---
+  duration_ms: 0.407915
+  type: 'test'
+  ...
+# Subtest: 六、原合法源实时调用与冻结档案回看身份分开；来源缺始知时间不进正式策略
+ok 100 - 六、原合法源实时调用与冻结档案回看身份分开；来源缺始知时间不进正式策略
+  ---
+  duration_ms: 0.15995
+  type: 'test'
+  ...
+# Subtest: 七、逐源能力与真实限流安全：日线成功不得当盘中可用（附录B A5）
+ok 101 - 七、逐源能力与真实限流安全：日线成功不得当盘中可用（附录B A5）
+  ---
+  duration_ms: 0.499293
+  type: 'test'
+  ...
+# Subtest: 八、缓存及历史补齐与逐股前缀时点：GET 读不生成倒计时，不补零不用未来数据
+ok 102 - 八、缓存及历史补齐与逐股前缀时点：GET 读不生成倒计时，不补零不用未来数据
+  ---
+  duration_ms: 2.274547
+  type: 'test'
+  ...
+# Subtest: 九、逐项真实覆盖数字、时间门结果与证据路径；弱判据不得单独构成通过
+ok 103 - 九、逐项真实覆盖数字、时间门结果与证据路径；弱判据不得单独构成通过
+  ---
+  duration_ms: 1.227416
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 830.891803

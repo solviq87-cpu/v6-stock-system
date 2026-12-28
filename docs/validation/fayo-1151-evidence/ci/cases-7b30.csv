@@ -1,0 +1,45 @@
+﻿原文件及行号,原题,WB129,原64,首失败,期望,实测,回执
+audit-archived-funds-dated.test.mjs:261:1,WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）,0,0,诊断依赖数量,456,460,frozen.tap
+close-review-seal-float-cap-readout.test.mjs:112:1,诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变,0,0,诊断依赖数量,456,460,frozen.tap
+complete-workbench-cost-stress-display.test.mjs:407:1,456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变,0,0,诊断依赖数量,456,460,frozen.tap
+complete-workbench-cost-stress.test.mjs:108:1,456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）,0,0,诊断依赖数量,456,460,frozen.tap
+complete-workbench-run-evidence80p-display.test.mjs:271:1,456 文件诊断闭包、冻结指纹与四份名单保持不变,0,0,诊断依赖数量,456,460,frozen.tap
+deep-research-acceptance-readout.test.mjs:313:1,WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）,0,0,诊断依赖数量,456,460,frozen.tap
+eight-point-watch-journal-receipt.test.mjs:378:1,456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）,0,0,诊断依赖数量,456,460,frozen.tap
+evidence-workbench-task-schema-receipt.test.mjs:306:1,WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）,0,0,诊断依赖数量,456,460,frozen.tap
+final-evaluation-80de-projections.test.js:243:1,both trees keep the 456-file diagnostic closure and the original fingerprint,0,0,诊断依赖数量,456,460,frozen.tap
+final-evaluation-ledger-diff-readout.test.js:240:1,"456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged",0,0,诊断依赖数量,456,460,frozen.tap
+history-session-inventory-limit-gate.test.mjs:174:1,6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）,0,0,诊断依赖数量,456,460,frozen.tap
+intelligence-decay-reasons-readout.test.mjs:315:1,6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）,0,0,诊断依赖数量,456,460,frozen.tap
+intraday-quote-runtime-1229.test.mjs:153:1,真实输入档案与冻结接口未变,0,0,诊断依赖数量,456,460,frozen.tap
+phoenix-backend-interface-1229.test.mjs:148:1,WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实,0,0,诊断依赖数量,456,460,frozen.tap
+phoenix-backend-runtime-1229.test.mjs:156:1,真实分钟行情输入与冻结接口未变,0,0,诊断依赖数量,456,460,frozen.tap
+readiness-dtl-data-receipt-rows-display.test.mjs:300:1,WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）,0,0,诊断依赖数量,456,460,frozen.tap
+research-interaction-task-schema-wiring.test.js:286:1,WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）,0,0,诊断依赖数量,456,460,frozen.tap
+research-ledger-diff-readout.test.mjs:344:1,命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价,0,0,诊断依赖数量,456,460,frozen.tap
+research-runner-walk-forward-v2.test.mjs:188:1,456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变,0,0,诊断依赖数量,456,460,frozen.tap
+research-strategy-registry-readout.test.mjs:98:1,真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实,0,0,诊断依赖数量,456,460,frozen.tap
+research-strategy-registry-readout.test.mjs:253:1,新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生,0,0,诊断依赖数量,456,460,frozen.tap
+risk-workbench-runtime-readout.test.mjs:289:1,闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）,0,0,诊断依赖数量,456,460,frozen.tap
+terminal-workbench-timing-breakdown-readout.test.mjs:395:1,诊断实现指纹 456 文件与四份名单冻结,0,0,诊断依赖数量,456,460,frozen.tap
+tianshu-readiness-mapping-readout.test.mjs:295:1,C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）,0,0,诊断依赖数量,456,460,frozen.tap
+tianshu-readiness-trace-text.test.mjs:257:1,WB106-10 诊断实现指纹与 456 文件名单不变,0,0,诊断依赖数量,456,460,frozen.tap
+total-market-cap-wiring.test.mjs:148:1,5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete,0,0,诊断依赖数量,456,460,frozen.tap
+wb125-final-closure-1229.test.mjs:108:1,冻结接口与本轮边界未变,0,0,诊断依赖数量,456,460,frozen.tap
+wb129-architecture-audit.test.mjs:294:1,冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变,1,1,诊断依赖数量,456,460,frozen.tap
+wb129-architecture-audit.test.mjs:330:1,只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节,1,1,诊断依赖摘要,76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525,732da6bcd38823a193e0b853abb18f576d3b6789616e5ad8631e0cb2905e31e3,frozen.tap
+wb129-architecture-audit.test.mjs:369:1,the recovery fix leaves all other Phoenix signal dependencies byte-identical,1,1,信号源摘要,c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e,dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f,frozen.tap
+wb129-architecture-audit.test.mjs:379:1,1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要,1,1,诊断依赖摘要,76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525,732da6bcd38823a193e0b853abb18f576d3b6789616e5ad8631e0cb2905e31e3,frozen.tap
+wb129-architecture-audit.test.mjs:409:1,"Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",1,1,信号源摘要,c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e,dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f,frozen.tap
+wb129-architecture-audit.test.mjs:454:1,the aligned first callback changes only the timer adapter in the frozen Phoenix server,1,1,信号源摘要,c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e,dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f,frozen.tap
+wb129-architecture-audit.test.mjs:503:1,reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift,1,1,信号源摘要,c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e,dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f,frozen.tap
+wb129-architecture-audit.test.mjs:522:1,paper execution fixes retain the complete df73f623 diagnostic checkpoint,1,1,诊断依赖摘要,76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525,732da6bcd38823a193e0b853abb18f576d3b6789616e5ad8631e0cb2905e31e3,frozen.tap
+wb129-baseline-p0-audit.test.mjs:386:1,冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包,1,1,诊断依赖数量,456,460,frozen.tap
+wb129-closure-substance.test.mjs:141:1,四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变,1,1,服务文件摘要,f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3,37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3,frozen.tap
+wb129-closure-substance.test.mjs:314:1,八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变,1,1,SO-01 行情证据绑定,继承,部分完成,frozen.tap
+wb129-closure-substance.test.mjs:389:1,九、partitionEvidence 真实发现机制、验证依据与未预填边界,1,1,服务文件摘要,f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3,37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3,frozen.tap
+wb129-closure-substance.test.mjs:495:1,"S3-K3 requires both independent restores, the exact server and private-read denial",1,1,S3-K3 独立恢复,true,false,frozen.tap
+wb129-intraday-consumers.test.mjs:44:1,一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据,1,1,服务文件摘要,f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3,37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3,frozen.tap
+wb129-strategy-pools.test.mjs:315:1,十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行,1,1,信号源摘要,c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e,dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f,frozen.tap
+wb129-upstream-license-dailyk.test.mjs:139:1,三、37c0300e 逐字继承、原实际调用与访问权限；实时未接通不得假绿,1,0,官方日K字节,9869217991b5dc2e9358c7d922bbd038fcc7c5e4,a7c045f70cd2443412cc354c6481e8ba97dc643b,frozen.tap
+fayo-integration-http-1229.test.js:119:1,WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除、42契约回包、盘中运行时、门禁不削弱）,1,1,诊断依赖数量,456,460,http.tap

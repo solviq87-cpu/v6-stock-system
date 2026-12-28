@@ -1,0 +1,196 @@
+{
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "conditions": "docs/validation/fayo-168-20261217/items.csv",
+  "note": "按原编号独立复核。修复提交为空表示无代码改动，按验证对象及原档复算。索引不是签收台账，正式登记以 #168 为准。路径相对仓库根，原始私有档不外发。",
+  "items": {
+    "41.c": {
+      "原验收标准": "四类样本体系 · 研究未选中但后来表现突出的股票",
+      "原条件定位": "FAYO.xlsx 剩余原条件 41.c",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "按 41.a/b 原盘后接力组、同股次日封板目标，12/18 榜在 12/21 竞价前已存，50 股中 41 股未入选，6 股次日收盘晋级（000573、000796、000888、002724、603360、603578）。逐股与 12/21 恢复池 86 股及独审原价后效交叉一致，未把仅触板计作晋级。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-1149-relay-ranking.json",
+        "docs/validation/fayo-1149-pool-review.json",
+        "docs/validation/fayo-1149-pool-recovered.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/aa52/push-time.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/lineage.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cohort.csv",
+        "docs/validation/fayo-1151-evidence/numeric/relay.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/relay.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "原历史盘后接力榜，不扩为中央选股、全市场、可成交、因果、学习标签或策略价值。结果价格变动来自独审衍生档，私有报价原件未复制。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
+      ]
+    },
+    "41.d": {
+      "原验收标准": "四类样本体系 · 研究被排除且后来表现不佳的股票",
+      "原条件定位": "FAYO.xlsx 剩余原条件 41.d",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "按 41.a/b 原接力组和次日同股收盘基准，12/18 明确排除 41 股，独审 12/21 未复权收价变动严格为负的 9 股，其中主线门 7、分数门 2。其余 32 股上涨，不将未晋级算收跌。17 个炸板标的未参加排序，不计入。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-1149-relay-ranking.json",
+        "docs/validation/fayo-1149-pool-review.json",
+        "docs/validation/fayo-1149-pool-recovered.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/aa52/push-time.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/lineage.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cohort.csv",
+        "docs/validation/fayo-1151-evidence/numeric/relay.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/relay.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "原历史盘后接力榜，不扩为中央选股、全市场、可成交、因果、学习标签或策略价值。结果价格变动来自独审衍生档，私有报价原件未复制。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
+      ]
+    },
+    "44.a": {
+      "原验收标准": "漏选案例研究 · 分析明显上涨股票未选原因",
+      "原条件定位": "FAYO.xlsx 剩余原条件 44.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "12/18 原接力榜逐股重跑现候选主线判据，用原分值核 55 分门和名次，50/50 与原决策一致。次日收盘晋级却未入榜的 6 股，主线强度依次为 21、20、20、16、15、14，均非主线，资金分取上界亦不改结论。均属明确门禁排除，未推定扫描故障。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-1149-relay-ranking.json",
+        "docs/validation/fayo-1149-pool-review.json",
+        "docs/validation/fayo-1149-pool-recovered.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/aa52/push-time.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/lineage.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cohort.csv",
+        "docs/validation/fayo-1151-evidence/numeric/relay.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/relay.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "原历史盘后接力榜，不扩为中央选股、全市场、可成交、因果、学习标签或策略价值。结果价格变动来自独审衍生档，私有报价原件未复制。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
+      ]
+    },
+    "45.a": {
+      "原验收标准": "正确拒绝研究 · 观察风险条件/策略门禁排除后的后效",
+      "原条件定位": "FAYO.xlsx 剩余原条件 45.a",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "12/18 接力榜 50 股中 9 入选，41 策略门明确排除。12/21 次日未复权收价较原收价，主线门 34 股中 27 涨 7 跌，6 晋级，均值 +315.88911 基点。分数门 7 股中 5 涨 2 跌，0 晋级，均值 +157.47881 基点。仅观察，含反例，不推断过滤增益。",
+      "原始证据": [
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "docs/validation/fayo-1149-relay-ranking.json",
+        "docs/validation/fayo-1149-pool-review.json",
+        "docs/validation/fayo-1149-pool-recovered.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/root/aa52/push-time.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/lineage.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/blob/c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52/docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cohort.csv",
+        "docs/validation/fayo-1151-evidence/numeric/relay.cjs",
+        "docs/validation/fayo-1151-evidence/numeric/relay.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "原历史盘后接力榜，不扩为中央选股、全市场、可成交、因果、学习标签或策略价值。结果价格变动来自独审衍生档，私有报价原件未复制。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/numeric/relay.cjs"
+      ]
+    },
+    "C12": {
+      "原验收标准": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L15",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "继承 12/22 自然午盘同批快照与双宽原读数。名册 5582/5582，主源缺 5582、备源初筛补 5582，发布时 15 秒内 3599。重点最近 128 批中 19 批双源无有效报价，如实显示。复核原退避传输、收盘 5577/5582 和归档时钟。当前原 / 与 /m 的临时所有者 1440、390 各两轮首读和断线恢复，五路各一次，四源退避全值相符，缺数保留未知。受控周末时钟读取原 12/25 档 5575/5584，缺 9，空流水归档成功时点与原应答一致。只核检测中心读数，不认定源达标或设备实收。",
+      "原始证据": [
+        "docs/validation/fayo-1149-diagnostics-batch.json",
+        "docs/validation/fayo-1149-transport-clocks.json",
+        "docs/validation/fayo-1149-focus-afternoon.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/c12-archive.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/c12.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/c12-weekend.json"
+      ],
+      "仍缺条件": null,
+      "适用范围": "只签诊断读数的一致性，浏览器宽度不替代实机验收。",
+      "复核": [
+        "python3 docs/validation/fayo-1151-evidence/fields/c12_archive.py",
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh c12",
+        "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh c12 <私有复盘原档目录>"
+      ]
+    },
+    "MD13": {
+      "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "e7bcb899e7ba9c263fbc56f6dc3df60ec7e892e1",
+      "验证对象": "e7bcb899e7ba9c263fbc56f6dc3df60ec7e892e1",
+      "实测": "5 轮基础报价，3 轮 5582/5582、2 轮 2400/5582，缺口各 3182。三个同段发布间隔合格，5 轮均缺原生涨速。全市场 15 秒诊断未计入判定。 分层相关 103 过，0 败，0 跳。新增反例为隔离测试。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/replay.json",
+        "docs/validation/fayo-1151-evidence/market/check.cjs",
+        "docs/validation/fayo-1151-evidence/market/layer-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/market/layer-after.tap",
+        "docs/validation/fayo-1149-intraday-108.json",
+        "docs/validation/fayo-1149-published-age.json",
+        "docs/validation/fayo-1149-focus-order.json"
+      ],
+      "仍缺条件": "同轮全量覆盖及必要字段完整的 10 分钟采集扫描。",
+      "适用范围": "纠正验收归属，不重采、不变更实时信号和策略。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/market/check.cjs",
+        "cd V6_BO && node --test --test-reporter=tap tests/{market-layer-isolation.test.mjs,wb129-realtime-gates.test.mjs,refresh-cadence-ssot.test.js,quote-observation-view.test.js,market-batch-evidence.test.js,market-source-cadence.test.js,hithink-candidate.test.js}"
+      ]
+    },
+    "SYS49": {
+      "原验收标准": "完整回归隔离重跑与超时归因",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "实测": "后台 44 个失败与本地逐题重现相同。WB129 的 17 例包含其中，原 64 组失败 16 例。原冻结提交复跑 HTTP 1 过、定向 42 过 1 败，后者依赖同文件前序 15 个拒绝计数，完整运行该文件 8/8。历史对照不替代候选。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ci/cases-7b30.csv",
+        "docs/validation/fayo-1151-evidence/ci/identity.json",
+        "docs/validation/fayo-1151-evidence/ci/manifest.log.gz",
+        "docs/validation/fayo-1151-evidence/ci/frozen.tap.gz",
+        "docs/validation/fayo-1151-evidence/ci/http.tap.gz",
+        "docs/validation/fayo-1151-evidence/ci/ref181/frozen.tap",
+        "docs/validation/fayo-1151-evidence/ci/ref181/full-runner.tap",
+        "docs/validation/fayo-1151-evidence/ci/ref181/http.tap",
+        "docs/validation/fayo-1151-evidence/ci/dailyk-control.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52214672058",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52214663550",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52214672074",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52214672106"
+      ],
+      "仍缺条件": "冻结诊断与信号指纹、历史服务摘要、双角色恢复和日线字节合同须按原条件独立处理。",
+      "适用范围": "历史冻结对照 181e14e3e1db80d2a77c1abe603303ed328f5272。旧版日线错误接纳错交易所、未来、错股、撤回四类反例。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/ci/replay.sh"
+      ]
+    },
+    "MD36": {
+      "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "e7bcb899e7ba9c263fbc56f6dc3df60ec7e892e1",
+      "验证对象": "e7bcb899e7ba9c263fbc56f6dc3df60ec7e892e1",
+      "实测": "40 个定向历史窗口，27 个在 15 秒内，1 个最大间隔不超过 10 秒。保留原 5 秒调度节拍，实收间隔按原 10 秒上限。 分层相关 103 过，0 败，0 跳。新增反例为隔离测试。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/replay.json",
+        "docs/validation/fayo-1151-evidence/market/check.cjs",
+        "docs/validation/fayo-1151-evidence/market/layer-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/market/layer-after.tap",
+        "docs/validation/fayo-1149-intraday-108.json",
+        "docs/validation/fayo-1149-published-age.json",
+        "docs/validation/fayo-1149-focus-order.json"
+      ],
+      "仍缺条件": "实收重点股同源逐股刷新、原时点推进和延迟。",
+      "适用范围": "纠正验收归属，不重采、不变更实时信号和策略。",
+      "复核": [
+        "node docs/validation/fayo-1151-evidence/market/check.cjs",
+        "cd V6_BO && node --test --test-reporter=tap tests/{market-layer-isolation.test.mjs,wb129-realtime-gates.test.mjs,refresh-cadence-ssot.test.js,quote-observation-view.test.js,market-batch-evidence.test.js,market-source-cadence.test.js,hithink-candidate.test.js}"
+      ]
+    }
+  }
+}

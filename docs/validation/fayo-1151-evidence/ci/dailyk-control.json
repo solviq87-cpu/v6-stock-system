@@ -1,0 +1,41 @@
+{
+  "world": "offline-only",
+  "server": {
+    "revision": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3",
+    "frozen": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "lines": "771\t1765\tV6_BO/server.js",
+    "devices": {
+      "serverSha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "restoredRoles": [
+        "edit",
+        "view"
+      ],
+      "privateReadsDenied": 3,
+      "verified": true
+    },
+    "notifications": {
+      "serverSha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "verified": true
+    }
+  },
+  "37c0300e": {
+    "hithink": "a7c045f70cd2443412cc354c6481e8ba97dc643b",
+    "consumer": "73440075880f1437e45006cfd9c6ea44df62d238",
+    "identity": "HITHINK_INVALID_SYMBOL",
+    "control": true,
+    "wrongExchange": true,
+    "future": true,
+    "otherStock": true,
+    "withdrawn": true
+  },
+  "7b30a02a": {
+    "hithink": "9869217991b5dc2e9358c7d922bbd038fcc7c5e4",
+    "consumer": "64e237ae4afbd92a32bd711f9d2f545ce361d8a5",
+    "identity": "302132.SZ",
+    "control": true,
+    "wrongExchange": false,
+    "future": false,
+    "otherStock": false,
+    "withdrawn": false
+  }
+}

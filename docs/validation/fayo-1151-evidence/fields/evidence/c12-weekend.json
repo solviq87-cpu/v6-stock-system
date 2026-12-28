@@ -1,0 +1,382 @@
+{
+  "base": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+  "hashes": {
+    "public/nova/tianshu.html": "c58563a8c6480f66a732a243e2c141bf321a785057b31a66b9691b674dedc559",
+    "server.js": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3"
+  },
+  "scope": "controlled-weekend-clock-25-Dec-original-archive-no-notifications",
+  "records": [
+    {
+      "width": 1440,
+      "role": "owner",
+      "readings": [
+        {
+          "phase": "first",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-27T13:00:07.567Z",
+          "status": 200,
+          "responseSha256": "d9558801f50f9e639a5e3373a60a543cbd3473b0ef073a633b5100842cbef8e4",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7471 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7471 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7472 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7478 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": {
+            "day": "2026-12-25",
+            "observed": 5575,
+            "total": 5584,
+            "quoteAt": 1798186500000,
+            "knownAt": 1798369267419,
+            "source": "腾讯收盘行情 · 交易所名册（盘后核对）",
+            "snapshotId": "b2fc4b26b81028b8f3133946",
+            "historicalOnly": true,
+            "scan": {
+              "evaluated": 20,
+              "missingHistory": 2852,
+              "invalidHistory": 0,
+              "excludedByPolicy": 2703,
+              "outsideBoard": 0,
+              "missingCapital": 0,
+              "scored": 19,
+              "matched": 9,
+              "knownAt": 1798369376159
+            }
+          },
+          "archive": {
+            "ready": true,
+            "lastSuccessAt": 1798376400301,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 通过\n就绪 是 · 上次成功 UTC 2026-12-27T13:00:00.301Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批",
+          "closeText": "收盘行情覆盖 警告\n2026-12-25 · 腾讯收盘行情 · 交易所名册（盘后核对） · 已观察 5575/5584 · 未判定 9 · 报价 UTC 2026-12-25T08:15:00.000Z · 资料可知 UTC 2026-12-27T11:01:07.419Z · 仅历史 b2fc4b26b81028b8f3133946\n上次检测 12:30:05 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · closeCoverage · 只读检测\n刷新同批"
+        },
+        {
+          "phase": "recovery",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-27T13:00:09.976Z",
+          "status": 200,
+          "responseSha256": "20d07b0cc4875f12a261cee3137d797131c2410459ca9dc16b62a1cee7921c0d",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 9874 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 9874 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 9874 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 9874 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": {
+            "day": "2026-12-25",
+            "observed": 5575,
+            "total": 5584,
+            "quoteAt": 1798186500000,
+            "knownAt": 1798369267419,
+            "source": "腾讯收盘行情 · 交易所名册（盘后核对）",
+            "snapshotId": "b2fc4b26b81028b8f3133946",
+            "historicalOnly": true,
+            "scan": {
+              "evaluated": 20,
+              "missingHistory": 2852,
+              "invalidHistory": 0,
+              "excludedByPolicy": 2703,
+              "outsideBoard": 0,
+              "missingCapital": 0,
+              "scored": 19,
+              "matched": 9,
+              "knownAt": 1798369376159
+            }
+          },
+          "archive": {
+            "ready": true,
+            "lastSuccessAt": 1798376400301,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 通过\n就绪 是 · 上次成功 UTC 2026-12-27T13:00:00.301Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批",
+          "closeText": "收盘行情覆盖 警告\n2026-12-25 · 腾讯收盘行情 · 交易所名册（盘后核对） · 已观察 5575/5584 · 未判定 9 · 报价 UTC 2026-12-25T08:15:00.000Z · 资料可知 UTC 2026-12-27T11:01:07.419Z · 仅历史 b2fc4b26b81028b8f3133946\n上次检测 12:30:07 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · closeCoverage · 只读检测\n刷新同批"
+        }
+      ],
+      "disconnect": {
+        "panel": [
+          "采集诊断 未知",
+          "快照读取失败，覆盖和归档均待核对",
+          "上次检测 12:30:07 · 耗时 0.7s · 运行版本 live · 证据范围：/api/diag · 只读检测",
+          "刷新同批"
+        ],
+        "oldFields": 0
+      }
+    },
+    {
+      "width": 390,
+      "role": "owner",
+      "readings": [
+        {
+          "phase": "first",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-27T13:00:05.966Z",
+          "status": 200,
+          "responseSha256": "c10dcc90cab010e191adb84308a6ace5993072a1a3ce5b94d98568585723489e",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5894 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5895 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5895 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5896 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": {
+            "day": "2026-12-25",
+            "observed": 5575,
+            "total": 5584,
+            "quoteAt": 1798186500000,
+            "knownAt": 1798369267419,
+            "source": "腾讯收盘行情 · 交易所名册（盘后核对）",
+            "snapshotId": "b2fc4b26b81028b8f3133946",
+            "historicalOnly": true,
+            "scan": {
+              "evaluated": 20,
+              "missingHistory": 2852,
+              "invalidHistory": 0,
+              "excludedByPolicy": 2703,
+              "outsideBoard": 0,
+              "missingCapital": 0,
+              "scored": 19,
+              "matched": 9,
+              "knownAt": 1798369376159
+            }
+          },
+          "archive": {
+            "ready": true,
+            "lastSuccessAt": 1798376400244,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 通过\n就绪 是 · 上次成功 UTC 2026-12-27T13:00:00.244Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批",
+          "closeText": "收盘行情覆盖 警告\n2026-12-25 · 腾讯收盘行情 · 交易所名册（盘后核对） · 已观察 5575/5584 · 未判定 9 · 报价 UTC 2026-12-25T08:15:00.000Z · 资料可知 UTC 2026-12-27T11:01:07.419Z · 仅历史 b2fc4b26b81028b8f3133946\n上次检测 12:30:15 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · closeCoverage · 只读检测\n刷新同批"
+        },
+        {
+          "phase": "recovery",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-27T13:00:06.709Z",
+          "status": 200,
+          "responseSha256": "5fb1814e2d96be700a0673c6ee9e62279d9f317d2a11d80092dcbe312fd8944c",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6637 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6637 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6637 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6637 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": {
+            "day": "2026-12-25",
+            "observed": 5575,
+            "total": 5584,
+            "quoteAt": 1798186500000,
+            "knownAt": 1798369267419,
+            "source": "腾讯收盘行情 · 交易所名册（盘后核对）",
+            "snapshotId": "b2fc4b26b81028b8f3133946",
+            "historicalOnly": true,
+            "scan": {
+              "evaluated": 20,
+              "missingHistory": 2852,
+              "invalidHistory": 0,
+              "excludedByPolicy": 2703,
+              "outsideBoard": 0,
+              "missingCapital": 0,
+              "scored": 19,
+              "matched": 9,
+              "knownAt": 1798369376159
+            }
+          },
+          "archive": {
+            "ready": true,
+            "lastSuccessAt": 1798376400244,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 通过\n就绪 是 · 上次成功 UTC 2026-12-27T13:00:00.244Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批",
+          "closeText": "收盘行情覆盖 警告\n2026-12-25 · 腾讯收盘行情 · 交易所名册（盘后核对） · 已观察 5575/5584 · 未判定 9 · 报价 UTC 2026-12-25T08:15:00.000Z · 资料可知 UTC 2026-12-27T11:01:07.419Z · 仅历史 b2fc4b26b81028b8f3133946\n上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · closeCoverage · 只读检测\n刷新同批"
+        }
+      ],
+      "disconnect": {
+        "panel": [
+          "采集诊断 未知",
+          "快照读取失败，覆盖和归档均待核对",
+          "上次检测 12:30:16 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · 只读检测",
+          "刷新同批"
+        ],
+        "oldFields": 0
+      }
+    }
+  ],
+  "archiveSha": "96c07a48d8c0375c72ceba71a7862a87bfd9875c0b3b69e47c7d43ccb6bd9587",
+  "pushLogInput": "empty list"
+}

@@ -1,0 +1,690 @@
+{
+  "source": {
+    "daily": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+    "minute": "docs/validation/fayo-wb125-real-minute-input-20261225.json",
+    "runtime": "docs/validation/fayo-wb125-intraday-runtime-20261226.json",
+    "intraday108": "docs/validation/fayo-1149-intraday-108.json",
+    "publishedAge": "docs/validation/fayo-1149-published-age.json",
+    "focusOrder": "docs/validation/fayo-1149-focus-order.json",
+    "focusSingle": "docs/validation/fayo-1149-focus-single.json",
+    "focusComparison": "docs/validation/fayo-1149-focus-comparison.json"
+  },
+  "base": {
+    "id": "MD13",
+    "verdict": "未通过",
+    "reasons": [
+      "同轮名册逐股原报价10分钟覆盖、无过期无未核",
+      "逐股时效与字段完整性（含原生涨速）",
+      "同轮名册采集与扫描用时"
+    ],
+    "perRound": [
+      {
+        "evidence": "docs/validation/fayo-1149-intraday-108.json",
+        "snapshotVersion": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+        "publishedAt": 1797903060376,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "complete": 0,
+        "missingSpeed": 5582,
+        "usableTime": 2586,
+        "beforeReceipt": 72,
+        "afterReceipt": 2924,
+        "elapsedMs": 53088,
+        "marketWindowHint": "morning-continuous-window"
+      },
+      {
+        "evidence": "docs/validation/fayo-1149-intraday-108.json",
+        "snapshotVersion": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+        "publishedAt": 1797903611710,
+        "expected": 5582,
+        "covered": 2400,
+        "missing": 3182,
+        "eligible": 2400,
+        "expired": 0,
+        "unverified": 3182,
+        "complete": 0,
+        "missingSpeed": 2400,
+        "usableTime": 2317,
+        "beforeReceipt": 17,
+        "afterReceipt": 66,
+        "elapsedMs": 11643,
+        "marketWindowHint": "morning-continuous-window"
+      },
+      {
+        "evidence": "docs/validation/fayo-1149-intraday-108.json",
+        "snapshotVersion": "c7f71272e67466bc5b033e1161de8947f3c2d0b7653db4441f4d6e3bf2b659b3",
+        "publishedAt": 1797904210228,
+        "expected": 5582,
+        "covered": 2400,
+        "missing": 3182,
+        "eligible": 2400,
+        "expired": 0,
+        "unverified": 3182,
+        "complete": 0,
+        "missingSpeed": 2400,
+        "usableTime": 2185,
+        "beforeReceipt": 40,
+        "afterReceipt": 175,
+        "elapsedMs": 10124,
+        "marketWindowHint": "morning-continuous-window"
+      },
+      {
+        "evidence": "docs/validation/fayo-1149-published-age.json",
+        "snapshotVersion": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+        "publishedAt": 1797904769463,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "complete": 0,
+        "missingSpeed": 5582,
+        "usableTime": 2312,
+        "beforeReceipt": 208,
+        "afterReceipt": 3062,
+        "elapsedMs": 27827,
+        "marketWindowHint": "morning-continuous-window"
+      },
+      {
+        "evidence": "docs/validation/fayo-1149-focus-order.json",
+        "snapshotVersion": "9e8f9b8ed81ae43e18cad6337654e15bc1d3eb5fb4b7cb0b60ae04bb37f84069",
+        "publishedAt": 1797918057098,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "complete": 0,
+        "missingSpeed": 5582,
+        "usableTime": 2259,
+        "beforeReceipt": 545,
+        "afterReceipt": 2778,
+        "elapsedMs": 34544,
+        "marketWindowHint": "afternoon-continuous-window"
+      }
+    ],
+    "gaps": [
+      {
+        "from": "docs/validation/fayo-1149-intraday-108.json",
+        "to": "docs/validation/fayo-1149-intraday-108.json",
+        "fromAt": 1797903060376,
+        "toAt": 1797903611710,
+        "gapMs": 551334,
+        "withinTenMinuteSlot": true,
+        "sameTradingDay": true,
+        "fromWindow": "morning-continuous-window",
+        "toWindow": "morning-continuous-window",
+        "sameContinuousSession": true
+      },
+      {
+        "from": "docs/validation/fayo-1149-intraday-108.json",
+        "to": "docs/validation/fayo-1149-intraday-108.json",
+        "fromAt": 1797903611710,
+        "toAt": 1797904210228,
+        "gapMs": 598518,
+        "withinTenMinuteSlot": true,
+        "sameTradingDay": true,
+        "fromWindow": "morning-continuous-window",
+        "toWindow": "morning-continuous-window",
+        "sameContinuousSession": true
+      },
+      {
+        "from": "docs/validation/fayo-1149-intraday-108.json",
+        "to": "docs/validation/fayo-1149-published-age.json",
+        "fromAt": 1797904210228,
+        "toAt": 1797904769463,
+        "gapMs": 559235,
+        "withinTenMinuteSlot": true,
+        "sameTradingDay": true,
+        "fromWindow": "morning-continuous-window",
+        "toWindow": "morning-continuous-window",
+        "sameContinuousSession": true
+      },
+      {
+        "from": "docs/validation/fayo-1149-published-age.json",
+        "to": "docs/validation/fayo-1149-focus-order.json",
+        "fromAt": 1797904769463,
+        "toAt": 1797918057098,
+        "gapMs": 13287635,
+        "withinTenMinuteSlot": false,
+        "sameTradingDay": true,
+        "fromWindow": "morning-continuous-window",
+        "toWindow": "afternoon-continuous-window",
+        "sameContinuousSession": false
+      }
+    ],
+    "checks": [
+      {
+        "name": "原10分钟门常量与既有分层调度一致",
+        "required": "baseMs=maxAgeMs=producerMs=600000",
+        "observed": {
+          "producerMs": 600000,
+          "baseMs": [
+            600000
+          ],
+          "maxAgeMs": [
+            600000
+          ],
+          "panelBudgetMs": 600000
+        },
+        "met": true
+      },
+      {
+        "name": "同一连续交易段内连续逐轮实测且轮间隔不越过10分钟槽",
+        "required": "同段相邻发布间隔<=600000ms；午休跨段单列不冒充漏轮",
+        "observed": {
+          "roundCount": 5,
+          "gaps": [
+            551334,
+            598518,
+            559235,
+            13287635
+          ],
+          "consecutiveSameSessionGaps": 3,
+          "withinSlot": 3,
+          "crossSessionGaps": [
+            {
+              "gapMs": 13287635,
+              "fromWindow": "morning-continuous-window",
+              "toWindow": "afternoon-continuous-window"
+            }
+          ]
+        },
+        "met": true
+      },
+      {
+        "name": "同轮名册逐股原报价10分钟覆盖、无过期无未核",
+        "required": "每轮 eligible=expected 且 expired=0 且 unverified=0",
+        "observed": {
+          "expected": [
+            5582
+          ],
+          "covered": [
+            5582,
+            2400,
+            2400,
+            5582,
+            5582
+          ],
+          "eligible": [
+            5582,
+            2400,
+            2400,
+            5582,
+            5582
+          ],
+          "expired": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unverified": [
+            0,
+            3182,
+            3182,
+            0,
+            0
+          ],
+          "priorReceipt": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fullCoverageRounds": 3,
+          "partialRounds": 2,
+          "missingTotal": 6364,
+          "unverifiedTotal": 6364
+        },
+        "met": false
+      },
+      {
+        "name": "逐股时效与字段完整性（含原生涨速）",
+        "required": "每轮 complete=expected 且 missingSpeed=0",
+        "observed": {
+          "complete": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "missingSpeed": [
+            5582,
+            2400,
+            2400,
+            5582,
+            5582
+          ],
+          "sameRound": [
+            5582,
+            2400,
+            2400,
+            5582,
+            5582
+          ],
+          "fieldCompleteRounds": 0,
+          "missingSpeedTotal": 21546,
+          "sameSessionFresh": [
+            2586,
+            2317,
+            2185,
+            2312,
+            2259
+          ]
+        },
+        "met": false
+      },
+      {
+        "name": "同轮名册采集与扫描用时",
+        "required": "同轮逐股覆盖且从启动到发布不超过10分钟，15秒统计仅供诊断",
+        "observed": {
+          "scannedRounds": 3,
+          "elapsedMs": [
+            53088,
+            11643,
+            10124,
+            27827,
+            34544
+          ],
+          "diagnosticDenominator": [
+            5582,
+            2400,
+            2400,
+            5582,
+            5582
+          ],
+          "usableTime": [
+            2586,
+            2317,
+            2185,
+            2312,
+            2259
+          ],
+          "beforeReceipt": [
+            72,
+            17,
+            40,
+            208,
+            545
+          ],
+          "afterReceipt": [
+            2924,
+            66,
+            175,
+            3062,
+            2778
+          ],
+          "expected": [
+            5582
+          ],
+          "continuousCoverageCertified": false
+        },
+        "met": false
+      }
+    ]
+  },
+  "focus": {
+    "id": "MD36",
+    "scope": "Timing only, not certification of 15s source age or instant signal admission",
+    "timing": {
+      "name": "定向复取逐源原报价15秒内可用",
+      "required": "重点窗口全部 readAt-asOf<=15000ms 且 maxGapMs<=10000ms",
+      "observed": {
+        "focusColumns": [
+          "readAt",
+          "asOf",
+          "batches",
+          "requested",
+          "adjacent",
+          "advancedReceived5To10",
+          "maxGapMs"
+        ],
+        "windowCount": 40,
+        "within15s": 27,
+        "staleWindows": 13,
+        "maxAgeMs": 426161,
+        "withinFocusGap": 1,
+        "gapExceeded": 39,
+        "maxGapMs": 12647,
+        "latest": {
+          "requested": 78,
+          "auditable": 78,
+          "eligible15s": 78
+        }
+      },
+      "met": false
+    },
+    "windows": [
+      {
+        "readAt": 1797903088722,
+        "asOf": 1797903083715,
+        "ageMs": 5007,
+        "maxGapMs": 1790,
+        "within15s": true,
+        "withinFocusGap": true
+      },
+      {
+        "readAt": 1797903124098,
+        "asOf": 1797903116477,
+        "ageMs": 7621,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903158836,
+        "asOf": 1797903157835,
+        "ageMs": 1001,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903191003,
+        "asOf": 1797903157835,
+        "ageMs": 33168,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903225163,
+        "asOf": 1797903157835,
+        "ageMs": 67328,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903257480,
+        "asOf": 1797903157835,
+        "ageMs": 99645,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903289993,
+        "asOf": 1797903157835,
+        "ageMs": 132158,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903322337,
+        "asOf": 1797903157835,
+        "ageMs": 164502,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903354755,
+        "asOf": 1797903157835,
+        "ageMs": 196920,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903386979,
+        "asOf": 1797903157835,
+        "ageMs": 229144,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903419480,
+        "asOf": 1797903157835,
+        "ageMs": 261645,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903451829,
+        "asOf": 1797903157835,
+        "ageMs": 293994,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903484583,
+        "asOf": 1797903157835,
+        "ageMs": 326748,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903517891,
+        "asOf": 1797903157835,
+        "ageMs": 360056,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903550456,
+        "asOf": 1797903157835,
+        "ageMs": 392621,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903583996,
+        "asOf": 1797903157835,
+        "ageMs": 426161,
+        "maxGapMs": 12647,
+        "within15s": false,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903615996,
+        "asOf": 1797903612024,
+        "ageMs": 3972,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903649739,
+        "asOf": 1797903647346,
+        "ageMs": 2393,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903682123,
+        "asOf": 1797903677673,
+        "ageMs": 4450,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903713976,
+        "asOf": 1797903712595,
+        "ageMs": 1381,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903745738,
+        "asOf": 1797903745154,
+        "ageMs": 584,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903777527,
+        "asOf": 1797903773520,
+        "ageMs": 4007,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903809868,
+        "asOf": 1797903807779,
+        "ageMs": 2089,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903841406,
+        "asOf": 1797903837854,
+        "ageMs": 3552,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903873005,
+        "asOf": 1797903869047,
+        "ageMs": 3958,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903904741,
+        "asOf": 1797903903134,
+        "ageMs": 1607,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903936516,
+        "asOf": 1797903932808,
+        "ageMs": 3708,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797903969086,
+        "asOf": 1797903967879,
+        "ageMs": 1207,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904000384,
+        "asOf": 1797903998441,
+        "ageMs": 1943,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904032282,
+        "asOf": 1797904028682,
+        "ageMs": 3600,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904063841,
+        "asOf": 1797904063296,
+        "ageMs": 545,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904095225,
+        "asOf": 1797904092928,
+        "ageMs": 2297,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904127820,
+        "asOf": 1797904124526,
+        "ageMs": 3294,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904160422,
+        "asOf": 1797904159923,
+        "ageMs": 499,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904192145,
+        "asOf": 1797904190354,
+        "ageMs": 1791,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904222253,
+        "asOf": 1797904220024,
+        "ageMs": 2229,
+        "maxGapMs": 12647,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904254095,
+        "asOf": 1797904250735,
+        "ageMs": 3360,
+        "maxGapMs": 11307,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904286176,
+        "asOf": 1797904285964,
+        "ageMs": 212,
+        "maxGapMs": 11307,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904317479,
+        "asOf": 1797904315763,
+        "ageMs": 1716,
+        "maxGapMs": 11307,
+        "within15s": true,
+        "withinFocusGap": false
+      },
+      {
+        "readAt": 1797904348951,
+        "asOf": 1797904346702,
+        "ageMs": 2249,
+        "maxGapMs": 11307,
+        "within15s": true,
+        "withinFocusGap": false
+      }
+    ]
+  }
+}
