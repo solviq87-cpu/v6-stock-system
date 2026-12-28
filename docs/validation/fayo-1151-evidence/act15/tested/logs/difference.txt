@@ -1,0 +1,1 @@
+PASS original compatibility fields, original order and fill clocks/prices, automatic display, both scoped routes, exact book bytes across restart.

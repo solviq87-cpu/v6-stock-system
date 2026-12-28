@@ -1404,6 +1404,50 @@
             "bash docs/validation/fayo-1151-evidence/paper/check-combined.sh",
             "cd V6_BO && node ../docs/validation/fayo-1151-evidence/paper/check-bounds.cjs && node ../docs/validation/fayo-1151-evidence/paper/auto-probe-expanded.cjs"
           ]
+        },
+        {
+          "原验收标准": "模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L13",
+          "修复提交": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+          "验证对象": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+          "实测": "本人模拟账户路径在切换 A/B 后刷新及进程重启均保留所选账本。自动成交的兼容字段不再误作真实委托限价。独审同一份历史研究账本在两宽每端 5 处核对，限价 10.004 和成交 10.002 原先均显示 10.00，现分别保留，费用 5.00。切换无额外查账，原账本前后字节相同。关联回归 55/55。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/act15/replay.sh",
+            "docs/validation/fayo-1151-evidence/act15/baseline.txt",
+            "docs/validation/fayo-1151-evidence/act15/same-input.sh",
+            "docs/validation/fayo-1151-evidence/act15/offline.sh",
+            "docs/validation/fayo-1151-evidence/act15/precision.cjs",
+            "docs/validation/fayo-1151-evidence/act15/screens.py",
+            "docs/validation/fayo-1151-evidence/act15/precision-before.sh",
+            "docs/validation/fayo-1151-evidence/act15/check.py",
+            "docs/validation/fayo-1151-evidence/act15/touch.py",
+            "docs/validation/fayo-1151-evidence/act15/capture.cjs",
+            "docs/validation/fayo-1151-evidence/act15/boundaries.cjs",
+            "docs/validation/fayo-1151-evidence/act15/validate.py",
+            "docs/validation/fayo-1151-evidence/act15/validate-precision.py",
+            "docs/validation/fayo-1151-evidence/act15/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/act15/prices.log.gz",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/before.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/after.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/touch-history.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/difference.txt",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/boundaries.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/result.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/logs/sw.txt",
+            "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch-authority-fill.png",
+            "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide-c10-limit.png",
+            "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch.ndjson",
+            "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch-authority-fill.png",
+            "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide-c10-limit.png"
+          ],
+          "仍缺条件": "保留已有正式登记，不借本次隔离控制代签其他编号。",
+          "适用范围": "实际 Windows 载荷内程序和两个 Chromium 视口，隔离模拟业务，非证券账户或真机。不同测试轮次生成的账本摘要不同，未作对照。采用同一份输入分别启动新旧载荷，保留原对照断言。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/act15/replay.sh \"$PWD\" \"$(mktemp -d)/check\""
+          ]
         }
       ]
     },
@@ -1681,6 +1725,50 @@
       "适用范围": "本人已将旧双通道裁定为单所有者单私密通道，保留等效安全与真实送达条件",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
+      ]
+    },
+    "C27": {
+      "原验收标准": "权威账本 · 以各自权威账本为准，模拟、申报和正式账户不可拼接或互写",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L30",
+      "修复提交": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+      "验证对象": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+      "实测": "本人模拟账户路径在切换 A/B 后刷新及进程重启均保留所选账本。自动成交的兼容字段不再误作真实委托限价。独审同一份历史研究账本在两宽每端 5 处核对，限价 10.004 和成交 10.002 原先均显示 10.00，现分别保留，费用 5.00。切换无额外查账，原账本前后字节相同。关联回归 55/55。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/act15/replay.sh",
+        "docs/validation/fayo-1151-evidence/act15/baseline.txt",
+        "docs/validation/fayo-1151-evidence/act15/same-input.sh",
+        "docs/validation/fayo-1151-evidence/act15/offline.sh",
+        "docs/validation/fayo-1151-evidence/act15/precision.cjs",
+        "docs/validation/fayo-1151-evidence/act15/screens.py",
+        "docs/validation/fayo-1151-evidence/act15/precision-before.sh",
+        "docs/validation/fayo-1151-evidence/act15/check.py",
+        "docs/validation/fayo-1151-evidence/act15/touch.py",
+        "docs/validation/fayo-1151-evidence/act15/capture.cjs",
+        "docs/validation/fayo-1151-evidence/act15/boundaries.cjs",
+        "docs/validation/fayo-1151-evidence/act15/validate.py",
+        "docs/validation/fayo-1151-evidence/act15/validate-precision.py",
+        "docs/validation/fayo-1151-evidence/act15/merged.tap.gz",
+        "docs/validation/fayo-1151-evidence/act15/prices.log.gz",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/before.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/after.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/touch-history.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/difference.txt",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/boundaries.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/result.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/sw.txt",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch-authority-fill.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide-c10-limit.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch-authority-fill.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide-c10-limit.png"
+      ],
+      "仍缺条件": "保留已有正式登记，不借本次隔离控制代签其他编号。",
+      "适用范围": "实际 Windows 载荷内程序和两个 Chromium 视口，隔离模拟业务，非证券账户或真机。不同测试轮次生成的账本摘要不同，未作对照。采用同一份输入分别启动新旧载荷，保留原对照断言。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/act15/replay.sh \"$PWD\" \"$(mktemp -d)/check\""
       ]
     },
     "C32": {
@@ -6248,6 +6336,50 @@
         "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13",
         "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13_watch",
         "python3 docs/validation/fayo-1151-evidence/fields/ui13_archive.py \"$BROWSER_7B30_ZIP\""
+      ]
+    },
+    "ACT15": {
+      "原验收标准": "买卖限价AB原约束 · 双端真实操作与状态校验",
+      "原条件定位": "实际操作与原交互清单",
+      "修复提交": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+      "验证对象": "ba1ac8307da3d31971f2a1f8deb8a93d951ed879",
+      "实测": "本人模拟账户路径在切换 A/B 后刷新及进程重启均保留所选账本。自动成交的兼容字段不再误作真实委托限价。独审同一份历史研究账本在两宽每端 5 处核对，限价 10.004 和成交 10.002 原先均显示 10.00，现分别保留，费用 5.00。切换无额外查账，原账本前后字节相同。关联回归 55/55。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/act15/replay.sh",
+        "docs/validation/fayo-1151-evidence/act15/baseline.txt",
+        "docs/validation/fayo-1151-evidence/act15/same-input.sh",
+        "docs/validation/fayo-1151-evidence/act15/offline.sh",
+        "docs/validation/fayo-1151-evidence/act15/precision.cjs",
+        "docs/validation/fayo-1151-evidence/act15/screens.py",
+        "docs/validation/fayo-1151-evidence/act15/precision-before.sh",
+        "docs/validation/fayo-1151-evidence/act15/check.py",
+        "docs/validation/fayo-1151-evidence/act15/touch.py",
+        "docs/validation/fayo-1151-evidence/act15/capture.cjs",
+        "docs/validation/fayo-1151-evidence/act15/boundaries.cjs",
+        "docs/validation/fayo-1151-evidence/act15/validate.py",
+        "docs/validation/fayo-1151-evidence/act15/validate-precision.py",
+        "docs/validation/fayo-1151-evidence/act15/merged.tap.gz",
+        "docs/validation/fayo-1151-evidence/act15/prices.log.gz",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/before.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/after.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/touch-history.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/difference.txt",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/boundaries.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/result.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/logs/sw.txt",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/touch-authority-fill.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/original/evidence/wide-c10-limit.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch.ndjson",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/touch-authority-fill.png",
+        "docs/validation/fayo-1151-evidence/act15/tested/evidence/wide-c10-limit.png"
+      ],
+      "仍缺条件": "尚缺原 ACT15 本人真实双端授权与实际 A/B 有效、部分成交、成交、撤销和拒绝操作证据。",
+      "适用范围": "实际 Windows 载荷内程序和两个 Chromium 视口，隔离模拟业务，非证券账户或真机。不同测试轮次生成的账本摘要不同，未作对照。采用同一份输入分别启动新旧载荷，保留原对照断言。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/act15/replay.sh \"$PWD\" \"$(mktemp -d)/check\""
       ]
     },
     "STATE01": {

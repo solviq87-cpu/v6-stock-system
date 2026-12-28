@@ -1,0 +1,18 @@
+{"caption":"prior C10 receipt with legacy fill and no source","observed":"原限价待核"}
+{"caption":"prior C10 receipt with distinct manual order","observed":"¥ 11.00"}
+{"caption":"manually entered historical order before evidence cutover","observed":"¥ 11.00"}
+{"caption":"automatic-looking id, but direct manual evidence","observed":"¥ 11.00"}
+{"caption":"automatic-looking id, but independent manual fill reference","observed":"¥ 11.00"}
+{"caption":"automatic-looking id, pending, no fill","observed":"¥ 11.00"}
+{"caption":"missing limit on historical manual record","observed":"—"}
+{"caption":"missing legacy fill references due to page boundary","observed":"原限价待核"}
+{"caption":"equal manual limit and fill price are not inferred to be automatic","observed":"¥ 10.00"}
+{"hash":"#/assets/paper?focus=pool","book":"both","context":{},"result":"#/assets/paper"}
+{"hash":"#/assets/paper","book":"pre","context":{},"result":"#/assets/paper?focus=pre"}
+{"hash":"#/assets/paper?focus=maintenance-pool","book":"pre","context":{},"result":"#/assets/paper?focus=pre"}
+{"hash":"#/assets/paper?focus=pool","book":"pre","context":{"readOnlyPreview":true},"result":"#/assets/paper?focus=pool"}
+{"hash":"#/assets/authority?focus=orders-pool","book":"pre","context":{"signal":{"aborted":true}},"result":"#/assets/authority?focus=orders-pool"}
+{"hash":"#/assets/authority?focus=evidence-pool","book":"pre","context":{},"result":"#/assets/authority?focus=evidence-pool"}
+{"hash":"#/assets/authority?focus=settlement-pool","book":"pre","context":{},"result":"#/assets/authority?focus=settlement-pool"}
+{"hash":"#/assets/ledger","book":"pre","context":{},"result":"#/assets/ledger"}
+{"hash":"#/assets/paper?focus=pool&other=1","book":"pre","context":{},"result":"#/assets/paper?focus=pool&other=1"}
