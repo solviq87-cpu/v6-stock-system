@@ -1,5 +1,5 @@
 import {isRejectedOk} from './muse-wiring-state.mjs';
-import {reconciledQuantStages,completeQuantInputs,liveMatchPageIssue} from './close-scan-panel.mjs';
+import {alignedQuantScope,liveMatchPageIssue} from './close-scan-panel.mjs';
 export function poolArchiveDate(value){
  if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
  const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,"$1-$2-$3"),at=Date.parse(day+'T00:00:00Z');
@@ -18,6 +18,7 @@ export function closedPoolArchiveState(data={},target) {
 export function verifiedEmptyPool(data,key,archive){
  const matches=key==='matches';
  if(!data||['day','tradeDate'].some(k=>data[k]!=null&&poolArchiveDate(data[k])!==archive?.day))return false;
+ if(key==='quant'&&data.offset!=null&&data.offset!==0)return false;
  if(matches&&(liveMatchPageIssue(data)||data.totalStocks!==0||data.totalSignals!==0))return false;
  if(!archive?.day||!['live','same-session'].includes(archive.state)||
     poolArchiveDate(data?.snapshotDay)!==archive.day||data.completeForScope!==true||
@@ -45,7 +46,7 @@ export function verifiedEmptyPool(data,key,archive){
  }
  if(key!=='quant'&&!matches)return data.ran===true&&data.judged===true;
  return (matches||data.board==='all')&&coverage?.zeroHitsVerified===true&&coverage.completeForScope===true&&
-  reconciledQuantStages(coverage)&&completeQuantInputs(coverage)&&coverage.evaluated===data.totalScanned&&data.totalScanned>0&&
+  alignedQuantScope(data)&&
   coverage.listedWithoutSource===0&&coverage.outsideListing===0&&coverage.outsideBoard===0&&
   coverage.expectedListed===coverage.receivedRows&&coverage.excludedOutsideListing===0&&
   /^[a-f0-9]{64}$/.test(coverage.rosterHash)&&
@@ -56,13 +57,29 @@ export function verifiedEmptyPool(data,key,archive){
 // The publisher may retain a longer top list than the one sent to this
 // reader. Its count describes that list, never the entire screened universe.
 export function poolReportedCount(data,key,archive){
- const {count,items}=data;
+ const {items}=data;
+ const count=key==='matches'?data.totalStocks:data.count;
+ if(key==='matches'&&liveMatchPageIssue(data))return null;
+ if(key==='quant'){
+  // Keep a retained legacy publisher's positive report descriptive. No
+  // such report can prove zero, completeness or the size of a board subset.
+  const legacy=data.scanCoverage==null&&data.snapshotRetained===true&&count>0&&
+    data.completeForScope!==true&&data.completeForBoard!==false&&data.totalScanned==null;
+  if(!legacy&&!alignedQuantScope(data)||!Array.isArray(items)||data.offset!=null&&data.offset!==0||
+    data.hasMore!=null&&data.hasMore!==(items.length<count)||
+    data.limit!=null&&(!Number.isSafeInteger(data.limit)||data.limit<1||items.length!==Math.min(count,data.limit))||
+    [data.snapshotDay,data.tradeDate,data.day].some(d=>d!=null&&poolArchiveDate(d)!==archive?.day))return null;
+  const at=data.scanCoverage?.stockSnapshotAt;
+  if(items.some(r=>r?.receivedAt!=null&&(!Number.isSafeInteger(r.receivedAt)||r.receivedAt<=0||at!=null&&r.receivedAt>at)||
+     r?.quoteAt!=null&&(!Number.isSafeInteger(r.quoteAt)||r.quoteAt<=0||r.quoteAt>=8e15||r.quoteAt>(r.receivedAt??at)||
+      new Date(r.quoteAt+28800000).toISOString().slice(0,10)!==archive?.day)))return null;
+ }
  if(!archive?.day||archive.state==='date-conflict'||data.freezeUnavailable||isRejectedOk(data)||data.error||
     data.locked||data.stale||data.conflict||data.withdrawn||!Number.isSafeInteger(count)||count<0||
     !Array.isArray(items)||count<items.length||count>0&&!items.length)return null;
  if(!count)return verifiedEmptyPool(data,key,archive)?0:null;
  if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
-    r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||
+    r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||r.revoked||r.invalidated||
     [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
  const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
  if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;

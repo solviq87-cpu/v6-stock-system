@@ -2438,7 +2438,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,capSummary,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
-  var matchScopeText,quantResearchClock,reconciledQuantStages,completeQuantInputs,stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
+  var matchScopeText,quantResearchClock,reconciledQuantStages,stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2460,7 +2460,7 @@ window.TIANSHU_CLUES = [
     focusReadout=await import("/nova/focus-receipt.mjs");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
-    ({matchScopeText,quantResearchClock,reconciledQuantStages,completeQuantInputs,matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
+    ({matchScopeText,quantResearchClock,reconciledQuantStages,matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
     ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
     ({projectSectorFlows,projectSectorBoard}=await import("/nova/decision-sector-context.mjs"));
@@ -2529,7 +2529,7 @@ window.TIANSHU_CLUES = [
         if(path?.split("?")[0]===CFG.endpoints.opportunities&&body.status==="unavailable"&&body.totalScanned===0&&
           body.count===null&&Array.isArray(body.items)&&!body.items.length&&coverage?.completeForScope===false&&
           coverage.evaluated===0&&reconciledQuantStages?.(coverage)){
-          summary=matchScopeText({scanCoverage:coverage,completeForScope:false});
+          summary=matchScopeText(body);
           if(!coverage.receivedRows)summary+="，请核对基础行情";
           if(coverage.invalidQuote)summary+="，无效报价 "+coverage.invalidQuote+" 行";
           if(coverage.missingHistory||coverage.invalidHistory)
@@ -3012,6 +3012,11 @@ window.TIANSHU_CLUES = [
   function poolOutcome(pool,receipt,state){
     var day=nativeMarket.closeSessionDay(state||{})||state?.marketClock?.day;
     var archive=nativeMarket.closedPoolArchiveState(receipt,day);
+    if(pool.id==="quant"){
+      const reported=nativeMarket.poolReportedCount(receipt,pool.id,archive);
+      pool.count=pool.reportedCount=reported==null||pool.idx.length!==receipt.items.length?null:reported;
+      if(!nativeMarket.alignedQuantScope(receipt))pool.scanned=null;
+    }
     if(["quant","auction","intraday","wash","preseal"].includes(pool.id))
       pool.readout=nativeMarket.poolReceiptLines(receipt,pool.id,archive);
     if(pool.id==="auction"){
@@ -5788,8 +5793,7 @@ window.TIANSHU_CLUES = [
         if(cardId==="C03"){
           // Use the same page and evidence as the quant tab, not the shared 22-pool directory.
           const pool=env.data.pool,scan=env.data.raw;
-          const complete=scan.completeForScope===true&&scan.scanCoverage?.completeForScope===true&&
-            reconciledQuantStages(scan.scanCoverage)&&completeQuantInputs(scan.scanCoverage);
+          const complete=pool.reportedCount!=null&&scan.completeForScope===true&&nativeMarket.alignedQuantScope(scan);
           const outcome=pool.idx.length?"本页 "+pool.idx.length+" 只，报告数量 "+(pool.reportedCount??"待核"):
             pool.outcome?.label||"命中数量未判定";
           rows=[["量化候选",(pool.stale?"历史快照 · ":"")+outcome],["扫描覆盖",matchScopeText(scan)],

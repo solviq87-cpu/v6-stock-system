@@ -89,14 +89,49 @@ export function quantResearchClock(p,now=Date.now()){
   return now>until?{state:'expired',text:'本批基础研究已到期，仅供历史核对'}:
     {state:'research',deadline:until+1,text:'本批仅供基础研究，不可用于即时确认'};
 }
+// FD176/179. The hit list, evaluated population and received input rows
+// describe different stages. Check a supplied receipt against the same stock
+// publication; a partially evaluated batch can still report positive hits.
+export function alignedQuantScope(p){
+ const c=p?.scanCoverage,match=p?.scope==='quant-picks-six-rules',n=match?p.totalStocks:p?.count;
+ const natural=v=>Number.isSafeInteger(v)&&v>=0;
+ if(!reconciledQuantStages(c)||!natural(n)||n>c.evaluated||c.evaluated!==p.totalScanned||
+   !['available','not-evaluated'].includes(c.rule5)||typeof p.completeForScope!=='boolean'||
+   p.completeForScope!==c.completeForScope||c.fullMarketCertified===true||
+   p.boardFallback||p.completeForBoard===false||p.stockSnapshotAt!=null&&p.stockSnapshotAt!==c.stockSnapshotAt||
+   p.stockSnapshotVersion!=null&&p.stockSnapshotVersion!==c.stockSnapshotVersion||
+   [p.total,p.totalStocks,p.count].some(v=>v!=null&&v!==n)||
+   [p,c].some(v=>v.pending||v.retracted||v.withdrawn||v.revoked||v.invalidated||v.sourceConflict||v.conflict||
+    v.zeroHitsVerified===true&&(n!==0||!p.completeForScope)))return false;
+ if(c.invalidBatchClock!=null&&(!natural(c.invalidBatchClock)||c.invalidBatchClock>c.invalidQuote)||
+   c.diskHistory!=null&&(!natural(c.diskHistory)||c.diskHistory>c.evaluated))return false;
+ if(c.rosterHash!=null||c.expectedListed!=null||c.listedWithoutSource!=null||c.outsideListing!=null||c.excludedOutsideListing){
+  if(!/^[a-f0-9]{64}$/.test(c.rosterHash)||![c.expectedListed,c.listedWithoutSource,c.outsideListing].every(natural)||
+    !c.expectedListed||c.listedWithoutSource>c.expectedListed||
+    c.expectedListed-c.listedWithoutSource+c.outsideListing!==c.receivedRows-c.invalidIdentifiers-c.duplicateRows||
+    c.excludedOutsideListing>0&&c.excludedOutsideListing!==c.outsideListing)return false;
+ }
+ if(p.completeForScope&&(!c.evaluated||!p.snapshotDay||!completeQuantInputs(c)))return false;
+ if(p.snapshotDay!=null){
+  const day=String(p.snapshotDay).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  const sameDay=t=>Number.isSafeInteger(t)&&t>0&&t<8e15&&new Date(t+28800000).toISOString().slice(0,10)===day;
+  if(!sameDay(c.stockSnapshotAt)||!sameDay(p.asOf)||c.stockSnapshotAt>p.asOf)return false;
+ }
+ return true;
+}
 export function matchScopeText(p){
   const c=p.scanCoverage;
   const archive=({'saved':'已保存','restored':'重启后已核对原档','restored-legacy':'旧档恢复，未带校验摘要',
     'save-failed':'保存失败，仅本次内存可读','memory-only':'未保存，仅本次内存可读'})[p.archiveStatus];
   const suffix=typeof archive==='string'?' · '+archive:'';
   if(!c)return '未取得扫描分母'+suffix;
+  // An unavailable result can still explain exactly why no rows were
+  // assessed. This diagnostic never supplies a hit count.
+  const diagnostic=p.ok===false&&p.status==='unavailable'&&p.count==null&&p.totalScanned===0&&
+   p.completeForScope===false&&c.completeForScope===false&&c.evaluated===0&&reconciledQuantStages(c);
+  if(!diagnostic&&!alignedQuantScope(p))return '扫描分母或批次有冲突，扫描范围待核验'+suffix;
   return '收到 '+c.receivedRows+' 行，已评估 '+c.evaluated+' 只'+
-    (p.completeForScope===true&&c.completeForScope===true&&reconciledQuantStages(c)&&completeQuantInputs(c)?'，本批输入齐全':
+    (p.completeForScope===true?'，本批输入齐全':
       p.completeForScope===false&&c.completeForScope===false?'，扫描范围未齐':'，扫描范围待核验')+
     (c.rule5==='not-evaluated'?'，条件5未参与判定':'')+suffix;
 }
@@ -139,7 +174,7 @@ export function liveMatchPageIssue(p){
   catch(error){return invalid('totalSignals',error.message);}
   const c=p.scanCoverage;
   if(p.matchListComplete!==true)return invalid('matchListComplete','未确认命中列表已生成');
-  if(c&&(!reconciledQuantStages(c)||p.coverage?.rule5!==c.rule5))
+  if(c&&(!alignedQuantScope(p)||p.coverage?.rule5!==c.rule5))
     return invalid('scanCoverage','扫描分母、各阶段或条件5回执不符');
   if(p.completeForScope===true&&(!p.snapshotDay||!totalScanned||!completeQuantInputs(c)))
     return invalid('completeForScope','六条件输入或原始快照依据不全');

@@ -355,6 +355,14 @@ function poolResult(def, state, label, rows, extra = {}) {
 const receiptPools = new Set(['quant','matches','auction','intraday','wash']);
 function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
   const archive=closedPoolArchiveState(data,expectDay);
+  const reported=poolReportedCount(data,def.id,archive);
+  if(!close&&['quant','matches'].includes(def.id)&&reported==null){
+    // Preserve page rows as observations, never a claimed publisher total.
+    delete meta.completeForScope;
+    delete meta.totalStocks;
+    delete meta.totalScanned;
+    delete meta.totalSignals;
+  }
   if (!rows.length) {
     const outcome=emptyPoolOutcome(data,def.id,archive);
     if(outcome.state!=='zero-hit')return poolResult(def,'missing',outcome.label,null,{tradeDate,meta});
@@ -362,7 +370,8 @@ function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
   }
   const result=poolResult(def,'ready',close?'正常（收盘档案）':
     meta.boardFallback===true?'正常（板块兜底，非原生命中）':'正常',rows,{tradeDate,meta});
-  const reported=poolReportedCount(data,def.id,archive);
+  if(!close&&['quant','matches'].includes(def.id)&&reported==null&&result.state==='ready')
+    result.label='已返回记录，扫描回执待核验';
   if(reported>0&&result.count===data.items.length&&result.rows.every((r,i)=>r.code===data.items[i].code))
     meta.reportedCount=reported;
   return result;

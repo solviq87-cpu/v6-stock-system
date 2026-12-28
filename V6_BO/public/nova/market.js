@@ -1,6 +1,6 @@
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 import {boardPoolHeld,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
-export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
+export {alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
 import {turnoverDetails} from './exchange-turnover.mjs';
@@ -12,7 +12,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard,originalMovement,movementUntil} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,completeQuantInputs,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,alignedQuantScope,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -2344,7 +2344,7 @@ export function renderOpportunities(route,ctx) {
    if(['quant','matches'].includes(active[0]))setResearchBatch(outsideSession?null:data);
    if(!outsideSession&&['quant','matches'].includes(active[0])&&data.scanCoverage){
     const c=data.scanCoverage;
-    const reconciled=reconciledQuantStages(c)&&c.evaluated===data.totalScanned;
+    const reconciled=alignedQuantScope(data);
     const identity=typeof c.stockSnapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)?c.stockSnapshotVersion:null;
     summaryView.append(h('details',{class:'fy-details','data-quant-coverage':active[0],style:'overflow-wrap:anywhere'},
      h('summary',{},'六条件扫描依据与排除 · '+(reconciled?'已评估 '+c.evaluated+' 只':'分母待核对')),
@@ -2776,6 +2776,10 @@ function aggregatePoolFacts(entry,target,closeSnapshot,now){
  if(!loaded)return emptyPoolOutcome(data,entry.id,archive).label+day+(typeof data.note==='string'?' · '+data.note:'');
  if(data.scope==='quant-picks-six-rules')
   return '批次 '+data.snapshotId+' · 已读取 '+loaded+' / '+data.totalStocks+' 只 · '+matchScopeText(data)+(data.hasMore?' · 还有后续页':'')+day;
+ if(entry.id==='quant'){
+  const count=poolReportedCount(data,'quant',archive);
+  return '已读取 '+loaded+' / '+(count??'待核验')+' 只 · '+matchScopeText(data)+day;
+ }
  const complete=data.completeForScope===true;
  return [data.snapshotId?'批次 '+data.snapshotId:null,
   '已读取 '+loaded+(complete&&Number.isSafeInteger(data.totalStocks)?' / '+data.totalStocks:'')+' 只',
@@ -2794,7 +2798,7 @@ export function matchSnapshotFacts(data,now=Date.now()){
  return {label,historical,lines:[
   '六条件 · '+label+' · '+matchScopeText(data),
   '批次 '+(data.snapshotId||data.stockSnapshotVersion||'待核验')+' · 扫描时间 '+cutoff+' · 原交易日 '+(data.snapshotDay||'待核验'),
-  '扫描范围完整 '+(data.completeForScope===false?'否':data.completeForScope===true&&data.scanCoverage?.completeForScope===true&&reconciledQuantStages(data.scanCoverage)&&completeQuantInputs(data.scanCoverage)?'是（限六条件）':'待核验'),
+  '扫描范围完整 '+(data.completeForScope===false?'否':data.completeForScope===true&&alignedQuantScope(data)?'是（限六条件）':'待核验'),
   (historical?'历史记录仅供核对':clock?.text||'未核实即时性')+'。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。'
  ],expiry:!historical&&clock?.state==='research'?{deadline:clock.deadline,message:'命中快照研究期限已到，请重新读取。'}:null};
 }
@@ -2805,7 +2809,8 @@ export function checkMatchPage(data,offset){
 }
 function sameScan(previous,next){
  return !!previous?.snapshotId&&['source','scope','kind','snapshotId','snapshotDay','asOf','totalScanned','totalStocks',
-  'totalSignals','matchListComplete','completeForScope','limit','matchArchiveChecksum'].every(key=>previous[key]===next[key])&&
+  'totalSignals','matchListComplete','completeForScope','limit','matchArchiveChecksum',
+  'stockSnapshotAt','stockSnapshotVersion','liveCertified'].every(key=>previous[key]===next[key])&&
   JSON.stringify(previous.coverage)===JSON.stringify(next.coverage)&&
   JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
   JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);
