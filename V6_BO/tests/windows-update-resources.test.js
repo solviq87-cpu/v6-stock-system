@@ -62,3 +62,22 @@ test('candidate rehearsal stops its owned process even if the second startup fai
  await assert.rejects(prepare({sha},root),/health-not-ready/);
  assert.deepEqual(events,['start','stop','start','stop']);
 });
+
+test('a clean candidate must install locked test dependencies in its synthetic home before checks',async t=>{
+ const sha='a'.repeat(40),root=temporary(t),calls=[];
+ fs.mkdirSync(root,{mode:0o700});
+ const prepare=require('node:vm').runInNewContext('('+updater.prepareCandidate.toString()+')',{
+  fs,path,process:{env:{},execPath:process.execPath},REMOTE:'offline',
+  requireThat:(ok,code)=>{if(!ok)throw Error(code);},
+  run:(command,args,options)=>{
+   if(command==='git')return args.includes('rev-parse')?sha:'';
+   assert.equal(command,'npm');
+   calls.push([...args]);
+   assert.equal(options.cwd,path.join(root,'source','V6_BO'));
+   assert.equal(options.env.HOME,path.join(root,'synthetic-home'));
+   throw Error(options.errorCode);
+  }
+ });
+ await assert.rejects(prepare({sha},root),/candidate-dependencies-failed/);
+ assert.deepEqual(calls,[['ci','--omit=optional','--ignore-scripts','--no-audit','--no-fund']]);
+});

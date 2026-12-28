@@ -226,6 +226,9 @@ async function prepareCandidate(candidate, work, deps = {}) {
   const app = path.join(source, 'V6_BO');
   const testHome = path.join(work, 'synthetic-home'); fs.mkdirSync(testHome, { mode: 0o700 });
   const testEnv = { PATH: process.env.PATH, HOME: testHome, LANG: 'C.UTF-8', TZ: 'Asia/Shanghai', V6_TEST_CONCURRENCY: '2', OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1', ...(process.env.V6_MODEL_PYTHON ? { V6_MODEL_PYTHON: process.env.V6_MODEL_PYTHON } : {}) };
+  // A clean worktree lacks the local compiler required by run-full-regression.sh.
+  // Match CI's lockfile-only install. Never install into the running application.
+  run('npm', ['ci', '--omit=optional', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: app, env: testEnv, errorCode: 'candidate-dependencies-failed' });
   run('npm', ['run', 'check'], { cwd: app, env: testEnv, errorCode: 'candidate-check-failed' });
   const output = run('npm', ['test'], { cwd: app, env: testEnv, timeout: 30 * 60 * 1000, maxBuffer: 32 * 1024 * 1024, errorCode: 'candidate-tests-failed' });
   const tests = /# tests (\d+)\s/.exec(output), failures = /# fail (\d+)\s/.exec(output), skipped = /# skipped (\d+)\s/.exec(output);
@@ -372,9 +375,15 @@ async function update(options, deps = {}) {
     const approvalRequired = sensitiveChange(candidate.files);
     if (options.action !== 'apply'){const result={ code: 'update-available', installedSha: installation.sourceSha, candidateSha: candidate.sha, ciUrls: candidate.ciUrls, approvalRequired, dryRun: true,checkedAt:new Date().toISOString(), productionDeployed: false };atomicJson(path.join(state,'last-check.json'),result);return result;}
     requireThat(!approvalRequired || options.approveSensitive === candidate.sha, 'sensitive-update-approval-required');
-    const current = await host.checkHost({ root });
-    requireThat(['running', 'stopped'].includes(current.code) && (current.code !== 'running' || current.health === true), 'installed-host-not-ready');
-    (deps.validateInstalled || runtime.safeStartup)(root);
+    const inspectInstalled = async () => {
+      const installed = (deps.validateInstalled || runtime.safeStartup)(root);
+      const status = await host.checkHost({ root });
+      requireThat(['running', 'stopped'].includes(status.code) && (status.code !== 'running' || status.health === true), 'installed-host-not-ready');
+      requireThat(status.sourceSha === installation.sourceSha && installed.sourceSha === installation.sourceSha &&
+        installed.manifestHash === installation.manifestHash, 'installed-version-changed');
+      return status;
+    };
+    await inspectInstalled();
     const id = crypto.randomBytes(12).toString('hex'), work = path.join(state, 'work-' + id);
     fs.mkdirSync(work, { mode: 0o700 });
     const prepared = await (deps.prepare || prepareCandidate)(candidate, work, deps);
@@ -382,6 +391,8 @@ async function update(options, deps = {}) {
     // Re-read exact dev/CI after the potentially long staging tests, before downtime.
     const rechecked = await (deps.discover || discover)(installation.sourceSha, deps);
     requireThat(rechecked.sha === candidate.sha && JSON.stringify(rechecked.files) === JSON.stringify(candidate.files), 'candidate-changed-during-validation');
+    // Respect a manual start, stop or mode change made during staging, also on rollback.
+    const current = await inspectInstalled();
     tx = { schemaVersion: 1, token: crypto.randomBytes(24).toString('hex'), id, phase: 'prepared', installedSha: installation.sourceSha, candidateSha: candidate.sha, oldMode: current.mode || 'smoke', wasRunning: current.code === 'running', ciUrls: candidate.ciUrls, discoveredAt: new Date().toISOString(), work, next: path.join(state, 'next-' + id), previous: path.join(state, 'previous-' + id), backup: path.join(state, 'backup-' + id) };
     save('stopping');
     const control = { updateToken: tx.token };

@@ -313,3 +313,43 @@ test('a failed rollback health check cannot strand a live Linux service behind t
  assert.equal(runtime.ownedProcess(f.root,registered),false);
  assert.equal(fs.existsSync(path.join(f.root,'run/process.json')),false);
 });
+
+test('a manual stop during long candidate validation stays stopped after the switch',async t=>{
+ const f=await realHttpFixture(t),prepare=f.deps.prepare;
+ f.deps.prepare=async(...args)=>{
+  const candidate=await prepare(...args);
+  assert.equal((await runtime.stop({root:f.root})).code,'stopped');
+  return candidate;
+ };
+ const result=await updater.update({root:f.root,action:'apply'},f.deps);
+ assert.equal(result.code,'local-update-installed');
+ assert.equal((await runtime.checkHost({root:f.root})).code,'stopped');
+});
+
+test('a manual start during long candidate validation survives a rejected switch',async t=>{
+ const f=await realHttpFixture(t),prepare=f.deps.prepare;
+ assert.equal((await runtime.stop({root:f.root})).code,'stopped');
+ f.deps.prepare=async(...args)=>{
+  const candidate=await prepare(...args);
+  assert.equal((await f.deps.runtime.start({root:f.root,smoke:false})).code,'started');
+  return candidate;
+ };
+ f.deps.verifyInstalled=async()=>{throw error('candidate-served-resource-mismatch');};
+ const result=await updater.update({root:f.root,action:'apply'},f.deps);
+ assert.equal(result.rollback,'restored-previous-executable');
+ const actual=await runtime.checkHost({root:f.root});
+ assert.equal(actual.code,'running');assert.equal(actual.sourceSha,OLD);assert.equal(actual.mode,'normal');
+});
+
+test('a changed local source during validation is rejected without stopping or overwriting its identity',async t=>{
+ const f=fixture(t),prepare=f.deps.prepare,file=path.join(f.root,'installation.json');
+ f.deps.prepare=async(...args)=>{
+  const candidate=await prepare(...args);
+  write(file,{...json(file),sourceSha:OTHER});
+  return candidate;
+ };
+ const result=await updater.update({root:f.root,action:'apply'},f.deps);
+ assert.equal(result.code,'installed-version-changed');
+ assert.equal(json(file).sourceSha,OTHER);
+ assert.deepEqual(f.calls,[]);
+});
