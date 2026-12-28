@@ -668,6 +668,32 @@
           "复核": [
             "cd V6_BO && node --test test/fayo-sina-flow-identity.test.mjs tests/market-recovery-detail-commit.test.js"
           ]
+        },
+        {
+          "原验收标准": "数据增量价值实验 · 研究资金独立贡献",
+          "原条件定位": "FAYO.xlsx 剩余原条件 49.b",
+          "修复提交": "a5aa7fcb0b200d406e51fe56b916201583a4268c",
+          "验证对象": "a5aa7fcb0b200d406e51fe56b916201583a4268c",
+          "实测": "新浪原有四档净额与主力 r0 混用。路由、展示、缓存按 r0 读取。日级无终态不进信号。旧解析仅保档。原消费反例 5 败转 5 过，错误缓存反例先败后过，原六处旧合同均保留，关联 240/240。原页面 1366、390 各验正负两例，均取一次，4/4 显示正确、不能用于决策。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/numeric/flow-live-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-live-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-cache-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-cache-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus/delivery-regress.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-live-regress.sh",
+            "docs/validation/fayo-1151-evidence/numeric/flow-browser.cjs",
+            "docs/validation/fayo-1151-evidence/focus/dual.json",
+            "docs/validation/fayo-1151-evidence/focus/dual-1366.png",
+            "docs/validation/fayo-1151-evidence/focus/dual-390.png",
+            "V6_BO/test/fayo-sina-flow-delivery.test.mjs"
+          ],
+          "仍缺条件": "正式使用前须保持回执与证券、撤回状态一致。49.b 的决策前真实资金样本及独立贡献另核。",
+          "适用范围": "保留 180 股日的历史原口径对比。页面使用受控上游反例，未访问供应商，不是实盘证明。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/numeric/flow-live-regress.sh",
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; node ../docs/validation/fayo-1151-evidence/numeric/flow-browser.cjs /tmp/flow-check'"
+          ]
         }
       ]
     },
@@ -1643,6 +1669,36 @@
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
       ]
     },
+    "MD10": {
+      "原验收标准": "依照额度限频及退避，禁止重复撞源",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "61654e1732ec81a473eb991a4c7181642201b7fc",
+      "验证对象": "61654e1732ec81a473eb991a4c7181642201b7fc",
+      "实测": "原判断误将超过 15 秒的有效基础价作为同花顺补缺目标。改用统一基础报价判据，排队期间也复核。3 个回归例先败后过。首轮隔离 118/119，用户命名空间将 /tmp 所有者映射为 65534，凭据写入保护拒绝。正常用户 119/119，隔离改用本人私有临时目录 119/119，跨进程限频与恢复关联 164/164。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ths/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths/tier.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths/native.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths/isolated.tap.gz",
+        "docs/validation/fayo-1151-evidence/direct/governor.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths/native.sh",
+        "docs/validation/fayo-1151-evidence/ths/run.sh",
+        "docs/validation/fayo-1151-evidence/direct/governor.sh",
+        "V6_BO/tests/hithink-base-coverage.test.js",
+        "docs/validation/fayo-1149-start176.json",
+        "docs/validation/fayo-1149-shared-wait.json",
+        "docs/validation/fayo-1149-governor-resume.json",
+        "docs/validation/fayo-1149-sources170.json"
+      ],
+      "仍缺条件": "历史共享等待回执是隔离回环。逐源实有授权、可核免费额度、跨进程实发起时钟和自然恢复凭据仍缺。",
+      "适用范围": "只省去无效补查。未调用供应商、改变权限或把批次时间当成逐股时间。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/ths/native.sh",
+        "TMPDIR=<不在程序树内且属于运行账户的私有绝对路径> bash docs/validation/fayo-1151-evidence/ths/run.sh",
+        "bash docs/validation/fayo-1151-evidence/direct/governor.sh"
+      ]
+    },
     "MD13": {
       "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -1663,6 +1719,27 @@
       "复核": [
         "node docs/validation/fayo-1151-evidence/market/check.cjs",
         "cd V6_BO && node --test --test-reporter=tap tests/{market-layer-isolation.test.mjs,wb129-realtime-gates.test.mjs,refresh-cadence-ssot.test.js,quote-observation-view.test.js,market-batch-evidence.test.js,market-source-cadence.test.js,hithink-candidate.test.js}"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "61654e1732ec81a473eb991a4c7181642201b7fc",
+          "验证对象": "61654e1732ec81a473eb991a4c7181642201b7fc",
+          "实测": "10 分钟基础报价到限仍有效，超 1 毫秒、撤回与跨日均不能抵补缺失。超过 15 秒不再单独触发同花顺观察。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ths/before.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths/isolated.tap.gz",
+            "V6_BO/tests/hithink-base-coverage.test.js"
+          ],
+          "仍缺条件": "同日同轮全名册原始报价、字段、初筛和连续十分钟覆盖。",
+          "适用范围": "本次核观察请求，不增加基础时效判据。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ths/native.sh",
+            "TMPDIR=<不在程序树内且属于运行账户的私有绝对路径> bash docs/validation/fayo-1151-evidence/ths/run.sh"
+          ]
+        }
       ]
     },
     "SYS49": {
