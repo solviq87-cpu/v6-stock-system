@@ -7607,9 +7607,10 @@ function publishFastStockMoves(plan, rows, now, timing) {
   }
 }
 let _opportunityRadar = null, _closingRadar = null;
+const radarReceiverHead = {};
 function createRadarReader(canWrite=()=>false) {
   return require('./src/server/opportunity-radar').createOpportunityRadar({
-    activeVersion:productionSignalVersion(),
+    receiverHead:radarReceiverHead,activeVersion:productionSignalVersion(),
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite});
 }
 function opportunityRadar() {

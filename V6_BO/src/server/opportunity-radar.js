@@ -57,7 +57,7 @@ function conditionView(condition, now) {
 
 // This is a view of the original signal journal. State changes append observations
 // to that same journal and retain the original trigger and signal identity.
-function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activeVersion}={}) {
+function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activeVersion, receiverHead={}}={}) {
   const completeVersion=v=>typeof v==='string'&&/^live-signal-v3:complete:[a-f0-9]{64}$/.test(v);
   function versionState(row){
     if(!completeVersion(activeVersion)||!completeVersion(row.strategyVersion))return 'unknown';
@@ -70,21 +70,32 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
   const restoreFailed=new Set();let restoreFailedAll=false;
   const runLog=createRadarRunLog();
   const failedWrites={public:new Set(),private:new Set()};
-  const receiverFile=path.join(root,'receiver-preferences.json');let receiverCache=null,receiverIdentity=null;
+  const receiverFile=path.join(root,'receiver-preferences.json');
+  // Historical and current journals have separate caches. The owner preference
+  // file has one head, shared only by readers of that same private path.
+  const receiverDigest=raw=>createHash('sha256').update(raw).digest('hex');
+  const fileKey=st=>[st.dev,st.ino,st.size,st.mtimeNs,st.ctimeNs,st.mode,st.nlink].join(':');
+  function rememberReceiver(data,raw,identity){
+    Object.assign(receiverHead,{file:receiverFile,data,digest:receiverDigest(raw),identity});
+  }
   const receiverDefault=()=>({revision:0,actors:{}});
   const defaultPreferences=()=>({popup:false,sound:false,desktop:false,minimumPriority:3});
   const objectRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const validFocus=xs=>Array.isArray(xs)&&xs.length<=100&&xs.every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(xs).size===xs.length;
   const receiverMaxBytes=512*1024;
   function receiverRead(){
+    if(receiverHead.file&&receiverHead.file!==receiverFile)throw Error('接收状态路径不一致');
+    const receiverCache=receiverHead.data;
     require('../core/research-workspace-store').privateRoot(root);let st;try{st=fs.lstatSync(receiverFile,{bigint:true});}catch(e){if(e.code!=='ENOENT'||receiverCache?.revision>0)throw e;return receiverDefault();}
-    const identity=[st.ino,st.size,st.mtimeNs,st.ctimeNs].join(':');if(receiverIdentity===identity)return receiverCache;
+    const identity=fileKey(st);if(receiverHead.identity===identity)return receiverCache;
     const receipt=require('../core/bounded-evidence-json').readBoundedJsonEvidence(receiverFile,{maxBytes:receiverMaxBytes,rejectPublic:true}),data=receipt.data;
+    if(identity!==fileKey(receipt.stat)||receiverCache&&data?.revision===receiverCache.revision&&receiverDigest(receipt.raw)!==receiverHead.digest)
+      throw Error('接收状态版本内容不一致');
     if((receipt.stat.mode&0o077n)!==0n||receipt.stat.nlink!==1n||data.schemaVersion!==1||!Number.isSafeInteger(data.revision)||data.revision<0||receiverCache&&data.revision<receiverCache.revision||!objectRecord(data.actors)||Object.keys(data.actors).some(k=>!['edit','view'].includes(k)))throw Error('接收状态不可用');
     for(const a of Object.values(data.actors)){
       if(!objectRecord(a)||!objectRecord(a.read)||Object.keys(a.read).length>1200||Object.entries(a.read).some(([k,v])=>!/^[-a-f0-9]{64}$/.test(k)||typeof v!=='string'||v.length>300)||!validFocus(a.focus)||!objectRecord(a.preferences)||Object.keys(a.preferences).length!==4||Object.entries(defaultPreferences()).some(([k])=>k==='minimumPriority'?![1,2,3].includes(a.preferences[k]):typeof a.preferences[k]!=='boolean'))throw Error('接收状态结构无效');
     }
-    receiverIdentity=identity;receiverCache=data;return data;
+    rememberReceiver(data,receipt.raw,identity);return data;
   }
   function unreadChanges(code,parts,readVersion){
     if(!readVersion)return {status:'first',complete:null,kinds:[]};
@@ -150,7 +161,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
       const raw=JSON.stringify(data);
       if(!Number.isSafeInteger(data.revision)||Buffer.byteLength(raw)>receiverMaxBytes||
          Object.values(a.read).some(value=>typeof value!=='string'||value.length>300))throw Error('接收状态超过保存上限');
-      require('./settings-paths').writePrivateSettings(receiverFile,raw);receiverIdentity=null;return data.revision;
+      require('./settings-paths').writePrivateSettings(receiverFile,raw);
+      rememberReceiver(data,raw,null);
+      return data.revision;
     });
   }
   function restore(day) {

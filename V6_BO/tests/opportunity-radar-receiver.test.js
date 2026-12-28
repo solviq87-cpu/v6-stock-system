@@ -90,3 +90,29 @@ test('only an explicit owner reads receiver state, including after a legacy stor
  assert.deepEqual(stored.actors.edit.focus,['600002']);
  assert.deepEqual(createOpportunityRadar(f).view({day,actor:'edit'}).receiver.focus,['600002']);
 });
+
+test('dated and current readers remember committed receiver bytes before any next read',t=>{
+ const f={...setup(t),receiverHead:{}},writer=createOpportunityRadar(f);
+ const archive=createOpportunityRadar({...f,canWrite:()=>false});
+ const file=path.join(f.root,'receiver-preferences.json');
+ const write=(revision,code)=>writer.updateReceiver('edit',{action:'preferences',revision,focus:[code]});
+ const read=r=>r.view({day,actor:'edit'}).receiver;
+ write(0,'600001');
+ const first=fs.readFileSync(file);
+ fs.unlinkSync(file);
+ assert.equal(read(archive).status,'unavailable');
+ assert.throws(()=>write(0,'600002'));
+ fs.writeFileSync(file,first,{mode:0o600});
+ assert.equal(read(archive).revision,1);
+ write(1,'600002');
+ const second=fs.readFileSync(file);
+ for(const content of [first,second.toString().replace('600002','600003')]){
+  fs.writeFileSync(file,content);
+  for(const r of [writer,archive])assert.equal(read(r).status,'unavailable');
+  assert.throws(()=>write(JSON.parse(content).revision,'600004'));
+  fs.writeFileSync(file,second);
+  assert.deepEqual(read(archive).focus,['600002']);
+ }
+ assert.equal(write(2,'600005'),3);
+ assert.deepEqual(read(archive).focus,['600005']);
+});
