@@ -7,6 +7,24 @@ const FILES=['host-runtime.js','safe-updater.js','fayo-upgrade.js','fayo-model-t
 function build({sha,installationName,output,readSource}={}){
  if(!/^[a-f0-9]{40}$/.test(sha||'')||!/^\.tian-shu-[a-z0-9-]{1,60}$/.test(installationName||''))throw Error('invalid-entry-target');
  const read=readSource||((name)=>execFileSync('git',['show',sha+':V6_BO/deploy/windows-host/'+name],{cwd:ROOT,maxBuffer:1024*1024}));
+ // Bind both routes to the target revision. A legacy-only home is allowed
+ // solely when the revision itself lacks the Phoenix page, never after a bad response.
+ const page=(name,marker)=>{
+  const file='V6_BO/public/nova/'+name;
+  let bytes;
+  if(readSource){
+   try{bytes=readSource('../../public/nova/'+name);}
+   catch(error){if(name==='tianshu.html'&&error.code==='ENOENT')return null;throw error;}
+  }else{
+   if(name==='tianshu.html'&&!execFileSync('git',['ls-tree',sha,'--',file],{cwd:ROOT}).length)return null;
+   bytes=execFileSync('git',['show',sha+':'+file],{cwd:ROOT,maxBuffer:16*1024*1024});
+  }
+  if(!Buffer.from(bytes).includes(marker))throw Error('invalid-entry-page');
+  return hash(bytes).toUpperCase();
+ };
+ const home=page('tianshu.html','id="bootStatus"'),login=page('index.html','id="fayo-root"');
+ const checkPage=(route,marker,expected)=>"    Confirm-Page 'http://127.0.0.1:8787/"+route+"' '"+marker+"' '"+expected+"'";
+ const checks=home?[checkPage('','id="bootStatus"',home),checkPage('nova/index.html?fayoReturn=tianshu','id="fayo-root"',login)]:[checkPage('','id="fayo-root"',login)];
  const assets=FILES.map(name=>{const bytes=Buffer.from(read(name));if(!bytes.length||bytes.length>512*1024)throw Error('invalid-entry-source');return {name,sha256:hash(bytes),data:bytes.toString('base64')};});
  const bootstrap='#!/bin/sh\nset -eu\nunset NODE_OPTIONS NODE_PATH\nPATH="$HOME/.local/bin:${PATH:-/usr/local/bin:/usr/bin:/bin}"\nexport PATH\ncd -- "$(dirname -- "$0")"\nexec node ./fayo-upgrade.js --expected-sha '+sha+' --installation-name '+installationName+'\n';
  assets.push({name:'bootstrap.sh',sha256:hash(bootstrap),data:Buffer.from(bootstrap).toString('base64')});
@@ -42,8 +60,17 @@ try {
     if ($LASTEXITCODE -ne 0 -or @($linuxPath).Count -ne 1 -or ([string]$linuxPath) -notmatch '^/') { throw '未能连接已选择的 Ubuntu，没有新建或覆盖安装。' }
     & $wsl --distribution $distribution --exec bash ([string]$linuxPath).Trim()
     if ($LASTEXITCODE -ne 0) { throw '升级未完成，请保留窗口最后的结果，不要手动覆盖原目录。' }
-    $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/' -TimeoutSec 10
-    if ($response.StatusCode -ne 200 -or $response.Content -notmatch 'fayo-root') { throw '后台已返回结果，但 Windows 尚未连通新页面，安装与备份已保留。' }
+    function Confirm-Page([string]$uri,[string]$marker,[string]$expected) {
+        $page = Invoke-WebRequest -UseBasicParsing -Uri $uri -MaximumRedirection 0 -TimeoutSec 10
+        if ($page.StatusCode -ne 200 -or ([string]$page.Content) -cnotmatch $marker -or $null -eq $page.RawContentStream) {
+            throw '后台已返回结果，但 Windows 尚未连通新页面，安装与备份已保留。'
+        }
+        $page.RawContentStream.Position = 0
+        if ((Get-FileHash -InputStream $page.RawContentStream -Algorithm SHA256).Hash -cne $expected) {
+            throw '页面与目标版本不一致，未打开浏览器。请核对原账户所在的 Ubuntu 和已安装版本。'
+        }
+    }
+${checks.join('\n')}
     Start-Process 'http://127.0.0.1:8787/'
     Write-Host '绯曜已启动，正在打开页面。使用原口令登录，手机连接另行设置。'
     $ok = $true
