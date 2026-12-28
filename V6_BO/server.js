@@ -6718,7 +6718,7 @@ async function rebuildPool({follow = false} = {}) {
         // 中期趋势（面板据此显示"它站在哪条线上、离高点多远"）
         ma20: t.ma20, ma60: t.ma60, aboveMa20: t.aboveMa20, aboveMa60: t.aboveMa60,
         dd60: t.dd60, r20: t.r20, trendScore: t.trendScore,
-        // 市值 / 波动 / 连阳（2026-09-30 新增：市值>50亿 且 剔除上蹿下跳）
+        // 流通市值 / 波动 / 连阳。原始 floatCap 以元判断，已知且低于 50 亿才触发市值排除。
         capYi: t.capYi, amp20: t.amp20, swingDays: t.swingDays,
         yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, smallYang: t.smallYang, steadyRun: t.steadyRun,
         thsNetAmt: t.thsNetAmt == null ? null : t.thsNetAmt, fundSource: t.source,
@@ -6818,7 +6818,7 @@ async function rebuildPool({follow = false} = {}) {
   freezePublishedPickRows('trend-pool',trend,tradeKey);
   try{void queuePublishedStockObservations('trend-pool',trend,tradeKey,observationAuthority).catch(()=>console.error('[research-observation] 趋势池观察未接收，原发布保留'));}catch{console.error('[research-observation] 趋势池观察未接收，原发布保留');}
   paperCheckAll(paperPrices()); // 池重建后全市场价格兜底巡检止盈止损
-  console.log(`[pool] 趋势票池完成 ${trend.length} 只（拦下：市值<50亿 ${trendRej.cap} 只、上蹿下跳 ${trendRej.jumpy} 只；连阳 ${trend.filter(x => x.smallYang).length} 只）`);
+  console.log(`[pool] 趋势票池完成 ${trend.length} 只（拦下：流通市值<50亿 ${trendRej.cap} 只、上蹿下跳 ${trendRej.jumpy} 只；连阳 ${trend.filter(x => x.smallYang).length} 只）`);
   // 市场宽度：全A个股真实涨跌 + 市值分层。放在建池后（此时 S.stocks 刚刷新，数据最新），
   // 不能只靠定时器 —— 服务启动后要 5 分钟才第一次跑，用户那会儿看到的是空白。
   try {
