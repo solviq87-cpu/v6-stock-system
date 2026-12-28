@@ -227,19 +227,23 @@ function screens(out,events,tradeDate,budget){
  }
 }
 function analyses(out,events,tradeDate){
+ const {analysisReceipt}=require('./strategy-analysis-receipt');
  const reads=require('./research-storage-review').classifyAnalysisReads(events);
  for(const e of events){
   const run=e.data;
   if(e.kind!=='analysis'||run.tradeDate!==tradeDate)continue;
   if(reads.get(e.hash)?.numericalEvaluation!=='available'||!before(run.asOf,e.recordedAt)||
     run.canTrade!==false||run.canNotify!==false||run.researchOnly!==true){out.gap();continue;}
+  const originalHit=analysisReceipt(run);
+  if(!originalHit){out.gap();continue;}
   out.observe();
   const common={code:run.symbol,name:run.name,at:run.asOf,reference:e.hash,source:run.provider,
     basisDay:tradeDate,quality:'原始日线研究，未独立认证',window:'研究判断，按原交易日列示'};
   for(const sys of run.systems){
    if(sys.verdict==='unknown'){out.gap();continue;}
    if(sys.verdict!=='pass')continue;
-   const hits=run.conditions.filter(c=>c.system===sys.id&&c.status==='pass');
+   const hits=originalHit(sys);
+   if(!hits){out.gap();continue;}
    out.add('analysis',{...common,strategyId:sys.id,label:sys.label,version:sys.version,conditions:conditions(hits)});
   }
   const frozen=verifiedRuleObservation({...run,recordedAt:e.recordedAt});
