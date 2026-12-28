@@ -457,3 +457,25 @@ test('15-second publication buckets are exclusive and cannot imply trade approva
   assert.match(display(q),/初筛有效 5582/);
  }
 });
+
+test('a newly received quote cannot confirm selection in either pool or the home count',async()=>{
+ const {systemPicks,poolStateResult,homeCommandReadout}=await api;
+ const quoteAt=Date.now(),day=new Date(quoteAt+28800000).toISOString().slice(0,10);
+ const row={code:'600001',focused:true,tradeDate:day,quoteAt,currentQuote:{quoteAt,price:10}};
+ const state={marketClock:{trading:true},pool:[row],dashboard:{rows:[row],counts:{focused:null}}};
+ const read=()=>[systemPicks(state).items.length,poolStateResult(['focused','','','state:focused'],state).items.length,
+   homeCommandReadout(state).focused.count];
+ assert.deepEqual(read(),[1,1,1]);
+ state.dashboard.candidateDisplay={pending:true};
+ assert.deepEqual(read(),[0,0,null]);
+ state.dashboard.rows=[];
+ assert.deepEqual(read(),[0,0,null]);
+ state.dashboard.rows=[row];
+ state.dashboard.candidateDisplay={published:1};
+ assert.deepEqual(read(),[1,1,1]);
+ state.marketFrozen=true;
+ assert.deepEqual(read(),[0,0,null]);
+ state.marketClock.trading=false;
+ assert.deepEqual(read(),[1,1,1]);
+ assert.equal(row.currentQuote.price,10);
+});

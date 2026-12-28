@@ -6045,7 +6045,7 @@ window.TIANSHU_CLUES = [
     if(replace){
       const next=retained?null:API.focusHome(receipt,now);
       market.home=next?.home||[];
-      market.focusPublication={day,observedAt:dash.observedAt,snapshotVersion:dash.snapshotVersion};
+      market.focusPublication={day,observedAt:dash.observedAt,snapshotVersion:dash.snapshotVersion,selection:receipt};
       market.focusSample=selectionSample(receipt,now);
       market.focusCounts=next?.home.length?dash.counts:{}; // An empty list alone does not prove zero hits.
       if(market.dashboard?.kpis?.length)market.dashboard.kpis[0]=candidateKpi(market.focusCounts);
@@ -6849,7 +6849,7 @@ function applyQuoteData(data){
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C26","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
-    var poolChanged=poolGeneration(_mkt.raw)!==poolGeneration(data.raw);
+    var poolChanged=poolGeneration(poolSelectionState())!==poolGeneration(data.raw);
     data.strategy=_mkt.strategy;_mkt=data;INDICES=data.indices;SENTIMENT=data.sentiment;DASH=data.dashboard;
     if(poolChanged&&poolController)renderPools();
     showResearchTarget();
@@ -6908,6 +6908,14 @@ function closeRevision(state){
   return JSON.stringify([state?.authenticated,state?.sessionRole,state?.marketClock?.trading,
     state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.marketGap]);
 }
+// Only a separately accepted selection may replace the two selection-backed pools.
+function acceptFocusFallback(receipt){
+  const before=_mkt.focusPublication?.selection||_mkt.raw;
+  const change=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
+  if(change&&poolController&&["ranked","focused"].includes(POOLS[curPool]?.id)&&
+     poolGeneration(before)!==poolGeneration(poolSelectionState()))renderPools();
+  return change;
+}
 async function fetchChan(c,manual){
   if(c.fetching)return;
   const order=isLive()&&(c===chKey||c===chMarket)?++breadthRead:0;
@@ -6946,7 +6954,7 @@ async function fetchChan(c,manual){
       }
     }
     if(env.status==="error"){
-      if(isLive()&&c===chKey&&receipt)focusOnly=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
+      if(isLive()&&c===chKey&&receipt)focusOnly=acceptFocusFallback(receipt);
       throw Error(env.error&&env.error.message||"接口读取失败");
     }
     var data=env.data;
@@ -6965,7 +6973,7 @@ async function fetchChan(c,manual){
         // A rejected index must not discard an independently accepted breadth update.
         if(receipt?.authenticated===true&&data.sentiment&&data.sentiment!==SENTIMENT)
           replaceBreadth(data.sentiment,data.dashboard.segs);
-        focusOnly=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
+        focusOnly=acceptFocusFallback(receipt);
         throw Error(indexError);
       }
     }
@@ -7523,13 +7531,21 @@ function poolGeneration(state){
   if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);
   if(state&&(key==="ranked"||key==="focused")){
     var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
-    inputs=[state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
+    inputs=[state.authenticated,state.isSnapshot,state.marketFrozen,state.snapshotRetained,
+      state.dashboard?.observedAt,state.dashboard?.snapshotVersion,state.dashboard?.candidateDisplay?.pending,
+      state.dashboard?.candidateDisplay?.finishedAt,state.dashboard?.isSnapshot,state.dashboard?.marketFrozen,state.dashboard?.snapshotRetained,
+      state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
       state.marketRecovery?.closeWatch?.knownAt,state.review?.date,state.ztReviewPoolMeta?.tradeDate,
       Array.isArray(rows)&&rows.map(r=>[r?.code,r?.quoteAt,r?.price,r?.score,r?.focused,r?.blocked,
         r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation,TianShuAPI.pickRevision(r)])];
   }
   return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
     state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
+}
+function poolSelectionState(){
+  if(!["ranked","focused"].includes(POOLS[curPool]?.id))return _mkt.raw;
+  if(currentReceipt&&(currentReceipt.authenticated!==true||currentReceipt.sessionRole!=="edit"))return {authenticated:false};
+  return _mkt.focusPublication?.selection||_mkt.raw;
 }
 // Keep re-computation on the native guarded action. Opening a pool only reads it.
 function syncPoolDetailEntry(){
@@ -7572,8 +7588,8 @@ async function renderPools(append){
     $("#poolStamp").className="stamp warn";$("#poolStamp").textContent="读取中";
     $("#poolSrc").textContent=p.name+" · 读取中";
   }
-  var state=isLive()?_mkt.raw:null,generation=poolGeneration(state);
-  var current=()=>seq===poolReqSeq&&generation===poolGeneration(isLive()?_mkt.raw:null);
+  var state=isLive()?poolSelectionState():null,generation=poolGeneration(state);
+  var current=()=>seq===poolReqSeq&&generation===poolGeneration(isLive()?poolSelectionState():null);
   if(!prior){
     poolController?.abort();
     poolController=new AbortController();
@@ -7581,7 +7597,7 @@ async function renderPools(append){
     host.replaceChildren();
     var proof=isLive()?currentReceipt:null;
     if(proof?.authenticated===true&&proof.sessionRole==="edit")TianShuAPI.closePool(host,p.id,proof,function(code,selection){
-      if(signal.aborted||generation!==poolGeneration(_mkt.raw)||closeRevision(proof)!==closeRevision(currentReceipt))return;
+      if(signal.aborted||generation!==poolGeneration(poolSelectionState())||closeRevision(proof)!==closeRevision(currentReceipt))return;
       openStock(null,{code:code,closeDay:proof.closeScan.day,closeSnapshotId:selection.snapshot,
         historicalOnly:true,canTrade:false,canNotify:false},signal);
     },signal);
