@@ -4461,15 +4461,24 @@
             "docs/validation/fayo-1151-evidence/authority/active4-fixed/watched.json",
             "docs/validation/fayo-1151-evidence/authority/active4-fixed.log.gz",
             "V6_BO/tests/phoenix-paused-owner.test.mjs",
-            "docs/validation/fayo-1149-development.json"
+            "docs/validation/fayo-1149-development.json",
+            "docs/validation/fayo-1151-evidence/authority-review/evidence/summary.json",
+            "docs/validation/fayo-1151-evidence/authority-review/evidence/receipts.json",
+            "docs/validation/fayo-1151-evidence/authority-review/evidence/state07-review.md",
+            "docs/validation/fayo-1151-evidence/authority-review/authority-boundary.test.mjs",
+            "docs/validation/fayo-1151-evidence/authority-review/private/boundary.tap.gz",
+            "docs/validation/fayo-1151-evidence/authority-review/private/owner-only.tap.gz",
+            "docs/validation/fayo-1151-evidence/authority-review/contract.mjs",
+            "docs/validation/fayo-1151-evidence/authority-review/audit.py"
           ],
-          "仍缺条件": "限权限传播及恢复，降权旧证及现版等效拒绝由 B 线按本号复核。",
+          "仍缺条件": null,
           "适用范围": "本机断网临时本人账户，Chromium 双宽，Linux 解包同一客户端主机载荷。无 Windows 交互或真机替代。只保存原响应摘要和字节数，私有原图不入公开仓。保留首轮误把 22 位错误码当凭证的中止记录，已核同一 155 字节错误回包的 SHA256。",
           "复核": [
             "python3 V6_BO/scripts/build-windows-host-bundle.py --repo \"$PWD\" --sha 45c6423380898e64d533f9f7177a744337b342b5 --output /tmp/fayo-owner.zip",
             "cd docs/validation/fayo-1151-evidence/authority/host && ARTIFACT=/tmp/fayo-owner.zip TARGET=390 PAUSE=yes SCRIPT=../transition.py bash run mobile && ARTIFACT=/tmp/fayo-owner.zip TARGET=1440 PAUSE=yes SCRIPT=../transition.py bash run desktop",
             "在 0d5a68e5c25e27a703bfd4ca8259a9928dc54c24 主机包上用相同 run 入口设置 SCRIPT=../run.py 核原 105 路由。"
-          ]
+          ],
+          "独立复核": "依据 1151 的隔离副本范围，原受限操作 71 种读及 49 种写入组合，撤权、重启、恢复三轮旧凭据 360 次拒绝，原返回体长度和哈希一致。双宽暂停均清场、迟到数据零交付、重授后新凭据恢复。降权和跨标签边界 11/11，原所有者及暂停核查 10/10。旧结构守卫只校验格式，不当签收。本项不抵扣 Windows、手机真机、外部送达或业务数据。"
         }
       ]
     },
@@ -4657,6 +4666,31 @@
           "适用范围": "不更改全市场 10 分钟、重点刷新 10 秒上限或信号 15 秒源龄。离线计数与受控时钟。旧辅助 _test_sector_surge_dedup.js 在前后均失败，旧脚本依赖写法及未注入 require，独立哨兵函数未改。",
           "复核": [
             "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO <临时回执目录>"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "bf7ed3ba9415bbbb6f021a4be6baf0a836a69376",
+          "验证对象": "bf7ed3ba9415bbbb6f021a4be6baf0a836a69376",
+          "实测": "0d5a68e5 的重点信号确认片段单独运行依赖外层 tick 名称，原 15 项全败。共享读取交给原板块消费者，重点计算独立运行。相同原文件修复后 15/15，板块和重点交叉 23 项判据、112/112 回归及 12 项强度对照，分层、成交及来源 98/98。无源龄、刷新周期或阈值调整。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/focus-check/before.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/after.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/others.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/link/count.log.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/link/regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/link/strength.log.gz",
+            "V6_BO/tests/fayo-focus-quote-confirmation.test.js",
+            "docs/validation/fayo-1151-evidence/scheduler-cross/run.sh",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689195"
+          ],
+          "仍缺条件": "实盘时段的重点股原始报价与实际刷新间隔仍须另验。",
+          "适用范围": "原断言及隔离采集计数，非自然市场证据。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js",
+            "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO /tmp/fayo-linked",
+            "cd V6_BO && node --test --test-concurrency=2 tests/{paper-original-quote-time,market-batch-evidence,quote-observation-view,market-source-cadence,hithink-candidate}.test.js tests/{market-layer-isolation,wb129-realtime-gates}.test.mjs"
           ]
         }
       ]
