@@ -626,6 +626,7 @@ module.exports = function createHoldings(dep) {
     holdingCursor=(at+seats)%free.length;
     return [...free.slice(at),...free.slice(0,at)].slice(0,seats);
   }
+  const validTick=row=>Number.isSafeInteger(row?.quoteAt)?row.quoteAt:0;
   async function collectFocus(publicCodes,extra,load) {
     if(!activeOwner()||!HOLD.items?.length)return load(publicCodes,[]);
     const owned=new Set(HOLD.items.map(h=>h.code));
@@ -633,18 +634,26 @@ module.exports = function createHoldings(dep) {
     const hidden=extra.filter(c=>owned.has(c)&&!publicSet.has(c));
     const requested=[...publicCodes,...hidden],covered=new Set(requested.filter(c=>owned.has(c)));
     if(!covered.size)return load(publicCodes,[]);
+    // Readers must join this receipt, even when it reports a missing or
+    // disputed tick. Invalidate the previous valuation, not the declaration.
+    bust();
     const at=_nowDate().getTime(),gen=_gen;
     const pending=Promise.resolve().then(()=>load(requested,hidden));
-    const receipt=focusBatch={at,gen,covered,pending:pending.then(rows=>{
-      const result=new Map();
-      for(const q of rows||[])if(covered.has(q?.code))result.set(q.code,result.has(q.code)?null:{...q});
-      return result;
-    },()=>new Map())};
+    const marks=new Map();
+    const receipt=focusBatch={at,gen,covered,marks,pending:pending.then(rows=>{
+      for(const q of rows||[])if(covered.has(q?.code)){
+        const prior=marks.get(q.code);
+        marks.set(q.code,!prior?{...q}:{sourceConflict:true,
+          quoteAt:Math.max(validTick(prior),validTick(q))});
+      }
+      return marks;
+    },()=>marks)};
     try{
       const rows=await pending;
       return hidden.length?rows.filter(row=>publicSet.has(row?.code)):rows;
     }finally{
       receipt.at=_nowDate().getTime();
+      receipt.complete=true;
       if(gen!==_gen&&focusBatch===receipt)focusBatch=null;
     }
   }
@@ -665,26 +674,41 @@ module.exports = function createHoldings(dep) {
     const f=fundsObservationView(snap,at);
     return f.analysisEligible&&f.source===snap.fundsSource?f.analysisValue:null;
   }
-  async function quotes(codes) {
+  async function quotes(codes,gen) {
     const out = new Map();
     if (!codes.length) return out;
     const receipt=focusBatch,now=_nowDate().getTime();
     const windowMs=require('./src/core/refresh-cadence').REFRESH_LAYERS.focus.producerMs;
     const gaps=new Set();
-    if(receipt&&receipt.gen===_gen&&activeOwner()&&now>=receipt.at&&now-receipt.at<windowMs){
+    if(receipt&&receipt.gen===_gen&&activeOwner()&&now>=receipt.at&&(!receipt.complete||now-receipt.at<windowMs)){
       const shared=await receipt.pending;
-      if(receipt.gen===_gen&&activeOwner())for(const c of codes){
+      if(receipt.gen!==_gen)return out; // A newer batch owns the next read.
+      if(activeOwner())for(const c of codes){
         if(!receipt.covered.has(c))continue;
         const q=shared.get(c);
         if(q&&quoteUseEligibility(q,_nowDate().getTime()).canNotify)out.set(c,{...q});
         else gaps.add(c); // Do not overwrite a disputed/absent focus tick with an old base price.
       }
     }
+    // Sharing ends after one producer tick. An earlier price must not
+    // reappear merely because a new request or a base fallback is allowed.
+    const followsFocus=(row,direct=false)=>{
+      if(!receipt?.covered.has(row.code))return true;
+      if(!receipt.complete||!Number.isSafeInteger(row.quoteAt))return false;
+      const mark=receipt.marks.get(row.code);
+      if(row.quoteAt>Math.max(receipt.at,validTick(mark)))return true;
+      if(mark===undefined)return direct&&row.quoteAt===receipt.at;
+      return mark&&quoteUseEligibility(mark,receipt.at).canNotify&&
+        (row.quoteAt>mark.quoteAt||row.quoteAt===mark.quoteAt&&row.price===mark.price);
+    };
     const pending=codes.filter(c=>!out.has(c)&&!gaps.has(c));
-    if(pending.length)try {
-      const snaps = await em.fetchBatchSnapshot(pending);
-      for (const s of snaps || []) if (s && pending.includes(s.code)) out.set(s.code, {...s});
-    } catch {}
+    if(pending.length){
+      let snaps;
+      try { snaps=await em.fetchBatchSnapshot(pending); } catch {}
+      if(gen!==_gen)return out;
+      for(const s of Array.isArray(snaps)?snaps:[])if(s&&pending.includes(s.code)&&followsFocus(s,true))
+        out.set(s.code,{...s});
+    }
     const needThs = [...out.keys()].filter(c => {
       const s = out.get(c);
       return !s || !s.price || (s.mainInflow == null && s.mainPct == null);
@@ -710,11 +734,12 @@ module.exports = function createHoldings(dep) {
       const batch=await em.fetchThsActiveBatch(need);
       for(const [c,v] of batch)if(need.includes(c))attach(c,v);
     }catch{}
+    if(gen!==_gen)return out;
     // 兜底仍有缺口时，用全A快照补齐价格/名称
     for (const c of codes) {
       if (gaps.has(c) || out.get(c)?.price) continue;
       const st = S.stocks.find(s => s.code === c);
-      if (st) {
+      if (st && followsFocus(st)) {
         const quality=quoteUseEligibility(st,_nowDate().getTime());
         // Carry the full veto set, including withdrawals and contradictory aliases.
         // Never combine the partial focus receipt with a different full-market tick.
@@ -1026,7 +1051,7 @@ module.exports = function createHoldings(dep) {
     //   现在每次启动领一个 token，算完只有槽位里还是自己这一轮才清空；别人的锁一概不动。
     const tok = {};
     const clear = () => { if (_inflight && _inflight.tok === tok) _inflight = null; };
-    const p = _computeCore(g).then(r => { clear(); return r; },
+    const p = _computeCore(g).then(r => { clear(); return g===_gen?r:pendingDeclaration(); },
                                    e => { clear(); throw e; });
     _inflight = { gen: g, p, tok };
     return p;
@@ -1175,7 +1200,8 @@ module.exports = function createHoldings(dep) {
       return empty;
     }
     const codes = items.map(h => h.code);
-    const q = await quotes(codes);
+    const q = await quotes(codes,gen);
+    if(gen!==_gen)return pendingDeclaration();
     // 先按市值粗算总仓位，用于加仓建议的仓位约束
     let preMarket = 0;
     for (const h of items) preMarket += num((q.get(h.code) || {}).price) * num(h.shares);
@@ -1183,6 +1209,7 @@ module.exports = function createHoldings(dep) {
     // 逐股取 K 线（5日线是减仓/加仓判断的关键依据），优先走缓存
     const rowMap = new Map();
     for (const h of items) rowMap.set(h.code, await klineOf(h.code));
+    if(gen!==_gen)return pendingDeclaration();
     const currentNews = readNewsContext();
     const confirmedContext=readConfirmedPositionContext();
     // Recheck the complete set after asynchronous K-line reads. Missing/stale
