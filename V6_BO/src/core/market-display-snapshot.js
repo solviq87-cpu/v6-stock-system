@@ -310,7 +310,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     // A newer validated provider session may recover after close or on a non-trading day.
     // Only same-session fields stay frozen; an older session must not block recovery.
     const canCapture=sourceDay && sourceDay<=today && (!saved || saved.day<sourceDay || replaceCurrent || fillClosed&&!openDay);
-    let cleared=false,livePool=null;
+    let cleared=false,livePool=null,candidateDisplay=null;
     if(canCapture) {
       const previous=saved?.day===sourceDay?saved.fields:{};
       const fields={...previous},fieldDays=saved?.day===sourceDay?{...saved.fieldDays}:{};
@@ -324,6 +324,11 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
         (!proof||receipt.receivedAt>=proof.receivedAt&&(receipt.finishedAt>proof.finishedAt||
           receipt.finishedAt===proof.finishedAt&&receipt.snapshotVersion===proof.snapshotVersion&&receipt.published===proof.published))&&
         candidatePublication(receipt,sourceDay,now,state.candidatePool.length);
+      // A base publication can arrive before the selection finishes. Project
+      // only this batch's verified receipt, without changing the saved archive.
+      if(trading&&replaceBase)candidateDisplay=publication?
+        {receivedAt:publication.receivedAt,snapshotVersion:publication.snapshotVersion,finishedAt:publication.finishedAt,
+          observed:publication.observed,scored:publication.scored,published:publication.published}:{pending:true};
       if(trading&&publication?.published>0)livePool=displayCandidateCaps(state,now);
       if(publication&&publication.published===0){
         const zero=publication;
@@ -392,6 +397,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
         if(!receipt||state.stocksAt!==receipt.at||state.stocksVersion!==receipt.version)fields.stocks=[];
       }
       if(!retained&&livePool&&!Object.hasOwn(fields,'candidatePool'))fields.candidatePool=livePool;
+      if(!retained&&candidateDisplay)fields.candidateDisplay=candidateDisplay;
       return {state:{...state,...fields},mood:retained?safe(saved.mood):mood,
         meta:{trading,isSnapshot:retained,snapshotRetained:retained,snapshotDay:saved.day,
           snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',

@@ -458,3 +458,36 @@ test('a delayed positive scan cannot replace a newer positive publication on the
  }
  assert.deepEqual(select(candidate),candidate);
 });
+
+test('a current stock batch alone cannot certify selection counts, or suppress unrelated quote evidence',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true},day='2026-11-13';
+ const {scanCoverage,reconcileScanCoverage,buildScanEvidence}=require('../src/core/candidate-scan-coverage');
+ const {dashboardView}=require('../src/core/dashboard-view');
+ const input=market(),receivedAt=input.stocksAt,snapshotVersion='1'.repeat(64);
+ h.setNow(receivedAt+1000);
+ const read=changes=>dashboardView(store.select({...input,stocksVersion:snapshotVersion,...changes},session).state,null,receivedAt+1000);
+ const initial=read({candidatePool:[]});
+ assert.equal(initial.counts.candidates,null);
+ assert.equal(initial.counts.focused,null);
+ assert.equal(initial.counts.risk,null);
+ assert.equal(initial.candidateDisplay.pending,true);
+ const stages=new Map(),coverage=scanCoverage({universe:input.stocks,prescreened:['600001'],scored:input.stocks},stages);
+ reconcileScanCoverage(coverage,stages,{published:[]});
+ const scanEvidence=buildScanEvidence({coverage,prescreened:1,published:0,day});
+ const receipt={day,receivedAt,snapshotVersion,finishedAt:receivedAt+500,observed:1,prescreened:1,scored:1,published:0,scanEvidence};
+ for(const bad of [{pending:true},{withdrawn:true},{snapshotVersion:'2'.repeat(64)},{finishedAt:receivedAt+5000}]){
+  const unverified=read({candidatePool:[],candidateScanReceipt:{...receipt,...bad}});
+  assert.equal(unverified.counts.candidates,null);
+  assert.equal(unverified.candidateDisplay.pending,true);
+ }
+ const previous=read({candidateScanReceipt:{...receipt,snapshotVersion:'2'.repeat(64)}});
+ assert.equal(previous.counts.candidates,null);
+ assert.equal(previous.rows[0].code,'600001');
+ const result=read({candidatePool:[],candidateScanReceipt:receipt});
+ assert.equal(result.counts.candidates,0);
+ assert.equal(result.candidateDisplay.scored,1);
+ assert.equal(result.candidateDisplay.snapshotVersion,snapshotVersion);
+ assert.equal(result.candidateDisplay.published,0);
+ assert.equal(input.candidatePool.length,1);
+ assert.equal(input.candidateDisplay,undefined);
+});

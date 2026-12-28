@@ -499,8 +499,12 @@ function dashboardIndices(rows){
 }
 function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const riskEvidence=require('./risk-evidence-view').riskEvidenceView(state,now);
+ const pending=state.candidateDisplay?.pending===true;
+ // These rows also carry independent current quotes and rule membership.
+ // Pending selection invalidates the counts, never the underlying observations.
  const pool=Array.isArray(state.candidatePool)?state.candidatePool.filter(Boolean):[];
  const observed=Number.isSafeInteger(state.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now;
+ const selected=observed&&!pending;
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now,meta.measureSession);
@@ -542,9 +546,10 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    mood:{turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:observed&&total?Math.round(up/total*100):null,
     scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
    sectors:(Array.isArray(state.sectors)?state.sectors:[]).slice(0,40).map(s=>({name:text(s?.name),pct:number(s?.pct),mainInflow:number(s?.mainInflow),fundsQuality:fundsObservationView(s,now),ztCount:sectorCounts.has(s?.name)?sectorCounts.get(s?.name):null})),
-   counts:{candidates:observed?pool.length:null,focused:observed&&(focused||!pool.some(c=>c.focused===true||c.focused===1))?focused:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:observed?rows.filter(x=>x.bad).length:null},
+   ...(state.candidateDisplay?{candidateDisplay:state.candidateDisplay}:{}),
+   counts:{candidates:selected?pool.length:null,focused:selected&&(focused||!pool.some(c=>c.focused===true||c.focused===1))?focused:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:selected?rows.filter(x=>x.bad).length:null},
    strategies:[{id:'fourteen',label:'十四条选股',count:rules?.date?number(rules.count):null,note:rules?.date?text(rules.date):'尚无独立证据'},
-    {id:'bazi',label:'八字口诀',count:observed?rows.filter(x=>x.bazi).length:null,note:'候选池已评估数'},
+    {id:'bazi',label:'八字口诀',count:selected?rows.filter(x=>x.bazi).length:null,note:'候选池已评估数'},
     {id:'gpt',label:'GPT 五策略',count:null,note:'请在研究台独立验证'},
     {id:'python',label:'Python 三轮',count:null,note:'需原生执行证据'}],
    factorCatalog:FACTOR_CATALOG,

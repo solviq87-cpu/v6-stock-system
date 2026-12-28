@@ -199,3 +199,50 @@ test('C03 cold start can show an authenticated selection without promoting missi
  assert.equal(card.price,quote.price);assert.equal(card.canTrade,false);
  assert.equal(card.canNotify,false);assert.equal(state.dashboard.rows[0].price,base.price);
 });
+
+test('C03 follows the owner selection across a frozen start, changed or empty scans and same-batch recovery without accepting the index',async()=>{
+ const html=fs.readFileSync(require.resolve('../public/nova/tianshu.html'),'utf8');
+ const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ const ctx=vm.createContext({API:{},marketEvidence:await import('../public/nova/market-evidence.js'),
+   nativeMarket:await import('../public/nova/market.js'),Date:class extends Date{static now(){return now;}},
+   LIVE_BY_CODE:{},LIVE_STOCKS:[],LIVE_STATUS:{},LIVE_FRESH:{},capSummary:null});
+ vm.runInContext(read('  function num(v){','  function liveStockArrays(')+
+   read('  API.acceptFocusPrices=','  API.poolObservation='),ctx);
+ const receipt=(rows,at=publication,id=version)=>({authenticated:true,sessionRole:'edit',marketClock:{trading:true,day},
+  dashboard:{observedAt:at,snapshotVersion:id,rows,counts:{candidates:rows.length,focused:rows.length}}});
+ const stale={...receipt([],publication-86400000),marketFrozen:true,snapshotRetained:true};
+ const market={raw:stale,marketFrozen:true,home:[],tradeDate:day,trading:true,quoteAt:now-40000};
+ const refresh=r=>ctx.API.acceptFocusPrices(r,market,now);
+ const visible=()=>Array.from(market.home,i=>ctx.LIVE_STOCKS[i].code);
+ const a=setup();a.ingest(quote);
+ const first=receipt([a.read()]);
+ for(const bad of [{sessionRole:'view'},{authenticated:false},{marketFrozen:true},{snapshotRetained:true}])
+  assert.equal(refresh({...first,...bad}),null);
+ assert.deepEqual(visible(),[]);
+ refresh(first);assert.deepEqual(visible(),[code]);
+ assert.equal(ctx.API.focusClock(ctx.LIVE_STOCKS[market.home[0]],market,now),quote.quoteAt);
+ const at=publication+1000,id='b'.repeat(64);
+ const b=setup({...base,code:'600001',quoteAt:at-1000,receivedAt:at},at);
+ const second=receipt([b.read()],at,id);
+ refresh(second);assert.deepEqual(visible(),['600001']);
+ assert.equal(ctx.API.focusClock(ctx.LIVE_STOCKS[market.home[0]],market,now),null);
+ refresh(first);assert.deepEqual(visible(),['600001']);
+ refresh(receipt([],at,'c'.repeat(64)));assert.deepEqual(visible(),['600001']);
+ refresh(receipt([],at,id));assert.deepEqual(visible(),[]);
+ assert.equal(market.focusCounts.focused,undefined);
+ refresh(second);assert.deepEqual(visible(),['600001']);
+ refresh({...second,marketFrozen:true,snapshotRetained:true});assert.deepEqual(visible(),[]);
+ assert.equal(market.focusCounts.focused,undefined);
+ refresh(second);assert.deepEqual(visible(),['600001']);
+ assert.equal(market.raw,stale);assert.equal(market.quoteAt,now-40000);assert.equal(market.marketFrozen,true);
+ const tomorrow=now+86400000,carried={...second,marketClock:{day:'2026-12-29',trading:true}};
+ for(const bad of [carried,{...carried,marketFrozen:true,sessionRole:'view'},
+  {...carried,marketFrozen:true,dashboard:{...second.dashboard,snapshotVersion:'f'.repeat(64)}}]){
+  assert.equal(ctx.API.acceptFocusPrices(bad,market,tomorrow),null);
+  assert.deepEqual(visible(),['600001']);
+ }
+ ctx.API.acceptFocusPrices({...carried,marketFrozen:true,snapshotRetained:true},market,tomorrow);
+ assert.deepEqual(visible(),[]);
+ assert.equal(market.focusCounts.focused,undefined);
+ assert.equal(market.quoteAt,now-40000);
+});
