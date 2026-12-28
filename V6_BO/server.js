@@ -5441,7 +5441,7 @@ const OUT_N = {
   bigmoney:  { label: '大单流入',     from: () => (((_s('bigMoney') || {}).items) || []).length },
   pre:       { label: '启动前埋伏',   from: () => (((_s('pre') || {}).items) || []).length },
   buzhang:   { label: '补涨龙',       from: () => (((_s('buzhang') || {}).items) || []).length },
-  similar:   { label: '相似走势跟随', from: () => ((_s('similar') || []).length) },
+  similar:   { label: '相似走势跟随', from: () => ((_s('similar')?.items || _s('similar') || []).length) },
   kbf:       { label: 'K线回填',     from: () => Number((typeof _kbfProg !== 'undefined' && _kbfProg && _kbfProg.added) || 0) },
   myrules:   { label: '自定义规则',   from: () => Number(((_s('myrules') || {}).count) || 0) },
   nextplan:  { label: '次日计划',     from: () => Number(((_s('nextplan') || {}).cand) || 0) }
@@ -5457,7 +5457,7 @@ const OUT_SHOWN = {
   bigmoney:  () => (((_s('bigMoney') || {}).items) || []).length,
   pre:       () => (((_s('pre') || {}).items) || []).length,
   buzhang:   () => (((_s('buzhang') || {}).items) || []).length,
-  similar:   () => ((_s('similar') || []).length)
+  similar:   () => ((_s('similar')?.items || _s('similar') || []).length)
 };
 // ⛔ 记忆表：本轮值一旦登记就以它为准，之后 outN(pool) 不再重算 ——
 //    否则 taskSet（扫描时求值）与 outNState（/api/state 时求值）两个出口会给出两个不同的数。
@@ -5687,9 +5687,11 @@ function outNShown(pool) {
 //    （`n: outN('bigmoney')` 与 `empty: S.bigMoney.items.length ? …`），同一个条数被数了两遍，
 //    一旦哪天 outN 换了来源，两者就会分叉 —— 而两边都不会报错。现在统一走 outWhy(n)。
 function outWhy(n) { const v = Number(n || 0); return (Number.isFinite(v) && v > 0) ? '' : emptyWhyOf('justNone'); }
-function outNState() {
+function outNState(screening) {
   const o = {};
   for (const k of Object.keys(OUT_N)) o[k] = { label: OUT_N[k].label, n: outN(k), shown: outNShown(k) };
+  // n records the last scan. shown counts only the visible publication.
+  if(screening)for(const key of ['bigmoney','similar'])Object.assign(o[key],screening.counts[key]);
   return o;
 }
 // ─── 「失败」的说法登记表（2026-10-07 dk 轮）────────────────────────────
@@ -8689,15 +8691,25 @@ function sectorHeat(sec, evidence) {
 S.bigMoney = S.bigMoney || { time: null, items: [] };
 S.bigMoneyPushed = S.bigMoneyPushed || new Map();
 let _bmBusy = false, _bmTs = 0, _bmPublished = null;
-function bigMoneyBatchCurrent(batch) {
+function bigMoneyBatchCurrent(batch,verifyInputs=true,at=Date.now()) {
   if(!batch||batch.rows!==S.stocks||batch.at!==S.stocksAt||batch.version!==S.stocksVersion)return false;
   // The TTL limits work, never extends the underlying observation. The
   // small witness list belongs to this in-memory publication only.
+  if(at<batch.startedAt||at>batch.validUntil||verifyInputs&&batch.inputsCurrent&&!batch.inputsCurrent())return false;
   if(!batch.witnesses)return true;
-  const at=Date.now();
   if(at<batch.publishedAt)return false;
-  return batch.witnesses.every(w=>require('./src/core/quote-observation-view').baseQuoteEligibility(w.quote,at).screeningEligible&&
+  return batch.witnesses.every(w=>require('./src/core/quote-observation-view').baseQuoteEligibility(w.quote,at,batch.originalAt).screeningEligible&&
     (!w.active||require('./src/core/ths-snapshot-evidence').sameActiveObservation(w.active,em.readThsActiveObservation?.(w.quote.code,at),at)));
+}
+function screeningDisplay(bigMoney,frozen,asOf){
+  // A previous session is an observation, not a claim about a live scan.
+  const held=!frozen&&bigMoney?.time&&bigMoney===S.bigMoney&&!bigMoneyBatchCurrent(_bmPublished,true,asOf);
+  const visible=held?{time:bigMoney.time,items:[],freshness:'held',stale:true}:bigMoney;
+  const current=similarPublicationCurrent(undefined,asOf);
+  return {bigMoney:visible,counts:{
+    bigmoney:{shown:visible?.items?.length??0,freshness:held?'held':frozen?'snapshot':bigMoney?.time?'current':'unknown'},
+    similar:{shown:current?(S.similar?.items?.length??0):0,freshness:current?'current':S.similar?.time?'held':'unknown'}
+  }};
 }
 function bigMoneyPublicationChanged() {
   if (S.bigMoney?.time && !bigMoneyBatchCurrent(_bmPublished)) staleMark('bigMoney', 'held');
@@ -8732,10 +8744,12 @@ async function scanBigMoney(force) {
   } finally { _bmBusy = false; }
 }
 async function scanBigMoneyInner(cache) {
-  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
-  const requireCurrent = () => { if (!bigMoneyBatchCurrent(publication)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED'); };
+  const publication=cache||{rows:S.stocks,at:S.stocksAt,version:S.stocksVersion};
+  const start=Date.now(),scan=require('./src/core/screening-publication').startScreening(publication,start);
+  const requireCurrent = () => { if (!bigMoneyBatchCurrent(publication,false)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED'); };
   const th = _govCfg('bigMoneyPct'); // 主力净占比门槛（默认6%）
-  let base = (publication.rows || []).filter(s =>
+  if(!scan.rows.length&&publication.rows?.length){staleMark('bigMoney','held');return [];}
+  let base = scan.rows.filter(s =>
     s.price > 0 && !A.isJunkName(s.name) && !s.code.startsWith('30') && !s.code.startsWith('68') &&
     s.pct > 0 && s.pct < 8 && !capTooSmall(s)
   ).map(s => ({...s}));
@@ -8746,11 +8760,11 @@ async function scanBigMoneyInner(cache) {
     else staleMark('bigMoney', 'held');
     return [];
   }
-  const {baseQuoteEligibility,baseProviderQuoteEvidence,fundsObservationView}=require('./src/core/quote-observation-view');
+  const {baseProviderQuoteEvidence,fundsObservationView}=require('./src/core/quote-observation-view');
   const {createCandidateFundReview,candidateMainFlow}=require('./src/core/candidate-fund-evidence');
   const {aShareCalendarDate}=require('./src/core/a-share-calendar');
-  const start=Date.now(), day=aShareCalendarDate(start);
-  base=base.filter(s=>baseQuoteEligibility(s,start).screeningEligible);
+  const day=aShareCalendarDate(start);
+  base=base.filter(s=>scan.eligible(s));
   if (!base.length) { staleMark('bigMoney','held'); return []; }
   // The transport budget is unchanged. Raw field presence is never an admission decision.
   const completeFlow = s => fundsNumber(s.mainInflow) !== null && fundsNumber(s.mainPct) !== null;
@@ -8781,12 +8795,12 @@ async function scanBigMoneyInner(cache) {
   const admitted=new Map();
   const flowStatus={};
   for(const raw of base){
-    if(!baseQuoteEligibility(raw,asOf).screeningEligible)continue;
+    if(!scan.eligible(raw,asOf))continue;
     const s=review.scoringRow(raw,true,applyObservedFunds);
     const state=s.candidateFlow.status;
     flowStatus[state]=(flowStatus[state]||0)+1;
     // Only native f22, including a same-record supplement, may enter the price proxy.
-    const speed=baseProviderQuoteEvidence(raw,'speed',asOf,publication.at);
+    const speed=baseProviderQuoteEvidence(raw,'speed',asOf,publication.originalAt);
     admitted.set(s.code,{...s,speed:speed?.value??null,speedEvidence:speed});
   }
   base=[...admitted.values()];
@@ -8897,12 +8911,12 @@ async function scanBigMoneyInner(cache) {
   try { await ensureStockBoards(list.map(x => x.code)); } catch {}
   requireCurrent();
   // 补「20日新高 / 启动信号 / 大单性质 / 板块冷热」后再落库，保证面板每条卡片都带完整信息
-  await enrichHigh20(list);
+  await enrichHigh20(list,scan);
   requireCurrent();
   const publishAt=Date.now(),shortlisted=list.length;
   list=list.filter(row=>{
     const original=admitted.get(row.code);
-    return original&&baseQuoteEligibility(original,publishAt).screeningEligible&&
+    return original&&scan.eligible(original,publishAt)&&
       (source!=='em'||candidateMainFlow(original,publishAt,day,true));
   });
   if (source === 'ths') {
@@ -8952,7 +8966,9 @@ async function scanBigMoneyInner(cache) {
   const downN = list.filter(x => x.ctx && (x.ctx.flowKind === '下跌途中接盘' || x.ctx.flowKind === '深跌后承接')).length;
   const coldN = list.filter(x => x.heat && x.heat.cold).length;
   const heavyN = list.filter(isHeavy).length;
+  if(!publication.inputsCurrent())throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED');
   if(cache){
+    for(const row of list)scan.include(admitted.get(row.code));
     cache.publishedAt=publishAt;
     cache.witnesses=list.map(row=>({quote:admitted.get(row.code),active:source==='ths'?ths.get(row.code):null}));
   }
@@ -9803,15 +9819,15 @@ async function scanWashDistributeAlerts() {
 
 // 给大单卡片补「涨停概率 + 20日新高启动信号 + 大单性质 + 板块冷热」：
 // 启动信号 = 现价仍**小于**前20日新高（还没创新高、上方有空间），且距高点不足 20%
-async function enrichHigh20(list) {
+async function enrichHigh20(list,scan) {
   for (const x of list) {
     // 板块归属与冷热不依赖 K 线，必须放在 K 线分支之外：
     // 否则缺 K 线的票连"板块"都补不上，又变回一片"未知"。
     try { x.sector = sectorOfStock({ code: x.code, name: x.name }); } catch {}
     try { x.heat = sectorHeat(x.sector); } catch {}
     try {
-      const rows = await klineRows(x.code);
-      if (rows.length < 21) continue;
+      const readMetadata={},rows=await klineRows(x.code,1,{readMetadata});
+      if (rows.length < 21 || scan&&!scan.history(x.code,rows,readMetadata,S,Date.now())) continue;
       const prevHigh20 = Math.max(...rows.slice(-21, -1).map(r => r.high));
       if (!isFinite(prevHigh20) || prevHigh20 <= 0) continue;
       x.prevHigh20 = +prevHigh20.toFixed(2);
@@ -9932,7 +9948,7 @@ function modSilenceDiag() {
     { name: '趋势家族', re: /全市场趋势扫描|连续收涨|涨停前形态/,
       stat: `趋势池 ${(S.trendScan || []).length} 只·连续收涨 ${(S.steadyUp || []).length} 只`,
       why: '扫描无达标候选或被闸门拦下' },
-    { name: '相似走势', re: /相似走势/, stat: `候选 ${(S.similar || []).length} 只`,
+    { name: '相似走势', re: /相似走势/, stat: `候选 ${(S.similar?.items || S.similar || []).length} 只`,
       why: '无相似度达标候选' },
   ];
   for (const r of rows) {
@@ -10537,15 +10553,20 @@ S.simPushed = S.simPushed || new Map();     // code -> ts（60分钟去重）
 // 直接用 em.fetchKline 会在限流时把相似股扫描拖死，这里必须走缓存。
 // Both consumers used to write independent 30-row responses over longer files.
 // Keep similarity reads cache-first and leave refresh/retention to klineRows.
-const sharedDailyRows = code => /^\d{6}$/.test(code) && typeof code==='string'
-  ? em.dedup('shared-daily-rows:'+code,()=>klineRows(code))
-  : Promise.resolve([]);
-const _simRows = async code => {
+const sharedDailyRows = async (code,receipt) => {
   if(typeof code!=='string'||!/^\d{6}$/.test(code))return [];
-  const retained=await klineRows(code,1,{cacheOnly:true,retainDated:true});
-  return retained.length?retained:sharedDailyRows(code);
+  const read=await em.dedup('shared-daily-rows:'+code,async()=>{
+    const readMetadata={},rows=await klineRows(code,1,{readMetadata});
+    return {rows,meta:readMetadata.meta};
+  });
+  if(receipt)receipt.meta=read.meta;
+  return read.rows;
 };
-// 小并发池：串行拉K线太慢，全并发又容易触发限流
+const _simRows = async (code,receipt) => {
+  if(typeof code!=='string'||!/^\d{6}$/.test(code))return [];
+  const retained=await klineRows(code,1,{cacheOnly:true,retainDated:true,readMetadata:receipt});
+  return retained.length?retained:sharedDailyRows(code,receipt);
+};
 async function _mapLimit(arr, n, fn) {
   const out = [];
   for (let i = 0; i < arr.length; i += n) {
@@ -10581,36 +10602,52 @@ function _simScore(a, b) {
   return Math.max(0, Math.min(100, Math.round(((corr + 1) / 2) * 70 + ampScore * 30)));
 }
 let _similarPublished = null;
-function similarPublicationCurrent(batch = _similarPublished) {
-  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+function similarPublicationCurrent(batch = _similarPublished,now=Date.now()) {
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion &&
+    !(now<batch.startedAt||now>batch.validUntil)&&(!batch.inputsCurrent||batch.inputsCurrent());
 }
 async function findSimilarStocks() {
-  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
+  const publication = arguments[0]||{ rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
   const requireCurrent = () => {
-    if (publication.rows !== S.stocks || publication.at !== S.stocksAt || publication.version !== S.stocksVersion)
+    if (publication.rows !== S.stocks || publication.at !== S.stocksAt || publication.version !== S.stocksVersion||
+        Date.now()<publication.startedAt||Date.now()>publication.validUntil)
       throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
   };
   if (!Array.isArray(publication.rows) || !publication.rows.length) throw new Error('SIMILAR_MARKET_PUBLICATION_UNAVAILABLE');
+  const scan=require('./src/core/screening-publication').startScreening(publication,Date.now());
+  const market=scan.rows.filter(row=>!A.isJunkName(row.name)&&scan.eligible(row));
+  if(!market.length)throw new Error('SIMILAR_MARKET_PUBLICATION_UNAVAILABLE');
+  const histories=new Map();
+  const read=async code=>{
+    if(histories.has(code))return histories.get(code);
+    const receipt={},rows=await _simRows(code,receipt);
+    requireCurrent();
+    const checked=rows.length>=6&&scan.history(code,rows,receipt,S,Date.now())?rows:[];
+    histories.set(code,checked);
+    return checked;
+  };
   const gate = _govCfg('simGate');
   let _best = 0, _checked = 0, _noRows = 0;   // 诊断：相似度到底落在什么区间
   // 样板：当日最强的几只（涨幅榜前列，且已明显走强）
-  const refs = publication.rows.filter(s => (s.pct || 0) >= 5 && s.price > 0)
+  const refs = market.filter(s => (s.pct || 0) >= 5 && s.price > 0)
     .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 3);
   if (!refs.length) return [];
   const out = [];
   for (const ref of refs) {
-    const refRows = await _simRows(ref.code);
+    scan.include(ref);
+    const refRows = await read(ref.code);
     requireCurrent();
-    if (refRows.length < 6) continue;
+    if (refRows.length < 6) { _noRows++; continue; }
     const refRet = _retSeries(refRows);
     // 候选：涨了一点但没涨停的（0.5%~7%），才有跟随空间
-    const cands = publication.rows.filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
+    const cands = market.filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
       .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 14);
     // 并发预取K线（每批6个），串行会把这一步拖到几分钟
-    await _mapLimit(cands, 6, async c => { await _simRows(c.code); });
+    for(const row of cands)scan.include(row);
+    await _mapLimit(cands,6,c=>read(c.code));
     requireCurrent();
     for (const c of cands) {
-      const rows = await _simRows(c.code);
+      const rows = histories.get(c.code);
       requireCurrent();
       if (rows.length < 6) { _noRows++; continue; }
       const sim = _simScore(refRet, _retSeries(rows));
@@ -10621,7 +10658,8 @@ async function findSimilarStocks() {
       const ma5 = last5.length ? +(last5.reduce((a, b) => a + b, 0) / last5.length).toFixed(2) : null;
       const above = ma5 ? (+c.price) >= ma5 : false;
       // ⚠️ K 线行的字段名是 volume（不是 vol），写 .vol 会恒为 false，量能放大那 8 分从未生效
-      const volUp = rows.length >= 2 ? (+rows[rows.length - 1].volume || 0) > (+rows[rows.length - 2].volume || 0) : false;
+      const lastVolume=rows.at(-1).volume,priorVolume=rows.at(-2).volume;
+      const volUp=Number.isFinite(lastVolume)&&Number.isFinite(priorVolume)&&priorVolume>=0&&lastVolume>priorVolume;
       if (!above && !volUp) continue; // 没有技术确认的不推
       let prob = 20 + (sim - gate) * 0.8 + (above ? 12 : 0) + (volUp ? 8 : 0) + Math.min(15, (c.pct || 0) * 2);
       prob = Math.max(15, Math.min(88, Math.round(prob)));
@@ -10649,12 +10687,19 @@ async function findSimilarStocks() {
   }
   requireCurrent();
   console.log(`[similar] 样板${refs.length}个 · 比对${_checked}只(K线缺失${_noRows}只) · 最高相似度${_best}（门槛${gate}）· 入围${out.length}只`);
-  return out.sort((a, b) => b.sim - a.sim || b.prob - a.prob).slice(0, 6);
+  if(!_checked&&_noRows)throw new Error('SIMILAR_HISTORY_UNAVAILABLE');
+  if(!arguments[0]&&!publication.inputsCurrent())throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
+  // One security can match multiple references. Keep its best original
+  // match, then apply the existing six-security limit.
+  const best=new Map();
+  for(const row of out.sort((a,b)=>b.sim-a.sim||b.prob-a.prob))if(!best.has(row.code))best.set(row.code,row);
+  return [...best.values()].slice(0,6);
 }
 async function scanSimilarPush() {
+  const previous=S.similar;
   try {
     const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
-    const list = await findSimilarStocks();
+    const list = await findSimilarStocks(publication);
     if (!similarPublicationCurrent(publication)) throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
     S.similar = { time: new Date().toLocaleTimeString('zh-CN'), items: list };
     _similarPublished = publication;
@@ -10708,6 +10753,7 @@ async function scanSimilarPush() {
     if(queued===false)releaseMarks();
   } catch (e) {
     taskSet('similar', { ok: false, error: String((e && e.message) || e || '未知异常') });
+    if(S.similar===previous)_similarPublished=null;
     console.error('[similar]', e && e.message);
   }
 }
@@ -18938,6 +18984,7 @@ function buildDashboardState(_stEdit = false) {
     const display=marketDisplayState(), D=_stEdit?display.state:{...display.state,
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
     const asOf=Date.now();
+    const screening=screeningDisplay(D.bigMoney,display.meta.marketFrozen,asOf);
     const isSnapshotQuote=row=>Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=asOf&&
       new Date(row.quoteAt+28800000).toISOString().slice(0,10).replaceAll('-','')===display.meta.snapshotDay;
     // 精选池附：资金留存（10分钟主力净流入变化）+ 压力位/止损/止盈
@@ -19090,7 +19137,7 @@ function buildDashboardState(_stEdit = false) {
     pushLast: pushLast(),
     staleState: staleState(),
     staleRule: staleRuleState(),
-    outN: outNState(),
+    outN: outNState(screening),
     prevSnap: prevSnapState(),
       // ⚠️ 前端读的是这一份 state（另一处 5844 是精简统计版，加那里前端照样拿不到）
       ztTopics: (D.ztTopics || []).slice(0, 8),  // 涨停题材热度
@@ -19144,7 +19191,7 @@ function buildDashboardState(_stEdit = false) {
       buzhang: liveBoardPool('buzhang',D.buzhang,display.meta.marketFrozen,asOf),
       pre: liveBoardPool('pre',D.pre,display.meta.marketFrozen,asOf),          // 板块效应·启动前埋伏（热点板块里还没启动的票）
       mainline: D.mainline,
-      bigMoney: D.bigMoney,
+      bigMoney: screening.bigMoney,
       abMove: D.abMove || null,
       marketFastStockMoves: D.marketFastStockMoves || null,
       ...(_stEdit ? {privateFastStockMoves:D.fastStockMoves||null}:{}),
