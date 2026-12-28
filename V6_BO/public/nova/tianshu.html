@@ -6954,10 +6954,21 @@ if(isLive()){
   if(boot.market.status==="error")chKey.fails=1;
   else chKey.lastOk=new Date(boot.market.receivedAt);
 }
+// Pausing the market view must not pause owner revocation. The normal
+// session client retires private DOM on a denied or downgraded response.
+// This reuses the page clock and the same pending read as the account card.
+var pausedCheckAt=null,pausedCheckBusy=false;
+async function checkPausedOwner(now){
+  if(!paused||document.hidden||!isLive()||pausedCheckBusy||!bootView.isConnected)return;
+  if(pausedCheckAt!==null&&now>=pausedCheckAt&&now-pausedCheckAt<chKey.basePeriod*1000)return;
+  pausedCheckAt=now;pausedCheckBusy=true;
+  try{await TianShuAPI.auth.me()}finally{pausedCheckBusy=false}
+}
 var ticker=setInterval(function(){
   if(!bootView.isConnected){clearInterval(ticker);return}
   var now=Date.now(),elapsed=Math.max(0,(now-lastTick)/1000);lastTick=now;
   expireBreadth(now);
+  if(paused)void checkPausedOwner(now);
   chans.forEach(function(c){
     if(!paused&&!document.hidden&&!c.fetching){
       c.left-=elapsed;c.age+=elapsed;
@@ -6991,7 +7002,8 @@ $("#refreshNow").addEventListener("click",function(){fetchChan(chKey,true)});
 $("#pauseBtn").addEventListener("click",function(){
   paused=!paused;this.textContent=paused?"恢复本地展示":"暂停本地展示";
   chanRender(chKey);
-  toast(paused?"已暂停本地自动读取，后台采集不受影响":"已恢复本地自动读取");
+  pausedCheckAt=null;
+  toast(paused?"本地行情展示已暂停，身份核验和后台采集继续":"已恢复本地自动读取");
   if(!paused)fetchChan(chKey);
 });
 $("#failSim").addEventListener("click",function(){
@@ -7002,6 +7014,7 @@ document.addEventListener("visibilitychange",function(){
   lastTick=Date.now();
   chanRender(chKey);
   if(!paused)fetchChan(chKey);
+  else {pausedCheckAt=null;void checkPausedOwner(lastTick)}
 });
 
 
