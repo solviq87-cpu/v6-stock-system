@@ -1522,6 +1522,110 @@
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
       ]
     },
+    "FN004": {
+      "原验收标准": "auction · 竞价共振 GET /api/auction-resonance",
+      "原条件定位": "FAYO.xlsx 原117 L7 #/opportunities/auction",
+      "修复提交": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "实测": "连续盘竞价共振未返回已计算的期限，空结果还会沿用旧缓存。修正后选中与全部剔除均从原报价计时。600000 毫秒有效，600001 到期，原单页和汇总均撤下到期结果，仍有效的另一个池保留。既有 16 秒初筛仍可研究，不放行通知或交易。原视图请求数分别为 1 和 8，未增加。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/tier-cross/tier-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/ui-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/run.sh",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/ui.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/tier.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/clock.tap.gz"
+      ],
+      "仍缺条件": "无新增签收。真实盘中项目按各自原条件复核。",
+      "适用范围": "复用竞价、短线和页面隔离夹具。6 组时钟及 2 个页面控制，原关联 61/61，扩展 109/109。仅修初筛和汇总缓存，不改竞价历史或实时信号门槛。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/tier-cross/run.sh V6_BO /tmp/fayo-tiers",
+        "cd V6_BO && node --test --test-concurrency=2 tests/{auction-session-cache,auction-funds-null,auction-picks-ui,auction-evidence-rules,auction-cutoff-boundaries,shortline-auction-observation,quant-scan-coverage-http,fayo-141-auction-outcome-boundaries,signal-condition-producers}.test.js tests/{auction-readout,nova-auction-review-summary}.test.mjs"
+      ]
+    },
+    "FN005": {
+      "原验收标准": "intraday · 盘中强势 GET /api/intraday-strong",
+      "原条件定位": "FAYO.xlsx 原117 L8 #/opportunities/intraday",
+      "修复提交": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "实测": "连续盘竞价共振未返回已计算的期限，空结果还会沿用旧缓存。修正后选中与全部剔除均从原报价计时。600000 毫秒有效，600001 到期，原单页和汇总均撤下到期结果，仍有效的另一个池保留。既有 16 秒初筛仍可研究，不放行通知或交易。原视图请求数分别为 1 和 8，未增加。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/tier-cross/tier-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/ui-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/run.sh",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/ui.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/tier.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/clock.tap.gz"
+      ],
+      "仍缺条件": "无新增签收。真实盘中项目按各自原条件复核。",
+      "适用范围": "复用竞价、短线和页面隔离夹具。6 组时钟及 2 个页面控制，原关联 61/61，扩展 109/109。仅修初筛和汇总缓存，不改竞价历史或实时信号门槛。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/tier-cross/run.sh V6_BO /tmp/fayo-tiers",
+        "cd V6_BO && node --test --test-concurrency=2 tests/{auction-session-cache,auction-funds-null,auction-picks-ui,auction-evidence-rules,auction-cutoff-boundaries,shortline-auction-observation,quant-scan-coverage-http,fayo-141-auction-outcome-boundaries,signal-condition-producers}.test.js tests/{auction-readout,nova-auction-review-summary}.test.mjs"
+      ]
+    },
+    "FN006": {
+      "原验收标准": "wash · 洗盘趋势 GET /api/wash-trend",
+      "原条件定位": "FAYO.xlsx 原117 L9 #/opportunities/wash",
+      "修复提交": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "实测": "连续盘竞价共振未返回已计算的期限，空结果还会沿用旧缓存。修正后选中与全部剔除均从原报价计时。600000 毫秒有效，600001 到期，原单页和汇总均撤下到期结果，仍有效的另一个池保留。既有 16 秒初筛仍可研究，不放行通知或交易。原视图请求数分别为 1 和 8，未增加。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/tier-cross/tier-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/ui-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/run.sh",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/ui.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/tier.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/clock.tap.gz"
+      ],
+      "仍缺条件": "无新增签收。真实盘中项目按各自原条件复核。",
+      "适用范围": "复用竞价、短线和页面隔离夹具。6 组时钟及 2 个页面控制，原关联 61/61，扩展 109/109。仅修初筛和汇总缓存，不改竞价历史或实时信号门槛。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/tier-cross/run.sh V6_BO /tmp/fayo-tiers",
+        "cd V6_BO && node --test --test-concurrency=2 tests/{auction-session-cache,auction-funds-null,auction-picks-ui,auction-evidence-rules,auction-cutoff-boundaries,shortline-auction-observation,quant-scan-coverage-http,fayo-141-auction-outcome-boundaries,signal-condition-producers}.test.js tests/{auction-readout,nova-auction-review-summary}.test.mjs"
+      ]
+    },
+    "FN008": {
+      "原验收标准": "shortline · 短线速览 GET /api/shortline",
+      "原条件定位": "FAYO.xlsx 原117 L11 #/opportunities/shortline",
+      "修复提交": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "实测": "连续盘竞价共振未返回已计算的期限，空结果还会沿用旧缓存。修正后选中与全部剔除均从原报价计时。600000 毫秒有效，600001 到期，原单页和汇总均撤下到期结果，仍有效的另一个池保留。既有 16 秒初筛仍可研究，不放行通知或交易。原视图请求数分别为 1 和 8，未增加。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/tier-cross/tier-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/ui-check.cjs",
+        "docs/validation/fayo-1151-evidence/tier-cross/run.sh",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-red.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-green.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/ui.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/tier.log.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/clock.tap.gz"
+      ],
+      "仍缺条件": "无新增签收。真实盘中项目按各自原条件复核。",
+      "适用范围": "复用竞价、短线和页面隔离夹具。6 组时钟及 2 个页面控制，原关联 61/61，扩展 109/109。仅修初筛和汇总缓存，不改竞价历史或实时信号门槛。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/tier-cross/run.sh V6_BO /tmp/fayo-tiers",
+        "cd V6_BO && node --test --test-concurrency=2 tests/{auction-session-cache,auction-funds-null,auction-picks-ui,auction-evidence-rules,auction-cutoff-boundaries,shortline-auction-observation,quant-scan-coverage-http,fayo-141-auction-outcome-boundaries,signal-condition-producers}.test.js tests/{auction-readout,nova-auction-review-summary}.test.mjs"
+      ]
+    },
     "FN011": {
       "原验收标准": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
       "原条件定位": "FAYO.xlsx 原117 L14 #/lab/strategies",
@@ -1959,6 +2063,27 @@
       "仍缺条件": "需正式入选行五期限独立行情与首次可知时间，分开观察零、待到期及缺值。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": null
+    },
+    "FD176": {
+      "原验收标准": "C03 GET /api/v6/matches completeForScope",
+      "原条件定位": "FAYO.xlsx 页面字段 L179 true V",
+      "修复提交": null,
+      "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+      "实测": "实走原六条件扫描、全部命中页和两宽度同一所有者。未发布 not-ready。三行全评估且无命中为 true，缺历史只评两行且无命中为 false 和未判定。输入完整的 16 秒基础价返回 3 条研究记录，部分评估返回 2 条，8 次呈现均按原期限过期，退役只读会话 403。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/matches/check.cjs",
+        "docs/validation/fayo-1151-evidence/matches/run.sh",
+        "docs/validation/fayo-1151-evidence/matches/started.sha256",
+        "docs/validation/fayo-1151-evidence/matches/first/verified.json",
+        "docs/validation/fayo-1151-evidence/matches/first/not-verified.json",
+        "docs/validation/fayo-1151-evidence/matches/first/partial.json",
+        "docs/validation/fayo-1151-evidence/matches/first/older.json"
+      ],
+      "仍缺条件": "缺自然交易窗口内同一名册、完整真实输入且满足自身原条件的 true 和真零样本。",
+      "适用范围": "合成行情、原登录 HTTP、Chromium。采集时 HEAD 由 01e80dbc 前进至 59642183，程序内容校验一致。不是自然行情。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/matches/run.sh verified not-verified partial older"
+      ]
     },
     "FD179": {
       "原验收标准": "C03 GET /api/quant-picks count",
@@ -3117,6 +3242,34 @@
       "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
       "复核": [
         "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "排名及基础初筛缓存从原报价起10分钟且同交易段。即时信号定向复取，发布前重核15秒及时段",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+          "验证对象": "596421830abb779cbe9d0527f7f5baa4e5bdc489",
+          "实测": "连续盘竞价共振未返回已计算的期限，空结果还会沿用旧缓存。修正后选中与全部剔除均从原报价计时。600000 毫秒有效，600001 到期，原单页和汇总均撤下到期结果，仍有效的另一个池保留。既有 16 秒初筛仍可研究，不放行通知或交易。原视图请求数分别为 1 和 8，未增加。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/tier-cross/tier-check.cjs",
+            "docs/validation/fayo-1151-evidence/tier-cross/ui-check.cjs",
+            "docs/validation/fayo-1151-evidence/tier-cross/run.sh",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-red.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-ui-check-green.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-red.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/primary-tier-check-green.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/ui.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/tier.log.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/tier-cross/logs/integrated/clock.tap.gz"
+          ],
+          "仍缺条件": "无新增签收。真实盘中项目按各自原条件复核。",
+          "适用范围": "复用竞价、短线和页面隔离夹具。6 组时钟及 2 个页面控制，原关联 61/61，扩展 109/109。仅修初筛和汇总缓存，不改竞价历史或实时信号门槛。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/tier-cross/run.sh V6_BO /tmp/fayo-tiers",
+            "cd V6_BO && node --test --test-concurrency=2 tests/{auction-session-cache,auction-funds-null,auction-picks-ui,auction-evidence-rules,auction-cutoff-boundaries,shortline-auction-observation,quant-scan-coverage-http,fayo-141-auction-outcome-boundaries,signal-condition-producers}.test.js tests/{auction-readout,nova-auction-review-summary}.test.mjs"
+          ]
+        }
       ]
     },
     "SYS06": {

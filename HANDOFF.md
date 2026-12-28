@@ -1,5 +1,7 @@
 ## 2026-12-28 · #1151 原号交接
 
+MD30 的盘中竞价共振初筛随原回执返回有效期限。单池及汇总分别撤下到期来源，其他有效池不受影响。未修改竞价原档、采集数量和实时确认。见[分层时钟回执](docs/validation/fayo-1151-evidence/index.json)。
+
 SYS22 在原 2b9e069e 主机包复现首次开户落盘后被中止，临时硬链接阻止下次升级冷备。d7116c1b 仅在持有原锁时提前清理本次新建的暂存名，正式锁和账户权限不变。原备份仍拒绝多链接。存量遇到同类拒绝，先停止更新并离线保全原卷，不能按文件名、链接数或 inode 自动删文件。仅有独立创建记录才能由本人核对。参见 [中断与原备份检查](docs/validation/fayo-1151-evidence/host-resilience/evidence/summary.jsonl) 和 [离线复原](docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/summary.json)。可按原升级器退回已核验的前一版本，保留原卷和锁，先核实可登录且已撤销设备仍被拒绝。新建账户不得用空卷回退。
 
 C03 重点股可在指数缺失时独立显示，其报价与选股依据、10 分钟基础价分别保留。到期价标为历史，撤回后不退回旧价。认证读取不触发报价采集。参见[分层实测](docs/validation/fayo-1151-evidence/focus-trace/views.json)，双宽度时钟试验不计为现场行情。

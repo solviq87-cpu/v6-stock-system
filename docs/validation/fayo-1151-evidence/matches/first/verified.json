@@ -1,0 +1,83 @@
+{
+  "sha": "01e80dbc4c996d6e77f99a85ec82638882604dc8",
+  "fixture": "synthetic upstreams, original studio server and Phoenix pages with real temporary owner",
+  "name": "verified",
+  "now": 1794808800000,
+  "role": "edit",
+  "oldViewer": 403,
+  "before": {
+    "status": "not-ready",
+    "ok": false
+  },
+  "quant": {
+    "count": 0,
+    "complete": true,
+    "asOf": 1794808800000,
+    "id": "806782dc5327cc35f1ea4698"
+  },
+  "api": {
+    "ok": true,
+    "asOf": 1794808800000,
+    "snapshotId": "806782dc5327cc35f1ea4698",
+    "complete": true,
+    "matchListComplete": true,
+    "count": 0,
+    "items": 0,
+    "zero": true,
+    "received": 3,
+    "evaluated": 3,
+    "historyGaps": 0,
+    "coverage": true,
+    "rule5": "available",
+    "baseUntil": 1794809399000,
+    "live": false,
+    "signals": 0,
+    "coverageDay": "2026-11-16"
+  },
+  "ui": [
+    {
+      "width": 390,
+      "status": "零命中",
+      "content": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读\n本次已完成范围内零命中 · 2026-11-16",
+      "notes": [
+        [
+          "poolStamp",
+          "零命中"
+        ],
+        [
+          "poolTabs",
+          "精选\n盘中命中\n趋势\n连板接力\n精选与扫描（5池）\n系统精选live\n量化候选live\n全部命中live\n全市场扫描live\n十四条件live\n盘中与短线（6池）\n趋势形态（6池）\n连板接力（5池）"
+        ],
+        [
+          "poolList",
+          "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读\n本次已完成范围内零命中 · 2026-11-16"
+        ]
+      ],
+      "overflow": false,
+      "errors": [],
+      "expired": "已过期"
+    },
+    {
+      "width": 1440,
+      "status": "零命中",
+      "content": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读\n本次已完成范围内零命中 · 2026-11-16",
+      "notes": [
+        [
+          "poolStamp",
+          "零命中"
+        ],
+        [
+          "poolTabs",
+          "精选\n盘中命中\n趋势\n连板接力\n精选与扫描（5池）\n系统精选live\n量化候选live\n全部命中live\n全市场扫描live\n十四条件live\n盘中与短线（6池）\n趋势形态（6池）\n连板接力（5池）"
+        ],
+        [
+          "poolList",
+          "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读\n本次已完成范围内零命中 · 2026-11-16"
+        ]
+      ],
+      "overflow": false,
+      "errors": [],
+      "expired": "已过期"
+    }
+  ]
+}
