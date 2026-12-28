@@ -12210,6 +12210,8 @@ function pushLog(status, text, extra) {
       return;
     }
     if (!_pushLogTimer) _pushLogTimer = setTimeout(() => { _pushLogTimer = null; pushLogFlush(); }, 3000);
+    // Local archive confirmation only. It never certifies a transport result.
+    return typeof PUSH_LOG.archiveOriginal==='function';
   } catch {}
 }
 // ⚠️ 这里**故意不挂** SIGTERM/SIGINT 钩子去兜底 flush：
@@ -12686,7 +12688,7 @@ function pushAll(text, force, opts) {
     }
     try {
       if (messageReleased && otherReleased)
-        pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' },deliveryAudit));
+        return pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' },deliveryAudit))===true;
       else pushLog('↩️ 占位退回待核验', text, _extra({ note: '未发送（' + why + '），' +
         (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') },deliveryAudit));
     } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
@@ -12742,8 +12744,11 @@ function pushAll(text, force, opts) {
   } catch {}
   if (!privReady()) {
     _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
-    pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }));
-    _release('私密通道未配置');
+    const logged=pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }));
+    const returned=_release('私密通道未配置');
+    if(logged===true&&returned===true&&typeof opts.onMissingChannelArchived==='function'){
+      try{opts.onMissingChannelArchived();}catch{}
+    }
     return false;
   }
   if (_newsBeforeSend) { const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;} }
@@ -25097,16 +25102,25 @@ async function init() {
   //   · 告警去重双保险：本进程 Map + pushedToday 落盘流水（跨重启同一天同类只响一次）。
   //   · 副本整段不跑：推送执行者只有线上主实例。
   const _healthAlerted = {};
+  // One in-memory entry per fixed health key. A local, archived veto is
+  // separate from the daily dispatch reservation. Recheck channel readiness
+  // on every tick and never suppress a changed diagnosis or a failed archive.
+  const _healthMissingChannel = new Map();
   const _healthAlert = (key, label, text, recoveryText) => {
     const k = todayStr() + '|' + key;
     if (_healthAlerted[k]) return;
+    const diagnosis=JSON.stringify([k,label,String(text).replace(
+      /(最近尝试|最近执行|采集结束) \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g,'$1'),recoveryText]);
+    if(_healthMissingChannel.get(key)===diagnosis&&!privReady())return;
+    _healthMissingChannel.delete(key);
     if (pushedToday(new RegExp('健康告警 · ' + label))) { _healthAlerted[k] = true; return; }  // 落盘流水：跨重启只响一次
     _healthAlerted[k] = true;
     const boot = new Date(_bootAt);
     const queued=pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
       `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
       `${recoveryText || '系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。'}\n（本告警每天每类只发一次）`,
-      true, { private: true, onReceipt:receipt=>{
+      true, { private: true, onMissingChannelArchived:()=>_healthMissingChannel.set(key,diagnosis),
+       onReceipt:receipt=>{
         // Release only a local veto. All transport outcomes, including an
         // explicit rejection, keep the daily alert reservation.
         const audit=receipt?.deliveryAudit;
