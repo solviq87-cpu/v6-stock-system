@@ -1,6 +1,6 @@
 import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
-import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -573,7 +573,8 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           poolResult(def,"missing","异动扫描范围未核实（不计0）",null);
       }
     }
-    if(['trendScan','steadyUp','ztPre'].includes(def.key)){
+    const daily=['trendScan','steadyUp','ztPre'].includes(def.key);
+    if(daily){
       const window=dailyPublicationWindow(state,def.key);
       if(window.invalid)return poolResult(def,'missing',window.message,null);
     }
@@ -592,6 +593,17 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           .some(k => Array.isArray(raw?.[k])))
       return poolResult(def, "missing", `缺档（state.${def.key} 无行数组，不计0）`, null, { tradeDate: stateDay });
     if (def.filter) rows = rows.filter(def.filter);
+    if(daily&&(state[def.key+'Basis']||state.dailyPoolRuns?.[def.key])){
+      const basis=state[def.key+'Basis'],tradeDate=poolArchiveDate(basis?.day);
+      const prior=tradeDate&&expectDay&&tradeDate!==day10(expectDay);
+      if(!rows.length&&(prior||dailyEmptyReceipt(state,def.key)?.count!==0))
+        return poolResult(def,'missing','日线原件不足以确认本批为空（不计0）',null,{tradeDate});
+      const result=poolResult(def,rows.length?'ready':'empty',rows.length?'日线研究':'真实空池',rows,{tradeDate});
+      // Preserve historical rows without assigning today's market date or
+      // counting an earlier day as a current hit.
+      if(prior&&result.state==='ready')return {...result,state:'stale',label:'历史日线，仅供回查',count:null};
+      return result;
+    }
     return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
   });
 }

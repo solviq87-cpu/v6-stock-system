@@ -328,6 +328,7 @@ const esc = (v) => escapeHtml(fmt(v));
 // 只通过主工程的同源会话读取，独立文件不能发起匿名请求。
 import {projectSearchResults,searchObservation} from './search-evidence.mjs';
 import {createExpiryRepaint,dateTime} from './ui.js';
+import {dailyPublicationWindow} from './pool-receipt.mjs';
 import { historicalDisplay,projectStateRead } from './market-read-scope.mjs';
 let clientApi = null;
 let standalone = false;
@@ -815,8 +816,9 @@ async function guardedGet(route,previousPage,signal) {
   return data;
 }
 
-let archiveFlight;
+let archiveFlight,dailyPoolExpiry;
 function clearAll(reason) {
+  dailyPoolExpiry?.stop();
   archiveFlight?.abort();
   centerShell.reset();
   $('inPaperReplay').value = ''; $('outPaperReplay').innerHTML = '';
@@ -989,19 +991,8 @@ async function loadPools() {
   }
   if (g !== gen.pools) return;
   poolPayloadAll = payload;
-  poolsView = poolBoard(payload, sessionRole);
-  const ready = poolsView.filter((p) => p.state === 'ready').length;
-  const empty = poolsView.filter((p) => p.state === 'empty').length;
-  const missing = poolsView.filter((p) => !['ready', 'empty'].includes(p.state)).length;
-  $('metaPools').textContent =
-    `22 池：有数据 ${ready} · 真实空池 ${empty} · 缺档/锁定/无权 ${missing}（不计 0）。点有数据池查看行，点代码进入个股。`;
-  $('outPools').innerHTML = poolsView.map((p) => {
-    const clickable = Array.isArray(p.rows) && p.rows.length > 0;
-    return `<button type="button" class="pool${selectedPool === p.pool ? ' sel' : ''}" data-pool="${escapeHtml(p.pool)}" ${clickable ? '' : 'disabled'}>` +
-      `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
-      `${Number.isSafeInteger(p.meta?.reportedCount)&&p.meta.reportedCount>p.count ? ' · 发布列表 '+p.meta.reportedCount+' 行' : ''}` +
-      `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
-  }).join('');
+  $('outPools').innerHTML='';
+  paintPoolButtons(payload);
   if(closeScan&&statePayload?.marketClock?.trading===false){
     const lines=scanScoreLines(closeScan,statePayload.localCloseBreadth?.day);
     if(lines.length){
@@ -1023,11 +1014,48 @@ async function loadPools() {
       selectStock:code=>{ $('inCode').value=code; selectStock(code,'pool:history'); }
     }));
   }
+}
+
+// Repaint the catalogue and its selected rows locally. Leave independent
+// close/history panels mounted and never refetch another market on expiry.
+function paintPoolButtons(payload) {
+  if (poolPayloadAll !== payload) return;
+  dailyPoolExpiry?.stop();
+  const state=payload['/api/state'];
+  const deadlines=state?['trendScan','steadyUp','ztPre']
+    .map(key=>dailyPublicationWindow(state,key).deadline).filter(Number.isSafeInteger):[];
+  poolsView = poolBoard(payload, sessionRole);
+  const ready = poolsView.filter((p) => p.state === 'ready').length;
+  const empty = poolsView.filter((p) => p.state === 'empty').length;
+  const missing = poolsView.filter((p) => !['ready', 'empty'].includes(p.state)).length;
+  $('metaPools').textContent =
+    `22 池：有数据 ${ready} · 真实空池 ${empty} · 缺档/锁定/无权 ${missing}（不计 0）。点有数据池查看行，点代码进入个股。`;
+  const buttons = poolsView.map((p) => {
+    const clickable = Array.isArray(p.rows) && p.rows.length > 0;
+    return `<button type="button" class="pool${selectedPool === p.pool ? ' sel' : ''}" data-pool="${escapeHtml(p.pool)}" ${clickable ? '' : 'disabled'}>` +
+      `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
+      `${Number.isSafeInteger(p.meta?.reportedCount)&&p.meta.reportedCount>p.count ? ' · 发布列表 '+p.meta.reportedCount+' 行' : ''}` +
+      `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
+  }).join('');
+  const current=$('outPools').querySelectorAll(':scope > button[data-pool]');
+  if(!current.length)$('outPools').innerHTML=buttons;
+  else{
+    const fresh=document.createElement('div');fresh.innerHTML=buttons;
+    current.forEach((button,i)=>{
+      button.disabled=fresh.children[i].disabled;
+      button.innerHTML=fresh.children[i].innerHTML;
+    });
+  }
   $('outPools').querySelectorAll('button[data-pool]').forEach((b) => {
     b.onclick = () => selectPool(b.dataset.pool);
   });
   setStep(2, 'done', `有数据 ${ready}/22 池`);
   if (selectedPool) renderPoolRows();
+  if(deadlines.length){
+    dailyPoolExpiry=createExpiryRepaint({repaint:()=>paintPoolButtons(payload)});
+    dailyPoolExpiry.watch(deadlines);
+    if(deadlines.some(t=>t<=Date.now()))paintPoolButtons(payload);
+  }
 }
 
 function selectPool(name) {
@@ -1865,6 +1893,7 @@ async function refreshAll() {
       ]);
     }
     else {
+      dailyPoolExpiry?.stop();
       archiveFlight?.abort();
       // 市场失败时清空旧池，不用旧池数据冒充本次结果
       poolsView = []; poolPayloadAll = {}; matchesPayload = null;

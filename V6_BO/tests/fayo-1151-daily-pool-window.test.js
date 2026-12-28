@@ -102,3 +102,18 @@ test('a withdrawn publication has no current count and keeps its prior task ledg
   assert.equal(count.shown,0);assert.equal(task.done,'');assert.equal(JSON.stringify(s),bytes);
  }
 });
+test('the catalogue names the daily source date and excludes a prior session from the current count',async()=>{
+ const {poolBoard}=await import('../public/nova/muse-wiring-shell.mjs');
+ for(const [key,id] of pools){
+  const s=state(key),view=()=>poolBoard({'/api/state':s},'edit').find(row=>row.id===id);
+  assert.equal(view().count,1);
+  s.marketClock.day='2026-03-12';
+  const history=view();assert.equal(history.tradeDate,day);assert.equal(history.state,'stale');
+  assert.equal(history.rows.length,1);assert.equal(history.count,null);
+  s[key]=[];assert.equal(view().count,null);
+  const zero=state(key,true);
+  Object.assign(s,zero);assert.equal(view().count,0);
+  s[key+'Basis'].publication.feed={quality:{revoked:true}};
+  assert.equal(view().count,null);
+ }
+});
