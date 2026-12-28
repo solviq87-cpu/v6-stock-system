@@ -25,6 +25,16 @@ const conditions=rows=>list(rows);
 const signalLimit=120000;
 const pageBytes=2*1024*1024;
 const dayLedger=(root,d,now)=>store.readEventReceipt(path.join(store.privateRoot(root),d),{asOf:now});
+function originalMatchSource(row,at){
+ if(!require('./historical-market-receipt').historicalReceiptOK(row,at))return false;
+ const {researchInstant}=require('./observed-market-timing');
+ function allowed(layer){
+  return !['validUntil','expiresAt'].some(k=>Object.hasOwn(layer,k)&&!(researchInstant(layer[k])>at))&&
+   Object.entries(store.FLAGS).every(([k,v])=>!Object.hasOwn(layer,k)||layer[k]===v)&&
+   ['quality','feed','sourceReceipt','provenance'].every(k=>layer[k]==null||allowed(layer[k]));
+ }
+ return allowed(row);
+}
 function rowDetail(type,input,now){
  const {code,at,reference}=input;
  check(symbol(code)&&before(at,now)&&fullHash(reference));
@@ -49,6 +59,7 @@ function collectSix(out,bucket,ref){
  for(const row of bucket.rows){
   const [code,name,quoteAt,receivedAt,source,risk,blocked,hits,basisDay]=row;
   check(!seen.has(code)&&before(quoteAt,receivedAt)&&before(receivedAt,bucket.asOf)&&day(quoteAt)===day(bucket.asOf)&&
+    (basisDay==null||date(basisDay)&&basisDay<=day(bucket.asOf))&&typeof blocked==='boolean'&&
     text(source)&&Array.isArray(hits)&&hits.length>0&&hits.length<=6);
   seen.add(code);
   const ids=new Set();
@@ -69,17 +80,22 @@ function quantitative(out,{historyRoot,displayFile,tradeDate,now},budget){
   for(const event of journal.rows){
    const r=event.data;
    check(event.kind==='diagnostic'&&r.type==='quant-match-publication-v1'&&r.day===tradeDate&&
+     Object.entries(store.FLAGS).every(([k,v])=>r[k]===v)&&originalMatchSource(r,r.asOf)&&
+     originalMatchSource(r.receipt,r.asOf)&&
      day(r.asOf)===tradeDate&&before(r.asOf,event.recordedAt)&&event.requestId==='six_'+r.checksum&&!seen.has(r.checksum));
    const bucket=unpack(r.receipt,budget);
-   check(bucket.asOf===r.asOf&&fullHash(bucket.version));
+   // Completeness here is about the universe covered by the scan. Even a
+   // partial scan can have genuine hits, never a verified whole-market zero.
+   const {complete,...publication}=bucket;
+   check(bucket.asOf===r.asOf&&fullHash(bucket.version)&&typeof complete==='boolean'&&originalMatchSource(publication,r.asOf));
    collectSix(out,bucket,r.checksum);seen.add(r.checksum);
   }
  }
  if(!displayFile)return;
  // Reuse v2 integrity, mode, source day and denominator checks. Its in-memory
  // page tokens are local to this read, never exposed as the history cursor.
- const store=require('./v6-matches-snapshot').createV6MatchesSnapshotStore({file:displayFile});
- let p=store.page({limit:100});
+ const display=require('./v6-matches-snapshot').createV6MatchesSnapshotStore({file:displayFile});
+ let p=display.page({limit:100});
  if(!p.ok){if(p.archiveStatus==='read-failed')out.gap();return;}
  if(day(p.asOf)!==tradeDate||p.asOf>now||seen.has(p.matchArchiveChecksum))return;
  if(p.snapshotDay!==tradeDate||!fullHash(p.matchArchiveChecksum)){out.gap();return;}
@@ -89,7 +105,7 @@ function quantitative(out,{historyRoot,displayFile,tradeDate,now},budget){
   for(const r of p.items)rows.push([r.code,r.name,r.quoteAt,r.receivedAt,r.quoteSource,r.riskLevel,r.blocked,
     r.hit.map(h=>[h.id,h.text]),r.historyThrough]);
   if(!p.hasMore)break;
-  p=store.page({limit:100,cursor:p.nextCursor});
+  p=display.page({limit:100,cursor:p.nextCursor});
  }
  check(rows.length===p.totalStocks);
  collectSix(out,{type:'quant-six',checksum:p.matchArchiveChecksum,rows,version:null,
@@ -163,7 +179,7 @@ function screens(out,events,tradeDate,budget){
    if(!['selected','rejected','unknown'].includes(record.status))return false;
    delete record.status;
   }
-  return !!text(provenance)&&require('./historical-market-receipt').historicalReceiptOK(record,at);
+  return !!text(provenance)&&originalMatchSource(record,at);
  };
  for(const e of events){
   const d=e.data;
