@@ -18394,7 +18394,7 @@ async function washTrendScan(opts = {}) {
       repairBefore.signals, {limit: 128 - missingQuotes.length}) : [];
     const scheduled=new Set(deepList.map(s=>s.code));
     const eligible=new Set([...candidates,...accCands].map(s=>s.code));
-    const checks=[];
+    const checks=[],undatedFunds=new Set();
     for(const s of [...candidates,...accCands])if(!scheduled.has(s.code))missing(s,'deferred');
     const repairEvaluations = new Map(missingQuotes.map(signal => [signal.code, signal]));
     const repairHistoryEvidence = {};
@@ -18439,7 +18439,8 @@ async function washTrendScan(opts = {}) {
         const flowRec = await klineFlowOf(s.code);
         if(!batchCurrent())return null;
         const checkedAt=Date.now();
-        const fl=wash.originalFunds(flowRec,s.code,normalizedDay,checkedAt);
+        const timed=wash.originalFunds(flowRec,s.code,normalizedDay,checkedAt);
+        const fl=timed||(!interactive&&wash.undatedResearchFunds(flowRec,s.code,normalizedDay,checkedAt));
         // klineFlowOf separates delayed and active-order estimates. They
         // cannot satisfy, or disprove, the original main-funds OR condition.
         if(!fl||(!Number.isFinite(fl.today)||!Number.isFinite(fl.mainPct))&&
@@ -18447,7 +18448,9 @@ async function washTrendScan(opts = {}) {
           missing(s,'funds');return;
         }
         const original=wash.deepKey(null,null,flowRec);
-        checks.push(()=>!!wash.originalFunds(flowRec,s.code,normalizedDay,checkedAt)&&original===wash.deepKey(null,null,flowRec));
+        if(!timed)undatedFunds.add(s.code);
+        const verify=timed?wash.originalFunds:wash.undatedResearchFunds;
+        checks.push(()=>!!verify(flowRec,s.code,normalizedDay,checkedAt)&&original===wash.deepKey(null,null,flowRec));
         judged++;
         if (!(fl && (fl.today > 2e6 || fl.mainPct > 0.8))) return;   // ⛔ 核心前提：主力净流入未撤（大单在）；kt：3e6/1%→2e6/0.8% 适度放宽治池小
         keptFlow++;
@@ -18488,6 +18491,7 @@ async function washTrendScan(opts = {}) {
         if (_volAll) { (wReasons = wReasons || []).push('📊 十日量能：' + _volAll.text); if (_volAll.usable && _volAll.verdict === 'bad') wScore = Math.max(0, wScore - 2); }
         return {
           ...reviewSnapshotFields(s),
+          ...(!timed?{canTrade:false,canNotify:false,researchOnly:true,baseAnalysisAllowed:false}:{}),
           washInputs:{code:s.code,price:s.price,pct:s.pct,turnover:s.turnover,amount:s.amount,floatCap:s.floatCap,
             bars:rows.length,firstDay:rows[0].date,lastDay:rows.at(-1).date,historyReceivedAt:readMeta.snapshot.receivedAt,
             signalId:repairSignal.signalId,checkedAt,flowAt:fl.sourceTimestamp??null,flowReceivedAt:fl.retrievedAt??null},
@@ -18545,7 +18549,7 @@ async function washTrendScan(opts = {}) {
     for(const key of gaps.values())reasons[key]++;
     const sectorGaps={membership:0,heat:0,market:0};
     for(const [code,reason] of sectorReasons)if(gaps.get(code)==='sector')sectorGaps[reason]++;
-    const washCoverage={...batch.counts,...sourceIdentity,publishedAt:Date.now(),retained:top.length,eligible:eligible.size,
+    const washCoverage={...batch.counts,...sourceIdentity,undatedFunds:undatedFunds.size,publishedAt:Date.now(),retained:top.length,eligible:eligible.size,
       excluded:batch.counts.boardSymbols-items.length-gaps.size,belowCap:belowCap.size,sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
     let data = {
       washCoverage,baseResearchUntil:Number.isFinite(validUntil)?validUntil:null,...(gaps.size?{completeForScope:false,status:'partial'}:{}),
@@ -18559,6 +18563,10 @@ async function washTrendScan(opts = {}) {
     if(gaps.size)data.note+=' 有 '+gaps.size+' 只未判定（行情 '+reasons.quote+'、板块 '+reasons.sector+
       '、历史证据 '+reasons.history+'、主力资金 '+reasons.funds+'、待深判 '+reasons.deferred+'、异常 '+reasons.error+'），不可据此判定全部未命中。';
     if(belowCap.size)data.note+=' 流通市值低于40亿 '+belowCap.size+' 只，未纳入本次选股。';
+    if(undatedFunds.size){
+      Object.assign(data,{researchOnly:true,canTrade:false,canNotify:false,completeForScope:false});
+      data.note+=' '+undatedFunds.size+' 只资金缺原始时点，仅保留旧研究观察，不发布即时名单。';
+    }
     if (preserveFrozen) {
       data = {...preserveFrozen, repairSignals: captured.signals, repairChanges: captured.changes,
         repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
@@ -18585,7 +18593,8 @@ async function washTrendScan(opts = {}) {
       let pushed = flushRepairChanges(captured.changes);
       for (const x of top) {
         if (pushed >= WASH_TREND_MAX_PUSH) break;
-        if (!reviewRecommendation(x).canRecommend) continue;
+        if(x.researchOnly||!Number.isSafeInteger(x.washInputs?.flowAt)||Date.now()<x.washInputs.flowReceivedAt||
+           Date.now()-x.washInputs.flowAt>15000||!reviewRecommendation(x).canRecommend)continue;
         // Candidate/confirmation changes use the structured producer above;
         // retain the original absorption observation path without duplicating it.
         if (x.signal === '洗盘' && ['repair_candidate', 'repair_confirmed'].includes(x.repairSignal?.state)) continue;
@@ -31182,7 +31191,7 @@ function handle(req, res, u, body) {
       const session=marketDisplaySession();
       if(!session.trading)return json(res,closedMarketCard('wash',board,max));
       const cache=_washTrendCache[board],d=cache?.data,now=Date.now();
-      if(!d||d.board!==board||d.day!==session.day||d.frozen||d.ok===false||d.status==='unavailable'||
+      if(!d||d.board!==board||d.day!==session.day||d.frozen||d.ok===false||d.status==='unavailable'||d.washCoverage?.undatedFunds||
         !Number.isSafeInteger(d.asOf)||d.asOf>now||now-d.asOf>=WASH_TREND_CACHE_MS||
         d.baseResearchUntil!=null&&(!Number.isSafeInteger(d.baseResearchUntil)||now>d.baseResearchUntil)||
         !Number.isSafeInteger(d.stockSnapshotAt)||d.stockSnapshotAt<=0||d.stockSnapshotAt>d.asOf||
@@ -31218,7 +31227,7 @@ function handle(req, res, u, body) {
         const sameScan=result=>{
           if(!result?.washCoverage||result.frozen)return true;
           const cache=_washTrendCache[result.board];
-          return cache?.data===result&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&
+          return !result.washCoverage.undatedFunds&&cache?.data===result&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&
             cache.batchVersion===S.stocksVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent())&&
             (!cache.inputsCurrent||cache.inputsCurrent(result))&&
             (result.baseResearchUntil==null||Date.now()<=result.baseResearchUntil);
@@ -31235,7 +31244,13 @@ function handle(req, res, u, body) {
           if(expired)return;
           if(!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
           if(!sameScan(d))return replaced();
-          if (d && !d.locked && d.ok!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
+          if (d && !d.locked && d.ok!==false){
+            const origin=board==='main'?'主板':'创业板';
+            const gaps=d.washCoverage?.unjudged;
+            const pending=d.completeForScope===false||d.status==='partial'||gaps>0;
+            d={...d,boardFallback:true,note:(d.note||'')+'（'+origin+'本轮未返回候选，已回退全板块'+
+              (pending?'，仍有'+(Number.isSafeInteger(gaps)&&gaps>0?gaps+'只':'部分股票')+'未判定':'')+'）'};
+          }
         }
         // A busy or fallback scan may return a wider shared publication.
         // Keep its reported count and never truncate the shared cache in place.

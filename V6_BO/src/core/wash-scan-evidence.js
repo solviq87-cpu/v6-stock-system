@@ -55,17 +55,28 @@ function originalHistory(code,rows,meta,at){
    (!i||r.date>rows[i-1].date)&&r.amountStatus!=='estimated'&&r.amountStatus!=='conflict'&&
    r.volumeStatus!=='estimated'&&r.volumeStatus!=='conflict');
 }
-function originalFunds(rec,code,day,at){
+function declaredFunds(rec,code,day,at){
  const f=rec?.data;
- if(!f||rec.observation||[rec,f].some(v=>contrary(v,code,at)||!sameDay(v.tradeDate,day)||
+ if(!f||typeof f!=='object'||rec.observation||[rec,f].some(v=>contrary(v,code,at)||!sameDay(v.tradeDate,day)||
    !sameDay(v.fundsTradeDate,day)||!sameDay(v.providerTradeDate,day)||
+   ['source','upstream','fundsSource'].some(k=>v[k]!=null&&!['em','eastmoney'].includes(v[k]))||
    v.fundsMethod!=null&&v.fundsMethod!=='vendor-order-size-estimate'||
    v.fundsUnit!=null&&v.fundsUnit!=='CNY'||v.mainPctUnit!=null&&!['percent','%'].includes(v.mainPctUnit)))return null;
- if('sourceTimestamp' in f||'retrievedAt' in f){
-  const t=f.sourceTimestamp,r=f.retrievedAt;
-  if(!validAt(t)||!validAt(r)||r<t||r>at||at-t>15000||dayOf(t)!==day)return null;
- }
  return f;
+}
+function originalFunds(rec,code,day,at){
+ const f=declaredFunds(rec,code,day,at);
+ if(!f)return null;
+ const t=f.sourceTimestamp,r=f.retrievedAt;
+ return validAt(t)&&validAt(r)&&t<=r&&r<=at&&at-t<=15000&&dayOf(t)===day&&dayOf(r)===day?f:null;
+}
+// Unclocked research imports predate the live adapter envelope. A malformed
+// live receipt can never downgrade to that format. Its observations cannot
+// flow into an interactive scan, recommendation, public count or delivery.
+function undatedResearchFunds(rec,code,day,at){
+ const f=declaredFunds(rec,code,day,at);
+ return f&&![rec,f].some(v=>['at','retrievedAt','sourceTimestamp','upstream','fundsMethod','fundsSource',
+   'fundsRetrievedAt','fundsSourceTimestamp'].some(k=>k in v))?f:null;
 }
 const digest=values=>createHash('sha256').update(JSON.stringify(values)).digest('hex');
 // A pending asynchronous funds read must not commit a previously checked
@@ -80,4 +91,4 @@ function bindPublication(data){
  const initial=key();
  return d=>d===data&&key()===initial;
 }
-module.exports={readWashBatch,originalHistory,originalFunds,contrary,deepKey,bindPublication};
+module.exports={readWashBatch,originalHistory,originalFunds,undatedResearchFunds,contrary,deepKey,bindPublication};

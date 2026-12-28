@@ -30,7 +30,7 @@ export function verifiedEmptyPool(data,key,archive){
  const momentum=data.momentumScope,wash=data.washCoverage;
  if(momentum&&(momentum.zeroHitsVerified!==true||momentum.undetermined!==0||
     momentum.qualified!==0||momentum.missingInputs!==0||poolArchiveDate(momentum.day)!==archive.day))return false;
- if(wash&&(wash.unjudged!==0||wash.matched!==0||!Number.isSafeInteger(wash.judged)||wash.judged<=0))return false;
+ if(wash&&(wash.undatedFunds||wash.receivedRows!=null&&!alignedWashCount(data,archive.day)||wash.unjudged!==0||wash.matched!==0||!Number.isSafeInteger(wash.judged)||wash.judged<=0))return false;
  const coverage=data.scanCoverage;
  // Explicit negatives override a retained complete flag, including
  // contradictory results supplied by a previous board or page.
@@ -126,7 +126,7 @@ function alignedWashCount(data,day){
  if(!c||c.receivedRows==null)return data.snapshotRetained===true;
  const at=c.stockSnapshotAt,end=c.publishedAt;
  const sameDay=t=>countOK(t)&&t>0&&t<8e15&&new Date(t+28800000).toISOString().slice(0,10)===day;
- if(!sameDay(at)||!sameDay(data.asOf)||!sameDay(end)||at>data.asOf||end<data.asOf||
+ if(c.undatedFunds||!sameDay(at)||!sameDay(data.asOf)||!sameDay(end)||at>data.asOf||end<data.asOf||
     at!==data.stockSnapshotAt||c.stockSnapshotVersion!==data.stockSnapshotVersion||
     !/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)||poolArchiveDate(data.day)!==day||
     ![c.receivedRows,c.invalidIdentifiers,c.duplicateRows,c.ambiguousSymbols,c.uniqueSymbols,c.boardSymbols,
@@ -152,7 +152,7 @@ function alignedWashCount(data,day){
      !countOK(v.bars)||v.bars<15||!poolArchiveDate(v.firstDay)||!poolArchiveDate(v.lastDay)||
      v.firstDay>=v.lastDay||v.lastDay>day||!countOK(v.historyReceivedAt)||!v.historyReceivedAt||
      !sameDay(v.checkedAt)||v.historyReceivedAt>v.checkedAt||v.checkedAt>end||v.checkedAt<data.asOf)return false;
-  return v.flowAt==null&&v.flowReceivedAt==null||sameDay(v.flowAt)&&sameDay(v.flowReceivedAt)&&
+  return !row.researchOnly&&sameDay(v.flowAt)&&sameDay(v.flowReceivedAt)&&
     v.flowAt<=v.flowReceivedAt&&v.flowReceivedAt<=v.checkedAt&&v.checkedAt-v.flowAt<=15000;
  });
 }
