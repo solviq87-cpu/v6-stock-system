@@ -1,0 +1,16 @@
+{
+  "bundle": "e6561b09f93260d44238d0584d4a7b3de73f22ad675f3fa485c6b65cc8a418f1",
+  "status": "completed",
+  "events": [],
+  "elapsed": 7204.077284697003,
+  "final": {
+    "rss": 177233920,
+    "fd": 19,
+    "threads": 11,
+    "cpu": 156.23,
+    "readBytes": 1781760,
+    "writeBytes": 12357632,
+    "diskBytes": 38263023
+  },
+  "digest": "2b70e5e765b88ae3a02b727383b3324887493299c915b08923f4a3976e3f677f"
+}

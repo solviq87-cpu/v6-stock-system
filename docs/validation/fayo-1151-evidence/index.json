@@ -2988,7 +2988,31 @@
       ],
       "仍缺条件": "既有两小时记录来自旧版。仍缺当前版真实多窗口、网络负载、队列积压、缓存和历史增长及释放后的长期观察。",
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
-      "复核": null
+      "复核": null,
+      "增量复核": [
+        {
+          "原验收标准": "长期运行与性能",
+          "原条件定位": "最终报告14项",
+          "修复提交": null,
+          "验证对象": "a5aa7fcb0b200d406e51fe56b916201583a4268c",
+          "实测": "北京时间 13:09:18 至 15:09:18。实际载荷隔离运行 7204.08 秒，含交易中转收盘。390 触控和 1440 两个登录会话交替 241 轮，五个接口 1205 次均 HTTP 200，始终同一服务进程、本人身份可读、无横向溢出。RSS 峰值 187850752 字节，文件描述符峰值 36。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/desktop/stable/auth.py",
+            "docs/validation/fayo-1151-evidence/desktop/stable/soak.py",
+            "docs/validation/fayo-1151-evidence/desktop/stable/verify.py",
+            "docs/validation/fayo-1151-evidence/desktop/stable/reads.jsonl",
+            "docs/validation/fayo-1151-evidence/desktop/stable/end.json",
+            "docs/validation/fayo-1151-evidence/desktop/stable/report.json",
+            "docs/validation/fayo-1151-evidence/desktop/stable/run.log.gz"
+          ],
+          "仍缺条件": "仍需真实网络负载、队列积压及释放、数据库和缓存、历史数据增长实证。",
+          "适用范围": "受测的是 a5aa7fcb 主机包。仅凭读通不证明选股、行情、对账或实机长稳。未取供应商数据，模拟账本响应含动态 ts，未按响应哈希判资金一致。",
+          "复核": [
+            "d=docs/validation/fayo-1151-evidence/desktop/stable && python3 -B \"$d/verify.py\" \"$d\"",
+            "在受测载荷上使用原 desktop/run 及 SCRIPT=stable/soak.py，需隔离网络、Chromium 和真实运行两小时。"
+          ]
+        }
+      ]
     },
     "REPORT11": {
       "原验收标准": "原有功能保留与迁移",
@@ -3912,6 +3936,28 @@
             "cd V6_BO && node ../docs/validation/fayo-1151-evidence/paper/check-bounds.cjs && node ../docs/validation/fayo-1151-evidence/paper/auto-probe-expanded.cjs"
           ]
         }
+      ]
+    },
+    "SYS31": {
+      "原验收标准": "长稳网络、数据库、缓存、队列及历史增长",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "a5aa7fcb0b200d406e51fe56b916201583a4268c",
+      "实测": "北京时间 13:09:18 至 15:09:18。实际载荷隔离运行 7204.08 秒，含交易中转收盘。390 触控和 1440 两个登录会话交替 241 轮，五个接口 1205 次均 HTTP 200，始终同一服务进程、本人身份可读、无横向溢出。RSS 峰值 187850752 字节，文件描述符峰值 36。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/desktop/stable/auth.py",
+        "docs/validation/fayo-1151-evidence/desktop/stable/soak.py",
+        "docs/validation/fayo-1151-evidence/desktop/stable/verify.py",
+        "docs/validation/fayo-1151-evidence/desktop/stable/reads.jsonl",
+        "docs/validation/fayo-1151-evidence/desktop/stable/end.json",
+        "docs/validation/fayo-1151-evidence/desktop/stable/report.json",
+        "docs/validation/fayo-1151-evidence/desktop/stable/run.log.gz"
+      ],
+      "仍缺条件": "仍需真实网络负载、队列积压及释放、数据库和缓存、历史数据增长实证。",
+      "适用范围": "受测的是 a5aa7fcb 主机包。仅凭读通不证明选股、行情、对账或实机长稳。未取供应商数据，模拟账本响应含动态 ts，未按响应哈希判资金一致。",
+      "复核": [
+        "d=docs/validation/fayo-1151-evidence/desktop/stable && python3 -B \"$d/verify.py\" \"$d\"",
+        "在受测载荷上使用原 desktop/run 及 SCRIPT=stable/soak.py，需隔离网络、Chromium 和真实运行两小时。"
       ]
     },
     "SYS32": {
