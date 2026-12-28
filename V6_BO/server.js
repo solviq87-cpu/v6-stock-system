@@ -26088,6 +26088,12 @@ function reserveOwnerRecovery(code, purpose, req) {
   // The standalone desktop uses replica mode to block outbound delivery.
   // Only its local account can redeem the OS owner's one-use reset key.
   if (S.config?.pushRole === 'replica' || isReplica() || process.env.V6_WINDOWS_OWNER_RECOVERY) {
+    if (!windowsOwnerRecoveryRequest(req)) return false;
+  }
+  return require('./src/server/owner-recovery').reserve(ACCESS_FILE, accessSecret, purpose, code);
+}
+// Only offer local recovery where the existing one-use key may be redeemed.
+function windowsOwnerRecoveryRequest(req) {
     const upstream = S.config?.syncUpstream;
     const authority = '127.0.0.1:' + PORT;
     const headers = req?.headers || {};
@@ -26098,8 +26104,7 @@ function reserveOwnerRecovery(code, purpose, req) {
         req?.socket?.localAddress !== HOST || req.socket.remoteAddress !== HOST || req.socket.localPort !== Number(PORT) ||
         headers.host !== authority || Object.keys(headers).some(name => /^(?:forwarded$|x-forwarded-|x-real-ip$)/.test(name)) ||
         !sameOriginOk(req, {})) return false;
-  }
-  return require('./src/server/owner-recovery').reserve(ACCESS_FILE, accessSecret, purpose, code);
+    return true;
 }
 function invalidateSensitiveOtp() {
   privateOtp.clear();
@@ -26315,7 +26320,9 @@ function confirmDevice(req, res, raw, role, fp) {
   const purpose = 'new-device';
   const body = JSON.parse(raw || '{}');
   if (!feishuSecReady()) {
-    json(res, { ok: false, code: 'OTP_CHANNEL_UNAVAILABLE', purpose, error: '私密飞书绑定不可核验，请使用已授权设备或独立恢复凭据' });
+    json(res, { ok: false, code: 'OTP_CHANNEL_UNAVAILABLE', purpose,
+      ...(windowsOwnerRecoveryRequest(req) ? { recovery: 'windows-local' } : {}),
+      error: '私密飞书绑定不可核验，请使用已授权设备或独立恢复凭据' });
     return false;
   }
   if (consumeSensitiveOtp(req, body, purpose, fp)) return true;

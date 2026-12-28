@@ -922,8 +922,8 @@ function showGate(message='') {
  deviceOtp.element.hidden=true;
  const resetOtp=privateChallenge({api,purpose:'reset-password',signal});
  const emergencyKey=h('input',{type:'password',autocomplete:'off',maxlength:256});
- const emergency=h('details',{class:'fy-details'},h('summary',{},'应急恢复'),
-   note('无法使用原口令及私密飞书时，可使用部署管理员在私有终端签发的一次性找回凭证。'),
+ const recoveryHelp=note('无法使用原口令及私密飞书时，可使用部署管理员在私有终端签发的一次性找回凭证。');
+ const emergency=h('details',{class:'fy-details'},h('summary',{},'应急恢复'),recoveryHelp,
    field('一次性找回凭证',emergencyKey));
  emergency.addEventListener('toggle',()=>{if(!emergency.open)emergencyKey.value='';});
  let busy=false;
@@ -947,6 +947,17 @@ function showGate(message='') {
        if(error.body?.code==='OTP_REQUIRED'&&error.body?.purpose==='new-device'){
          deviceOtp.element.hidden=false;
          status.textContent='请完成本设备的私密飞书验证，再次提交登录。';
+       }else if(error.body?.code==='OTP_CHANNEL_UNAVAILABLE'&&error.body?.purpose==='new-device'&&
+                error.body?.recovery==='windows-local'&&location.protocol==='http:'&&location.hostname==='127.0.0.1'){
+         // The desktop still requires its own credential. Never retry the password or request a private message.
+         password.value=code.value='';
+         resetOtp.clear();resetOtp.element.hidden=true;
+         status.textContent='本机副本无法发送私密飞书验证码。请在本机完成应急恢复，重设本机口令并授权当前浏览器。';
+         recoveryHelp.replaceChildren('请在安装时使用的 Ubuntu 账户中进入应用目录（默认为 ~/.tian-shu-local/app），在交互终端运行 ',
+           h('code',{},'node scripts/issue-owner-recovery.js reset-password'),
+           '。一次性凭据只填写在下方，30 分钟内有效。此操作仅恢复本机账户。');
+         recovery.open=emergency.open=true;
+         emergencyKey.focus();
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
@@ -991,7 +1002,7 @@ function showGate(message='') {
    if(newPassword.value!==repeat.value)throw Error('两次输入的新口令不一致。');
    const recoveryCode=emergency.open?emergencyKey.value.trim():'';
    const resetToken=recoveryCode?'':resetOtp.take();
-   if(!resetToken&&!recoveryCode)throw Error('请先完成找回身份验证');
+   if(!resetToken&&!recoveryCode)throw Error(resetOtp.element.hidden?'请在应急恢复中填写一次性找回凭证。':'请先完成找回身份验证');
    emergencyKey.value='';
    const r=await api('/api/lock/reset-pwd',{method:'POST',body:{...(recoveryCode?{recoveryCode}:{resetToken}),newPassword:newPassword.value,fp,name:name.value},signal});
    if(!active())return;
