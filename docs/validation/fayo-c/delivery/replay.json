@@ -1,0 +1,63 @@
+{
+  "cost/replay": {
+    "report": "cost/wb122.json",
+    "archiveSha256": "edb18516ecb6e6d80c667a711062146d0aa841e1294d694a8a525b90dd7445f3",
+    "reproducedSha256": "3b96a319b2b3f95c31f677455ba96ccabcc7670b3767593a6d8ae88872a61fc7",
+    "changes": {
+      "fit": {
+        "previous": "ac35f72bd75aa10f525d69b86b97e97412fd151843a605a99700677fff3478ee",
+        "current": "1fc052ac98ead64bc17e5ae6cc174b060c1cd1b801611b9f222a17b8456644f6"
+      }
+    }
+  },
+  "shadow/monitor": {
+    "report": "shadow/monitor.json",
+    "archiveSha256": "118141be41edb973f7d8e431bad561ca8f7213e0ca39a58c19bbdf540b0a39a6",
+    "reproducedSha256": "9feb0ca2f4282b31dbef13a3a80026f57cb79a4f05b888a46d46c35503a85ed7",
+    "changes": {
+      "fit": {
+        "previous": "ac35f72bd75aa10f525d69b86b97e97412fd151843a605a99700677fff3478ee",
+        "current": "1fc052ac98ead64bc17e5ae6cc174b060c1cd1b801611b9f222a17b8456644f6"
+      }
+    }
+  },
+  "vertical/sumd": {
+    "report": "vertical/combined.json",
+    "archiveSha256": "6125ef5a21216db3966f4e9c7b010a61b0b44b242c071cc0867b041ad2a56cf9",
+    "reproducedSha256": "6125ef5a21216db3966f4e9c7b010a61b0b44b242c071cc0867b041ad2a56cf9",
+    "changes": {}
+  },
+  "catalog-strategy/review": {
+    "report": "catalog-strategy/review.json",
+    "archiveSha256": "193561aa077aec143953b5837a16473c47b7ac85380d0636979d2f69d9129004",
+    "reproducedSha256": "193561aa077aec143953b5837a16473c47b7ac85380d0636979d2f69d9129004",
+    "changes": {}
+  },
+  "catalog-factor/training": {
+    "report": "catalog-factor/training.json",
+    "archiveSha256": "1fcce251eee805e963a4dfdb7204593ca50cd26cd8322a64a5a5d0a6034cc75a",
+    "reproducedSha256": "1fcce251eee805e963a4dfdb7204593ca50cd26cd8322a64a5a5d0a6034cc75a",
+    "changes": {}
+  },
+  "catalog-factor/review": {
+    "report": "catalog-factor/menu.json",
+    "archiveSha256": "826a073ccbed92f4ba8f9ef643d6d4a00be70c28fd08f22557310c8f947f2680",
+    "reproducedSha256": "97d5ae3b71c39443bf8adc04a45dadf5767fb1bf01133cf77d77e17c52700c13",
+    "changes": {
+      "files/V6_BO/src/core/total-taskbook-closure-runtime.cjs": {
+        "previous": "db3cf07d33aad2b7cb87909416b69061552516d3b131848fa9fad164d6fcaca4",
+        "current": "bd67cb575bb284fd70b69bef60c44732b19b1d2a6baf911be5f0c63187c337a4"
+      },
+      "files/V6_BO/src/core/wb129-research-evidence.cjs": {
+        "previous": "8436763771ee205c0a63b49e9586458df0b6cfbaeedfba4cb8e72c35fba99118",
+        "current": "ce8ffb270f8f7b9118e2b015aa6788d948103ff8a3c0a1fa119224eae91b7679"
+      }
+    }
+  },
+  "trials/review": {
+    "report": "trials/after.json",
+    "archiveSha256": "3d420b0af6e79fff1c7fc38ce7b45bbdd2e0b77dd4c7fa0b6c9442e5e39d4eab",
+    "reproducedSha256": "3d420b0af6e79fff1c7fc38ce7b45bbdd2e0b77dd4c7fa0b6c9442e5e39d4eab",
+    "changes": {}
+  }
+}

@@ -10,7 +10,8 @@ def parse(name):
     cases, errors = Counter(), []
     for m in re.finditer(r'^(not ok|ok) (\d+) - ([^\n]+)\n(.*?)(?=^  \.\.\.$)',data,re.S|re.M):
         status,n,title,detail = m.groups()
-        assert int(n)==cases.total()+1
+        # File-only Node tests can emit the file index in place of the test index.
+        assert int(n)>0
         cases[title] += 1
         if status=='ok':
             continue
