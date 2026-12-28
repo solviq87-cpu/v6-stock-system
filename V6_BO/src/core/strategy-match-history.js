@@ -162,11 +162,19 @@ function triggers(out,{signalRoot,tradeDate,now}){
   const e=event.evidence,review=reviewProductionSignalEvidence(e);
   if(!review.integrity||!['recorded','partial'].includes(review.status)){out.gap();return;}
   const q=e.quote;
+  // Preserve the archived trigger and its conditions even when its quote is
+  // unusable. A use restriction alone does not withdraw a historical print.
+  const declarations=list(q.negativeEvidence);
+  const restricted=declarations.length>0&&declarations.every(k=>k==='use:canNotify'||k==='use:tradable');
+  const invalid=review.missingReasons.some(k=>k==='STALE_QUOTE'||k==='UNKNOWN_OR_INVALID_ORIGINAL_QUOTE'||
+    k==='CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE'&&!restricted);
+  if(invalid)out.gap();
   out.add('signal',{code:e.code,name:e.inputs?.metrics?.originalRecord?.name,at:e.triggerAt,
    window:e.recordKind==='trigger'?'盘中触发':'原始信号观察',strategyId:e.type,label:e.type,version:e.strategyVersion,
    conditions:conditions(e.conditions),risk:e.risk?.text,reference:event.archiveHash,sourceId:e.signalId,
-   quoteAt:q.quoteAt,receivedAt:q.receivedAt,source:q.quoteSource,quality:q.quoteFreshness,
-   state:review.status==='partial'?'部分依据缺失':'已封存',incomplete:review.status!=='recorded'});
+   quoteAt:q.quoteAt,receivedAt:q.receivedAt,source:q.quoteSource,quality:invalid?'原报价不可用':q.quoteFreshness,
+   state:invalid?'历史记录，报价无效或过期':restricted?'历史记录，用途受限':review.status==='partial'?'部分依据缺失':'已封存',
+   incomplete:invalid||review.status!=='recorded'});
  });
  if(result.available&&result.count)out.observe(result.count);
 }

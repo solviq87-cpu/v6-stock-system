@@ -177,6 +177,25 @@ test('frozen research candidates show original checks and original observation d
  assert.equal(hits[0].sourceId,run.research36.receiptHash);
  assert.deepEqual(hits[0].conditions.map(c=>c.id),raw[0].conditionIds);
 });
+test('an archived quote veto overrides a fresh label without erasing the trigger or conflating use permission',async t=>{
+ const {roots,read}=context(t),now=at(day,'10:12:00');
+ const E=require('../src/core/signal-evidence-chain'),J=require('../src/core/production-signal-journal');
+ const samples=[{canNotify:false},{tradable:false},{withdrawn:true},{receivedAt:now+1},{price:0},{quoteAt:now-15001}];
+ for(const [i,patch] of samples.entries()){
+  const e=E.createProductionSignalEvidence({code:String(600000+i),type:'资金流入',recordKind:'trigger',triggerAt:now,
+   strategyVersion:'v1',quote:{price:10,quoteAt:now-200,receivedAt:now,quoteSource:'tencent',quoteFreshness:'fresh',...patch},
+   conditions:[{id:'flow',label:'资金增量',value:1,threshold:0,operator:'>',source:'v1',updatedAt:now}]});
+  J.appendEvidence(roots.signalRoot,e,{clock:()=>now+1});
+ }
+ const page=await read(day),source=page.sources.find(r=>r.source==='signals');
+ assert.equal(page.totalSignals,6);assert.equal(source.status,'partial');assert.equal(source.gaps,4);
+ for(const row of page.items){
+  const s=row.signals[0];
+  assert.equal(s.conditions[0].value,1);assert.equal(s.incomplete,true);
+  if(+row.code<600002){assert.equal(s.quality,'fresh');assert.match(s.state,/受限/);}
+  else{assert.equal(s.quality,'原报价不可用');assert.match(s.state,/无效/);}
+ }
+});
 test('chronological trigger journals retain independent repeated events and stop on damage to a single file',async t=>{
  const {roots,read}=context(t);
  const E=require('../src/core/signal-evidence-chain'),J=require('../src/core/production-signal-journal');
