@@ -1,0 +1,169 @@
+{
+  "base": "80cf99bae2666cd19a5ec74e37ef661d989096f3",
+  "runId": 52286622539,
+  "remote": {
+    "tests": 19652,
+    "pass": 19643,
+    "fail": 9,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "c8d4a14e07a3878ffba8cb31282d6a1983ec30491ff353280ab2e28ec326161d"
+  },
+  "originalTestNames": [
+    "a final snapshot fsync failure preserves the old account and removes the temporary file",
+    "deployment seven fixed mutations are killed by real business assertions, never a deploy permit",
+    "SYS46 原命令跨年冻结、观察、日历到期、去重和两张卡的权限声明",
+    "SYS46 六股共同多出元旦或少一个开市日时，两个原命令均在归档前停止",
+    "SYS46 停牌和公司行动分别计数，不用零收益代填",
+    "SYS46 总数相同也要核实 T+60 分项，缺少计数凭据的旧档不得重跑或追认",
+    "failure before publishing the authoritative snapshot never exposes half a legacy fill",
+    "failed atomic snapshot publish preserves original evidence and cash",
+    "a new original validates history in a constant number of full passes, not once per historical event"
+  ],
+  "reviewed": "cf36dde223f00a183a194954ef191edd47f8e962",
+  "preRegression": {
+    "tests": 94,
+    "pass": 86,
+    "fail": 8,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "91c87614d67a9ffe4a088bd1a301eecc3affa571b75c1a3437677f8f97f5c640"
+  },
+  "scope": "本地 Node 22.23.4 隔离验证。保留原断言，重叠测试不累计；远端全量、实机和自然日另验。",
+  "dualVersion": {
+    "revision": "4e2bfe7dc",
+    "files": 34,
+    "tests": 269,
+    "pass": 269,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "400a932ae9a99cfa98e931c140960bdfc83e14043b29270d5f8f2caf24c37285"
+  },
+  "enlarged": {
+    "revision": "c5ff20920dea4987cf155d25cb893743132ed904",
+    "files": [
+      "tests/automatic-paper-commit-quote-time.test.js",
+      "tests/cloud-feishu-weekend-policy.test.js",
+      "tests/cloud-pushlog-log-privacy.test.js",
+      "tests/deployment-cli-idempotency-invariant.test.js",
+      "tests/deployment-cli-mutation-audit.test.js",
+      "tests/effective-risk-evidence.test.js",
+      "tests/factor-agent-http.test.js",
+      "tests/fayo-a-agent-failure-latch.test.js",
+      "tests/fayo-a-agent-integrity.test.js",
+      "tests/fayo-a-agent-recovery.test.js",
+      "tests/fayo-a-segmented-audit-integrity.test.js",
+      "tests/fayo-archive-transaction.test.js",
+      "tests/fayo-forward-clock-boundary.test.js",
+      "tests/fayo-forward-progress.test.js",
+      "tests/fayo-forward-provenance.test.js",
+      "tests/fayo-forward-publication-recovery.test.js",
+      "tests/fayo-forward-session-horizon.test.js",
+      "tests/feishu-archive-admission.test.js",
+      "tests/feishu-config-rollback.test.js",
+      "tests/feishu-dual-channel-integration.test.js",
+      "tests/feishu-otp-attempts-randomness.test.js",
+      "tests/feishu-otp-private-readiness.test.js",
+      "tests/feishu-principal-binding.test.js",
+      "tests/feishu-private-config-guard.test.js",
+      "tests/feishu-route-diagnostics.test.js",
+      "tests/feishu-self-test-history.test.js",
+      "tests/feishu-server-transport.test.js",
+      "tests/feishu-settings-browser-fixture.test.js",
+      "tests/feishu-signing-runtime.test.js",
+      "tests/feishu-transport-scheduler.test.js",
+      "tests/feishu-unknown-no-retry.test.js",
+      "tests/feishu-user-settings.test.js",
+      "tests/forward-daily-integration.test.js",
+      "tests/forward-horizon-sample-audit.test.js",
+      "tests/forward-rule-audit.test.js",
+      "tests/forward-signal-observer.test.js",
+      "tests/forward-tracking-http.test.js",
+      "tests/forward-tracking-store.test.js",
+      "tests/imported-risk-evidence.test.js",
+      "tests/learning-runtime-http.test.js",
+      "tests/learning-runtime-preflight.test.js",
+      "tests/legacy-authority-integration.test.js",
+      "tests/linked-rule-forward-audit.test.js",
+      "tests/model-forward-evaluation.test.js",
+      "tests/notification-delivery-view.test.js",
+      "tests/notify-review-loop.test.js",
+      "tests/paper-service-http.test.js",
+      "tests/phase4-loss-risk-evidence-integrity.test.js",
+      "tests/private-risk-feishu-delivery.test.js",
+      "tests/public-rule-forward-audit.test.js",
+      "tests/pushlog-archive-bounds.test.js",
+      "tests/pushlog-preservation-admission.test.js",
+      "tests/pushlog-startup-retention.test.js",
+      "tests/quality-rule-forward-audit.test.js",
+      "tests/rejection-audit-rotation.test.js",
+      "tests/research-agent-cutoff.test.js",
+      "tests/research-runner-walk-forward-v2.test.mjs",
+      "tests/risk-evidence-batch.test.js",
+      "tests/risk-evidence-import-cli.test.js",
+      "tests/risk-evidence-readiness.test.js",
+      "tests/risk-evidence-view.test.js",
+      "tests/sector-forward-source-causality.test.js",
+      "tests/sector-frozen-forward-prices.test.js",
+      "tests/sector-h5-walkforward-cost-audit.test.js",
+      "tests/sector-shadow-forward-observer.test.js",
+      "tests/sector-walkforward-evidence-integrity.test.js",
+      "tests/sector-walkforward-leakage-audit.test.js",
+      "tests/sector-walkforward-oos-audit.test.js",
+      "tests/sector-walkforward-oos-causality.test.js",
+      "tests/segmented-audit-scan.test.js",
+      "tests/shortline-stock-risk-evidence.test.js"
+    ],
+    "tests": 704,
+    "pass": 704,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "ea25257820a6040fc1a83cb99307ab13278cfbcd86a8616d2c030c3e6685a389"
+  },
+  "reservation": {
+    "before": 24,
+    "after": {
+      "isolatedCallbacks": true,
+      "externalNotifications": 0,
+      "controls": 48,
+      "contended": 32,
+      "failed": 0,
+      "failures": []
+    },
+    "probe": "fields/receipt_capacity.cjs"
+  },
+  "recovery": [
+    {
+      "rollback": "confirmed",
+      "verified": true,
+      "ordinaryDenials": 1,
+      "afterReopen": 0,
+      "afterSameEvent": 1,
+      "businessDenialsForStorageFault": 0,
+      "faultCodes": [
+        [
+          "PAPER_WRITE_FAILED"
+        ]
+      ]
+    },
+    {
+      "rollback": "failed",
+      "verified": true,
+      "ordinaryDenials": 1,
+      "afterReopen": 1,
+      "afterSameEvent": 1,
+      "businessDenialsForStorageFault": 0,
+      "faultCodes": [
+        [
+          "PAPER_WRITE_UNCERTAIN"
+        ]
+      ]
+    }
+  ]
+}
