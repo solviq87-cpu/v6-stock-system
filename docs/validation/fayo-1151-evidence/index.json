@@ -1216,6 +1216,24 @@
             "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
             "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
           ]
+        },
+        {
+          "原验收标准": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L11",
+          "修复提交": null,
+          "验证对象": "035a924881d98e8ffe1f620c79f0579d338f9ed3",
+          "实测": "原静态工具在 048a83f2 和当前输出逐字相同。97 项通过，2 项失败。工具仍找“仅编辑身份”和“身份已变化为只读”，当前单一所有者文案和身份失效说明不同。原本人、旧身份、资产簿修订号和双确认行为测试 19/19。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/md13-ui/audit.log.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/audit-before.log.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/owner.tap.gz"
+          ],
+          "仍缺条件": "旧提示原文与单一所有者口径须独立裁定，静态失败保留。",
+          "适用范围": "本次未改持仓逻辑、断言或正式签收。",
+          "复核": [
+            "node V6_BO/scripts/phoenix-tianshu-audit.mjs",
+            "cd V6_BO && node --test tests/phoenix-declaration-revision.test.mjs tests/owner-only-access-http.test.js tests/phoenix-live-readonly.test.js"
+          ]
         }
       ]
     },
@@ -4249,6 +4267,28 @@
             "FAYO_TEST_LISTING_ROOT=<私有三所名册目录> bash docs/validation/fayo-1151-evidence/sweep/run.sh",
             "bash docs/validation/fayo-1151-evidence/sweep/run.sh tests/em-request-budget.test.js tests/em-funds-unknown.test.js tests/market-consumer-contract.test.js tests/cloud-quote-consumption-integrity.test.js tests/batch-quote-publication.test.js"
           ]
+        },
+        {
+          "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "035a924881d98e8ffe1f620c79f0579d338f9ed3",
+          "验证对象": "035a924881d98e8ffe1f620c79f0579d338f9ed3",
+          "实测": "工作台首屏以采集计划显示全市场 10 分钟和重点股刷新上限 10 秒。原 90 秒为页面读取周期，仍在抽屉显示。指数过期另标。隔离 Chromium 390 和 1440 各 4 个受控状态，旧版首屏检查失败，新版均通过，指数缺失或超时不清除同批有效的基础扫描覆盖，批次失效与接口失败不沿用。关联 126/126，原时钟、缓存与 WB129 实时分项 24/24。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/md13-ui/before.json",
+            "docs/validation/fayo-1151-evidence/md13-ui/before.log.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/after.json",
+            "docs/validation/fayo-1151-evidence/md13-ui/browser.cjs",
+            "docs/validation/fayo-1151-evidence/md13-ui/browser.sh",
+            "docs/validation/fayo-1151-evidence/md13-ui/clocks.tap.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/related.tap.gz"
+          ],
+          "仍缺条件": "同轮自然交易日名册 10 分钟实际扫描、覆盖和原始字段完整性。",
+          "适用范围": "未改调度、真实 5–10 秒实测口径或 15 秒逐股门槛。受控回包只验显示逻辑。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/md13-ui/browser.sh /tmp/fayo-md13-local",
+            "cd V6_BO && node --test tests/{refresh-cadence-ssot,sw-cache-version}.test.js tests/wb129-realtime-gates.test.mjs"
+          ]
         }
       ]
     },
@@ -6386,6 +6426,28 @@
             "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js",
             "bash docs/validation/fayo-1151-evidence/scheduler-cross/run.sh V6_BO /tmp/fayo-linked",
             "cd V6_BO && node --test --test-concurrency=2 tests/{paper-original-quote-time,market-batch-evidence,quote-observation-view,market-source-cadence,hithink-candidate}.test.js tests/{market-layer-isolation,wb129-realtime-gates}.test.mjs"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "035a924881d98e8ffe1f620c79f0579d338f9ed3",
+          "验证对象": "035a924881d98e8ffe1f620c79f0579d338f9ed3",
+          "实测": "工作台首屏以采集计划显示全市场 10 分钟和重点股刷新上限 10 秒。原 90 秒为页面读取周期，仍在抽屉显示。指数过期另标。隔离 Chromium 390 和 1440 各 4 个受控状态，旧版首屏检查失败，新版均通过，指数缺失或超时不清除同批有效的基础扫描覆盖，批次失效与接口失败不沿用。关联 126/126，原时钟、缓存与 WB129 实时分项 24/24。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/md13-ui/before.json",
+            "docs/validation/fayo-1151-evidence/md13-ui/before.log.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/after.json",
+            "docs/validation/fayo-1151-evidence/md13-ui/browser.cjs",
+            "docs/validation/fayo-1151-evidence/md13-ui/browser.sh",
+            "docs/validation/fayo-1151-evidence/md13-ui/clocks.tap.gz",
+            "docs/validation/fayo-1151-evidence/md13-ui/related.tap.gz"
+          ],
+          "仍缺条件": "真实重点股的刷新间隔、每只原时间和需要实时判定的信号，前端回读不能证明源端时效。",
+          "适用范围": "未改调度、真实 5–10 秒实测口径或 15 秒逐股门槛。受控回包只验显示逻辑。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/md13-ui/browser.sh /tmp/fayo-md13-local",
+            "cd V6_BO && node --test tests/{refresh-cadence-ssot,sw-cache-version}.test.js tests/wb129-realtime-gates.test.mjs"
           ]
         }
       ]
