@@ -122,3 +122,52 @@ test('C20 revoked and late signal quotes cannot add trial days or backfill the f
   }
  }
 });
+
+test('C20 FN011 STR08 bind the original trade date and decision clocks at each system receipt',()=>{
+ const run=original[0].data;
+ for(const patch of [{date:original[1].data.tradeDate},{tradeDate:original[1].data.tradeDate},
+  {decisionAt:run.asOf+1},{asOf:run.asOf+1},{decisionAt:'invalid'},{status:'unknown'}]){
+  for(const layer of ['self','sourceReceipt','feed','quality']){
+   const events=structuredClone(original),s=events[0].data.systems[0];
+   Object.assign(s,layer==='self'?patch:{[layer]:patch});
+   const attempts=scorecards(events,scope).attempts.filter(x=>x.runId===events[0].hash&&x.horizon===5);
+   const own=attempts.find(x=>x.system==='fourteen');
+   assert.equal(own.status,'unknown',layer+JSON.stringify(patch));assert.equal(own.netReturnPct,null);
+   assert.equal(attempts.find(x=>x.system==='gpt').status,'paper-estimate');
+   const c=comparison(events);assert.equal(c.commonSamples,0);assert.equal(c.denominator.reconciled,true);
+  }
+  const direct=rows(original).filter(x=>x.horizon===5);
+  Object.assign(direct[0],{sourceReceipt:patch});
+  assert.equal(strategyCompetition(direct,scope).commonSamples,0);
+ }
+ const valid=structuredClone(original);
+ Object.assign(valid[0].data.systems[0],{date:run.tradeDate,asOf:run.asOf,decisionAt:run.asOf,
+  sourceReceipt:{tradeDate:run.tradeDate,asOf:run.asOf-1}});
+ assert.equal(comparison(valid).commonSamples,1);
+});
+test('C20 FN011 STR08 contradictory members in a single receipt never win by position or later correction',()=>{
+ for(const patch of [{verdict:'fail'},{revoked:true},{sourceReceipt:{withdrawn:true}},{firstKnownAt:at(70)+1}]){
+  for(const order of ['before','after']){
+   const first=structuredClone(original[0].data);
+   const duplicate={...first.systems[0],...patch};
+   if(order==='before')first.systems.unshift(duplicate);else first.systems.push(duplicate);
+   const bad=event(first),late=event(original[0].data,3,at(70)+1);
+   for(const events of [[bad,original[1]],[late,original[1],bad]]){
+    const scores=scorecards(events,scope);
+    const affected=scores.attempts.filter(x=>x.symbol===first.symbol&&x.signalDate===first.tradeDate&&x.system==='fourteen');
+    assert.equal(affected.length,4);
+    assert.ok(affected.every(a=>a.status==='unknown'&&a.netReturnPct===null&&a.runId===bad.hash),JSON.stringify(patch)+order);
+    const disputed=rows(events).filter(x=>x.system==='fourteen'&&x.signalDate===first.tradeDate&&x.horizon===5);
+    assert.equal(disputed.length,1);assert.equal(disputed[0].identityConflict,true);
+    assert.equal(disputed[0].status,'unknown');assert.equal(disputed[0].netReturnPct,null);
+    assert.equal(comparison(events).commonSamples,0);
+   }
+   const revised=event(first,4,at(70)+2),positive=[revised,...original];
+   assert.equal(comparison(positive).commonSamples,1);
+   assert.equal(scorecards(positive,scope).attempts.filter(x=>x.horizon===5&&x.system==='fourteen'&&x.status==='paper-estimate').length,1);
+  }
+ }
+ const same=structuredClone(original);
+ same[0].data.systems.push(structuredClone(same[0].data.systems[0]));
+ assert.equal(comparison(same).commonSamples,1);
+});

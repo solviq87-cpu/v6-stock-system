@@ -176,7 +176,7 @@ function validatedRegimeEvidence(evidence, { regime, tradeDate, signalAt, asOf }
       (regime === 'unknown'
         ? evidence.status === 'unknown' && evidence.shanghaiChangePct === null
         : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate &&
-          decisionReceiptUsable(evidence, evidence.indexCode, evidence.frozenAt));
+          decisionReceiptUsable(evidence, evidence.indexCode, evidence.frozenAt, tradeDate));
     if (!ok) throw Error('regime evidence');
     return { ...evidence };
   } catch {
@@ -268,7 +268,7 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
         !['eastmoney', 'tencent', 'native-replay'].includes(r.provider) || r.priceBasis !== 'unadjusted' || !validIdentityLabel(r.version, 256) ||
         !validIdentityLabel(r.regime, 80) || !fingerprint(r.costFingerprint) || !fingerprint(r.scopeFingerprint) ||
         !stamp(r.signalAt) || !stamp(archivedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > archivedAt ||
-        !decisionReceiptUsable(signalReceipt, r.symbol, r.signalAt) ||
+        !decisionReceiptUsable(signalReceipt, r.symbol, r.signalAt, r.signalDate) ||
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
       if (key !== null) malformedMembers.add(key);
@@ -377,7 +377,10 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   }
   // Use the existing scorecard's next-open, status, corporate-action and price-limit gates.
   // This projection asks what the candidate exposure would return; it does not alter the signal.
-  const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s => ({ ...s, verdict: 'pass' })) } }));
+  // Keep the original member in the temporary projection. Counterfactual
+  // pass must not erase disagreement between two original verdicts.
+  const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s =>
+    ({ ...s, originalSystem: s, verdict: 'pass' })) } }));
   const card = scorecards(projected, { asOf, ...fee });
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
