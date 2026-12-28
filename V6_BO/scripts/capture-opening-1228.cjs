@@ -8,7 +8,13 @@ const {QUOTE_NOTIFY_MAX_AGE_MS} = require('../src/core/quote-observation-view');
 const {auctionSourceRows} = require('../src/core/auction-source-rows');
 const {openingPrint} = require('../src/research/auction-display');
 const {requestResearchBytes} = require('../src/core/research-curl-bytes');
-const day = '2026-12-28', codes = ['600000','000001'];
+const dayArg = process.argv.indexOf('--day');
+const day = dayArg < 0 ? '2026-12-28' : process.argv[dayArg+1];
+if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+    !require('../src/core/a-share-calendar').isAShareCalendarDate(day)) {
+  throw Error('opening target must be an explicit valid YYYY-MM-DD market date');
+}
+const codes = ['600000','000001'];
 const cutoff = Date.parse(day+'T09:25:00+08:00'), start = cutoff-600000, end = cutoff+300000;
 
 function receipt(source, bytes, receivedAt) {

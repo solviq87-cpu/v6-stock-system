@@ -18,6 +18,42 @@ at, day = capture['at'], capture['DAY']
 
 
 class Opening(unittest.TestCase):
+    def test_explicit_session_date_drives_market_clock(self):
+        next_day='2026-12-29'
+        self.assertEqual(at(9,25,next_day).isoformat(),'2026-12-29T09:25:00+08:00')
+        with patch.object(capture['time'],'time',return_value=at(9,13,next_day).timestamp()):
+            self.assertEqual(capture['preflight_seconds'](True,300,next_day),60)
+
+    def test_explicit_session_date_reaches_continuous_runner(self):
+        next_day='2026-12-29'
+        calls=[]
+        def run(block,date,work,*args):
+            calls.append((block,date,*args))
+            report=Path(work)/date/block/'report.json'
+            report.parent.mkdir()
+            report.write_text(json.dumps({'unverified':[]}))
+        with tempfile.TemporaryDirectory() as w, \
+                patch.object(capture['time'],'time',return_value=at(9,31,next_day).timestamp()), \
+                patch.dict(capture['main'].__globals__,
+                           permitted_sources=lambda:capture['QUOTES'],
+                           ensure_version=Mock()):
+            dest=Path(w)/next_day
+            dest.mkdir()
+            self.assertTrue(capture['capture_continuous'](
+                {'run':run},Path(w),dest,'branch','sha',Mock(),next_day))
+        self.assertEqual(calls[0][:2],('am',next_day))
+        self.assertEqual(calls[0][3:5],(at(9,30,next_day),at(9,45,next_day)))
+
+    def test_live_run_rejects_a_different_calendar_day_before_touching_state(self):
+        with tempfile.TemporaryDirectory() as w, patch.object(sys,'argv',
+                ['capture',str(Path(w)/'archive'),'--live','--day','2026-12-29']), \
+                patch.object(subprocess,'check_output') as command:
+            with self.assertRaises(SystemExit) as error:
+                capture['main']()
+            self.assertEqual(error.exception.code,2)
+            command.assert_not_called()
+            self.assertFalse((Path(w)/'archive').exists())
+
     def test_preflight_never_overruns_auction(self):
         with patch.object(capture['time'], 'time', return_value=at(9,13).timestamp()):
             self.assertEqual(capture['preflight_seconds'](True,300),60)
@@ -110,8 +146,10 @@ class Opening(unittest.TestCase):
             capture['capture_auction'](Path(w),'branch','sha',call,Mock())
             sleep.assert_called_once_with(3)
             self.assertEqual(call.call_count,2)
-            self.assertEqual(call.call_args_list[0].args[1][-1],'opening.jsonl')
-            self.assertRegex(call.call_args_list[1].args[1][-1],r'^opening-\d{19}\.jsonl$')
+            self.assertEqual(call.call_args_list[0].args[1][2],'opening.jsonl')
+            self.assertEqual(call.call_args_list[0].args[1][-1],day)
+            self.assertRegex(call.call_args_list[1].args[1][2],r'^opening-\d{19}\.jsonl$')
+            self.assertEqual(call.call_args_list[1].args[1][-1],day)
 
     def test_socket_failure_does_not_claim_or_duplicate_continuous_session(self):
         import socket
@@ -163,7 +201,8 @@ class Opening(unittest.TestCase):
                 capture['main']()
             self.assertEqual(original.read_bytes(),b'partial')
             run.assert_called_once()
-            self.assertRegex(run.call_args.args[0][-1],r'^opening-\d{19}\.jsonl$')
+            self.assertRegex(run.call_args.args[0][2],r'^opening-\d{19}\.jsonl$')
+            self.assertEqual(run.call_args.args[0][-1],day)
             self.assertTrue(run.call_args.kwargs['pass_fds'])
 
 
