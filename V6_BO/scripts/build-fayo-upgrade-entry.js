@@ -30,9 +30,17 @@ try {
         [IO.File]::WriteAllBytes((Join-Path $work $asset.name), $bytes)
     }
     $wsl = (Get-Command wsl.exe -ErrorAction Stop).Source
-    $linuxPath = & $wsl --distribution Ubuntu-24.04 --exec wslpath -a -u (Join-Path $work 'bootstrap.sh')
-    if ($LASTEXITCODE -ne 0 -or @($linuxPath).Count -ne 1 -or ([string]$linuxPath) -notmatch '^/') { throw '未能连接 Ubuntu-24.04，没有新建或覆盖安装。' }
-    & $wsl --distribution Ubuntu-24.04 --exec bash ([string]$linuxPath).Trim()
+    $distribution = 'Ubuntu-24.04'
+    if ($env:LOCALAPPDATA -and '${installationName}' -ceq '.tian-shu-local') {
+        $saved = Join-Path $env:LOCALAPPDATA 'TianShuV6/WSLDistribution.txt'
+        if (Test-Path -LiteralPath $saved) {
+            $distribution = ([IO.File]::ReadAllText($saved)).Trim()
+            if ($distribution -notin @('Ubuntu-24.04','Ubuntu')) { throw 'Ubuntu 安装位置记录无效，拒绝操作其他账户。' }
+        }
+    }
+    $linuxPath = & $wsl --distribution $distribution --exec wslpath -a -u (Join-Path $work 'bootstrap.sh')
+    if ($LASTEXITCODE -ne 0 -or @($linuxPath).Count -ne 1 -or ([string]$linuxPath) -notmatch '^/') { throw '未能连接已选择的 Ubuntu，没有新建或覆盖安装。' }
+    & $wsl --distribution $distribution --exec bash ([string]$linuxPath).Trim()
     if ($LASTEXITCODE -ne 0) { throw '升级未完成，请保留窗口最后的结果，不要手动覆盖原目录。' }
     $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/' -TimeoutSec 10
     if ($response.StatusCode -ne 200 -or $response.Content -notmatch 'fayo-root') { throw '后台已返回结果，但 Windows 尚未连通新页面，安装与备份已保留。' }

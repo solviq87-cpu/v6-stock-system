@@ -24,7 +24,7 @@ wsl --install -d Ubuntu-24.04
 
 ```sh
 sudo apt-get update
-sudo apt-get install python3 python3-venv curl util-linux ca-certificates
+sudo apt-get install python3 python3-venv curl util-linux ca-certificates tar xz-utils
 ```
 
 另需 Linux 版 Node 22.6 或以上（本项目验证使用 Node 22.23.5）。已有版本可直接使用；没有时，在解压包所在的 Ubuntu 目录显式运行：
@@ -77,6 +77,8 @@ Status、Start 或 Stop 返回 `process-inspection-failed` 时，表示暂时无
 依赖和所有私有状态都留在 WSL Linux 主目录中，不放到 `/mnt/c` 共享目录。不要将整个运行目录上传 Git、聊天或公开网盘。不要只备份 `app/data`：登录、配置、模拟盘和历史还位于应用根目录等位置。**已有安装不能重新 Initialize，也不能通过 git pull 覆盖 app**；新版独立 updater 的操作见下文。账户迁移与主写者切换仍需独立核对。
 
 ## 2.1 检查更新、暂停与只读审计
+
+应用更新需要同一 Ubuntu 中的 Git、Node.js 和 npm。先运行 `git --version`，缺少时可从 Ubuntu 官方软件源安装 `git`。本包安装的私有 Node 自带 npm，更新器仅在隔离验证目录使用它。若使用已有 Node，请确认同一环境能运行 `npm --version`。离线 Node 安装包只解决运行时依赖，更新仍需访问已获准的源码、CI 和锁定依赖来源。
 
 启动器菜单的「Check GitHub update」默认只检查，不停止或替换当前服务。PowerShell 支持：
 

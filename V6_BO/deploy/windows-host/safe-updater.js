@@ -226,6 +226,12 @@ async function prepareCandidate(candidate, work, deps = {}) {
   const app = path.join(source, 'V6_BO');
   const testHome = path.join(work, 'synthetic-home'); fs.mkdirSync(testHome, { mode: 0o700 });
   const testEnv = { PATH: process.env.PATH, HOME: testHome, LANG: 'C.UTF-8', TZ: 'Asia/Shanghai', V6_TEST_CONCURRENCY: '2', OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1', ...(process.env.V6_MODEL_PYTHON ? { V6_MODEL_PYTHON: process.env.V6_MODEL_PYTHON } : {}) };
+  // install-node.sh links only node. Use that same private distribution's npm
+  // in the disposable build, without changing the system PATH or the live app.
+  const managedBin = process.env.HOME && path.join(process.env.HOME, '.local/share/tian-shu-node', 'node-' + process.version + '-linux-' + process.arch, 'bin');
+  if (managedBin && process.execPath === path.join(managedBin, 'node')) {
+    testEnv.PATH = [managedBin, testEnv.PATH].filter(Boolean).join(path.delimiter);
+  }
   // A clean worktree lacks the local compiler required by run-full-regression.sh.
   // Match CI's lockfile-only install. Never install into the running application.
   run('npm', ['ci', '--omit=optional', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: app, env: testEnv, errorCode: 'candidate-dependencies-failed' });

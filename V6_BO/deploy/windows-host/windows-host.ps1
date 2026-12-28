@@ -76,6 +76,15 @@ function Test-WindowsEndpoint {
 
 try {
     if ($env:OS -ne 'Windows_NT') { throw 'Run this entrypoint on Windows; Linux users can run the shell entrypoints directly.' }
+
+    # Match the original desktop selector. Explicit and custom targets keep their own location.
+    if ($env:LOCALAPPDATA -and -not $InstallationHome -and -not $PSBoundParameters.ContainsKey('Distribution')) {
+        $saved = Join-Path $env:LOCALAPPDATA 'TianShuV6/WSLDistribution.txt'
+        if (Test-Path -LiteralPath $saved) {
+            $Distribution = ([IO.File]::ReadAllText($saved)).Trim()
+            if ($Distribution -notin @('Ubuntu-24.04','Ubuntu')) { throw 'Invalid saved Ubuntu target. No action performed.' }
+        }
+    }
     if ($Action -eq 'Menu') {
         Write-Host 'Tian Shu local host (WSL Ubuntu, no paid server)'
         Write-Host '1 Initialize a NEW private installation'
