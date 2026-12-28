@@ -27,7 +27,9 @@ function snapshotInputs(codes,klines,receipts,research){
   if(require('../core/kline-source-continuity').dailyKlineMetadataValid(k,{expectedBasis:'unadjusted'})){
    try{validateLedgerMetadata(k);}catch{return {code,invalid:true};}
   }
-  if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
+  const received=k.receivedAt??k.observedAt;
+  if(!dailyEvidenceAvailable(k,received)||
+     !require('../core/historical-market-receipt').historicalReceiptOK(k,received))return {code,invalid:true};
   const snapshot={};
   for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','amountUnit','amountMethod','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',
    'originalArchive','observationHash','complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];

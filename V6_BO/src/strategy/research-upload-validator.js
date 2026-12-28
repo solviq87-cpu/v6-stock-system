@@ -4,6 +4,7 @@ const {visibleCloseFactors,assertAligned,openingLimitError}=require('./historica
 const {barOwnersMatch}=require('./kline-bar-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {firstDailyObservation}=require('../core/kline-source-continuity');
+const {historicalReceiptOK,historicalSeriesOK}=require('../core/historical-market-receipt');
 const codeOk=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 function validDate(d){if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
@@ -32,6 +33,8 @@ function validateUpload(b,{maxStocks=100,maxBars=500,now=Date.now()}={}){
    if(dated!==null&&dated!==hasDate)return 'K线日期字段必须全有或全无';dated=hasDate;
    if(hasDate){if(!validDate(x.date)||prevDate!==null&&x.date<=prevDate)return '历史K线日期无效、重复或倒序';prevDate=x.date;}
   }
+  if(!historicalReceiptOK(b,Math.min(s.feed.timestamp,now),{simulated:s.feed.source==='simulated'})||
+     !historicalSeriesOK(s,s.bars.length-1,now,{upload:true}))return '历史K线原始凭据已失效或首次可知时间冲突';
   // HTTP uploads do not pass through either cache adapter. Gate their dated
   // last bar too, so a provisional intraday bar cannot reach scan/backtest.
   // Undated historical fixtures remain supported, but are not authenticated.

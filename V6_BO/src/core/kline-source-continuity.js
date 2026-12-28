@@ -135,6 +135,7 @@ function dailyKlineMetadataValid(snapshot,{expectedBasis=null,rows=snapshot?.row
   return true;
 }
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {historicalReceiptOK}=require('./historical-market-receipt');
 // A tail may still be forming. Availability and withdrawal, however, apply
 // to the entire source snapshot, including a page sliced before that tail.
 function dailyEvidenceAvailable(row,cutoff){
@@ -191,7 +192,7 @@ function dailyKlineResearchEvidenceValid(snapshot,{rows=snapshot?.rows,observedA
      !safeClock(observedAt)||!safeClock(now)||observedAt>now)return false;
   const entries=[[snapshot,rows.at(-1)?.date],...rows.map(row=>[row,row?.date])];
   for(const [row,date] of entries){
-    if(!dailyEvidenceAvailable(row,observedAt)||!validDate(date)||
+    if(!dailyEvidenceAvailable(row,observedAt)||!historicalReceiptOK(row,observedAt,{bar:row!==snapshot})||!validDate(date)||
        row!==snapshot&&firstDailyObservation(row,observedAt)==='invalid')return false;
     if(['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true))return false;
     for(const key of ['observedAt','receivedAt']){
