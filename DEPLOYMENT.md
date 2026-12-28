@@ -1,3 +1,7 @@
+## 2026-12-28 · #1151 同花顺候选观察及 Windows 凭据隔离
+
+继承 77a4b966 和 78ccef34。仅在原行情调度、原 ths 请求治理与仅所有者可读的 GET /api/system/readiness 下接入候选。未开启采集，未修改策略、行情正式准入或生产配置。对照说明见 [授权与回退](docs/validation/hithink-candidate-1228.md)。发布前须在同一候选核实完整 CI、授权和设备。没有实时报价证明时不得把诊断结果当入选依据。
+
 ## 2026-12-28 · 盘中只读核验与缺数提示（隔离待集成）
 基线 77a4b9669b818938aa6a99498c95d13647137a58。北交所名册范围校验失败时保留原有拒收，日志仅增加固定错误名。量化未收到任何行且未完成评估时，展示接收与评估数量，保留未知命中、原鉴权及策略条件。同步原缓存生成器输出。未接触生产、无通知。
 离线复核运行 python3 -m unittest discover -s V6_BO/tests -p test_capture_opening_1228.py。在 V6_BO 运行 node --test tests/quant-scan-coverage-http.test.js tests/quant-picks-eod-freeze.test.js tests/sw-cache-version.test.js。隔离工作台仅启用回环，核对新建所有者原始量化 GET/POST 在无行情时 count=null、zeroHitsVerified=false，1440 与 390 宽度均显示未收到行情。没有实时报价、真机或生产数据库验收结论。该变更不修改数据文件或权限。回退时只在干净的隔离副本逆向应用本次差异并核对基线树，保留原业务记录和全部私有凭据。

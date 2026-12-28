@@ -21315,6 +21315,13 @@ function aggregateSectorFlowFromStocks() {
 
 // ---------------- 5. 定时任务 ----------------
 const readMarketSource = require('./src/core/market-source-cadence').createMarketSourceCadence();
+// An opt-in observation shares the existing scheduler and market-source cache.
+// Its receipts are owner diagnostics only, never a write to S.stocks.
+const hithinkCandidate=process.env.FAYO_HITHINK_BUDGET_FILE && process.env.FAYO_HITHINK_CODES
+  ? require('./src/core/hithink-candidate').createHithinkCandidate({
+      cadence:readMarketSource,session:marketDisplaySession,stocks:()=>S.stocks||[],
+      primary:()=>!isReplica()&&researchPrimary()&&centerEvidenceEnabled()
+    }) : null;
 async function refreshLimitReviewEvidence(expectedDate) {
   const {RETRY_MS,reviewSourceSession,limitReviewVerificationDue}=require('./src/core/limit-review-verification');
   const {normalizeDay}=require('./src/core/limit-reason-evidence');
@@ -25317,7 +25324,10 @@ const _httpBootstrap = createDashboardServer({
       };
       readSessionIndices();
       tracedInterval('session-index',readSessionIndices,5000).unref();
-      tracedInterval('decision-cross-check',_scheduleTrace.contain(null,()=>sampleDecisionCrossChecks()),30000).unref();
+      tracedInterval('decision-cross-check',_scheduleTrace.contain(null,()=>{
+        if(hithinkCandidate)void hithinkCandidate.tick();
+        return sampleDecisionCrossChecks();
+      }),30000).unref();
       tracedInterval('paper-conditions',_scheduleTrace.contain(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮'),()=>runPaperConditionalOrders()),5000).unref();
       tracedInterval('daily-pick-review',_scheduleTrace.contain(()=>console.error('[daily-pick] 冻结或回验未完成，保留原档案'),()=>dailyPickRuntime().tick()),15000).unref();
       tracedInterval('decision-background',_scheduleTrace.contain(()=>console.error('[decision-research] 采集未完成，原证据保留'),()=>decisionBackground().tick()),60000).unref();
@@ -30296,6 +30306,8 @@ function handle(req, res, u, body) {
     try{
       const report=systemReadinessFor();
       const result=u.searchParams.has('view')?require('./src/server/card-coverage').runtimeCoverage(report):report;
+      if(!u.searchParams.has('view')&&hithinkCandidate)
+        return json(res,{ok:true,result,hithinkCandidate:hithinkCandidate.snapshot()},req);
       return json(res,{ok:true,result},req);
     }catch{
       res.writeHead(503,{'Content-Type':'application/json; charset=utf-8'});

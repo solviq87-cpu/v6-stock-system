@@ -110,4 +110,4 @@ async function fetchHithinkHistory({symbol,historyDays=30}={},{
    researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
  }finally{clearTimeout(timer);ctrl.abort();}
 }
-module.exports={fetchHithinkHistory,requestFor,parseHistory,SOURCE};
+module.exports={fetchHithinkHistory,requestFor,parseHistory,SOURCE,identity,boundedBody,retryHeadersForDaily};

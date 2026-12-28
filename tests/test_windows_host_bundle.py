@@ -127,6 +127,23 @@ class HostBundle(unittest.TestCase):
         self.assertEqual(result['sourceSha'], self.sha)
         self.assertFalse(result['productionDeployed'])
 
+    def test_user_provider_credential_is_never_included_in_payload(self):
+        # Simulate accidental check-in, including a case variant on Windows.
+        for name in ('config/hithink-finance/credentials.env', 'public/Credentials.ENV', 'src/credentials.env.bak'):
+            self.put(name, 'PRIVATE-PROVIDER-FIXTURE')
+        self.put('scripts/configure-hithink-key.py', '# installer helper')
+        self.build(sha=self.commit())
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertIn('tian-shu-windows-host/payload/scripts/configure-hithink-key.py', archive.namelist())
+            self.assertFalse(any(b'PRIVATE-PROVIDER-FIXTURE' in archive.read(n) for n in archive.namelist()))
+            self.assertFalse(any('credentials.env' in n.lower() for n in archive.namelist()))
+
+    def test_credentials_cannot_be_smuggled_as_a_json_control_backup(self):
+        self.put('deploy/windows-host/credentials.env.json', 'PRIVATE-PROVIDER-FIXTURE')
+        with self.assertRaisesRegex(ValueError, 'invalid-control-file'):
+            self.build(sha=self.commit())
+        self.assertFalse(self.output.exists())
+
     def test_manifest_matches_every_payload_byte(self):
         self.build(ci_url='https://github.com/solviq87-cpu/v6-stock-system/actions/runs/123')
         with zipfile.ZipFile(self.output) as archive:

@@ -22,6 +22,7 @@ PRIVATE_FILES = {'config.json', 'access.json', 'holdings.json', 'paper.json', 'p
                  'stats.json', 'changes_state.json', '.holdings_ops.json'}
 SUFFIXES = {'.sh', '.js', '.ps1', '.cmd', '.md', '.json'}
 CONTROL_DIR = 'deploy/windows-host'
+ENV_FILE = re.compile(r'\.env(?:\.|$)', re.I)
 SHA = re.compile(r'[a-f0-9]{40}')
 CI = re.compile(r'https://github\.com/solviq87-cpu/v6-stock-system/actions/runs/[0-9]+')
 
@@ -38,6 +39,10 @@ def safe_path(value):
 def selected(value):
     p = safe_path(value)
     if any(part.casefold() in PRIVATE_PARTS for part in p.parts) or p.name.casefold() in PRIVATE_FILES:
+        return False
+    # User-level credential files (including credentials.env backups) must
+    # stay outside the Windows archive even if committed under a source root.
+    if ENV_FILE.search(p.name):
         return False
     if p.name.startswith(('.env', '.config.json-', '.access.json-', 'config.json.', 'access.json.')) or p.suffix.lower() in {'.pem', '.key', '.pfx', '.p12', '.zip'}:
         return False
@@ -255,7 +260,7 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
                 continue
             if name.startswith(CONTROL_DIR + '/'):
                 control = name[len(CONTROL_DIR) + 1:]
-                if ('/' in control or not entry.isfile() or
+                if ('/' in control or ENV_FILE.search(control) or not entry.isfile() or
                         PurePosixPath(control).suffix not in SUFFIXES or entry.size > 256 * 1024):
                     raise ValueError('invalid-control-file')
                 data = source.extractfile(entry).read()
