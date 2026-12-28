@@ -62,4 +62,8 @@ for(let i=0;i<completedMinutes;i++){
 console.log(JSON.stringify({base:meta.base,bundle:meta.bundle,indexHash:headBefore,archiveEventCount:scan.total,
   readLimit:limits.maxScanEvents,archiveReadBytes:scan.bytesRead,elapsed:last.elapsed,healthCategories:healthKeys.size,
   totals,phases,completedMinutes,healthReleasesPerMinute:histogram,all:sliceStats(0,last.i),
-  ...(resumed?{pagesClosed:sliceStats(meta.closeAt,meta.reopenAt)}:{})},null,2));
+  // The reopening sample includes two browser navigations. Do not count
+  // their network and I/O work as activity during the quiet interval.
+  ...(resumed?{closedScheduleSeconds:Math.round((resumed-closed)/1000),
+    fullyClosedSamples:sliceStats(meta.closeAt,meta.reopenAt-1),
+    reopeningSample:sliceStats(meta.reopenAt-1,meta.reopenAt)}:{})},null,2));
