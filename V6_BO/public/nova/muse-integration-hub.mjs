@@ -499,9 +499,6 @@ export function createP1bBackend10HubBackend(config={}){
 const b10Obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const b10RouteTable=p=>b10Obj(p)&&Object.keys(p).length>0
  &&Object.keys(p).every(k=>k.startsWith('/api/'));
-const b10Code6=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const b10Day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
-const b10Fin=v=>typeof v==='number'&&Number.isFinite(v);
 // 路由表供数翻译：seed 经同一单实例 dispatch（供数 ctx 仅用于
 // R01/R02 seed-origin 把服务端回包灌入原中心/原雷达，读回仍用
 // 调用方 ctx 与身份层级判定）；返回 {payload,supply}。

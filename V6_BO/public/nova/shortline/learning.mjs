@@ -17,7 +17,6 @@ const asDate = x => String(x || '').slice(0,10);
 const unique = xs => [...new Set(xs.filter(Boolean))];
 const words = x => unique((Array.isArray(x) ? x : String(x || '').split(/[,，、\n]/)).map(t => String(t).trim().slice(0,100))).slice(0,64);
 const id = prefix => prefix + '-' + crypto.randomUUID();
-const avg = xs => xs.length ? xs.reduce((a,b) => a+b,0)/xs.length : null;
 const lastVersion = state => [...(state.versions || [])].reverse().find(v => v.approvedAt && v.weights&&(state.scope==='demo'||v.sampleScope!=='demo')) || null;
 function required(s,label,max=200) {
   const v = String(s ?? '').trim();

@@ -5,7 +5,6 @@ export const miss=r=>({value:null,kind:'missing',reason:r});
 import {isSensitiveKey,redactText,stripSensitive,isSensitiveScalar} from './muse-wiring-sensitive.mjs';
 import {normalizeRole} from './muse-wiring-permissions.mjs';
 import {payloadRejection,isTruthyFlag,simulatedMarker} from './muse-wiring-state.mjs';
-const SENSITIVE={test:k=>isSensitiveKey(k)};
 
 // 权限仅认已核验的唯一所有者，未知角色默认拒绝
 export function rolePermission(role,action){

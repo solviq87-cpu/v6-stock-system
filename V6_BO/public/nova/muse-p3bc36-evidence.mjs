@@ -193,7 +193,6 @@ export const P3BC36_COUNTEREXAMPLES = Object.freeze({
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
-const uniq = a => new Set(a).size === a.length;
 
 // 确定性指纹（cyrb53，非安全哈希）：仅供证据包内容对账，防串版/悄改。
 function fingerprint(text) {
