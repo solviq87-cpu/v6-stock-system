@@ -15,7 +15,7 @@ function watchMoveHistory(snapshot,rows){
  const original=snapshot.rows,n=original.length;
  const first=original.indexOf(rows[0],Math.max(0,n-4));
  const fields=Object.keys(snapshot),values=fields.map(key=>snapshot[key]);
- const unchanged=watchQuoteBatch([...rows,snapshot.quality,snapshot.feed]);
+ const unchanged=watchQuoteBatch([...rows,snapshot.quality,snapshot.feed,snapshot.sourceReceipt]);
  return ()=>first>=0&&original.length===n&&Object.keys(snapshot).length===fields.length&&
    fields.every((key,i)=>Object.hasOwn(snapshot,key)&&Object.is(snapshot[key],values[i]))&&
    rows.every((row,i)=>original[first+i]===row)&&unchanged();

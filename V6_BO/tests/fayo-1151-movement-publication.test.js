@@ -15,6 +15,7 @@ function fixture(patch={}){
   tradeDate:days[3],volume:100,volumeUnit:'lots',canNotify:true,canTrade:true,...patch};
  const k={code:q.code,src:'tx',adjust:'qfq',frequency:'1d',receivedAt:now-360000,
   rows:days.slice(0,3).map(date=>({date,open:10,high:11,low:9,close:10,volume:500}))};
+ k.sourceReceipt={quality:{revoked:false}};
  const S={stocks:[q],stocksAt:publishedAt,stocksVersion:'a'.repeat(64),klineRevision:1};
  class Clock extends Date{static now(){return t;}}
  const ctx=vm.createContext({S,Date:Clock,require:require('node:module').createRequire(server),
@@ -43,11 +44,15 @@ test('a crossed original quote or K receipt never becomes an active endpoint',as
   f=>f.q.firstKnownAt=publishedAt+1,
   f=>f.q.quality={revisedAt:publishedAt+1},
   f=>f.q.feed={receivedAt:publishedAt+1},
+  f=>f.q.sourceReceipt={quality:{knownAt:publishedAt+1}},
   f=>f.q.tradable=false,
   f=>f.q.isST=true,
   f=>f.q.riskBlocked=true,
   f=>f.q.quoteScreeningVeto=true,
   f=>f.k.quality={revisedAt:f.k.receivedAt+1},
+  f=>f.k.asOf=f.k.receivedAt+1,
+  f=>f.k.sourceReceipt={quality:{firstKnownAt:f.k.receivedAt+1}},
+  f=>f.k.rows[0].feed={quality:{revoked:true}},
   f=>f.k.rows[1].feed={revoked:true},
   f=>f.k.rows[2].quality={firstKnownAt:f.k.receivedAt+1},
   f=>f.k.rows[2].validUntil=now-1,
@@ -64,7 +69,8 @@ test('earliest declared expiry of a tick or its historical baseline bounds scan,
  const pool=POOLS.find(p=>p[0]==='movement');
  for(const edit of [
   f=>f.q.expiresAt=now,f=>f.q.feed={validUntil:now},f=>f.q.quality={expiresAt:now},
-  f=>f.k.validUntil=now,f=>f.k.rows[1].feed={expiresAt:now}
+  f=>f.k.validUntil=now,f=>f.k.rows[1].feed={expiresAt:now},
+  f=>f.k.sourceReceipt={validUntil:now},f=>f.q.feed={quality:{expiresAt:now}}
  ]){
   const f=fixture({validUntil:now+2000});edit(f);
   const r=await f.read();
@@ -92,6 +98,7 @@ test('same-array mutations before activation and on cache hits with unchanged re
   f=>f.q.quality={withdrawn:true},
   f=>f.S.stocks[0]={...f.q,price:11.4},
   f=>f.k.rows[0].feed={revoked:true},
+  f=>f.k.sourceReceipt.quality.revoked=true,
   f=>f.k.rows[1]={...f.k.rows[1],close:11}
  ]){
   const late=fixture();late.afterRead=()=>edit(late);
@@ -130,6 +137,10 @@ test('the active pool and 22-pool board reject contradictory timing, permission,
  for(const edit of [
   r=>r.price++,r=>r.historyEvidence.endQuoteAt++,r=>r.historyEvidence.receivedAt=at+1,
   r=>r.receivedAt=publishedAt+1,r=>r.feed={knownAt:publishedAt+1},r=>r.quality={withdrawn:true},
+  r=>r.feed={quality:{knownAt:publishedAt+1}},
+  r=>r.sourceReceipt={quality:{withdrawn:true}},
+  r=>r.historyEvidence.asOf=r.historyEvidence.receivedAt+1,
+  r=>r.historyEvidence.sourceReceipt={knownAt:r.historyEvidence.receivedAt+1},
   r=>r.canNotify=false,r=>r.feed={status:'revoked'},r=>r.historyEvidence.endPrice++,
   r=>r.historyEvidence.code='600005',r=>r.gain--,r=>r.status='near',
   (r,s)=>s.stocksVersion='b'.repeat(64),(r,s)=>s.stocksAt++,(r,s,p)=>p.count++,

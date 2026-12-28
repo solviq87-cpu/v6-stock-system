@@ -3,6 +3,7 @@ const {decisionSourceVeto,decisionWindow}=require('./decision-quote-receipt');
 const {dailySecurityIdentity,dailyKlineMetadataValid,dailyEvidenceAvailable}=require('./kline-source-continuity');
 const {isAShareCalendarDate,aShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const {evidenceTimestamp}=require('./research-evidence-timing');
+const {researchReceiptLayers}=require('./market-research-context');
 const clock=t=>Number.isSafeInteger(t)&&t>0&&t<=MAX_MARKET_INSTANT;
 
 // lastPx is the envelope of this particular wire quote. A held price,
@@ -27,12 +28,12 @@ const unavailable=/^(?:invalid(?:ated)?|partial|missing|incomplete|withdrawn|rev
 function levelWindow(rows,code,cutoff,now){
  let end=Infinity;
  if(!clock(cutoff)||cutoff>now)return null;
- for(const row of rows)for(const part of [row,row?.quality,row?.feed]){
+ for(const row of rows)for(const part of researchReceiptLayers(row)){
   if(part==null)continue;
-  if(!dailyEvidenceAvailable(part,cutoff)||part.code!=null&&part.code!==code||part.symbol!=null&&part.symbol!==code||
+  if(part!==row&&(part.complete===false||part.valid===false)||!dailyEvidenceAvailable(part,cutoff)||part.code!=null&&part.code!==code||part.symbol!=null&&part.symbol!==code||
     part.partial===true||part.isStale===true||part.stale===true||
     ['status','state','feedStatus','quoteStatus','evidenceStatus'].some(k=>typeof part[k]==='string'&&unavailable.test(part[k].trim())))return null;
-  for(const key of ['receivedAt','capturedAt','revisedAt','publishedAt','observedAt','sourceTimestamp']){
+  for(const key of ['receivedAt','capturedAt','revisedAt','publishedAt','observedAt','asOf','sourceTimestamp']){
    if(part[key]==null)continue;
    const t=evidenceTimestamp(part[key]);
    if(!clock(t)||t>cutoff)return null;

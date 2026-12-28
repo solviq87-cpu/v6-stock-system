@@ -1,6 +1,7 @@
 // Read only the original producer's dated observations. Never promote a
 // historical price, a missing quote clock or a partial list into a live row.
 import {h,dateTime} from './ui.js';
+import {receiptLayers} from './pool-receipt.mjs';
 import {originalRules,ruleCoverage,ruleGapLines,sectorArchiveText,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
 export {originalRules};
 const pos=x=>Number.isFinite(x)&&x>0;
@@ -24,17 +25,18 @@ function tickEvidence(p,row,b){
     row.receivedAt!=null&&(!stamp(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>p.stockSnapshotAt)||
     b.historyThrough!=null&&(!dated(b.historyThrough)||b.historyThrough<=b.startDay||b.historyThrough>=b.endDay)||
     b.endClose!=null||b.endDay!==day(p.stockSnapshotAt))return false;
- for(const r of [row,row.quality,row.feed,b,b.quality,b.feed]){
+ for(const source of [row,b])for(const r of receiptLayers(source)){
+  const cutoff=source===b?b.receivedAt:p.stockSnapshotAt;
   if(r==null)continue;
-  if(!safe(r)||r.symbol!=null&&r.symbol!==row.code||r.code!=null&&r.code!==row.code||
+  if(!safe(r)||r.valid===false||r.complete===false||r.symbol!=null&&r.symbol!==row.code||r.code!=null&&r.code!==row.code||
      r.quoteAt!=null&&r.quoteAt!==row.quoteAt||r.tradeDate!=null&&r.tradeDate!==b.endDay||
      r.tradable===false||r.canNotify===false||r.canTrade===false||
      ['status','evidenceStatus','quoteStatus','feedStatus'].some(k=>typeof r[k]==='string'&&
        /^(?:stale|revoked|withdrawn|invalidated|expired|unavailable|delayed|conflict|partial|incomplete)$/i.test(r[k].trim()))||
      ['withdrawn','revoked','invalidated','expired','conflict','sourceConflict','quoteSourceConflict',
       'delayed','partial','isST','halt','suspended','riskBlocked','quoteScreeningVeto'].some(k=>r[k]!=null&&r[k]!==false)||
-     ['knownAt','firstKnownAt','quoteAvailableAt','capturedAt','revisedAt','retrievedAt','availableAt','receivedAt','recordedAt'].some(k=>
-       r[k]!=null&&(!clockValue(r[k])||clockValue(r[k])>p.stockSnapshotAt))||
+     ['knownAt','firstKnownAt','quoteAvailableAt','capturedAt','revisedAt','retrievedAt','availableAt','receivedAt','recordedAt','observedAt','asOf'].some(k=>
+       r[k]!=null&&(!clockValue(r[k])||clockValue(r[k])>cutoff))||
      ['expiresAt','validUntil'].some(k=>r[k]!=null&&(!clockValue(r[k])||clockValue(r[k])<p.asOf)))return false;
  }
  return true;
@@ -105,7 +107,7 @@ export function movementUntil(p){
   if(b.endBasis!=='intraday-quote')continue;
   if(!stamp(b.endQuoteAt)||!stamp(b.expiresAt))return 0;
   until=Math.min(until,b.endQuoteAt+15000,b.expiresAt);
-  for(const source of [row,row.quality,row.feed,b,b.quality,b.feed])
+  for(const source of [...receiptLayers(row),...receiptLayers(b)])
    for(const key of ['validUntil','expiresAt'])if(source?.[key]!=null)
     until=Math.min(until,clockValue(source[key])??0);
  }

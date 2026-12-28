@@ -59,6 +59,9 @@ export function verifiedEmptyPool(data,key,archive){
 // quoteRecordId field order. A valid-looking 64-character string alone
 // cannot bind a supplemental field to a security, price or receipt clock.
 const countOK=n=>Number.isSafeInteger(n)&&n>=0;
+export function receiptLayers(row){
+ return [row,row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality];
+}
 const rejectedEvidence=v=>v&&(
  ['retracted','withdrawn','revoked','invalidated','superseded','expired','partial','stale','delayed','conflict',
   'sourceConflict','quoteSourceConflict','quoteConflict','simulated','mock','fixture','synthetic','testSample']
@@ -214,7 +217,7 @@ export function boardLinkMatches(row,now=Date.now()){
  if(!link||!stockCode(row.code)||row.code!==link.code||!row.sector||row.sector!==link.sector||
     !link.boardCode||typeof link.boardCode!=='string'||!link.tradeDate||
     link.researchOnly!==true||link.historicalMembershipVerified!==false||link.canNotify!==false||link.canTrade!==false||
-    rejectedEvidence(link)||rejectedEvidence(link.quality)||rejectedEvidence(link.feed)||
+    receiptLayers(link).some(rejectedEvidence)||
     row.quoteAt!==link.quoteAt||link.observedAt>now||row.receivedAt>link.observedAt||
     row.quoteAt>row.receivedAt||[row.quoteAt,row.receivedAt,link.observedAt].some(t=>boardDay(t)!==link.tradeDate)||
     [link.memberAt,link.receivedAt,link.leaderMemberAt,link.limitAt].some(t=>t!=null&&
@@ -267,9 +270,9 @@ export function boardPoolHeld(state,key,now=Date.now()){
   if(!boardLinkMatches(row,pub)||seen.has(row.code)||row.boardLink.tradeDate!==day||row.boardLink.observedAt<at||
      !Number.isFinite(row.price)||row.price<=0||row.receivedAt>at||row.quoteScreeningVeto===true||row.baseAnalysisAllowed===false||
      !countOK(end)||end>row.quoteAt+600000||
-     [row,row.quality,row.feed].some(r=>r&&(rejectedEvidence(r)||r.symbol!=null&&r.symbol!==row.code||
+     receiptLayers(row).some(r=>r&&(rejectedEvidence(r)||r.symbol!=null&&r.symbol!==row.code||
        r.tradeDate!=null&&poolArchiveDate(r.tradeDate)!==day||
-       ['firstKnownAt','knownAt','availableAt','recordedAt','capturedAt','revisedAt','quoteAvailableAt'].some(k=>
+       ['firstKnownAt','knownAt','availableAt','recordedAt','capturedAt','revisedAt','quoteAvailableAt','asOf','observedAt','receivedAt'].some(k=>
         r[k]!=null&&(!countOK(r[k])||r[k]>at))||
        ['validUntil','expiresAt'].some(k=>r[k]!=null&&(!countOK(r[k])||r[k]<end)))))return true;
   seen.add(row.code);

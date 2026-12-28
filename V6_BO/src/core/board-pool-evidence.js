@@ -3,7 +3,7 @@
 // for a different security. Keep omissions unknown and reject contradictions.
 const {watchQuoteBatch}=require('./quote-batch-watch');
 const {aShareCalendarDate}=require('./a-share-calendar');
-const {validResearchContext,sameResearchBatch}=require('./market-research-context');
+const {researchReceiptLayers,validResearchContext,sameResearchBatch}=require('./market-research-context');
 const {researchInstant}=require('./observed-market-timing');
 const {sourceQuoteTimeSeconds}=require('./market-snapshot-quote-time');
 const {BASE_QUOTE_MAX_AGE_MS}=require('./quote-observation-view');
@@ -13,7 +13,7 @@ const atDay=(t,day,at)=>Number.isSafeInteger(t)&&t>0&&t<=at&&aShareCalendarDate(
 const validDate=(day,value)=>value==null||normalizeDay(value)===day;
 function expiry(...rows){
  let end=Infinity;
- for(const row of rows)for(const item of [row,row?.quality,row?.feed]){
+ for(const row of rows)for(const item of researchReceiptLayers(row)){
   for(const key of ['validUntil','expiresAt'])if(item?.[key]!=null)
    end=Math.min(end,researchInstant(item[key])??0);
  }
@@ -21,7 +21,7 @@ function expiry(...rows){
 }
 function usable(row,day,at){
  if(!row||typeof row!=='object'||Array.isArray(row)||!validResearchContext(row,day,at))return false;
- for(const item of [row,row.quality,row.feed]){
+ for(const item of researchReceiptLayers(row)){
   if(!item||typeof item!=='object')continue;
   if(item.stale===true||item.currentSourceConfirmed===false||item.source==='local-cache'||
      item.membershipStatus==='invalid'||item.fieldIssues?.f124||item.complete===false)return false;

@@ -10,6 +10,11 @@ const declared=(x,k)=>x?.[k]!==undefined&&x[k]!==null;
 // remain unverified and cannot override another row's explicit contradiction.
 const dayFields=['day','date','tradeDate','sourceTradeDate','poolDay','snapshotDay','scoreDate','quoteDate'];
 const batchFields=[['batchId'],['snapshotId'],['snapshotVersion','stockSnapshotVersion','stocksVersion'],['rosterHash','rosterSha256']];
+// Only these producer-owned receipt layers can restrict a published
+// observation. Do not walk unrelated analysis objects or infer new fields.
+function researchReceiptLayers(row){
+ return [row,row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality];
+}
 function sameResearchDay(row,day){
  return dayFields.every(k=>!declared(row,k)||row[k]===day||
   typeof row[k]==='string'&&typeof day==='string'&&row[k]===day.replaceAll('-',''));
@@ -26,7 +31,7 @@ function researchBatch(){
   }
   return true;
  };
- return row=>accept(row)&&(!row?.quality||accept(row.quality))&&(!row?.feed||accept(row.feed));
+ return row=>researchReceiptLayers(row).every(accept);
 }
 const sameResearchBatch=(...rows)=>rows.every(researchBatch());
 function invalidResearchDeclaration(row,cutoff){
@@ -45,9 +50,10 @@ function invalidResearchDeclaration(row,cutoff){
 // for a missing primary fact. Check them before projecting the source row.
 function validResearchContext(row,day,cutoff,{primary=true}={}){
  const code=row?.code??row?.symbol;
- for(const record of [row,row?.quality,row?.feed]){
+ for(const record of researchReceiptLayers(row)){
   if(record==null||typeof record!=='object')continue;
-  if(!sameResearchDay(record,day)||
+  if(record!==row&&(Array.isArray(record)||record.complete===false||record.valid===false)||
+     !sameResearchDay(record,day)||
      (primary||record!==row)&&invalidResearchDeclaration(record,cutoff))return false;
   if(code!=null&&['code','symbol'].some(k=>declared(record,k)&&String(record[k])!==String(code)))return false;
   // The market capture has its own inter-field chronology below. Candidate
@@ -115,5 +121,5 @@ function assessResearchTiming(snapshot,scores,cutoff){
  }
  return timing;
 }
-module.exports={sameResearchDay,sameResearchBatch,validResearchContext,invalidResearchDeclaration,
+module.exports={researchReceiptLayers,sameResearchDay,sameResearchBatch,validResearchContext,invalidResearchDeclaration,
  researchCandidateAligned,assessResearchTiming};
