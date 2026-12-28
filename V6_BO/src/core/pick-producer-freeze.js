@@ -107,6 +107,18 @@ function captureProducerPublication(input,{capturedAt=Date.now()}={}){
  return immutableSnapshot({...value,key:store.digest(semantic)});
 }
 
+// Replay the original selected row at its capture time, including archived
+// quoteAvailableAt and evidenceStatus. Keep the signed event and task IDs.
+function originalSelectionEligible(row,publication){
+ const raw=row?.raw,at=publication?.capturedAt,evidence=row?.researchEvidence;
+ if(!clock(at)||row?.canObserve!==true||row.status!=='selected'||!raw||raw.code!==row.code||
+    !evidence||row.sourceDay!==evidence.tradeDate)return false;
+ const input=Object.hasOwn(raw,'researchEvidence')?raw:{...raw,researchEvidence:evidence};
+ if(['tradeDate','source','receivedAt'].some(k=>input.researchEvidence?.[k]!==evidence[k]))return false;
+ try{return reviewRecommendationEvidence(input,{purpose:'dated-observation',now:at}).canObserve===true;}
+ catch{return false;}
+}
+
 function registration(row,publication,now,calendarFile){
  const calendar=readResearchCalendar({asOf:publication.capturedAt,symbol:row.code,calendarFile});
  const index=calendar.tradeDates.indexOf(row.sourceDay),sessions=index<0?[]:calendar.tradeDates.slice(index+1);
@@ -257,7 +269,9 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  const bucket=(producer,date)=>JSON.stringify([producer,date]);
  for(const event of freezes){
   const p=event.data,scan=repeatableScan(p);
-  for(const [index,row] of p.rows.entries()){
+  for(const [index,original] of p.rows.entries()){
+   const row=original.canObserve&&!originalSelectionEligible(original,p)?
+    {...original,canObserve:false,status:'contra'}:original;
    // Invalid IDs remain in source counts; never invent a replacement security.
    if(!row.code)continue;
    // Legacy journals include the scan clock in signalId. Keep every signed
@@ -285,7 +299,8 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
      priceBasis:'unadjusted',originalClose:receipt}:{}),
     canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);versions.push(item);}
    if(item.ruleFingerprint!==(p.ruleFingerprint??null))item.ruleFingerprintConflict=true;
-   item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,recordedAt:event.recordedAt,status:row.status});
+   item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,
+    recordedAt:event.recordedAt,status:row.status,...(row!==original?{recordedStatus:original.status}: {})});
    item.currentStatus=row.status;
   }
   if(!p.completePublishedList&&p.sourceDay){
@@ -359,6 +374,8 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>{
   const pending={...task,status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
    changePct:null,netReturn:null,performanceCertified:false};
+  if(task.status==='registered'&&!row.canObserve)return {...pending,status:'original-evidence-incomplete',
+    missingOriginal:['ORIGINAL_SELECTION_EVIDENCE_INCOMPLETE']};
   if(task.status!=='registered'||now<task.dueAt)return pending;
   const missing=[];
   if(!row.canObserve)missing.push('ORIGINAL_SELECTION_EVIDENCE_INCOMPLETE');
@@ -399,7 +416,9 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  })}));
  const producerCounts=Object.fromEntries([...producers].map(producer=>{
   const originals=freezes.filter(e=>e.data.producer===producer),group=rows.filter(r=>r.producer===producer);
+  const rejectedOnRead=group.reduce((n,row)=>n+row.versions.filter(v=>v.recordedStatus==='selected').length,0);
   return [producer,{status:originals.length?'observed-publications':'unobserved',publications:originals.length,
+   ...(rejectedOnRead?{rejectedOnRead}:{}),
    sourceRowCount:originals.reduce((n,e)=>n+e.data.sourceRowCount,0),uniqueSignalVersions:group.length,
    repeatedRows:group.reduce((n,r)=>n+r.versions.length-1,0),
    selected:group.filter(r=>r.canObserve).length,
@@ -479,7 +498,7 @@ function frozenSelection(event,code,day){
  const d=event.data,context=d.sourceContext,archive=context.scanStages;
  const rows=Array.isArray(d.rows)?d.rows.filter(r=>r?.code===code):[];
  const row=rows[0],raw=row?.raw;
- if(rows.length!==1||row.status!=='selected'||row.sourceDay!==day||d.sourceDay!==day||
+ if(rows.length!==1||!originalSelectionEligible(row,d)||row.sourceDay!==day||d.sourceDay!==day||
     raw?.code!==code||!hash(context.snapshotVersion)||context.snapshotVersion!==archive.snapshotVersion||
     !clock(context.finishedAt)||context.finishedAt<archive.finishedAt||context.finishedAt>d.capturedAt||
     context.receivedAt!==archive.receivedAt||
@@ -536,4 +555,4 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
   capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,
   freezeCount:freezes.length};
 }
-module.exports={withClosingReceipts,producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};
+module.exports={originalSelectionEligible,withClosingReceipts,producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};

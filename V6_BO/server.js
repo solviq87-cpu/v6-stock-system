@@ -22050,7 +22050,8 @@ async function refreshSectorsZT() {
   let zt = null;
   if (_r3ok) {
     zt = r3.value.map(row => ({...row,
-      researchEvidence:{tradeDate:row.sourceTradeDate,source:row.src,receivedAt:row.receivedAt},
+      researchEvidence:require('./src/core/recommendation-evidence-review').projectResearchEvidence(row,
+        {tradeDate:row.sourceTradeDate,source:row.src,receivedAt:row.receivedAt},observedAt),
       factEvidence:{kind:'provider-limit-up-pool-record',tradeDate:row.sourceTradeDate,source:row.src,observedAt:row.receivedAt}}));
     S.ztPoolFetchedAt = zt[0].receivedAt; S.ztPoolFetchOk = true;
     S.ztPoolSourceStatus = {status:'ready',requestedTradeDate,sourceTradeDate:zt[0].sourceTradeDate,receivedAt:zt[0].receivedAt};
@@ -22760,7 +22761,7 @@ async function _computeReviewInner() {
       .sort((a, b) => (b.limitUpCount || 0) - (a.limitUpCount || 0) || (b.amount || 0) - (a.amount || 0)).slice(0, 6)
       .map(x => ({ code:x.code, n: x.name, lb: x.streakCont===false ? null : x.limitUpCount ?? null, role: roles.map.get(x.code) ?? null, strong: !!x.strong })); // role: leader=龙头 deputy=龙二 mid=中军 follow=跟风
     items.push({
-      code: z.code, name: z.name, price, researchEvidence:z.researchEvidence || null,
+      code: z.code, name: z.name, price, researchEvidence:require('./src/core/recommendation-evidence-review').projectResearchEvidence(z,z.researchEvidence,Date.now()),
       quoteAt:z.quoteAt ?? null, receivedAt:z.receivedAt ?? null, quoteSource:z.quoteSource ?? null,
       // ⛔ 复盘模块加固（2026-10-28）：pct 缺失/非数字时，原写法 z.pct.toFixed() 直接抛 TypeError，
       //    整轮 _computeReviewInner 当场中断 → 当天复盘全丢（定时器只打印一句，用户一条复盘都收不到）。
@@ -22986,7 +22987,7 @@ function scanYiEr(state=S,trace=null) {
       ..._funds,
       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
       probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
-      researchEvidence: z.researchEvidence || null,
+      researchEvidence: require('./src/core/recommendation-evidence-review').projectResearchEvidence(z,z.researchEvidence,Date.now()),
       why: why.join('·') || '首板基础分',
       // CONDITION_EVIDENCE_BEGIN
       ...conditionMetadata,
@@ -23204,7 +23205,7 @@ function scanLianbanRelay(state=S,trace=null) {
         ..._funds,
         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
         probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
-      researchEvidence: z.researchEvidence || null,
+      researchEvidence: require('./src/core/recommendation-evidence-review').projectResearchEvidence(z,z.researchEvidence,Date.now()),
         why: why.join('·') || '连板基础分',
         // CONDITION_EVIDENCE_BEGIN
         ...conditionMetadata,

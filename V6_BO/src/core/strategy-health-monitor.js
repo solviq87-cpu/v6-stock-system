@@ -342,7 +342,7 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
    const cohort=valid?S.digest(['producer-rule-version-v1',row.producer,row.strategyVersion,row.ruleFingerprint]):null;
    if(!valid)invalidRows++;
    if(cohort)identities.set(cohort,{producer:row.producer,strategyVersion:row.strategyVersion,originalRuleFingerprint:row.ruleFingerprint});
-   return {role:'selected',at:row.firstCapturedAt,price:row.price,code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
+   return {role:row.canObserve===true?'selected':'unverified',at:row.firstCapturedAt,price:row.price,code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
     ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
     windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>{
      if(!task||typeof task!=='object'||Array.isArray(task))return {days:null,status:'unverified-original-task'};

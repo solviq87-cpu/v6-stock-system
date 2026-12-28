@@ -121,7 +121,7 @@ function publications(out,{dailyRoot,tradeDate,now}){
   }else{
    check(before(d.capturedAt,event.recordedAt)&&Array.isArray(d.rows)&&d.rows.length===d.sourceRowCount&&text(d.producer));
    for(const r of d.rows){
-    if(r.status!=='selected'||r.canObserve!==true||r.sourceDay!==tradeDate){out.gap();continue;}
+    if(r.sourceDay!==tradeDate||!require('./pick-producer-freeze').originalSelectionEligible(r,d)){out.gap();continue;}
     const raw=r.raw;
     check(raw?.code===r.code&&fullHash(r.signalId)&&fullHash(r.inputHash)&&
      store.digest([d.producer,r.sourceDay,r.code,d.strategyVersion,r.inputHash])===r.signalId);

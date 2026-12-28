@@ -13,6 +13,60 @@ const conflicting=value=>value?.sourceConflict===true||value?.conflict===true||
  value?.evidenceStatus==='conflict'||value?.quoteStatus==='conflict';
 const activeFlag=value=>value===true||value===1||(typeof value==='string'&&!!text(value)&&!/^(false|none|normal|no|0|无|正常|否)$/i.test(text(value)));
 
+// Dated evidence has its own clock. A disabled live use does not reject
+// historical research, but an invalid source cannot become observable by
+// being copied to a row with canTrade:false and canNotify:false.
+const {researchReceiptLayers,sameResearchBatch}=require('./market-research-context');
+const {researchInstant}=require('./observed-market-timing');
+const availability=['knownAt','firstKnownAt','availableAt','recordedAt','publishedAt','capturedAt','revisedAt',
+ 'firstObservedAt','receivedAt','retrievedAt','observedAt','asOf','quoteAt','vendorQuoteAt','quoteTimestamp','quoteAvailableAt'];
+const revoked=['retracted','revoked','withdrawn','invalidated','superseded','expired','partial'];
+const revokedAt=['retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiredAt',
+ 'quoteRetractedAt','quoteRevokedAt','quoteWithdrawnAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'];
+const invalidLabel=/^(?:withdrawn|retracted|invalidated|superseded|revoked|expired|conflict(?:ing)?|invalid|unavailable|failed|incomplete|partial|missing)$/i;
+function datedSourceIssue(row,evidence,now){
+ const code=row?.code??row?.symbol??evidence?.code??evidence?.symbol;
+ const sourceDay=evidence?.tradeDate,compact=typeof sourceDay==='string'?sourceDay.replaceAll('-',''):null;
+ if(!sameResearchBatch(row,evidence))return 'CONFLICTING_RESEARCH_EVIDENCE';
+ for(const origin of [row,evidence])for(const part of researchReceiptLayers(origin)){
+  if(!part||typeof part!=='object')continue;
+  if(Array.isArray(part)||revoked.some(key=>activeFlag(part[key]))||revokedAt.some(key=>part[key]!=null)||
+     part.complete===false||part.valid===false||part.currentSourceConfirmed===false||
+     ['status','state','evidenceStatus','feedStatus','quoteStatus'].some(key=>invalidLabel.test(text(part[key]))))
+   return 'INVALIDATED_RESEARCH_EVIDENCE';
+  if(['code','symbol'].some(key=>part[key]!=null&&part[key]!==code))return 'MISMATCHED_RESEARCH_SECURITY';
+  if(['tradeDate','sourceTradeDate'].some(key=>part[key]!=null&&part[key]!==sourceDay&&part[key]!==compact))return 'CONFLICTING_RESEARCH_DATE';
+  if(conflicting(part)||part.quoteConflict===true||part.quoteSourceConflict===true||
+     part!==origin&&part.quoteSource!=null&&origin.quoteSource!=null&&part.quoteSource!==origin.quoteSource||
+     origin.quoteAt!=null&&['quoteAt','quoteTimestamp','vendorQuoteAt'].some(k=>part[k]!=null&&part[k]!==origin.quoteAt))
+   return 'CONFLICTING_RESEARCH_EVIDENCE';
+  if(['mock','isMock','fixture','synthetic','isSimulated','simulated','testSample'].some(key=>activeFlag(part[key]))||
+     [part.mode,part.quoteMode,part.quoteSource].some(simulated))return 'SIMULATED_RESEARCH_EVIDENCE';
+  for(const key of availability)if(part[key]!=null){
+   const at=researchInstant(part[key]);
+   if(at==null||at>now)return 'INVALID_RESEARCH_AVAILABILITY';
+  }
+  if(part.firstKnownAt!=null&&part.knownAt!=null&&researchInstant(part.firstKnownAt)>researchInstant(part.knownAt)||
+     part.quoteAt!=null&&part.receivedAt!=null&&researchInstant(part.quoteAt)>researchInstant(part.receivedAt))
+    return 'INVALID_RESEARCH_AVAILABILITY';
+  for(const key of ['validUntil','expiresAt'])if(part[key]!=null){
+   const end=researchInstant(part[key]);
+   if(end==null||end<=now)return 'EXPIRED_RESEARCH_EVIDENCE';
+  }
+ }
+ return null;
+}
+function projectResearchEvidence(row,evidence,now){
+ if(!evidence||typeof evidence!=='object'||Array.isArray(evidence))return null;
+ if(datedSourceIssue(row,evidence,now))return {...evidence,evidenceStatus:'invalidated'};
+ // Retain the earliest declared deadline when leaving the original pool.
+ let until=Infinity;
+ for(const source of [row,evidence])for(const part of researchReceiptLayers(source)){
+  for(const key of ['validUntil','expiresAt'])if(part?.[key]!=null)until=Math.min(until,researchInstant(part[key]));
+ }
+ return Number.isFinite(until)?{...evidence,validUntil:until}:evidence;
+}
+
 // Copy provenance alongside the originating price. It never manufactures a source,
 // timestamp, notification permission, or canTrade:true for a scored candidate.
 function reviewQuoteSnapshotFields(row,now=Date.now()){
@@ -69,7 +123,9 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={})
  const checkDatedEvidence=(evidence,timeField,label)=>{
   if(!evidence||typeof evidence!=='object'||Array.isArray(evidence)){addMissing('MISSING_'+label+'_EVIDENCE','缺少此用途的原始日期和来源证据。');return false;}
   const source=text(evidence.source),date=evidence.tradeDate,at=evidence[timeField];
-  const stateValid=reviewState(evidence,label)&&(label!=='RESEARCH'||reviewState(input,label));
+  const issue=label==='RESEARCH'?datedSourceIssue(input,evidence,now):null;
+  if(issue)addContra(issue,'原始研究记录的证券、来源或可见时点不一致，或证据已失效。');
+  const stateValid=reviewState(evidence,label)&&(label!=='RESEARCH'||reviewState(input,label))&&!issue;
   const outer=['code','symbol'].filter(k=>input[k]!=null).map(k=>input[k]);
   const inner=['code','symbol'].filter(k=>evidence[k]!=null).map(k=>evidence[k]);
   const identityValid=!inner.length||inner.every(id=>typeof id==='string'&&/^\d{6}$/.test(id))&&
@@ -138,4 +194,4 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={})
   ...(purpose==='intraday-recommendation'?{boardRisk}:{}),
   reasons:[...new Set([...contra,...missing,...support].map(item=>item.message))],canRecommend,canObserve,canBroadcast,quote};
 }
-module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields};
+module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields,projectResearchEvidence};
