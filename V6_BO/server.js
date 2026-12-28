@@ -27511,7 +27511,7 @@ function handle(req, res, u, body) {
   }
   // ⑤ 个股搜索 + 分析：用户给票（代码/名称）→ 返回聚合分析视图
   //   （K线均线 + 算法买卖点/锁仓 + 当日资金流 + 洗盘出货判定 + 当日简析）。
-  //   ⛔ 搜索只读全市场快照 S.stocks / S.ztPool，不含任何私密数据；
+  //   ⛔ 搜索只读行情、原复盘身份和已核实证券名册，不含任何私密数据；
   //      分析接口的模拟盘层仍按 isEditorReq 裁剪（与 K线面板同源口径）。
   if (p === '/api/search' && req.method === 'GET') {
     const queries=u.searchParams.getAll('q');
@@ -27558,15 +27558,30 @@ function handle(req, res, u, body) {
       }
       if (items.length >= 15) break;
     }
-    // Search can return a historical identity even when no reported
-    // turnover exists. Preserve the current provider's precedence and
-    // never construct a live quote or a reported snapshot binding here.
+    // Keep existing quotes and archive bindings. The exchange roster only
+    // supplies identities: it never dates an observation or fills in a price.
+    const identityOnly=(code,name)=>{
+      if(seen.has(code)||typeof code!=='string'||!/^\d{6}$/.test(code)||
+         typeof name!=='string'||name.length>64||
+         !code.includes(ql)&&!name.toLowerCase().includes(ql))return;
+      seen.add(code);
+      items.push({code,name,price:null,pct:null,currentQuote:null});
+    };
     if(scan&&items.length<15){
       for(const {code,name} of closeScanRuntime.localSymbols(scan)){
-        if(seen.has(code)||!code.includes(ql)&&!name.toLowerCase().includes(ql))continue;
-        seen.add(code);
-        items.push({code,name,price:null,pct:null,currentQuote:null});
+        identityOnly(code,name);
         if(items.length>=15)break;
+      }
+    }
+    if(items.length<15&&typeof exchangeRoster!=='undefined'){
+      const today=aShareCalendarDate(searchAt),listing=exchangeRoster.forDay(today);
+      if(listing?.day===today&&listing.identity?.verifiedMembership===true&&
+         listing.changes?.status!=='differences-pending'&&Number.isSafeInteger(listing.receivedAt)&&
+         listing.receivedAt>0&&listing.receivedAt<=searchAt&&listing.names instanceof Map){
+        for(const [code,name] of listing.names){
+          if(listing.codes.has(code)&&typeof name==='string'&&name.trim())identityOnly(code,name);
+          if(items.length>=15)break;
+        }
       }
     }
     return json(res, { ok: true, items }, req);
