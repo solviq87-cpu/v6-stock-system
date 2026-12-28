@@ -1232,20 +1232,47 @@ async function sectorSurgeScan() {
   prevSnapMark('sectorFlow', _day);
   if (!notable.length) return;
   if (!S.extCache || !S.extCache.sectors || !S.extCache.sectors.length) return; // 新浪板块映射未就绪
+  // This worker outlives refreshSectorsZT. Share requests inside this round
+  // and keep the same publication from re-entering while its read is pending.
+  const sectors=S.sectors, pending=sectorSurgeScan.pending??=new Map();
+  const members=new Map(), reads=new Map();
+  const current=()=>S.sectors===sectors&&isTradingTime()&&todayStr()===_day;
   for (const sg of notable) {
     if (Date.now() - (_sectorAlertMap.get(sg.name) || 0) < 15 * 60000) continue;
     const sin = S.extCache.sectors.find(x => x.name.includes(sg.name) || sg.name.includes(x.name));
-    if (!sin) continue;
+    if (!sin||pending.get(sg.name)===sectors) continue;
+    pending.set(sg.name,sectors);
     (async () => {
       try {
-        const stocks = await em.fetchSinaSectorStocks(sin.node, 30);
-        if (!stocks || !stocks.length) return;
-        const snaps = await em.fetchBatchSnapshot(stocks.slice(0, 12).map(x => x.code));
+        if(!members.has(sin.node))members.set(sin.node,em.fetchSinaSectorStocks(sin.node,30));
+        const stocks=await members.get(sin.node);
+        if (!stocks?.length||!current()) return;
+        const codes=[...new Set(stocks.slice(0,12).map(x=>x.code))];
+        const focus=typeof tick==='function'?tick.sectorFocus:null;
+        const age=focus&&Date.now()-focus.startedAt;
+        if(focus&&age>=0&&(focus.pending||age<TICK_MS))
+          for(const code of codes)if(!reads.has(code)&&focus.codes.has(code))reads.set(code,focus);
+        const missing=codes.filter(code=>!reads.has(code));
+        if(missing.length){
+          const batch={rows:em.fetchBatchSnapshot(missing)};
+          for(const code of missing)reads.set(code,batch);
+        }
+        const snaps=await Promise.all(codes.map(async code=>{
+          const batch=reads.get(code), rows=await batch.rows;
+          return rows?.find(row=>row?.code===code);
+        }));
+        if(!current())return;
         const nameOf = new Map(stocks.map(x => [x.code, x.name]));
         const cands = [];
         const _secKey = (typeof themeOfSec === 'function') ? themeOfSec(sg.name) : sg.name;
-        for (const sn of (snaps || [])) {
+        for (const sn of snaps) {
           if (!sn || !sn.price) continue;
+          const batch=reads.get(sn.code);
+          // A later focus update can veto any delayed result. It never
+          // supplies a replacement price, time or missing recommendation field.
+          if(batch?.codes&&batch!==tick.sectorFocus&&tick.sectorFocus?.codes.has(sn.code))continue;
+          const latest=S.lastPx?.get(sn.code);
+          if(latest&&['hold','conflict'].includes(require('./src/core/quote-publication-order').cacheAction(latest,sn)))continue;
           if (!reviewRecommendation(sn).canRecommend) continue;
           if ((sn.pct || 0) < 3) continue; // 只看强势股
           // ⛔ 2026-10-09 修（口径普查）：sg 取自东财板块涨幅榜（"固态电池BK0968"这类 BK 名），
@@ -1303,6 +1330,7 @@ async function sectorSurgeScan() {
         //    判定端 govFilter 用 x.prob 判、留档端却没分 → 同一只票"判的时候有分、存的时候没分"。
         for (const x of top.slice(0, 3)) logSignal('sector', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { score: x.prob, paths: ['板块异动联动'] }));
       } catch (e) { console.error('[sectorSurge]', e.message); }
+      finally { if(pending.get(sg.name)===sectors)pending.delete(sg.name); }
     })();
   }
 }
@@ -7812,6 +7840,7 @@ async function tick() {
   if (S.loop.running) {root.mark('skipped','ALREADY_RUNNING');return;}
   const strategies=trace.batch('strategy.evaluate');
   S.loop.running = true;
+  let finishSector;
   try {
     // ⛔ 2026-10-09 修（用户"板块强势股一个没推 / 盘中不推优质票"）：原监控池只有精选池前100只，
     //    板块强势股（龙一）根本不在监控集 → 盘中大单/趋势/涨停检测永远扫不到它们。
@@ -7863,6 +7892,10 @@ async function tick() {
     const requestedCodes = new Set(plan.strategyCodes);
     for (const code of S.inflowHistory.keys()) if (!requestedCodes.has(code)) S.inflowHistory.delete(code);
     const startedAt = Date.now();
+    // Share only strategy rows after all publication checks. Private watches
+    // and unconfirmed discoveries never supply a sector recommendation.
+    const focus=tick.sectorFocus={startedAt,codes:requestedCodes,pending:true};
+    focus.rows=new Promise(resolve=>{finishSector=rows=>{focus.pending=false;resolve(rows);};});
     const rejected=new Map(),conflictTicks=[],dispatches=new WeakMap();
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
@@ -7930,6 +7963,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
+    finishSector(snaps);finishSector=null;
     const alerts = [];let watchChanged=false;
     // The provider await may outlive a user edit/removal. Re-read the original
     // private authority before admitting an event; never trigger a new condition
@@ -8321,6 +8355,7 @@ async function tick() {
     root.fail(e);
     S.loop.lastError = String(e && e.message || e);
   } finally {
+    finishSector?.([]);
     strategies.end();
     S.loop.running = false;
   }
