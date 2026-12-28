@@ -25308,7 +25308,11 @@ const _httpBootstrap = createDashboardServer({
   port: PORT,
   host: HOST,
   onListen: () => {
-    console.log(`量化看盘平台: http://127.0.0.1:${PORT}`);
+    const boundPort=_httpBootstrap.server.address().port;
+    console.log(`量化看盘平台: http://127.0.0.1:${boundPort}`);
+    // Test workers must learn their own bound port before sending credentials.
+    if(PORT==='0'&&HOST==='127.0.0.1'&&process.env.V6_ISOLATED_BOOT_SMOKE==='1'&&process.send)
+      process.send({type:'dashboard-listening',port:boundPort});
     // Local recovery is part of every boot, including offline smoke; only collectors are skipped.
     loadSnapshotsOnBoot();
     // Optional isolated candidate. Use the normal authority, calendar,
@@ -25394,7 +25398,7 @@ const _httpBootstrap = createDashboardServer({
 });
 const inManualPush = _httpBootstrap.inManualPush;
 _httpBootstrap.server.on('error', e => {
-  if (e.code === 'EADDRINUSE') { console.log('[init] 8787 端口已有实例运行，本实例退出'); process.exit(0); }
+  if (e.code === 'EADDRINUSE') { console.log(`[init] ${e.port} 端口已有实例运行，本实例退出`); process.exit(0); }
   throw e;
 });
 

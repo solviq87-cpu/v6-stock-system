@@ -1,8 +1,7 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),net=require('node:net'),crypto=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const freePort=()=>new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 function request(port,url,method='GET',body=null,token=''){
  return new Promise((resolve,reject)=>{
   // Date.now() may be frozen by market-time tests. Measure the real socket
@@ -52,7 +51,7 @@ function adaptLegacyFrontendSource(source,legacyController){
 const knownDevices=new Map(), privateMailboxes=new Map();
 async function createFixture({count=250,privateRoute=false,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,enrolled=[],seedDevices={},withQuoteClock=false,barEndAtLatestSession=false,extraGuard=''}={}){
  if(!Number.isSafeInteger(clockOffsetMs)||Math.abs(clockOffsetMs)>366*86400000||clockFile&&clockOffsetMs)throw Error('fixture clock configuration invalid');
- const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-')),port=await freePort();
+ const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-'));
  for(const name of ['server.js','src','scripts','strategies','public','package.json','package-lock.json'])if(fs.existsSync(path.join(root,name)))fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
  for(const name of fs.readdirSync(root))if(name.endsWith('.js')&&name!=='server.js')fs.copyFileSync(path.join(root,name),path.join(tmp,name));
  // Copy the public static dependencies needed by lineage, the calendar and the
@@ -134,11 +133,17 @@ for (const stock of S.stocks) klineSet(stock.code,{code:stock.code,rows:studioFi
  if(flock)fs.symlinkSync(flock,path.join(tools,'flock'));
  if(extraGuard)fs.appendFileSync(guard,'\n'+extraGuard);
  const sandbox={V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:tools};
- const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,...sandbox,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:privateHook,V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,...sandbox,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:privateHook,V6_FEISHU_PRIVATE_SECRET:'',PORT:'0',HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe','ipc']});
+ // Never probe an unused port and relinquish it before launching. Concurrent
+ // jobs could otherwise hit the wrong service with a real owner login.
+ let port;
+ child.on('message',m=>{
+  if(!port&&m?.type==='dashboard-listening'&&Number.isInteger(m.port)&&m.port>0&&m.port<=65535)port=m.port;
+ });
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);
  async function close(){child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),wait(1200)]);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');fs.rmSync(tmp,{recursive:true,force:true});}
  try{
-  let ready=false,lastReadyError=null;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch(error){lastReadyError=error;}await wait(100);}
+  let ready=false,lastReadyError=null;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));if(!port){await wait(100);continue;}try{await request(port,'/api/lock/status');ready=true;break;}catch(error){lastReadyError=error;}await wait(100);}
   if(!ready)throw Error('studio fixture not ready '+JSON.stringify({lastReadyError:lastReadyError?.message||null})+' '+logs.slice(-900));
   if(bootstrap)return {port,tmp,root,password,setupToken,request:(url,method='GET',body=null,tok='')=>request(port,url,method,body,tok),close,logs:()=>logs};
   const login=await request(port,'/api/lock/unlock','POST',{role:'edit',password:loginPassword || password,fp:'studio-fixture-admin',name:'fixture-admin'},loginToken??knownDevices.get(privateSettingsDir)??seededDevice);
