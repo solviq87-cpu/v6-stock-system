@@ -14902,6 +14902,10 @@ function sharedMarketRead(kind,edit) {
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
   // The existing background displaySnapshotTimer owns recovery attempts, independent of page reads.
   const state=marketCardState(kind,kind==='state'?buildDashboardState(edit):buildMobileDigest(edit));
+  // Like private movement ticks, C03 prices must never enter the shared
+  // closing archive, the original market publication or strategy evidence.
+  if(edit===true&&session.trading===true&&!state.marketFrozen&&!state.isSnapshot&&!state.snapshotRetained)
+    state.dashboard=require('./src/core/dashboard-view').projectDashboardFocus(state.dashboard,S,Date.now(),measureSession);
   if(kind==='mobile')state.idxDisc=indexDisciplineReadout(state.idxDisc,Date.now());
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
@@ -19779,7 +19783,14 @@ function ingestPx(rows) {
       if(paperEvidenceBlocked(previous.wireQuote,rateFor))continue;
       if(bounded&&redundantRetry(previous.wireQuote,s)&&!paperEvidenceBlocked(s,rateFor))continue;
     }
-    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,
+    // C03 display only. Keep the optional figures of this exact receipt
+    // outside the execution wire and its completeness/eligibility checks.
+    const display={};
+    for(const key of ['pct','amount','turnover','open','high','low'])
+      if(Number.isFinite(s[key]))display[key]=s[key];
+    if(s.amountUnit==='CNY')display.amountUnit=s.amountUnit;
+    if(['reported','market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(s.amountMethod))display.amountMethod=s.amountMethod;
+    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,display:Object.freeze(display),
       executionFacts:executionFacts(s,action==='same'?previous.executionFacts:null),wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,
       mode:typeof (s.quoteMode||s.mode)==='string'?(s.quoteMode||s.mode):null,canNotify:s.canNotify!==false,

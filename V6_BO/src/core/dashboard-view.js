@@ -3,8 +3,9 @@
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {baseQuoteEligibility,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
 const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
+const {aShareCalendarDate}=require('./a-share-calendar');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -408,6 +409,38 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
  }
  return result;
 }
+// The owner's focus clock is independent of the 10-minute batch. Only
+// decorate stocks already present in this publication. An explicit veto
+// quarantines the older live price instead of reviving it as a fallback.
+function projectDashboardFocus(dashboard,state,now,session){
+ const day=aShareCalendarDate(now);
+ if(!dashboard||dashboard.trading!==true||dashboard.marketFrozen||dashboard.isSnapshot||dashboard.snapshotRetained||
+    !Array.isArray(dashboard.rows)||!dashboard.snapshotVersion||dashboard.snapshotVersion!==snapshotVersionFor(state)||
+    !dashboard.observedAt||dashboard.observedAt!==publishedAtFor(state,now)||aShareCalendarDate(dashboard.observedAt)!==day||
+    session?.(day)!==true)return dashboard;
+ const rows=dashboard.rows.map(card=>{
+  const code=card.code,base=card.baseQuote,tick=state.lastPx?.get?.(code),at=tick?.quoteAt;
+  if(!isCode(code)||!base||base.code!==code||base.tradeDate!==day||card.tradeDate!==day||
+     !Number.isSafeInteger(at)||at<base.quoteAt||at<card.quoteAt||at>now||
+     !Number.isSafeInteger(tick.t)||tick.t<at||tick.t>now)return card;
+  const veto=()=>({...card,...emptyCardQuotes,quoteReview:{code,status:'conflict',quoteAt:at}});
+  if(tick.priceConflict||tick.incompleteWire)return veto();
+  const wire=tick.wireQuote;
+  if(!wire||wire.code!==code||wire.price!==tick.p||wire.quoteAt!==at||wire.receivedAt!==tick.receivedAt||
+     wire.quoteSource!==tick.quoteSource||wire.currentPrice!=null&&wire.currentPrice!==wire.price||
+     [wire.sourceAt,wire.currentQuoteAt].some(t=>t!=null&&t!==at))return veto();
+  const row={...tick.display,...wire};
+  if([row,tick].some(r=>negativeQuoteDeclaration(r)||declaredDelayedQuote(r)||snapshotSourceConflict(r))||
+     at===card.quoteAt&&(card.price!=null&&row.price!==card.price||
+       card.pct!=null&&row.pct!=null&&card.pct!==row.pct))return veto();
+  if(at===base.quoteAt)return comparisonWitnesses(base,now)(row)?veto():card;
+  const q=originalCardQuote(row,tick.t,now);
+  if(!q||card.currentSourceConfirmed===false||wire.priceBasis!=='unadjusted'||wire.canTrade!==true||
+     !baseQuoteEligibility(row,now).eligible||!quoteUseEligibility({...row,...tick},now).canNotify)return card;
+  return {...card,currentQuote:{...q,...stockMeasurements(row,state.klines?.get?.(code),{now,session}),quoteUse:'display-only',focus:true}};
+ });
+ return {...dashboard,rows};
+}
 // Decorate only already-returned public research rows. Scan output, archives,
 // policy use, private cards and the complete market universe are untouched.
 function projectMarketCardQuotes(kind,value,state,now=Date.now()){
@@ -499,4 +532,4 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    pushes,
    rows};
 }
-module.exports={dashboardView,projectMarketCardQuotes};
+module.exports={dashboardView,projectMarketCardQuotes,projectDashboardFocus};

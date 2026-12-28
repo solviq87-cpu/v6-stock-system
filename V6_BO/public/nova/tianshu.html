@@ -2849,6 +2849,13 @@ window.TIANSHU_CLUES = [
       quoteAt:quoteAt,canTrade:raw.canTrade===true,canNotify:raw.canNotify!==false,
       raw:raw};
     if(binding)return {...st,binding:binding,canTrade:false,canNotify:false};
+    // Selection evidence stays on raw / pickMeasures. The live price and its
+    // display quantities always move together, including explicit unknowns.
+    const focus=poolName==="机会池重点股"&&observation.focus===true&&observedAt===quoteAt&&quoteAt!=null;
+    const measures=focus?{vol:observation.volRatio==null?null:String(observation.volRatio),
+      amount:num(observation.amountYuan),volume:num(observation.volumeShares),volumeUnit:"股",
+      turnover:num(observation.turnover),canTrade:false,canNotify:false}:null;
+    if(focus)Object.assign(st,measures);
     var i=LIVE_BY_CODE[code];
     if(withdrawnAt&&withdrawnAt>=quoteAt){
       st.withdrawnQuoteAt=withdrawnAt;st.canNotify=false;st.canTrade=false;
@@ -2892,6 +2899,7 @@ window.TIANSHU_CLUES = [
       }
       if(canUpdate){
         delete old.withdrawnQuoteAt;
+        if(focus)Object.assign(old,measures);
         Object.assign(old,{measurement:null,price:st.price,pct:st.pct,quoteAt:st.quoteAt,quoteSource:st.quoteSource,quoteConflict:false,quoteReview:null});
       }
       if(old.pool==="复盘索引"||poolName==="机会池重点股")old.pool=poolName;
@@ -5954,6 +5962,70 @@ window.TIANSHU_CLUES = [
     liveStocks:function(){return LIVE_STOCKS} };
   // Use the original per-stock quote contract. A current index, batch or
   // request time says nothing about the age of the displayed focus price.
+  // A rejected index cannot approve a market response. Only advance or
+  // revoke the independent C03 price of an already selected owner card.
+  API.acceptFocusPrices=function(receipt,market,now){
+    const day=dayAt(now),dash=receipt?.dashboard;
+    if(!activeFocusReceipt(receipt,now)||!market||market.marketFrozen)return null;
+    // The owner may have signed in before the first base publication.
+    if(!market.raw&&!market.home&&!market.quoteAt){
+      const first=API.focusHome(receipt,now);
+      if(!first)return null;
+      Object.assign(market,first);
+      return new Set(first.home.map(i=>LIVE_STOCKS[i]));
+    }
+    if(!activeFocusReceipt(market.raw,now)||market.trading!==true||market.tradeDate!==day)return null;
+    const rows=new Map(),changed=new Set();
+    for(const row of arr(dash.rows))if(row?.code)rows.set(row.code,rows.has(row.code)?null:row);
+    let confirmed=false;
+    for(const index of arr(market.home)){
+      const stock=LIVE_STOCKS[index],row=rows.get(stock?.code),q=row?.currentQuote,review=row?.quoteReview;
+      if(!row||stock.binding||stock.pool!=="机会池重点股"||stock.raw?.code!==row.code||
+         LIVE_BY_CODE[row.code]!==index)continue;
+      const veto=review?.status==="conflict"&&review.code===row.code&&epoch(review.quoteAt)===review.quoteAt&&
+        review.quoteAt<=now&&dayAt(review.quoteAt)===day;
+      if(!veto&&!usableFocusPrice(row,now))continue;
+      const at=veto?review.quoteAt:q.quoteAt;
+      if(at<Math.max(stock.quoteAt||0,stock.withdrawnQuoteAt||0))continue;
+      const before=[stock.quoteAt,stock.price,stock.pct,stock.quoteConflict];
+      regStock({...stock.raw,currentQuote:veto?null:q,quoteReview:veto?review:null},"机会池重点股");
+      if(stock.quoteAt!==at)continue;
+      confirmed=true;
+      if([stock.quoteAt,stock.price,stock.pct,stock.quoteConflict].some((v,i)=>v!==before[i]))changed.add(stock);
+    }
+    return confirmed?changed:null;
+  };
+  function activeFocusReceipt(r,now){
+    const day=dayAt(now),dash=r?.dashboard;
+    return r?.authenticated===true&&r.sessionRole==="edit"&&r.marketClock?.trading===true&&
+      r.marketClock.day===day&&r.trading!==false&&!r.isSnapshot&&!r.marketFrozen&&!r.snapshotRetained&&
+      dash&&!dash.isSnapshot&&!dash.marketFrozen&&!dash.snapshotRetained&&dash.trading!==false&&
+      epoch(dash.observedAt)===dash.observedAt&&dash.observedAt<=now&&dayAt(dash.observedAt)===day&&
+      /^[a-f0-9]{64}$/.test(dash.snapshotVersion);
+  }
+  function usableFocusPrice(row,now){
+    const q=row.currentQuote;
+    return row.currentSourceConfirmed!==false&&q?.focus===true&&q.quoteUse==="display-only"&&
+      q.priceBasis==="unadjusted"&&q.canTrade===false&&q.canNotify===false&&q.verifiedLive===false&&
+      /^[a-f0-9]{64}$/.test(q.quoteRecordId)&&marketEvidence.projectCardPrices(row,q,now).current;
+  }
+  // Keep missing-market as an error. Its authenticated receipt may still
+  // contain selected C03 rows with independent base or focus evidence.
+  API.focusHome=function(receipt,now){
+    if(!activeFocusReceipt(receipt,now))return null;
+    const home=[],rows=arr(receipt.dashboard.rows),tradeDate=dayAt(now);
+    const counts=new Map();
+    for(const r of rows)if(r?.code)counts.set(r.code,(counts.get(r.code)||0)+1);
+    for(const row of rows){
+      if(counts.get(row?.code)!==1||row.tradeDate!==tradeDate||row.historicalOnly||row.historicalClose||
+         row.currentSourceConfirmed===false||row.quoteReview?.status==="conflict")continue;
+      const focus=usableFocusPrice(row,now);
+      if(!focus&&!nativeMarket.independentCardBaseQuote(receipt,row,now))continue;
+      const i=regStock(focus?row:{...row,currentQuote:null},"机会池重点股");
+      if(i>=0)home.push(i);
+    }
+    return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt}:null;
+  };
   API.focusClock=function(stock,market,now){
     if(!stock?.raw||stock.quoteConflict||stock.withdrawnQuoteAt||stock.binding||
        market?.trading!==true||market.marketFrozen||market.raw?.snapshotRetained||
@@ -6028,6 +6100,8 @@ function batchFailure(state){
   return null;
 }
 var _mkt = bootData(boot.market, {}), _opp = bootData(boot.opportunities, {});
+if(TIANSHU_CONFIG.mode==="live"&&boot.market?.status==="error"&&currentReceipt)
+  _mkt=TianShuAPI.focusHome(currentReceipt,Date.now())||_mkt;
 var registry=TIANSHU_CONFIG.mode==="live"?TianShuAPI.registry():_opp;
 var STOCKS = registry.stocks || [], STOCK_STATUS = registry.stockStatus || [], STOCK_FRESH = registry.stockFresh || [];
 var INDICES = _mkt.indices || [], SECTORS = _mkt.sectors || [], RADAR = _mkt.radar || [], FORMS = _mkt.forms || [];
@@ -6585,7 +6659,7 @@ function chanRender(c){
     var s;
     if(isLive()){
       c.age=_mkt.quoteAt?Math.max(0,(Date.now()-_mkt.quoteAt)/1000):0;
-      renderPulseStatus();renderDeskStamps();
+      renderPulseStatus();renderDeskStamps();markHomePrices();
       if(radarDeadline<=Date.now()||radarSince>Date.now()||radarSuspended!==!!(paused||c.fails||receiptAhead()))renderRadar();
     }
     var gap=currentMarketGap();
@@ -6714,19 +6788,22 @@ function applyQuoteData(data){
     });
     accumulateIndexTrail(INDICES);renderIndexChart();
   }
-  if(data.quote&&currentStock&&!currentStock.binding&&data.quote.code===currentStock.code){
-    currentStock.price=data.quote.price;currentStock.pct=data.quote.pct;
-    if(isLive())currentStock.quoteAt=data.quote.quoteAt;
+  updateSelectedQuote(data.quote);
+  if(isLive())return;
+  var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
+}
+var homeKey="",lastTick=Date.now(),breadthRead=0,breadthAccepted=0;
+function updateSelectedQuote(quote){
+  if(quote&&currentStock&&!currentStock.binding&&quote.code===currentStock.code){
+    currentStock.price=quote.price;currentStock.pct=quote.pct;
+    if(isLive())currentStock.quoteAt=quote.quoteAt;
     $("#stockPrice").textContent=fmtPrice(currentStock.price);
     var sq=$("#stockPct");
     sq.textContent=fmtPct(currentStock.pct);
     sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
     if(isLive())TianShuAPI.renderQuoteConflict(currentStock);
   }
-  if(isLive())return;
-  var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
 }
-var homeKey="",lastTick=Date.now(),breadthRead=0,breadthAccepted=0;
 // Distribution and index clocks are independent. A missing index must not
 // retain a withdrawn distribution or mark a market read as a fresh index.
 function replaceBreadth(sentiment,segs){
@@ -6750,6 +6827,7 @@ function closeRevision(state){
 async function fetchChan(c,manual){
   if(c.fetching)return;
   const order=isLive()&&(c===chKey||c===chMarket)?++breadthRead:0;
+  let focusOnly=null;
   c.fetching=true;chanRender(c);
   try{
     var env=await TianShuAPI.refresh(c.layer,{code:currentStock?currentStock.code:null,strategy:_mkt.strategy});
@@ -6783,7 +6861,10 @@ async function fetchChan(c,manual){
           replaceBreadth(data.sentiment,data.dashboard.segs);
       }
     }
-    if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
+    if(env.status==="error"){
+      if(isLive()&&c===chKey&&receipt)focusOnly=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
+      throw Error(env.error&&env.error.message||"接口读取失败");
+    }
     var data=env.data;
     if(isLive()&&c===chSector&&(!data.sectors.length||data.tradeDate!==_mkt.tradeDate)){
       SECTORS=[];renderSectors();resetReads(["C17"]);throw Error("未取得本交易日板块");
@@ -6800,6 +6881,7 @@ async function fetchChan(c,manual){
         // A rejected index must not discard an independently accepted breadth update.
         if(receipt?.authenticated===true&&data.sentiment&&data.sentiment!==SENTIMENT)
           replaceBreadth(data.sentiment,data.dashboard.segs);
+        focusOnly=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
         throw Error(indexError);
       }
     }
@@ -6822,7 +6904,13 @@ async function fetchChan(c,manual){
     c.fails++;
     if(c===chKey){
       degradeLevel=Math.min(2,degradeLevel+1);
-      c.period=c.basePeriod*[1,3,6][degradeLevel];
+      // Keep the existing failure receipt and transport backoff. A validated
+      // C03 clock uses the normal read interval even if the index went stale.
+      c.period=focusOnly?c.basePeriod:c.basePeriod*[1,3,6][degradeLevel];
+      if(focusOnly?.size){
+        renderHomeStocks();renderDashboard();
+        if(focusOnly.has(currentStock))updateSelectedQuote(currentStock);
+      }
       $("#keyPeriod").textContent=c.period;
       var note=$("#degradeNote");
       c.failure=err.message||"读取失败";
@@ -6978,6 +7066,7 @@ function swipeCard(si,opts){
     "<span class='tag'>入选 "+esc(pool)+"</span><span class='tag'>量比 "+esc(s.vol||"未知")+"</span>"+
     "<span class='tag amber'>证据分 "+fmtScore(s.score)+"</span><span class='tag'>"+esc(freshTxt)+"</span>"+(opts.extraTag||"")+
     (isLive()?"<span class='tag'>"+esc(s.quoteConflict?"同一时点报价冲突":timeText(s.quoteAt)+" · "+(s.quoteSource||"报价来源未知"))+"</span>":"")+
+    (isLive()&&!opts.row?"<span class='tag' data-home-price='"+si+"'></span>":"")+
     (opts.splitQuotes?"<span class='tag'>原记录价 · 非即时确认</span><span class='tag' data-pool-observation></span>":"")+
     "<span class='sf-hint'>左滑看选中证据 ›</span></div></section>";
   var faceEvidence="<section class='swipe-face' aria-label='选中证据面'>"+
@@ -6985,7 +7074,7 @@ function swipeCard(si,opts){
     "<span class='sf-score num'>证据分 "+fmtScore(s.score)+"</span></div>"+
     "<div class='ev-rules'>"+(s.rules||[]).map(function(r){return "<span class='ev-rule'><i>✓</i>"+esc(r)+"</span>"}).join("")+"</div>"+
     "<div class='sf-grid'>"+
-    "<div class='sf-cell'><div class='lb'>量比</div><div class='vl num'>"+esc(s.vol||"未知")+"</div></div>"+
+    "<div class='sf-cell'><div class='lb'>量比</div><div class='vl num'>"+esc(s.raw?.currentQuote?.focus?(s.raw.volRatio??s.raw.volumeRatio??"未知"):s.vol||"未知")+"</div></div>"+
     "<div class='sf-cell'><div class='lb'>板块共振</div><div class='vl'>"+esc(s.sector||"板块未知")+"</div></div>"+
     "<div class='sf-cell'><div class='lb'>因子排名</div><div class='vl'>"+esc(s.factor||"因子未知")+"</div></div></div>"+
     (isLive()?"<div class='sf-foot'>"+esc(s.pickMeasures||"量额与换手待核")+
@@ -9379,7 +9468,7 @@ function renderDashboard(){
   $("#dashOppRows").innerHTML=homeIndices().length?homeIndices().map(function(i){var s=STOCKS[i];
     return '<tr class="rowlink" data-stock="'+i+'"><td><b>'+esc(s.name)+'</b> <span class="muted num">'+s.code+'</span>'+
       '<div class="small muted">'+esc(s.why||"后端未提供命中依据字段")+'</div></td>'+
-      '<td class="r num col-opt">'+fmtPrice(s.price)+'</td>'+
+      '<td class="r num col-opt">'+fmtPrice(s.price)+(isLive()?'<div class="small muted" data-home-price="'+i+'"></div>':'')+'</td>'+
       '<td class="r num '+pctCls(s.pct)+'">'+fmtPct(s.pct)+'</td>'+
       '<td class="r num col-opt">'+esc(s.vol||"未知")+'</td><td class="col-opt"><span class="tag">'+esc(s.pool)+'</span></td>'+
       '<td><div class="score-cell"><span class="num"><b>'+fmtScore(s.score)+'</b></span><span class="meter"><i style="width:'+(typeof s.score==="number"?Math.max(0,Math.min(100,s.score)):0)+'%"></i></span></div></td>'+
@@ -9416,14 +9505,25 @@ function renderDashboard(){
       '</b><div class="small muted">'+esc(r[2])+'</div></div></div>';
   }).join(""):"<div class='state-box'>系统状态未接通或后端暂无状态读数。</div>";
 
-  renderDeskStamps();
+  renderDeskStamps();markHomePrices();
 }
 /* 桌面三面板 stamp：真实时点/状态，无数据标未判定，不静态报 ready。
    C02/C03 过期判定沿既有口径：盘中报价年龄 15 秒门禁（同 stockStamp/盘中过期判定）；
    休市为历史快照、交易时段未知、时点异常或来源待核验一律 warn 并标时点，不报 ready。
    由 chanRender 每 tick 重判，停更后不会停留在 ready。 */
 var warningExpiry;
-document.addEventListener("visibilitychange",renderDeskStamps);
+function markHomePrices(){
+  if(!isLive())return;
+  const now=Date.now();
+  for(const el of $$("[data-home-price]")){
+    const s=STOCKS[Number(el.dataset.homePrice)];
+    const label=!s?.price||!s.quoteAt?"报价待核":TianShuAPI.focusClock(s,_mkt,now)!==null?
+      "15 秒内 · 仅观察":s.raw?.baseQuote?.quoteAt===s.quoteAt&&now>=s.quoteAt&&now-s.quoteAt<=600000?
+      "基础价 · 非即时":"历史价 · 非即时";
+    if(el.textContent!==label)el.textContent=label;
+  }
+}
+document.addEventListener("visibilitychange",()=>{renderDeskStamps();markHomePrices()});
 function renderDeskStamps(){
   var setStamp=function(id,text,cls){var el=$(id);if(el){el.textContent=text;el.className="stamp "+cls}};
   if(!isLive()){
