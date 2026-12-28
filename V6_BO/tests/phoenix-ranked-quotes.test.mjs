@@ -30,11 +30,14 @@ function reader(){
   section('  API.poolObservation=', '  window.TianShuAPI = API;')+
   '({read:({'+section('opportunities: function(poolId,','stock: async function(code,')+
   '}).opportunities,observation:API.poolObservation,stocks:LIVE_STOCKS})',{
-   CFG:{mode:'live',endpoints:{}},nativeMarket,marketEvidence,API:{},Date:class extends Date{static now(){return now}},
+   CFG:{mode:'live',endpoints:{}},nativeMarket,marketEvidence,API:{},Date,
    sourceAtOf:()=>null,liveStockArrays:()=>({}),envelope:(data,status,error)=>({data,status,error}),
    liveGet:()=>assert.fail('opening ranked must not rescan')
   });
 }
+// The VM and both imported market modules must share the same Shanghai day.
+// Mocking only the VM would let the host date veto the original selection.
+test.beforeEach(t=>{t.mock.timers.enable({apis:['Date'],now});});
 test('ranked preserves the selected price, clock, signal and volume ratio while the current observation changes',async()=>{
  const r=reader(),result=await r.read('ranked',state(original)),pool=result.data.pool;
  assert.equal(result.status,'ok');
@@ -55,6 +58,16 @@ test('ranked preserves the selected price, clock, signal and volume ratio while 
  const supplied=await r.read('ranked',state({...original,pickPrice:9.95}));
  assert.equal(supplied.data.pool.evidence[0].selectionPrice,9.95);
  assert.equal(supplied.data.pool.evidence[0].price,10.1);
+});
+test('ranked rejects the retained selection at the next Shanghai midnight',async t=>{
+ const r=reader();
+ assert.equal((await r.read('ranked',state(original))).status,'ok');
+ t.mock.timers.setTime(Date.parse(day+'T00:00:00+08:00')+86400000);
+ const result=await r.read('ranked',state(original));
+ assert.equal(result.status,'empty');
+ assert.equal(result.data.pool.idx.length,0);
+ assert.equal(result.data.pool.verifiedEmpty,false);
+ assert.equal(result.data.pool.count,null);
 });
 test('ranked has no confirmed zero for missing or vetoed candidates, and access stays owner-only',async()=>{
  const r=reader();

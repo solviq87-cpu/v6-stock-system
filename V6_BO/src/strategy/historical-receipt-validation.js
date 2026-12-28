@@ -73,7 +73,7 @@ function dailyMetadataError(stock,rows,{code=stock.code??stock.symbol,cutoff,ser
 // a windowed study. Individual missing observations can be quarantined by
 // studies that check every input and label. A ledger always needs all marks.
 class UnavailableHistoricalBar extends Error {}
-function unavailableHistoricalBars(stocks,stop,cutoff=Date.now()){
+function unavailableHistoricalBars(stocks,stop,cutoff=Date.now(),source){
  const {historicalSeriesOK,historicalReceiptOK}=require('../core/historical-market-receipt');
  const unavailable=new Set();
  for(const stock of stocks){
@@ -81,7 +81,11 @@ function unavailableHistoricalBars(stocks,stop,cutoff=Date.now()){
   const stamp=stock.feed?.timestamp,at=stamp??cutoff;
   const reason=dailyMetadataError(stock,stock.bars.slice(0,stop+1),{cutoff:at,execution:true});
   if(reason)throw Error(reason);
-  const options={bar:true,simulated:stock.feed?.source==='simulated',undatedFeed:stamp===undefined};
+  // Older research inputs declared simulation on the experiment and each
+  // candle, with no stock feed. Never override an explicit feed or an import.
+  const legacySimulation=source==='simulated'&&!Object.hasOwn(stock,'feed')&&
+    (!Object.hasOwn(stock,'source')||stock.source==='simulated');
+  const options={bar:true,simulated:stock.feed?.source==='simulated',undatedFeed:stamp===undefined,legacySimulation};
   for(let i=0;i<=stop;i++){
    const bar=stock.bars[i];
    if(!historicalReceiptOK(bar,at,options))unavailable.add(bar);
@@ -89,8 +93,8 @@ function unavailableHistoricalBars(stocks,stop,cutoff=Date.now()){
  }
  return unavailable;
 }
-function assertHistoricalReceipts(stocks,stop){
- if(unavailableHistoricalBars(stocks,stop).size)
+function assertHistoricalReceipts(stocks,stop,source){
+ if(unavailableHistoricalBars(stocks,stop,Date.now(),source).size)
   throw new UnavailableHistoricalBar('历史K线原始凭据已失效或首次可知时间冲突');
 }
 module.exports={dailyMetadataError,assertHistoricalReceipts,unavailableHistoricalBars,UnavailableHistoricalBar};

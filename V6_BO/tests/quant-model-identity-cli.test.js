@@ -33,3 +33,12 @@ test('original model CLI preserves matching explicit stock and exchange identiti
   const r=command(t,x);assert.equal(r.status,0,r.stderr);const result=JSON.parse(r.stdout);assert.equal(result.trainingRows,130);assert.equal(result.latest.length,5);assert.equal(result.autoTrade,false);
   assert.ok(result.summaries.v6Original&&result.summaries.ridge);
 });
+test('an explicitly simulated series without a feed stays simulated in the original ledger and training matrix',{timeout:60000},t=>{
+ const x=input();
+ for(const b of x.stocks[0].bars)Object.assign(b,{source:'simulated',simulated:true,quality:{simulated:true}});
+ const run=command(t,x);assert.equal(run.status,0,run.stderr);
+ const result=JSON.parse(run.stdout);
+ assert.equal(result.source,'simulated');assert.equal(result.verifiedLive,false);assert.equal(result.autoTrade,false);
+ assert.equal(result.trainingRows,130);assert.equal(result.latest.length,5);
+ assert.ok(result.summaries.v6Original&&result.summaries.ridge);
+});

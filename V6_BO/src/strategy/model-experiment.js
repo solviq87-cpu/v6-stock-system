@@ -4,7 +4,7 @@ const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {featuresAt,names:baselineNames}=require('./model-features');
 const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint,trendFingerprint}=require('./model-public-features');
-const {historicalCloseClock,assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
+const {historicalCloseClock,historicalStock,assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
 const {ledgerBacktest}=require('./research-v2-position-ledger-backtest');
 const {applyRiskFilter}=require('./risk-filter');
 const {createHash}=require('node:crypto');
@@ -43,7 +43,7 @@ function modelExperiment(options) {
   // Raw execution prices are shared by model targets and all comparison
   // ledgers. Adjusted factorHistory remains a separate, research-only input.
   assertUnadjustedExecutionPriceBasis(options);
-  const unavailable=require('./historical-receipt-validation').unavailableHistoricalBars(stocks,end);
+  const unavailable=require('./historical-receipt-validation').unavailableHistoricalBars(stocks,end,Date.now(),source);
   const rawAvailability=new Map();
   let declaredRawBars=0,legacyRawBars=0;
   const labelCutoff=Date.parse(dates[splitDay]+'T00:00:00+08:00');
@@ -180,15 +180,29 @@ function modelExperiment(options) {
   if(valueSignalDays)strategies.push('chinaValue');
   const base={...options,source,start:splitDay,end,selectCandidates:null};
   const hasFilters=Object.keys(modelFilters).length>0||options.minPriorTurnover!=null;
-  const originalSelector=hasFilters||declaredRawBars?(input,day)=>{
+  const scanOriginal=(input,day)=>{
     const eligible=hasFilters?new Set((byDay.get(day)||[]).map(row=>row.symbol)):null;
-    return scanUniverse({stocks:input.filter(stock=>{
+    const selected=input.filter(stock=>{
       const symbol=String(stock.symbol||stock.code);
       return (!eligible||eligible.has(symbol))&&rawWindowReady(stockMap.get(symbol),day);
-    }),
+    });
+    const symbols=scanUniverse({stocks:selected,
       now:historicalCloseClock(dates[day],day),maxAgeMs:options.maxAgeMs??86400000})
       .items.filter(stock=>stock.tradable).map(stock=>stock.symbol);
-  }:null;
+    return {scanned:selected.length,symbols};
+  };
+  const originalSelector=hasFilters||declaredRawBars?(input,day)=>scanOriginal(input,day).symbols:null;
+  if(unavailable.size){
+    // The original scanner consumes the full prefix, unlike the short
+    // feature window. Only audit histories visible at the last close.
+    // No fills, returns or ledger comparisons are inferred from this subset.
+    const now=historicalCloseClock(dates[end],end);
+    const input=stocks.filter(stock=>rawAvailability.get(stock).every(at=>at<=now)&&
+      universeObservation(options.universeHistory,String(stock.symbol||stock.code),dates[end]).eligible)
+      .map(stock=>historicalStock(stock,end,source,now));
+    const {scanned,symbols}=scanOriginal(input,end);
+    sampleAudit.latestBaseline={asOf:dates[end],considered:stocks.length,scanned,matched:symbols.length};
+  }
   // Do not silently shrink the universe to recover a comparison. The raw
   // window and label checks above still support isolated model diagnostics.
   const summaries=unavailable.size?null:{v6Original:ledgerBacktest({...base,selectCandidates:originalSelector}).metrics};

@@ -133,6 +133,38 @@ test('the explicitly selected simulated legacy input preserves simulation proven
  assert.equal(harness().run(d).trainingRows,104);
 });
 
+test('a missing original receipt permits only the as-of diagnostic on unaffected histories',()=>{
+ const d=fixture(),h=harness();
+ // The first invalid bar has rolled out of the 61-session model window.
+ // It must still stay out of the scanner, which consumes the entire history.
+ d.stocks[0].bars[0].quality={withdrawn:true};
+ d.stocks[1].bars[59].availableAt=null;
+ d.stocks[2].bars.at(-1).knownAt=d.tradingDates.at(-1)+'T15:10:00+08:00';
+ const r=h.run(d);
+ assert.equal(r.ledgerStatus,'unavailable');assert.equal(r.summaries,null);
+ assert.equal(h.runs.length,0);assert.equal(r.unavailableRawBars,2);
+ assert.deepEqual(h.scans,[['600003','600004']]);
+ assert.deepEqual(r.sampleAudit.latestBaseline,{asOf:r.asOf,considered:5,scanned:2,matched:2});
+ assert.equal(r.autoTrade,false);assert.equal(r.verifiedLive,false);
+});
+
+test('legacy simulation never overrides an imported envelope, a conflicting feed or withdrawn nested evidence',()=>{
+ for(const patch of [d=>d.source='imported',d=>d.stocks[0].feed={source:'imported'},
+   d=>d.stocks[0].source='eastmoney',d=>d.stocks[0].bars[59].quality.withdrawn=true,
+   d=>d.stocks[0].bars[59].provenance={sourceConflict:true},
+   d=>d.stocks[0].bars[59].quality.source='imported',
+   d=>d.stocks[0].bars[59].quality.receivedAt=d.tradingDates[59]+'T15:01:00+08:00',
+   d=>d.stocks[0].bars[59].mock=null]){
+  const h=harness(),d=fixture();
+  Object.assign(d.stocks[0].bars[59],{source:'simulated',simulated:true,quality:{simulated:true}});
+  patch(d);
+  const r=h.run(d);
+  assert.equal(r.trainingRows,104);assert.equal(r.latest.length,4);
+  assert.equal(r.summaries,null);assert.equal(h.runs.length,0);
+  assert.equal(r.verifiedLive,false);assert.equal(r.autoTrade,false);
+ }
+});
+
 
 test('B12 model trainer receives only the fixed runtime environment and no service credentials or startup overrides',()=>{
  const keys=['V6_B12_SYNTHETIC_SECRET','PYTHONPATH','PYTHONHOME','HTTP_PROXY','OMP_NUM_THREADS'];
