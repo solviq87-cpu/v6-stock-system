@@ -18125,7 +18125,8 @@ async function washTrendScan(opts = {}) {
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
   let validUntil=Infinity;
   const batchCurrent=()=>Date.now()>=now&&Date.now()<=validUntil&&(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
-  const cacheMatches=now>=cache.ts&&(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent());
+  const cacheMatches=now>=cache.ts&&(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent())&&
+    (!cache.inputsCurrent||cache.inputsCurrent(cache.data));
   const sourceIdentity={
     stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
     stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null
@@ -18231,19 +18232,26 @@ async function washTrendScan(opts = {}) {
     return cache.data;
   }
   if (cache.busy) {
+    if(interactive&&force&&!preserveFrozen)return awaitingBatch();
     return preserveFrozen || (cacheMatches && cache.data?.day===day ? cache.data : null) || awaitingBatch();
   }
   cache.busy = true;
   if (preserveFrozen) cache.repairCloseAttemptAt = now;
   try {
     const missingQuotes = RepairRuntime.missingRepairQuoteSignals(sourceBatch || [], repairBefore.signals, {asOf: now, limit: 128});
-    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
-    if (!stocks.length) {
+    const wash=require('./src/core/wash-scan-evidence');
+    const batch=wash.readWashBatch(sourceBatch||[],board,sourceAt??now);
+    const stocks=batch.stocks.filter(s=>{
+      if(typeof s.name==='string'&&s.name.trim()&&Number.isFinite(s.price)&&s.price>0)return !A.isJunkName(s.name);
+      if(batch.inBoard(s.code))batch.missing.add(s.code);
+      return false;
+    });
+    if (!stocks.length&&!batch.missing.size) {
       const missing = repairRuntime.capture({signals: missingQuotes, scan: {board, reason: 'quote-population-unavailable'}, asOf: now});
       if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
         S.nextplan.plan.repairResearch, missing.signals, {now});
       flushRepairChanges(missing.changes);
-      cache.sectorsCurrent=null;
+      cache.sectorsCurrent=null;cache.inputsCurrent=null;
       cache.ts = now;
       cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, status:'unavailable', completeForScope:false, items: [], day, frozen: afterClose, board}),
         repairSignals: missing.signals, repairChanges: missing.changes,
@@ -18262,19 +18270,23 @@ async function washTrendScan(opts = {}) {
     // A share can enter both screens, but can only be unjudged once.
     const gaps=new Map(),coldCodes=new Set();
     const missing=(s,reason)=>{if(!gaps.has(s.code))gaps.set(s.code,reason);};
+    for(const code of batch.missing)gaps.set(code,'quote');
     const continuous=inTrade&&require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).continuousTradingWindowHint;
-    const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
-    const stale=new Set();
+    const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteScreenMeasures}=require('./src/core/quote-observation-view');
+    const stale=new Set(),measures=new Map();
     if(continuous)validUntil=require('./src/core/market-snapshot-quote-time').continuousDeadline(now);
-    if(continuous)for(const s of stocks){
-      if(!baseQuoteEligibility(s,now).eligible||s.receivedAt>sourceAt)stale.add(s.code);
-      else validUntil=Math.min(validUntil,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+    for(const s of stocks){
+      measures.set(s,quoteScreenMeasures(s));
+      if(wash.contrary(s,s.code,sourceAt??now)||continuous&&(!baseQuoteEligibility(s,now).eligible||s.receivedAt>sourceAt))stale.add(s.code);
+      else if(continuous)validUntil=Math.min(validUntil,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);
     }
     const screenReady=s=>{
-      if(!stale.has(s.code)&&[s.pct,s.turnover,s.amount].every(Number.isFinite)&&s.turnover>=0&&s.amount>=0)return true;
+      const m=measures.get(s);
+      if(m&&!stale.has(s.code)&&[m.pct,m.turnover,m.amount].every(Number.isFinite))return true;
       missing(s,'quote');return false;
     };
-    const mktAvgPct = !stale.size&&stocks.every(s=>Number.isFinite(s.pct)) ?
+    const mktAvgPct = stocks.length&&!stale.size&&!batch.counts.ambiguousSymbols&&!batch.counts.invalidIdentifiers&&
+      stocks.every(s=>Number.isFinite(measures.get(s).pct)) ?
       +(stocks.reduce((a,s)=>a+s.pct,0)/stocks.length).toFixed(2) : null;
     const panicDay = Number.isFinite(mktAvgPct) && mktAvgPct <= -2;      // kt：情绪极端（恐慌）日——板块闸放开让避险股可进池
     const items = [];
@@ -18334,7 +18346,7 @@ async function washTrendScan(opts = {}) {
     // Keep tracking old evidence even if the security cannot re-enter today.
     const belowCap=new Set();
     const meetsCap=s=>{
-      if(!Number.isFinite(s.floatCap)||s.floatCap<=0){missing(s,'quote');return false;}
+      if(!Number.isFinite(measures.get(s)?.floatCap)){missing(s,'quote');return false;}
       if(capTooSmall(s)){belowCap.add(s.code);return false;}
       return true;
     };
@@ -18381,6 +18393,8 @@ async function washTrendScan(opts = {}) {
     const deepList = missingQuotes.length < 128 ? RepairRuntime.continueRepairCandidates(sourceBatch || [], shortlist.concat(accCands.slice(0, 30)),
       repairBefore.signals, {limit: 128 - missingQuotes.length}) : [];
     const scheduled=new Set(deepList.map(s=>s.code));
+    const eligible=new Set([...candidates,...accCands].map(s=>s.code));
+    const checks=[];
     for(const s of [...candidates,...accCands])if(!scheduled.has(s.code))missing(s,'deferred');
     const repairEvaluations = new Map(missingQuotes.map(signal => [signal.code, signal]));
     const repairHistoryEvidence = {};
@@ -18400,32 +18414,40 @@ async function washTrendScan(opts = {}) {
         const riskFacts = [];
         if (negativeNews) riskFacts.push({id: 'original-news-risk', triggered: true, knownAt: evaluatedAt, description: '原新闻风险门禁已触发'});
         if (s.suspended === true || A.isJunkName(s.name)) riskFacts.push({id: 'security-status', triggered: true, knownAt: evaluatedAt, description: '停牌或原证券风险排除条件已触发'});
-        const input = repairHistoryInput(s, rows,
-          typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null,
-          evaluatedAt, priorRepairByCode.get(s.code) || null, riskFacts);
+        const readMeta=typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null;
+        const historyOK=wash.originalHistory(s.code,rows,readMeta,evaluatedAt);
+        const input = repairHistoryInput(s,rows,readMeta,evaluatedAt,priorRepairByCode.get(s.code)||null,riskFacts);
+        if(!historyOK&&!input.observationEvidence)input.availabilityIssues.push('原始历史输入存在冲突、撤回或时点不明');
         if (input.observationEvidence) repairHistoryEvidence[s.code] = input.observationEvidence;
         const repairSignal = RepairPatterns.evaluateRepairPattern(input);
         repairEvaluations.set(s.code, repairSignal);
         if (preserveFrozen) return null;
         // Store the changed evidence even when the original risk gate rejects
         // the stock. Otherwise a bad day would leave yesterday's thesis active.
-        if (negativeNews || s.suspended || A.isJunkName(s.name)) return;
+        // Continuity research may include off-board or former candidates.
+        // Only this run's original screens can admit them to the new list.
+        if (!eligible.has(s.code)||negativeNews || s.suspended || A.isJunkName(s.name)) return;
         if(!meetsCap(s))return;
-        if(rows.length<15||repairSignal.state==='insufficient_evidence'){missing(s,'history');return;}
+        if(!historyOK||rows.length<15||repairSignal.state==='insufficient_evidence'){missing(s,'history');return;}
         if(!screenReady(s))return;
         if (repairSignal.state === 'weakening' || repairSignal.state === 'insufficient_evidence' ||
             repairSignal.lifecycle !== 'active' || repairSignal.independentRisks.length || repairSignal.riskBucket !== 'ordinary-trend') return;
         const tail = rows.slice(-30);
         // 实取四级资金流（东财主源/同花顺兜底，取不到 data=null 不拿 0 冒充）
+        const beforeFlow=wash.deepKey(rows,readMeta);
+        checks.push(()=>wash.originalHistory(s.code,rows,readMeta,evaluatedAt)&&beforeFlow===wash.deepKey(rows,readMeta));
         const flowRec = await klineFlowOf(s.code);
         if(!batchCurrent())return null;
-        const fl = flowRec && !flowRec.observation && flowRec.data;
+        const checkedAt=Date.now();
+        const fl=wash.originalFunds(flowRec,s.code,normalizedDay,checkedAt);
         // klineFlowOf separates delayed and active-order estimates. They
         // cannot satisfy, or disprove, the original main-funds OR condition.
         if(!fl||(!Number.isFinite(fl.today)||!Number.isFinite(fl.mainPct))&&
            !(Number.isFinite(fl.today)&&fl.today>2e6||Number.isFinite(fl.mainPct)&&fl.mainPct>0.8)){
           missing(s,'funds');return;
         }
+        const original=wash.deepKey(null,null,flowRec);
+        checks.push(()=>!!wash.originalFunds(flowRec,s.code,normalizedDay,checkedAt)&&original===wash.deepKey(null,null,flowRec));
         judged++;
         if (!(fl && (fl.today > 2e6 || fl.mainPct > 0.8))) return;   // ⛔ 核心前提：主力净流入未撤（大单在）；kt：3e6/1%→2e6/0.8% 适度放宽治池小
         keptFlow++;
@@ -18466,6 +18488,9 @@ async function washTrendScan(opts = {}) {
         if (_volAll) { (wReasons = wReasons || []).push('📊 十日量能：' + _volAll.text); if (_volAll.usable && _volAll.verdict === 'bad') wScore = Math.max(0, wScore - 2); }
         return {
           ...reviewSnapshotFields(s),
+          washInputs:{code:s.code,price:s.price,pct:s.pct,turnover:s.turnover,amount:s.amount,floatCap:s.floatCap,
+            bars:rows.length,firstDay:rows[0].date,lastDay:rows.at(-1).date,historyReceivedAt:readMeta.snapshot.receivedAt,
+            signalId:repairSignal.signalId,checkedAt,flowAt:fl.sourceTimestamp??null,flowReceivedAt:fl.retrievedAt??null},
           code: s.code, name: s.name, price: +s.price || 0, pct: +s.pct || 0,
           score: wScore, signal, sector: _sec, sectorLabel: _heat ? _heat.short : '',
           mainPct: fl.mainPct != null ? fl.mainPct : null, mainInflow: fundsNumber(fl.today), flowSrc: fl.source || '',
@@ -18488,7 +18513,8 @@ async function washTrendScan(opts = {}) {
     const _worker = async () => { while (batchCurrent() && _next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
     await Promise.all(Array.from({ length: WASH_TREND_CONC }, _worker));
     // A changed publication cannot commit a research record or dispatch an old quotation.
-    if(!sectorsCurrent()||!batchCurrent())return preserveFrozen || awaitingBatch();
+    const inputsCurrent=()=>batch.current()&&checks.every(current=>current());
+    if(!sectorsCurrent()||!inputsCurrent()||!batchCurrent())return preserveFrozen || awaitingBatch();
     const eligibleCodes = [...new Set(candidates.concat(accCands).map(s => s.code))].sort();
     const assessedCodes = [...repairEvaluations.keys()].sort();
     const captured = repairRuntime.capture({signals: [...repairEvaluations.values()].sort((a, b) => a.code.localeCompare(b.code)),
@@ -18519,7 +18545,8 @@ async function washTrendScan(opts = {}) {
     for(const key of gaps.values())reasons[key]++;
     const sectorGaps={membership:0,heat:0,market:0};
     for(const [code,reason] of sectorReasons)if(gaps.get(code)==='sector')sectorGaps[reason]++;
-    const washCoverage={belowCap:belowCap.size,sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
+    const washCoverage={...batch.counts,...sourceIdentity,publishedAt:Date.now(),retained:top.length,eligible:eligible.size,
+      excluded:batch.counts.boardSymbols-items.length-gaps.size,belowCap:belowCap.size,sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
     let data = {
       washCoverage,baseResearchUntil:Number.isFinite(validUntil)?validUntil:null,...(gaps.size?{completeForScope:false,status:'partial'}:{}),
       asOf: now, ...sourceIdentity, count: top.length||(!gaps.size?0:null), total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
@@ -18546,6 +18573,8 @@ async function washTrendScan(opts = {}) {
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
     cache.sectorsCurrent=data.frozen?null:sectorsCurrent;
+    const unchanged=wash.bindPublication(data);
+    cache.inputsCurrent=data.frozen?null:d=>unchanged(d)&&inputsCurrent();
     cache.ts = now; cache.data = data; cache.awaitingProducer=interactive;
     cache.batch=sourceBatch; cache.batchAt=sourceAt; cache.batchVersion=sourceVersion;   // busy 释放走外层 finally（锁配对守门只认 finally）
     if (data.frozen) _washTrendPersist();   // kj：收盘后冷启动补算的冻结结果直接落盘
@@ -31160,7 +31189,7 @@ function handle(req, res, u, body) {
         typeof d.stockSnapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)||
         d.stockSnapshotVersion!==S.stocksVersion||d.stockSnapshotAt!==S.stocksAt||
         !boardQuotePublicationCurrent({rows:cache.batch,at:cache.batchAt,version:cache.batchVersion})||
-        (cache.sectorsCurrent&&!cache.sectorsCurrent())||
+        (cache.sectorsCurrent&&!cache.sectorsCurrent())||(cache.inputsCurrent&&!cache.inputsCurrent(d))||
         !Array.isArray(d.items)||d.items.length!==d.count&&
           !(d.status==='partial'&&d.completeForScope===false&&d.count===null&&!d.items.length&&
             Number.isSafeInteger(d.washCoverage?.unjudged)&&d.washCoverage.unjudged>0)||
@@ -31184,14 +31213,29 @@ function handle(req, res, u, body) {
           items:[],canTrade:false,canNotify:false,error:'洗盘趋势重算超时，命中数量未判定，请稍后读取后台发布结果。'});
       },washReplyBudgetMs);
       try {
+        // The promise may settle just before a replacement publication.
+        // Recheck before both the optional board retry and serialization.
+        const sameScan=result=>{
+          if(!result?.washCoverage||result.frozen)return true;
+          const cache=_washTrendCache[result.board];
+          return cache?.data===result&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&
+            cache.batchVersion===S.stocksVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent())&&
+            (!cache.inputsCurrent||cache.inputsCurrent(result))&&
+            (result.baseResearchUntil==null||Date.now()<=result.baseResearchUntil);
+        };
+        const replaced=()=>json(res,{status:'computing',board,count:null,total:null,items:[],
+          completeForScope:false,canTrade:false,canNotify:false,note:'本次洗盘观察依据已变化，等待同批重算。'});
         let d = await washTrendScan({ force:true, max, board, interactive:true, requestCurrent:current });
         if(expired)return;
         if(!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
+        if(!sameScan(d))return replaced();
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
         if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
-          d = await washTrendScan({ force: false, max, board: 'all', interactive:true, requestCurrent:current });
+          d = await washTrendScan({ force: true, max, board: 'all', interactive:true, requestCurrent:current });
           if(expired)return;
-          if (d && !d.locked && d.ok!==false && d.completeForScope!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
+          if(!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
+          if(!sameScan(d))return replaced();
+          if (d && !d.locked && d.ok!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
         }
         // A busy or fallback scan may return a wider shared publication.
         // Keep its reported count and never truncate the shared cache in place.

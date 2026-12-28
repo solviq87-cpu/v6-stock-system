@@ -59,7 +59,7 @@ export function verifiedEmptyPool(data,key,archive){
 // quoteRecordId field order. A valid-looking 64-character string alone
 // cannot bind a supplemental field to a security, price or receipt clock.
 const countOK=n=>Number.isSafeInteger(n)&&n>=0;
-const rejectedSpeed=v=>v&&(
+const rejectedEvidence=v=>v&&(
  ['retracted','withdrawn','revoked','invalidated','superseded','expired','partial','stale','delayed','conflict',
   'sourceConflict','quoteSourceConflict','quoteConflict','simulated','mock','fixture','synthetic','testSample']
    .some(k=>v[k]!=null&&v[k]!==false)||
@@ -78,7 +78,7 @@ export function originalMomentumSpeed(row,publishedAt=Date.now()){
     !['eastmoney','tencent'].includes(row.quoteSource)||!p.supplemented&&
      (row.quoteSource!==p.source||p.receivedAt!==row.receivedAt))return false;
  const day=new Date(row.quoteAt+28800000).toISOString().slice(0,10);
- if([row,p,row.quality,row.feed,p.quality,p.feed].some(v=>v&&(rejectedSpeed(v)||
+ if([row,p,row.quality,row.feed,p.quality,p.feed].some(v=>v&&(rejectedEvidence(v)||
     v.symbol!=null&&v.symbol!==row.code||v.tradeDate!=null&&poolArchiveDate(v.tradeDate)!==day||
     ['knownAt','firstKnownAt','availableAt','capturedAt','revisedAt','recordedAt'].some(k=>v[k]!=null&&
       (!countOK(v[k])||v[k]<row.quoteAt||v[k]>publishedAt)))))return false;
@@ -109,7 +109,7 @@ function alignedMomentumCount(data,day){
   const rows=c.pendingInputs;
   if(!Array.isArray(rows)||rows.length!==c.undetermined||new Set(rows.map(r=>r?.code)).size!==rows.length||
      rows.some(r=>!r||typeof r.code!=='string'||!/^\d{6}$/.test(r.code)||data.items.some(q=>q.code===r.code)||
-       rejectedSpeed(r)||!countOK(r.quoteAt)||r.quoteAt===0||!countOK(r.receivedAt)||r.quoteAt>r.receivedAt||
+       rejectedEvidence(r)||!countOK(r.quoteAt)||r.quoteAt===0||!countOK(r.receivedAt)||r.quoteAt>r.receivedAt||
        r.receivedAt>at||r.quoteAt+600000<(c.validUntil??data.asOf)||new Date(r.quoteAt+28800000).toISOString().slice(0,10)!==day||
        !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k))||
        new Set(r.missing).size!==r.missing.length)||
@@ -117,6 +117,44 @@ function alignedMomentumCount(data,day){
  }
  return data.items.every(r=>originalMomentumSpeed(r,at)&&
    new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day);
+}
+// A wash publication keeps three distinct counts: all matches, retained
+// top rows and the page sent to this reader. Tracking an earlier repair is
+// allowed outside today's screen, so deep may be larger than eligible.
+function alignedWashCount(data,day){
+ const c=data.washCoverage;
+ if(!c||c.receivedRows==null)return data.snapshotRetained===true;
+ const at=c.stockSnapshotAt,end=c.publishedAt;
+ const sameDay=t=>countOK(t)&&t>0&&t<8e15&&new Date(t+28800000).toISOString().slice(0,10)===day;
+ if(!sameDay(at)||!sameDay(data.asOf)||!sameDay(end)||at>data.asOf||end<data.asOf||
+    at!==data.stockSnapshotAt||c.stockSnapshotVersion!==data.stockSnapshotVersion||
+    !/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)||poolArchiveDate(data.day)!==day||
+    ![c.receivedRows,c.invalidIdentifiers,c.duplicateRows,c.ambiguousSymbols,c.uniqueSymbols,c.boardSymbols,
+      c.eligible,c.excluded,c.belowCap,c.matched,c.retained,c.deep,c.judged,c.unjudged,
+      data.nWash,data.nAcc,data.nBreak,data.keptFlow,data.total].every(countOK)||
+    c.receivedRows!==c.invalidIdentifiers+c.duplicateRows+c.uniqueSymbols||c.ambiguousSymbols>c.duplicateRows||
+    c.ambiguousSymbols>c.uniqueSymbols||c.boardSymbols>c.uniqueSymbols||c.belowCap>c.excluded||
+    c.boardSymbols!==c.matched+c.excluded+c.unjudged||c.eligible>c.boardSymbols||data.total>c.eligible||
+    c.matched>c.eligible||c.matched!==data.nWash+data.nAcc||c.matched<data.nBreak||
+    c.matched<data.count||c.retained!==data.count||c.judged!==data.scanned||c.judged>c.deep||
+    c.judged<data.keptFlow||data.keptFlow<c.matched)return false;
+ const total=(obj,fields)=>fields.every(k=>countOK(obj?.[k]))?fields.reduce((n,k)=>n+obj[k],0):null;
+ if(total(c.reasons,['quote','sector','history','funds','deferred','error'])!==c.unjudged||
+    total(c.sectorGaps,['membership','heat','market'])!==c.reasons.sector||
+    c.unjudged>0&&(data.completeForScope!==false||data.status!=='partial'))return false;
+ return data.items.every(row=>{
+  const v=row.washInputs,p=row.repairSignal;
+  if(!v||!p||[row,v,p].some(rejectedEvidence)||v.code!==row.code||p.code!==row.code||
+     !['吸筹','洗盘'].includes(row.signal)||v.price!==row.price||v.pct!==row.pct||v.amount!==row.amount||
+     ![v.price,v.pct,v.amount,v.turnover,v.floatCap].every(Number.isFinite)||v.price<=0||v.floatCap<4e9||
+     !sameDay(row.quoteAt)||!sameDay(row.receivedAt)||row.receivedAt>at||row.quoteAt>row.receivedAt||
+     p.lifecycle!=='active'||p.signalId!==v.signalId||typeof p.signalId!=='string'||!p.signalId||
+     !countOK(v.bars)||v.bars<15||!poolArchiveDate(v.firstDay)||!poolArchiveDate(v.lastDay)||
+     v.firstDay>=v.lastDay||v.lastDay>day||!countOK(v.historyReceivedAt)||!v.historyReceivedAt||
+     !sameDay(v.checkedAt)||v.historyReceivedAt>v.checkedAt||v.checkedAt>end||v.checkedAt<data.asOf)return false;
+  return v.flowAt==null&&v.flowReceivedAt==null||sameDay(v.flowAt)&&sameDay(v.flowReceivedAt)&&
+    v.flowAt<=v.flowReceivedAt&&v.flowReceivedAt<=v.checkedAt&&v.checkedAt-v.flowAt<=15000;
+ });
 }
 // The publisher may retain a longer top list than the one sent to this
 // reader. Its count describes that list, never the entire screened universe.
@@ -145,7 +183,7 @@ export function poolReportedCount(data,key,archive){
  if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
     r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||r.revoked||r.invalidated||
     [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
- if(key==='intraday'&&!alignedMomentumCount(data,archive.day))return null;
+ if(key==='intraday'&&!alignedMomentumCount(data,archive.day)||key==='wash'&&!alignedWashCount(data,archive.day))return null;
  const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
  if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
  return count;
@@ -205,6 +243,8 @@ export function poolReceiptLines(data,key,archive){
   '接口报告数量 '+(count==null?'待核验':count+' 只')+' · 返回 '+(Array.isArray(data.items)?data.items.length+' 行':'未知')+' · 范围回退 '+flag(data.boardFallback),
   '收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained),
   typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明',
+  ...(key==='wash'&&count>0&&data.washCoverage?.receivedRows!=null?
+     ['洗盘与吸筹共命中 '+data.washCoverage.matched+' 只 · 留存 '+count+' 只 · 未判定 '+data.washCoverage.unjudged+' 只']:[]),
   ...(showGaps?['板块未判定中，缺归属 '+gaps.membership+'、缺热度 '+gaps.heat+'、市场均幅不完整 '+gaps.market+'。']:[])
  ];
 }
