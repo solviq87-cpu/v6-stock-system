@@ -4,8 +4,8 @@ const fs=require('node:fs');
 const store=require('./research-workspace-store');
 const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
-const {dailyEvidenceAvailable,firstDailyObservation}=require('./kline-source-continuity');
-const {declaredObservationProblem}=require('./research-workspace-decision');
+const {firstDailyObservation}=require('./kline-source-continuity');
+const {workspacePriceReceipt}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {validateDecisionLedger}=require('./decision-ledger');
@@ -157,16 +157,18 @@ function barReceiptProblem(b,date){
  if(b.recordedAt!=null&&actual.some(k=>k!=='recordedAt'&&b[k]>b.recordedAt))return true;
  return b.firstKnownAt!=null&&b.knownAt!=null&&b.firstKnownAt>b.knownAt;
 }
+// The journal timestamp only controls visibility of the sealed run. Late
+// source data cannot become available at its earlier analysis timestamp.
+function disputedSource(row){
+ return [row,row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality].some(disputed);
+}
 function parentProblem(e,identity){
- const parent=[e.data,e.data?.quality,e.data?.feed].filter(x=>x!=null);
- if(parent.some(disputed))return 'conflict';
- if(parent.some(x=>!dailyEvidenceAvailable(x,e.recordedAt)||declaredObservationProblem(x,identity,e.recordedAt)))return 'invalid-bar';
- return null;
+ if(disputedSource(e.data))return 'conflict';
+ return workspacePriceReceipt(e.data,identity,e.data.asOf)?null:'invalid-bar';
 }
 function originalBarProblem(b,e,date,identity){
- const child=[b,b?.quality,b?.feed].filter(x=>x!=null);
- if(child.some(disputed))return 'conflict';
- if(child.some(x=>!dailyEvidenceAvailable(x,e.data.asOf)||declaredObservationProblem(x,identity,e.data.asOf))||
+ if(disputedSource(b))return 'conflict';
+ if(!workspacePriceReceipt(b,identity,e.data.asOf,{daily:true})||
   firstDailyObservation(b,e.data.asOf)==='invalid'||
   !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
  return null;

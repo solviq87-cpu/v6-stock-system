@@ -27,14 +27,61 @@ export function reviewPathText(path){
   ' · 最高 '+format(path.high,2)+' 元（'+path.highDay+'） · 最低 '+format(path.low,2)+' 元（'+path.lowDay+'）'+
   ' · 最大有利变动 '+format(path.mfePct,2)+'% · 最大不利变动 '+format(path.maePct,2)+'% · '+levels;
 }
+// Reconcile declared receipt clocks against the requested read and the
+// original observation, even when a label still says observed. Older
+// receipts can omit optional declarations. Never repair a contradictory one.
+const reviewDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+function windowSourceProblem(row,w,asOf){
+ const clock=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+ const end=asOf===undefined?Date.now():asOf;
+ if(!clock(end)||end>Date.now()||!reviewDay(w.target))return 'invalid-bar';
+ const close=Date.parse(w.target+'T15:10:00+08:00');
+ if(close>end||w.source!=null&&w.source!==row.source||w.receivedAt!=null&&
+   (!clock(w.receivedAt)||w.receivedAt<close||w.receivedAt>end))return 'invalid-bar';
+ const origin=clock(row.at)?new Date(row.at+28800000).toISOString().slice(0,10):null;
+ if(asOf!==undefined){
+  const o=w.ohlc;
+  if(!origin||!w.source||!clock(w.receivedAt)||!validFreeze(w.archiveHash)||!validFreeze(w.observationHash)||
+    !o||![o.open,o.high,o.low,o.close].every(x=>Number.isFinite(x)&&x>0)||
+    o.high<Math.max(o.open,o.close,o.low)||o.low>Math.min(o.open,o.close,o.high))return 'invalid-bar';
+  if(!verifiedChange(w,row.price,origin))return 'invalid-return';
+ }
+ const limit=w.receivedAt??end;
+ const layers=[w,w.ohlc,w.quality,w.feed,w.feed?.quality,w.sourceReceipt,w.sourceReceipt?.quality];
+ for(const x of layers){
+  if(x==null)continue;
+  if(typeof x!=='object'||Array.isArray(x)||x.source!=null&&x.source!==row.source||
+    x.code!=null&&x.code!==row.code||x.symbol!=null&&x.symbol!==row.code||
+    x.priceBasis!=null&&x.priceBasis!=='unadjusted'||x.date!=null&&x.date!==w.target||
+    ['withdrawn','revoked','retracted','invalidated','expired','superseded','sourceConflict','conflict','simulated','partial'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
+    ['withdrawnAt','revokedAt','retractedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>x[k]!=null)||
+    ['final','complete','usable','valid','closed','isClosed'].some(k=>Object.hasOwn(x,k)&&x[k]!==true)||
+    ['status','feedStatus','evidenceStatus'].some(k=>/^(?:withdrawn|revoked|invalidated|partial|incomplete|stale|superseded|retracted|conflict|expired|invalid|unknown|simulated)$/i.test(String(x[k]??'').trim()))||
+    ['observedAt','sourceTimestamp'].some(k=>x[k]!=null&&(!clock(x[k])||x[k]>limit))||
+    ['knownAt','firstKnownAt','firstObservedAt','priceKnownAt','amountKnownAt','availableAt','capturedAt','revisedAt','recordedAt','receivedAt','retrievedAt'].some(k=>x[k]!=null&&
+      (!clock(x[k])||x[k]<close||x[k]>limit))||
+    x.firstKnownAt!=null&&x.knownAt!=null&&x.firstKnownAt>x.knownAt)return 'invalid-bar';
+ }
+ if(w.windowEvidenceVersion!=null||w.windowEvidenceDates!=null){
+  const dates=w.windowEvidenceDates;
+  if(w.windowEvidenceVersion!=='complete-original-window-v1'||!Array.isArray(dates)||
+    dates.length!==w.days||dates.at(-1)!==w.target||!dates.every((d,i)=>reviewDay(d)&&(i?d>dates[i-1]:!origin||d>origin)))return 'conflict';
+ }
+ if(w.corporateActionEvidence!=null&&w.corporateActionEvidence!=='declared-no-action'||
+    w.corporateActionDates?.length||w.corporateActionUnknownDates?.length)return 'corporate-action-unknown';
+ if(w.rawChangePct!==undefined&&(!Number.isFinite(w.rawChangePct)||!Number.isFinite(w.changePct)||
+    Math.abs(w.rawChangePct-w.changePct)>1e-8))return 'invalid-return';
+ return null;
+}
 // On a full read the same worker also rechecks the original unadjusted bars.
 // A withdrawal invalidates the current display, not the saved receipt. A missing
 // previous close affects the comparison only: never use nextSession as this gate.
-export function visibleWindow(row,w){
+export function visibleWindow(row,w,asOf){
  if(row?.role!=='selected'||![1,3,5,10,20].includes(w?.days)||w.status!=='observed'||!Array.isArray(row.reviewPaths))return w;
  const matches=row.reviewPaths.filter(path=>path?.days===w.days);
  const path=matches.length===1?matches[0]:null;
- const status=path?.target===w.target&&path?.days===w.days?path.status:'conflict';
+ const status=path?.target===w.target&&path?.days===w.days?
+  (path.status==='observed'?windowSourceProblem(row,w,asOf)||'observed':path.status):'conflict';
  if(status==='observed')return w;
  return {days:w.days,target:w.target,status:Object.hasOwn(labels,status)&&status!=='pending-close'?status:'source-unavailable'};
 }
@@ -69,7 +116,7 @@ export function frozenReviewCounts(result){
   if(row?.role!=='selected'||!Array.isArray(row.windows))continue;
   const w=byDays(row,1);
   if(row.windows.filter(item=>item?.days===1).length!==1)return null;
-  if(visibleWindow(row,w)===w)continue;
+  if(visibleWindow(row,w,result.asOf)===w)continue;
   const direction=w.changePct>0?'up':w.changePct<0?'down':'flat';
   if(!Number.isFinite(w.changePct)||resultCounts[direction]===0)return null;
   resultCounts[direction]--;resultCounts.observed--;resultCounts.unknown++;
@@ -78,8 +125,8 @@ export function frozenReviewCounts(result){
 }
 
 export function reviewWindowLabel(w){return Object.hasOwn(labels,w.status)?labels[w.status]:'待核验';}
-export function reviewWindowText(row,saved){
- const w=visibleWindow(row,saved),o=w.ohlc;
+export function reviewWindowText(row,saved,asOf){
+ const w=visibleWindow(row,saved,asOf),o=w.ohlc;
  if(w!==saved)return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+labels[w.status];
  return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+reviewWindowLabel(w)+
      corporateActionDatesText(w)+(o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
@@ -114,8 +161,11 @@ export function selectedCardRows(result,requested){
  return selected.map(row=>{
   const price=Number.isFinite(row.price)&&row.price>0?row.price:null;
   const windows=reviewDays.map(days=>{
-   const w=visibleWindow(row,byDays(row,days));
+   const w=visibleWindow(row,byDays(row,days),result.asOf);
    let status=w.status;
+   if(status==='pending-close'&&result.asOf!==undefined&&
+      (!Number.isSafeInteger(result.asOf)||result.asOf<=0||result.asOf>Date.now()||!reviewDay(w.target)||w.target<=day||
+       Date.parse(w.target+'T15:10:00+08:00')<=result.asOf||w.changePct!=null||w.rawChangePct!=null||w.ohlc!=null))status='conflict';
    if(status==='observed'){
     if(!Array.isArray(row.reviewPaths))status='source-unavailable';
     else if(row.priceBasis!=='unadjusted')status='basis-unknown';
@@ -170,8 +220,8 @@ export function revisionOutcomeReadout(result,day,row,revision){
  }
  return {status:'available',lines};
 }
-export function firstReviewWindowState(row){
- const w=visibleWindow(row,byDays(row,1));
+export function firstReviewWindowState(row,asOf){
+ const w=visibleWindow(row,byDays(row,1),asOf);
  if(w?.days!==1)return 'unknown';
  if(w.status==='pending-close')return 'pending';
  return w.status==='observed'&&typeof w.changePct==='number'&&Number.isFinite(w.changePct)?'observed':'unknown';
@@ -780,8 +830,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    }
    for(const days of reviewDays){
     const saved=byDays(row,days);
-    const w=visibleWindow(row,saved);
-    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},reviewWindowText(row,saved)));
+    const w=visibleWindow(row,saved,data.asOf);
+    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},reviewWindowText(row,saved,data.asOf)));
    }
    if(row.scenario)section.append(h('details',{},h('summary',{},'周五至周二的四个研究时点'),
     ...row.scenario.stages.map(stage=>h('p',{},stage.label+' · '+dateTime(stage.cutoff)+' · '+

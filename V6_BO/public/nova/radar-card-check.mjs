@@ -181,7 +181,7 @@ function observed(row,w,asOf){
   !rejected(w)&&Number.isFinite(w.changePct)&&Math.abs(w.changePct-(o.close/row.price-1)*100)<=1e-8;
 }
 function windowLine(row,saved,asOf){
- const w=visibleWindow(row,saved),label='T+'+saved.days+' ';
+ const w=visibleWindow(row,saved,asOf),label='T+'+saved.days+' ';
  if(w.status==='calendar-unknown'&&!w.target)return label+reviewWindowLabel(w);
  if(!day(w.target)||w.target<=chinaDay(row.at))return label+'目标日待核';
  const due=Date.parse(w.target+'T15:10:00+08:00')<=asOf;
@@ -208,14 +208,14 @@ function review(data,code){
     chinaDay(row.at)!==data.day||row.at>data.asOf||
     !['selected','blocked','near','contrast'].includes(row.role)||
     seen.has(row.role+row.code)||!Array.isArray(row.windows)||row.windows.length!==horizons.length||
-    !horizons.every((n,i)=>row.windows[i]?.days===n))return invalid;
+    !horizons.every(n=>row.windows.some(w=>w?.days===n)))return invalid;
   seen.add(row.role+row.code);
   if(row.role!=='selected')continue;
   if(!Number.isFinite(row.price)||row.price<=0||typeof row.source!=='string'||!row.source.trim()||
     !stamp(row.quoteAt)||!stamp(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>row.at||
     row.at-row.quoteAt>15000||!hash(row.decisionId)||simulatedMarker(row))return invalid;
   picked.add(row.code);
-  const state=firstReviewWindowState(row),first=row.windows[0];
+  const state=firstReviewWindowState(row,data.asOf),first=row.windows.find(w=>w.days===1);
   if(state==='observed'){
    if(!observed(row,first,data.asOf))return invalid;
    totals[first.changePct>0?'up':first.changePct<0?'down':'flat']++;
@@ -233,7 +233,7 @@ function review(data,code){
  const row=data.rows.find(r=>r.role==='selected'&&r.code===code);
  if(row){
   lines.push(row.code+' · 冻结记录 '+row.freezeHash+' · 原参考价 '+row.price.toFixed(2)+' 元');
-  lines.push(row.windows.map(w=>windowLine(row,w,data.asOf)).join(' · '));
+  lines.push(horizons.map(n=>windowLine(row,row.windows.find(w=>w.days===n),data.asOf)).join(' · '));
   lines.push('仅核对原冻结价格，未按首次提示计算收益或成功率。');
  }
  return lines;
