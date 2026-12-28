@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "commit": "64e43f6dbd333a27d2b764307dd127d7140858df",
+  "treeSha": "711f1ff1ab2b88db16e1f5941f6e16422a91516a",
+  "entries": 16837,
+  "gitBytes": 379542142,
+  "integrity": {
+    "matched": 16837
+  },
+  "staticStatus": {
+    "not-checked-file-type": 6157,
+    "parsed-json": 4587,
+    "parsed": 6093
+  },
+  "scope": {
+    "other-tracked": 1722,
+    "historical-generated-or-fixture": 11156,
+    "active-core": 1334,
+    "test": 2625
+  },
+  "logicStatus": {
+    "unrecorded": 16815,
+    "review-stale": 20,
+    "targeted-logic-review": 2
+  },
+  "dependencyEdges": 68163,
+  "findings": 0,
+  "hardFailures": 0,
+  "staticFindingsNeedReview": 0,
+  "fullLogicAuditCertified": false,
+  "runtimeCallGraphCertified": false,
+  "productionCertified": false,
+  "limitations": [
+    "All tracked Git entries are inventoried; JS/TS syntax via TypeScript parser, Python via AST, JSON via JSON.parse. Other types remain explicitly unparsed.",
+    "Static local dependency and binding-call candidates are not a runtime call graph. Dynamic dispatch, HTML inline scripts, shell, external modules and actual business behavior require independent checks.",
+    "Historical/generated/fixture syntax findings are visible; only active-core syntax findings, integrity failures or tool errors fail this added check. Original CI is unchanged.",
+    "Targeted logic reviews are exact-blob records only, not proof of complete file review. No source bytes, credentials, environment values or private runtime data are exported."
+  ]
+}

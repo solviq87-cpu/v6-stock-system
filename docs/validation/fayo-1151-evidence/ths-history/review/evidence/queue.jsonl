@@ -1,0 +1,9 @@
+{"scope":"history","scenario":"stable","active":1,"queued":1,"usedRotatedKey":false,"sends":1,"expected":1,"remaining":1,"passed":true}
+{"scope":"prices","scenario":"stable","active":1,"queued":1,"usedRotatedKey":false,"sends":1,"expected":1,"remaining":1,"passed":true}
+{"scope":"auction","scenario":"stable","active":1,"queued":1,"usedRotatedKey":false,"sends":1,"expected":1,"remaining":1,"passed":true}
+{"scope":"history","scenario":"key-change","active":1,"queued":1,"usedRotatedKey":false,"sends":0,"expected":0,"remaining":2,"passed":true}
+{"scope":"prices","scenario":"key-change","active":1,"queued":1,"usedRotatedKey":true,"sends":1,"expected":0,"remaining":1,"passed":false}
+{"scope":"auction","scenario":"key-change","active":1,"queued":1,"usedRotatedKey":true,"sends":1,"expected":0,"remaining":1,"passed":false}
+{"scope":"history","scenario":"route-disabled","active":1,"queued":1,"usedRotatedKey":false,"sends":0,"expected":0,"remaining":2,"passed":true}
+{"scope":"prices","scenario":"route-disabled","active":1,"queued":1,"usedRotatedKey":false,"sends":1,"expected":0,"remaining":1,"passed":false}
+{"scope":"auction","scenario":"route-disabled","active":1,"queued":1,"usedRotatedKey":false,"sends":1,"expected":0,"remaining":1,"passed":false}

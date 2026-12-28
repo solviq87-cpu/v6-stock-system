@@ -1,0 +1,10 @@
+{"case":"three-processes-one-allowance","contenders":3,"winners":1,"reused":0,"remaining":0}
+{"scope":"prices","case":"identical-new-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"prices","case":"different-same-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"prices","case":"ticket-expired","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"auction","case":"identical-new-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"auction","case":"different-same-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"auction","case":"ticket-expired","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"history","case":"identical-new-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"history","case":"different-same-file","allowed":false,"usedAgain":false,"remaining":0}
+{"scope":"history","case":"ticket-expired","allowed":false,"usedAgain":false,"remaining":0}

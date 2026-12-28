@@ -1,5 +1,7 @@
 ## 2026-12-28 · #1151 原号交接
 
+已修复升级入口的 Ubuntu 选择、私有 Node 下 npm 调用和首页误判。新版本校验首页及登录页的原始字节。同花顺的收盘日 K 备用入口独立核对 history 授权，快照和竞价仍只供观察。见[私有配置与恢复](docs/validation/hithink-candidate-1228.md)及[按号实测](docs/validation/fayo-1151-evidence/index.json)。本批未开启采集或更新本人主机。
+
 桌面副本退出后若私密验证不可用，只在本机回环登录页展开原一次性恢复入口。新闻末端写失败时可从同机投影补写，导入不替换本机待补信息。整库及两个本机记录都丢失时须用独立备份。工程和主机打包过滤凭据、持仓及新闻恢复文件。见[原编号回归和故障对照](docs/validation/fayo-1151-evidence/index.json)。
 
 收盘复核已区分名册、报价和已完成的扫描。全市场原十分钟条件单独核对，重点股刷新按十秒上限，需实时确认的重点股及信号才核逐股十五秒源龄。新闻本机末端记录在 durable/news-journal-tip.json，随原始追加日志、news.json 和私有备份成套保留，不用新空档替代旧档。见[复核证据及双损边界](docs/validation/fayo-1151-evidence/index.json)。

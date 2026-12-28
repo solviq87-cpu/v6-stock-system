@@ -1,0 +1,50 @@
+{
+  "prior": "6788437c9b2edead35f8bd577c918b4f82bf41b9",
+  "candidate": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+  "previousHashes": {
+    "V6_BO/config/data-source-catalog.json": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+    "V6_BO/config/data-source-registry-2026.json": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+    "V6_BO/config/close-membership-receipts.json": "a698dad94ed44a6da15f5101a50cb0ea227a86392b58f179aac63308b414325e",
+    "V6_BO/analysis.js": "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8",
+    "V6_BO/server.js": "12913ad561e48bac5086a02474e7edc480a13f50c60f39627a483e2439e591a2",
+    "V6_BO/src/core/public-market-context.js": "bb6cd40020d9fa6374d75ff58fe911a4d54257e4e03b66c376bff9ad0524165f",
+    "V6_BO/src/core/linked-market-intelligence.js": "b2eebcd9bdb85a363c4bca950d469c647a03b55d9d7bda7d3674ab7553585a37",
+    "V6_BO/src/core/public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+    "V6_BO/src/core/stock-observation-research.js": "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1",
+    "V6_BO/src/research/close-stock-details.js": "149b27692db5b4a25abfe47890713a2fa327d9f54d783bd7797cc27b1d0c7063",
+    "V6_BO/src/research/public-history-fallback.js": "1cb35b1bae9d16245b74571e5c17cbcadeacf8a9d5cc846f704eafeceb589a0e",
+    "V6_BO/scripts/capture-public-market-context.js": "27c2414acd0492b83989c34697c734b4a3e77f1768c1396bbc6103ec1db618eb",
+    "V6_BO/public/nova/research.js": "8dd1985d80de0398d6394c81a6da0ff0c0fb21b3b64eb3c049aae4368f193ee2"
+  },
+  "spec": {
+    "repository": "https://github.com/Hithink-Tech-Org/Financial-API",
+    "sha": "cb8ea21d0a66863ab5824921a38a34d9c58e534f",
+    "contract": {
+      "docs/api/a-share/prices.md": {
+        "sha256": "72ef9be5657101dc68a44e8cea669839cf84fdaf20e19267a6f3217be396ac05",
+        "witness": {
+          "84": "| `timestamp` | long \\| null | 数据就绪时间（毫秒），为本次快照中最新的上游有效时间；无有效数据时为 `null`。 |",
+          "101": "| `volume` | number | 成交量（股）。 |",
+          "102": "| `turnover` | number | 成交额（原始货币）。 |",
+          "170": "| `timestamp` | long | 数据就绪时间（毫秒），为序列中最新一根 K 线的上游有效时间。 |",
+          "182": "| `volume` | number | 成交量（股）。 |",
+          "183": "| `turnover` | number | 成交额（原始货币）。 |"
+        }
+      },
+      "docs/api/a-share/auction.md": {
+        "sha256": "cd22c961b8348b2b59a3f593f0deaf083fcb585324928bd9fb23c42147151e61",
+        "witness": {
+          "77": "| `data.timestamp` | long | 接口响应组装时间，毫秒 Unix 时间戳；实时、终态、停牌及 `not_ready` 场景均会返回。上游竞价行情时间仅用于判断数据新鲜度。 |",
+          "89": "| `auction_volume` / `auction_amount` / `auction_unmatched` | number | 竞价成交量、成交额与未匹配量。 |"
+        }
+      },
+      "docs/api/README.md": {
+        "sha256": "bd8fb38fceff9714ef747665b1867abb5a77e4d3541b127990215b2f443a057d",
+        "witness": {
+          "71": "| `2004` | 当前凭据未获该能力授权 | 按接口使用范围选择可用能力，保留请求标识供排查 |",
+          "75": "| `4001` | 限流 | 秒限时降频退避，日限时明日重试 |"
+        }
+      }
+    }
+  }
+}

@@ -1787,7 +1787,12 @@
       ],
       "仍缺条件": "需同期原标注计数与 GET 回读比对，不以独立历史评分反推。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN012": {
       "原验收标准": "search · 搜索股票 GET /api/search",
@@ -1826,7 +1831,12 @@
       ],
       "仍缺条件": "需授权权益原凭据与同账户原导入入口核账，不发实盘订单。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN057": {
       "原验收标准": "revoke · 撤销设备 POST /api/lock/revoke",
@@ -1859,6 +1869,56 @@
       ],
       "仍缺条件": "需本人实际设备及号码归属验证，未获实发授权不触发投递。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FN063": {
+      "原验收标准": "testPush · 测试推送 POST /api/test-push",
+      "原条件定位": "FAYO.xlsx 原117 L66 #/settings/channels",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FN065": {
+      "原验收标准": "releasePublish · 确认发布请求 POST /api/release/publish",
+      "原条件定位": "FAYO.xlsx 原117 L68 #/settings/release",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原确认发布流程的授权请求与结果。未触发生产写入。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FN066": {
+      "原验收标准": "releaseUpdate · 复核发布请求 POST /api/release/update",
+      "原条件定位": "FAYO.xlsx 原117 L69 #/settings/release",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原复核请求和对应回执。未执行发布。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FN070": {
@@ -1895,6 +1955,26 @@
       ],
       "仍缺条件": "需本人号码归属与真实找回验证码投递，不以本地截收作实收。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FN082": {
+      "原验收标准": "sectorCapture · 采集板块 POST /api/research/public-sectors",
+      "原条件定位": "FAYO.xlsx 原117 L85 #/lab/sources",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "获准的原板块分类、目录、成分与历史时点。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FN083": {
@@ -1908,6 +1988,26 @@
       ],
       "仍缺条件": "需同日同刻板块成员、资金、行情及消息的首次可知原件，按批复核重叠与相关。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FN086": {
+      "原验收标准": "publicContext · 读取公共上下文 POST /api/research/public-context",
+      "原条件定位": "FAYO.xlsx 原117 L89 #/lab/memory",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "截点前同日资金和完整板块来源。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FN093": {
@@ -1930,7 +2030,27 @@
       "复核": [
         "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/fields/factor-node.sh",
         "bash docs/validation/fayo-1151-evidence/fields/run.sh factor_contract \"$APPROVED_ARCHIVE\""
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
+    },
+    "FN095": {
+      "原验收标准": "adaptiveRun · 自适应研究 POST /api/research/adaptive-market",
+      "原条件定位": "FAYO.xlsx 原117 L98 #/lab/strategies",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "可知时点、样本外与市场权重原始证据。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
     },
     "FN096": {
       "原验收标准": "complete · 完整历史研究 POST /api/research/complete-run",
@@ -1943,7 +2063,12 @@
       ],
       "仍缺条件": "需同基准的合法未复权日线、当时可知的状态与可成交原件，在原双端完成一次有共同可判窗口的完整实验。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN099": {
       "原验收标准": "learnRun · 更新学习 POST /api/learn-status",
@@ -1957,6 +2082,26 @@
       ],
       "仍缺条件": "需事前真实跨日信号及独立目标日原证据，按原入口更新学习并核对回执。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FN101": {
+      "原验收标准": "runtimeProbe · 本地模型检查 POST /api/research/learning-runtime",
+      "原条件定位": "FAYO.xlsx 原117 L104 #/lab/learning",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "私有本地模型及其推理、摘要和独立结果。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FN103": {
@@ -1971,7 +2116,12 @@
       ],
       "仍缺条件": "需连续的当日可知未复权序列和历史证券状态，双端原扫描核价。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN104": {
       "原验收标准": "ledger · 导入历史账本 POST /api/research/ledger",
@@ -1985,7 +2135,12 @@
       ],
       "仍缺条件": "需逐日原证券状态及可知时间，原历史账本成功例核对订单、净值和持仓。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN106": {
       "原验收标准": "cacheLedger · 内存回测 POST /api/research/cache-ledger",
@@ -1999,7 +2154,12 @@
       ],
       "仍缺条件": "需带首次可知时间和历史状态的合法未复权输入，内存回测及期末复算。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN109": {
       "原验收标准": "diskLedger · 磁盘回测 POST /api/research/disk-ledger",
@@ -2013,6 +2173,71 @@
       ],
       "仍缺条件": "需带首次可知时间和历史状态的合法未复权输入，磁盘回测全范围独立抽核。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FN111": {
+      "原验收标准": "observedRegime · 导入市场环境 POST /api/research/observed-regime",
+      "原条件定位": "FAYO.xlsx 原117 L114 #/lab/desk",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "同日名册、自然盘原始时点及独立评分。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FN112": {
+      "原验收标准": "breadth · 市场宽度 POST /api/research/eastmoney-breadth",
+      "原条件定位": "FAYO.xlsx 原117 L115 #/lab/desk",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原宽度接口以空对象请求的有效市场快照。其余原条件须按要求另核，不将相邻入口的候选或评分写入请求。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FN113": {
+      "原验收标准": "liveMarket · 市场与候选交集 POST /api/research/live-market",
+      "原条件定位": "FAYO.xlsx 原117 L116 #/lab/desk",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原同日快照与真实候选交集及对应独立评分。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FN114": {
+      "原验收标准": "decisionPipeline · 研究主链 POST /api/research/decision-pipeline",
+      "原条件定位": "FAYO.xlsx 原117 L117 #/lab/desk",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原候选与独立评分在研究主链的实际回包，恢复前后复核。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FN115": {
@@ -2026,7 +2251,12 @@
       ],
       "仍缺条件": "需同日同股十四条件、八字、GPT 与 Python 四套独立原件及原入口真机核对。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FN116": {
       "原验收标准": "nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research",
@@ -2039,6 +2269,101 @@
       ],
       "仍缺条件": "需首次可知时点、同日因子与 Python 原生证据，四体系逐日可判样本及真机复核。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
+    },
+    "FD008": {
+      "原验收标准": "C11、C25 POST /api/test-push ok",
+      "原条件定位": "FAYO.xlsx 页面字段 L11 boolean E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD009": {
+      "原验收标准": "C11、C25 POST /api/test-push gatewayStatus",
+      "原条件定位": "FAYO.xlsx 页面字段 L12 accepted | rejected | unknown E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD010": {
+      "原验收标准": "C11、C25 POST /api/test-push channel",
+      "原条件定位": "FAYO.xlsx 页面字段 L13 string E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD011": {
+      "原验收标准": "C11、C25 POST /api/test-push mask",
+      "原条件定位": "FAYO.xlsx 页面字段 L14 masked string E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD012": {
+      "原验收标准": "C11、C25 POST /api/test-push tip",
+      "原条件定位": "FAYO.xlsx 页面字段 L15 string E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD017": {
+      "原验收标准": "C11 GET /api/push-log result",
+      "原条件定位": "FAYO.xlsx 页面字段 L20 plan notice detail only E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原授权私密触发与投递回执，不能用测试替身或自发补证。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
       "复核": null
     },
     "FD033": {
@@ -2141,6 +2466,141 @@
         "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
       ]
     },
+    "FD067": {
+      "原验收标准": "C14、C16 POST /api/lock/forgot expiresIn",
+      "原条件定位": "FAYO.xlsx 页面字段 L70 seconds A",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原身份与私密验证。没有将撤权演练当作私密投递。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD068": {
+      "原验收标准": "C14、C16 POST /api/lock/forgot resendAfter",
+      "原条件定位": "FAYO.xlsx 页面字段 L71 seconds A",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原身份与私密验证。没有将撤权演练当作私密投递。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD069": {
+      "原验收标准": "C14、C16 POST /api/lock/forgot deliveryStatus",
+      "原条件定位": "FAYO.xlsx 页面字段 L72 string A",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原身份与私密验证。没有将撤权演练当作私密投递。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD070": {
+      "原验收标准": "C14、C16 POST /api/lock/forgot deliveryChannel",
+      "原条件定位": "FAYO.xlsx 页面字段 L73 private-feishu A",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原身份与私密验证。没有将撤权演练当作私密投递。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD073": {
+      "原验收标准": "C14、C16 POST /api/lock/verify-code expiresIn",
+      "原条件定位": "FAYO.xlsx 页面字段 L76 seconds A",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "需原身份与私密验证。没有将撤权演练当作私密投递。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD074": {
+      "原验收标准": "C16 POST /api/lock/bind-phone bound",
+      "原条件定位": "FAYO.xlsx 页面字段 L77 boolean T",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "本人设备和原身份的绑定回执及原字段读回。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD075": {
+      "原验收标准": "C16 POST /api/lock/bind-phone masked",
+      "原条件定位": "FAYO.xlsx 页面字段 L78 masked string | null T",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "本人设备和原身份的绑定回执及原字段读回。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD076": {
+      "原验收标准": "C16 POST /api/lock/bind-phone ownershipVerified",
+      "原条件定位": "FAYO.xlsx 页面字段 L79 false T",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "本人设备和原身份的绑定回执及原字段读回。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD116": {
+      "原验收标准": "C03 GET /api/shortline candidates[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L119 candidate V",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原短线池非空候选与界面逐值对照。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
     "FD139": {
       "原验收标准": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
       "原条件定位": "FAYO.xlsx 页面字段 L142 percentage points | null M",
@@ -2155,6 +2615,11 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD155": {
@@ -2169,7 +2634,12 @@
       ],
       "仍缺条件": "需同日正式入选的六位 code 与 C23、C37 及原始目标行逐值一致。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FD156": {
       "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
@@ -2183,7 +2653,12 @@
       ],
       "仍缺条件": "需同一决策日、版本和生产者的正式入选 freezeHash 与后效回执匹配。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FD157": {
       "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
@@ -2197,7 +2672,12 @@
       ],
       "仍缺条件": "需正式冻结行同一时点记录价、报价及接收时间，核两卡缺值和无效零价。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FD158": {
       "原验收标准": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
@@ -2211,7 +2691,12 @@
       ],
       "仍缺条件": "需正式入选行五期限独立行情与首次可知时间，分开观察零、待到期及缺值。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ]
     },
     "FD176": {
       "原验收标准": "C03 GET /api/v6/matches completeForScope",
@@ -2232,6 +2717,11 @@
       "适用范围": "合成行情、原登录 HTTP、Chromium。采集时 HEAD 由 01e80dbc 前进至 59642183，程序内容校验一致。不是自然行情。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/matches/run.sh verified not-verified partial older"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD179": {
@@ -2256,6 +2746,11 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/fields/run.sh fd179",
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh close_quant <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD182": {
@@ -2286,6 +2781,11 @@
       "复核": [
         "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
         "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD187": {
@@ -2337,6 +2837,11 @@
       "复核": [
         "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
         "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD200": {
@@ -2367,6 +2872,11 @@
       "复核": [
         "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
         "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD205": {
@@ -2418,7 +2928,42 @@
       "复核": [
         "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
         "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
+    },
+    "FD225": {
+      "原验收标准": "C03 GET /api/intraday-strong items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L228 candidate M",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原强势池只读的有效分母、原生涨速与对应字段逐值核验。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD226": {
+      "原验收标准": "C03 GET /api/intraday-strong count",
+      "原条件定位": "FAYO.xlsx 页面字段 L229 integer M",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "原强势池只读的有效分母、原生涨速与对应字段逐值核验。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
     },
     "FD229": {
       "原验收标准": "C03 GET /api/intraday-strong items[].currentCardObservation.quote",
@@ -2448,7 +2993,57 @@
       "复核": [
         "python3 V6_BO/scripts/exchange-roster.py <私有名册父目录> --verify-day 2026-12-28",
         "cd docs/validation/fayo-1151-evidence/market/close-1228/host && FAYO_EVIDENCE_ROSTER=<私有当日名册目录> ARTIFACT=<原主机包绝对路径> SCRIPT=close.py bash run <隔离输出子目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
+    },
+    "FD234": {
+      "原验收标准": "C03 POST /api/intraday-strong items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L237 candidate E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "自然盘中原强势池重算的有效分母、原生涨速与对应字段逐值核验。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD235": {
+      "原验收标准": "C03 POST /api/intraday-strong count",
+      "原条件定位": "FAYO.xlsx 页面字段 L238 integer E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "自然盘中原强势池重算的有效分母、原生涨速与对应字段逐值核验。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
+    },
+    "FD238": {
+      "原验收标准": "C03 POST /api/intraday-strong items[].currentCardObservation.quote",
+      "原条件定位": "FAYO.xlsx 页面字段 L241 observation | null E",
+      "修复提交": null,
+      "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+      "实测": "在独立复核的 61 个未签收 FN、FD 中按本接口和字段核对既有原档。尚无完备正例。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
+      ],
+      "仍缺条件": "自然盘中原强势池重算的有效分母、原生涨速与对应字段逐值核验。",
+      "适用范围": "仅继承与核对原档。未用相邻编号的通过记录代签，不触发私密发送或线上写入。",
+      "复核": null
     },
     "FD243": {
       "原验收标准": "C03 GET /api/wash-trend items[]",
@@ -2466,6 +3061,11 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD244": {
@@ -2484,6 +3084,11 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD251": {
@@ -2502,6 +3107,11 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "FD252": {
@@ -2520,6 +3130,11 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "独立复核原件": [
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.json",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/FN-FD.md",
+        "docs/validation/fayo-1151-evidence/ui02-review/evidence/ledger-scope.json"
       ]
     },
     "RT078": {
@@ -2984,6 +3599,50 @@
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
       "复核": null
     },
+    "REPORT01": {
+      "原验收标准": "底层架构体检结果",
+      "原条件定位": "最终报告14项",
+      "修复提交": "64e43f6dbd333a27d2b764307dd127d7140858df",
+      "验证对象": "64e43f6dbd333a27d2b764307dd127d7140858df",
+      "实测": "原全仓检查报 1 处语法异常。三条安装记录实际是 JSON Lines，原件逐字未动，后缀与读取器改用原逐行格式。原回执校验通过。用原工具核 16837/16837 文件和 68163 条依赖，静态异常 0。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ci/476bc0ae/source-summary.json",
+        "docs/validation/fayo-1151-evidence/ci/476bc0ae/source-findings.jsonl",
+        "docs/validation/fayo-1151-evidence/ci/476bc0ae/audit-new/summary.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52245397190"
+      ],
+      "仍缺条件": "原架构体检要求的运行链和逻辑验收仍须按各自证据核实。",
+      "适用范围": "仅文件完整性、静态分析和已执行原校验。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/verify.py",
+        "node scripts/fayo-source-audit.js \"$PWD\" \"$(mktemp -d)\" 64e43f6dbd333a27d2b764307dd127d7140858df"
+      ]
+    },
+    "REPORT02": {
+      "原验收标准": "行情来源及真实数据质量",
+      "原条件定位": "最终报告14项",
+      "修复提交": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+      "验证对象": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+      "实测": "继承 C 线 13 份原摘要，8 份原样保留，5 份代码变动另列。当前登记 126 路、81 个上游标签，63 路共用标签。14 个研究入口中仅 Baostock 明确限私人研究。三家批量报价仍待授权。官方 Financial-API 合同核到 cb8ea21d。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ths-history/coverage.py",
+        "docs/validation/fayo-1151-evidence/ths-history/coverage-input.json",
+        "docs/validation/fayo-1151-evidence/ths-history/coverage.json",
+        "docs/validation/fayo-1151-evidence/ths-history/review/evidence/summary.json",
+        "docs/validation/fayo-1151-evidence/ths-history/related.sh",
+        "docs/validation/fayo-1151-evidence/ths-history/related.txt",
+        "docs/validation/fayo-1151-evidence/ths-history/final-related.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths-history/review/evidence/review.md",
+        "docs/validation/fayo-1151-evidence/market/close-1228/150502.json"
+      ],
+      "仍缺条件": "尚未取得该账户各接口的可用授权、免费剩余额度和有效期。快照量为股，竞价量单位未声明，批次最新时间和组装时间均不能证明逐股源龄。独立多源同轮授信仍未取得。",
+      "适用范围": "离线测试。无真实密钥、业务下单、外发或额外费用。原 Linux 隔离命名空间将 /tmp 属主映射为 65534，密钥写入测试按原规则拒绝。以本机真实 UID 运行原关联集。日 K 文件相对 37c0300e 的字节差异在本批前已存在，原断言仍失败。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
+        "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+      ]
+    },
     "REPORT04": {
       "原验收标准": "全部应展示指标与证据核对",
       "原条件定位": "最终报告14项",
@@ -3100,6 +3759,129 @@
       "仍缺条件": "缺原完整合并历史现场重放和逐项真实迁移行为、写后回读。原后台接口冻结测试仍是 460 对 456，补丁前后相同，未改门禁。",
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
       "复核": null
+    },
+    "MD01": {
+      "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "12ae75ff655ac17c976b2e033f067a31a92f525f",
+      "验证对象": "12ae75ff655ac17c976b2e033f067a31a92f525f",
+      "实测": "收盘日 K 可绕过快照配额。原 12 个反例全败，修复后全过。仅对原私密显式启用并获 history 范围的代码，在主角色下按同一余额预扣。只授权 prices 或 auction 不能用于历史。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ths-history/coverage.py",
+        "docs/validation/fayo-1151-evidence/ths-history/coverage-input.json",
+        "docs/validation/fayo-1151-evidence/ths-history/coverage.json",
+        "docs/validation/fayo-1151-evidence/ths-history/review/evidence/summary.json",
+        "docs/validation/fayo-1151-evidence/ths-history/related.sh",
+        "docs/validation/fayo-1151-evidence/ths-history/related.txt",
+        "docs/validation/fayo-1151-evidence/ths-history/final-related.tap.gz",
+        "docs/validation/fayo-1151-evidence/ths-history/review/evidence/review.md"
+      ],
+      "仍缺条件": "尚未取得该账户各接口的可用授权、免费剩余额度和有效期。快照量为股，竞价量单位未声明，批次最新时间和组装时间均不能证明逐股源龄。",
+      "适用范围": "离线测试。无真实密钥、业务下单、外发或额外费用。原 Linux 隔离命名空间将 /tmp 属主映射为 65534，密钥写入测试按原规则拒绝。以本机真实 UID 运行原关联集。日 K 文件相对 37c0300e 的字节差异在本批前已存在，原断言仍失败。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
+        "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "bfbe1324a8504d66722a38331e82f08e332a21bf",
+          "验证对象": "bfbe1324a8504d66722a38331e82f08e332a21bf",
+          "实测": "扣减后、发出前复核同一私有文件、余额内容、授权时钟及停用。历史、快照和竞价独立边界 18/36→36/36。单笔及跨进程 10/10。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.py",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage-input.json",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.json",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/summary.json",
+            "docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "docs/validation/fayo-1151-evidence/ths-history/related.txt",
+            "docs/validation/fayo-1151-evidence/ths-history/final-related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/review.md"
+          ],
+          "仍缺条件": "尚未取得该账户各接口的可用授权、免费剩余额度和有效期。快照量为股，竞价量单位未声明，批次最新时间和组装时间均不能证明逐股源龄。",
+          "适用范围": "离线测试。无真实密钥、业务下单、外发或额外费用。原 Linux 隔离命名空间将 /tmp 属主映射为 65534，密钥写入测试按原规则拒绝。以本机真实 UID 运行原关联集。日 K 文件相对 37c0300e 的字节差异在本批前已存在，原断言仍失败。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
+            "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+          ]
+        },
+        {
+          "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "ad090be8a47dadb568f3fbd941fd50b30b02180c",
+          "验证对象": "ad090be8a47dadb568f3fbd941fd50b30b02180c",
+          "实测": "排队期间换密钥、清空代码配置、撤销再恢复主角色时旧请求不再派发。队列 5/9→9/9，主副角色切换 9/9。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.py",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage-input.json",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.json",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/summary.json",
+            "docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "docs/validation/fayo-1151-evidence/ths-history/related.txt",
+            "docs/validation/fayo-1151-evidence/ths-history/final-related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/review.md"
+          ],
+          "仍缺条件": "尚未取得该账户各接口的可用授权、免费剩余额度和有效期。快照量为股，竞价量单位未声明，批次最新时间和组装时间均不能证明逐股源龄。",
+          "适用范围": "离线测试。无真实密钥、业务下单、外发或额外费用。原 Linux 隔离命名空间将 /tmp 属主映射为 65534，密钥写入测试按原规则拒绝。以本机真实 UID 运行原关联集。日 K 文件相对 37c0300e 的字节差异在本批前已存在，原断言仍失败。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
+            "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+          ]
+        },
+        {
+          "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+          "验证对象": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+          "实测": "明确的授权拒绝优先于通用 HTTP 错误和时钟倒退。跨进程停用对照 2/4→4/4，普通服务故障不误判为权限撤销。最终关联回归 176/176。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.py",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage-input.json",
+            "docs/validation/fayo-1151-evidence/ths-history/coverage.json",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/summary.json",
+            "docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "docs/validation/fayo-1151-evidence/ths-history/related.txt",
+            "docs/validation/fayo-1151-evidence/ths-history/final-related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/review.md",
+            "docs/validation/fayo-1151-evidence/ths-history/run.sh",
+            "docs/validation/fayo-1151-evidence/ths-history/pre.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/post.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/dispatch-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/dispatch-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/queue-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/frozen.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/namespaced.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/dispatch-related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/queue-related.tap.gz",
+            "docs/validation/fayo-1151-evidence/ths-history/review/dispatch-boundary.cjs",
+            "docs/validation/fayo-1151-evidence/ths-history/review/owner.cjs",
+            "docs/validation/fayo-1151-evidence/ths-history/review/refusal.cjs",
+            "docs/validation/fayo-1151-evidence/ths-history/review/queue.cjs",
+            "docs/validation/fayo-1151-evidence/ths-history/review/tickets.cjs",
+            "docs/validation/fayo-1151-evidence/ths-history/review/run.sh",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/after.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/before.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/owner.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/queue-after.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/queue.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/refusal-after.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/refusal.jsonl",
+            "docs/validation/fayo-1151-evidence/ths-history/review/evidence/tickets.jsonl"
+          ],
+          "仍缺条件": "尚未取得该账户各接口的可用授权、免费剩余额度和有效期。快照量为股，竞价量单位未声明，批次最新时间和组装时间均不能证明逐股源龄。",
+          "适用范围": "离线测试。无真实密钥、业务下单、外发或额外费用。原 Linux 隔离命名空间将 /tmp 属主映射为 65534，密钥写入测试按原规则拒绝。以本机真实 UID 运行原关联集。日 K 文件相对 37c0300e 的字节差异在本批前已存在，原断言仍失败。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
+            "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
+            "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+          ]
+        }
+      ]
     },
     "MD02": {
       "原验收标准": "逐源市场、品种、字段、交易所及证券覆盖",
@@ -4062,6 +4844,57 @@
       "复核": [
         "FAYO_TEST_PWSH=$(command -v pwsh) bash docs/validation/fayo-1151-evidence/host/component.sh",
         "node docs/validation/fayo-1151-evidence/host/watcher.cjs ."
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "升级时自动回归功能、字段、策略及接口",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "验证对象": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "实测": "原安装只链接 node，更新时 npm ci 找不到 npm。已限定在私有发行版所在目录内取同版 npm。用已安装 v22.23.5 / npm 10.9.9 和本地 Git 样本执行 ci、run check、test。已保存的 Ubuntu 被误发往 Ubuntu-24.04 也已修正。PowerShell 参数对照 5/5，主树更新及安装回归 187/187。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/distribution.py",
+            "docs/validation/fayo-1151-evidence/host-entry-final/baseline.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-initial.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/update-regress.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/path.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/distro.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/original.tap.gz"
+          ],
+          "仍缺条件": "升级后的完整原门禁及通过记录。",
+          "适用范围": "隔离进程和真实可执行文件，WSL 参数记录器，无真实系统更新。",
+          "复核": [
+            "cd V6_BO && node --test --test-concurrency=2 $(cat ../docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt)"
+          ]
+        },
+        {
+          "原验收标准": "升级时自动回归功能、字段、策略及接口",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "验证对象": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "实测": "原升级器在首页误找登录页。按目标版本分别核验两个实际路径，任一页单字节变化不打开。真实安装载荷回环 6/6。PowerShell 源夹具原只含旧登录片段，保留首次 9/10 记录。补齐原始响应与新版两路页面，旧目标、错页和字节变动独立复核，原断言保留，10/10。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/wrapper-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/page-contract.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/actual.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/pages.tap.gz"
+          ],
+          "仍缺条件": "升级后的完整原门禁及通过记录。",
+          "适用范围": "使用 f9717001 实际 Linux 载荷的首页与登录页，以及真实 PowerShell 7。未代替 Windows 可见验收。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-upgrade-entry.test.js"
+          ]
+        }
       ]
     },
     "SYS34": {
@@ -4086,6 +4919,57 @@
       "复核": [
         "cd V6_BO && node scripts/sw-cache-version.js --check && node --test tests/service-worker-upgrade.test.js tests/sw-cache-version.test.js",
         "仅限 2b9e069e 隔离主机包全新临时 HOME 和无外发网络，SHELL_SOURCE 为 1beaf4d1 的 V6_BO/public 绝对路径，python3 docs/validation/fayo-1151-evidence/cache-ui/browser.py <回执目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "连续更新、版本记录、异常回退与数据连续性",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "验证对象": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "实测": "原安装只链接 node，更新时 npm ci 找不到 npm。已限定在私有发行版所在目录内取同版 npm。用已安装 v22.23.5 / npm 10.9.9 和本地 Git 样本执行 ci、run check、test。已保存的 Ubuntu 被误发往 Ubuntu-24.04 也已修正。PowerShell 参数对照 5/5，主树更新及安装回归 187/187。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/distribution.py",
+            "docs/validation/fayo-1151-evidence/host-entry-final/baseline.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-initial.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/update-regress.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/path.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/distro.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/original.tap.gz"
+          ],
+          "仍缺条件": "本机连续升级、回退与原账户及正式档案对照。",
+          "适用范围": "隔离进程和真实可执行文件，WSL 参数记录器，无真实系统更新。",
+          "复核": [
+            "cd V6_BO && node --test --test-concurrency=2 $(cat ../docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt)"
+          ]
+        },
+        {
+          "原验收标准": "连续更新、版本记录、异常回退与数据连续性",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "验证对象": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "实测": "原升级器在首页误找登录页。按目标版本分别核验两个实际路径，任一页单字节变化不打开。真实安装载荷回环 6/6。PowerShell 源夹具原只含旧登录片段，保留首次 9/10 记录。补齐原始响应与新版两路页面，旧目标、错页和字节变动独立复核，原断言保留，10/10。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/wrapper-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/page-contract.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/actual.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/pages.tap.gz"
+          ],
+          "仍缺条件": "本机连续升级、回退与原账户及正式档案对照。",
+          "适用范围": "使用 f9717001 实际 Linux 载荷的首页与登录页，以及真实 PowerShell 7。未代替 Windows 可见验收。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-upgrade-entry.test.js"
+          ]
+        }
       ]
     },
     "SYS38": {
@@ -4301,6 +5185,57 @@
       "适用范围": "原主机包、更新器和服务进程。Linux 回环隔离、合成账户，版本发现与构建为离线注入，未触发生产、正式发布或 Windows 真机更新。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/update-01e8/real-host.sh . <含ci-1ca7、ci-2b9e、ci-01e8各自host.zip的目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "所有者Ubuntu全量回归与开机自启、WSL更新",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "验证对象": "6e3bd57f1703bf3ceaeb1e054d9b7c98f29f9f4a",
+          "实测": "原安装只链接 node，更新时 npm ci 找不到 npm。已限定在私有发行版所在目录内取同版 npm。用已安装 v22.23.5 / npm 10.9.9 和本地 Git 样本执行 ci、run check、test。已保存的 Ubuntu 被误发往 Ubuntu-24.04 也已修正。PowerShell 参数对照 5/5，主树更新及安装回归 187/187。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/proof.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/distribution.py",
+            "docs/validation/fayo-1151-evidence/host-entry-final/baseline.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-after.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro-initial.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/distro.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/update-regress.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/path.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/distro.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/original.tap.gz"
+          ],
+          "仍缺条件": "本人 Windows 可见操作、Ubuntu 全量回归与开机自启。",
+          "适用范围": "隔离进程和真实可执行文件，WSL 参数记录器，无真实系统更新。",
+          "复核": [
+            "cd V6_BO && node --test --test-concurrency=2 $(cat ../docs/validation/fayo-1151-evidence/host-entry-final/integrated/retest.txt)"
+          ]
+        },
+        {
+          "原验收标准": "所有者Ubuntu全量回归与开机自启、WSL更新",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "验证对象": "e41cba7f7bc7d593c7681eb61baee72c582feae8",
+          "实测": "原升级器在首页误找登录页。按目标版本分别核验两个实际路径，任一页单字节变化不打开。真实安装载荷回环 6/6。PowerShell 源夹具原只含旧登录片段，保留首次 9/10 记录。补齐原始响应与新版两路页面，旧目标、错页和字节变动独立复核，原断言保留，10/10。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.sh",
+            "docs/validation/fayo-1151-evidence/host-entry-final/wrapper.cjs",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/wrapper-before.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/logs/page-contract.tap.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/actual.log.gz",
+            "docs/validation/fayo-1151-evidence/host-entry-final/integrated/pages.tap.gz"
+          ],
+          "仍缺条件": "本人 Windows 可见操作、Ubuntu 全量回归与开机自启。",
+          "适用范围": "使用 f9717001 实际 Linux 载荷的首页与登录页，以及真实 PowerShell 7。未代替 Windows 可见验收。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-upgrade-entry.test.js"
+          ]
+        }
       ]
     },
     "SYS44": {
@@ -4977,7 +5912,27 @@
       ],
       "仍缺条件": "需预览方解释原附加脚本与实际边界，或提供与仓库整页哈希一致的预览。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
-      "复核": null
+      "复核": null,
+      "增量复核": [
+        {
+          "原验收标准": "核仓库原型字节及预览哈希、PR最终检查",
+          "原条件定位": "Muse正式接线及补充验收",
+          "修复提交": null,
+          "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+          "实测": "原型 Git blob 与 #1146 一致，17 个作业与 1 个提交状态成功。指定预览内页 HTTP 403。最近可核的完整预览含额外 680 字节，原守卫拒绝。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/github.json",
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/preview.json",
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/inner.json",
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/local.json",
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/UI02.json",
+            "docs/validation/fayo-1151-evidence/ui02-review/evidence/UI02.md"
+          ],
+          "仍缺条件": "指定预览完整原页与原哈希相符的实际读回，或原预览方说明边界后按原条件复核。",
+          "适用范围": "12 月 20 日配对只作部分证据。",
+          "复核": null
+        }
+      ]
     },
     "UI03": {
       "原验收标准": "保持Muse结构、交互、图表与自适应，逐页比对",

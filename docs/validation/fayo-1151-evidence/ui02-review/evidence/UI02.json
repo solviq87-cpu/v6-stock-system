@@ -1,0 +1,130 @@
+{
+  "id": "UI02",
+  "candidate": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+  "criterion": "核仓库原型字节及预览哈希、PR最终检查",
+  "originalScope": "#1146 冻结资料，交接哈希不能替代最新公网核对",
+  "pr": 1146,
+  "head": "fd1d89804c6746978c1002d67ba6f060532c1205",
+  "merged": false,
+  "prototypePath": "docs/validation/fayo-ui-handoff-20261217/index.html",
+  "prototypeBlob": "cd986b92de3e215b3d60d10bbf45faa72aa9fe85",
+  "prototypeBytes": 476513,
+  "prototypeSha256": "2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1",
+  "actionJobs": 17,
+  "pullRequestJobs": 14,
+  "pushJobs": 3,
+  "statuses": 1,
+  "exactJobIdsAgainstCi196": true,
+  "allChecksPassed": true,
+  "originalMatch": "2026-12-20T12:29:27.670696+00:00",
+  "lastFullPreview": {
+    "fetchedAt": "2026-12-24T13:51:34.295741+00:00",
+    "rawBytes": 477193,
+    "rawSha256": "a7cb3e48c4f0434113dfc9dc0eef6b22043f5f9f0bb3632b0d2f74e8bce9dad2",
+    "matchingPrefixBytes": 476513,
+    "suffixBytes": 680,
+    "suffixSha256": "8cdf43e9705b8634a6e7c86279266c6c9b10b6e0755c61209eb85638725f2ba8",
+    "suffix": "外链点击处理，符合条件的跨域链接改在新窗口打开。整页哈希不一致。",
+    "wholeDocumentEqual": false,
+    "method": "GET shared Muse preview in isolated Chromium; compare embedded document to original #1146 Git blob; no external link clicked"
+  },
+  "currentPublicWrapper": {
+    "at": "2026-12-28T07:16:44.410619+00:00",
+    "status": 200,
+    "urlSource": "docs/validation/fayo-ui-handoff-20261217/验证报告.md",
+    "type": "text/html; charset=utf-8",
+    "encoding": null,
+    "length": 48998,
+    "sha256": "fa805985e3eaf3d1521ed377c3b51e8106c059903176abba01c66ebbaa1ec603",
+    "responseDate": "Mon, 28 Dec 2026 07:16:44 GMT"
+  },
+  "currentInnerRead": {
+    "at": "2026-12-28T07:17:32.339992+00:00",
+    "status": 403,
+    "source": "space_url in the designated Muse share",
+    "publicShareBinding": true
+  },
+  "chromium": {
+    "at": "2026-12-28T07:18:00.607930+00:00",
+    "method": "Local fresh Chromium with no account. GET constrained to specified share, its static Muse assets and original frame. No shared browser.",
+    "responses": 0,
+    "innerRequested": false,
+    "result": "navigation Error"
+  },
+  "contract": {
+    "original20": {
+      "id": "UI02",
+      "bucket": "P3-B",
+      "tier": "simple",
+      "remaining": "正式入口集成后原反例复跑",
+      "ok": false,
+      "state": "partial",
+      "reason": "离线严格复核通过，可交主工程复核（未正式验收）",
+      "computed": {
+        "checks": [
+          "hashMatch",
+          "denom2:checksPassed<=checksTotal"
+        ],
+        "baseState": "partial",
+        "unmet": false
+      },
+      "acceptance": "not-formally-accepted",
+      "closeoutReady": true
+    },
+    "whole24": {
+      "id": "UI02",
+      "bucket": "P3-B",
+      "tier": "simple",
+      "remaining": "正式入口集成后原反例复跑",
+      "ok": false,
+      "state": "rejected",
+      "reason": "原型与预览哈希不一致",
+      "computed": {
+        "check": "hashMatch",
+        "baseState": "rejected"
+      },
+      "acceptance": "not-formally-accepted",
+      "closeoutReady": false
+    },
+    "oneCheckMissingControl": {
+      "id": "UI02",
+      "bucket": "P3-B",
+      "tier": "simple",
+      "remaining": "正式入口集成后原反例复跑",
+      "ok": false,
+      "state": "partial",
+      "reason": "未达标（不计通过）：PR 检查未全过（17/18）",
+      "computed": {
+        "checks": [
+          "hashMatch",
+          "denom2:checksPassed<=checksTotal"
+        ],
+        "baseState": "partial",
+        "unmet": true,
+        "unmetReasons": [
+          "PR 检查未全过（17/18）"
+        ]
+      },
+      "acceptance": "not-formally-accepted",
+      "closeoutReady": false
+    },
+    "hashAbsentControl": {
+      "id": "UI02",
+      "bucket": "P3-B",
+      "tier": "simple",
+      "remaining": "正式入口集成后原反例复跑",
+      "ok": false,
+      "state": "missing",
+      "reason": "必需入参缺失：previewHash",
+      "computed": {
+        "missingFields": [
+          "previewHash"
+        ],
+        "baseState": "missing"
+      },
+      "acceptance": "not-formally-accepted",
+      "closeoutReady": false
+    }
+  },
+  "recommendation": "暂不签收。原型与原 PR 检查已核。最新公开内页未取得，不能覆盖 12 月 24 日的整页差异。"
+}

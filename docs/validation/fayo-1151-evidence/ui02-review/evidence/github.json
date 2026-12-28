@@ -1,0 +1,155 @@
+{
+  "checkedAt": "2026-12-28 07:18:05 UTC",
+  "source": "https://github.com/solviq87-cpu/v6-stock-system/pull/1146",
+  "pr": 1146,
+  "state": "open",
+  "merged": false,
+  "head": "fd1d89804c6746978c1002d67ba6f060532c1205",
+  "prototypeGitBlob": "cd986b92de3e215b3d60d10bbf45faa72aa9fe85",
+  "ref": "https://github.com/solviq87-cpu/v6-stock-system/blob/fd1d89804c6746978c1002d67ba6f060532c1205/docs/validation/fayo-ui-handoff-20261217/index.html",
+  "jobs": [
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177204959,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894557,
+      "name": "cloud-records-real-login",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894570,
+      "name": "cloud-records-http-auth",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894644,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894646,
+      "name": "cloud-records-cas-client",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894694,
+      "name": "cloud-records-cas",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894704,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894760,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894809,
+      "name": "a-share-session-data-quality",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894820,
+      "name": "multi-source-data-lineage",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894859,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 CI",
+      "run": 50016016999,
+      "id": 154177894860,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 PR Commit Coverage",
+      "run": 50016017006,
+      "id": 154177204083,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "pull_request",
+      "workflow": "V6 UI Browser Geometry",
+      "run": 50016016858,
+      "id": 154177204940,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "push",
+      "workflow": "V6 Per-Commit Smoke",
+      "run": 50016007190,
+      "id": 154177170694,
+      "name": "select",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "push",
+      "workflow": "V6 Per-Commit Smoke",
+      "run": 50016007190,
+      "id": 154177287667,
+      "name": "per-sha-fd1d89804c6746978c1002d67ba6f060532c1205",
+      "conclusion": "success"
+    },
+    {
+      "trigger": "push",
+      "workflow": "V6 Per-Commit Smoke",
+      "run": 50016007190,
+      "id": 154177563069,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    }
+  ],
+  "statuses": [
+    {
+      "context": "v6/per-commit-smoke",
+      "state": "success",
+      "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50016007190/attempts/1"
+    }
+  ]
+}
