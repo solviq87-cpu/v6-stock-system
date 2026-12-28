@@ -240,7 +240,10 @@ function shortlineWindow(source,day,cutoff){
   if(r==null)continue;
   if(rejectedEvidence(r)||r.currentSourceConfirmed===false||r.valid===false||r.complete===false||
      r.pending||r.blocked||r.error||r.ok===false||r.canNotify===true||r.canTrade===true||
-     ['day','tradeDate','snapshotDay'].some(k=>r[k]!=null&&poolArchiveDate(r[k])!==day)||
+     r.isDelayed||r.readOnlyBackup||r.imported||r.excluded===true||r.baseAnalysisAllowed===false||
+     ['quoteMode','mode','quoteSource','quoteProvider','feedStatus'].some(k=>typeof r[k]==='string'&&
+      /(?:^|[-_:/.\s])(?:delay|delayed|demo|paper|backtest|replay(?:ed)?|cached?|cache-only|imported|synthetic|mock)(?:$|[-_:/.\s])/i.test(r[k]))||
+     ['day','tradeDate','snapshotDay','sourceTradeDate'].some(k=>r[k]!=null&&poolArchiveDate(r[k])!==day)||
      ['knownAt','firstKnownAt','asOf','availableAt','observedAt','revisedAt','capturedAt','publishedAt',
       'receivedAt','retrievedAt','recordedAt','quoteAvailableAt'].some(k=>r[k]!=null&&
        (!countOK(r[k])||!r[k]||r[k]>cutoff||new Date(r[k]+28800000).toISOString().slice(0,10)!==day)))
@@ -287,7 +290,9 @@ export function shortlineExpiry(data,now=Date.now()){
    if(record==null)continue;
    if(record.code!=null&&record.code!==row.code||record.symbol!=null&&record.symbol!==row.code||
       record.tradable===false||record.quoteScreeningVeto||record.isST||record.suspended||record.halt||
-      record.riskBlocked||record.canOpen===false||['suspended','halted'].includes(record.tradeStatus))
+      record.riskBlocked||record.canOpen===false||['suspended','halted'].includes(record.tradeStatus)||
+      ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>record[k]!=null&&record[k]!==row.quoteAt)||
+      record.quoteSource!=null&&record.quoteSource!==row.quoteSource)
      throw Error('短线候选已失效或来源不一致。');
   }
   seen.add(row.code);

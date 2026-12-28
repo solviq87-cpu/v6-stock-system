@@ -35,7 +35,7 @@ const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||dela
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 // Additional receipts can only restrict the original quote. Store the most
 // restrictive clock/permission, never a supplier object or a new source time.
-const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt','observedAt','asOf'];
+const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt','observedAt','asOf','publishedAt'];
 const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|pending|unknown|failed|not-realtime)$/i;
 function quoteConstraints(row,prior){
  let start=0,end=Infinity,invalid=false,denyNotify=false;
@@ -184,7 +184,9 @@ function quoteSourceIsLiveAttempt(row){
 const BASE_QUOTE_MAX_AGE_MS=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
 // A supplier veto cannot be reinterpreted as the local instant timeout.
 function nestedScreeningVeto(row){
- return [row?.quality,row?.feed].some(v=>v?.canNotify!==undefined&&v.canNotify!==true||v?.baseAnalysisAllowed!==undefined&&v.baseAnalysisAllowed!==true);
+ return [row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality]
+   .some(v=>v?.canNotify!==undefined&&v.canNotify!==true||v?.baseAnalysisAllowed!==undefined&&v.baseAnalysisAllowed!==true||
+    v?.quoteScreeningVeto===true||v?.currentSourceConfirmed===false);
 }
 function baseQuoteEligibility(row,now=Date.now(),publicationAt=now){
  return screeningObservation(row,now,false,publicationAt);

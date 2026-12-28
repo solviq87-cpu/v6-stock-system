@@ -138,6 +138,26 @@ test('prior pool binds the actual archive day and publication, not a fresh read 
  f.pool[0].boardRiskEvidence={code:'600000',status:'unknown',reviewedAt:finishedAt};
  assert.equal(f.read().candidates.length,3);
 });
+test('candidate vetoes survive an ordinary instant timeout and publication clocks bind each producer',()=>{
+ for(const change of [...['withdrawn','retracted','revoked','expired','superseded','invalidated','delayed','isDelayed',
+  'readOnlyBackup','imported'].map(k=>({[k]:true})),{quoteMode:'delayed'},{baseAnalysisAllowed:false},{ok:false},{error:'unknown'},{pending:true},
+  {feed:{quality:{baseAnalysisAllowed:false}}},{sourceReceipt:{canNotify:false}}]){
+  const f=fixture();
+  Object.assign(f.pool[0],change);
+  assert.deepEqual(f.read().candidates.map(r=>r.code),['600001','600002'],JSON.stringify(change));
+ }
+ for(const [group,limit] of [['stocks',at],['pool',finishedAt]])for(const path of [
+  [],['quality'],['feed'],['feed','quality'],['sourceReceipt'],['sourceReceipt','quality']]){
+  const f=fixture(),row=f[group][0];
+  const meta=path.reduce((r,k)=>r[k]={},row);
+  meta.publishedAt=limit;assert.equal(f.read().candidates.length,3);
+  meta.publishedAt++;assert.equal(f.read().candidates.length,2,group+path.join('.'));
+ }
+ const f=fixture();
+ Object.assign(f.pool[0],{quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false});
+ assert.equal(f.read().candidates.length,3);
+ f.pool[0].withdrawn=true;assert.equal(f.read().candidates.length,2);
+});
 test('same-array source replacements and withdrawn frozen scores invalidate the pending read',()=>{
  for(const edit of [
   f=>f.stocks[0]={...f.stocks[0]},
@@ -177,6 +197,10 @@ test('client projections cannot extend, reorder or grant authority to research-o
   d=>d.screening.feed={quality:{receivedAt:finishedAt+1}},
   d=>d.screening.complete=false,
   (d,r)=>r.feed={canTrade:true},
+  (d,r)=>r.isDelayed=true,
+  (d,r)=>r.sourceReceipt={quoteMode:'delayed'},
+  (d,r)=>r.feed={quality:{sourceTradeDate:priorDay}},
+  (d,r)=>r.quality={vendorQuoteAt:r.quoteAt+1},
   (d,r)=>r.sourceReceipt={publishedAt:finishedAt+1},
   (d,r)=>r.quality={tradeStatus:'halted'},
   d=>d.items=d.candidates

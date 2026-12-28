@@ -7,7 +7,7 @@ const {researchInstant}=require('./observed-market-timing');
 const {researchReceiptLayers,validResearchContext,sameResearchBatch,sameResearchDay,invalidResearchDeclaration}=require('./market-research-context');
 const {candidateRiskVeto}=require('./candidate-entry-receipt');
 const {watchQuoteBatch}=require('./quote-batch-watch');
-const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,snapshotSourceConflict,negativeQuoteDeclaration,
+const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,retainableQuote,negativeQuoteDeclaration,
  quoteConstraints,quoteConstraintsBlock,nestedScreeningVeto}=require('./quote-observation-view');
 const negative=record=>record?.valid===false||record?.complete===false||record?.currentSourceConfirmed===false||
  record?.ok===false||record?.pending===true||record?.blocked===true||record?.error;
@@ -86,7 +86,7 @@ function rowObservation(q,row,binding,day,now){
  if(candidateRiskVeto(q)||candidateRiskVeto(row)||row.boardRiskEvidence?.blocked===true||
     [q,row].some(r=>/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(r.name||'').trim()))||
     q.boardRiskEvidence?.blocked===true||[q,row].some(source=>researchReceiptLayers(source).some(r=>r&&
-      (candidateRiskVeto(r.symbol!=null&&r.code==null?{...r,code:q.code}:r)||r.valid===false||r.complete===false))))return {reason:'security'};
+      (candidateRiskVeto(r.symbol!=null&&r.code==null?{...r,code:q.code}:r)||negative(r)))))return {reason:'security'};
  const proof=row.boardRiskEvidence;
  const heightRows=Array.isArray(proof?.evidence)?proof.evidence.filter(r=>r?.basis==='same-original-quote-limitUpCount'):[];
  // A previous close is not a same-tick height. A missing supplemental
@@ -99,11 +99,16 @@ function rowObservation(q,row,binding,day,now){
     heightRows.some(h=>h.tradeDate!==day||h.knownAt!==q.receivedAt||h.sourceObservedAt!==q.quoteAt||
       h.source!==q.quoteSource||h.consecutiveLimitUps!==q.limitUpCount)))return {reason:'board'};
  const limits=quoteConstraints(row);
+ // The original stock supplies clocks for a sparse candidate. A candidate's
+ // own source can still veto it. Only the ordinary instant timeout can coexist
+ // with a previously qualified, longer-lived research observation.
+ const timedOut=row.quoteFreshness==='stale'&&now-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS&&
+   (row.quoteMissingReason==='stale'||row.baseAnalysisAllowed===true);
  if(quoteConstraintsBlock(limits,now)||limits.quoteAvailableAt>binding.finishedAt||nestedScreeningVeto(row)||
     !validResearchContext(row,day,binding.finishedAt,{primary:false})||
     !validResearchContext(q,day,binding.receivedAt,{primary:false})||
-    !sameResearchBatch(q,row,binding,binding.scanEvidence)||snapshotSourceConflict(row)||
-    negativeQuoteDeclaration(row,{expiredInstant:true})||row.scanVersion!=null&&row.scanVersion!==binding.snapshotVersion||
+    !sameResearchBatch(q,row,binding,binding.scanEvidence)||!retainableQuote(row)||
+    row.baseAnalysisAllowed!=null&&row.baseAnalysisAllowed!==true||negativeQuoteDeclaration(row,{expiredInstant:timedOut})||row.scanVersion!=null&&row.scanVersion!==binding.snapshotVersion||
     row.scanFinishedAt!=null&&row.scanFinishedAt!==binding.finishedAt||
     ['quoteAt','receivedAt','quoteSource','price','pct'].some(k=>Object.hasOwn(row,k)&&row[k]!==q[k])||
     [row,q].some(r=>['vendorQuoteAt','quoteTimestamp'].some(k=>r[k]!=null&&r[k]!==q.quoteAt)))return {reason:'candidate'};
