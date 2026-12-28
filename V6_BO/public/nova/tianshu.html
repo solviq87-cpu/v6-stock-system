@@ -2829,7 +2829,6 @@ window.TIANSHU_CLUES = [
       volume:firstNum(raw,["volume","volShares","hands"]),
       volumeUnit:raw.volumeUnit==="lots"?"手":["shares","share"].includes(raw.volumeUnit)?"股":"（单位未提供）",
       turnover:firstNum(raw,["turnover","turnoverRate","hs"]),
-      cap:firstNum(raw,["floatCap","capYi","marketCap","cap"]),
       pickMeasures:nativeMarket?.candidateMeasures(raw),
       poolCap:raw.code===code&&raw.mktcapUnit==="CNY"&&capSummary?
         capSummary({code:code,totalCap:nativeMarket.candidateCapCny(raw)}):"",

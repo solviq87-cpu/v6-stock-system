@@ -7055,7 +7055,7 @@ async function captureAuction(force) {
   }
   strong = strong.map(x => ({ ...x, ...auctionScoreOf(x, { amtRank: _amtRank, n: _byAmt.length, amtReliable: _amtReliable, roleOf }) }))
     .sort((a, b) => b.score - a.score).slice(0, 60);
-  // ⛔ 市值硬门槛：35亿以下除非特别突出（近一字或评分≥85），否则不进竞价强势池
+  // ⛔ 流通市值硬门槛：35亿以下除非特别突出（近一字或评分≥85），否则不进竞价强势池
   strong = strong.filter(x => (x.floatCap || 0) >= 3.5e9 || x.auctionPct > 9 || (x.score || 0) >= 85);
   // lz·次强档：漏网涨停的赛前特征学习产物——竞价涨 1~5%、竞价额>300万、40亿+、非 ST 的温和高开票
   // 不进强势池（不推送），但留档进 auction_log（tier:'sub'）——明天起这类票可被「涨停前发现」模块追溯。
@@ -8809,11 +8809,11 @@ async function scanBigMoneyInner(cache) {
   const heavyPick = heavy.slice(0, HEAVY_MAX);
   list = [...lightPick, ...heavyPick]
     .sort((a, b) => (b.bmScore - a.bmScore) || (rankPct(b) - rankPct(a)));
-  // ⛔ 市值硬门槛：35亿以下除非特别突出（概率≥80），否则不进大单池
+  // ⛔ 流通市值硬门槛：35亿以下除非特别突出（概率≥80），否则不进大单池
   list = list.filter(x => (x.capYi || 0) >= 35 || x.prob >= 80);
   // CONDITION_EVIDENCE_BEGIN
   for(const x of list)annotateSignalConditions(x,'scanBigMoneyInner.rank-cap',[
-    ['capital-or-prob','原市值或评分例外',Number((x.capYi||0)>=35||x.prob>=80),1,'===']],
+    ['capital-or-prob','流通市值或评分例外',Number((x.capYi||0)>=35||x.prob>=80),1,'===']],
     ['CONTEXT_WEIGHT_AND_HEAT_INTERNALS_NOT_EXPANDED'],{capYi:x.capYi,prob:x.prob,bmScore:x.bmScore,context:x.ctx,heat:x.heat,
       capFloor:35,exceptionScore:80,heavyThreshold:500,heavyLimit:HEAVY_MAX,totalLimit:TOTAL});
   // CONDITION_EVIDENCE_END
@@ -10478,7 +10478,7 @@ async function findSimilarStocks() {
       if (!above && !volUp) continue; // 没有技术确认的不推
       let prob = 20 + (sim - gate) * 0.8 + (above ? 12 : 0) + (volUp ? 8 : 0) + Math.min(15, (c.pct || 0) * 2);
       prob = Math.max(15, Math.min(88, Math.round(prob)));
-      // ⛔ 市值硬门槛：35亿以下除非特别突出（概率≥80 或 相似度≥90），否则不进相似走势池
+      // ⛔ 流通市值硬门槛：35亿以下除非特别突出（概率≥80 或 相似度≥90），否则不进相似走势池
       const _capYi = c.floatCap > 0 ? +(c.floatCap / 1e8).toFixed(1) : null;
       if ((_capYi || 0) < 35 && prob < 80 && sim < 90) continue;
       out.push({
@@ -10494,7 +10494,7 @@ async function findSimilarStocks() {
         ['reference-strength','样板原涨幅',ref.pct||0,5,'>='],['reference-bars','样板K线长度',refRows.length,6,'>='],
         ['candidate-bars','候选K线长度',rows.length,6,'>='],['return-low','候选涨幅下界',c.pct||0,0.5,'>='],['return-high','候选涨幅上界',c.pct||0,7,'<='],
         ['similarity','实际相似度门',sim,gate+2,'>='],['technical-or','站均线或放量的原组合',Number(above||volUp),1,'>='],
-        ['capital-or','市值或评分或相似度例外',Number((_capYi||0)>=35||prob>=80||sim>=90),1,'>=']],
+        ['capital-or','流通市值或评分或相似度例外',Number((_capYi||0)>=35||prob>=80||sim>=90),1,'>=']],
         ['SIM_SCORE_RETURN_SERIES_ALIGNMENT_AND_HISTORICAL_AVAILABILITY_NOT_CERTIFIED'],
         {configuredGate:gate,effectiveGate:gate+2,sim,ma5,above,volUp,capYi:_capYi,prob,reference:{code:ref.code,name:ref.name,pct:ref.pct},referenceBars:refRows,evaluationBars:rows,referenceReturns:refRet,candidateReturns:_retSeries(rows)});
       // CONDITION_EVIDENCE_END
@@ -23413,7 +23413,7 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
           why.push(_at.brief);
         }
         prob = Math.max(20, Math.min(Math.round(prob), 88));
-        // ⛔ 市值硬门槛：35亿以下除非特别突出（次日封板概率≥25% 或 概率≥80），否则不进埋伏池
+        // ⛔ 流通市值硬门槛：35亿以下除非特别突出（次日封板概率≥25% 或 概率≥80），否则不进埋伏池
         const _capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null;
         if ((_capYi || 0) < 35 && (ztP == null || ztP < 25) && prob < 80) continue;
         out.push({
@@ -23643,7 +23643,7 @@ async function computeBuZhang() {
         why.push(`板块净流入${sectorFlow.value >= 1e8 ? (sectorFlow.value / 1e8).toFixed(1) + '亿' : Math.round(sectorFlow.value / 1e4) + '万'}承接`);
       }
       prob = Math.max(30, Math.min(Math.round(prob), 92));
-      // ⛔ 市值硬门槛：35亿以下除非特别突出（龙头连板≥2 或 概率≥80），否则不进补涨龙池
+      // ⛔ 流通市值硬门槛：35亿以下除非特别突出（龙头连板≥2 或 概率≥80），否则不进补涨龙池
       if ((s.floatCap || 0) < 3.5e9 && c.lb < 2 && prob < 80) continue;
       out.push({
         // ⛔ type 不能省：fuseLine 靠它给「学后胜率」补事件定义（同上，similar 那条注释）
