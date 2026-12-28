@@ -20184,6 +20184,18 @@ function paperBuy(key, cands, pm, reasonOf) {
         !require('./src/core/candidate-entry-receipt').candidateCurrent(c,Date.now(),S))){
       skipAdd('buyStalePrice');continue;
     }
+    // The plan path already binds the candidate, decision and observation.
+    // For ordinary buys the base screen must not outlive its own window
+    // merely because an independent execution quote arrived later.
+    if(!entryBinding){
+      const basis=require('./src/core/quote-observation-view');
+      const limits=basis.quoteConstraints(c), quote=executionQuotes[c.code];
+      const deadline=Math.min(limits.validUntil??Infinity,quote.validUntil??Infinity,
+        Number.isSafeInteger(c.quoteAt)?c.quoteAt+basis.BASE_QUOTE_MAX_AGE_MS:Infinity);
+      const at=Date.now();
+      if(basis.quoteConstraintsBlock(limits,at)||deadline<at){skipAdd('buyStalePrice');continue;}
+      if(Number.isFinite(deadline))executionQuotes[c.code]={...quote,validUntil:deadline};
+    }
     acc.cash = +(acc.cash - cost - fee).toFixed(2);
     const existingPos = acc.positions[c.code];
     if (existingPos) {

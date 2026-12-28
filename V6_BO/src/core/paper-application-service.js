@@ -12,7 +12,7 @@ const {atomicWrite}=require('./market-data-center');
 const {applySettlement,inspectSettlementAmounts,cents,requireNewEntitlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
-const {createFillEvidence,fillEvidenceOf,requireConsistentExecutionQuote}=require('./paper-fill-evidence');
+const {createFillEvidence,fillEvidenceOf,requireConsistentExecutionQuote,requireExecutionWindow}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
@@ -47,6 +47,7 @@ function requireCurrentAutomaticQuote(quote,now){
   error.reasonCodes=['AUTOMATIC_QUOTE_READ_ONLY'];throw error;
  }
  requireConsistentExecutionQuote(quote);
+ requireExecutionWindow(quote,now);
 }
 function requireContinuousQuote(quote,now){
  if(!require('./paper-plan-observer').sessions(quote.tradeDate)
@@ -444,6 +445,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    if(orderExpired(item.order,null,commitAt))throw Error('委托已过期，不能继续成交');
    if(continuousOnly)requireContinuousQuote(quote,commitAt);
    if(commitAt-quote.timestamp>180000)throw Error('成交前行情已过期');
+   requireExecutionWindow(quote,commitAt);
    if(hash({orderId,quote})!==requestHash)throw Error('成交前原始报价已变化');
   }};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
@@ -459,6 +461,10 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   }
   const known=new Set(s.legacy.trades.map(t=>hash(t)));
   const incoming=legacy.trades.filter(t=>!t.eventId&&!known.has(hash(t))).reverse();
+  // publish() advances the staged revision. Retain the original locked
+  // identity and immutable deadline for the last check before atomic rename.
+  const originalBook=entryBinding===null?null:{revision:s.revision,fingerprint:s.fingerprint};
+  const lockedBinding=entryBinding===null?null:{...entryBinding};
   // The original account lock is held here, before any cash/lot mutations.
   if(entryBinding!==null){
    if(incoming.length!==1)throw Error('原冻结计划只能绑定一笔新增模拟成交');
@@ -525,6 +531,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   s.legacy={...legacy,positions:{...legacy.positions},trades:projected.trades};
   return {snapshot:s,validateBeforeWrite:(beforeRename=false)=>{
    const now=clock();
+   if(lockedBinding)require('./paper-plan-entry-binding').assertPlanEntryBinding(lockedBinding,
+    {book:originalBook,quote:quotes[lockedBinding.symbol],now,trade:incoming[0]});
    for(const {quote,digest,code} of newExecutionQuotes){
     requireCurrentAutomaticQuote(quote,now);
     // The provider clock and the actual commit must be in one session.
@@ -546,7 +554,17 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const frozenCash=reservedBuyCents(s,event.effectiveDate,null,checkedAt);
   if(cents(event.cashDelta)<frozenCash-cents(s.account.cash))throw Error('权益认购不能使用冻结资金');
   if(event.cashDelta<0&&defensiveStatus(s).newExposureAllowed===false)throw Error('防御状态或其审计预算禁止新增认购支出');
-  const result=applySettlement(s.account,event,{now:clock()});s.account=result.account;s.account.fingerprint=ledgerHash(s.account);s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];s.lastTradeDate=event.effectiveDate;return {snapshot:s};
+  const result=applySettlement(s.account,event,{now:clock()});
+  s.account=result.account;s.account.fingerprint=ledgerHash(s.account);
+  s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];
+  s.lastTradeDate=event.effectiveDate;
+  return {snapshot:s,validateBeforeWrite:()=>{
+   const now=clock();
+   if(now<checkedAt||hash(event)!==result.record.requestHash||
+      event.effectiveDate!==require('./a-share-calendar').aShareCalendarDate(now))
+    throw Error('权益结算提交前原凭据或日期已变化');
+   require('./corporate-settlements').validateSettlement(event,{now});
+  }};
  });}
  function reconcile(){
   const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);

@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {validateInputProvenance}=require('./paper-input-provenance');
-const {snapshotSourceConflict,declaredDelayedQuote}=require('./quote-observation-view');
+const {snapshotSourceConflict,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock}=require('./quote-observation-view');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const timestamp = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15;
@@ -65,6 +65,21 @@ function requireConsistentExecutionQuote(quote) {
   }
 }
 
+// A manual research import can be simulated or historical. Its declared
+// availability, feed conflicts and shorter expiry still bind a new execution.
+// Never infer a 15-second automatic window for the manual path.
+function requireExecutionWindow(quote, now) {
+  const row = {...quote, quoteAt:quote?.quoteAt ?? quote?.timestamp,
+    quoteSource:quote?.quoteSource ?? quote?.provider};
+  if (!timestamp(now) || quoteConstraintsBlock(quoteConstraints(row), now) ||
+      [quote?.quality,quote?.feed].some(part=>part!=null&&
+        (typeof part!=='object'||part.complete!==undefined&&part.complete!==true))) {
+    const error = Error('成交报价证据来源、口径或原时点冲突，已过期或尚不可用');
+    error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
+    throw error;
+  }
+}
+
 function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDate, price, limitPrice} = {}) {
   // Do not relabel an explicitly different security or market day with the
   // order's identity. Legacy rows without these aliases retain compatibility.
@@ -83,6 +98,7 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
      ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>quote?.[k]!=null)||
      ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted'))
     throw Error('成交报价证据来源、口径或原时点冲突');
+  requireExecutionWindow(quote,executionAt);
   // Only a new explicitly unadjusted A-share receipt claims this stock-cent
   // unit. Keep ETF/other identities and undeclared historical mathematics on
   // their existing research contracts; stored receipts remain readable.
@@ -123,4 +139,4 @@ function executionTimeOf(event) {
   return timestamp(at) && (!date || aShareCalendarDate(at) === date) ? at : null;
 }
 
-module.exports = {requireConsistentExecutionQuote, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};
+module.exports = {requireConsistentExecutionQuote, requireExecutionWindow, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};

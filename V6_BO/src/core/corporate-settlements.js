@@ -23,9 +23,33 @@ function storedAmount(units){
  if(cents(amount)!==units)throw Error('公司行为结算金额无法按整数分精确写回');
  return amount;
 }
+// Check only newly presented evidence. Stored receipts and idempotent
+// retries keep their original identity and are never restamped to "now".
+const sourceStatuses=/^(?:revoked|retracted|withdrawn|invalidated|invalid|expired|superseded|void(?:ed)?|cancel(?:l)?ed|incomplete|partial|conflict(?:ing)?|unavailable|pending|failed|stale)$/i;
+const adverse=['revoked','retracted','withdrawn','invalidated','expired','superseded','voided','cancelled','canceled'];
+function requireSettlementSource(e,now){
+ const time=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15?v:validPublication(v)?Date.parse(v):null;
+ const fail=()=>{throw Error('公司行为结算缺少有效来源、日期或已知证据，原时点冲突或凭据已失效');};
+ for(const part of [e,e.quality,e.feed,e.evidence]){
+  if(part==null)continue;
+  if(typeof part!=='object'||Array.isArray(part)||
+     ['code','symbol'].some(k=>part[k]!=null&&part[k]!==e.symbol)||
+     ['provider','sourceRecordId','actionId','effectiveDate'].some(k=>part[k]!=null&&part[k]!==e[k])||
+     ['complete','valid'].some(k=>part[k]!==undefined&&part[k]!==true)||
+     [...adverse,'conflict','sourceConflict','partial','stale'].some(k=>part[k]!==undefined&&part[k]!==false)||
+     adverse.some(k=>part[k+'At']!=null)||
+     ['state','status','feedStatus','evidenceStatus'].some(k=>typeof part[k]==='string'&&sourceStatuses.test(part[k].trim())))fail();
+  for(const k of ['knownAt','firstKnownAt','publishedAt','receivedAt','availableAt','recordedAt','observedAt','revisedAt','retrievedAt','capturedAt']){
+   if(part[k]!=null&&(time(part[k])===null||time(part[k])>now))fail();
+  }
+  if(part.firstKnownAt!=null&&part.knownAt!=null&&time(part.firstKnownAt)>time(part.knownAt))fail();
+  for(const k of ['validUntil','expiresAt'])if(part[k]!=null&&(time(part[k])===null||time(part[k])<now))fail();
+ }
+}
 function validateSettlement(e,{now=Date.now()}={}){
  if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(new Date(now).getTime()))throw Error('公司行为结算时钟无效');
  if(!e||!['cash-dividend','share-distribution','rights-subscription','delisting-cash','fractional-cash'].includes(e.kind)||!['eventId','actionId','sourceRecordId'].every(k=>typeof e[k]==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(e[k]))||typeof e.symbol!=='string'||!/^\d{6}$/.test(e.symbol)||e.source!=='imported'||typeof e.provider!=='string'||!e.provider.trim()||!validDate(e.effectiveDate)||!validPublication(e.publishedAt)||Date.parse(e.publishedAt)>now||Date.parse(e.effectiveDate+'T00:00:00+08:00')>now)throw Error('公司行为结算缺少有效来源、日期或已知证据');
+ requireSettlementSource(e,now);
  if(![e.cashDelta,e.basisDelta,e.expectedCostBasis].every(x=>typeof x==='number'&&Number.isFinite(x))||!Number.isSafeInteger(e.shareDelta)||!Number.isSafeInteger(e.expectedQuantity)||e.expectedQuantity<0||e.expectedCostBasis<0||Math.abs(e.cashDelta)>1e12||Math.abs(e.basisDelta)>1e12||Math.abs(e.shareDelta)>1e12)throw Error('公司行为结算金额、整股或期初证据无效');
  if(e.amountContractVersion!==undefined&&e.amountContractVersion!==1)throw Error('公司行为结算金额契约版本无效');
  const cash=cents(e.cashDelta),basis=cents(e.basisDelta),expectedBasis=cents(e.expectedCostBasis);

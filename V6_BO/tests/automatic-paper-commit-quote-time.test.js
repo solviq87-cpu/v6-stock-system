@@ -304,3 +304,34 @@ test('manual snapshot checks the original quote again on publish',t=>{
  assert.throws(()=>x.app.fill('manual','manual-fill',quote),/报价.*变化/);
  check();assert.deepEqual(fs.readFileSync(x.file),before);assertNoStagedSnapshot(x);
 });
+
+for(const kind of ['manual','buy','sell'])for(const delay of [5,6]){
+ test(kind+' respects the earliest declared expiry at final sync +'+delay+' ms',t=>{
+  const x=setup(t,{side:kind==='sell'?'sell':'buy'});
+  const quote={...x.quote(),validUntil:initialTime+100,quality:{complete:true,expiresAt:initialTime+5}};
+  if(kind==='manual'){
+   Object.assign(quote,{source:'imported',mode:'imported'});
+   x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+  }
+  const before=fs.readFileSync(x.file);
+  const check=delayFinalSnapshotSync(t,x,delay);
+  const commit=()=>kind==='manual'?x.app.fill('manual','manual-fill',quote):x.save(quote);
+  if(delay===5)assert.equal(commit().account.events.length,1);
+  else{
+   assert.throws(commit,/过期/);
+   assert.deepEqual(fs.readFileSync(x.file),before);
+  }
+  check();assertNoStagedSnapshot(x);
+  assert.equal(x.make().read().account.events.length,Number(delay===5));
+ });
+}
+test('manual research cannot convert withdrawn, future or incomplete nested observations to stored evidence', t=>{
+ const x=setup(t), at=x.now();
+ const quote={...x.quote(180000),mode:'simulated',source:'simulated'};
+ const create=fields=>createFillEvidence({...quote,...fields},{executionKind:'research-manual',executionAt:at,
+  symbol:quote.symbol,tradeDate:day(at),price:10});
+ assert.equal(create({knownAt:at,feed:{complete:true,validUntil:at}}).quoteAt,at-180000);
+ for(const patch of [{firstKnownAt:at+1},{feed:{withdrawn:true}},{quality:{complete:false}},
+   {quality:{status:'revoked'}},{feed:{sourceConflict:true}},{quality:{delayed:true}},
+   {quality:{validUntil:new Date(at-1).toISOString()}}])assert.throws(()=>create(patch),/原时点冲突/);
+});
