@@ -4,7 +4,6 @@
 const crypto=require('node:crypto');
 const {validPublication}=require('./corporate-actions');
 const {validatePositionQuantities}=require('./paper-account-ledger');
-const round=x=>Math.round((x+Number.EPSILON)*100)/100;
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 // Preserve the original number-valued API, but compare ledger money only as
@@ -25,26 +24,31 @@ function storedAmount(units){
 }
 // Check only newly presented evidence. Stored receipts and idempotent
 // retries keep their original identity and are never restamped to "now".
-const sourceStatuses=/^(?:revoked|retracted|withdrawn|invalidated|invalid|expired|superseded|void(?:ed)?|cancel(?:l)?ed|incomplete|partial|conflict(?:ing)?|unavailable|pending|failed|stale)$/i;
+const sourceStatuses=/^(?:revoked|retracted|withdrawn|invalidated|invalid|expired|superseded|void(?:ed)?|cancel(?:l)?ed|incomplete|partial|conflict(?:ing)?|unavailable|pending|failed|stale|unknown|unconfirmed|rejected|blocked|not-ready|error)$/i;
 const adverse=['revoked','retracted','withdrawn','invalidated','expired','superseded','voided','cancelled','canceled'];
 function requireSettlementSource(e,now){
  const time=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15?v:validPublication(v)?Date.parse(v):null;
  const fail=()=>{throw Error('公司行为结算缺少有效来源、日期或已知证据，原时点冲突或凭据已失效');};
+ let firstKnown=0,known=Infinity;
  for(const part of [e,e.quality,e.feed,e.feed?.quality,e.sourceReceipt,e.sourceReceipt?.quality,e.evidence,e.evidence?.quality]){
   if(part==null)continue;
   if(typeof part!=='object'||Array.isArray(part)||
      ['code','symbol'].some(k=>part[k]!=null&&part[k]!==e.symbol)||
-     ['provider','sourceRecordId','actionId','effectiveDate'].some(k=>part[k]!=null&&part[k]!==e[k])||
-     ['complete','valid'].some(k=>part[k]!==undefined&&part[k]!==true)||
-     [...adverse,'conflict','sourceConflict','partial','stale'].some(k=>part[k]!==undefined&&part[k]!==false)||
+     ['provider','sourceRecordId','actionId','effectiveDate','kind','cashDelta','shareDelta',
+      'basisDelta','expectedCostBasis','expectedQuantity'].some(k=>part[k]!=null&&part[k]!==e[k])||
+     ['complete','valid','ok','ready','success','confirmed'].some(k=>part[k]!==undefined&&part[k]!==true)||
+     [...adverse,'conflict','sourceConflict','partial','stale','pending','failed','rejected','blocked']
+      .some(k=>part[k]!==undefined&&part[k]!==false)||part.error||
      adverse.some(k=>part[k+'At']!=null)||
      ['state','status','feedStatus','evidenceStatus'].some(k=>typeof part[k]==='string'&&sourceStatuses.test(part[k].trim())))fail();
-  for(const k of ['knownAt','firstKnownAt','publishedAt','receivedAt','availableAt','recordedAt','observedAt','asOf','revisedAt','retrievedAt','capturedAt']){
+  for(const k of ['knownAt','firstKnownAt','publishedAt','receivedAt','availableAt','recordedAt','observedAt','sourceObservedAt','asOf','revisedAt','retrievedAt','capturedAt']){
    if(part[k]!=null&&(time(part[k])===null||time(part[k])>now))fail();
   }
-  if(part.firstKnownAt!=null&&part.knownAt!=null&&time(part.firstKnownAt)>time(part.knownAt))fail();
+  if(part.firstKnownAt!=null)firstKnown=Math.max(firstKnown,time(part.firstKnownAt));
+  if(part.knownAt!=null)known=Math.min(known,time(part.knownAt));
   for(const k of ['validUntil','expiresAt'])if(part[k]!=null&&(time(part[k])===null||time(part[k])<now))fail();
  }
+ if(firstKnown>known)fail();
 }
 function validateSettlement(e,{now=Date.now()}={}){
  if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(new Date(now).getTime()))throw Error('公司行为结算时钟无效');
@@ -65,10 +69,12 @@ function settlementPnl(kind,cashDelta,basisCents){
  if(kind==='share-distribution'||kind==='rights-subscription')return 0;
  return null;
 }
-// A local request id is not an entitlement. A different source record may
-// represent a separate installment. Conflicting amounts need reconciliation.
+// Same identity as the per-row role in corporate-source-linkage, scoped
+// to this provider, security and account. Re-labelling the action or
+// payment day cannot create another cash or stock entitlement. A distinct
+// installment needs its own source record. Conflicts need reconciliation.
 function entitlementKey(e) {
- const fields=[e?.provider,e?.sourceRecordId,e?.actionId,e?.symbol,e?.effectiveDate,e?.kind];
+ const fields=[e?.provider,e?.sourceRecordId,e?.symbol,e?.kind];
  if(!fields.every(x=>typeof x==='string'&&x.trim()))return null;
  return JSON.stringify(fields.map(x=>x.trim()));
 }
@@ -125,14 +131,27 @@ module.exports.inspectSettlementAmounts=inspectSettlementAmounts;
 // quantities must fail rather than be rescaled to improve a backtest result.
 function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey='shares',basisKey='costBasis'}){
  const flows=[],realizations=[];
- const rights=new Set();
- for(const e of events.filter(x=>x.effectiveDate===date)){
+ const today=events.filter(e=>e.effectiveDate===date);
+ if(!today.length)return {cash,flows,realizations};
+ const rights=new Set(),ids=new Set();
+ for(const e of events)if(e.effectiveDate<date){
+  const k=entitlementKey(e);
+  if(k)rights.add(k);
+  ids.add(e.eventId);
+ }
+ for(const e of today){
+  if(ids.has(e.eventId))throw Error('权益结算事件ID重复');
+  ids.add(e.eventId);
   const k=entitlementKey(e);
   if(k&&rights.has(k))throw Error('研究权益结算表重复来源分项');
   if(k)rights.add(k);
  }
- for(const e of events.filter(e=>e.effectiveDate===date)){
-  const present=positions.has(e.symbol),p=positions.get(e.symbol);
+ // Do not expose one leg of an uncommitted day to the portfolio. Later
+ // components of the same statement must see earlier components in order.
+ const staged=new Map();
+ for(const e of today){
+  const pending=staged.has(e.symbol),p=pending?staged.get(e.symbol):positions.get(e.symbol);
+  const present=pending?p!==null:positions.has(e.symbol);
   const quantity=present?p?.[quantityKey]:0,basis=present?p?.[basisKey]:0;
   // Only an absent position means zero. An unknown opening balance must survive
   // as an error, not disappear when the settlement updates the existing map.
@@ -140,10 +159,16 @@ function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey
   cents(basis,true);
   const account={cash,positions:{[e.symbol]:{quantity,lots:quantity?[{quantity,cost:basis,price:p.entry,buyDate:p.buyDate||date}]:[]}}};
   const result=applySettlement(account,e,{now:Date.parse(date+'T09:30:00+08:00')});cash=result.account.cash;const next=result.account.positions[e.symbol];
-  if(next.quantity){const n={...(p||{}),symbol:e.symbol,[quantityKey]:next.quantity,[basisKey]:round(basis+e.basisDelta),entry:next.quantity===quantity&&e.basisDelta===0?p.entry:(next.quantity?(basis+e.basisDelta)/next.quantity:0),buyDay:p?.buyDay??day-1,buyDate:p?.buyDate||date,sellPending:p?.sellPending||false};positions.set(e.symbol,n);}else positions.delete(e.symbol);
+  if(next.quantity){
+   const cost=storedAmount(sumCents(cents(basis,true),cents(e.basisDelta)));
+   staged.set(e.symbol,{...(p||{}),symbol:e.symbol,[quantityKey]:next.quantity,[basisKey]:cost,
+    entry:next.quantity===quantity&&e.basisDelta===0?p.entry:cost/next.quantity,
+    buyDay:p?.buyDay??day-1,buyDate:p?.buyDate||date,sellPending:p?.sellPending||false});
+  }else staged.set(e.symbol,null);
   flows.push({day,symbol:e.symbol,kind:e.kind,amount:e.cashDelta,balance:cash,eventId:e.eventId,verifiedExternal:false});
   if(e.kind==='delisting-cash')realizations.push({symbol:e.symbol,buyDay:p?.buyDay,sellDay:day,shares:quantity,entry:p?.entry,exit:quantity?e.cashDelta/quantity:0,costBasis:basis,netPnl:result.record.realizedPnl,holdingDays:day-(p?.buyDay??day),execution:'provider-settlement',eventId:e.eventId});
  }
+ for(const [symbol,p] of staged)if(p===null)positions.delete(symbol);else positions.set(symbol,p);
  return {cash,flows,realizations};
 }
 function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set(),rights=new Set();

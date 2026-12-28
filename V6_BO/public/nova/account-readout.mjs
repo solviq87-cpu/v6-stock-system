@@ -3,6 +3,7 @@
 import {concentration} from './takeover-04.mjs';
 import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {pushLogTimestamp} from './push-log-readout.mjs';
+import {sha256Hex} from './muse-p3bc21-authority.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 // Display the original reconciliation verdict, never infer execution permission
 // from its narrower cash/order/quantity-consistency flag.
@@ -422,14 +423,32 @@ export function riskCoverageReadout(result,query){
  return {checks,required,summary,version,rows};
 }
 export function checkedSettlement(snapshot,expected,original){
- const records=Array.isArray(snapshot?.corporateEvents)?snapshot.corporateEvents.filter(x=>x?.eventId===expected.eventId):[];
+ const records=Array.isArray(snapshot?.corporateEvents)?snapshot.corporateEvents.filter(x=>x?.eventId===expected?.eventId):[];
  const row=records[0];
- if(records.length!==1||row.verifiedExternal!==false||!visualHash(row.requestHash)||
+ const fail=()=>{throw Error('结算回执未匹配，请重新读取账户核对，勿重复提交。');};
+ if(!record(expected)||!record(row)||records.length!==1||row.verifiedExternal!==false||
+    !Number.isSafeInteger(snapshot.revision)||!visualHash(row.requestHash)||row.requestHash!==sha256Hex(JSON.stringify(expected))||
     !Number.isSafeInteger(row.accountRevision)||row.accountRevision<=0||row.accountRevision>snapshot.revision||
     (original?(row.requestHash!==original.requestHash||row.accountRevision!==original.accountRevision):row.accountRevision!==snapshot.revision)||
     ['actionId','sourceRecordId','symbol','kind','source','provider','effectiveDate','publishedAt',
-     'expectedQuantity','expectedCostBasis','cashDelta','shareDelta','basisDelta'].some(k=>row[k]!==expected[k]))
-   throw Error('结算回执未匹配，请重新读取账户核对，勿重复提交。');
+     'expectedQuantity','expectedCostBasis','cashDelta','shareDelta','basisDelta'].some(k=>row[k]!==expected[k]))fail();
+ // A previously stored unversioned row can only be confirmed as its own
+ // unchanged original. Never upgrade a legacy payment on a repeated read.
+ if(row.amountContractVersion===undefined&&original&&original.amountContractVersion===undefined){
+  if(JSON.stringify(row)!==JSON.stringify(original))fail();
+  return row;
+ }
+ const cash=Math.round(expected.cashDelta*100),basis=Math.round(expected.expectedCostBasis*100);
+ const pnl=expected.kind==='delisting-cash'?cash-basis:
+   ['cash-dividend','fractional-cash'].includes(expected.kind)?cash:0;
+ if(!Number.isSafeInteger(pnl)||row.amountContractVersion!==1||row.realizedPnl!==pnl/100)fail();
+ // Compare all submitted source fields, including nested receipts. The
+ // writer owns these five derived fields and may replace input versions.
+ const derived=new Set(['requestHash','accountRevision','amountContractVersion','realizedPnl','verifiedExternal']);
+ for(const k of new Set([...Object.keys(expected),...Object.keys(row)])){
+  if(!derived.has(k)&&(!Object.hasOwn(row,k)||!Object.hasOwn(expected,k)||
+     JSON.stringify(row[k])!==JSON.stringify(expected[k])))fail();
+ }
  return row;
 }
 export function ledgerAccountFacts(ledger,receipt,key){
