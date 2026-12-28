@@ -67,17 +67,26 @@ function nextDay(date){
   return c.next(d);
  }catch{return null;}
 }
-const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
+const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','quoteConflict','conflict'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
  ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
- ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
-const badWithQuality=x=>badEvidence(x)||badEvidence(x?.quality)||badEvidence(x?.feed);
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt',
+   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x[k]!=null)||
+ x.currentSourceConfirmed===false||x.valid===false||x.partial===true||x.complete===false||
+ ['status','state','evidenceStatus','quoteStatus','feedStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture|partial|incomplete|unavailable|invalid|failed)$/i.test(x[k].trim())));
+const badWithQuality=x=>evidenceLayers(x).some(badEvidence);
 const hasBadIdentity=(row,signal)=>{const aliases=[row?.code,row?.symbol].filter(x=>x!=null);const expected=signal?.code??signal?.symbol;return new Set(aliases).size>1||expected!=null&&aliases.some(x=>x!==expected);};
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
-const receipts=['receivedAt','knownAt','recordedAt','availableAt','firstKnownAt','retrievedAt','revisedAt','firstObservedAt','capturedAt'];
-const sourceClocks=['sourceTimestamp','observedAt','quoteAt','vendorQuoteAt'];
+const receipts=['receivedAt','knownAt','recordedAt','availableAt','firstKnownAt','retrievedAt','revisedAt','firstObservedAt','capturedAt','publishedAt','quoteAvailableAt'];
+const sourceClocks=['sourceTimestamp','observedAt','quoteAt','vendorQuoteAt','asOf'];
+const visibilityClocks=[...receipts,...sourceClocks];
 // resolved/nd.quality can be the established price-outcome classification.
 // Only structured quality records describe the evidence source.
-const evidenceLayers=row=>[row,['strong','ok','fake','miss'].includes(row?.quality)?null:row?.quality,row?.feed].filter(x=>x!=null);
+function evidenceLayers(row){
+ if(row==null)return [];
+ if(row.quality==null&&row.feed==null&&row.sourceReceipt==null)return [row];
+ const quality=['strong','ok','fake','miss'].includes(row.quality)?null:row.quality;
+ return [row,quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality].filter(x=>x!=null);
+}
 function incomplete(row){
  return ['partial','suspended','halt','halted','isSuspended','corporateAction'].some(k=>[true,1,'1','true','是'].includes(row[k]))||
   ['closed','complete','final','isClosed','tradable'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)||
@@ -88,8 +97,38 @@ function compatible(row,signal,day,{final=true}={}){
   !hasBadIdentity(layer,signal)&&!badEvidence(layer)&&(!final||!incomplete(layer))&&
   (!day||['tradeDate','tradeDay','date','sourceTradeDate'].every(k=>!Object.hasOwn(layer,k)||iso(layer[k])===day)));
 }
-function clocksThrough(row,now){
- return evidenceLayers(row).every(layer=>[...receipts,...sourceClocks].every(k=>!Object.hasOwn(layer,k)||time(layer[k])&&layer[k]<=now));
+function validThrough(layer,cutoff){
+ return ['expiresAt','validUntil'].every(k=>layer[k]==null||time(layer[k])&&layer[k]>=cutoff);
+}
+function clocksThrough(row,cutoff){
+ return time(cutoff)&&evidenceLayers(row).every(layer=>
+  visibilityClocks.every(k=>!Object.hasOwn(layer,k)||time(layer[k])&&layer[k]<=cutoff)&&
+  !(layer.firstKnownAt>layer.knownAt)&&validThrough(layer,cutoff));
+}
+// A label may be collected days later. A predictive signal must already
+// have existed before the target was settled. A missing old clock stays
+// unknown and a historical import keeps its original classification.
+function originConsistent(signal){
+ if(!signal||signal.hist===true||signal.type==='histzt'||signal.nd?.mode==='历史回测'||signal.resolved?.mode==='历史回测')return true;
+ const origin=iso(signal.date),auction=signal.type==='auczt';
+ const end=auction?Date.parse(origin+'T15:00:00+08:00'):Date.parse(origin+'T00:00:00+08:00')+86400000;
+ for(const layer of evidenceLayers(signal)){
+  for(const key of ['ts','firstKnownAt','firstObservedAt','publishedAt']){
+   if(!Object.hasOwn(layer,key))continue;
+   const at=layer[key];
+   if(!time(at)||at>=end||!origin||new Date(at+28800000).toISOString().slice(0,10)!==origin)return false;
+  }
+ }
+ return true;
+}
+function signalVisible(signal,now){
+ if(!time(now))return false;
+ const live=signal?.hist!==true&&signal?.type!=='histzt';
+ const registration=live&&time(signal?.ts)?signal.ts:now;
+ return registration<=now&&originConsistent(signal)&&compatible(signal,signal,iso(signal?.date),{final:false})&&clocksThrough(signal,registration);
+}
+function historyVisible(k,signal,now){
+ return time(k?.receivedAt)&&k.receivedAt<=now&&compatible(k,signal,null)&&clocksThrough(k,k.receivedAt);
 }
 function barReceiptValid(b,receivedAt){
  if(!time(receivedAt)||!iso(b?.date)||!compatible(b,b,iso(b.date))||!clocksThrough(b,receivedAt))return false;
@@ -98,11 +137,13 @@ function barReceiptValid(b,receivedAt){
   if([...receipts,'quoteAt','vendorQuoteAt'].some(k=>Object.hasOwn(layer,k)&&layer[k]<closeAt))return false;
  }
  const keys=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt','retrievedAt'];
- const original=['sourceTimestamp','observedAt'].filter(k=>Object.hasOwn(b,k));
- if(original.some(k=>!time(b[k])||b[k]>receivedAt))return false;
- if(original.some(k=>keys.some(r=>Object.hasOwn(b,r)&&b[r]<b[k])))return false;
- if(Object.hasOwn(b,'recordedAt')&&keys.some(k=>k!=='recordedAt'&&Object.hasOwn(b,k)&&b[k]>b.recordedAt))return false;
- return !Object.hasOwn(b,'sourceTimestamp')||!Object.hasOwn(b,'observedAt')||b.sourceTimestamp<=b.observedAt;
+ for(const layer of evidenceLayers(b)){
+  const original=['sourceTimestamp','observedAt'].filter(k=>Object.hasOwn(layer,k));
+  if(original.some(k=>keys.some(r=>Object.hasOwn(layer,r)&&layer[r]<layer[k])))return false;
+  if(Object.hasOwn(layer,'recordedAt')&&keys.some(k=>k!=='recordedAt'&&Object.hasOwn(layer,k)&&layer[k]>layer.recordedAt))return false;
+  if(layer.sourceTimestamp>layer.observedAt)return false;
+ }
+ return true;
 }
 function barValid(b){return !!b&&compatible(b,b,iso(b.date))&&!badWithQuality(b)&&b.complete!==false&&b.tradable!==false&&b.corporateAction!==true&&(!Object.hasOwn(b,'final')||b.final===true)&&b.closed!==false&&b.isClosed!==false&&['open','high','low','close','volume'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&b.suspended!==true&&b.status!=='suspended';}
 // The original pattern engines use successive recorded bars. Do not infer
@@ -133,15 +174,22 @@ function trainingOrder(rows){
    (!i||r.date>rows[i-1].date));
 }
 function trainingSource(source,code,now=Date.now()){
- return time(now)&&!!source&&compatible(source,{code},null)&&clocksThrough(source,now)&&
+ // No new timestamp is required on an older in-memory array. If the
+ // producer did publish one, a later read cannot extend its evidence.
+ const at=source?.receivedAt??source?.sourceReceipt?.receivedAt??now;
+ return time(now)&&time(at)&&at<=now&&!!source&&compatible(source,{code},null)&&clocksThrough(source,at)&&
    require('./kline-source-continuity').dailyKlineMetadataValid(source);
 }
 // Auction labels use the same original source identity, finality and receipt
 // contract as next-day labels, without borrowing a later session or duplicate.
 function usableSameDayBar(signal,k,now=Date.now()){
- const day=iso(signal?.date);
- if(!compatible(signal,signal,day,{final:false})||!clocksThrough(signal,now)||
-    !compatible(k,signal,null)||!clocksThrough(k,now))return null;
+ return retainedBar(signal,k,iso(signal?.date),now);
+}
+function usableFollowingBar(signal,k,now=Date.now()){
+ return retainedBar(signal,k,nextDay(signal?.date),now);
+}
+function retainedBar(signal,k,day,now){
+ if(!signalVisible(signal,now)||!historyVisible(k,signal,now))return null;
  if(!day||!tradeDay(day)||badWithQuality(signal)||badWithQuality(k)||hasBadIdentity(signal,signal)||hasBadIdentity(k,signal)||
   !Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src.trim()||
   !time(now)||!time(k.receivedAt)||k.receivedAt<Date.parse(day+'T15:10:00+08:00')||k.receivedAt>now)return null;
@@ -152,8 +200,7 @@ function usableSameDayBar(signal,k,now=Date.now()){
  return bar;
 }
 function usableBars(signal,k,now=Date.now()){
- if(!compatible(signal,signal,iso(signal?.date),{final:false})||!clocksThrough(signal,now)||
-    !compatible(k,signal,null)||!clocksThrough(k,now))return null;
+ if(!signalVisible(signal,now)||!historyVisible(k,signal,now))return null;
  const target=nextDay(signal?.date);if(!target||badWithQuality(signal)||badWithQuality(k)||hasBadIdentity(signal,signal)||hasBadIdentity(k,signal)||!Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src||!Number.isSafeInteger(k.receivedAt)||k.receivedAt<Date.parse(target+'T15:10:00+08:00')||k.receivedAt>now)return null;
  const rows=k.rows;if(rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
  const day=iso(signal.date),base=rows.filter(r=>iso(r.date)===day),next=rows.filter(r=>iso(r.date)===target);
@@ -171,11 +218,13 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
  if(!compatible(signal,signal,iso(signal.date),{final:false})||!compatible(result,signal,day)||
     !compatible(result.integrity,signal,day))return 'invalid';
  for(const layer of evidenceLayers(signal)){
-  for(const key of [...receipts,...sourceClocks]){
+  for(const key of visibilityClocks){
    if(!Object.hasOwn(layer,key))continue;
    if(!time(layer[key]))return 'invalid';
    if(layer[key]>now)return 'pending';
+   if(signal.hist!==true&&signal.type!=='histzt'&&time(signal.ts)&&layer[key]>signal.ts)return 'invalid';
   }
+  if(layer.firstKnownAt>layer.knownAt||time(signal.ts)&&!validThrough(layer,signal.ts))return 'invalid';
  }
  if(sameDay){
   if(iso(signal.date)!==day||!tradeDay(day)||typeof result.hit!=='boolean'||typeof result.limitUp!=='boolean')return 'invalid';
@@ -184,7 +233,9 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
     Math.abs(result.openGap)>MAX_ABS_OPEN_GAP_PCT))||nextDay(signal.date)!==day)return 'invalid';
  const finalAt=Date.parse(day+'T15:10:00+08:00');
  let knownAt=finalAt;
- for(const row of [...evidenceLayers(result),...evidenceLayers(result.integrity)]){
+ const resultLayers=[...evidenceLayers(result),...evidenceLayers(result.integrity)];
+ for(const row of resultLayers){
+  if(row.firstKnownAt>row.knownAt)return 'invalid';
   for(const key of sourceClocks){
    if(!Object.hasOwn(row,key))continue;
    if(!time(row[key]))return 'invalid';
@@ -197,17 +248,7 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
   }
  }
  if(time(signal.ts)&&signal.ts>now)return 'pending';
- // A dated label must not make an observation first entered on the outcome day predictive.
- if(!sameDay && signal.hist!==true && signal.type!=='histzt' && result.mode!=='历史回测'){
-  const origin=iso(signal.date);
-  if(!origin)return 'invalid';
-  for(const field of ['ts','firstKnownAt','firstObservedAt']){
-   if(!Object.hasOwn(signal,field))continue;
-   const t=signal[field];
-   if(!time(t)||new Date(t+28800000).toISOString().slice(0,10)!==origin)return 'invalid';
-   if(t>now)return 'pending';
-  }
- }
+ if(!originConsistent(signal)||!resultLayers.every(layer=>validThrough(layer,knownAt)))return 'invalid';
  return now<knownAt?'pending':'matured';
 }
 function temporalNext(signal,now=Date.now()){return outcomeWindow(signal,false,now)==='matured';}
@@ -220,7 +261,7 @@ function dueForDeepReview(signal,now=Date.now()){
  if(!signal||typeof signal!=='object'||Array.isArray(signal)||signal.void||
    typeof signal.code!=='string'||!/^\d{6}$/.test(signal.code)||
    badWithQuality(signal)||hasBadIdentity(signal,signal)||!time(now)||hasOutcome(signal,now))return false;
- if(time(signal.ts)&&signal.ts>now)return false;
+ if(!signalVisible(signal,now))return false;
  const day=iso(signal.date);
  const target=signal.type==='auczt'&&tradeDay(day)?day:nextDay(day);
  return !!target&&now>=Date.parse(target+'T15:10:00+08:00');
@@ -304,6 +345,7 @@ function statusCategory(s,now=Date.now()){
  if(s.void)return 'void';
  if(s.hist===true||s.type==='histzt'||s.resolved?.mode==='历史回测'||s.nd?.mode==='历史回测')return 'backtest';
  if(['zt','ztsent','review'].includes(s.type))return 'posthoc';
+ if(s.type==='auczt'&&time(s.ts)&&s.ts<=now&&s.ts>=Date.parse(iso(s.date)+'T15:00:00+08:00'))return 'posthoc';
  if(s.type==='yier'||s.type==='lianban'){
   const d=iso(s.date);
   if(!d||badWithQuality(s)||hasBadIdentity(s,s)||
@@ -336,4 +378,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={trainingBar,dailyTrainingRows,trainingOrder,trainingSource,outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};
+module.exports={trainingBar,dailyTrainingRows,trainingOrder,trainingSource,outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableFollowingBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};

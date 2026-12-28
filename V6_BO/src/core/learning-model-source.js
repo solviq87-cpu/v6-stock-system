@@ -13,7 +13,8 @@ function invalid(){
  throw Error('学习库版本或统计异常，已停写并保留原档');
 }
 function positiveSource(row){
- return record(row)&&!marketEvidenceAdverse(row,{historical:true})&&
+ return record(row)&&row.valid!==false&&row.currentSourceConfirmed!==false&&row.ok!==false&&
+  !marketEvidenceAdverse(row,{historical:true})&&
   !['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:conflict(?:ing)?|partial|incomplete|unavailable|stale|invalid(?:ated)?|retracted|withdrawn|revoked|simulated|mock|superseded|expired)$/i.test(String(row[k]??'').trim()))&&
   ['partial','stale','invalid','unavailable'].every(k=>!Object.hasOwn(row,k)||row[k]===false);
 }
@@ -74,7 +75,7 @@ function shapeRules(model,dims){
  if(!Array.isArray(model.rules)||model.rules.length>40)invalid();
  const seen=new Set(),quota={S:20,P:20};
  for(const rule of model.rules){
-  if(!positiveSource(rule)||typeof rule.key!=='string'||!statsKey.test(rule.key)||seen.has(rule.key))invalid();
+  if(!modelEvidence(rule,model.updatedAt)||typeof rule.key!=='string'||!statsKey.test(rule.key)||seen.has(rule.key))invalid();
   const c=model.stat[rule.key];
   const [kind,a,i,b,j]=rule.key.split(':'),pair=kind==='P';
   if(!c||--quota[kind]<0||rule.n!==c[0]||rule.n<(pair?200:60))invalid();
@@ -94,7 +95,7 @@ function marketRules(model,dims,names){
   if(rules===undefined)continue; // old files can lack the derived cache
   if(!hits){if(rules!==null)invalid();continue;}
   const base=hits/model.n;
-  if(!positiveSource(rules)||rules.target!==key||rules.name!==names[key]||
+  if(!modelEvidence(rules,model.updatedAt)||rules.target!==key||rules.name!==names[key]||
      rules.base!==+base.toFixed(4)||rules.minN!==150||rules.minPairN!==80||
      !count(rules.minedAt,model.updatedAt))invalid();
   for(const pair of [false,true]){
@@ -102,7 +103,7 @@ function marketRules(model,dims,names){
    if(!Array.isArray(entries)||entries.length>(pair?40:16))invalid();
    let last=Infinity;
    for(const e of entries){
-    if(!positiveSource(e))invalid();
+    if(!modelEvidence(e,rules.minedAt))invalid();
     const indices=pair?[e.a,e.ia,e.b,e.ib]:[e.d,e.i];
     const k=(pair?'P:':'S:')+indices.join(':'),c=model.stat[k];
     if(!indices.every(Number.isSafeInteger)||!c||seen.has(k)||e.n!==c[0]||e.hits!==c[index]||
@@ -136,7 +137,7 @@ function checkCalendar(model,shape){
  // outcome day is missing. Their original numeric index is not a date.
  if(model.cursorReceipt!==undefined){
   const receipt=model.cursorReceipt,expected=cursorReceipt(model);
-  if(!record(receipt)||receipt.version!==1||receipt.days!==expected.days||
+  if(!modelEvidence(receipt,model.updatedAt)||receipt.version!==1||receipt.days!==expected.days||
      model.throughDay!==undefined&&receipt.through!==expected.through)invalid();
  }
 }
@@ -150,20 +151,44 @@ function cursorReceipt(model){
   ...(model.throughDay!==undefined?{through:hash(sorted(model.throughDay))}:{})};
 }
 function checkSourceClocks(row,updatedAt){
- for(const key of ['firstKnownAt','knownAt','availableAt','recordedAt','receivedAt','capturedAt','revisedAt','retrievedAt','asOf']){
+ const {researchInstant}=require('./observed-market-timing');
+ for(const key of ['firstKnownAt','knownAt','availableAt','recordedAt','receivedAt','capturedAt','revisedAt','retrievedAt',
+  'asOf','publishedAt','observedAt','firstObservedAt']){
   if(row[key]==null)continue;
-  const at=require('./observed-market-timing').researchInstant(row[key]);
+  const at=researchInstant(row[key]);
   if(at===null||at>updatedAt)invalid();
  }
+ if(row.firstKnownAt!=null&&row.knownAt!=null&&researchInstant(row.firstKnownAt)>researchInstant(row.knownAt))invalid();
+ for(const key of ['expiresAt','validUntil'])if(row[key]!=null){
+  const end=researchInstant(row[key]);
+  if(end===null||end<updatedAt)invalid();
+ }
+}
+// Keep the model's version time on reload. Fresh filesystem metadata or a
+// later training attempt cannot rescue evidence unavailable at publication.
+function modelEvidence(record,updatedAt){
+ if(!positiveSource(record))return false;
+ const layers=[record];
+ for(const k of ['quality','feed','sourceReceipt','provenance']){
+  if(!Object.hasOwn(record,k))continue;
+  const item=record[k];
+  if(!positiveSource(item))return false;
+  layers.push(item);
+  if(k!=='quality'&&Object.hasOwn(item,'quality')){
+   if(!positiveSource(item.quality))return false;
+   layers.push(item.quality);
+  }
+ }
+ for(const row of layers)checkSourceClocks(row,updatedAt);
+ return true;
 }
 
 function createModelValidator(dims,{targetNames,computeBuckets}={}){
  return function validateModel(model,version,targets){
-  if(!positiveSource(model)||['quality','feed','sourceReceipt','provenance'].some(k=>Object.hasOwn(model,k)&&!positiveSource(model[k]))||
+  if(!modelEvidence(model,model?.updatedAt)||
      model.ver!==version||!record(model.stat)||!record(model.days)||!record(model.prog)||
      !count(model.n,Number.MAX_SAFE_INTEGER)||targets.some(key=>!count(model[key],model.n))||
      !count(model.updatedAt,Date.now()))invalid();
-  for(const source of [model,model.quality,model.feed,model.sourceReceipt,model.provenance])if(source)checkSourceClocks(source,model.updatedAt);
   const shape=targets[0]==='zt',asOf=aShareCalendarDate(model.updatedAt);
   const known=day=>isAShareCalendarDate(day)&&day<=asOf;
   let total=0;
@@ -196,7 +221,7 @@ function createModelValidator(dims,{targetNames,computeBuckets}={}){
      if(Object.keys(model.buckets).length!==Object.keys(expected).length)invalid();
      for(const [k,b]of Object.entries(expected)){
       const actual=model.buckets[k];
-      if(!positiveSource(actual)||['n','hits','rate'].some(field=>b[field]!==actual[field]))invalid();
+      if(!modelEvidence(actual,model.updatedAt)||['n','hits','rate'].some(field=>b[field]!==actual[field]))invalid();
      }
     }
    }

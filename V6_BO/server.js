@@ -2226,21 +2226,22 @@ function resolveWithKline(sig, k) {
   const same = k.rows.find(r => normDate(r.date) === d0);
   // Auction outcomes are bound to their own finalized session even when
   // the retry runs in the morning of a later trading day.
-  if (sig.type === 'auczt') {
+  if (sig.type === 'auczt' || same && hhmm >= 15 * 60 + 5) {
     bar = LearningIntegrity.usableSameDayBar(sig,k,Date.now());
     if (!bar) return false;
     mode = '当日';
-  } else if (same && hhmm >= 15 * 60 + 5) { bar = same; mode = '当日'; }
-  if (!bar) {
-    const next = k.rows.find(r => normDate(r.date) > d0);
-    if (next) { bar = next; mode = '次一交易日'; }
+  } else {
+    // Historical descriptive fallback uses the actual next exchange
+    // session. A gap, duplicate or retracted bar remains unresolved.
+    bar = LearningIntegrity.usableFollowingBar(sig,k,Date.now());
+    mode = '次一交易日';
   }
   if (!bar) return false;                 // 下一根还没走出来，留到下一轮
   const bd = normDate(bar.date);
   if (sig.resolved && !sig.resolvedLegacy) sig.resolvedLegacy=sig.resolved;
   sig.resolved = {
     date: bd, mode, nextPct: bar.pct,
-    ...(sig.type==='auczt'?{integrity:{receivedAt:k.receivedAt}}:{}),
+    integrity:{receivedAt:k.receivedAt},
     maxGain: +(((bar.high - sig.price) / sig.price) * 100).toFixed(2),
     limitUp: A.isLimitUp(sig.code, sig.name, bar.pct),
     hit: ((bar.high - sig.price) / sig.price) * 100 >= HIT_THR
