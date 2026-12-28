@@ -479,7 +479,7 @@ export function visibleCoreWires(r) {
   const wires = Array.isArray(r?.wired) ? r.wired : [];
   const keep = wires.filter(w => typeof w !== 'string' || !w.startsWith('fundFlow:'));
   if (keep.length === wires.length) return wires;
-  const f = sinaDailyEvidence(r.fundFlow, r.quote?.code, r.quote?.date);
+  const f = sinaDailyEvidence(r.fundFlow, r.quote?.code, r.quote?.date, r.quote);
   if (!f || f.checks?.closeOk !== true) return [...keep,'fundFlow:资金原件未核实'];
   const ratio = f.checks.r0RatioRounded ? '原报零（舍入范围）' : (f.r0Ratio*100).toFixed(2)+'%';
   const state = r.status === 'stale' ? 'stale不进信号' : '无逐股时刻及收盘终态凭据，不进信号';

@@ -139,3 +139,50 @@ test('a changed cache hit is revalidated before a historical reader or caller ca
   assert.notEqual(gate({...original,signalEligible:true,closeConfirmed:true}).verdict,'usable');
   assert.notEqual(gate({...original,signalEligible:true,closeConfirmed:true},'crosscheck').verdict,'usable');
 });
+
+test('Sina source and current display both reject an adverse, cross-stock or repriced original',async()=>{
+  const r=await runCoreChain({...input,...args()});
+  const f=r.fundFlow;
+  for(const patch of [{code:'000001'},{symbol:'sz000001'},{daima:'sz000001'},{trade:'13.25'},
+      {withdrawn:true},{retracted:true},{withdrawnAt:now},{evidenceStatus:'superseded'},
+      {feedStatus:'withdrawn'},{status:'withdrawn'},{simulated:true},{sourceConflict:true}]){
+    assert.equal(parse(patch,{expectedClose:10.1}).status,'invalid',JSON.stringify(patch));
+    assert.doesNotMatch(coreChainSummary({...r,fundFlow:{...f,raw:{...f.raw,...patch}}}),/主力净-?\d/);
+  }
+  for(const patch of [{quote:{...r.quote,price:13.25}},{quote:{...r.quote,withdrawn:true}},
+    {fundFlow:{...f,close:13.25}},{fundFlow:{...f,revoked:true}},
+    {fundFlow:{...f,raw:{...f.raw,trade:'13.25'},close:13.25}}])
+    assert.doesNotMatch(coreChainSummary({...r,...patch}),/主力净-?\d/);
+  assert.equal(parse({code,symbol:'600000.SH',withdrawn:false},{expectedClose:10.1}).status,'ok');
+});
+
+test('withdrawal in a historical cache blocks reuse, including an unchanged supplier retry',async()=>{
+  for(const layer of ['outer','supply','receipt','raw']){
+    let calls=0;
+    const cache=new MaterializedCache({maxEntries:16}),stamp=now+86400000;
+    const supply=createMarketSupply({now:()=>stamp,materializedCache:cache,
+      fetchImpl:async()=>{calls++;return side()();}});
+    const read=supply.fetchersByField(input).mainForce.sina,entry=await read();
+    const part={outer:entry,supply:entry.supply,receipt:entry.receipt,raw:entry.receipt.raw}[layer];
+    part.withdrawn=true;
+    assert.equal(cache.put('sina-mainflow-daily',date,{code,market,mainField:'r0_net'},entry,stamp).status,'ok');
+    assert.equal(await read(),null,layer);
+    assert.equal(await supply.mainForceSinaDaily(input),null,layer);
+    assert.equal(calls,1);
+  }
+});
+
+test('cache rejects changed original stock or closing price when a verified replacement is unavailable',async()=>{
+  for(const alter of [x=>x.receipt.raw.daima='sz000001',x=>x.receipt.raw.trade='13.25',
+    x=>x.receipt.close=13.25,x=>x.price=13.25]){
+    let calls=0;
+    const cache=new MaterializedCache({maxEntries:16}),stamp=now+86400000;
+    const supply=createMarketSupply({now:()=>stamp,materializedCache:cache,
+      fetchImpl:async()=>++calls===1?side()():{ok:false,status:503}});
+    const read=supply.fetchersByField(input).mainForce.sina,entry=await read();
+    alter(entry);
+    assert.equal(cache.put('sina-mainflow-daily',date,{code,market,mainField:'r0_net'},entry,stamp).status,'ok');
+    assert.equal(await read(),null);
+    assert.equal(calls,2);
+  }
+});

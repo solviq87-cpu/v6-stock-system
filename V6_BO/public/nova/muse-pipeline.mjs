@@ -189,7 +189,7 @@ export function runPipeline(input={},opts={}){
       // 第二十五轮：原生主力资金证据（新浪 MoneyFlow），与逐笔估算分开；
       // 异股/异日不进证据，不升级裁决。
       const ff=input.fundFlowNative;
-      const fundNative=sinaDailyEvidence(ff,code,input.targetDay??ff?.date);
+      const fundNative=sinaDailyEvidence(ff,code,input.targetDay??ff?.date,input.primary);
       if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:厂商计算主力资金异股或异日已隔离');
       if(fundNative)trace.push('sina-moneyflow:fundFlowNative');
       // 第二十六轮：板块异动原生证据（新浪行业，回包无日期）。只认

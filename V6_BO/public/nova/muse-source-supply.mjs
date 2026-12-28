@@ -15,7 +15,7 @@
 // 主力、pending/额度耗尽如实 missing、上游未披露不计独立备份。
 import { fetchQuotesBatch, normalizeCode } from './muse-source-tencent-extra.mjs';
 import { fetchSinaQuotes } from './muse-closure-batch4.mjs';
-import { fetchSinaFundFlow, sinaDailyEvidence } from './muse-fund-flow.mjs';
+import { fetchSinaFundFlow, sinaDailyEvidence, withdrawnSinaFlow } from './muse-fund-flow.mjs';
 import { fromSinaFundFlow, verifiedSinaDailyRecord } from './muse-source-mainflow.mjs';
 import { fetchSinaIndustryBoards } from './muse-sector-board.mjs';
 import { createEastMoneyClient, codeToSecid, unavailableResult }
@@ -159,9 +159,11 @@ export function createMarketSupply({
     ? materializedCache : new MaterializedCache({maxEntries: 8192});
   const shanghaiDay = () => new Date(now() + 8 * 3600000)
     .toISOString().slice(0, 10);
-  async function cachedDaily(dataset, version, params, maxAgeMs, producer, valid = null) {
+  async function cachedDaily(dataset, version, params, maxAgeMs, producer, valid = null, revoked = null) {
     const hit = dailyCache.get(dataset, version, params,
       {nowMs: now(), maxAgeMs});
+    // 已撤回的日级记录不能靠刷新同一版本复活。等待独立的新凭据替换此版本。
+    if (hit.value && revoked?.(hit.value)) return null;
     if (hit.status === 'ok' && (!valid || valid(hit.value)))
       return {...structuredClone(hit.value), cached: true,
         cacheAgeMs: hit.ageMs};
@@ -419,7 +421,8 @@ export function createMarketSupply({
     return targetDay < shanghaiDay()
       ? cachedDaily('sina-mainflow-daily', targetDay,
           {code, market: market ?? null, mainField: 'r0_net'}, 7 * 24 * 3600000, produce,
-          record => verifiedSinaDailyRecord(record,code,targetDay))
+          record => verifiedSinaDailyRecord(record,code,targetDay),
+          r => [r,r.supply,r.receipt,r.receipt?.raw].some(withdrawnSinaFlow))
       : produce();
   }
   // 旧归档读取接口仍按历史键返回四档总额。只转换副本，不写回缓存、不进路由。

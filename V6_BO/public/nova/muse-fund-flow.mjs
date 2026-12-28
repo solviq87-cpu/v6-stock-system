@@ -5,7 +5,8 @@
 // 回包无 code 字段：以请求 daima 为准，并用 trade 收盘价与行情价
 // 核对防串股；成交额复算不一致 checks 如实 false，不改值不升级。
 import {normalizeStockCode} from './muse-code-normalize.mjs';
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {withdrawnQuote} from './market-evidence.js';
 const NUM = /^-?\d+(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
 export const SINA_DAILY_FLOW_DEFINITION =
@@ -29,6 +30,19 @@ function roundedSinaR0(amount, reported, turnover) {
       !Number.isFinite(turnover) || turnover<=0 || turnover>1e14) return false;
   const digits=Math.max(8,reported.split('.')[1]?.length??0);
   return Math.abs(amount)/turnover < 0.5*10**-digits;
+}
+
+export function withdrawnSinaFlow(row) {
+  return withdrawnQuote(row) || ['status','feedStatus','quoteStatus','evidenceStatus'].some(k =>
+    typeof row?.[k] === 'string' && /^(?:withdrawn|retracted|revoked|invalidated|superseded|expired)$/i.test(row[k].trim()));
+}
+export function validSinaIdentity(row, code) {
+  if (!row || withdrawnSinaFlow(row) || simulatedMarker(row) ||
+      ['conflict','sourceConflict','quoteSourceConflict','fundsConflict','fundsSourceConflict']
+        .some(k => row[k] !== undefined && row[k] !== false)) return false;
+  const key = normalizeStockCode(code).key;
+  return !!key && (row.daima == null || row.daima === key) &&
+    ['code','symbol','stockCode'].every(k => row[k] == null || normalizeStockCode(row[k]).key === key);
 }
 
 export function parseSinaFundFlow(text, opts = {}) {
@@ -61,7 +75,7 @@ export function parseSinaFundFlow(text, opts = {}) {
       dates.some((d, i) => i > 0 && d >= dates[i - 1])) return base('invalid', code);
   const row = rows.find(r => r.opendate === expectedDate);
   if (!row) return base('stale', code, { date: dates[0] });
-  if (row.daima != null && row.daima !== normalizeStockCode(code).key)
+  if (!validSinaIdentity(row, code))
     return base('invalid', code);
   const close = num(row.trade), net = num(row.netamount), ratio = num(row.ratioamount);
   const r0Net = num(row.r0_net), r0Ratio = num(row.r0_ratio);
@@ -103,11 +117,12 @@ export function parseSinaFundFlow(text, opts = {}) {
   // batch96: raw 附加字段对象/巨型字符串此前原样进证据回显。
   const rawStr = v => typeof v === 'string' && v.length <= 64 ? v
     : Number.isFinite(v) ? v : null;
-  const raw = { opendate: row.opendate, trade: row.trade, changeratio: rawStr(row.changeratio),
+  const raw = { ...Object.fromEntries(['daima','code','symbol','stockCode'].filter(k => row[k] != null).map(k => [k,row[k]])),
+    opendate: row.opendate, trade: row.trade, changeratio: rawStr(row.changeratio),
     turnover: rawStr(row.turnover), netamount: row.netamount, ratioamount: row.ratioamount,
     r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: rawStr(row.r0x_ratio),
     cnt_r0x_ratio: rawStr(row.cnt_r0x_ratio), cate_ra: rawStr(row.cate_ra), cate_na: rawStr(row.cate_na) };
-  return base('ok', code, { date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
+  return base('ok', code, { requestedCode:code, date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
     r0NetYuan: r0Net, r0Ratio: rounded ? null : r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated',
     legacyFields: {r1NetYuan:'其余三档合计，非大单', definition:'历史口径，不作主力依据'},
     remainingTiersNetYuan: net - r0Net, turnoverPct,
@@ -116,9 +131,12 @@ export function parseSinaFundFlow(text, opts = {}) {
 }
 
 // 有符号原值只认同股同日的回包。日级数据没有源时刻，也不能证明收盘终态。
-export function sinaDailyEvidence(flow, code, day) {
+export function sinaDailyEvidence(flow, code, day, quote) {
   if (flow?.status !== 'ok' || flow.source !== 'sina-moneyflow' || flow.kind !== 'vendor-calculated' ||
-      flow.code !== code || flow.date !== day || !dateOk(day) || !flow.raw ||
+      flow.code !== code || flow.requestedCode !== code || flow.date !== day || !dateOk(day) ||
+      !validSinaIdentity(flow,code) || !validSinaIdentity(flow.raw,code) ||
+      !(flow.close > 0) || num(flow.raw.trade) !== flow.close ||
+      (quote && (!validSinaIdentity(quote,code) || !Number.isFinite(quote.price) || Math.abs(quote.price-flow.close)>0.011)) ||
       flow.raw.opendate !== day || flow.checks?.closeOk === false || flow.checks?.amountOk === false)
     return null;
   const {r0NetYuan, r0Ratio, netAmountYuan, netRatio, raw} = flow;

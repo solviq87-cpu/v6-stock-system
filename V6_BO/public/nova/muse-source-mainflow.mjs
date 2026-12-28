@@ -45,7 +45,7 @@
 // 富途资金分布常给 in/out：net=in-out 派生并标注，不冒充厂商净额。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 import {normalizeStockCode} from './muse-code-normalize.mjs';
-import {sinaDailyEvidence} from './muse-fund-flow.mjs';
+import {sinaDailyEvidence,validSinaIdentity} from './muse-fund-flow.mjs';
 
 // caliber 为口径标识：同 caliber 才可比量级/同组求和，跨 caliber
 // 只比方向。coverage 为已验证覆盖范围（北交所三源均未验证）。
@@ -334,7 +334,9 @@ fetchedAt:daily.fetchedAt??null};
 // 缓存也必须保持同股、同日、同口径。历史日级记录没有可升级为实时或收盘终态的时间戳。
 export function verifiedSinaDailyRecord(record, code, date) {
 const f = sinaDailyEvidence(record?.receipt, code, date);
-return !!f && record.code === code && record.date === date && record.source === 'sina' &&
+return !!f && validSinaIdentity(record,code) && validSinaIdentity(record.supply,code) &&
+  (record.price == null || record.price === f.close) && (record.close == null || record.close === f.close) &&
+  record.code === code && record.date === date && record.source === 'sina' &&
   record.granularity === 'daily' && record.unit === 'yuan' && record.mainField === 'r0_net' &&
   record.legacyOnly === false && record.signalEligible === false && record.closeConfirmed === false &&
   record.sourceTime === null && record.at == null && record.supply?.asOf == null &&
