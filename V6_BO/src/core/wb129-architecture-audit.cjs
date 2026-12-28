@@ -22,11 +22,11 @@ const FROZEN = Object.freeze({
 // Review evidence is in fayo-1151-evidence/ci/dual-version. The running
 // candidate cannot satisfy this check with any historical digest.
 const CANDIDATE = Object.freeze({
-  diagnosticFiles: 469,
-  diagnosticFingerprint: '168e9b3a2788408d7539aa3d447a56c42e7745d75522a1425369250a2abf1a50',
+  diagnosticFiles: 472,
+  diagnosticFingerprint: '970b0fc0be04fcba64c1e95e0ad773dcdc070c2d30660ec89f12d9638b55be92',
   signalFiles: 25,
-  signalFingerprint: '3d1ac0b9e778c7577c709c2979587ce30dd61ddb1047bf51911a6eca13952ef6',
-  serverSha256: 'b7d181f5b9c1a7f433b59e27a1d39990a3fd480b2c4be876f3a53c415da7f051',
+  signalFingerprint: '52807056924bbdb219136f9804a2f6e8acde59ddebec144e8aad01298e4da6ca',
+  serverSha256: 'f78f4dd6144c8c401e76d0bc8e79fdd91ad9d826c7ec1a46873de2d24fa5a8c7',
   seeds: 26,
 });
 

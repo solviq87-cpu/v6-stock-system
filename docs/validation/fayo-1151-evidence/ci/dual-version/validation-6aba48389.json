@@ -1,0 +1,264 @@
+{
+  "issue": 168,
+  "sourceCommit": "6aba48389940923db99f49587e261187b40af169",
+  "serverSha256": "f78f4dd6144c8c401e76d0bc8e79fdd91ad9d826c7ec1a46873de2d24fa5a8c7",
+  "sourceReview": "review-6aba48389.json",
+  "changedFiles": {
+    "V6_BO/public/nova/decision-brief.mjs": "16b617ea54662fc507aafbd25e391d93a521783129f06452463dd824bccbb2b4",
+    "V6_BO/public/nova/decision-model.mjs": "945631074d908aa642ff100efaea1c47752769eab9e08e3eba126936b44f7255",
+    "V6_BO/public/nova/decision-view.mjs": "640592346fa89a3db539a11d40e3f9ef4acab1d80c72030a774ad66c6d22cb56",
+    "V6_BO/public/nova/event-research.mjs": "ef2d4eef4fbcb794f3b90c97c684621b44ea826665d4d1f6f3807c6acf10c7df",
+    "V6_BO/public/nova/evidence-workbench.mjs": "0ed469fd1c3cb097486417d426ebff9435b9ef2c3339fd9848d777f9f0c11396",
+    "V6_BO/public/nova/market.js": "d17d2f6be385dd85b63fcfb2234a53af9083847104c4810ffdd030e9c6226c2d",
+    "V6_BO/public/nova/research.js": "0e372335b5cdcebeaeb001f70dc602e68888711a77d52f958b1c5833c5f35427",
+    "V6_BO/public/nova/system-picks.mjs": "ec7ca79ad760b5245cb8b703d375056ee1b60196eba1b3a0fd13f2c8789fb4aa",
+    "V6_BO/public/nova/tianshu.html": "f80f062ee63c248a1c77cd41399c4fe7189a3ce46568f3e567f8b6d665b864f5",
+    "V6_BO/public/sw.js": "591a1ff71257815ab0af36b20ae5c168e15f0aa51fec25908d8fc898c60238ce",
+    "V6_BO/scripts/fayo-browser-check.js": "0aae42858652cf782291c5326591157b9588f3ceae3ce46bd56042ace16e2956",
+    "V6_BO/scripts/fayo-intelligence-browser-check.js": "f788ac96602016c3e866972fe16f7b86ccab5335c77d97c0d2ea6f8b31efd661",
+    "V6_BO/server.js": "f78f4dd6144c8c401e76d0bc8e79fdd91ad9d826c7ec1a46873de2d24fa5a8c7",
+    "V6_BO/src/core/candidate-entry-receipt.js": "b9fba9952d9e9dd550141ea620916d08e9350140f22ee14836832056f711a3c4",
+    "V6_BO/src/core/candidate-scan-coverage.js": "32a7c8e64429323727911d0318130b8dfb7afb85fc4129a14cfcb3b0fdce156b",
+    "V6_BO/src/core/daily-pick-review.js": "3c2d7d1fb69bd1cfc384c69c80a21b3dd1c2a6aa74938d712298450142608bc9",
+    "V6_BO/src/core/decision-center.js": "638dd5e001f9cb2e27aa2b1774e89cf167589be46483b3a2a6542a5cd49a42d9",
+    "V6_BO/src/core/decision-market-input.js": "4bb3155d508dcd7577412d54e7919d97b97b535f9b57bba012661b2e6a805255",
+    "V6_BO/src/core/decision-model.mjs": "438ce48acbd7b58634557b7867a1f3c21c3435b5d45c39e73c5bb17f766b0c3e",
+    "V6_BO/src/core/decision-quote-receipt.js": "3392c8fc5afa9805d2f13653e3d5ae7d2a40a6d3e494ae324631a9ea82db1662",
+    "V6_BO/src/core/pre-breakout-volume.js": "b8c86c3da57ef13dd2ed8f0daaa15bf796470bc8860f10da07d70fcfe9711da9",
+    "V6_BO/src/core/quote-batch-watch.js": "1339f46c8d272be85e8abf2da299327895456a9fa1e4c9e088d61ea4bf40588e",
+    "V6_BO/src/core/quote-observation-view.js": "f59759fc2bbea113c33d0714aeb980110d33720a3c8704a6001e132001595c44",
+    "V6_BO/src/core/quote-publication-order.js": "d54c208892f7d3223ab85f58f43bc491863d2e2f3a90527295f426d444a4010c",
+    "V6_BO/src/core/recommendation-evidence-review.js": "36422b22ecc9b0b7b32de0b6dc763b68e714822a00dc1f8f8c286e51a47148bf",
+    "V6_BO/src/core/system-pick-rules.mjs": "b60c31b60aac124b98ecb3566202a2578848f1d43ff6d1bac5712ee749585f16"
+  },
+  "node": "22.23.4",
+  "npmCheckExit": 0,
+  "nodeTest": {
+    "files": [
+      "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+      "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+      "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+      "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+      "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+      "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+      "V6_BO/tests/fayo-integration-http-1229.test.js",
+      "V6_BO/tests/final-evaluation-80de-projections.test.js",
+      "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+      "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+      "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+      "V6_BO/tests/intraday-quote-runtime-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-interface-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-runtime-1229.test.mjs",
+      "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+      "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+      "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+      "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+      "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+      "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+      "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+      "V6_BO/tests/total-market-cap-wiring.test.mjs",
+      "V6_BO/tests/wb125-final-closure-1229.test.mjs",
+      "V6_BO/tests/wb129-architecture-audit.test.mjs",
+      "V6_BO/tests/wb129-baseline-p0-audit.test.mjs",
+      "V6_BO/tests/wb129-closure-substance.test.mjs",
+      "V6_BO/tests/wb129-intraday-consumers.test.mjs",
+      "V6_BO/tests/wb129-strategy-pools.test.mjs",
+      "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs",
+      "V6_BO/tests/source-version-integrity.test.js",
+      "V6_BO/tests/fayo-product-contract.test.js",
+      "V6_BO/tests/recommendation-production-gate.test.js",
+      "V6_BO/tests/candidate-entry-receipt.test.js",
+      "V6_BO/tests/quote-batch-watch.test.js",
+      "V6_BO/tests/fayo-1151-decision-source.test.js"
+    ],
+    "total": 304,
+    "passed": 304,
+    "skipped": 0,
+    "failed": 0,
+    "tapSHA256": "59a1375ae65fa10de5f1b8669283c4b03d3c40836b6aa575cf2c4785aa02be5d"
+  },
+  "browser": {
+    "fayo-browser-check.js": {
+      "scriptSHA256": "0aae42858652cf782291c5326591157b9588f3ceae3ce46bd56042ace16e2956",
+      "localLogSHA256": "71bf668ad0f01cf28ee2cb43989106f4e673bd5f3a89df50c13622746a71f956",
+      "exit": 0
+    },
+    "fayo-intelligence-browser-check.js": {
+      "scriptSHA256": "f788ac96602016c3e866972fe16f7b86ccab5335c77d97c0d2ea6f8b31efd661",
+      "localLogSHA256": "db110d6c3c99c713142af2c34e6dae710b72238d07ef08effe7406daf7533f7e",
+      "exit": 0
+    },
+    "fayo-offline-entry-browser-check.js": {
+      "scriptSHA256": "03664027ac053d9e0c66216889f86a8e2afcd4db8dfc19059e077665ed86fce4",
+      "localLogSHA256": "a41de6a25f2538adc194420db8b0b50c12d39d39a104a28e1215b74518138470",
+      "exit": 0
+    },
+    "fayo-replay-boundaries-browser-check.js": {
+      "scriptSHA256": "4ba3bcdbe585b926133dbdb4a1d76f02c218ae540d4c11c0cb9702a1247a5200",
+      "localLogSHA256": "310b9f153778b3c1723fbc6a8b8a984e7ba73ff7a730238ee616c302c10d5eeb",
+      "exit": 0
+    },
+    "fayo-research-discipline-browser-check.js": {
+      "scriptSHA256": "a776c95393fb484b8e591a3886d09361be1714272ed363235d4cdc190acf4514",
+      "localLogSHA256": "38af144e7d1aaa994b4a63435756efcb5d5d09207244eee0ad54da6d5e16fe4f",
+      "exit": 0
+    }
+  },
+  "isolatedReceipts": {
+    "decision_ledger": {
+      "sha256": "c3a8d65a996d3d680614fd8e60b231815548b5902fa523a536f61722b57c7c0d",
+      "result": {
+        "isolated": true,
+        "controls": 3,
+        "negative": 119,
+        "counts": {
+          "frozen": 0,
+          "displayed": 0
+        },
+        "hits": {
+          "frozen": [],
+          "displayed": []
+        }
+      }
+    },
+    "decision_quote": {
+      "sha256": "614e2d158ac5a7bd6266c959b8e57e0ded7c7b5d846123210d4287d377bc6540",
+      "result": {
+        "isolated": true,
+        "controls": 5,
+        "negative": 204,
+        "affected": 0,
+        "leaked": {
+          "single": [],
+          "sameLast": [],
+          "sameFirst": [],
+          "strategy": []
+        }
+      }
+    },
+    "financial_cutoff": {
+      "sha256": "d3e383d12af470fcccae90b66c124c6acea27e6a108f67ca952d883d1894bfc4",
+      "result": {
+        "simulatedInput": true,
+        "positive": 7,
+        "negative": 94,
+        "rejectedAt": {
+          "parser": 88,
+          "freeze": 6,
+          "read": 0,
+          "consumption": 0
+        },
+        "propagated": 0,
+        "leaks": []
+      }
+    },
+    "follow_signal": {
+      "sha256": "417b5a8feb78fb7d2244c86e5a2e185596300de537375eff89a943e5858c06b0",
+      "result": {
+        "isolated": true,
+        "positive": 6,
+        "executionVeto": 3,
+        "sourceVeto": 51,
+        "counts": {
+          "upstream": 4,
+          "visible": 0,
+          "bought": 0,
+          "both": 0
+        },
+        "seen": {
+          "upstream": [
+            "validUntil",
+            "expiresAt",
+            "quality.validUntil",
+            "feed.validUntil"
+          ],
+          "visible": [],
+          "bought": [],
+          "both": []
+        }
+      }
+    },
+    "paper_veto": {
+      "sha256": "78573509da3ec816d7d8afa2629511019c022a761ade915a728bb02c11ea79f3",
+      "result": {
+        "isolated": true,
+        "controls": 25,
+        "negative": 130,
+        "counts": {
+          "available": 0,
+          "fresh": 0,
+          "bought": 0
+        },
+        "misses": {
+          "available": [],
+          "fresh": [],
+          "bought": []
+        }
+      }
+    },
+    "preselect_signal": {
+      "sha256": "3529704b0ea1a7a83afcab8d5fa459e3dce9ffabab53b750c09f9892b8173a0a",
+      "result": {
+        "isolated": true,
+        "controls": 6,
+        "ordinaryVeto": 4,
+        "negative": 59,
+        "counts": {
+          "selected": 0,
+          "bought": 0
+        },
+        "observedBonusOverProbability": [
+          6
+        ],
+        "hits": {
+          "selected": [],
+          "bought": []
+        }
+      }
+    },
+    "quant_quote": {
+      "sha256": "85171616d4a11a069dcdc891f5586701baa5e72d00a4660dc41a3c42659a4adb",
+      "result": {
+        "isolated": true,
+        "controls": 17,
+        "negative": 58,
+        "affected": 0,
+        "keys": []
+      }
+    },
+    "signal_quote": {
+      "sha256": "1747f8e5de9993c624594bf18e51431309196fd07f04f18672d5b872b8a28b4c",
+      "result": {
+        "isolated": true,
+        "controls": 6,
+        "negative": 63,
+        "promoted": 0,
+        "keys": []
+      }
+    },
+    "workspace_cutoff": {
+      "sha256": "5484678afd55a09bc8f6a86876b4fd1d787cebf01932a871ede87720dfa78254",
+      "result": {
+        "controls": 15,
+        "negative": 105,
+        "affected": 0,
+        "bits": [
+          "build",
+          "receipt",
+          "daily-close",
+          "page"
+        ],
+        "failures": []
+      }
+    }
+  },
+  "limitations": [
+    "隔离回环与合成控制样本，未取得本人设备、外部通知或自然交易日验收。",
+    "本次原始报价风险投影的额外反例由后续批次处理。",
+    "未批准合并和部署，未改变实盘权限或模型权重。"
+  ]
+}
