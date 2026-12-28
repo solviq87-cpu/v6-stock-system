@@ -92,6 +92,14 @@ def scenario(second):
             phone=next(row for row in devices['items'] if row['fp']=='FAYO_OWNER_PHONE')
             assert api('state',owner.mobile)[1]['authenticated']
             assert api('state',owner.retired)[0] in (401,403)
+            streams=[]
+            if second:
+                for token in (owner.desktop,owner.mobile):
+                    req=Request(origin+'/api/stream',headers={'Origin':origin,'Authorization':'Bearer '+token})
+                    live_feed=urlopen(req,timeout=5)
+                    assert live_feed.status==200 and live_feed.readline().strip()==b': connected'
+                    assert live_feed.readline()==b'\n'
+                    streams.append(live_feed)
             original=access.read_bytes()
             (w/'fixture-on').touch()
             status,body=api('lock/revoke',owner.desktop,dict(id=phone['id'],confirm=True))
@@ -114,6 +122,20 @@ def scenario(second):
                     assert proc.poll() is not None
                     return dict(serviceExited=True,private=False)
             live=observe()
+            if second:
+                assert status==503 and body.get('code')=='ACCESS_RECOVERY_REQUIRED' and body['locked']
+                for feed in streams:
+                    assert feed.read()==b''
+                    feed.close()
+                before=access.read_bytes()
+                for resource,data in [('state',None),('config',None),('lock/devices',None),('lock/status',None),
+                                      ('lock/unlock',{}),('lock/setup',{}),('lock/revoke',dict(id=phone['id'],confirm=True))]:
+                    http,result=api(resource,owner.desktop,data)
+                    assert http==503 and result.get('code')=='ACCESS_RECOVERY_REQUIRED'
+                    assert result['locked'] and set(result)=={'ok','locked','error','code'}
+                assert access.read_bytes()==before
+            else:
+                assert status==200 and '已回滚' in body.get('error','')
         finally:
             if proc.poll() is None:proc.terminate()
             proc.wait(timeout=12)

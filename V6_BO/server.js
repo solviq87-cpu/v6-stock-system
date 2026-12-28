@@ -25572,9 +25572,32 @@ _httpBootstrap.server.on('error', e => {
 const ACCESS_FILE = userSettingsFile(__dirname, 'access.json');
 const crypto = require('crypto');
 let {initial:accessSecret, writePrivateSettings:writeAccessSettings} = require('./src/server/access-settings').openAccessStore(ACCESS_FILE, __dirname);
+// After a failed replacement AND failed rollback, neither in-memory
+// generation is safe to serve. Only a cold read of the authority can resume.
+let accessWriteUncertain = false;
+function denyUncertainAccess(res) {
+  if (!accessWriteUncertain) return false;
+  if (res.destroyed || res.writableEnded) return true;
+  if (res.headersSent) { res.destroy(); return true; }
+  res.writeHead(503, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'});
+  res.end(JSON.stringify({ok:false,locked:true,code:'ACCESS_RECOVERY_REQUIRED',
+    error:'认证记录写入后未能确认恢复，已暂停访问。请核验本机私有卷和备份后重启，再确认设备授权状态。'}));
+  return true;
+}
 function saveAccess() {
+  if (accessWriteUncertain) return false;
   try { writeAccessSettings(ACCESS_FILE, JSON.stringify(accessSecret)); return true; }
-  catch { console.error('[lock] 认证配置保存失败，请核对私有卷'); return false; }
+  catch (error) {
+    if (error?.code === 'SETTINGS_RESTORE_UNCERTAIN') {
+      accessWriteUncertain = true;
+      _tokens.clear(); _editSessionDevices.clear(); _passwordOnlyEditSessions.clear();
+      closeRevokedSseConnections();
+      invalidateSensitiveOtp();
+      require('./src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+      console.error('[lock] 认证配置无法确认恢复，已暂停访问，请核验私有卷及备份后重启');
+    } else console.error('[lock] 认证配置保存失败，请核对私有卷');
+    return false;
+  }
 }
 // 设备台账修改先在内存实施，写盘失败必须恢复到原快照，不能出现
 // “接口报未撤销、内存却已经删了设备”的状态分叉。只供同步设备台账操作使用。
@@ -25787,7 +25810,7 @@ function touchDevice(t, role, ip) {
     if (saveAccessOrRestore(previousAccess)) _devTouch.set(d, Date.now());
   } catch { console.error('[lock] 设备台账更新失败'); }
 }
-const hasDev = () => !!(accessSecret && accessSecret.salt && accessSecret.hash);
+const hasDev = () => !accessWriteUncertain && !!(accessSecret && accessSecret.salt && accessSecret.hash);
 
 // ── 启动时自动清理设备台账（hz 轮）：用户「一台电脑一部手机，怎么那么多记录」
 //   ① 删除 restored 且无 fp 的恢复占位；有真实 fp 的恢复记录不按名称撤销
@@ -25970,7 +25993,7 @@ function roleOf(t, ip) {
   const device = authorizedDevice(t);
   if (!device || SYSTEM_FP.has(device.fp)) return null;
   touchDevice(t, 'edit', ip || '');
-  return 'edit';
+  return hasDev() ? 'edit' : null;
 }
 function checkToken(t) { return roleOf(t) === 'edit'; }
 
@@ -26253,7 +26276,7 @@ let _gzipOn = true;
 let _curReq = null;            // 当前请求引用（handle 入口赋值），供 json() 兜底读取请求头
 function json(res, obj, req) {
   // Market and detail responses can outlive their session during a read or asynchronous compression.
-  if (res.stockReadDenied?.()) return;
+  if (res.authorityDenied?.() || res.stockReadDenied?.()) return;
   let s;
   try { s = JSON.stringify(res.marketCardTransform?res.marketCardTransform(obj):obj); } catch { s = '{"ok":false,"error":"序列化失败"}'; }
   // 调用方多数只传 (res, obj)，这里兜底读当前请求：不改几百处调用也能拿到 accept-encoding
@@ -26262,7 +26285,7 @@ function json(res, obj, req) {
   if (_gzipOn && s.length > 1024 && /\bgzip\b/.test(ae)) {
     try {
       zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {
-        if (res.stockReadDenied?.()) return;
+        if (res.authorityDenied?.() || res.stockReadDenied?.()) return;
         try {
           if (err || !buf) throw new Error('gzip failed');
           res.writeHead(200, {
@@ -26280,7 +26303,7 @@ function json(res, obj, req) {
       return;
     } catch { /* 落到下面的明文分支 */ }
   }
-  if (res.stockReadDenied?.()) return;
+  if (res.authorityDenied?.() || res.stockReadDenied?.()) return;
   res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(s);
 }
@@ -26434,6 +26457,10 @@ const readOnlyMarketRoutes = new Set([
 function handle(req, res, u, body) {
   _curReq = req;               // json() 兜底用它读 Accept-Encoding（决定是否 gzip）
   let p = u.pathname;
+  if (p.startsWith('/api/') || p.startsWith('/srcpkg/')) {
+    res.authorityDenied = () => denyUncertainAccess(res);
+    if (res.authorityDenied()) return;
+  }
   const headerToken = sessionHeaderToken(req);
   const bodyToken = (() => {
     if (req.method !== 'POST' || !body) return '';
@@ -26530,6 +26557,7 @@ function handle(req, res, u, body) {
     const tok = req.__tok;
     const why = tokenRejectReason(tok);
     if (!checkToken(tok) && !authorizedReplica(req,tok)) {
+      if (res.authorityDenied?.()) return;
       if (tok) {
         res.writeHead(403, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'});
         return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,reason:why || 'invalid',error:tokenRejectMsg(why)}));
@@ -28529,6 +28557,8 @@ function handle(req, res, u, body) {
     //    用户明明走完了找回流程、也看到了新密码，重启后却全都不算数。
     if (!saveAccess()) {
       accessSecret = previousAccessSecret;
+      // Never reissue a grant when the new password may already be live.
+      if (res.authorityDenied?.()) return;
       try { recoveryReservation?.release(); } catch {}
       return json(res, { ok: false, error: '新密码保存失败，原密码及设备授权保持有效；请检查磁盘后使用同一恢复凭证重试。' });
     }

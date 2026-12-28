@@ -166,7 +166,15 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
         }
         else io.unlinkSync(file);
         syncDirectory(io, dirFd);
-      } catch { keepBackup = true; throw Error('配置文件需要恢复，请核验私有备份'); }
+        if(receipt){
+          const restored=io.lstatSync(file,{bigint:true});
+          if(!restored.isFile()||['dev','ino','size','mtimeNs','nlink'].some(k=>restored[k]!==receipt[k]))
+            throw Error('配置恢复身份不一致');
+        } else if(io.lstatSync(file,{throwIfNoEntry:false}))throw Error('配置恢复后仍有新文件');
+      } catch {
+        keepBackup = true;
+        throw Object.assign(Error('配置文件需要恢复，请核验私有备份'),{code:'SETTINGS_RESTORE_UNCERTAIN'});
+      }
     }
     throw error;
   } finally {
