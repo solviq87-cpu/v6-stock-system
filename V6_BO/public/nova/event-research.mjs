@@ -174,6 +174,12 @@ function projectCapitalActivity(e,asOf,inactiveReasons){
     note:'仅本页材料声明；计划、累计、本期及已披露执行分开。金额保留原单位与币种，不加总、不自动差分；不是当日市场净流量或账户成交。',...flags};
 }
 
+// Archive cutoffs are inclusive to the millisecond. Two batches can land in
+// the same second. Keep the exact +08:00 clock used by the replay input.
+export function evidenceClock(value,separator=' '){
+ return Number.isSafeInteger(value)&&value>0&&value+28800000<253402300800000?
+  new Date(value+28800000).toISOString().slice(0,23).replace('T',separator):'原始时间未知';
+}
 // The first record in a local chain can already be a corrected edition.
 const correctionAt=e=>e?.firstObservedEditionRevisedAt??e?.revisedAt??null;
 // Validate the server page before interpreting an empty or historical result.

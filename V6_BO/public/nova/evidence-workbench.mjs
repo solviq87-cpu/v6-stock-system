@@ -1,5 +1,6 @@
 // Shared native research UI for / and /m. No account/strategy mutations.
 import {h,button,field,note,section,dateTime,format,professionalDetails,updateReadout} from './ui.js';
+import {evidenceClock} from './event-research.mjs';
 const arr=v=>Array.isArray(v)?v:[];
 const text=v=>v==null?'未知':typeof v==='string'?v:String(v);
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -7,7 +8,7 @@ const code=v=>typeof v==='string'&&/^\d{6}$/.test(v);
 const validHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const endpoint='/api/research/evidence-workbench';
 const stamp=v=>Number.isSafeInteger(v)&&v>0?v:null;
-const beijing=v=>new Date(v+28800000).toISOString().slice(0,23);
+const beijing=v=>evidenceClock(v,'T');
 const day=v=>beijing(v).slice(0,10);
 export function replayTime(v,now=Date.now()){
  if(!v)return now;
@@ -36,7 +37,7 @@ function localNewsRules(attention,symbol,asOf){
  return h('article',{class:'fy-item'},h('h3',{},'本地新闻规则判断'),
   facts([['规则利好',count.good],['规则利空',count.bad],['规则中性',count.neutral],['未知文本组',count.unknown],['无法分组记录',attention.ungroupedRecords],['已撤稿事件',r.retractedEvents],['冲突链路',r.ambiguousChains]]),
   note('仅按所选截点已入档文本判断，利好、利空和中性要求原发布时间在当日及前两日内。同范围、同正文只计一组，无法分组记录单列。缺失、冲突和过期保持未知；不代表真实市场情绪或收益预测。'),
-  details('原文本组、判断与引用',facts([['规则版本',r.version],['核对截点',dateTime(asOf)],['已分组文本',attention.exactTextGroups],['分类项合计（文本组＋未分组记录）',r.totalClassifications],['未展开组数',attention.omittedGroups]]),
+  details('原文本组、判断与引用',facts([['规则版本',r.version],['核对截点',evidenceClock(asOf)],['已分组文本',attention.exactTextGroups],['分类项合计（文本组＋未分组记录）',r.totalClassifications],['未展开组数',attention.omittedGroups]]),
    ...arr(attention.rows).slice(0,20).map(g=>facts([['文本判断',g.ruleSentiment?.status==='heuristic'?labels[g.ruleSentiment.type]||'证据未知':'证据未知'],
     ['判断依据',g.ruleSentiment?.status==='heuristic'?g.ruleSentiment.why:reasons[g.ruleSentiment?.reason]||'证据不足'],
     ['原始引用',refs(g.refs)],['同文记录',g.activeRecords]]))));
@@ -58,19 +59,20 @@ const labels={title:'标题',status:'证据状态',type:'类型',sourceEventId:'
 Object.assign(labels,{current:'截点当前版本',supportStatus:'研究支持状态',supersedes:'被替代版本引用',eligibleForResearchSupport:'可交原研究流程核验'});
 const supportLabels={superseded:'已被后续版本替代','security-removed':'证券关联已移除',retracted:'已撤稿',unknown:'证据不足','source-declared-unverified':'来源声明，尚未独立核实'};
 const eventValue=(key,value)=>key==='supportStatus'?(supportLabels[value]||'未知'):['current','associated','eligibleForResearchSupport'].includes(key)?(value===true?'是':value===false?'否':'未知'):
- (/At$/.test(key)&&stamp(value))?dateTime(value):scalarDetails(value);
+ (/At$/.test(key)&&stamp(value))?(key==='receivedAt'||value%1000?evidenceClock(value):dateTime(value)):scalarDetails(value);
 function showEvent(m,selectedDay){const d=m.detail||{},url=safe(d.url);
  const changed=m.kind==='news'&&stamp(d.revisedAt);
+ const occurred=d.timeBasis==='archive-receipt'||m.at%1000?evidenceClock(m.at):dateTime(m.at);
  return h('article',{class:'fy-item'},h('strong',{},(kindLabels[m.kind]||m.kind)+' · '+(d.title||d.type||d.side||d.day||'')),
- h('p',{},'原始来源：'+(m.source||'未知')+' · '+(d.timeBasis==='archive-receipt'?'归档定位 ':changed?'本版变更 ':'发生 ')+dateTime(m.at)+'；首次可知 '+dateTime(m.knownAt)),
- changed?h('p',{class:'fy-note'},[d.status,'原发布时间 '+(stamp(d.originalPublishedAt)?dateTime(d.originalPublishedAt):'未知'),
-  '本版接收 '+(stamp(d.receivedAt)?dateTime(d.receivedAt):'未知')].filter(Boolean).join(' · ')):null,
+ h('p',{},'原始来源：'+(m.source||'未知')+' · '+(d.timeBasis==='archive-receipt'?'归档定位 ':changed?'本版变更 ':'发生 ')+occurred+'；首次可知 '+evidenceClock(m.knownAt)),
+ changed?h('p',{class:'fy-note'},[d.status,'原发布时间 '+(stamp(d.originalPublishedAt)?eventValue('originalPublishedAt',d.originalPublishedAt):'未知'),
+  '本版接收 '+(stamp(d.receivedAt)?evidenceClock(d.receivedAt):'未知')].filter(Boolean).join(' · ')):null,
  typeof d.reportHash==='string'&&d.reportHash?h('small',{class:'fy-evidence-ref'},'日报指纹：'+d.reportHash):null,
  d.supportStatus!==undefined?h('p',{class:'fy-note'},'研究支持状态：'+eventValue('supportStatus',d.supportStatus)+'；归档不等于独立核验。'):null,
  d.timeBasis==='archive-receipt'?note('原发生时点未知，仅按归档定位。'):null,
  selectedDay&&day(m.at)!==selectedDay?h('p',{class:'fy-muted'},'原发生日在可见回放窗口之外，本标记按归档日定位。'):null,
  d.bodyExcerpt?h('p',{},'原文节选：'+d.bodyExcerpt):null,
- professionalDetails('来源时间、核验字段与原证据引用',facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',dateTime(m.at)],['首次可知/归档时点',dateTime(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
+ professionalDetails('来源时间、核验字段与原证据引用',facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',occurred],['首次可知/归档时点',evidenceClock(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
   ...(d.timeBasis?[['时点依据',d.timeBasis==='source-declared'?'来源声明原时点':'原发生时点未知，仅按归档定位']]:[]),
   ...Object.entries(d).filter(([k])=>!['url','bodyExcerpt','title','timeBasis'].includes(k)).map(([k,v])=>[labels[k]||k,eventValue(k,v)])])),
  url?h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'查看原始来源'):null);
@@ -275,7 +277,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    const cal=r.calendarAtCutoff;
    const session=cal?.day===day(cutoff)&&validHash(cal.sha256)?
     ({session:'交易日，仅查历史档案',closed:'休市，不产生当日交易信号，保留历史记录'})[cal.status]:null;
-   status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
+   status.textContent='历史只读 · 截点 '+evidenceClock(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
     ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
   }catch(error){

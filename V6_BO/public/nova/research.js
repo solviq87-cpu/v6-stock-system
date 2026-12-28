@@ -17,7 +17,7 @@ import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
 import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls,validRuleReport} from './automatic-research.js';
 import {appendResearchExtensions,referenceStrategyRoute,nativeSignalPages} from './research-extensions.js';
-import {projectNewsPage} from './event-research.mjs';
+import {projectNewsPage,evidenceClock} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
 import {marketExpansionView} from './market-expansion-view.mjs';
 import {turnoverCrowdingView} from './turnover-crowding-view.mjs';
@@ -3009,14 +3009,14 @@ function evidence(ctx){
     if(ctx.role!=='edit'||ctx.canEdit===false||data.ok!==true)throw Error('未能核对原文证据访问权限或读取回执。');
     const projection=projectNewsPage(r,{asOf:requestedAsOf,now,symbol,offset,limit:50,expectedHead:anchorHead});
     anchor=asOf;anchorHead=r.headHash;
-    if(cutoff.value)root.append(n('p','历史研究截点 '+clock(asOf)+'；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。','fy-note'));
+    if(cutoff.value)root.append(n('p','历史研究截点 '+evidenceClock(asOf)+'；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。','fy-note'));
     else root.append(metrics([['最新归档版本',s.currentEvents??'未知'],['已撤稿',s.retractedEvents??'未知'],['来源完整（未独立核实）',s.eligibleForResearchSupport??'未知'],['未知证据',s.unknownEvents??'未知']]));
     root.append(newsRetrievalView(r.retrievalCoverage,asOf,now));
     root.append(n('p',projection.missing.join('；'),'fy-muted'));
     if(projection.status==='unknown')return root;
     for(const event of projection.rows){
       const row=event.row;
-      const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['原文凭证',typeof row.eventHash==='string'&&/^[0-9a-f]{64}$/.test(row.eventHash)?row.eventHash.slice(0,12):'待核验'],['修订/撤稿',clock(event.revisionAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
+      const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',e.publishedAt%1000?evidenceClock(e.publishedAt):clock(e.publishedAt)],['接收',evidenceClock(e.receivedAt)],['归档可知时间',evidenceClock(event.knownAt)],['原文凭证',typeof row.eventHash==='string'&&/^[0-9a-f]{64}$/.test(row.eventHash)?row.eventHash.slice(0,12):'待核验'],['修订/撤稿',event.revisionAt%1000?evidenceClock(event.revisionAt):clock(event.revisionAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
       if(arr(event.missing).length)card.append(n('p','待核验事项：'+arr(event.missing).join('；')+'。影响：本条仍需原证据核对，不能据此确认买卖依据。','fy-note'));
       const financial=row.financialReview,flow=financial?.freeCashflow;
       if(flow&&financial.symbol===e.securities[0]&&flow.code===financial.symbol&&flow.recordedAt===event.knownAt&&flow.recordedAt<=asOf){
@@ -3024,7 +3024,7 @@ function evidence(ctx){
           ['合并报表期间',flow.accountingPeriod.start+' 至 '+flow.accountingPeriod.end],
           ['经营活动现金净额（元）',flow.operatingCashCny],['购建长期资产支付的现金（元）',flow.capexCashCny],
           ['两项相减（元）',flow.valueCnyDecimal],['原表页码',flow.cellLocations.map(c=>c.page).join('、')],
-          ['归档时点',clock(flow.recordedAt)],['行业与资本开支质量','需结合同业及季节性核验']
+          ['归档时点',evidenceClock(flow.recordedAt)],['行业与资本开支质量','需结合同业及季节性核验']
         ])));
       }
       const comparable=financial?.statementComparability;
@@ -3144,7 +3144,7 @@ function evidence(ctx){
         const panel=box('指数调样计划',states[adjustment.status]||'未知',facts([
           ['公告日期（材料声明）',adjustment.announcementDate||'未知；不补发布时间'],
           ['计划生效',adjustment.plannedDate?adjustment.plannedDate+' · '+(adjustment.phase==='after-close'?'收市后，未提供具体时分':'仅日期，时分未知'):'未知或冲突'],
-          ['本页研究截点',clock(asOf)],['实际实施与成交','未核实'],['权重、跟踪规模与配置金额','未知']]),n('p',adjustment.note,'fy-note'));
+          ['本页研究截点',evidenceClock(asOf)],['实际实施与成交','未核实'],['权重、跟踪规模与配置金额','未知']]),n('p',adjustment.note,'fy-note'));
         if(adjustment.status==='inactive')panel.append(n('p',arr(event.securityIdentity?.inactiveReasons).map(x=>x.label).join('；'),'fy-note'));
         for(const table of adjustment.tables)panel.append(box(table.indexName+' · 名单节选',table.status==='source-excerpt'?'材料列头方向，未核实完整名单':'列头、行或关联不完整，方向未知',
           facts([['计划调出',table.removals.map(x=>x.symbol+' '+x.name).join('、')||'未知'],['计划调入',table.additions.map(x=>x.symbol+' '+x.name).join('、')||'未知']])));
@@ -3181,7 +3181,7 @@ function evidence(ctx){
     }
     if(!projection.rows.length)root.append(empty('尚无该截点可展示的归档事件','没有新闻证据不代表没有风险。'));
     root.append(toolbar(btn('刷新至最新',()=>{cutoff.value='';clear();read.click();}),...(offset>0?[btn('上一页',()=>{offset=Math.max(0,offset-50);read.click();})]:[]),
-      ...(Number.isSafeInteger(r.nextOffset)?[btn('更早版本',()=>{offset=r.nextOffset;read.click();})]:[]),n('p','截点 '+clock(asOf)+' · 版本 '+(r.total??'未知')+' 条','fy-muted')));
+      ...(Number.isSafeInteger(r.nextOffset)?[btn('更早版本',()=>{offset=r.nextOffset;read.click();})]:[]),n('p','截点 '+evidenceClock(asOf)+' · 版本 '+(r.total??'未知')+' 条','fy-muted')));
     if(/^\d{6}$/.test(code.value)){replayController=new AbortController();root.append(createResearchReplay(ctx,{symbol:code.value,asOf,memory:ctx.viewMemory,signal:replayController.signal}));}
     return root;
   }});
