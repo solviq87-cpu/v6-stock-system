@@ -10295,7 +10295,8 @@ async function scanBigMoneyPush() {
   //   ⛔⛔ iq 轮（2026-10-17）：那次只改了一半 —— 注释写 2、代码写 `score >= 1`（一个因子就推）。
   //   本次对齐为 ≥2：单因子（尤其单靠 prob≥40）正是"无用功推送"的主力，实测全样本收跌 59.3%。
   const normalCand = recommendable.filter(x => {
-    if (!(aged(x, 30) && x._grp !== 'B')) return false;
+    // The hot list already occupies its slots before the normal slice.
+    if (!(aged(x, 30) && x._grp !== 'B') || aCodes.has(x.code)) return false;
     let score = 0;
     if ((x.prob || 0) >= 40) score++;
     if (x.startSignal) score++;
@@ -10368,21 +10369,28 @@ async function scanBigMoneyPush() {
   // 学习闭环只登记「真正推出去的」：被门控挡下的不登记，否则回测统计的是扫描到的而非推给你的
   // A/B 对照：A组登记 type='bigmoney'（模型组），B组登记 type='bigmoney-B'（实证组）——
   // 两组 type 不同 → logSignal 去重天然分开、bigMoneyStats/自优化等现有统计零污染。
-  for (const x of fresh) {
-    // CONDITION_EVIDENCE_BEGIN
-    annotateSignalConditions(x,'scanBigMoneyPush.delivery',[
-      ['cutoff','当前分钟距大单截止',new Date(now).getHours()*60+new Date(now).getMinutes(),BM_PUSH_END_MIN,'<'],
-      ['code-age','原同票冷却窗口',now-(S.bigMoneyPushed.get(x.code)||0),(freshHot.includes(x)?15:30)*60000,'>'],
-      ...(freshHot.includes(x)?[['hot-factor-count','原热门组合因子数',bmHotFactors(x,now),BM_HOT_FACTOR_MIN,'>=']]:[])],
-      ['BM_CONTEXT_HOT_FACTOR_INTERNALS_AND_AB_BUCKET_HISTORY_NOT_EXPANDED'],
-      {group:x._grp,hotPath:freshHot.includes(x),ctx:x.ctx,heat:x.heat,startSignal:x.startSignal??null,
-        lastModulePush:bigMoneyLastPush,hotGapRequired:BIGMONEY_GAP_HOT,normalGapRequired:BIGMONEY_GAP_NORMAL,
-        aKeep:A_KEEP,bKeep:B_KEEP,prob:x.prob,empiricalRateUsed:x._grp==='B'?empOf(x):null});
-    // CONDITION_EVIDENCE_END
-    S.bigMoneyPushed.set(x.code, now);
-    const _fz = logSignal(x._grp === 'B' ? 'bigmoney-B' : 'bigmoney', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { mainPct: x.mainPct, sector: x.sector }));
-    if (_fz) x._fz = _fz;    // 登记时算好的融合胜率，直接拿给文案用（同一个数，不会两处打架）
+  // No card or daily quota has been handed to the queue yet. Commit the
+  // per-stock cooldowns only when every input has a saved observation.
+  try {
+    for (const x of fresh) {
+      // CONDITION_EVIDENCE_BEGIN
+      annotateSignalConditions(x,'scanBigMoneyPush.delivery',[
+        ['cutoff','当前分钟距大单截止',new Date(now).getHours()*60+new Date(now).getMinutes(),BM_PUSH_END_MIN,'<'],
+        ['code-age','原同票冷却窗口',now-(S.bigMoneyPushed.get(x.code)||0),(freshHot.includes(x)?15:30)*60000,'>'],
+        ...(freshHot.includes(x)?[['hot-factor-count','原热门组合因子数',bmHotFactors(x,now),BM_HOT_FACTOR_MIN,'>=']]:[])],
+        ['BM_CONTEXT_HOT_FACTOR_INTERNALS_AND_AB_BUCKET_HISTORY_NOT_EXPANDED'],
+        {group:x._grp,hotPath:freshHot.includes(x),ctx:x.ctx,heat:x.heat,startSignal:x.startSignal??null,
+          lastModulePush:bigMoneyLastPush,hotGapRequired:BIGMONEY_GAP_HOT,normalGapRequired:BIGMONEY_GAP_NORMAL,
+          aKeep:A_KEEP,bKeep:B_KEEP,prob:x.prob,empiricalRateUsed:x._grp==='B'?empOf(x):null});
+      // CONDITION_EVIDENCE_END
+      const _fz = logSignal(x._grp === 'B' ? 'bigmoney-B' : 'bigmoney', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { mainPct: x.mainPct, sector: x.sector }));
+      if (_fz) x._fz = _fz;    // 登记时算好的融合胜率，直接拿给文案用（同一个数，不会两处打架）
+    }
+  } catch (error) {
+    for(const row of fresh)govReleaseAll(row._u);
+    throw error;
   }
+  for(const row of fresh)S.bigMoneyPushed.set(row.code,now);
   // ⛔ 节流位必须**发送之后**才置：pushAll 被条数闸门/夜间静默/副本拦下时只是静默 return，
   //    先置位就等于"没发出去也算发过了" → 这轮机会白白丢掉（30 分钟内不再推）。
   //    现在按 pushAll 的返回值决定，被拦下就保留下轮重试的机会。
@@ -10672,7 +10680,19 @@ async function scanSimilarPush() {
         audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
       if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
     };
-    for (const x of fresh) { S.simPushed.set(x.code, now); const fz = logSignal('similar', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { sim: x.sim, ref: x.ref })); if (fz) x._fz = fz; }
+    // All rows share one quota and one outbound card. A failed learning
+    // write occurs before enqueue, so every reservation is still ours.
+    try {
+      for(const x of fresh){
+        const fz=logSignal('similar',x.code,x.name,x.price,x.prob,learningSignalExtra(x,{sim:x.sim,ref:x.ref}));
+        if(fz)x._fz=fz;
+      }
+    } catch (error) {
+      govReleaseAll(fresh.$undo);
+      if(modDayRelease('similar')===false)console.error('[similar] 学习失败后未能退回模块额度');
+      throw error;
+    }
+    for(const row of fresh)S.simPushed.set(row.code,now);
     const st = similarStats();
     const hist = st.n ? `\n【学习闭环】相似跟随累计${st.n}个：次日涨≥${HIT_THR}% ${st.hitRate}%、真涨停 ${st.luRate}%；相似度门槛 ${_govCfg('simGate')} 由学习自动校准` : '';
     // ⛔ 主推数字用融合概率（学后胜率）。
