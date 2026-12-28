@@ -96,12 +96,21 @@ function alignedMomentumCount(data,day){
     c.outsideRows!=null&&!countOK(c.outsideRows)||c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||
     c.inScope!==c.ruleExcluded+c.undetermined+c.qualified||c.qualified!==data.total||data.count>c.qualified||
     c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope)return false;
+ const roster=[c.expectedListed,c.listedWithoutSource,c.outsideListing,c.outsideRows];
+ if(c.rosterHash!=null||roster.some(v=>v!=null)){
+  if(!/^[a-f0-9]{64}$/.test(c.rosterHash)||!roster.every(countOK)||!c.expectedListed||
+     c.outsideListing>c.outsideRows||c.expectedListed-c.listedWithoutSource<c.eligibleQuotes||
+     c.expectedListed-c.listedWithoutSource>c.receivedRows-c.outsideRows)return false;
+ }
+ if(c.validUntil!=null&&(!countOK(c.validUntil)||c.validUntil<data.asOf||c.validUntil>at+600000))return false;
  const gates=['pct','speed','turnover','amount','floatCap'];
  if(!gates.every(k=>countOK(c.excludedBy?.[k]))||gates.reduce((n,k)=>n+c.excludedBy[k],0)!==c.ruleExcluded)return false;
  if(c.pendingInputs!=null){
   const rows=c.pendingInputs;
   if(!Array.isArray(rows)||rows.length!==c.undetermined||new Set(rows.map(r=>r?.code)).size!==rows.length||
      rows.some(r=>!r||typeof r.code!=='string'||!/^\d{6}$/.test(r.code)||data.items.some(q=>q.code===r.code)||
+       rejectedSpeed(r)||!countOK(r.quoteAt)||r.quoteAt===0||!countOK(r.receivedAt)||r.quoteAt>r.receivedAt||
+       r.receivedAt>at||r.quoteAt+600000<(c.validUntil??data.asOf)||new Date(r.quoteAt+28800000).toISOString().slice(0,10)!==day||
        !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k))||
        new Set(r.missing).size!==r.missing.length)||
      rows.filter(r=>r.missing.includes('speed')).length!==c.missingSpeed)return false;

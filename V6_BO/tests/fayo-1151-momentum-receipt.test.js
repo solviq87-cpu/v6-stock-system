@@ -94,3 +94,31 @@ test('FD225/234 in-place withdrawal during enrichment or before cache reuse cann
  current.speedEvidence.withdrawn=true;
  const cached=await read();assert.equal(cached.count,null);assert.deepEqual(cached.items,[]);
 });
+
+test('FD225/234 an explicit issue on an enforced measurement suspends only that input, ignoring total cap',async()=>{
+ const rows=[tick('600001',{amountStatus:'estimated'}),tick('600002',{turnoverConflict:true}),
+  tick('600003',{floatCapUnit:'万元'}),tick('600004',{fieldIssues:{f3:'invalid'}}),
+  tick('600005',{floatCapStatus:'conflict'}),tick('600006',{turnoverStatus:'invalid'}),
+  tick('600007',{amountMethod:'close-times-volume-estimate'}),tick('600008',{fieldIssues:{f8:'invalid'}}),
+  tick('600009',{amountConflict:true}),tick('600010',{floatCap:34e8,mktcap:500e8}),
+  tick('600014',{floatCap:28e8,mktcap:29e8}),
+  ...[49,200,500].map((yi,i)=>tick('60001'+(i+1),{floatCap:40e8,mktcap:yi*1e8}))];
+ const scan=scanner(rows),initial=await scan();
+ assert.deepEqual(initial.items.map(x=>x.code).sort(),['600011','600012','600013']);
+ assert.deepEqual(initial.momentumScope.pendingInputs.map(r=>r.missing),[['amount'],['turnover'],['floatCap'],
+   ['pct'],['floatCap'],['turnover'],['amount'],['turnover'],['amount']]);
+ assert.equal(initial.momentumScope.excludedBy.floatCap,2);
+ rows.at(-1).turnoverStatus='withdrawn';
+ assert.equal((await scan()).count,2);
+});
+test('FD226/235 nominal positive counts still need a consistent scope, times and pending receipts',async()=>{
+ const {poolReportedCount}=await import('../public/nova/market.js');
+ const d=await scanner([join(),tick('600002',{speed:null,speedStatus:'missing'})])();
+ assert.equal(poolReportedCount(d,'intraday',archive),1);
+ for(const change of [c=>c.expectedListed=0,c=>c.listedWithoutSource++,c=>c.outsideListing++,
+   c=>c.validUntil=publishedAt-1,c=>c.pendingInputs[0].receivedAt=now,
+   c=>c.pendingInputs[0].quoteAt=now,c=>c.pendingInputs[0].withdrawn=true,c=>c.rosterHash='invalid']){
+  const bad=structuredClone(d);change(bad.momentumScope);
+  assert.equal(poolReportedCount(bad,'intraday',archive),null,change.toString());
+ }
+});

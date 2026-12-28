@@ -330,6 +330,18 @@ function quoteTurnoverPercent(row){
 function quoteFloatCapCny(row){
  return Number.isFinite(row.floatCap)&&row.floatCap>=0&&!floatCapRejected(row)?row.floatCap:null;
 }
+// Pool gates consume these four independent wire fields. Absent optional
+// metadata is allowed. A disputed field stays unknown, never zero or an
+// alternative estimate. Total market value is not one of these inputs.
+function quoteScreenMeasures(row){
+ const issues=measurementIssues(row),flags=row.fieldIssues;
+ return {
+  pct:!flags?.f3&&!rejectedStatus(row.pctStatus,true)&&!rejectedFlag(row.pctConflict)&&Number.isFinite(row.pct)?row.pct:null,
+  turnover:flags?.f8?null:quoteTurnoverPercent(row),
+  amount:!flags?.f6&&!issues.amountStatus&&Number.isFinite(row.amount)&&row.amount>=0?row.amount:null,
+  floatCap:!flags?.f21&&row.floatCap>0?quoteFloatCapCny(row):null
+ };
+}
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.
 function snapshotSourceConflict(row){
@@ -707,4 +719,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

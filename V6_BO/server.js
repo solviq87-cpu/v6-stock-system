@@ -16805,7 +16805,7 @@ function rankedPoolSectors(rows) {
 // history is being read without changing the containing array reference.
 function bindMomentumInputs(batch,candidates,baseResearch,sourceAt){
   if(!candidates.length)return null;
-  const {nativeSpeedEvidence,baseProviderQuoteEvidence,baseQuoteEligibility}=require('./src/core/quote-observation-view');
+  const {quoteScreenMeasures,nativeSpeedEvidence,baseProviderQuoteEvidence,baseQuoteEligibility}=require('./src/core/quote-observation-view');
   const expected=new Map(candidates.map(({stock,speedObservation})=>[stock.code,{
     name:stock.name,pct:stock.pct,turnover:stock.turnover,amount:stock.amount,floatCap:stock.floatCap,
     speed:speedObservation.value,priceId:speedObservation.priceRecordId,fieldId:speedObservation.recordId
@@ -16815,8 +16815,9 @@ function bindMomentumInputs(batch,candidates,baseResearch,sourceAt){
     for(const row of batch){
       const prior=expected.get(row?.code);
       if(!prior)continue;
-      if(seen.has(row.code)||row.name!==prior.name||row.pct!==prior.pct||row.turnover!==prior.turnover||
-         row.amount!==prior.amount||row.floatCap!==prior.floatCap||
+      const fields=quoteScreenMeasures(row);
+      if(seen.has(row.code)||row.name!==prior.name||fields.pct!==prior.pct||fields.turnover!==prior.turnover||
+         fields.amount!==prior.amount||fields.floatCap!==prior.floatCap||
          baseResearch&&!baseQuoteEligibility(row,at).screeningEligible)return false;
       const current=baseResearch?baseProviderQuoteEvidence(row,'speed',at,sourceAt):nativeSpeedEvidence(row,at,sourceAt);
       if(!current||current.value!==prior.speed||current.priceRecordId!==prior.priceId||current.recordId!==prior.fieldId)return false;
@@ -16834,7 +16835,7 @@ async function intradayStrongScan(opts = {}) {
   const session=marketDisplaySession(now);
   const internal=opts.internal===true&&session.trading===true;
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {mainFlowAtTick,observedPercentOnly,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {quoteScreenMeasures,mainFlowAtTick,observedPercentOnly,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&session.trading&&marketWindow.continuousTradingWindowHint;
   const cacheKey = board + ':' + max;
@@ -16896,13 +16897,10 @@ async function intradayStrongScan(opts = {}) {
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       inScope++;
-      const pct = fundsNumber(s.pct);
+      const {pct,turnover,amount,floatCap}=quoteScreenMeasures(s);
       const speedObservation = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now) :
         baseResearch ? baseProviderQuoteEvidence(s,'speed',now,sourceAt) : nativeSpeedEvidence(s,now,sourceAt);
       const speed = speedObservation?.value ?? null;
-      const turnover = fundsNumber(s.turnover);
-      const amount = fundsNumber(s.amount);
-      const floatCap = Number.isFinite(s.floatCap)&&s.floatCap>0?s.floatCap:null;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
       // A known failure of a mandatory gate excludes the security even
