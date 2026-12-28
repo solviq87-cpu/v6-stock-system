@@ -78,3 +78,81 @@ export function systemPickDay(row, fallback, now=Date.now()){
   if(stamp!=null)dates.push(new Date(stamp+28800000).toISOString().slice(0,10));
   return dates.length?(dates.every(day=>day&&day===dates[0])?dates[0]:null):normalize(fallback);
 }
+
+// A quote with a newer clock does not bind a retained selection to its batch.
+// Legacy projections may omit the selection receipt. Contradictory declarations
+// on a supplied receipt always take precedence.
+export function selectionUnconfirmed(state,now=Date.now()){
+ const d=state.dashboard,trading=state.marketClock?.trading??state.trading??d?.trading;
+ const receipt=d?.candidateDisplay;
+ if(receipt!=null){
+  if(invalidPoolObservation(receipt)||receipt.pending===true||receipt.ok===false)return true;
+  const {receivedAt,finishedAt,observed,scored,published}=receipt;
+  if([receivedAt,finishedAt].some(at=>at!=null&&(!Number.isSafeInteger(at)||at<=0||at>now))||
+    receivedAt!=null&&finishedAt!=null&&receivedAt>finishedAt)return true;
+  if([observed,scored,published].some(n=>n!=null&&(!Number.isSafeInteger(n)||n<0))||
+    observed!=null&&scored!=null&&observed<scored||scored!=null&&published!=null&&scored<published||
+    published!=null&&Array.isArray(d.rows)&&published!==d.rows.length)return true;
+ }
+ return receipt?.snapshotVersion!=null&&d.snapshotVersion!=null&&receipt.snapshotVersion!==d.snapshotVersion||
+  receipt?.receivedAt!=null&&d.observedAt!=null&&receipt.receivedAt!==d.observedAt||
+  trading===true&&(state.isSnapshot||state.marketFrozen||state.snapshotRetained||d?.isSnapshot||d?.marketFrozen||d?.snapshotRetained);
+}
+
+// The home count, POOL10 and the C03 directory read one membership. Preserve
+// risk watches, reject withdrawn or conflicting identities regardless of order.
+export function focusedSelection(state,expectedDay,now=Date.now()){
+ const d=state.dashboard,rows=Array.isArray(d?.rows)?d.rows:null;
+ const count=d?.counts?.focused,reported=Number.isSafeInteger(count)&&count>=0;
+ const invalid=note=>({items:[],count:null,snapshotDay:null,note});
+ if(!rows)return invalid('未取得重点跟踪名单');
+ const trading=state.marketClock?.trading??state.trading??d.trading;
+ const declarations=[expectedDay,state.snapshotFieldDays?.dashboard,d.snapshotDay,
+   state.snapshotFieldDays?.dashboard==null&&d.snapshotDay==null?state.snapshotFieldDays?.candidatePool:null,
+   trading===true?state.marketClock?.day:null]
+  .filter(v=>v!=null&&v!=='').map(v=>systemPickDay({},v,now));
+ const declared=declarations[0],today=new Date(now+28800000).toISOString().slice(0,10);
+ if(declarations.some(v=>!v||v!==declared||v>today))return invalid('重点跟踪交易日待核');
+ const groups=new Map(),items=[],dates=new Set();
+ for(const row of rows){
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
+  if(!groups.has(row.code))groups.set(row.code,[]);
+  groups.get(row.code).push(row);
+ }
+ for(const group of groups.values()){
+  const first=group[0];
+  if(first.focused!==true||invalidPoolObservation(first))continue;
+  if(group.length>1&&group.some(row=>row.focused!==true||invalidPoolObservation(row)||
+     !sameFocusObservation(first,row)))continue;
+  const day=systemPickDay(first,declared,now);
+  const at=first.vendorQuoteAt??first.quoteAt??first.quoteTimestamp;
+  if(!day||day>today||declared&&day!==declared||first.receivedAt!=null&&
+    (!Number.isSafeInteger(first.receivedAt)||first.receivedAt<1||first.receivedAt>now||at!=null&&first.receivedAt<at))continue;
+  dates.add(day);
+  items.push(first);
+ }
+ if(dates.size>1)return invalid('重点跟踪有多个交易日，待核对原批次');
+ if(selectionUnconfirmed(state,now)||count!=null&&(!reported||count!==items.length)){
+  return {...invalid('本批入选待核验'),priceRecords:items.filter(r=>Number.isFinite(r.price)&&r.price>0&&
+    Number.isSafeInteger(r.vendorQuoteAt??r.quoteAt??r.quoteTimestamp))};
+ }
+ // No list is different from an observed all-false membership. An omitted
+ // flag or a vetoed candidate cannot manufacture an empty result.
+ const p=d.candidateDisplay;
+ const empty=reported&&count===0&&rows.length>0&&d.counts.candidates===rows.length&&groups.size===rows.length&&
+  p?.published===rows.length&&p.snapshotVersion===d.snapshotVersion&&/^[a-f0-9]{64}$/.test(p.snapshotVersion)&&
+  [p.observed,p.scored,p.finishedAt,p.receivedAt].every(Number.isSafeInteger)&&p.observed>=p.scored&&p.scored>=rows.length&&
+  p.receivedAt===d.observedAt&&p.receivedAt>0&&p.receivedAt<=p.finishedAt&&p.finishedAt<=now&&
+  new Date(p.receivedAt+28800000).toISOString().slice(0,10)===declared&&
+  rows.every(r=>r?.focused===false&&!invalidPoolObservation(r)&&systemPickDay(r,declared,now)===declared);
+ return {items,count:items.length||(empty?0:null),snapshotDay:dates.size?[...dates][0]:empty?declared:null,
+   ...(empty?{ran:true,judged:true,completeForScope:true,totalScanned:rows.length}:{}),
+   isSnapshot:state.isSnapshot||d.isSnapshot,reported};
+}
+function sameFocusObservation(a,b){
+ const same=(x,y)=>['code','symbol','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','priceBasis',
+  'tradeDate','poolDay','sourceTradeDate','price','pct','quoteStatus','volume','amount','turnover'].every(k=>x?.[k]===y?.[k]);
+ return same(a,b)&&same(a.currentQuote,b.currentQuote)&&same(a.baseQuote,b.baseQuote)&&
+  ['name','sector','score','blocked','bad','riskBlocked','riskWarning','canOpen','selectionEvidenceStatus','selectionWhy',
+    'selectionRisk'].every(k=>a[k]===b[k])&&JSON.stringify(a.signals)===JSON.stringify(b.signals);
+}

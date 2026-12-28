@@ -1,3 +1,4 @@
+import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
 import {boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
@@ -487,7 +488,12 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           return poolResult(def, "missing", "缺档（dashboard.pool 无行数组，不计0）", null, { tradeDate: stateDay });
       }
       if (!rows) return poolResult(def, "missing", "缺档（dashboard.rows/pool 均无）", null, { tradeDate: stateDay });
-      if (def.kind === "focused") rows = rows.filter(r => r?.focused === true);
+      if (selectionUnconfirmed(state)) return poolResult(def,"missing","本批入选待核验（不计0）",null,{tradeDate:stateDay});
+      if (def.kind === "focused") {
+        const focus=focusedSelection(state,expectDay??stateDay);
+        if(focus.count==null)return poolResult(def,"missing",focus.note||"重点跟踪未判定（不计0）",null,{tradeDate:stateDay});
+        rows=focus.items;
+      }
       return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
     }
     if (def.kind === "limits") {

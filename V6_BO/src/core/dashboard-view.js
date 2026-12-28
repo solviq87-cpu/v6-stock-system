@@ -1,5 +1,6 @@
 'use strict';
 // Display-only projection of existing observed state. No orders, ranking changes or invented scores.
+const {isDeepStrictEqual}=require('node:util');
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
@@ -532,7 +533,18 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    factorValues:factorValuesOf(c),factorEvidence:c.factorEvidence&&typeof c.factorEvidence==='object'?c.factorEvidence:{},
    playbookAnalysis:c.playbookAnalysis&&Array.isArray(c.playbookAnalysis.playbooks)?c.playbookAnalysis:evaluatePlaybooks(c)};
  });
- const focused=rows.filter(row=>row.focused).length;
+ // Preserve every candidate and its independent quote for audit. Only count a
+ // code once, and never let a later copy repair an ambiguous membership.
+ const focusRows=new Map(),disputedFocus=new Set();
+ for(const row of rows){
+  const first=focusRows.get(row.code);
+  if(!first)focusRows.set(row.code,row);
+  else if((first.focused||row.focused)&&!isDeepStrictEqual(first,row))disputedFocus.add(row.code);
+ }
+ for(const row of rows)if(row.focused&&(!isCode(row.code)||disputedFocus.has(row.code)))row.focused=false;
+ const focused=[...focusRows.values()].filter(row=>row.focused).length;
+ const knownNoFocus=pool.length>0&&focusRows.size===pool.length&&pool.every((candidate,i)=>
+   isCode(candidate.code)&&rows[i].currentSourceConfirmed!==false&&(candidate.focused===false||candidate.focused===0));
  const poolByCode=new Map(rows.filter(x=>isCode(x.code)).map(x=>[x.code,x]));
  const pushes=pushProjection(state,rows,poolByCode,meta,now);
  const up=number(mood?.upN),down=number(mood?.downN),flat=number(mood?.flatN);
@@ -547,7 +559,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
     scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
    sectors:(Array.isArray(state.sectors)?state.sectors:[]).slice(0,40).map(s=>({name:text(s?.name),pct:number(s?.pct),mainInflow:number(s?.mainInflow),fundsQuality:fundsObservationView(s,now),ztCount:sectorCounts.has(s?.name)?sectorCounts.get(s?.name):null})),
    ...(state.candidateDisplay?{candidateDisplay:state.candidateDisplay}:{}),
-   counts:{candidates:selected?pool.length:null,focused:selected&&(focused||!pool.some(c=>c.focused===true||c.focused===1))?focused:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:selected?rows.filter(x=>x.bad).length:null},
+   counts:{candidates:selected?pool.length:null,focused:selected&&(focused||knownNoFocus)?focused:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:selected?rows.filter(x=>x.bad).length:null},
    strategies:[{id:'fourteen',label:'十四条选股',count:rules?.date?number(rules.count):null,note:rules?.date?text(rules.date):'尚无独立证据'},
     {id:'bazi',label:'八字口诀',count:selected?rows.filter(x=>x.bazi).length:null,note:'候选池已评估数'},
     {id:'gpt',label:'GPT 五策略',count:null,note:'请在研究台独立验证'},

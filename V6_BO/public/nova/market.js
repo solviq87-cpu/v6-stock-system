@@ -30,7 +30,7 @@ import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {decisionSelectionSummary,decisionReadingGuide} from './decision-brief.mjs';
 import {createDrawerRadar} from './intelligence-view.mjs';
 export {partitionResearchPicks};
-import {invalidPoolObservation,eligiblePick,pickReasons,topSystemPicks,systemPickDay,partitionResearchPicks,opportunityPoolGroups,filterOpportunityPoolGroups} from './system-picks.mjs';
+import {focusedSelection,selectionUnconfirmed,invalidPoolObservation,eligiblePick,pickReasons,topSystemPicks,systemPickDay,partitionResearchPicks,opportunityPoolGroups,filterOpportunityPoolGroups} from './system-picks.mjs';
 import {sectorRoles,roleBadge,observedBadge} from './stock-roles.js';
 import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
@@ -914,12 +914,10 @@ export function marketOverviewParts(state,{homeDay}={}){
 // Home command readout: breadth/limit counts come from one distribution
 // record (same scope, same day); turnover is only placed beside them when it
 // is same-day, and its own scope/source stays labelled. Missing stays 未判定.
-// A retained candidate may still carry a usable quote or an independent rule.
-// Neither is evidence of membership in the current selection.
-function selectionUnconfirmed(state){
- const d=state.dashboard,trading=state.marketClock?.trading??state.trading??d?.trading;
- return d?.candidateDisplay?.pending===true||trading===true&&
-  (state.isSnapshot||state.marketFrozen||state.snapshotRetained||d?.isSnapshot||d?.marketFrozen||d?.snapshotRetained);
+function focusForState(state,now=Date.now()){
+ const trading=state.marketClock?.trading??state.trading??state.dashboard?.trading;
+ const target=closeSessionDay(state)||(trading===true?new Date(now+28800000).toISOString().slice(0,10):null);
+ return focusedSelection(state,target,now);
 }
 export function homeCommandReadout(state,{role,positions}={}){
  const source=state&&typeof state==='object'?state:{};
@@ -951,15 +949,11 @@ export function homeCommandReadout(state,{role,positions}={}){
  const signals=source.dashboard?.counts?.signals;
  const headline='盘中命中 '+(Number.isSafeInteger(signals)&&signals>=0?
   format(signals,0)+' 只（服务端策略信号计数）':'未判定 · 服务端未返回 dashboard.counts.signals，不以候选数代替');
- const selection=selectionUnconfirmed(source)?null:source.dashboard;
- const focusedRows=rowsFrom(selection?.rows)
-  .filter(row=>row.focused===true&&!/^$/.test(row.code));
- const focusedCount=selection?.counts?.focused;
- const focused={count:Number.isSafeInteger(focusedCount)&&focusedCount>=0?focusedCount:
-   focusedRows.length||null,
-  names:focusedRows.slice(0,6).map(row=>(row.name||row.code)+' '+row.code),
-  detail:Number.isSafeInteger(focusedCount)&&focusedCount>=0?'服务端 focused 计数':
-   focusedRows.length?'按当前名单内 focused 标记计数':'未判定 · 服务端未返回 focused 计数或名单标记'};
+ const focus=focusForState(source);
+ const focused={count:focus.count,
+  names:focus.items.slice(0,6).map(row=>(row.name||row.code)+' '+row.code),
+  detail:focus.count==null?'未判定 · '+(focus.note||'尚未核实重点跟踪名单'):
+   focus.reported?'服务端 focused 计数已与名单核对':'按当前名单内 focused 标记计数'};
  const plan=source.nextplan,planDay=poolArchiveDate(plan?.date);
  const picked=plan?.plan?.picked??plan?.picked;
  const planRows=[...(Array.isArray(picked)?picked:[]),
@@ -2472,19 +2466,8 @@ function trendPublication(basis,items){
 export function poolStateResult(pool,state,now=Date.now()) {
  const key=pool[3].slice(6);
  if(boardPoolHeld(state,key))return {items:[],snapshotDay:null,boardHeld:true};
- let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
- if(key==='focused'){
-  const trading=state.marketClock?.trading??state.trading??state.dashboard?.trading;
-  const target=closeSessionDay(state)||(trading===true?new Date(now+28800000).toISOString().slice(0,10):null);
-  const declared=state.snapshotFieldDays?.dashboard??state.dashboard?.snapshotDay??state.snapshotFieldDays?.candidatePool;
-  items=items.filter(row=>{
-   if(row?.focused!==true||invalidPoolObservation(row)||!/^\d{6}$/.test(row.code))return false;
-   const day=systemPickDay(row,declared,now);
-   return day&&(!target||day===target)&&(!declared||reviewDate(declared)===day);
-  });
-  if(selectionUnconfirmed(state))return {items:[],snapshotDay:null,
-   priceRecords:items.filter(row=>Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(quoteAt(row)))};
- }
+ if(key==='focused')return focusForState(state,now);
+ let items=rowsFrom(state[key]);
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
  if(key==='abMove'){
   const scan=originalMovement(state.abMove,now);
@@ -2527,7 +2510,7 @@ export function poolStateResult(pool,state,now=Date.now()) {
  if(pool[0]==='relay-second')items=items.filter(isSecondBoard);
  if(['yierList','lianbanList'].includes(key)&&items.some(row=>row.sourceDateUnknown))
   return {items:[],snapshotDay:null,isSnapshot,sourceDateUnknown:true};
- const field=key==='pool'?'candidatePool':key==='focused'?'dashboard':key;
+ const field=key==='pool'?'candidatePool':key;
  const dates=[...new Set(items.map(row=>{
   const at=quoteAt(row);
   return Number.isSafeInteger(at)&&at>0&&at<=Date.now()?new Date(at+28800000).toISOString().slice(0,10):null;
