@@ -1,3 +1,6 @@
+import {researchDigest} from './published-research-contract.mjs';
+import {validRuleReport} from './automatic-research.js';
+
 // Share the existing editor-only workspace read among cards on the same route.
 const reads = new WeakMap();
 const stamp=t=>Number.isSafeInteger(t)&&t>0;
@@ -78,6 +81,48 @@ export function verifyArchiveView(view, query) {
     throw Error('归档日线来源、身份或首次可知时点不一致');
   return view;
 }
+// An archival rule references the original condition and evidence tables.
+// Restore those references only after checking the sealed bytes. Old archives
+// that kept only condition rows must not acquire an invented rule outcome.
+const restoredRules=new WeakMap();
+function ruleDigest(value){
+ return researchDigest(JSON.stringify(value,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?
+   Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x));
+}
+async function restoreRuleEdition(run){
+ const {receiptHash,...r}=run.research36;
+ const rows=run.conditions.filter(c=>c.system==='research36');
+ if(r.scope!=='sealed-rule-observation'||r.tradeDate!==run.tradeDate||r.provider!==run.provider||
+   r.priceBasis!=='unadjusted'||run.priceBasis!==r.priceBasis||r.observationHash!==run.observationHash||
+   !/^[a-f0-9]{64}$/.test(r.observationHash)||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
+   await ruleDigest(r)!==receiptHash||await ruleDigest(rows)!==r.conditionsHash)return null;
+ const conditions=new Map(rows.map(c=>[c.id,c])),nodes=new Map(run.evidence.map(n=>[n.id,n])),used=new Set();
+ if(conditions.size!==rows.length||nodes.size!==run.evidence.length)return null;
+ const evaluations=[];
+ for(const rule of r.evaluations){
+  if(!Array.isArray(rule.conditionIds)||rule.conditionIds.length!==rule.evidenceIds?.length)return null;
+  const checks=[];
+  for(const [index,id] of rule.conditionIds.entries()){
+   const c=conditions.get(id),n=nodes.get(rule.evidenceIds[index]);
+   if(!c||!n||id!==rule.id+':'+c.field||c.ruleId!==rule.id||c.version!==rule.version||
+      c.evidenceIds?.length!==1||c.evidenceIds[0]!==n.id||n.field!==c.field||n.value!==c.value||
+      n.symbol!==run.symbol||!['unknown','pass','fail'].includes(c.status))return null;
+   conditions.delete(id);used.add(n);
+   const missing=c.status==='unknown';
+   if(missing?n.status!=='unknown'||!c.reason:n.status!=='observed-unverified')return null;
+   checks.push({field:c.field,op:c.op,threshold:c.threshold,unit:c.unit,value:c.value,
+    pass:missing?null:c.status==='pass',missing:missing?c.reason:null,
+    evidence:missing?null:{code:n.symbol,source:n.source,observedAt:n.periodEnd,availableAt:n.availableAt,
+     recordedAt:n.receivedAt,evidenceId:n.evidenceRef,unit:c.unit}});
+  }
+  evaluations.push({...rule,checks,invalidation:rows.find(c=>c.ruleId===rule.id)?.invalidation,
+   support:checks.filter(c=>c.pass===true),opposition:checks.filter(c=>c.pass===false),missing:checks.filter(c=>c.missing)});
+ }
+ const result={...r,receiptHash,evaluations};
+ if(conditions.size||!validRuleReport(result,run))return null;
+ const verified=await Promise.all([...used].map(async({id,...data})=>await ruleDigest(data)===id));
+ return verified.every(Boolean)?result:null;
+}
 export async function readCardArchive(ctx, symbol) {
   const signal=ctx.signal,scope=signal||ctx;
   const checkAccess=()=>{
@@ -91,12 +136,23 @@ export async function readCardArchive(ctx, symbol) {
   if (previous && previous.ctx===ctx && previous.code === code) return previous.job;
   const query = new URLSearchParams({limit:'1'});
   if (code) query.set('symbol',code);
-  const job = ctx.api('/api/research/workspace?' + query,{signal:ctx.signal}).then(response => {
+  const job = ctx.api('/api/research/workspace?' + query,{signal:ctx.signal}).then(async response => {
     checkAccess();
     if (response?.ok !== true || !response.result) throw Error('研究档案暂时无法读取');
     const view=verifyArchiveView(response.result,query);
     if(view.readCompatibility?.selected?.numericalEvaluation==='unavailable')
       throw Error('原件结构不完整，请到研究档案查看原记录及原因');
+    if(view.selectedRun?.research36){
+      const run=view.selectedRun;
+      let report=null;
+      try{report=await restoreRuleEdition(run);}catch{/* This rule alone is unverifiable. */}
+      checkAccess();
+      if(!report){
+        const {research36,...kept}=run;
+        return {...view,selectedRun:{...kept,ruleObservationIssue:'original-evidence-inconsistent'}};
+      }
+      restoredRules.set(run,report);
+    }
     return view;
   });
   reads.set(scope,{ctx,code,job});
@@ -120,8 +176,15 @@ export function projectCardArchive(view, section) {
     case 'decision': return {result:{...base,assessment:run.decisionAssessment}};
     case 'market': return {result:{...base,regime:run.regime,market:run.context?.indices,scope:run.regimeMeaning}};
     case 'systems': return {result:{...base,systems:run.systems}};
-    case 'rules36': return run.research36 ? {result:{...run.research36,...base}} :
-      {result:{...base,status:'此归档缺少36项战法运行结果'},archiveMissing:true};
+    case 'rules36': {
+      const original=restoredRules.get(run);
+      if(original&&original.code===run.symbol&&original.asOf===run.asOf&&original.observationHash===run.observationHash)
+        return {result:{...original,...base}};
+      const count=Array.isArray(run.conditions)?run.conditions.filter(c=>c?.system==='research36').length:0;
+      const status=run.ruleObservationIssue||run.research36?'原规则回执无法核对，未显示命中结论。':
+        count?'此档仅保留 '+count+' 条条件记录，缺少原规则汇总，无法确认命中数。':'此归档缺少36项战法运行结果。';
+      return {result:{...base,status},archiveMissing:true};
+    }
     case 'factors': return {result:{...base,evidence:run.evidence,limitations:run.limitations}};
     case 'linkage': return {result:{...base,linkage:view.marketLinkage}};
     case 'history': return {result:{...base,stock:{symbol:run.symbol,name:run.name,provider:run.provider,priceBasis:run.priceBasis,bars:run.bars}}};

@@ -15,7 +15,7 @@ import {quoteCrossCheckPanel,baseWindowClose} from './market.js';
 import {sha256Hex} from './muse-p3bc21-authority.mjs';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
-import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
+import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls,validRuleReport} from './automatic-research.js';
 import {appendResearchExtensions,referenceStrategyRoute,nativeSignalPages} from './research-extensions.js';
 import {projectNewsPage} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
@@ -378,6 +378,8 @@ function renderReport(result,ctx,includeRules=true){
   if(Array.isArray(r.evaluations)&&r.catalogVersion){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
+    const decided=r.evaluations.filter(x=>x.status==='research_candidate'||x.status==='not_matched').length;
+    const disabled=r.evaluations.filter(x=>x.status==='disabled').length;
     if(['szse-turnover','bse-turnover'].includes(r.scope)&&r.evidence?.capital){
       const e=r.evidence,c=e.capital,bse=r.scope==='bse-turnover';
       const exchange=bse?'北交所':'深交所',market=bse?'北交所':'深市';
@@ -414,11 +416,13 @@ function renderReport(result,ctx,includeRules=true){
           ['收盘日量比',String(v.value)+' 倍'],['日线来源',v.source],['日线接收',clock(v.historyReceivedAt)],
           ['计算口径',v.formula],['量比证据编号',v.evidenceId]])));
     }
-    el.append(box('战法研究 · '+val(r.code),'仅用于研究，证据不足的规则不作否定判断。',
-      facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],['满足研究条件',candidates],['证据不足',insufficient]]),
+    el.append(box('战法研究 · '+val(r.code),'命中只表示满足研究条件。正式选股另行核验，缺证据的规则保持未知。',
+      facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],
+        ['可判定',decided],['满足研究条件',decided?candidates:'未判定'],['未满足',decided?decided-candidates:'未判定'],
+        ['证据不足',insufficient],['已停用',disabled]]),
       detail('核对本次输入及参数',facts([['输入摘要',r.inputHash],['配置摘要',r.configHash]]))));
   }
-  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,({insufficient_data:'证据不足',disabled:'已停用',not_matched:'未满足',research_candidate:'满足研究条件'})[row.status]||val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),detail('逐项证据',...arr(row.checks).map(c=>detail(val(c.field)+' · '+(c.pass===true?'满足':c.pass===false?'不满足':'未知'),
+  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,({insufficient_data:'证据不足',disabled:'已停用',not_matched:'未满足',research_candidate:'满足研究条件'})[row.status]||val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['规则编号',row.id],['规则版本',row.version],['失效条件',row.invalidation]]),detail('逐项证据',...arr(row.checks).map(c=>detail(val(c.field)+' · '+(c.pass===true?'满足':c.pass===false?'不满足':'未知'),
     facts([['判断条件',({gt:'大于',gte:'大于等于',lt:'小于',lte:'小于等于',eq:'等于',between:'闭区间'})[c.op]+' '+val(c.threshold)],['实际值',c.value],['单位',c.unit],['缺项原因',c.missing??'无'],['证券',c.evidence?.code],['来源',c.evidence?.source],['原始时间',clock(c.evidence?.observedAt)],['可得时间',clock(c.evidence?.availableAt)],['记录时间',clock(c.evidence?.recordedAt)],['证据编号',c.evidence?.evidenceId]]))),
     professionalDetail('原始分组',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing})))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
@@ -1645,7 +1649,7 @@ function strategies(ctx){
       return receipt;
     }
     const x=await readSelected();
-    return {result:{...selection(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36.inputHash,configHash:x.research36.configHash}};
+    return {result:{...selection(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36?.inputHash,configHash:x.research36?.configHash}};
   },{kind:'primary',archive:'systems',query:true,clearOnRead:true,isIndependentInput:()=>imported.chosen()});
   root.append(four.body);
   const file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
@@ -1657,7 +1661,18 @@ function strategies(ctx){
     '按原规则只读核对。需导入证据或自定义参数时，请在编辑工作区重新选择标的和资料。':
     '修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',inputs);
   study.body.insertBefore(catalog,study.actions);
-  study.action('当前标的规则结果',async()=>{const x=await readSelected();return {result:{...x.research36,note:selection(x).note,symbol:x.symbol,provider:x.provider,tradeDate:x.tradeDate,patternReadout:x.patternReadout,synthesis:x.synthesis}};},{archive:'rules36'});
+  // Offline the automatic refresh is paused. Keep the original local archive
+  // available without starting a current capture or substituting live data.
+  study.action('读取封存规则',async()=>{
+    const symbol=symbolValue(code,true)||ctx.stock;
+    return projectCardArchive(await readCardArchive(ctx,symbol),'rules36');
+  },{clearOnRead:true});
+  study.action('当前标的规则结果',async()=>{
+    const x=await readSelected();
+    if(!x.research36)throw Error(x.ruleObservationIssue?'原规则回执无法核对，未显示命中结论。':'此标的缺少本次规则运行结果。');
+    return {result:{...x.research36,note:selection(x).note,symbol:x.symbol,provider:x.provider,
+      tradeDate:x.tradeDate,patternReadout:x.patternReadout,synthesis:x.synthesis}};
+  },{archive:'rules36',clearOnRead:true});
   if(closeDate)study.action('核对收盘规则',async()=>{
     const symbol=symbolValue(code),date=closeDate.value;
     if(!date)throw Error('请选择已收盘的交易日。');
@@ -1718,7 +1733,8 @@ function strategies(ctx){
     if(response.requestedSymbol===symbol&&result?.status==='unavailable'&&result?.stock==null)
       throw Error(symbol+' 未取得可归档的日线，36 项规则未运行。');
     if(response.requestedSymbol!=null&&response.requestedSymbol!==symbol||
-       result?.stock?.symbol!==symbol||result?.research36?.code!==symbol||result?.research36?.asOf!==result?.asOf)
+       result?.stock?.symbol!==symbol||result?.research36?.code!==symbol||result?.research36?.asOf!==result?.asOf||
+       !validRuleReport(result.research36,{symbol,asOf:result.asOf,observationHash:result.observation?.observationHash}))
       throw Error('采集结果与规则的证券或时点不一致，未展示。');
     return response;
   },{clearOnRead:true});
@@ -1741,7 +1757,7 @@ function strategies(ctx){
     if(selected&&selected!==imported)throw Error('证据属于 '+imported+'，与所选 '+selected+' 不一致，未执行。');
     if(Object.hasOwn(payload,'config')&&Object.keys(config).length)throw Error('文件配置与页面配置同时存在，请只保留一套研究参数。');
     const response=await request(ctx,'/api/research/strategy36',Object.hasOwn(payload,'config')?payload:{...payload,config});
-    if(response.result?.code!==imported||response.result?.asOf!==payload.asOf)throw Error('回执证券或时点不一致，未展示。');
+    if(!validRuleReport(response.result,{symbol:imported,asOf:payload.asOf}))throw Error('回执证券、时点或规则依据不一致，未展示。');
     return response;
   },{clearOnRead:true}));
   }
