@@ -336,7 +336,10 @@ async function fetchAllStocksOnce() {
       console.error('[em] 腾讯补价失败:', marketFailureClass(e));
     }
   }
-  if (listed && best.length < FULL_MIN_USE && !restriction) {
+  // A replay-verified exchange archive already supplies the complete
+  // membership. An undated full list cannot fill its remaining quote gaps.
+  // Preserve the existing list recovery for unverified legacy inventories.
+  if (listed && roster.identity?.verifiedMembership !== true && best.length < FULL_MIN_USE && !restriction) {
     try {
       // A larger undated list can extend scope, never replace a dated
       // observation or import a security outside the verified roster.
