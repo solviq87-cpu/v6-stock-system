@@ -13,11 +13,11 @@
 // 仍归主工程集成，externalRemaining 不因提取接线消失。
 import { payloadRejection, readableSection, hasAccessorProperty, simulatedMarker,
   isStrictDateString } from './muse-wiring-state.mjs';
-import { closedPoolArchiveState, poolArchiveDate, poolReportedCount, receiptLayers }
+import { closedPoolArchiveState, poolArchiveDate, poolReportedCount, receiptLayers, presealExpiry }
   from './pool-receipt.mjs';
 import { quantResearchClock } from './close-scan-panel.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
-import { poolBoard } from './muse-wiring-shell.mjs';
+import { poolBoard, poolSourceAvailable } from './muse-wiring-shell.mjs';
 import { SPECS_423 } from './muse-semantics-423.mjs';
 
 export const P1A43_COMPLEX22_IDS = Object.freeze([
@@ -196,97 +196,192 @@ export function p1aScanPublication(route, data, opts = {}) {
   return receipt;
 }
 
-// C03 机会池七池：复用 poolBoard（候选/核心链同一真源）逐池核
-// 日期/状态/分母/分页/去重。分母只认后端 meta（totalScanned/
-// totalStocks/reportedCount/total），行数不冒充分母；locked/缺档
-// 不计零、不冒充零命中。入参：payloadByRoute 映射，或 {day,pools[]}。
+// Each of the seven publishers has a different population. A page size,
+// retained list or totalStocks is never a substitute for a missing scope.
+// Only the original route or its selected same-day archive may supply it.
 const C03_ROUTES = Object.freeze([
   '/api/quant-picks', '/api/auction-resonance', '/api/intraday-strong',
   '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/v6/matches',
 ]);
+function c03Source(data,b,day,now) {
+  const key=b.id, meta=b.meta??{};
+  const list=key==='shortline'?data?.candidates:data?.items;
+  const valid=v=>poolSourceAvailable(v,day,now);
+  const sameDay=t=>Number.isSafeInteger(t)&&t>0&&t<=now&&t<8e15&&
+    new Date(t+28800000).toISOString().slice(0,10)===day;
+  if (!valid(data)||data.marketFrozen||data.freezeUnavailable||data.boardFallback||
+      meta.publicationUnconfirmed||!Array.isArray(list)||list.length!==b.count||
+      !Array.isArray(b.rows)||b.rows.length!==list.length||
+      list.some((v,i)=>!valid(v)||!code6(v.code)||v.code!==b.rows[i].code)||
+      poolArchiveDate(data.snapshotDay)!==day||
+      data.marketClock?.day!=null&&poolArchiveDate(data.marketClock.day)!==day||
+      data.asOf!=null&&!sameDay(data.asOf)||
+      key!=='matches'&&(data.nextCursor!=null||data.hasMore!=null&&data.hasMore!==false&&key!=='quant'))return null;
+  let denominator,denominatorField,reportedCount;
+  const details={};
+  if (p1aScanKind(b.source)) {
+    const pub=p1aScanPublication(b.source,data,{day,now});
+    if(!pub||!valid(data.scanCoverage)||pub.returned!==b.count||
+       key==='quant'&&data.board==='all'&&!pub.snapshotId)return null;
+    denominator=pub.totalScanned;denominatorField='scanCoverage.evaluated';
+    reportedCount=pub.reported;
+    Object.assign(details,{snapshotId:pub.snapshotId,asOf:pub.asOf,offset:pub.offset??0,
+      stockSnapshotAt:data.scanCoverage.stockSnapshotAt,
+      stockSnapshotVersion:data.scanCoverage.stockSnapshotVersion});
+  } else if (key==='auction') {
+    if(meta.basisStatus!=='same-day-capture-unverified'||meta.researchOnly!==true||
+       meta.canTrade!==false||meta.canNotify!==false||meta.liveCertified!==false)return null;
+    denominator=data.totalScanned;denominatorField='totalScanned';reportedCount=meta.reportedCount;
+    Object.assign(details,{basisStatus:meta.basisStatus,unjudged:data.screening.unjudged});
+  } else if (key==='intraday'||key==='wash') {
+    const c=key==='intraday'?data.momentumScope:data.washCoverage;
+    if(!valid(c)||!sameDay(data.stockSnapshotAt)||!sameDay(data.asOf)||data.stockSnapshotAt>data.asOf||
+       !/^[a-f0-9]{64}$/.test(data.stockSnapshotVersion)||data.baseResearchUntil>data.stockSnapshotAt+600000||
+       ![c.receivedRows,c.stockSnapshotAt??data.stockSnapshotAt].every(n=>posInt(n)!=null))return null;
+    reportedCount=poolReportedCount(data,key,closedPoolArchiveState(data,day));
+    if(key==='intraday'){
+      denominator=c.inScope;denominatorField='momentumScope.inScope';
+      Object.assign(details,{matched:c.qualified,unjudged:c.undetermined});
+    }else{
+      denominator=c.boardSymbols;denominatorField='washCoverage.boardSymbols';
+      Object.assign(details,{matched:c.matched,unjudged:c.unjudged});
+    }
+  } else if (key==='preseal') {
+    if(!valid(data.presealScope)||data.sourceRecheckPending||!sameDay(data.generatedAt))return null;
+    try{if(!presealExpiry(data,now))return null;}catch{return null;}
+    // The discovery numerator counts prior signals inside the original
+    // sealed pool. Event rows can include out-of-pool sentinels.
+    denominator=data.sealedN;denominatorField='sealedN';
+    reportedCount=data.presealScope.eventStocks;details.priorCount=data.preN;
+  } else if (key==='shortline') {
+    const s=data.screening;
+    if(!valid(s)||!sameDay(data.generatedAt)||!sameDay(s.finishedAt)||!s.reasons||
+       !sameDay(s.stockSnapshotAt)||!Number.isSafeInteger(s.validUntil))return null;
+    denominator=s.submitted;denominatorField='screening.submitted';reportedCount=s.qualified;
+    Object.assign(details,{truncated:s.truncated,unjudged:s.unjudged,excluded:s.excluded});
+  } else return null;
+  if(posInt(denominator)==null||nonNegInt(reportedCount)==null||reportedCount<b.count||
+      key!=='preseal'&&reportedCount>denominator||
+      [data.denominator,data.totalScanned].some(n=>n!=null&&n!==denominator)||
+      [data.reportedCount,meta.reportedCount].some(n=>n!=null&&n!==reportedCount)||
+      key!=='matches'&&data.count!=null&&data.count!==reportedCount||
+      key!=='preseal'&&reportedCount>0&&meta.reportedCount!==reportedCount)return null;
+  return {denominator,denominatorField,reportedCount,...details};
+}
+function c03Clock(t) {
+  if(typeof t==='string'&&isStrictDateString(t)&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(t))t=Date.parse(t);
+  return posInt(t);
+}
 export function extractC03(payload, opts = {}) {
-  const out = { ...base('C03', C03_ROUTES.join(' ')), day: null,
-    pools: null, poolCount: null, denominatorTotal: null,
-    rowTotal: null, dedupRemoved: null };
-  if (!isObj(payload)) { out.missing.push('payload'); return finish(out); }
-  const day = day10(payload.day ?? payload.snapshotDay) ?? day10(opts.day);
-  out.day = day;
-  let pools = null;
-  if (C03_ROUTES.some(r => r in payload) || '/api/state' in payload) {
-    const board = poolBoard(payload, opts.role ?? 'edit',
-      day ? { expectDay: day } : {});
-    const byRoute = new Map(board.filter(b => b.source?.startsWith('/api/'))
-      .map(b => [b.source, b]));
-    pools = C03_ROUTES.map(route => {
-      const b = byRoute.get(route);
-      const raw = isObj(payload[route]) ? payload[route] : {};
-      const meta = b?.meta ?? {};
-      const denominator = nonNegInt(meta.totalScanned ?? meta.totalStocks
-        ?? raw.totalScanned ?? raw.totalStocks ?? raw.denominator
-        ?? raw.total);
-      const rows = Array.isArray(b?.rows) ? b.rows : null;
-      return { route, pool: b?.pool ?? null, state: b?.state ?? 'missing',
-        day: day10(b?.tradeDate ?? raw.snapshotDay ?? raw.day
-          ?? raw.tradeDate),
-        count: b?.count ?? null, denominator,
-        reportedCount: nonNegInt(meta.reportedCount ?? raw.count),
-        hasMore: bool(meta.hasMore ?? raw.hasMore),
-        nextCursor: str(meta.nextCursor ?? raw.nextCursor),
-        codes: rows ? rows.map(r => code6(r?.code)).filter(Boolean) : null };
+  const out = { ...base('C03', C03_ROUTES.join(' ')), day:null,
+    pools:null,poolCount:null,denominatorTotal:null,rowTotal:null,dedupRemoved:null,
+    researchOnly:true,canTrade:false,canNotify:false,countsAsReal:false };
+  // The isolated ledger handle has its own read-only revision getter.
+  // Only data properties may supply the clock, day or caller permissions.
+  const contextKeys=['day','tradeDay','now','nowAt','role','authenticated','sessionRole','fetchedCrossDay'];
+  if(!isObj(payload)||!isObj(opts)||hasAccessorProperty(payload)||
+      contextKeys.some(k=>k in opts&&!Object.hasOwn(Object.getOwnPropertyDescriptor(opts,k)??{},'value'))){
+    out.missing.push('payload');return finish(out);
+  }
+  const live=C03_ROUTES.some(r=>r in payload)||'/api/state' in payload;
+  const state=payload['/api/state'];
+  const dates=[opts.day,opts.tradeDay,payload.day,payload.snapshotDay,payload.tradeDate,
+    state?.snapshotDay,state?.marketClock?.day,state?.closeSession?.tradeDate].filter(d=>d!=null);
+  const day=poolArchiveDate(dates[0]);out.day=day;
+  if(!day){out.missing.push('day');return finish(out);}
+  if(dates.some(d=>poolArchiveDate(d)!==day)){
+    out.conflicts.push('七池交易日与目标日矛盾');return finish(out);
+  }
+  const now=c03Clock(opts.nowAt??opts.now??Date.now());
+  if(!now||[opts.now,opts.nowAt].some(t=>t!=null&&c03Clock(t)!==now)){
+    out.conflicts.push('七池读取时点无效或相互矛盾');return finish(out);
+  }
+  if(!poolSourceAvailable(payload,day,now)||payload.fetchedCrossDay||opts.fetchedCrossDay||
+     payload.ready===false||payload.error||payload.unavailable||payload.forbidden||
+     'authenticated' in opts&&opts.authenticated!==true||'sessionRole' in opts&&opts.sessionRole!=='edit'||
+     live&&opts.role!=='edit'||!live&&opts.role!=null&&opts.role!=='edit'||
+     '/api/state' in payload&&(!Object.hasOwn(payload,'/api/state')||!poolSourceAvailable(state,day,now)||
+       state.error||state.fetchedCrossDay||state.closeSession!=null&&!poolSourceAvailable(state.closeSession,day,now))){
+    out.missing.push('sessionOrSource');return finish(out);
+  }
+  let pools;
+  if(live){
+    const board=poolBoard(payload,opts.role,{expectDay:day,now});
+    const byRoute=new Map(board.map(b=>[b.source,b]));
+    pools=C03_ROUTES.map(route=>{
+      const b=byRoute.get(route);
+      const available=['ready','empty'].includes(b?.state);
+      const close=state?.closeSession?.cards?.[b?.id];
+      const raw=close??(Object.hasOwn(payload,route)?payload[route]:null);
+      const retained=close!=null||raw?.marketFrozen||raw?.isSnapshot||raw?.snapshotRetained;
+      const proof=available&&!retained&&c03Source(raw,b,day,now);
+      const publicationState=raw?.locked===true?'locked':raw?.freezeUnavailable===true?'unavailable':
+        ['not-ready','computing','pending'].includes(raw?.status)?'unpublished':
+        retained?'snapshot':proof?b.state==='empty'?'zero-hit':'published':
+        available?'unconfirmed':b?.state??'missing';
+      return {route,pool:b?.pool??null,state:proof?b.state:available?'missing':b?.state??'missing',
+        publicationState,day:poolArchiveDate(b?.tradeDate??raw?.snapshotDay),count:proof?b.count:null,
+        denominator:null,reportedCount:null,...proof,
+        hasMore:proof?bool(raw.hasMore):null,nextCursor:proof?str(raw.nextCursor):null,
+        codes:proof?b.rows.map(r=>r.code):null};
     });
-  } else if (Array.isArray(payload.pools)) {
-    pools = payload.pools.filter(isObj).map(p => ({
-      route: str(p.route), pool: str(p.pool ?? p.poolId),
-      state: str(p.state ?? p.poolState) ?? 'missing',
-      day: day10(p.day ?? p.tradeDate),
-      count: nonNegInt(p.count ?? p.rowCount),
-      denominator: nonNegInt(p.denominator ?? p.totalScanned ?? p.total),
-      reportedCount: nonNegInt(p.reportedCount),
-      hasMore: bool(p.hasMore), nextCursor: str(p.nextCursor),
-      codes: Array.isArray(p.rows)
-        ? p.rows.map(r => code6(isObj(r) ? r.code : r)).filter(Boolean)
-        : Array.isArray(p.codes) ? p.codes.map(code6).filter(Boolean) : null,
-    }));
-  }
-  if (!pools) { out.missing.push('pools'); return finish(out, ['day']); }
-  out.pools = pools.map(({ codes, ...rest }) => rest);
-  out.poolCount = pools.length;
-  const routes = pools.map(p => p.route).filter(Boolean);
-  if (pools.length !== 7 || new Set(routes).size !== routes.length
-      || (routes.length && routes.some(r => !C03_ROUTES.includes(r))))
+    const q=pools[0],m=pools[6];
+    if(q.snapshotId&&m.snapshotId&&payload[C03_ROUTES[0]]?.board==='all'){
+      if(['snapshotId','asOf','stockSnapshotAt','stockSnapshotVersion','denominator','reportedCount'].some(k=>q[k]!==m[k])||
+        m.codes.some((code,i)=>i+m.offset<q.codes.length&&q.codes[i+m.offset]!==code))
+        out.conflicts.push('量化与全命中来自不同发布或行次');
+    }
+  } else if(Array.isArray(payload.pools)){
+    // The isolated ledger has its own explicit, named denominator. Its
+    // completeness never grants publisher verification or a real hit.
+    pools=Array.from(payload.pools,p=>{
+      if(!isObj(p)||!poolSourceAvailable(p,day,now)||payloadRejection(p)||simulatedMarker(p)||
+         p.rows!=null&&p.codes!=null||p.count!=null&&p.rowCount!=null&&p.count!==p.rowCount||
+         p.state!=null&&p.poolState!=null&&p.state!==p.poolState||
+         p.denominator!=null&&p.totalScanned!=null&&p.denominator!==p.totalScanned||
+         p.reportedCount!=null&&nonNegInt(p.reportedCount)==null||p.hasMore!=null&&bool(p.hasMore)==null)
+        return {route:null,state:'missing',count:null,reportedCount:null,denominator:null,codes:null};
+      const arr=p.rows??p.codes;
+      return {route:str(p.route),pool:str(p.pool??p.poolId),state:str(p.state??p.poolState)??'missing',
+        day:poolArchiveDate(p.day??p.tradeDate),count:nonNegInt(p.count??p.rowCount),
+        denominator:nonNegInt(p.denominator??p.totalScanned),reportedCount:nonNegInt(p.reportedCount),
+        hasMore:bool(p.hasMore),nextCursor:str(p.nextCursor),
+        codes:Array.isArray(arr)?Array.from(arr,r=>code6(isObj(r)?r.code:r)):null};
+    });
+  } else {out.missing.push('pools');return finish(out);}
+  out.pools=pools.map(({codes,...rest})=>rest);out.poolCount=pools.length;
+  const routes=pools.map(p=>p.route);
+  if(routes.length!==7||C03_ROUTES.some(route=>!routes.includes(route)))
     out.conflicts.push('七池须恰为7个不重复的已知route池');
-  let dedup = 0; let rowsKnown = true; let denKnown = true;
-  for (const p of pools) {
-    if (day && p.day && p.day !== day)
-      out.conflicts.push(`${p.route ?? p.pool}池日与目标日不一致`);
-    if (['ready', 'empty'].includes(p.state) && !p.day)
-      out.missing.push(`${p.route ?? p.pool}:day`);
-    if (p.denominator === null) {
-      denKnown = false;
-      out.missing.push(`${p.route ?? p.pool}:denominator`);
-    } else if (p.count !== null && p.count > p.denominator)
-      out.conflicts.push(`${p.route ?? p.pool}行数超过分母`);
-    if (p.reportedCount !== null && p.count !== null
-        && p.reportedCount !== p.count && p.hasMore !== true)
-      out.conflicts.push(`${p.route ?? p.pool}reportedCount与行数不一致且无分页说明`);
-    if (p.hasMore === true && !p.nextCursor)
-      out.missing.push(`${p.route ?? p.pool}:nextCursor`);
-    if (p.state === 'empty' && p.count !== 0)
-      out.conflicts.push(`${p.route ?? p.pool}空池状态与行数矛盾`);
-    if (['locked', 'missing', 'forbidden', 'stale', 'error', 'simulated']
-        .includes(p.state))
-      out.missing.push(`${p.route ?? p.pool}:${p.state}`);
-    if (p.codes) dedup += p.codes.length - new Set(p.codes).size;
-    else if (p.count) rowsKnown = false;
-    if (p.count === null) rowsKnown = false;
+  let dedup=0;
+  for(const p of pools){
+    const label=p.route??'pool';
+    if(!['ready','empty'].includes(p.state))out.missing.push(label+':'+p.state);
+    if(!p.day)out.missing.push(label+':day');
+    else if(day!==p.day)out.conflicts.push(label+'池日与目标日不一致');
+    if(p.denominator===null)out.missing.push(label+':denominator');
+    if(p.count===null||!p.codes)out.missing.push(label+':rows');
+    if(p.codes){
+      if(p.codes.some(v=>!v)||p.codes.length!==p.count||
+        (p.state==='empty')!==(p.count===0))out.conflicts.push(label+'行数、状态或证券代码不符');
+      dedup+=p.codes.length-new Set(p.codes).size;
+    }
+    if(!live&&p.count!=null&&
+       (p.denominator!=null&&p.count>p.denominator||
+        p.reportedCount!=null&&(p.reportedCount<p.count||p.reportedCount>p.denominator||
+          p.reportedCount!==p.count&&!p.hasMore)))
+      out.conflicts.push(label+'账本行数、报告数或分母不符');
+    if(p.hasMore===true&&!p.nextCursor)out.missing.push(label+':nextCursor');
+    if(!p.hasMore&&p.nextCursor)out.conflicts.push(label+'末页仍有游标');
   }
-  out.dedupRemoved = dedup;
-  if (dedup) out.conflicts.push(`池内重复代码${dedup}行未去重`);
-  out.rowTotal = rowsKnown
-    ? pools.reduce((a, p) => a + (p.count ?? 0), 0) : null;
-  out.denominatorTotal = denKnown
-    ? pools.reduce((a, p) => a + p.denominator, 0) : null;
-  return finish(out, ['day', 'pools']);
+  out.dedupRemoved=dedup;
+  if(dedup)out.conflicts.push('池内重复代码'+dedup+'行未去重');
+  if(!out.missing.length&&!out.conflicts.length){
+    const rows=pools.reduce((n,p)=>n+p.count,0),den=pools.reduce((n,p)=>n+p.denominator,0);
+    if(!Number.isSafeInteger(rows)||!Number.isSafeInteger(den))out.conflicts.push('七池计数溢出');
+    else {out.rowTotal=rows;out.denominatorTotal=den;}
+  }
+  return finish(out,['day','pools']);
 }
 
 // EV09 学习池13/全市场池14：模型版本与学习档案日须显式给出，

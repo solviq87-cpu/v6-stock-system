@@ -1,8 +1,8 @@
 import {stateMovement} from './pool-evidence.mjs';
 import {focusedSelection,selectionUnconfirmed} from './system-picks.mjs';
-import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,dailyEmptyReceipt,poolArchiveDate,publicationVeto,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {shortlineExpiry,presealExpiry,boardPoolHeld,dailyPublicationWindow,dailyEmptyReceipt,poolArchiveDate,publicationVeto,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount,receiptLayers} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
-import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString, hasAccessorProperty, readableSection } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -300,6 +300,108 @@ const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
   Object.is(payload?.ready, false) || payload?.unavailable === true ||
   !!payloadRejection(payload) || simulatedMarker(payload);
+// An original receipt has both a first-knowable cutoff and a shorter
+// supplier deadline. Check them independently, including nested vetoes.
+export function poolSourceAvailable(source,day,now,cutoff=now) {
+  if (!source||!day||!Number.isSafeInteger(now)||!Number.isSafeInteger(cutoff)||cutoff<=0||cutoff>now) return false;
+  for (const v of receiptLayers(source)) {
+    if(v==null)continue;
+    if(!readableSection(v)||v.valid===false||v.complete===false||
+       'sessionRole' in v&&v.sessionRole!=='edit'||'authenticated' in v&&v.authenticated!==true||
+       ['day','tradeDate','snapshotDay','sourceTradeDate'].some(k=>v[k]!=null&&poolArchiveDate(v[k])!==day)||
+       ['expired','revoked','withdrawn','invalidated','retracted','superseded','partial','conflict','sourceConflict',
+        'quoteSourceConflict','quoteConflict','stale','delayed','simulated','synthetic','fixture','mock','testSample']
+        .some(k=>v[k]!=null&&v[k]!==false)||
+       ['expiredAt','revokedAt','withdrawnAt','invalidatedAt','retractedAt','supersededAt'].some(k=>v[k]!=null)||
+       ['status','state','feedStatus','quoteStatus','evidenceStatus'].some(k=>typeof v[k]==='string'&&
+        /^(?:expired|revoked|withdrawn|invalidated|retracted|superseded|partial|incomplete|conflict|conflicting|stale|delayed|invalid|unavailable|error)$/i.test(v[k].trim())))return false;
+    for(const k of ['firstKnownAt','knownAt','availableAt','receivedAt','capturedAt','revisedAt','publishedAt',
+        'recordedAt','generatedAt','asOf','expiresAt','validUntil','baseResearchUntil']) {
+      if(v[k]==null)continue;
+      const t=typeof v[k]==='string'&&isStrictDateString(v[k])&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(v[k])?Date.parse(v[k]):v[k];
+      const expiry=['expiresAt','validUntil','baseResearchUntil'].includes(k);
+      if(!Number.isSafeInteger(t)||t<=0||t>=8e15||(expiry?t<now:t>cutoff))return false;
+    }
+  }
+  return true;
+}
+const ordinaryList=rows=>Array.isArray(rows)&&Reflect.ownKeys(rows).length===rows.length+1&&
+  rows.every((_,i)=>Object.hasOwn(rows,i));
+function project(value,patch) {
+  const properties=Object.getOwnPropertyDescriptors(value);
+  for(const [key,next] of Object.entries(patch)){
+    if(!properties[key]||!('value' in properties[key]))return value;
+    if(next===undefined)delete properties[key];else properties[key].value=next;
+  }
+  const copy=Array.isArray(value)?[]:Object.create(Object.getPrototypeOf(value));
+  return Object.defineProperties(copy,properties);
+}
+// The live scanner marks its basis as unverified and lists the unexpanded
+// score inputs. Neither may be upgraded. Validate the unmodified opening
+// first, then inspect its deeply nested provider receipt separately so the
+// generic provenance depth limit remains unchanged for every other source.
+const auctionResearch={researchOnly:true,canTrade:false,canNotify:false,liveCertified:false};
+function auctionBoardReceipt(p,expected,now){
+  if(hasAccessorProperty(p))return null;
+  const a=p.auctionEvidence,s=p.screening,day=poolArchiveDate(p.snapshotDay);
+  const start=Date.parse(day+'T00:00:00+08:00'),open=start+565*60000;
+  const inDay=t=>Number.isSafeInteger(t)&&t>=start&&t<start+86400000&&t<=p.asOf;
+  const current=v=>poolSourceAvailable(v,day,now,p.asOf);
+  const basis=v=>current(v)&&v.status==='same-day-capture-unverified'&&v.phase===3&&v.stale===false&&
+    v.eligibleForAuctionEvidence===true&&v.verifiedLive===false&&v.executedAmountCertified===false&&
+    v.providerQuoteAt===null&&poolArchiveDate(v.auctionDay)===day&&poolArchiveDate(v.stockSnapshotDay)===day&&
+    (v.capturedAt===null&&v.publishedAt==null||
+      inDay(v.capturedAt)&&inDay(v.publishedAt)&&v.capturedAt>=open&&v.capturedAt<open+300000&&
+      v.capturedAt<=v.publishedAt&&v.capturedAt<=p.stockSnapshotAt);
+  if(!day||expected!=null&&poolArchiveDate(expected)!==day||!inDay(p.asOf)||!inDay(p.stockSnapshotAt)||
+     !current(p)||!current(s)||!basis(a)||p.marketFrozen||p.isSnapshot||p.boardFallback||p.freezeUnavailable||
+     p.canNotify===true||p.canTrade===true||p.liveCertified===true||
+     !['all','main','gem'].includes(p.board)||!/^[a-f0-9]{64}$/.test(p.stockSnapshotVersion)||
+     p.baseResearchUntil!=null&&p.baseResearchUntil>p.stockSnapshotAt+600000||
+     !ordinaryList(p.items)||!p.items.length||p.items.length>50||p.items.length>p.count||
+     ![s.policy,s.outside,s.unjudged,p.totalScanned,p.candidateCount,p.count].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     p.totalScanned!==s.policy+s.unjudged+s.outside+p.candidateCount||p.count>p.candidateCount||
+     p.reportedCount!=null&&p.reportedCount!==p.count||poolReportedCount(p,'auction',{day,state:'live'})!==p.count)return null;
+  const rows=[];
+  for(const r of p.items){
+    const stages=r.conditionInputs,c=r.conditionCoverage;
+    if(!current(r)||!ordinaryList(stages)||stages.length!==1||
+       c?.schemaVersion!==1||c.scope!=='producer-local-conditions'||c.status!=='partial'||
+       !ordinaryList(c.producers)||c.producers.length!==1||c.producers[0]!=='auctionResonanceScan'||
+       !ordinaryList(c.missing)||!c.missing.length||c.missing.some(g=>!g?.id||g.source!=='server.js#auctionResonanceScan')||
+       !current(project(c,{status:undefined})))return null;
+    const stage=stages[0],v=stage?.values,b=v?.auctionBasis,i=v?.auctionInput,e=r.openingEvidence;
+    if(!current(stage)||!current(v)||stage.producer!=='auctionResonanceScan'||stage.evaluatedAt!==p.asOf||
+       v.board!==p.board||!basis(b)||['capturedAt','publishedAt','restoredTiming'].some(k=>a[k]!==b[k]))return null;
+    let input=i;
+    if(i==null){
+      if(r.auctionInputStatus!=='sector-only'||r.auctionEvidenceStatus!=='no-matching-auction-evidence'||
+         e!=null||r.auctionQuoteAt!=null||r.auctionPct!=null)return null;
+    }else{
+      const orig=i.fourteenAuctionEvidence;
+      if(!current(i)||unavailable(i)||i.code!==r.code||r.auctionPct!==i.auctionPct)return null;
+      if(e==null){
+        if(r.auctionInputStatus!=='auction-snapshot-unverified'||r.auctionEvidenceStatus!==a.status||
+           orig!=null||r.auctionQuoteAt!=null||i.auctionEvidenceKind!=null)return null;
+      }else{
+        if(!current(e)||!current(orig)||r.auctionInputStatus!=='provider-opening-field'||
+           i.auctionEvidenceKind!=='provider-opening-field-before-continuous'||r.auctionEvidenceStatus!==i.auctionEvidenceKind||
+           !['eastmoney','tencent'].includes(e.source)||!(Number.isFinite(e.price)&&e.price>0)||
+           !(Number.isFinite(e.amount)&&e.amount>0)||!Number.isFinite(i.auctionPct)||
+           !inDay(e.quoteAt)||e.quoteAt<open||e.quoteAt>e.receivedAt||!inDay(e.receivedAt)||e.receivedAt>=open+300000||
+           e.receivedAt>(a.capturedAt??p.asOf)||r.auctionQuoteAt!==e.quoteAt||
+           [i,orig].some(x=>x.code!==e.code||x.price!==e.price||x.quoteAt!==e.quoteAt||
+             x.receivedAt!==e.receivedAt||x.quoteSource!==e.source)||
+           orig.pct!==i.auctionPct||orig.amount!==e.amount||i.auctionAmount!==e.amount)return null;
+        input=project(i,{fourteenAuctionEvidence:project(orig,{quoteSource:undefined})});
+      }
+    }
+    const probe=project(v,{auctionBasis:project(b,{status:undefined}),auctionInput:input});
+    rows.push(project(r,{conditionCoverage:project(c,{status:undefined}),
+      conditionInputs:project(stages,[project(stage,{values:probe})])}));
+  }
+  return project(p,{auctionEvidence:project(a,{status:undefined}),items:project(p.items,rows)});
+}
 // Only after shortlineExpiry has reconciled every original rank, an integer
 // screening.truncated describes the ten-row display cap, not missing input.
 // Keep inherited and non-enumerable vetoes and the original response intact.
@@ -320,20 +422,9 @@ function shortlineBoardReceipt(payload){
 // then omit only the known descriptive labels from the generic status check.
 // Keep the original response, all nested vetoes and disabled permissions.
 function washBoardReceipt(payload,day){
-  const ordinaryList=rows=>Array.isArray(rows)&&Reflect.ownKeys(rows).length===rows.length+1&&
-    rows.every((_,i)=>Object.hasOwn(rows,i));
   if(payload?.repairNotificationStatus!=='assistant-policy-integration-pending'||
      payload.washCoverage?.receivedRows==null||!ordinaryList(payload.items)||!ordinaryList(payload.repairSignals)||
      poolReportedCount(payload,'wash',closedPoolArchiveState(payload,day))==null)return payload;
-  function project(value,patch){
-    const properties=Object.getOwnPropertyDescriptors(value);
-    for(const [key,next] of Object.entries(patch)){
-      if(!properties[key]||!('value' in properties[key]))return value;
-      if(next===undefined)delete properties[key];else properties[key].value=next;
-    }
-    const copy=Array.isArray(value)?[]:Object.create(Object.getPrototypeOf(value));
-    return Object.defineProperties(copy,properties);
-  }
   function study(signal){
     if(signal?.strategyVersion!=='fayo-repair-patterns-20261130-v1'||signal.schemaVersion!==1||
        signal.researchStatus!=='unverified'||signal.calibratedProbability!==false||
@@ -427,6 +518,13 @@ function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
     result.label=(meta.boardFallback===true?'板块兜底，非原生命中。':'')+'已返回记录，扫描回执待核验';
   if(reported>0&&result.count===data.items.length&&result.rows.every((r,i)=>r.code===data.items[i].code))
     meta.reportedCount=reported;
+  if(def.id==='auction'&&!close&&data.auctionEvidence){
+    if(!meta.reportedCount||result.count!==data.items.length)
+      return poolResult(def,'missing','竞价原始行不齐（不计0）',null,{tradeDate});
+    Object.assign(meta,auctionResearch,{basisStatus:data.auctionEvidence.status});
+    result.rows=result.rows.map(r=>({...r,...auctionResearch}));
+    result.label='竞价观察（来源未认证，条件归因未齐，仅供研究）';
+  }
   return result;
 }
 export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
@@ -480,7 +578,12 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       if (!hasOwn(payloadByRoute, def.route))
         return poolResult(def, "missing", "未取数（手动查档 archiveOnly=1）", null);
       const payload = payloadByRoute[def.route];
-      if (simulatedMarker(payload)) return simResult(def);
+      let checked=payload;
+      if(def.id==='auction'&&payload&&typeof payload==='object'&&'auctionEvidence' in payload){
+        checked=auctionBoardReceipt(payload,expectDay,opts.now??Date.now());
+        if(!checked)return poolResult(def,'missing','竞价原池或依据无法核对（不计0）',null);
+      }
+      if (simulatedMarker(checked)) return simResult(def);
       // batch81: 池回包生成时点在未来/垃圾或交易日在未来此前 ready
       if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
         for (const k of ['generatedAt', 'updatedAt']) {
@@ -498,7 +601,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       }
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (payload?.status==='not-ready') return poolResult(def,'missing','未判定 · 本批次尚未发布',null);
-      let source=def.id==='wash'?washBoardReceipt(payload,expectDay):payload;
+      let source=def.id==='wash'?washBoardReceipt(payload,expectDay):checked;
       if(def.id==='shortline'&&payload?.screening){
         try{
           if(!shortlineExpiry(payload,opts.now??Date.now())||
@@ -516,6 +619,11 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
       // quant/matches 等仅 candidates 回包被误报真实空池）
       let rows = rowsFrom(source);
+      if(def.id==='auction'&&checked!==payload){
+        if(rows.length!==payload.items.length||rows.some((row,i)=>row.code!==payload.items[i].code))
+          return poolResult(def,'missing','竞价原始行有冲突（不计0）',null);
+        rows=payload.items;
+      }
       if(def.id==='wash'&&source!==payload&&rows.length===payload.items.length&&
           rows.every((row,i)=>row.code===payload.items[i].code))rows=payload.items;
       if (!rows.length && Array.isArray(payload?.candidates))
