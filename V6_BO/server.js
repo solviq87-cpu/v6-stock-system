@@ -15271,7 +15271,8 @@ function riskWorkbenchRuntime(){
     })),
     readMarket:now=>{const current=marketDisplaySession(now),day=require('./src/core/limit-reason-evidence').normalizeDay(current.day);
       return {conflicts:[...decisionCrossChecks.values()],classificationSnapshot:dabankeReview.summary(day,current.trading?'盘中':'收盘')};},
-    planEnabled:centerEvidenceEnabled,privateReady:privReady,sendPrivate:(message,options)=>pushAll(message,false,options)
+    planEnabled:centerEvidenceEnabled,privateReady:privReady,readDeliveryIdentity:readInvestmentAssistantDeliveryIdentity,
+    sendPrivate:(message,options)=>pushAll(message,false,options)
   });
 }
 let _decisionFeedbackRuntime=null,_approvedFactorCache=null;

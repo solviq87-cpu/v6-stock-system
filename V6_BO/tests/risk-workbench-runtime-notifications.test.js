@@ -10,7 +10,7 @@ const {createAutomaticInputProvenance}=require('../src/core/paper-input-provenan
 const {BASE,fixture}=require('./helpers/account-equity-fixture');
 const {aShareCalendarDate}=require('../src/core/a-share-calendar');
 
-async function harness(t,{onSend,additionalQuotes}={}){
+async function harness(t,{onSend,additionalQuotes,readDeliveryIdentity=require('./helpers/risk-notice-identity')}={}){
   const f=fixture(t),day=aShareCalendarDate(f.now),root=path.join(f.root,'risk');
   let primary=true,enabled=true,configured=true,price=10,conflict=false,quoteFields={},quotesMissing=false,classificationSnapshot=null,plansReadable=true,diagnostic=null,quoteReaderFailed=false;
   let currentBook=()=>f.service.read();
@@ -29,7 +29,7 @@ async function harness(t,{onSend,additionalQuotes}={}){
   }
   const observationStore=createPaperPlanObservationStore({root:path.join(f.root,'observations'),clock:()=>f.now,canWrite:()=>primary});
   const calendar={isOpen:()=>true},sent=[];
-  const opts={root,clock:()=>f.now,isPrimary:()=>primary,planEnabled:()=>enabled,privateReady:()=>configured,
+  const opts={root,clock:()=>f.now,isPrimary:()=>primary,planEnabled:()=>enabled,privateReady:()=>configured,readDeliveryIdentity,
     readBook:()=>currentBook(),readQuotes:()=>{if(quoteReaderFailed)throw Error('isolated quote reader failure');
       return quotesMissing?{}:({600000:quote(),600001:quote('600001'),...additionalQuotes?.(f.now,quote)});},
     readPlans:async()=>{if(!plansReadable)throw Error('isolated plan archive unavailable');return {ok:true,state:{plans:[plan]}};},
@@ -442,4 +442,23 @@ test('SYS23: a cold reader preserves an unconfirmed event and isolates a late ca
   options.onReceipt({ok:true,msg:'ok'});
   assert.deepEqual(cold(1),{...expected,status:'gateway-accepted'});
   assert.equal(h.sent.length,1);
+});
+
+test('a committed plan alert keeps the pre-read recipient and rejects a later channel even at the same millisecond',async t=>{
+ const original=require('./helpers/risk-notice-identity');
+ for(const phase of ['reading','queued']){
+  let revision=1;
+  const h=await harness(t,{readDeliveryIdentity:()=>({...original(),configRevision:revision})});
+  const {alert}=await h.commitObservation(),pending=h.runtime.sendPlanAlert(alert);
+  if(phase==='reading'){
+   revision++;
+   assert.equal(await pending,false);
+   assert.equal(h.sent.length,0);
+  }else{
+   assert.equal(await pending,true);
+   assert.equal(h.sent[0].options.beforeSend().ok,true);
+   revision++;
+   assert.equal(h.sent[0].options.beforeSend().ok,false);
+  }
+ }
 });

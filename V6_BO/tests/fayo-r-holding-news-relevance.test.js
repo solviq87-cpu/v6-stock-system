@@ -21,7 +21,7 @@ function harness(t,{holdings=['600000','600001']}={}){
   readBook:accountId=>{reads++;return accountId==='pool'?f.service.read():pre.read();},readQuotes:quotes,readResearch:(now,holdingSymbols)=>researchOverride||research(holdingSymbols),
   readPlans:async()=>({ok:true,state:{plans:[]}}),readObservations:()=>({day:aShareCalendarDate(f.now),records:[],alerts:[]}),
   readAutomaticPolicy:()=>null,readOriginalExitChecks:()=>({}),calendar:{isOpen:()=>true},
-  session:()=>({continuous:true,day:aShareCalendarDate(f.now)}),privateReady:()=>true,planEnabled:()=>false,
+  session:()=>({continuous:true,day:aShareCalendarDate(f.now)}),privateReady:()=>true,readDeliveryIdentity:require('./helpers/risk-notice-identity'),planEnabled:()=>false,
   sendPrivate:(message,options)=>{sent.push({message,options});return true;}});
  function event({source='f493-fixture',eventId='common-policy',securities=['600000','600001','600002'],...extra}={}){
   return {schemaVersion:1,source,eventId,sourceRevisionId:'original',kind:'original',supersedes:null,

@@ -189,4 +189,4 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
   }catch{return reject('RULE_CATALOG_EVALUATION_UNAVAILABLE');}
 }
 
-module.exports={reviewCatalogRules};
+module.exports={reviewCatalogRules,deliveryIdentitySnapshot};

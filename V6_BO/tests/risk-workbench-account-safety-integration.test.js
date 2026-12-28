@@ -16,7 +16,7 @@ function harness(t,{allowPrivate=false}={}) {
     readPlans:async()=>({ok:true,state:{plans:[]}}),readObservations:()=>({records:[],alerts:[]}),
     readAutomaticPolicy:()=>null,readOriginalExitChecks:()=>({}),readMarket:()=>({}),readSystem:()=>({}),
     readStrategy:()=>null,calendar,session:()=>({continuous:true,day:aShareCalendarDate(f.now)}),
-    planEnabled:()=>false,privateReady:()=>allowPrivate,sendPrivate:(message,options)=>{
+    planEnabled:()=>false,privateReady:()=>allowPrivate,readDeliveryIdentity:require('./helpers/risk-notice-identity'),sendPrivate:(message,options)=>{
       if(!allowPrivate)throw Error('real sending forbidden');sent.push({message,options});return true;
     }};
   let runtime=createRiskWorkbenchRuntime(options);

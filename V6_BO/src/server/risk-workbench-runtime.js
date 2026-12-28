@@ -119,7 +119,7 @@ function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
 // writes derived files, under the same primary-instance condition as the host.
 function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,readQuotes,readResearch,readPlans,
   readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readHistoricalQuotes=()=>[],readSystem=()=>({}),
-  readStrategy=()=>null,session,calendar,privateReady=()=>false,sendPrivate=()=>false,planEnabled=()=>false}={}) {
+  readStrategy=()=>null,session,calendar,privateReady=()=>false,readDeliveryIdentity,sendPrivate=()=>false,planEnabled=()=>false}={}) {
   const {buildAccountEquityEvidence,createAccountEquityEvidenceStore}=require('../core/account-equity-evidence');
   const {buildPortfolioStressEvidence}=require('../core/portfolio-stress-evidence');
   const equityStore=createAccountEquityEvidenceStore({root:path.join(root,'equity'),clock,canWrite:isPrimary});
@@ -272,11 +272,23 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     try{notifications.recordReceipt({...key,deliveryId,...normalizeRiskReceipt(result)});}
     catch{status.lastError='投递回执尚未持久确认，原预留保留且不自动重发';}
   }
-  function dispatch(report,risk,{planAlert=false,originalAlert=null}={}) {
+  // Capture before asynchronous evidence reads. Rechecking only the current
+  // channel at enqueue time could redirect a prior event after a handover.
+  function recipientKey(judgedAt) {
+    if(typeof readDeliveryIdentity!=='function')return null;
+    try{
+      const epoch=noticeAuthorityVersion(),now=clock(),event={judgedAt};
+      if(!Number.isSafeInteger(now)||!Number.isSafeInteger(judgedAt)||judgedAt>now)return null;
+      const {deliveryIdentitySnapshot}=require('./assistant-catalog-rule-adapter');
+      const identity=deliveryIdentitySnapshot(readDeliveryIdentity(event,{now}),event,now);
+      return identity&&epoch===noticeAuthorityVersion()?digest([epoch,identity]):null;
+    }catch{return null;}
+  }
+  function dispatch(report,risk,{planAlert=false,originalAlert=null,recipient}={}) {
     const {alertIdentityMatches,queuedPlanMatches}=require('../core/fayo-queued-plan-evidence');
     const queuedGeneration=planGeneration;
     const queuedAuthority=noticeAuthorityVersion();
-    if(!report.accountEpoch||!isPrimary()||!privateReady())return false;
+    if(!recipient||!report.accountEpoch||!isPrimary()||!privateReady())return false;
     // The aggregate valuation row stays visible in the station. Per-security
     // quote causes and actual rule rows own their existing private reminders;
     // a second summary clearance must not consume their ordinary cooldown.
@@ -298,13 +310,16 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     const group=notifications.read(key).groups.find(row=>row.rootCauseId===risk.rootCauseId);
     if(!group||group.observationGap||group.status!==risk.status||
       !group.risks.some(row=>digest(row)===digest(normalizeRisk(risk,now))))return false;
+    const eventAt=planAlert?originalAlert.observedAt:group.events.at(-1)?.at;
+    const sameOwner=()=>recipientKey(eventAt)===recipient;
+    if(!sameOwner())return false;
     const expectedRiskFingerprint=digest(group.risks);
     const reservation=notifications.reserveDelivery({...key,rootCauseId:risk.rootCauseId,eventId:group.notificationEventId,
       expectedRiskFingerprint});
     if(!reservation.reserved)return false;
     const beforeSend=()=>{
       const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=8e15)return {ok:false,why:'风险通知时钟无效或倒退'};
-      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道授权已变化'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady()||!sameOwner())return {ok:false,why:'原主实例或私密通道授权已变化'};
       if(isPlanRisk&&(planEnabled()!==true||plansError||observationError||!plansAt||planLoad||queuedGeneration!==planGeneration))return {ok:false,why:'原计划观察已停用、版本失效或档案证据不可读'};
       try{
         const view=notifications.read(key),latest=view.groups.find(row=>row.rootCauseId===risk.rootCauseId);
@@ -414,7 +429,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         }
       }catch{return {ok:false,why:'原账户证据无法核验'};}
       if(risk.priceDependent&&(!session(at).continuous||at<risk.sourceAt||at-risk.sourceAt>15000))return {ok:false,why:'风险观察原始报价或时段已失效'};
-      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原风险消息复核期间授权已变化'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady()||!sameOwner())return {ok:false,why:'原风险消息复核期间授权已变化'};
       return {ok:true};
     };
     // Keep the original plan observer's quota classification and trigger IDs.
@@ -452,7 +467,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       // The observation callback also feeds the display cache before the
       // original append has committed. Only the persisted original record and
       // trigger authorize a notification reservation; the cache is not proof.
-      const generation=observationGeneration;
+      const generation=observationGeneration,recipient=recipientKey(alert.observedAt);
       const persisted=await readObservations({day:alert.day,now:clock()});
       const committedRecord=list(persisted?.records).find(row=>row.fingerprint===alert.observationId);
       if(!committedRecord||!list(persisted?.alerts).some(row=>digest(row)===digest(alert)))return false;
@@ -468,7 +483,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       const derived=riskForPlanAlert(alert),risk=report.risks.find(r=>r.rootCauseId===derived.rootCauseId)||derived;
       if(risk.status!=='active'||!require('../core/fayo-queued-plan-evidence').alertIdentityMatches(risk,alert,plan,planObserver.planVersion))return false;
       notifications.observe({accountId:'pool',accountEpoch:report.accountEpoch,risks:[risk],observedAt:now,complete:false});
-      return dispatch(report,risk,{planAlert:true,originalAlert:{...alert}});
+      return dispatch(report,risk,{planAlert:true,originalAlert:{...alert},recipient});
     }catch{status.lastError='计划风险提醒证据无法核验，原观察保留且不补发未知条件';return false;}
   }
   async function tick() {
@@ -476,6 +491,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     status.lastAttemptAt=clock();const attempt=++status.attemptSequence,completed=new Set();
     try{
       status.privateChannel=privateReady()?'configured':'unconfigured';
+      const recipient=status.privateChannel==='configured'?recipientKey(status.lastAttemptAt):null;
       for(const accountId of ['pool','pre']){
         if(!isPrimary())break;
         try{
@@ -490,7 +506,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         }
         const view=notifications.observe({accountId,accountEpoch:report.accountEpoch,risks:report.risks,observedAt:clock(),complete:true});
         const candidates=new Set(list(view.notificationCandidates).map(g=>g.rootCauseId));
-        for(const risk of report.risks)if(candidates.has(risk.rootCauseId))dispatch(report,risk);
+        for(const risk of report.risks)if(candidates.has(risk.rootCauseId))dispatch(report,risk,{recipient});
         status.accountErrors[accountId]=null;completed.add(accountId);
         }catch{status.accountErrors[accountId]=accountId+' 派生风险观察未完成；保留原账户、原门禁和已预留通知记录';}
         status.accountChecks[accountId]=clock();

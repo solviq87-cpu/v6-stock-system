@@ -77,6 +77,7 @@ async function setup(t) {
     isTradeDay: value => ![0, 6].includes(value.getDay()), configuredTradingCalendar: null, HOLIDAY_MAX_YEAR: 2027,
     shortlineResearchDir: () => '/private-fixture/shortline-research', centerHistoryDir: () => '/private-fixture/shortline-research/center-history',
     planObservationStore: () => store, privReady: () => configured,
+    readInvestmentAssistantDeliveryIdentity: require('./helpers/risk-notice-identity'),
     pushAll(...args) { calls.push.push(args); return true; },
     previousResearchDay: value => ({'2026-11-25': '2026-11-24', '2026-11-28': '2026-11-27'})[value],
     async loadSystemPickRules() { calls.rules++; now += 3; return rules; },
