@@ -119,8 +119,11 @@ export function strategyHistory(ctx){
   h('summary',{},'按日期查阅各策略命中原档'),
   h('p',{},'仅统计已留存且可核对的命中。全市场与全部策略覆盖未核实。时间为北京时间，历史记录仅供研究。'),
   h('div',{class:'fy-match-actions'},field('交易日期',date),read,next),status,results);
+ // A detached document has no connection lifecycle. It may render the
+ // existing live page but cannot start a private archive read.
+ const host=root.ownerDocument?.defaultView;
  let view=null,flight=null,page=0,online=ctx.connected!==false;
- const allowed=()=>ctx.role==='edit'&&online&&ctx.connected!==false&&navigator.onLine!==false&&
+ const allowed=()=>ctx.role==='edit'&&online&&ctx.connected!==false&&host?.navigator?.onLine===true&&
    !ctx.signal?.aborted&&!ctx.sessionSignal?.aborted;
  function controls(){
   read.disabled=!allowed()||!!flight;
@@ -201,7 +204,7 @@ export function strategyHistory(ctx){
  ctx.sessionSignal?.addEventListener('abort',reset,{once:true,signal:ctx.signal});
  ctx.onConnection?.(value=>{online=value===true;if(!allowed())clear('连接已断开，记录已清除。');else controls();});
  ctx.onState?.((_,options)=>{if(!allowed()||options?.manual===true)clear();});
- window.addEventListener('offline',()=>clear('连接已断开，记录已清除。'),{signal:ctx.signal});
- window.addEventListener('online',controls,{signal:ctx.signal});
+ host?.addEventListener('offline',()=>clear('连接已断开，记录已清除。'),{signal:ctx.signal});
+ host?.addEventListener('online',controls,{signal:ctx.signal});
  controls();return root;
 }
