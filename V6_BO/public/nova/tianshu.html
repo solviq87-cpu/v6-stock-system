@@ -941,6 +941,10 @@ body.desk .idx-item .vl{font-size:19px}
 .search-fold summary{flex-wrap:wrap;gap:4px 8px}
 /* 宽屏并排不拉长单卡：机会面下半区双列、指数图限高，单卡不独占整行拉伸 */
 @media (min-width:1440px){.idx-chart-wrap{max-width:980px}}
+@media (min-width:1421px){
+ body.desk .refresh-capsule{flex-shrink:1}
+ body.desk .cap-updated{white-space:normal;text-wrap:balance}
+}
 @media (min-width:900px) and (max-width:1420px){
  body.desk .brandrow{gap:6px;padding-inline:10px}
  body.desk .refresh-capsule{flex:1 1 auto;min-width:0;gap:6px;justify-content:flex-start}
@@ -3886,11 +3890,24 @@ window.TIANSHU_CLUES = [
             if(poolId==="ranked"){
               var parts=nativeMarket.partitionResearchPicks(result);
               rows=parts.selected;
+              pool.splitQuotes=true;
+              if(d.snapshotRetained)pool.stale=true;
               pool.observations=parts.observed;
               if(!rows.length)pool.note="系统精选数量待核验，收盘观察不计入策略入选";
             }
             rows.forEach(function(raw){
               var i=regStock(raw,pool.name+"池",pool.evidence);
+              if(i>=0&&poolId==="ranked"){
+                // The registry follows C03. Keep the selected observation in
+                // its own card and let the independent quote repaint on ticks.
+                const record=marketEvidence.projectCardPrices(raw).record;
+                const known=record.status!=="原记录待核验"&&record.price!=null;
+                const volumeRatio=firstNum(raw,["volRatio","volumeRatio"]);
+                Object.assign(pool.evidence[i],{
+                  price:known?record.price:null,pct:known?record.pct:null,quoteAt:known?record.quoteAt:null,
+                  quoteSource:known?record.source:null,quoteConflict:false,
+                  vol:volumeRatio==null?null:String(volumeRatio)});
+              }
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             pool.count=rows.length;
