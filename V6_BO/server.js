@@ -3823,6 +3823,7 @@ async function runLearnallIngest() {
       rowsByCode[code] = { sourceReceipt:k, rows: k.rows, limitPct: A.limitPctOf(code, k.name || ''), name: k.name || '' };
     }
   }
+  const memoryCodes=Object.keys(rowsByCode);
   // ② 磁盘缓存（线上沙箱没内存 K 线时靠这里）
   try {
     const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE) : [];
@@ -3840,9 +3841,20 @@ async function runLearnallIngest() {
       } catch {}
     }
   } catch (e) { console.error('[learnall] 读磁盘缓存失败:', e && e.message); }
+  // Disk reads yielded to other publishers. Never pair an old bar array or
+  // board limit with a replacement memory receipt. Other symbols still train.
+  const changed={};
+  for(const code of memoryCodes){
+    const {sourceReceipt,rows,name}=rowsByCode[code];
+    if(S.klines.get(code)!==sourceReceipt||sourceReceipt.rows!==rows||(sourceReceipt.name||'')!==name){
+      changed[code]='changed-source';
+      delete rowsByCode[code];
+    }
+  }
   const cnt = Object.keys(rowsByCode).length;
-  if (!cnt) { const db = laDb(); return { ok:false, added:0, total:db?.n??null, buckets:{}, error:'没有可核验的日线输入' }; }
-  const r = LEARNALL.ingestAll(rowsByCode);
+  if (!cnt) { const db = laDb(); return { ok:false, added:0, total:db?.n??null, buckets:{}, pending:changed, error:'没有可核验的日线输入' }; }
+  const result = LEARNALL.ingestAll(rowsByCode);
+  const r=Object.keys(changed).length?{...result,ok:false,pending:{...result.pending,...changed}}:result;
   // Keep inference only when the original persisted model bytes are unchanged.
   // Older adapters still take the original refresh path.
   const sameCachedModel = r.modelFingerprint && typeof LEARNALL.modelFingerprint === 'function' &&
