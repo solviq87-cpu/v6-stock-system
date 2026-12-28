@@ -4045,8 +4045,12 @@ window.TIANSHU_CLUES = [
             closeStock.checkStockMarks(st.marks,code,st.marks.asOf,null,state?.sessionRole==="edit");
           }catch{st.marks=null}
           st.newsRisk=news;
+          const historyDay=normalizeResearchDay(d.historyThrough);
           return envelope({index:i,stock:st,status:LIVE_STATUS[i]||"真实接口 · /api/analyze",
             fresh:"asOf "+timeText(d.asOf),raw:d,
+            historyDay:!binding&&d.historicalOnly===true&&d.mode==="historical-bars"&&d.currentQuote===null&&
+              !st.quoteConflict&&historyDay&&d.historyThrough===d.priceAsOf&&
+              historyDay<=new Date(Date.now()+28800000).toISOString().slice(0,10)?historyDay:null,
             marks:st.marks,newsRisk:news,
             partialErrors:[r[1],r[2]].filter(function(e){return e.status==="error"})
               .map(function(e){return e.error&&e.error.message})},
@@ -7866,8 +7870,9 @@ async function openStock(i,member,signal,researchCode){
   $("#stockSignal").textContent=(env.data.status||STOCK_STATUS[i]||"")+" · "+currentStock.pool;
   $("#stockMeta").textContent=currentStock.binding?
     currentStock.binding.day+" · 收盘复盘 · "+currentStock.binding.snapshot+" · 不作为盘中报价":
-    "行情时点随重点行情更新 · 证据时点 "+currentStock.evTime+
-    " · 来源时点 "+env.sourceAt+(TIANSHU_CONFIG.mode==="live"?"":"（演示，报价与证据时点分开）");
+    env.data.historyDay?"历史日线截至 "+env.data.historyDay+" · 暂无同股即时报价 · 不作为盘中报价":
+    (env.data.raw?.currentQuote===null?"暂无同股即时报价":"行情时点随重点行情更新")+" · 证据时点 "+(currentStock.evTime||"未知")+
+    " · 来源时点 "+(env.sourceAt||"未提供")+(TIANSHU_CONFIG.mode==="live"?"":"（演示，报价与证据时点分开）");
   $("#stockReason").innerHTML="<b>命中理由：</b>"+esc((currentStock.rules||[]).join("；")||"未提供命中理由")+"（证据分 "+fmtScore(currentStock.score)+"）"+
     (currentStock.ma&&Object.keys(currentStock.ma).length?"<br>均线："+esc(Object.keys(currentStock.ma).map(function(k){return k+"="+currentStock.ma[k]}).join(" · ")):"");
   $("#stockRiskLine").innerHTML="<b>风险：</b>"+esc(currentStock.risk||"风险字段后端未提供")+" 失效："+esc(currentStock.invalid||"以后端证据为准");
@@ -9957,7 +9962,7 @@ $("#apiProbe").addEventListener("click",async function(){
   this.disabled=false;
   $("#apiProbeResult").textContent="探测结果（"+TIANSHU_CONFIG.mode+"）："+
     (env.data?env.data.note:(env.error?env.error.message:"未知"))+
-    " · 来源时点 "+env.sourceAt+" · 接收时点 "+env.receivedAt;
+    " · 来源时点 "+(env.sourceAt||"未提供")+" · 接收时点 "+env.receivedAt;
   if(TIANSHU_CONFIG.mode==="live"&&env.status==="error")showModeBanner(env);
 });
 $("#apiCopyConfig").addEventListener("click",function(){
