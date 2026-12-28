@@ -1631,9 +1631,10 @@ function dayGuardStats() {
 }
 // 2026-10-27 自检：退避/并发观测（供 server.js runDataAccuracyMonitor 采集，纯只读、不改任何取数行为）
 function backoffStats() {
+  const focusReadAt=Date.now();
   return {
-    focusQuotes:focusQuoteSummary(),
-    focusPricePreference:preferFocusBackup(Date.now())?'tencent':'eastmoney',
+    focusQuotes:focusQuoteSummary(focusReadAt),
+    focusPricePreference:preferFocusBackup(focusReadAt)?'tencent':'eastmoney',
     batchWork:Object.freeze({..._batchObserved}),
     historyAdmission:Object.freeze({..._historyBudget,waiting:_historyWaiting.size}),
     emRateTriggers: _emRateTriggers,
@@ -2313,7 +2314,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     const receiptDelayMs={count:0,min:null,max:null};
     // Keep only expiry counts for the latest provider batch. Reading cannot
     // renew an observation or infer permission from a valid original clock.
-    const expiries=new Map();
+    const expiries=new Map(),receipts=new Map();
     for(const [code,reason] of current){
       counts[reason]++;
       if(reason!=='inWindow')continue;
@@ -2336,6 +2337,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
       mergeFocusRange(receiptDelayMs,1,receiveDelay,receiveDelay);
       const expiry=quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
       expiries.set(expiry,(expiries.get(expiry)??0)+1);
+      receipts.set(receivedAt,(receipts.get(receivedAt)??0)+1);
       const previous=samePrevious&&prior.rows[provider]?.get(code);
       const receivedGap=previous?receivedAt-previous.receivedAt:null;
       const sourceAdvance=previous?quoteAt-previous.quoteAt:null;
@@ -2364,7 +2366,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     if(asOf<window.at(-1)?.asOf)window.length=0;
     const batch={asOf,counts,timing,session,receiptDelayMs,pairToken,routeDecision};
     window.push(batch);
-    latestFocusExpiry[provider]={batch,expiries};
+    latestFocusExpiry[provider]={batch,expiries,receipts};
     if(window.length>128)window.shift();
   }
   // Adjacent quote timings skip empty rounds. Pair only identical public
@@ -2374,6 +2376,24 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     a.pairedEmpty=b.pairedEmpty=a.counts.inWindow===0&&b.counts.inWindow===0;
   }
   priorFocusBatch={asOf,session,rows:nextRows};
+}
+// Absolute times from the last public batch only. Never recreate arrival
+// times from request completion or from the extrema of unrelated intervals.
+function focusAgesAt(expiry,now){
+  const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const receiptAgeMs={count:0,min:null,max:null},sourceAgeMs={count:0,min:null,max:null};
+  let receiptsOver10s=0,eligible15s=0;
+  for(const [at,count] of expiry.receipts){
+    const age=now-at;
+    mergeFocusRange(receiptAgeMs,count,age,age);
+    if(age>10000)receiptsOver10s+=count;
+  }
+  for(const [at,count] of expiry.expiries){
+    const age=now-(at-QUOTE_NOTIFY_MAX_AGE_MS);
+    mergeFocusRange(sourceAgeMs,count,age,age);
+    if(now<=at)eligible15s+=count;
+  }
+  return {eligible15s,ages:{receiptAgeMs,sourceAgeMs,receiptsOver10s}};
 }
 function preferFocusBackup(now,trace){
   const decide=(reason,prefer=false)=>{
@@ -2392,6 +2412,16 @@ function preferFocusBackup(now,trace){
     !b.timing.counts.abnormalOrder&&!b.timing.counts.sourceRepeated&&!b.timing.counts.reusedReceipt;
   const last=spare.at(-1);
   if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return decide('backup-timing-unverified');
+  // A publication can wait on a slower supplier. Its completion time is
+  // neither an original quote clock nor the receipt for every constituent.
+  if(priorFocusBatch.asOf!==null){
+    const expiry=latestFocusExpiry.tencent;
+    if(!officialFocusSession(now)||expiry?.batch!==last||priorFocusBatch.asOf!==last.asOf||
+       priorFocusBatch.rows.tencent?.size!==last.counts.requested)return decide('backup-timing-unverified');
+    const {eligible15s,ages}=focusAgesAt(expiry,now);
+    if(eligible15s!==last.counts.requested||ages.receiptAgeMs.count!==last.counts.requested||
+       ages.receiptsOver10s>0)return decide('backup-timing-unverified');
+  }
   const previous=source.slice(-3);
   const eligible=previous.every((b,i)=>{
     const w=focusTradingSession(b.asOf);
@@ -2404,8 +2434,8 @@ function preferFocusBackup(now,trace){
   });
   return eligible?decide('three-paired-recoveries',true):decide('paired-recovery-unverified');
 }
-function focusQuoteSummary(){
-  const readAt=Date.now(),session=officialFocusSession(readAt);
+function focusQuoteSummary(readAt=Date.now()){
+  const session=officialFocusSession(readAt);
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const history=summarizeFocusWindow(window);
@@ -2422,14 +2452,14 @@ function focusQuoteSummary(){
       mergeFocusRange(receiptDelayMs,count,min,max);
     }
     const expiry=latestFocusExpiry[provider];
-    let latest=null;
+    let latest=null,latestAges=null;
     if(expiry&&expiry.batch===batches.at(-1)){
-      let eligible15s=0;
-      for(const [expiresAt,count] of expiry.expiries)if(readAt<=expiresAt)eligible15s+=count;
+      const {eligible15s,ages}=focusAgesAt(expiry,readAt);
+      latestAges=ages;
       const {requested,unavailable,notDispatched,withheld}=expiry.batch.counts;
       latest={requested,auditable:requested-unavailable-notDispatched-withheld,eligible15s};
     }
-    history.currentSession={...session,readAt,...summarizeFocusWindow(batches),receiptDelayMs,latest};
+    history.currentSession={...session,readAt,...summarizeFocusWindow(batches),receiptDelayMs,latest,latestAges};
   }
   return result;
 }

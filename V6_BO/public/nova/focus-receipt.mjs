@@ -89,10 +89,24 @@ export function focusReceipt(d,provider){
        eligible15s>period.timing.eligible||period.timing.eligible>period.inWindow||
        (eligible15s&&readAt-period.asOf>15000)||r.count!==period.timing.eligible||
        (r.count?(!count(r.min)||!count(r.max)||r.min>r.max||r.max>15000):r.min!==null||r.max!==null))return rejected;
+    const rows=[];
+    if(Object.hasOwn(period,'latestAges')){
+     const {receiptAgeMs:a,sourceAgeMs:b,receiptsOver10s:late}=period.latestAges||{};
+     const valid=x=>count(x?.count)&&x.count<=auditable&&x.count<=period.timing.eligible&&
+       (x.count?count(x.min)&&count(x.max)&&x.min>=readAt-period.asOf&&x.min<=x.max&&
+        x.max<=readAt-period.asOf+15000&&(x.count!==1||x.min===x.max):x.min===null&&x.max===null);
+     const split=(range,limit,over)=>count(over)&&over<=range.count&&(!range.count||
+       (range.min>limit)===(over===range.count)&&(range.max>limit)===(over>0));
+     if(!valid(a)||!valid(b)||a.count!==b.count||a.min>b.min||a.max>b.max||
+        !split(a,10000,late)||!split(b,15000,b.count-eligible15s))return rejected;
+     const show=x=>x.count?num(x.min)+'–'+num(x.max,' 毫秒'):'未知';
+     rows.push(['最近一批核对时钟数',num(a.count)],['最近一批距收件',show(a)],
+       ['最近一批距源报价',show(b)],['距收件超过 10 秒',a.count?num(late):'未知']);
+    }
     return [sessionLabel,kv([['核验时点',stamp(readAt)],['最近一批请求',num(requested)],
      ['最近一批可核对',num(auditable)],['读取时仍在 15 秒内',auditable?num(eligible15s):'未知'],
      ['最近一批时效覆盖',auditable?num(Math.round(10000*eligible15s/requested)/100,'%'):'未知'],
-     ['本时段接收延迟',r.count?num(r.min)+'–'+num(r.max,' 毫秒'):'未知']]),
+     ['本时段接收延迟',r.count?num(r.min)+'–'+num(r.max,' 毫秒'):'未知'],...rows]),
      note('最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。'),
      renderWindow(period,heading('本时段收件 · 最多 128 批'))];
    };
