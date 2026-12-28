@@ -74,21 +74,46 @@ const changePctSane = x => finite(x) && x >= -100 && x <= 1000;
 const validDay = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
   && !Number.isNaN(Date.parse(x + 'T00:00:00Z'))
   && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x;
+const stamp = x => Number.isSafeInteger(x) && x >= 946684800000 && x < 4102444800000;
+const validHorizon = n => Number.isSafeInteger(n) && n >= 1 && n <= 250;
+const horizonConflict = w => w?.horizonDays != null && w.days != null && w.horizonDays !== w.days;
+const lateReceipt = (w, asOf) => stamp(asOf) && w?.receivedAt != null
+  && (!stamp(w.receivedAt) || w.receivedAt > asOf);
+
+// 研究行直报与原 closingIndex 嵌套记录并存时，两侧须一致。
+// 已知冲突、错期或迟到基准不得参与超额收益，仍可保留独立的原始收益。
+function observedBenchmark(w, asOf) {
+  const direct = w?.benchmarkPct, nested = w?.benchmark;
+  if (direct != null && !changePctSane(direct)) return null;
+  if (nested == null) return direct ?? null;
+  if (nested.status !== 'observed' || !changePctSane(nested.changePct)
+    || (nested.target != null && nested.target !== w.target) || lateReceipt(nested, asOf)
+    || (direct != null && direct !== nested.changePct)) return null;
+  return nested.changePct;
+}
+
 // 多期限评价：显式 horizonDays 时只取该期限窗口；多窗口未声明期限 => 未知，
 // 不拿 windows[0] 冒充成熟期限。单窗口沿用原行。
-function matureWindow(row, horizonDays) {
+function matureWindow(row, horizonDays, asOf) {
   const ws = Array.isArray(row?.windows) ? row.windows : [];
   let w = null;
   if (finite(horizonDays)) {
     const matches = ws.filter(x => x && (x.horizonDays === horizonDays || x.days === horizonDays));
-    // 同期限多窗口结论冲突（状态/涨跌幅不一致）整行 unknown，
-    // 不取先到窗口冒充成熟结果；完全一致的重复窗口可去重。
-    if (new Set(matches.map(x => JSON.stringify([x.status, x.changePct]))).size > 1)
-      return { window: null, reason: 'duplicate-window-conflict' };
+    // 期限、目标日、收益、基准与可知状态必须一致，不得按到达顺序取值。
     w = matches[0] || null;
+    if (matches.some(horizonConflict)) return { window: null, reason: 'window-horizon-conflict' };
+    if (matches.length > 1 && matches.some(x => x.status !== w.status || x.changePct !== w.changePct
+      || (x.target ?? null) !== (w.target ?? null)
+      || observedBenchmark(x, asOf) !== observedBenchmark(w, asOf)
+      || lateReceipt(x, asOf) !== lateReceipt(w, asOf)))
+      return { window: null, reason: 'duplicate-window-conflict' };
   }
   else if (ws.length === 1) w = ws[0];
   else if (ws.length > 1) return { window: null, reason: 'multi-horizon-not-declared' };
+  if (horizonConflict(w)) return { window: null, reason: 'window-horizon-conflict' };
+  const declared = w?.horizonDays ?? w?.days;
+  if (declared != null && !validHorizon(declared)) return { window: null, reason: 'horizon-days-invalid' };
+  if (lateReceipt(w, asOf)) return { window: null, reason: 'outcome-receipt-invalid-or-late' };
   if (!w || w.status !== 'observed' || !finite(w.changePct))
     return { window: null, reason: 'outcome-not-mature-or-missing' };
   if (!changePctSane(w.changePct))
@@ -99,7 +124,6 @@ function matureWindow(row, horizonDays) {
 }
 const explicitExclusion = row => ['known', 'legacy-field'].includes(normalizeExclusion(row).exclusionKindStatus);
 const SCAN_STATUSES = ['finished', 'partial', 'failed', 'not-run', 'not-started', 'pending', 'disabled', 'unknown', 'timeout', 'unconfirmed'];
-const stamp = x => Number.isSafeInteger(x) && x >= 946684800000 && x < 4102444800000;
 const chinaDay = t => new Date(t + 8 * 3600000).toISOString().slice(0, 10);
 // Design-defect is a post-hoc QS/C ruling, never a self-reported string.
 // The reference only points at an archived diagnostic event; verification
@@ -256,9 +280,9 @@ function classifyReviewCases(rows = [], thresholds = {}) {
     const inScanScope = row.inScope === true
       || (SCAN_STATUSES.includes(scanStatus) && !['not-run', 'not-started', 'pending', 'disabled', 'unknown'].includes(scanStatus));
     const exclusion = normalizeExclusion(row);
-    const { window: win, reason: winReason } = matureWindow(row, horizonDays);
+    const { window: win, reason: winReason } = matureWindow(row, horizonDays, asOf);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
-    else if (horizonDays != null && (!Number.isSafeInteger(horizonDays) || horizonDays < 1 || horizonDays > 250))
+    else if (horizonDays != null && !validHorizon(horizonDays))
       reason = 'horizon-days-invalid';
     else if (!/^\d{6}$/.test(row.code || '')) reason = 'case-code-invalid';
     else if (!hash64(row.freezeHash)) reason = 'frozen-signal-identity-missing-or-invalid';
@@ -290,13 +314,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
     } else reason = 'role-unknown';
     counts[type]++;
     if (type === 'missed') missedReasonCounts[reason]++;
-    // 原复盘窗口的基准在 win.benchmark.changePct（pick-review-benchmark
-    // closingIndex 产物，status observed 才有值）；win.benchmarkPct 是
-    // 研究行直报形状。两者只取已观测值，冲突/缺失保持 null，不猜基准。
-    const benchmarkPct = finite(win?.benchmarkPct) && changePctSane(win.benchmarkPct)
-      ? win.benchmarkPct
-      : win?.benchmark?.status === 'observed' && finite(win.benchmark.changePct)
-        && changePctSane(win.benchmark.changePct) ? win.benchmark.changePct : null;
+    const benchmarkPct = observedBenchmark(win, asOf);
     // 入选行 opposition 是反对意见数组（council 非支持 views），对照行
     // 可为数值；特征层统一为反对计数，缺失保持 null 不补零冒充无反对。
     const opposition = finite(row.opposition) && row.opposition >= 0 && row.opposition <= 1000
@@ -401,6 +419,8 @@ function verifyCaseClassification(caseRow, callerThresholds, options = {}) {
     return { reason: 'case-thresholds-conflict' };
   const thresholds = hasCaller ? callerThresholds : embedded;
   const { successPct, missedPct } = thresholds || {};
+  if (thresholds?.horizonDays != null && thresholds.horizonDays !== caseRow?.horizonDays)
+    return { reason: 'case-horizon-conflict' };
   // horizonDays 可为 null（原窗口未登记期限，草案如实披露未知）；
   // 出现时须为正整数，伪造期限值 fail-closed。类型派生不依赖期限。
   if (!thresholdsSane(successPct, missedPct)
@@ -419,9 +439,7 @@ function verifyCaseClassification(caseRow, callerThresholds, options = {}) {
     || (caseRow?.score != null && (!finite(caseRow.score) || Math.abs(caseRow.score) > 1000))
     || (caseRow?.opposition != null && (!finite(caseRow.opposition)
         || caseRow.opposition < 0 || caseRow.opposition > 1000))
-    || (caseRow?.horizonDays != null
-      && (!Number.isSafeInteger(caseRow.horizonDays) || caseRow.horizonDays < 1
-        || caseRow.horizonDays > 250)))
+    || (caseRow?.horizonDays != null && !validHorizon(caseRow.horizonDays)))
     return { reason: 'case-evidence-incomplete-for-reclassification' };
   const exclusionStatus = caseRow.exclusionKindStatus ?? null;
   const explicit = exclusionStatus === 'legacy-field'
@@ -635,7 +653,7 @@ function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,1
  *   等于全市场分母或独立样本数。
  */
 function projectReviewControlCases({ day = null, asOf = null, rows = [], thresholds = {} } = {}) {
-  const horizonDays = finite(thresholds?.horizonDays) ? thresholds.horizonDays : 1;
+  const horizonDays = thresholds?.horizonDays ?? 1;
   const controls = (Array.isArray(rows) ? rows : []).filter(r => ['near', 'contrast', 'blocked'].includes(r?.role));
   const enriched = controls.map(row => ({
     ...row,
@@ -650,7 +668,7 @@ function projectReviewControlCases({ day = null, asOf = null, rows = [], thresho
     day: boundedText(day, 10), asOf: Number.isSafeInteger(asOf) ? asOf : null,
     scope: 'current-review-day-controls-only',
     readOnly: true, formalReviewUnchanged: true,
-    horizonDays, horizonSource: finite(thresholds?.horizonDays) ? 'caller-declared' : 'registered-primary-horizon-1',
+    horizonDays, horizonSource: thresholds?.horizonDays != null ? 'caller-declared' : 'registered-primary-horizon-1',
     scopeSource: 'producer-role-near-contrast-qualified-pool;blocked-requires-exclusion-identity',
     thresholds: result.thresholds, thresholdsStatus: result.thresholdsStatus,
     roleCounts, counts: result.counts, missedReasonCounts: result.missedReasonCounts,

@@ -200,6 +200,22 @@ def research_predecessor(path, raw, audit_sha):
 
 
 def previous_generation(path, raw, audit_sha):
+    # Window identity fixes add a single predecessor. Require both this
+    # exact candidate and the untouched #1151 checkpoint below, in order.
+    if path == 'V6_BO/src/core/review-case-contract.js':
+        directory = HERE / 'source-continuity-1151-review'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != 'b68ed2278979da866f29123888969ca82edab1e1e21786fe15453b4e79045bb7':
+            raise ValueError('DTL #1151 review continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL #1151 review candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL #1151 review archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL #1151 review predecessor changed: ' + path)
     raw = research_predecessor(path, raw, audit_sha)
     raw = owner_predecessor(path, raw, audit_sha, 'audit')
     # The cross-year calendar and delayed-label checks changed one #1151
