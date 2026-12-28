@@ -3399,7 +3399,7 @@ export function renderDailyReview(ctx) {
 
 const aggregate=aggregateCandles;
 
-const quoteCheckStatuses={'sources-agree-unverified':'可比来源一致','partial-source-agreement-unverified':'部分来源一致，有来源分歧',
+const quoteCheckStatuses={'sources-agree-unverified':'可比报价在原设容差内','partial-source-agreement-unverified':'部分报价在原设容差内，有来源分歧',
  'source-price-or-time-conflict':'来源价格或时点有冲突','ambiguous-price-groups':'来源结果存在多组分歧',
  'insufficient-comparable-sources':'可比来源不足','duplicate-upstream-evidence':'来源上游重复',
  'cached-evidence-expired':'原报价已过期','clock-invalid':'核对时钟异常','session-closed':'非连续竞价时段，未联网核对','rate-limited':'核对请求较密，请稍后再试',unavailable:'暂时无法核对'};
@@ -3415,6 +3415,32 @@ function comparisonDeadline(report){
  if(votes.length<2||!Number.isSafeInteger(checked)||checked>Date.now()||
     votes.some(row=>!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>checked))return 0;
  return Math.min(...votes.map(row=>row.quoteAt))+15001;
+}
+// Only describe pairs present in the original comparison. A price
+// difference under the configured tolerance may still be several ticks.
+export function quoteComparisonLines(report){
+ if(!Array.isArray(report?.pricePairs)||!Array.isArray(report.sourceStatuses))return null;
+ const votes=report.sourceStatuses.filter(v=>v?.publisherCandidate===true&&v.status==='eligible-for-comparison');
+ if(votes.length>8||report.pricePairs.length!==votes.length*(votes.length-1)/2||
+    new Set(votes.map(r=>r.provider)).size!==votes.length||votes.some(r=>!Object.hasOwn(providerNames,r.provider)||
+      !r.upstreamGroup||!Number.isSafeInteger(r.quoteAt)||r.quoteAt<=0||r.withdrawn||r.revoked||r.conflict))return null;
+ const fen=n=>{const f=Math.round(n*100);return Number.isSafeInteger(f)&&f>0&&f/100===n?f:null;};
+ const gap=(a,b)=>fen(a)==null||fen(b)==null?null:Math.abs(fen(a)-fen(b));
+ const lines=[],unit=d=>d==null?'精度待核验':d+' 分';
+ let shared=false;
+ for(const [i,a] of votes.entries())for(const b of votes.slice(i+1)){
+  const p=report.pricePairs[lines.length];
+  const common=[a.provider,a.upstreamGroup].some(k=>[b.provider,b.upstreamGroup].includes(k));
+  if(!Array.isArray(p?.providers)||p.providers.length!==2||p.providers[0]!==a.provider||p.providers[1]!==b.provider||
+     p.timeGapMs!==Math.abs(a.quoteAt-b.quoteAt)||p.sameSecond!==(Math.floor(a.quoteAt/1000)===Math.floor(b.quoteAt/1000))||
+     p.sharedUpstream!==common||p.priceGapFen!==gap(a.observedPrice,b.observedPrice)||
+     p.previousCloseGapFen!==gap(a.observedPreviousClose,b.observedPreviousClose))return null;
+  shared||=common;
+  lines.push(providerNames[a.provider]+' / '+providerNames[b.provider]+' · '+(common?'同一上游 · ':'')+
+    (p.sameSecond?'同秒':'不同秒')+'，相隔 '+p.timeGapMs+' 毫秒 · 现价差 '+unit(p.priceGapFen)+' · 前收差 '+unit(p.previousCloseGapFen));
+ }
+ if(shared&&(report.status!=='duplicate-upstream-evidence'||votes.some(r=>r.inConsensus)))return null;
+ return lines;
 }
 export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal,codeInput=null) {
  const output=h('div',{class:'fy-stack','aria-live':'polite'});
@@ -3450,8 +3476,11 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal,codeInput=nu
    if(result.code!==code)throw Error('返回股票与所选代码不一致');
    const sources=Array.isArray(result.sourceStatuses)?result.sourceStatuses:[];
    const extra=result.ifindResearch?.sourceStatuses?.find(row=>row.provider==='ifind');
-   const probe=result.ifindProbe;
+   const probe=result.ifindProbe,pairs=quoteComparisonLines(result);
+   if(!pairs&&['sources-agree-unverified','partial-source-agreement-unverified'].includes(result.status))
+    throw Error('原始报价差异与来源回执待核对，暂停显示一致结论。');
    output.replaceChildren(...age(result,'公开来源 · '),...age(result.ifindResearch,'补充研究 · '),note(code+' · '+(quoteCheckStatuses[result.status]||'结果待核验')+' · '+dateTime(result.checkedAt)),
+    ...(pairs?.length?[note('上游独立性未经认证，价差仅供核对。'),...pairs.map(line=>note(line))]:[]),
     ...(probe?[note('同花顺 iFinD · '+(ifindReasons[probe.reason]||(extra?(quoteCheckStatuses[result.ifindResearch.status]||'结果待核验'):'待核实'))+(extra?'（补充研究核对）':''))]:[]),
     ...(extra?[h('div',{class:'fy-item'},h('strong',{},'同花顺 iFinD'),h('p',{},format(extra.observedPrice)+' 元 · 前收 '+format(extra.observedPreviousClose)+' 元'),h('small',{class:'fy-muted'},dateTime(extra.quoteAt)+' · '+(extra.inConsensus?'核对时参与补充研究核对':extra.status==='dated-snapshot'?'历史报价':'时效或一致性待核验')))]:[]),
     ...sources.map(source=>h('div',{class:'fy-item'},h('strong',{},providerNames[source.provider]||source.provider),

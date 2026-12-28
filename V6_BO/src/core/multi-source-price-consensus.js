@@ -6,6 +6,7 @@
 const {probePublicQuotes,projectProbe}=require('./public-quote-probe');
 const {session}=require('./quote-dual-source-diagnostic');
 const {fetchItickStockQuote}=require('./itick-stock-quote');
+const {quoteOrigin,pricePairs}=require('./quote-origin');
 const {resolveUpstream,sourceLineage}=require('./data-source-lineage');
 const PUBLIC_IDS=['tencent','eastmoney','sina'];
 const bps=(a,b)=>10000*Math.abs(a-b)/Math.max(a,b);
@@ -114,7 +115,8 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   // A renamed wrapper around one vendor is not a second independent quote.
   // This identity is operator-declared and is NOT vendor authentication.
   const identity=resolveUpstream(s.id,s.upstreamGroup);
-  const upstreamGroup=identity.group;
+  const origin=quoteOrigin(s.id,code,s.quote?.quoteAt,now,[s,s.quote]);
+  const upstreamGroup=origin.upstreamGroup??identity.group;
   const lineage=sourceLineage(s.id);
   const publisherCandidate=identity.known&&identity.catalogGroup!==null&&ashareQuoteClass(lineage);
   // Provider aliases without a known upstream cannot vote on independence.
@@ -132,7 +134,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
     !Number.isFinite(q.price)||q.price<=0||!Number.isFinite(q.previousClose)||
     q.previousClose<=0||!quoteBarConsistent(q)||!Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0)
     reason='invalid-quote';
-   else if(badEvidence(s)||badEvidence(q))reason='contradictory-quote-evidence';
+   else if(origin.originalEvidenceVeto||badEvidence(s)||badEvidence(q))reason='contradictory-quote-evidence';
    else if(q.quoteAt>now)reason='future-quote';
    else if(now-q.quoteAt>maxAgeMs)reason='stale-quote';
    else if(chinaDay(q.quoteAt)!==chinaDay(now))reason='different-market-day';
@@ -165,7 +167,8 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   // Only the class-qualified catalogued subset can contribute price votes.
   cataloguedPublisherCandidates:valid.filter(s=>s.publisherCandidate).length,
   incompatibleQuoteSourceCount:sourceStatuses.filter(s=>s.status==='incompatible-quote-source-class').length,
-  sourceStatuses,priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs,
+  sourceStatuses,pricePairs:pricePairs(valid.filter(s=>s.publisherCandidate)),
+  priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs,
   receiptCoverage:{declaredSources:sources.length,comparableSources:valid.filter(q=>q.publisherCandidate).length,
    comparableWithLocalReceipt:valid.filter(q=>q.publisherCandidate&&q.receipt.status==='bounded-local-receipt-unverified').length,
    supportingWithLocalReceipt:0,supportingWithin15Seconds:0,allSupportingReceiptsKnown:false,independentReceiptVerification:false},
@@ -259,7 +262,9 @@ async function checkMultiPublicPrices(config={}){
  const sources=PUBLIC_IDS.map(id=>{
   const s=projected.sources.find(item=>item.id===id);
   const quote=s?.quote&&originalQuoteReceipts.has(id)?{...s.quote,receivedAt:originalQuoteReceipts.get(id)}:s?.quote;
-  return s?{id,status:s.status,quote,receivedAt:s.receivedAt??null,...(originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
+  return s?{id,status:s.status,quote,receivedAt:s.receivedAt??null,
+   ...(s.upstreamGroup?{upstreamGroup:s.upstreamGroup}:{}),
+   ...(s.originalEvidenceVeto||originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
  });
  // Public-source work can span an exchange lunch or close boundary.
  // Do not contact a paid/quota-limited optional provider after the window ends.

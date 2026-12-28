@@ -4,6 +4,7 @@ const {readBoundedJson}=require('./bounded-evidence-json');
 const { createPublicMarket,safeClock,quoteClock,summarizePublicQuoteFailure } = require('./public-market');
 const { validateSnapshot } = require('./parallel-market');
 const links = require('./stock-provider-links');
+const {quoteOrigin}=require('./quote-origin');
 const IDS = ['tencent', 'eastmoney', 'sina'];
 function options(code, providers) {
   if (typeof code !== 'string' || !/^(?:60|68|00|30)\d{4}$/.test(code) ||
@@ -16,7 +17,7 @@ function quote(q, code, now) {
   // Structural validation at the quote's own time preserves dated snapshots without calling them live.
   return validateSnapshot({ schemaVersion: 1, provider: 'probe', observedAt: q.timestamp, quotes: [q] }, 'probe', q.timestamp).quotes[0];
 }
-function projectPublicQuoteSource(source, code, checkedAt, now = checkedAt) {
+function projectPublicQuoteSource(source, code, checkedAt, now = checkedAt, envelope) {
   options(code, [source?.id]);
   if (!safeClock(checkedAt) || !safeClock(now) || checkedAt > now ||
       !['ok', 'stale-or-invalid', 'unavailable'].includes(source.status)) throw Error('来源状态或检查时点无效');
@@ -37,9 +38,11 @@ function projectPublicQuoteSource(source, code, checkedAt, now = checkedAt) {
       receivedAt = source.receivedAt;
     }
   } else if (source.snapshot || source.lastQuote) throw Error('失败来源不能携带有效报价');
+  const original=source.snapshot?.quotes?.[0]??source.lastQuote;
+  const origin=q?quoteOrigin(source.id,code,q.timestamp,now,[envelope,source,source.snapshot,original]):{};
   const normalTrading = q?.status === 'normal';
   const fresh = source.status === 'ok' && normalTrading && now - q.timestamp <= 15000;
-  return { id: source.id, status: !q ? 'unavailable' : fresh ? 'fresh-unverified' : 'dated-snapshot', receivedAt, quote: q ? { ...q,
+  return { id: source.id, ...origin, status: !q ? 'unavailable' : fresh ? 'fresh-unverified' : 'dated-snapshot', receivedAt, quote: q ? { ...q,
     status: normalTrading ? 'market-state-unverified' : q.status, quoteAt: q.timestamp,
     quoteTime: new Date(q.timestamp).toISOString(), freshness: fresh ? 'within-15-seconds-unverified' : 'not-realtime' } : null,
     ...(!q ? summarizePublicQuoteFailure(source) : {}) };
@@ -50,7 +53,7 @@ function projectProbe(input, now = Date.now()) {
       !safeClock(input.generatedAt) || input.generatedAt > now ||
       !Array.isArray(input.sources)) throw Error('公开报价检查协议无效');
   options(input.code, input.sources.map(s => s?.id));
-  const sources = input.sources.map(source => projectPublicQuoteSource(source, input.code, input.generatedAt, now));
+  const sources = input.sources.map(source => projectPublicQuoteSource(source, input.code, input.generatedAt, now, input));
   return { schemaVersion: 1, status: now - input.generatedAt > 15000 ? 'check-expired' : sources.some(s => s.status === 'fresh-unverified') ? 'observed-unverified' : sources.some(s => s.quote) ? 'snapshot-only' : 'unavailable',
     code: input.code, checkedAt: input.generatedAt, canTrade: false, verifiedLive: false,
     paidServicesUsed: false, sources, pageLinks: links.links(input.code) };
