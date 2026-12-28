@@ -33,7 +33,7 @@ test('current pure browser mirrors and backend models retain identical algorithm
 
 test('the actual backend decision model imports from a directory containing no public tree',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-decision-no-public-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
- for(const name of ['decision-model.mjs','system-pick-rules.mjs'])fs.copyFileSync(path.join(root,'src/core',name),path.join(dir,name));
+ for(const name of ['decision-model.mjs','system-pick-rules.mjs','decision-quote-receipt.js','quote-observation-view.js','a-share-calendar.js','refresh-cadence.js','market-evidence-quality.js'])fs.copyFileSync(path.join(root,'src/core',name),path.join(dir,name));
  const actual=await import(pathToFileURL(path.join(dir,'decision-model.mjs')));
  assert.ok(Object.keys(actual).length>1);assert.equal(actual.systemPickDay({},'20261210'),'2026-12-10');
 });
