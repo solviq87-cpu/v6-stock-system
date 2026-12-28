@@ -15,3 +15,19 @@ test('input watch covers original ordering, identity and nested provider receipt
  }
  assert.equal(watchQuoteBatch(null)(),false);
 });
+
+test('original expiry, batch clock and independent veto survive the instant to base transition',()=>{
+ const {baseQuoteEligibility,closePublicationWindow}=require('../src/core/quote-observation-view');
+ const day='2026-12-21';
+ for(const [time,check] of [['10:10:00',baseQuoteEligibility],['15:12:00',closePublicationWindow]]){
+  const now=Date.parse(day+'T'+time+'+08:00');
+  const row={code:'000001',price:10,quoteAt:now-16500,receivedAt:now-300,quoteSource:'tencent',
+    tradeDate:day,quoteMode:'public-live-unverified',priceBasis:'unadjusted',quoteFreshness:'stale',
+    quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false};
+  const accepts=x=>!!(check===baseQuoteEligibility?check(x,now,now-200).screeningEligible:check(x,now));
+  assert.ok(accepts({...row,firstKnownAt:now-200,validUntil:now}));
+  for(const bad of [{expiresAt:now-1},{firstKnownAt:now+1},{quality:{revoked:true}},{feed:{canNotify:false}},
+   {quality:{validUntil:now-1}},{feed:{firstKnownAt:now+1}}])assert.equal(accepts({...row,...bad}),false);
+  if(check===baseQuoteEligibility)assert.equal(accepts({...row,firstKnownAt:now-199}),false);
+ }
+});

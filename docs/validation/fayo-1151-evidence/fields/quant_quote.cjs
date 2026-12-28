@@ -85,6 +85,13 @@ function denied(key,r,cached=false){
   denied('during-score-'+i,await scan(patch,at,at+6)());
   n+=2;
  }
- console.log(JSON.stringify({isolated:true,controls:positive.length+1+2*windows.length,negative:n,affected:misses.length,keys:misses}));
+ for(const k of ['quality','feed']){
+  const receipt={canNotify:true};
+  const read=scan({[k]:receipt});
+  checkHit(await read());
+  receipt.revoked=true;
+  denied(k+'-revoked-in-cache',await read(at+1,false),true);n++;
+ }
+ console.log(JSON.stringify({isolated:true,controls:positive.length+3+2*windows.length,negative:n,affected:misses.length,keys:misses}));
  if(misses.length)process.exitCode=1;
 })().catch(error=>{console.error(error);process.exitCode=1;});

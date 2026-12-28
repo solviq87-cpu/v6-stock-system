@@ -15897,7 +15897,7 @@ async function quantPicksScan(opts = {}) {
   const mainline=S.mainline,limits=S.ztBySector,limitDay=S.ztDayProbed===true?S.ztDay:null;
   const session=marketDisplaySession(now);
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,quoteConstraints}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=opts.internal!==true&&session.trading&&marketWindow.continuousTradingWindowHint;
   // Each board ranks against the same dated all-market input. Invalidate a
@@ -15918,7 +15918,7 @@ async function quantPicksScan(opts = {}) {
     _quantPicksCache.barsVersion===barsVersion&&_quantPicksCache.barCount===barCount&&
     _quantPicksCache.mainline===mainline&&_quantPicksCache.limits===limits&&
     (_quantPicksCache.limitDay??null)===limitDay&&now>=_quantPicksCache.ts;
-  if (!force && cacheMatches && (opts.internal!==true||_quantPicksCache.internal) && (!archive||_quantPicksCache.archived) && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
+  if (!force && cacheMatches && _quantPicksCache.inputsCurrent?.() && now<=Date.now() && Date.now()<=_quantPicksCache.validUntil && (opts.internal!==true||_quantPicksCache.internal) && (!archive||_quantPicksCache.archived) && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
   // Multiple panel mounts may start while a slow disk scan is still reading.
   // Readers join its completion only. Recheck the full cache identity and TTL
   // before replying, never inherit write authority or start a second scan.
@@ -15941,13 +15941,20 @@ async function quantPicksScan(opts = {}) {
     const {aShareCalendarDate:quantDay,MAX_MARKET_INSTANT:quantMaxAt}=require('./src/core/a-share-calendar');
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
+    const inputsCurrent=require('./src/core/quote-batch-watch').watchQuoteBatch(universe);
+    const commitCurrent=()=>inputsCurrent()&&batchCurrent();
     const {reconcile,policyNames}=require('./src/server/exchange-roster');
     const listing=reconcile(roster,universe,rosterDay,sourceAt);
     const policyName=policyNames(roster,sourceAt);
     const {stocks,counts,day}=quantUniverse(universe,now,{publicationAt:sourceAt,live:session.trading,baseResearch,outside:listing?new Set(listing.outside):null});
     // Cross-sectional ranks depend on every admitted input, even non-winners.
-    if(session.trading){
-      for(const stock of stocks){
+    for(const stock of stocks){
+      const cutoff=quoteConstraints(stock).validUntil;
+      if(cutoff!=null){
+        validUntil=Math.min(validUntil,cutoff);
+        archiveUntil=Math.min(archiveUntil,cutoff);
+      }
+      if(session.trading){
         validUntil=Math.min(validUntil,stock.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
         archiveUntil=Math.min(archiveUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
       }
@@ -16181,7 +16188,7 @@ async function quantPicksScan(opts = {}) {
     const persist=archive&&Date.now()<=archiveUntil;
     const activate=()=>{
       if(persist&&Date.now()>archiveUntil)return false;
-      return staged?.size?commitScanScores(staged,batchCurrent):batchCurrent();
+      return staged?.size?commitScanScores(staged,commitCurrent):commitCurrent();
     };
     let matchPublication;
     if (board === 'all' && session.trading) {
@@ -16191,7 +16198,7 @@ async function quantPicksScan(opts = {}) {
         if(published.status==='withdrawn'||published.status==='superseded')return awaitingBatch();
         throw Error(published.error);
       }
-      if(!batchCurrent())return awaitingBatch();
+      if(!commitCurrent())return awaitingBatch();
       matchPublication={snapshotId:published.snapshotId,archiveStatus:published.archiveStatus,
         ...(published.matchArchiveChecksum?{matchArchiveChecksum:published.matchArchiveChecksum}:{})};
     }else if(!activate())return awaitingBatch();
@@ -16213,7 +16220,7 @@ async function quantPicksScan(opts = {}) {
         (uniq.length?'':' 本轮不能证明全市场零命中。')+
         (hotSectorsReady ? '' : ' ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是"没判"，不是"都不满足"。')
     };
-    _quantPicksCache = {ts:now,internal:opts.internal===true,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
+    _quantPicksCache = {inputsCurrent,ts:now,internal:opts.internal===true,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
       rosterVersion,day:session.day,live:session.trading,baseResearch,window:marketWindow.window,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:persist};
     if(persist&&Date.now()<=archiveUntil)rememberMarketScan('quant',board,_quantPicksCache.data);
     flight.success=true;
