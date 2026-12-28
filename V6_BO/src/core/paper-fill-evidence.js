@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {validateInputProvenance}=require('./paper-input-provenance');
+const {snapshotSourceConflict,declaredDelayedQuote}=require('./quote-observation-view');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const timestamp = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15;
@@ -43,18 +44,21 @@ function validateFillEvidence(value, expected = {}) {
 
 // A positive primary quote must not erase explicit negative evidence.
 // Validate the source before projecting the stable historical receipt format.
+const executionStatusFields = ['status','quoteStatus','feedStatus','evidenceStatus','quoteFreshness','freshness','quoteMissingReason'];
 function requireConsistentExecutionQuote(quote) {
-  const revoked = ['status','quoteStatus','evidenceStatus','quoteFreshness','freshness'].some(k =>
+  const revoked = executionStatusFields.some(k =>
     typeof quote?.[k] === 'string' &&
     /^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(quote[k].trim()));
-  if (!quote || revoked || ['atUpperLimit','atLowerLimit','stale','readOnlyBackup'].some(k =>
+  if (!quote || revoked || ['atUpperLimit','atLowerLimit','stale','readOnlyBackup','halt','isStale','isDelayed','delayed'].some(k =>
         Object.hasOwn(quote, k) && quote[k] !== false) ||
       (Object.hasOwn(quote, 'complete') && quote.complete !== true) ||
+      (quote.currentPrice != null && quote.currentPrice !== quote.price) ||
+      ['currentQuoteAt','sourceAt'].some(k => quote[k] != null && quote[k] !== (quote.quoteAt ?? quote.timestamp)) ||
       (quote.limitUpPrice != null && quote.limitUpPrice !== quote.upperLimit) ||
       (quote.limitDownPrice != null && quote.limitDownPrice !== quote.lowerLimit) ||
-      ['status','quoteStatus','evidenceStatus','quoteFreshness','freshness'].some(k =>
+      executionStatusFields.some(k =>
         typeof quote[k] === 'string' &&
-        /^(?:stale|future|unknown|suspended|halted|incomplete|missing|invalid)$/i.test(quote[k].trim()))) {
+        /^(?:stale|future|unknown|suspended|halted|halt|incomplete|missing|invalid|delay(?:ed)?)$/i.test(quote[k].trim()))) {
     const error = Error(revoked ? '成交报价证据来源、口径或原时点冲突' : '成交报价证据冲突、过期、不完整或触及交易限制');
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;
@@ -68,12 +72,16 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
       quote?.tradeDate!=null&&quote.tradeDate!==tradeDate)
     throw Error('成交报价证据与原报价证券或交易日不一致');
   requireConsistentExecutionQuote(quote);
-  // Preserve the separate offline manual/simulated modes. Never erase an
-  // explicitly disputed quote or an adjusted price by sealing a clean receipt.
-  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
+  // Offline imports may name the observation timestamp or provider differently.
+  // Check contradictions before sealing, without applying a live-only gate to
+  // manual research fills or changing the persisted receipt format.
+  const observation = {...quote,quoteAt:quote.quoteAt ?? quote.timestamp,
+    quoteSource:quote.quoteSource ?? quote.provider};
+  if(snapshotSourceConflict(observation)||declaredDelayedQuote(observation)||
+     ['sourceConflict','quoteSourceConflict','conflict',
+      'retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(quote,k)&&quote[k]!==false)||
      ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>quote?.[k]!=null)||
-     ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted')||
-     ['vendorQuoteAt','quoteTimestamp'].some(k=>quote?.[k]!=null&&quote[k]!== (quote?.quoteAt??quote?.timestamp)))
+     ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted'))
     throw Error('成交报价证据来源、口径或原时点冲突');
   // Only a new explicitly unadjusted A-share receipt claims this stock-cent
   // unit. Keep ETF/other identities and undeclared historical mathematics on
