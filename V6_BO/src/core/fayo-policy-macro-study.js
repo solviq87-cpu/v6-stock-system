@@ -1,4 +1,5 @@
 'use strict';
+const {newsEditionTime}=require('./news-edition-time');
 // Read-only research over existing private import receipts and news revisions.
 // A structured mapping is a declaration, not authenticated numeric extraction.
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -72,12 +73,10 @@ function receipt(row,news,cutoff,precise){
     news.ambiguous.has(JSON.stringify([e.source,e.eventId]))||news.latest.get(JSON.stringify([e.source,e.eventId]))?.eventHash!==row.newsRef||!at(e.receivedAt)||e.receivedAt>doc.recordedAt)return null;
  // A locally first-observed edition may already be a publisher revision.
  // Its original publication is not the time the revised text became known.
- const firstEdition=e.firstObservedEditionRevisedAt;
- if(Object.hasOwn(e,'firstObservedEditionRevisedAt')&&(e.kind!=='original'||!at(firstEdition)||firstEdition>e.receivedAt||at(e.publishedAt)&&firstEdition<e.publishedAt))return null;
- const published=e.kind==='original'?firstEdition??e.publishedAt:e.revisedAt;
- if(published!=null&&(!at(published)||published>e.receivedAt)||precise&&!at(published))return null;
+ const edition=newsEditionTime(e,doc.recordedAt);
+ if(!edition||precise&&!at(edition.editionAt))return null;
  return {newsRef:row.newsRef,archiveHash:row.archiveHash,source:e.source,url:e.url,bodyScope:e.bodyScope??null,
-  sourcePublishedAt:at(published)?published:null,originalPublishedAt:at(e.publishedAt)?e.publishedAt:null,sourceReceivedAt:e.receivedAt,
+  sourcePublishedAt:edition.editionAt,originalPublishedAt:edition.originalAt,sourceReceivedAt:e.receivedAt,
   newsRecordedAt:doc.recordedAt,recordedAt:row.recordedAt,sourceRevisionId:e.sourceRevisionId??null,securities:list(e.securities)};
 }
 function cleanRows(input,type,cutoff,history=false){

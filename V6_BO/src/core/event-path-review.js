@@ -1,4 +1,5 @@
 'use strict';
+const {newsEditionTime}=require('./news-edition-time');
 // Projection of the existing research journal's selected events/relations.
 // No publisher certification, source fetch, order or notification authority.
 const {createHash}=require('node:crypto');
@@ -19,9 +20,10 @@ const visibleIdentityCounts=(rows,at)=>{const counts=new Map();for(const r of ro
 // Imported text remains a declaration. A raw journal entry may only be used
 // when its actual archive reference and security association match the event.
 function eventText(e,archive){
- const row=archive.get(e.evidenceId),x=row?.evidence;
- if(x&&e.id===x.eventId+'|'+e.symbol&&row.sequence===e.revision&&row.recordedAt===e.recordedAt&&x.source===e.source&&x.kind!=='retracted'&&x.securities?.includes(e.symbol)&&x.url===e.sourceUrl&&x.title===e.title&&x.receivedAt===e.firstKnownAt&&(x.kind==='original'?x.publishedAt:x.revisedAt)===e.publishedAt){
-  return {...e,body:x.body,bodyScope:x.bodyScope};
+ const row=archive.get(e.evidenceId),x=row?.evidence,edition=newsEditionTime(x,row?.recordedAt);
+ if(x&&e.id===x.eventId+'|'+e.symbol&&row.sequence===e.revision&&row.recordedAt===e.recordedAt&&x.source===e.source&&x.kind!=='retracted'&&x.securities?.includes(e.symbol)&&x.url===e.sourceUrl&&x.title===e.title&&x.receivedAt===e.firstKnownAt&&
+    edition?.editionAt===e.publishedAt&&(!Object.hasOwn(e,'originalPublishedAt')||e.originalPublishedAt===edition.originalAt)){
+  return {...e,body:x.body,bodyScope:x.bodyScope,originalPublishedAt:edition.originalAt};
  }
  // An explicit archive hash must resolve to the exact journal event, not
  // authorize fallback to the caller's declared full body on mismatch.
@@ -89,7 +91,7 @@ function projectEventReview({events=[],relations=[],journalRows=[],account,asOf}
  for(const raw of eligible.slice(0,100)){
   const e=eventText(raw,archive),authority=issuerClue(e),holdingRelated=held&&code(e.symbol)?held.has(e.symbol):null;
   const group=['declared-body','provider-summary'].includes(e.bodyScope)&&str(e.title,1000)&&str(e.body,50000)?hash([e.bodyScope,e.title,e.body]):hash([e.source,e.id,e.revision]);
-  const row={event:ref(e),symbol:e.symbol??null,originalPublishedAt:e.originalPublishedAt??e.publishedAt,receivedAt:e.firstKnownAt,holdingRelated,authority,policy:policyPath(e,uniqueRelations),overseas:overseasPath(e,uniqueRelations),fund:fundContext(e,authority),industry:industryReview(e,uniqueRelations),catalyst:catalystReview(e,uniqueEvents),textBaseline:textBaseline(e),group};
+  const row={event:ref(e),symbol:e.symbol??null,originalPublishedAt:Object.hasOwn(e,'originalPublishedAt')?e.originalPublishedAt:e.publishedAt,publishedAt:e.publishedAt,receivedAt:e.firstKnownAt,holdingRelated,authority,policy:policyPath(e,uniqueRelations),overseas:overseasPath(e,uniqueRelations),fund:fundContext(e,authority),industry:industryReview(e,uniqueRelations),catalyst:catalystReview(e,uniqueEvents),textBaseline:textBaseline(e),group};
   rows.push(row);
   const g=groups.get(group)||{group,refs:[],symbols:new Set(),holdingRelated:null,authorityClue:false,latestRecordedAt:0};
   g.refs.push(row.event);if(code(row.symbol))g.symbols.add(row.symbol);if(holdingRelated===true)g.holdingRelated=true;else if(holdingRelated===false&&g.holdingRelated===null)g.holdingRelated=false;if(authority.status==='declared-issuer-document')g.authorityClue=true;g.latestRecordedAt=Math.max(g.latestRecordedAt,e.recordedAt);groups.set(group,g);

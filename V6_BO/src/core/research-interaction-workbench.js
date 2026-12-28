@@ -1,4 +1,5 @@
 'use strict';
+const {newsEditionTime}=require('./news-edition-time');
 // Read-only research projections of the existing private evidence stores.
 // Templates are the only writes, in a separate private research-settings
 // journal using the original append/CAS implementation. No account writer,
@@ -175,21 +176,21 @@ function marker(kind,ref,at,knownAt,source,detail,asOf){
 function newsMarkers(rows,symbol,asOf){
  const out=[];
  for(const row of rows){
-  const e=row.evidence;
-  if(!e)continue;
+  const e=row.evidence,edition=newsEditionTime(e,row.recordedAt);
+  if(!edition)continue;
   let host='';try{host=new URL(e.url).hostname;}catch{}
   // Source identity is evidence as supplied, not independent authentication.
-  const sourceStatus=e.kind==='retracted'?'撤稿':e.kind==='revised'?'修订':official.has(host)&&e.bodyScope==='declared-body'?'正式披露来源声明（未独立核实）':'原始记录（未独立核实）';
+  const sourceStatus=e.kind==='retracted'?'撤稿':e.kind==='revised'?'修订':edition.revisionAt!=null?'首次收录即为修订版（未独立核实）':official.has(host)&&e.bodyScope==='declared-body'?'正式披露来源声明（未独立核实）':'原始记录（未独立核实）';
   const associated=e.securities.includes(symbol),status=(row.current===false?'已被后续版本替代 · ':!associated?'证券关联已移除 · ':'')+sourceStatus;
-   const sourceAt=e.kind==='original'?e.publishedAt:e.revisedAt;
+   const sourceAt=edition.editionAt;
    const declared=time(sourceAt,e.receivedAt)&&time(e.receivedAt,row.recordedAt);
    const m=marker('news',row.eventHash,declared?sourceAt:row.recordedAt,row.recordedAt,e.source,{
     title:text(e.title,500),bodyExcerpt:text(e.body,1600),status,sourceEventId:e.eventId,sourceRevisionId:e.sourceRevisionId,
-     originalPublishedAt:e.publishedAt??null,receivedAt:e.receivedAt,revisedAt:e.revisedAt??null,bodyScope:e.bodyScope,
+     originalPublishedAt:edition.originalAt,receivedAt:e.receivedAt,revisedAt:edition.revisionAt,bodyScope:e.bodyScope,
      timeBasis:declared?'source-declared':'archive-receipt',
     url:e.url||null,associated,securities:e.securities,
     current:row.current===true,supportStatus:text(row.supportStatus)||'unknown',supersedes:e.supersedes||null,
-    eligibleForResearchSupport:row.current===true&&associated&&row.eligibleForResearchSupport===true,
+    eligibleForResearchSupport:declared&&e.kind!=='retracted'&&row.current===true&&associated&&row.eligibleForResearchSupport===true,
     ...(row.issuerBodyReview?.symbol===symbol&&row.issuerBodyReview.eventHash===row.eventHash&&
      row.issuerBodyReview.sourceRevisionId===e.sourceRevisionId&&row.issuerBodyReview.bodyHash===e.bodyHash&&
      row.issuerBodyReview.knownAt===row.recordedAt&&row.current===true&&associated?{issuerBodyReview:row.issuerBodyReview}:{}),
