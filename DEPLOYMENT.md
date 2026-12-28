@@ -1,5 +1,15 @@
 ## 2026-12-28 · #1151 原号交接
 
+### #1151 · 12 月 29 日开盘准备与跨日原档
+
+沿用 #168 的 MD14、MD15、FD182、FD191、FD200、FD209、FD229、R17。已核对并接入 [b4de0533 原交接](docs/validation/fayo-data-source-and-handoff-20261228.txt)、[原补丁](docs/validation/fayo-handoff-20261228.patch)和[原摘要](docs/validation/fayo-handoff-20261228.patch.sha256)。四个采集及测试文件的基线与 74d0eb913 逐字节一致，原部署说明只增一行。后续修正将上海时钟、名册预检余量和采集参数绑定至同一目标日。原始交易所名册仍按实际接收日核对。开盘字段须匹配当次原始回包、证券、市场、源端时间、接收时间及量价。
+
+[盘前核对](docs/validation/fayo-1151-evidence/market/calendar/20261229-preflight.json)保留沪深两份公告的网址、接收时刻和摘要。365 天逐日相符，12 月 29 日为计划开市日。实际开市仍须核查临时公告和现场时钟。上海时间 08:40 首查、09:02 复核，沿用同一私有目录、原锁、版本、失败重试和防重规则。实采入口为 `python3 -IB V6_BO/scripts/capture-opening-1228.py "$PRIVATE_WORK" --live --day 2026-12-29`，其中 `PRIVATE_WORK` 为仓库外本人独占的绝对路径。执行前先查已有任务、目标日、干净候选 SHA 和免费来源权限。缺许可时仅允许既有合法名册预检，保留拒绝记录，不得另开临时行情源补数。去掉 `--live` 仍可能触发预检请求。
+
+本次目录中腾讯、东方财富和新浪均待授权，BaoStock 仅限已有许可的私有研究。AllTick 免费档最多 5 只待验证，仅可作为局部补充。EasyTick 未取得可用回包。TickDB、DataBull、Futu、MiniQMT 等缺真实回包或合规零费用方案。未注册、付费或启用新源，未证明 22 只重点股或全市场时效。上海时间 09:14 截止盘前预检，09:15 至 09:25 仅保留竞价参考，09:25 至 09:30 核对开盘字段，09:30 至 09:45 沿用原连续盘核验。不能将归档重放当作当天实收。
+
+[上一版远端主回归](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52303485162)在 `74d0eb913` 通过 19813 项，无跳过。其余四个工作流也通过，[安装验收边界](docs/validation/fayo-1151-evidence/desktop/windows-74d0eb913.json)单列静默安装与可见首启。新一轮[19 个路径的核对记录](docs/validation/fayo-1151-evidence/ci/dual-version/review-31d5adaf8.json)和[复核结果](docs/validation/fayo-1151-evidence/ci/dual-version/validation-31d5adaf8.json)包含 #168 的短线、封板、异动、候选回执、跨日原档、学习原始输入和离线恢复。原 21 个旧联调失败在 74d0eb913 也可逐项复现，保留反例继续裁定。只核对已封存的来源，未认证全市场、实发、现场设备或生产运行。本轮记录不变更签收数，不合并、不部署。
+
 ### #1151 · 2026-12-28 · 跨版本复盘、盘中证据与模拟入账
 
 [上轮后台](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52298403581)在 `21a09a420` 通过 19756/19763 项。[浏览器](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52298403364)的空档样本缺少原回包字段。改用原读取器后，360 和 1440 宽均通过。原静态私密门禁、执行前报价核验和缺失证据拒绝保持有效。
