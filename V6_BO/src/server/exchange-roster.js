@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
-const {amountReadout,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
+const {positiveTradeVolume,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
@@ -11,6 +11,8 @@ const boards=new Set(['沪市主板','科创板','深市主板','创业板','北
 // digest and display payload remain unchanged. Never store per-row prices.
 const verifiedRosterHashes=new Map();
 const verifiedCapitals=new WeakMap();
+const verifiedBoards=new WeakMap();
+const boardExchange=new Map([['沪市主板','SSE'],['科创板','SSE'],['深市主板','SZSE'],['创业板','SZSE'],['北交所','BSE']]);
 const MAX_VERIFIED_ROSTER_HASHES=16;
 
 function readRoster(root,day){
@@ -98,7 +100,9 @@ function readRoster(root,day){
   const roster={day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256,identity};
   if(identity.verifiedMembership){
    Object.defineProperty(roster,'names',{value:new Map(members.map(([code,fields])=>[code,fields[1]]))});
-   Object.defineProperty(roster,'boards',{value:new Map(members.map(([code,fields])=>[code,fields[0]]))});
+   const boardMap=new Map(members.map(([code,fields])=>[code,fields[0]]));
+   Object.defineProperty(roster,'boards',{value:boardMap});
+   verifiedBoards.set(roster,{map:new Map(boardMap),day,sha256,receivedAt:roster.receivedAt});
   }
   const capital=verifiedRosterHashes.get(sha256);
   if(!simplified&&capital)verifiedCapitals.set(roster,capital);
@@ -205,7 +209,41 @@ function reconcile(roster,universe,day,cutoff){
 
 // Denominator is dated, non-conflicting identities, never requests. An
 // observation may be stale yet valid for checking its own dated units.
-function observeMeasurements(sources,row,q,batchAt,roster,base){
+function verifiedBoardCoverage(roster,batchAt){
+ // Join by replayed identity only. A ticker prefix, a later manifest or
+ // an externally supplied board label is not proof of exchange membership.
+ const frozen=verifiedBoards.get(roster);
+ if(!frozen||!roster.identity?.verifiedMembership||roster.changes?.status==='differences-pending'||
+    frozen.day!==roster.day||frozen.sha256!==roster.sha256||frozen.receivedAt!==roster.receivedAt||
+    frozen.receivedAt>batchAt||!Number.isSafeInteger(batchAt)||batchAt>8e15||dayAt(batchAt)!==frozen.day||
+    roster.codes.size!==frozen.map.size||roster.boards.size!==frozen.map.size)return null;
+ const counts=new Map([...boards].map(board=>[board,0]));
+ for(const [code,board] of frozen.map){
+  if(!roster.codes.has(code)||roster.boards.get(code)!==board)return null;
+  counts.set(board,counts.get(board)+1);
+ }
+ for(const [board,n] of counts)if(n!==roster.counts?.[board])return null;
+ const breakdowns=new Map();
+ return (summary,row,m)=>{
+  let group=breakdowns.get(summary);
+  if(!group){
+   group=new Map([...counts].map(([board,listed])=>[board,{board,listed,exchange:boardExchange.get(board),
+    dated:0,withVolume:0,zeroVolume:0,withAmount:0,withTurnover:0}]));
+   breakdowns.set(summary,group);
+   summary.boardCoverage={scope:'cn-a-share-observations',day:frozen.day,rosterSha256:frozen.sha256,
+    batchAt,rows:[...group.values()]};
+  }
+  const part=group.get(frozen.map.get(row.code));
+  part.dated++;
+  if(m.volumeShares==null)return;
+  part.withVolume++;
+  if(m.volumeShares===0){part.zeroVolume++;return;}
+  if(!(m.amountYuan>0)||m.amountRangeStatus==='review')return;
+  part.withAmount++;
+  if(m.turnover!=null)part.withTurnover++;
+ };
+}
+function observeMeasurements(sources,row,q,batchAt,roster,base,observeBoard){
  const provider=['tencent','eastmoney','sina','ths','ifind','itick'].includes(q.quoteSource)?q.quoteSource:'other';
  let summary=sources.get(provider);
  if(!summary){
@@ -222,8 +260,9 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
  if(q.receivedAt-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)summary.staleOnArrival++;
  else if(batchAt-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)summary.expiredWhileWaiting++;
  else summary.inWindowAtBatch++;
- const m=quoteMeasureFields(row);
- const {amountStatus}=amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod);
+ const m=require('../core/stock-measurements').quoteNumbers(row);
+ const {amountStatus}=m;
+ observeBoard?.(summary,row,m);
  if(m.volumeShares!=null)summary.volumeUnits[m.volumeUnit]=(summary.volumeUnits[m.volumeUnit]||0)+1;
  if(m.volumeShares===0)summary.zeroVolume.push({code:row.code,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
   zeroAmount:amountStatus==='reported'&&m.amount===0,
@@ -244,6 +283,13 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
  field('turnover',row.turnover,m.turnoverStatus==='conflict'?'conflict':m.turnoverStatus==='estimated'?'estimated':
    row.turnover!=null&&quoteTurnoverPercent(row)===null?'invalid':null);
  field('pct',row.pct);
+ field('price',row.price);
+ field('floatCap',row.floatCap,m.floatCapStatus==='conflict'?'conflict':m.floatCapStatus==='estimated'?'estimated':
+   row.floatCap!=null&&m.floatCap==null?'invalid':null);
+ field('mktcap',row.mktcap,row.mktcapConflict===true||row.mktcapStatus==='conflict'?'conflict':
+   row.mktcapStatus==='estimate'||row.mktcapStatus==='estimated'?'estimated':
+   row.mktcap!=null&&(m.mktcap==null||row.mktcapUnit!=null&&row.mktcapUnit!=='CNY'||
+     row.mktcapStatus!=null&&row.mktcapStatus!=='reported')?'invalid':null);
  // A field's presence, original clock and permission to use it for
  // screening are different facts. Never promote these counts to signals.
  if(summary.closeWindow){
@@ -255,21 +301,33 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
     q.receivedAt-q.quoteAt>BASE_QUOTE_MAX_AGE_MS?'staleOnArrival':'expiredWhileWaiting']++;
  }
  const details=summary.screeningFields??={};
+ const attribution=summary.screeningAttribution??={};
  const flow=base.screeningEligible&&row.mainInflow!=null&&baseMainFlowAtTick(row,batchAt);
  for(const [key,sourceField] of [['speed','f22'],['fiveMinuteChangePct','f11'],['volumeRatio','f10'],
    ['mainInflow','f62'],['mainPct','f184']]){
-  const counts=details[key]??={missing:0,invalid:0,unverified:0,notEligible:0,zero:0,present:0};
+  const counts=details[key]??={missing:0,noVerifiedField:0,invalid:0,unverified:0,notEligible:0,zero:0,present:0};
+  const origin=attribution[key]??={native:0,supplemented:0};
   if(row.fieldIssues?.[sourceField]||row[key]!=null&&(!Number.isFinite(row[key])||
      key==='volumeRatio'&&row[key]<0||key==='mainPct'&&Math.abs(row[key])>100)){
    counts.invalid++;continue;
   }
-  if(row[key]==null){counts.missing++;continue;}
+  if(row[key]==null){
+   if(key==='speed'&&row.speedStatus==='no-verified-field')counts.noVerifiedField++;
+   else counts.missing++;
+   continue;
+  }
   if(!base.screeningEligible){counts.notEligible++;continue;}
   const valid=key==='mainInflow'?flow:key==='mainPct'?flow||observedPercentOnly(row,batchAt,'base-analysis')!==null:
     providerQuoteEvidence(row,key,batchAt,BASE_QUOTE_MAX_AGE_MS);
   counts[!valid?'unverified':row[key]===0?'zero':'present']++;
+  // The supported f-fields all originate at Eastmoney. A supplement
+  // never becomes a native observation of the carrier price provider.
+  if(valid)origin[valid.supplemented||row.quoteSource!=='eastmoney'?'supplemented':'native']++;
  }
  observeExchangeClose(roster,summary,row,m,batchAt);
+ // Legacy breadth consumes the sign alone. Retain that path without
+ // counting a declared estimate, conflict, or a contradictory unit.
+ return positiveTradeVolume(row,m);
 }
 // Count only a dated, actually acquired batch. The archive can arrive after
 // the batch for a retrospective display; a frozen scan uses reconcile's cutoff.
@@ -283,7 +341,7 @@ function quoteCounts(roster,rows,batchAt){
  const absentCodes=[...roster.codes].filter(code=>!byCode.has(code)).sort();
  const totals={matched:byCode.size,absent:absentCodes.length,conflict:0,unknown:0,priorDay:0,dated:0,
   rising:0,falling:0,flat:0,changeUnknown:0};
- const times=[],sources=new Map(),baseTimes=[];
+ const times=[],sources=new Map(),baseTimes=[],observeBoard=verifiedBoardCoverage(roster,batchAt);
  for(const [code,row] of byCode){
   const q=quoteObservationView(row,batchAt);
   if(conflicts.has(code)||q.missingReason==='conflicting-quote-evidence'){totals.conflict++;continue;}
@@ -294,8 +352,8 @@ function quoteCounts(roster,rows,batchAt){
   totals.dated++;times.push(q.quoteAt);
   const base=baseQuoteEligibility(row,batchAt);
   if(base.eligible||base.missingReason==='base-window-expired')baseTimes.push(q.quoteAt);
-  observeMeasurements(sources,row,q,batchAt,roster,base);
-  if(!Number.isFinite(row.pct)||!Number.isFinite(row.volume)||!(row.volume>0)||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
+  const traded=observeMeasurements(sources,row,q,batchAt,roster,base,observeBoard);
+  if(!Number.isFinite(row.pct)||!traded||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
  return {totals,absentCodes,baseTimes:baseTimes.sort((a,b)=>a-b),times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};

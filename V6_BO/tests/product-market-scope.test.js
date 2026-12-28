@@ -268,6 +268,32 @@ t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,
  assert(roster.boards instanceof Map);assert.deepEqual([...roster.boards],[
   ['000586','深市主板'],['300001','创业板'],['600000','沪市主板'],['688001','科创板'],['920001','北交所']]);
  assert(!Object.keys(roster).includes('boards'));assert(!JSON.stringify(roster).includes('floatShares'));
+ // MD02 uses only the existing, locally replayed miniature exchange archive.
+ const observedAt=Date.parse(day+'T10:30:00+08:00');
+ const rowsByBoard=[...roster.codes].map(code=>row(code,{quoteAt:observedAt,receivedAt:observedAt,
+  priceBasis:'unadjusted',quoteSource:code==='000586'?'tencent':'eastmoney',volumeUnit:'shares',amount:1000,
+  amountUnit:'CNY',amountMethod:'reported',...(code==='920001'?{volume:0,amount:0,turnover:0}:{})}));
+ const bySource=quoteCounts(roster,rowsByBoard,observedAt).measurements;
+ assert.equal(bySource.length,2);
+ for(const g of bySource){
+  const c=g.boardCoverage;
+  assert.equal(c.rosterSha256,roster.sha256);
+  assert.equal(c.scope,'cn-a-share-observations');
+  assert.equal(c.rows.length,5);
+  assert.equal(c.rows.reduce((n,b)=>n+b.listed,0),5);
+  assert.equal(c.rows.reduce((n,b)=>n+b.dated,0),g.dated);
+  assert.equal(c.rows.filter(b=>b.exchange==='SSE').length,2);
+  assert.equal(c.rows.filter(b=>b.exchange==='SZSE').length,2);
+  const b=c.rows.find(b=>b.exchange==='BSE');
+  assert.equal(b.zeroVolume,g.provider==='eastmoney'?1:0);
+  assert.equal(b.withTurnover,0);
+  assert.equal(g.provider==='eastmoney'?3:1,c.rows.reduce((n,b)=>n+b.withTurnover,0));
+  assert.equal(JSON.stringify(c).includes('000586'),false);
+ }
+ const altered=roster.boards.get('000586');
+ roster.boards.set('000586','沪市主板');
+ assert.equal(quoteCounts(roster,rowsByBoard,observedAt).measurements[0].boardCoverage,undefined);
+ roster.boards.set('000586',altered);
  const {exchangeTurnover}=require('../src/server/exchange-roster');
  const end=Date.parse(day+'T15:15:00+08:00');
  const m={tradeDate:day,code:'000586',availableAt:end,checkedAt:end,scope:'market-close',source:'tencent',

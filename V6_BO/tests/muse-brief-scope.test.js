@@ -1615,3 +1615,34 @@ test('MD15 survey and quote detail agree on request, gap, recovery and unverifie
   assert.doesNotMatch(batchCoverage(a,day),/备源补回/);
  }
 });
+
+test('MD02 source details distinguish board observations, missing fields, explicit lack of verified fields and zero',()=>{
+ const day='2026-12-18',at=Date.parse(day+'T10:00:00+08:00');
+ const byBoard={'沪市主板':5,'科创板':3,'深市主板':6,'创业板':4,'北交所':2};
+ const sha256='c'.repeat(64);
+ const boardCoverage={scope:'cn-a-share-observations',day,batchAt:at,rosterSha256:sha256,
+  rows:Object.entries(byBoard).map(([board,listed],i)=>({board,listed,exchange:['SSE','SSE','SZSE','SZSE','BSE'][i],
+   dated:1,withVolume:1,zeroVolume:0,withAmount:1,withTurnover:1}))};
+ const source={provider:'tencent',dated:5,earliest:at,latest:at,fields:{},boardCoverage,
+   screeningFields:{speed:{present:0,zero:1,missing:1,noVerifiedField:3,invalid:0,unverified:0,notEligible:0}},
+   screeningAttribution:{speed:{native:0,supplemented:1}}};
+ const quotes={batchAt:at,evaluatedAt:at+2000,dated:5,measurements:[source]};
+ const listing={day,receivedAt:at,sha256,listed:20,byBoard,identity:{verifiedMembership:true},quotes};
+ const read=()=>rosterReadout({exchangeListing:listing,marketClock:{day}}).measurements();
+ const html=read();
+ assert.match(html,/沪深北 A 股 · 按板块核对/);
+ matchReceipt(html,'同日报价 / 板块名册','1 / 5');
+ assert.match(html,/来源涨速 · 初筛可核 1 \/ 5/);
+ matchReceipt(html,'来源原报','0');
+ matchReceipt(html,'同刻另笔补入（东财）','1');
+ matchReceipt(html,'当前接口无已核字段','3');
+ matchReceipt(html,'其中零值','1');
+ for(const change of [b=>b.rows[0].dated=2,b=>b.rows[0].board='北交所',b=>b.rows[0].exchange='SZSE',
+  b=>b.rows[0].withVolume=0,b=>b.rows[0].withAmount=-1,b=>b.batchAt=at-1,b=>b.rosterSha256='e'.repeat(64)]){
+  const b=structuredClone(boardCoverage);change(b);source.boardCoverage=b;
+  assert.doesNotMatch(read(),/同日报价 \/ 板块名册/);
+  assert.match(read(),/来源与交易所名册未能逐项核对/);
+ }
+ source.screeningAttribution.speed.native=1;
+ assert.doesNotMatch(read(),/来源涨速 · 初筛可核/);
+});

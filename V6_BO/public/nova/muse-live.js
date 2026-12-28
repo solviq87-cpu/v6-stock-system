@@ -1561,13 +1561,47 @@ function comparisonCard(){
 function sourceMeasurements(){
  const listing=displayRoster(),q=rosterQuotes(listing);
  if(!Array.isArray(q?.measurements)||!q.measurements.length)return '';
- const labels={preClose:'前收',open:'开盘',high:'最高',low:'最低',volumeShares:'成交量（股）',amountYuan:'成交额（元）',turnover:'换手率',pct:'涨跌幅'};
+ const labels={price:'最新价',preClose:'前收',open:'开盘',high:'最高',low:'最低',volumeShares:'成交量（股）',amountYuan:'成交额（元）',turnover:'换手率',pct:'涨跌幅',floatCap:'流通市值（元）',mktcap:'总市值（元）'};
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const venues={'沪市主板':'SSE','科创板':'SSE','深市主板':'SZSE','创业板':'SZSE','北交所':'BSE'};
+ const boardNames=Object.keys(venues);
+ const verified=listing.identity?.verifiedMembership===true&&listing.receivedAt<=q.batchAt&&
+  /^[a-f0-9]{64}$/.test(listing.sha256)&&count(q.dated)&&q.dated<=listing.listed&&
+  boardNames.every(b=>count(listing.byBoard?.[b]))&&boardNames.reduce((n,b)=>n+listing.byBoard[b],0)===listing.listed&&
+  q.measurements.every(r=>count(r?.dated)&&typeof r.provider==='string'&&r.provider.trim())&&
+  new Set(q.measurements.map(r=>r.provider)).size===q.measurements.length&&
+  q.measurements.reduce((n,r)=>n+r.dated,0)===q.dated&&q.measurements.every(r=>{
+   const c=r.boardCoverage;
+   return c?.scope==='cn-a-share-observations'&&c.rosterSha256===listing.sha256&&c.day===listing.day&&c.batchAt===q.batchAt&&
+    Array.isArray(c.rows)&&c.rows.length===boardNames.length&&new Set(c.rows.map(b=>b?.board)).size===boardNames.length&&
+    c.rows.every(b=>b&&boardNames.includes(b.board)&&b.exchange===venues[b.board]&&b.listed===listing.byBoard[b.board]&&
+      [b.dated,b.withVolume,b.zeroVolume,b.withAmount,b.withTurnover].every(count)&&b.dated<=b.listed&&
+      b.withVolume<=b.dated&&b.zeroVolume<=b.withVolume&&b.withAmount<=b.withVolume-b.zeroVolume&&b.withTurnover<=b.withAmount)&&
+    c.rows.reduce((n,b)=>n+b.dated,0)===r.dated;
+  })&&boardNames.every(b=>q.measurements.reduce((n,r)=>n+r.boardCoverage.rows.find(x=>x.board===b).dated,0)<=listing.byBoard[b]);
+ const markets=r=>verified?'<details data-venue-coverage><summary>沪深北 A 股 · 按板块核对</summary>'+
+  '<p>同日唯一报价以各板块完整名册为分母。来源分工不同，未见报价不等于该源不支持，也不能推断行情授权。金额只计有成交且报送金额未与当笔高低价矛盾的记录。</p>'+
+  r.boardCoverage.rows.map(b=>'<h4>'+b.board+'</h4>'+kv([['同日报价 / 板块名册',num(b.dated)+' / '+num(b.listed)],
+   ['同股量价齐备',num(b.withVolume)],['其中成交量为零',num(b.zeroVolume)],
+   ['其中有成交及金额',num(b.withAmount)],['其中有报送换手率',num(b.withTurnover)]])).join('')+'</details>':
+  r.boardCoverage?'<p>来源与交易所名册未能逐项核对。</p>':'';
+ const inputs=r=>Object.entries({speed:'来源涨速',volumeRatio:'供应商量比',fiveMinuteChangePct:'五分钟涨跌幅',
+  mainInflow:'主力净额估算',mainPct:'主力净占比估算'}).map(([key,label])=>{
+   const f=r.screeningFields?.[key],a=r.screeningAttribution?.[key];
+   if(!f||!a||![f.present,f.zero,f.missing,f.noVerifiedField,f.invalid,f.unverified,f.notEligible,a.native,a.supplemented].every(count)||
+     f.present+f.zero+f.missing+f.noVerifiedField+f.invalid+f.unverified+f.notEligible!==r.dated||
+     a.native+a.supplemented!==f.present+f.zero)return '';
+   return '<details data-screening-field="'+key+'"><summary>'+label+' · 初筛可核 '+num(f.present+f.zero)+' / '+num(r.dated)+'</summary>'+
+    kv([['来源原报',num(a.native)],['同刻另笔补入（东财）',num(a.supplemented)],['其中零值',num(f.zero)],
+      ['当前接口无已核字段',num(f.noVerifiedField)],['未提供',num(f.missing)],['值无效',num(f.invalid)],
+      ['来源或时点未核',num(f.unverified)],['本批不符合初筛用途',num(f.notEligible)]])+'</details>';
+  }).join('');
  return '<details class="card span12" id="sourceCoverage"><summary>同日行情 · 按来源核对字段与过期原因</summary>'+
    '<p class="hint">按原批次同日唯一代码统计。列出非零与零值，排除估算金额；单一来源未报冲突不能证明独立校验通过。</p>'+
    q.measurements.map(r=>'<h3>'+text(r.provider)+' · '+num(r.dated)+' 只</h3>'+
    '<p>来源时点 '+stamp(r.earliest)+' 至 '+stamp(r.latest)+' · 采集结束 '+stamp(q.batchAt)+'</p>'+
    '<p>有效成交量原始单位 · '+(Object.entries(r.volumeUnits||{}).map(([unit,count])=>text(({lots:'手（每手 100 股）',shares:'股',share:'股'})[unit]||unit)+' '+num(count)+' 只').join(' · ')||'未取得')+'</p>'+
-   exchangeTurnoverSummary(r,q,listing.day,{kv,num,stamp,text})+
+   markets(r)+inputs(r)+exchangeTurnoverSummary(r,q,listing.day,{kv,num,stamp,text})+
    '<details><summary>旧版 15 秒时差诊断 · 不计基础失败</summary>'+kv([['到达时已过期',num(r.staleOnArrival)],['等待期间过期',num(r.expiredWhileWaiting)],['原批次时间窗内',num(r.inWindowAtBatch)]])+'</details>'+
    (r.zeroVolume?.length?'<details id="zero-'+text(r.provider)+'"><summary>来源报零成交量 · '+num(r.zeroVolume.length)+' 只</summary><p>不计入涨跌平，缺少公告不能推断停牌。点代码查看个股最新可查记录，注意核对时点。</p>'+
     r.zeroVolume.filter(x=>valid(x.code)).map(x=>'<div><button class="btn text" data-observed="'+x.code+'" onclick="openStock(this.dataset.observed)">'+x.code+'</button> · 来源 '+stamp(x.quoteAt)+' · 接收 '+stamp(x.receivedAt)+(x.zeroAmount?' · 成交额 0 元':'')+(x.invalidPrices?.length?' · 无效价格 '+x.invalidPrices.map(k=>text(labels[k])).join('、'):'')+'</div>').join('')+'</details>':'')+

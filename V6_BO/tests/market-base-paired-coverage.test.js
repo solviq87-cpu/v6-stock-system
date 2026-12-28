@@ -152,3 +152,72 @@ test('C03 live six-rule snapshots retain valid independent fields and clear disp
   assert.equal(q.volumeStats.liveVolumeRatio,2);
  }
 });
+
+test('MD02 invalid trading quantities cannot enter breadth, unknown metadata never supplies a board',()=>{
+ const rows=[{}, {volumeStatus:'estimated'},{volumeStatus:'conflict'},{volumeConflict:true},{volumeUnit:'USD'},
+   {volume:0},{volumeUnit:undefined}].map((p,i)=>quote(i,p));
+ const r=roster(rows);
+ const {totals,measurements:[m]}=quoteCounts(r,rows,at);
+ assert.equal(totals.rising,2);
+ assert.equal(totals.changeUnknown,5);
+ assert.equal(m.fields.floatCap.present,7);
+ assert.equal(m.fields.mktcap.missing,7);
+ assert.equal(m.fields.mktcap.zero,0);
+ assert.equal(m.boardCoverage,undefined);
+ const unverified={...r,identity:{verifiedMembership:true},boards:new Map(rows.map(q=>[q.code,'沪市主板']))};
+ assert.equal(quoteCounts(unverified,rows,at).measurements[0].boardCoverage,undefined);
+});
+
+test('MD02 missing adapter fields stay distinct from a true zero and an attributed same-tick supplement',()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const tx=quote(1,{quoteSource:'tencent',speed:null,speedStatus:'no-verified-field'});
+ const supplemented=supplementQuoteFields(tx,quote(1,{speed:0}),at,'base-analysis');
+ const rows=[supplemented,{...tx,code:'600002'},{...tx,code:'600003',speedStatus:undefined},
+    quote(4,{speed:0,mktcap:29e8,floatCap:20e8}),quote(5,{speed:1,mktcap:500e8,floatCapUnit:'USD'})];
+ const fields=Object.fromEntries(quoteCounts(roster(rows),rows,at).measurements.map(g=>[g.provider,g]));
+ assert.equal(fields.tencent.screeningFields.speed.noVerifiedField,1);
+ assert.equal(fields.tencent.screeningFields.speed.missing,1);
+ assert.equal(fields.tencent.screeningFields.speed.zero,1);
+ assert.equal(fields.tencent.screeningAttribution.speed.supplemented,1);
+ assert.equal(fields.tencent.screeningAttribution.speed.native,0);
+ assert.equal(fields.eastmoney.screeningAttribution.speed.native,2);
+ assert.equal(fields.eastmoney.fields.mktcap.present,2);
+ assert.equal(fields.eastmoney.fields.floatCap.invalid,1);
+ for(const g of Object.values(fields)){
+  for(const f of Object.values(g.screeningFields))assert.equal(Object.values(f).reduce((a,b)=>a+b),g.dated);
+ }
+});
+
+test('MD02 current breadth counts, amount and lot denominators retain independent evidence',()=>{
+ const {currentMarketRows,turnoverSample}=require('../src/core/market-breadth');
+ const rows=[{}, {volumeStatus:'estimated'},{volumeConflict:true},{volumeUnit:'USD'},
+   {volume:0,amount:0},{volumeUnit:undefined},{floatCapStatus:'conflict'},{amountStatus:'estimated'},
+   {amountConflict:true},{amountMethod:'market-cap-times-turnover-estimate'}]
+   .map((p,i)=>quote(i,{canTrade:true,canNotify:true,...p}));
+ const current=currentMarketRows(rows,at);
+ assert.equal(current.quality.observed,6);
+ assert.equal(current.quality.capitalObserved,5);
+ assert.equal(current.quality.excluded.untraded,4);
+ const {totals}=quoteCounts(roster(rows),rows,at);
+ assert.equal(totals.rising,current.quality.observed);
+ const fields=turnoverSample(current.rows);
+ assert.deepEqual(fields,{amountBasis:'explicit',amountCount:3,amountCny:9e8,volumeCount:5,volumeLots:1500000});
+ const stale=turnoverSample([quote(1,{volumeStatus:'estimated'}),quote(2,{volumeConflict:true})]);
+ assert.equal(stale.volumeLots,null);
+ assert.equal(stale.amountCount,2);
+});
+
+test('MD02 a conserved overall total cannot certify incorrect board denominators',()=>{
+ const {currentMarketRows}=require('../src/core/market-breadth');
+ const rows=[1,2,3].map(i=>quote(i,{canTrade:true,canNotify:true}));
+ const r=roster(rows);
+ Object.assign(r,{identity:{verifiedMembership:true},boards:new Map(rows.map((q,i)=>[q.code,i===0?'A':'B'])),counts:{A:1,B:2}});
+ const acquisition={captureSession:{status:'continuous'},canTrade:false,canNotify:false,fullMarketCertified:false,
+  snapshotVersion:version,stockSnapshotAt:at,startedAt:at,publishedAt:at,rosterSha256:r.sha256,
+  listings:{day,receivedAt:r.receivedAt,expected:3,covered:3,missing:0}};
+ const read=()=>currentMarketRows(rows,at,{acquisition,roster:r,snapshotVersion:version,stockSnapshotAt:at}).quality;
+ assert.equal(read().decisionEligible,true);
+ r.counts={A:2,B:1};
+ assert.equal(read().decisionEligible,false);
+ assert.equal(read().decisionMissingReason,'roster-board-coverage-invalid');
+});

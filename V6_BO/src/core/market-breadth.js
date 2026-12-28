@@ -16,7 +16,7 @@ const conflict=x=>['sourceConflict','quoteSourceConflict','conflict','retracted'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
  ['evidenceStatus','quoteStatus'].some(k=>typeof x?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(x[k].trim()));
 const identityFields=['code','symbol','pctChange','amount','limitUp','limitDown','vendorQuoteAt','source','provider','latestPrice','volumeLots'];
-const {negativeQuoteDeclaration,declaredDelayedQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {positiveTradeVolume,quoteMeasureFields,amountReadout,quoteFloatCapCny,negativeQuoteDeclaration,declaredDelayedQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {researchInstant}=require('./observed-market-timing');
 const disqualified=row=>negativeQuoteDeclaration(row)||declaredDelayedQuote(row);
 function qualifyDecisionBreadth(snapshot,minCoverage,asOf){
@@ -243,8 +243,13 @@ function currentMarketUniverse(scope,now){
   if(!board||!Number.isSafeInteger(count)||count<1)return invalid('roster-board-coverage-invalid',minCoverage);
   expected+=count;
  }
+ const members=new Map();
+ for(const [code,board] of roster.boards){
+  if(!roster.codes.has(code)||!Object.hasOwn(counts,board))return invalid('roster-board-coverage-invalid',minCoverage);
+  members.set(board,(members.get(board)||0)+1);
+ }
  const boardMapExact=roster.boards.size===roster.codes.size&&
-  [...roster.boards].every(([code,board])=>roster.codes.has(code)&&Object.hasOwn(counts,board));
+  Object.entries(counts).every(([board,n])=>members.get(board)===n);
  if(expected!==roster.codes.size||!boardMapExact)return invalid('roster-board-coverage-invalid',minCoverage);
  return {valid:true,reason:null,minCoverage,roster,acquisition:a};
 }
@@ -265,7 +270,7 @@ function currentMarketRows(input,now=Date.now(),scope=null){
   if(group.length!==1)reason='duplicate';
   else if(row.symbol!=null&&row.symbol!==row.code||row.securityType!=null&&!['stock','a-share','A股'].includes(row.securityType))reason='identity';
   else if(typeof row.pct!=='number'||!Number.isFinite(row.pct)||row.pct < -100)reason='invalidChange';
-  else if(row.suspended===true||row.halt===true||row.tradable===false||!(typeof row.volume==='number'&&Number.isFinite(row.volume)&&row.volume>0))reason='untraded';
+  else if(row.suspended===true||row.halt===true||row.tradable===false||!positiveTradeVolume(row))reason='untraded';
   else{
    const q=quoteUseEligibility(row,now);
    if(q.quoteStatus==='stale')reason='stale';
@@ -293,7 +298,7 @@ function currentMarketRows(input,now=Date.now(),scope=null){
    if(!eligible)boardCoverageEligible=false;
   }
  }
- const capitalObserved=rows.filter(row=>Number.isFinite(row.floatCap)&&row.floatCap>0).length;
+ const capitalObserved=rows.filter(row=>quoteFloatCapCny(row)>0).length;
  const originalQualityGate=rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0&&!outsideUniverseRows;
  const overallCoverageEligible=universe.valid&&coverage>=universe.minCoverage;
  const decisionEligible=originalQualityGate&&overallCoverageEligible&&boardCoverageEligible;
@@ -315,15 +320,17 @@ function turnoverSample(rows){
  let amountCny=0,amountCount=0,volumeLots=0,volumeCount=0;
  let hasLegacyAmount=false,hasExplicitAmount=false;
  for(const r of rows){
-  const legacyAmount=r.amountUnit==null&&r.amountMethod==null;
-  const explicitAmount=r.amountUnit==='CNY'&&r.amountMethod==='reported';
+  const m=quoteMeasureFields(r);
+  const legacyAmount=r.amountUnit==null&&r.amountMethod==null&&!m.amountStatus&&
+   (m.volumeShares==null||(m.volumeShares===0)===(r.amount===0));
+  const explicitAmount=amountReadout(r,m.volumeShares,m.amountUnit,m.amountMethod).amountStatus==='reported';
   if(Number.isFinite(r.amount)&&r.amount>=0&&(legacyAmount||explicitAmount)){
    amountCny+=r.amount;amountCount++;
    if(legacyAmount)hasLegacyAmount=true;
    if(explicitAmount)hasExplicitAmount=true;
   }
-  if(Number.isFinite(r.volume)&&r.volume>=0&&['lots','shares','share'].includes(r.volumeUnit)){
-   volumeLots+=r.volumeUnit==='lots'?r.volume:r.volume/100;volumeCount++;
+  if(Number.isSafeInteger(m.volumeShares)&&['lots','shares','share'].includes(m.volumeUnit)){
+   volumeLots+=m.volumeShares/100;volumeCount++;
   }
  }
  const amountBasis=!amountCount?null:hasLegacyAmount&&hasExplicitAmount?'mixed':
