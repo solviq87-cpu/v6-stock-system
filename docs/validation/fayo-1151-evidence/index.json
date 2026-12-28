@@ -3641,6 +3641,22 @@
         "bash docs/validation/fayo-1151-evidence/ths-history/related.sh",
         "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
         "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "行情来源及真实数据质量",
+          "原条件定位": "最终报告14项",
+          "修复提交": null,
+          "验证对象": "283cd41f69e2bf00d12bef27d586a6efd2496b87",
+          "实测": "15:41:50 北京时间仅一次公开 SDK 匿名登录尝试，原传输限制开启。BaoStock 返回本地网络接收错误 10002007，未获登录，日历查询 0，个股 0，全量轮转 0。connectedAt 是 socket.connect 尝试时间，非连接成功。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/market/calendar/check.json",
+            "docs/validation/fayo-1151-evidence/market/calendar/read.py"
+          ],
+          "仍缺条件": "需匿名研究接口在原网络策略下可用。这项不提供实时授权或免费计数证明，不改变全市场与重点股原验收条件。",
+          "适用范围": "合法私有研究预检，未启用任何实时行情采集。",
+          "复核": []
+        }
       ]
     },
     "REPORT04": {
@@ -3880,6 +3896,20 @@
             "python3 -B docs/validation/fayo-1151-evidence/ths-history/coverage.py \"$FINANCIAL_API_REPO\"",
             "export REVIEW_ROOT=\"$PWD/V6_BO\" && cd docs/validation/fayo-1151-evidence/ths-history/review && for name in dispatch-boundary queue owner refusal tickets; do bash run.sh \"$name.cjs\" || exit 1; done"
           ]
+        },
+        {
+          "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "283cd41f69e2bf00d12bef27d586a6efd2496b87",
+          "实测": "15:41:50 北京时间仅一次公开 SDK 匿名登录尝试，原传输限制开启。BaoStock 返回本地网络接收错误 10002007，未获登录，日历查询 0，个股 0，全量轮转 0。connectedAt 是 socket.connect 尝试时间，非连接成功。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/market/calendar/check.json",
+            "docs/validation/fayo-1151-evidence/market/calendar/read.py"
+          ],
+          "仍缺条件": "需匿名研究接口在原网络策略下可用。这项不提供实时授权或免费计数证明，不改变全市场与重点股原验收条件。",
+          "适用范围": "合法私有研究预检，未启用任何实时行情采集。",
+          "复核": []
         }
       ]
     },
@@ -5430,6 +5460,30 @@
           ],
           "仍缺条件": "本地修复待远端同树验证。44 个旧合同涉及诊断和信号、历史服务字节、SO-01、S3-K3 双角色恢复与日 K 字节。",
           "适用范围": "含首失败原日志块 SHA256、行号、测试名和冻结对照，按原名归并。Windows 静默回执不替代可见首启。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js"
+          ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "bf7ed3ba9415bbbb6f021a4be6baf0a836a69376",
+          "验证对象": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+          "实测": "远端完整后台 TAP 19450/19494，44 项失败、0 跳过。按文件和题目与 7b30a02a 的 44 项完全相同。重点扫描单独执行的 15 个失败清除。含 WB129 187/204、原冻结 48/64。Windows 构建与静默安装通过。浏览器结论 cancelled，检出用时 20 分 38 秒，git fetch 占 1236 秒，留下 67 个浏览器日志文件，无完整结果。实际步骤见原作业。未按先前通过轮次补数。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/manifest.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/windows-check.json",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52245397190",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52245397269",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52245397321",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52245392470",
+            "docs/validation/fayo-1151-evidence/ci/476bc0ae/browser-steps.json"
+          ],
+          "仍缺条件": "原诊断 456→460、摘要、信号、历史服务、SO-01、S3-K3 及日 K 的原门禁仍保留。",
+          "适用范围": "同一树，动作回执与官方 SHA256 对照。按原号继承已签范围。",
           "复核": [
             "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js"
           ]
