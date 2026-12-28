@@ -11,6 +11,7 @@ const base = '2b9e069e71df9ab99d6e3fa38ac9049999db8186';
 const git = (cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
 const expected = [
   'src/core/adaptive-market-lab.js','src/core/data-kind-paired-evidence.js',
+  'src/core/factor-shadow-evolution.js','src/core/strategy-family-menu.cjs',
   'src/core/research-validation-suite.js','src/core/taskbook-real-verification-runtime.cjs',
   'src/core/total-taskbook-closure-runtime.cjs','src/core/wb129-learning-ledger.cjs',
   'src/core/wb129-research-evidence.cjs','src/strategy/cost-stress.js',
@@ -48,10 +49,10 @@ assert.deepEqual(a.s,b.s);
 assert.deepEqual(a.lists,b.lists);
 assert.deepEqual(a.lists,[16,26,24,25]);
 assert.equal(a.m.fingerprint,'1cb18c171732506045b3f0fb113ca8480cbb8e40908ebafdb636b20d28027f46');
-assert.equal(b.m.fingerprint,'c1d1d4ba92cc68af11f23fd97866435f65b54d1b67fe8635539cf5fac185262f');
+assert.equal(b.m.fingerprint,'de0df3f475ad7e8759b2056a936d0b9659cbdc75d4aeec5431d865b8d56f67a9');
 const changed=b.m.files.filter((file,i)=>file.sha256!==a.m.files[i].sha256).map(x=>x.path).sort();
 assert.deepEqual(changed,['src/core/adaptive-market-lab.js','src/core/data-kind-paired-evidence.js',
-  'src/strategy/research36-observation.js','src/strategy/research36.js']);
+  'src/core/factor-shadow-evolution.js','src/strategy/research36-observation.js','src/strategy/research36.js']);
 console.log(JSON.stringify({base,businessFiles:b.changes,manifestSize:b.paths.length,original:a.m.fingerprint,
   patched:b.m.fingerprint,changed,signalFiles:b.s.files.length,signalDigest:b.s.fingerprint,
   listCounts:b.lists,historicalAssertionsPassed:false},null,2));

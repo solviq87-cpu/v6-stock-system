@@ -1,0 +1,71 @@
+{
+  "original": {
+    "tests": 634,
+    "pass": 627,
+    "fail": 7,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "combined": {
+    "tests": 711,
+    "pass": 704,
+    "fail": 7,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "added": 77,
+  "allOriginalNamesRetained": true,
+  "sameFailedAssertions": [
+    {
+      "title": "456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变",
+      "location": "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs:407:1",
+      "expected": "456",
+      "actual": "460",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）",
+      "location": "V6_BO/tests/complete-workbench-cost-stress.test.mjs:108:1",
+      "expected": "456",
+      "actual": "460",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "both trees keep the 456-file diagnostic closure and the original fingerprint",
+      "location": "V6_BO/tests/final-evaluation-80de-projections.test.js:243:1",
+      "expected": "456",
+      "actual": "460",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+      "location": "V6_BO/tests/wb129-closure-substance.test.mjs:141:1",
+      "expected": "'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3'",
+      "actual": "'bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7'",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+      "location": "V6_BO/tests/wb129-closure-substance.test.mjs:314:1",
+      "expected": "'继承'",
+      "actual": "'部分完成'",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+      "location": "V6_BO/tests/wb129-closure-substance.test.mjs:389:1",
+      "expected": "'f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3'",
+      "actual": "'bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7'",
+      "operator": "'strictEqual'"
+    },
+    {
+      "title": "S3-K3 requires both independent restores, the exact server and private-read denial",
+      "location": "V6_BO/tests/wb129-closure-substance.test.mjs:495:1",
+      "expected": "true",
+      "actual": "false",
+      "operator": "'strictEqual'"
+    }
+  ]
+}
