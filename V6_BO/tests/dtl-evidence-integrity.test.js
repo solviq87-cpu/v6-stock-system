@@ -114,7 +114,28 @@ assert row['audits']==bindings[name]['audits']
 live=Path(name).read_bytes()
 observed=folder/'source-continuity-1151-observation'
 history=json.loads((observed/'manifest.json').read_bytes())
-assert set(history)=={name,'V6_BO/src/core/daily-pick-review.js'}
+assert set(history)=={name,'V6_BO/src/core/daily-pick-review.js','V6_BO/src/core/complete-workbench.js'}
+workbench='V6_BO/src/core/complete-workbench.js'
+link,=history[workbench]
+prior=json.loads((folder/'source-continuity-1151-integration'/'manifest.json').read_bytes())[workbench]
+assert link['source']=='4d0ae39283b1716f53f629d85f9d3ba80c0bf4d0' and link['candidateSource']=='8685097ee6db6863888415368648e860ce4c50ad'
+assert link['base']==prior['candidate']=='88faa8ca54848f6921f5182873122759188c90b06301f02a4ebc0975f84072ad' and link['audits']==prior['audits']
+file=observed/'88faa8ca54848f6921f5182873122759188c90b06301f02a4ebc0975f84072ad.js.gz'
+assert link['archive']==hashlib.sha256(file.read_bytes()).hexdigest()=='df26e033933ee33999da98e1e35c5c6c1a162ed4b5689025e01bd1a024a6338a'
+current=Path(workbench).read_bytes()
+assert link['candidate']==hashlib.sha256(current).hexdigest()=='f822f6b87d5f1e9c58cf6d92bd38399b3215231268cfa85e1aca8418f8de9c9f'
+older=gzip.decompress(file.read_bytes())
+assert hashlib.sha256(older).hexdigest()==link['base']
+for audit in link['audits']:
+    for changed in ((observed/'manifest.json').resolve(),file.resolve()):
+        with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+            try:read(workbench,current,audit)
+            except ValueError:continue
+            raise AssertionError('modified workbench checkpoint accepted')
+    try:read(workbench,older,audit)
+    except ValueError:pass
+    else:raise AssertionError('prior workbench accepted as current')
+
 links=history[name]
 assert len(links)==2 and links[0]['base']=='b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed'
 assert links[0]['candidate']=='f2a08b8faf3ee17f088fa9bd18f2e172288a63023ac18dc01443e9e26a92c3a2'

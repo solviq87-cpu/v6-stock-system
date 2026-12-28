@@ -1,4 +1,16 @@
 {
+  "V6_BO/src/core/complete-workbench.js": [
+    {
+      "archive": "df26e033933ee33999da98e1e35c5c6c1a162ed4b5689025e01bd1a024a6338a",
+      "audits": [
+        "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+      ],
+      "base": "88faa8ca54848f6921f5182873122759188c90b06301f02a4ebc0975f84072ad",
+      "candidate": "f822f6b87d5f1e9c58cf6d92bd38399b3215231268cfa85e1aca8418f8de9c9f",
+      "candidateSource": "8685097ee6db6863888415368648e860ce4c50ad",
+      "source": "4d0ae39283b1716f53f629d85f9d3ba80c0bf4d0"
+    }
+  ],
   "V6_BO/src/core/daily-pick-review.js": [
     {
       "archive": "b60d23388cd451aefc2310ebc6613bb53aedac2441a4c50749c2139b53b23b37",

@@ -1,0 +1,11 @@
+[
+  ["src/core/strategy-match-history.js", "57db773b8b0f6f16dbbe1a14f88b2f63fdfb513e29a44487fbdcce9afea9b9f2", "bef0e31c3fd92bda2c47db639f8eb18c2620c6a39b5b91ec6543d18a7d84e7af", "独立信号遇报价撤回、冲突、错误日期和时间次序异常显式降级，保留历史及用途限制。"],
+  ["src/server/research-disk-operations.js", "ef498f167e9d828647d5367b546c20631aee297129daecc8d8fd6e714eb00453", "b7b85509adee6fff4d064e4d5d7eac4b5e55ef0a529cc3d52d563dcd4d4d85a0", "磁盘读取改用后台独立模块内的同一嵌套日线元数据检查，仍在字段投影前验证。"],
+  ["src/strategy/cached-kline-adapter.js", "e6ab2ccb4c6186c6b074e7df19882ac187e3dc7c7ae481943fb7d2f85a271f35", "ba7327b148e47e1f124350c6b33444213bac1dd4b4de50a24319825956353a21", "共用身份和量价函数不变，缓存凭据检查改指向后台模块。"],
+  ["src/strategy/historical-receipt-validation.js", null, "a5e9354e64dc54569b8447b5d8e9378dd63e1457ac865c69656c24294a8c131d", "从共用前端代码分离原日线元数据和账本门禁。先查整批归属和口径，再逐根识别不可用原件，任何一根缺失即拒绝整组账本。"],
+  ["src/strategy/kline-bar-validation.js", "8428e4ba301566a35c414507020e8819d09cec8bda2ec3551a09ae2210289bb6", "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17", "恢复原前后端量价证券身份共用字节，后台凭据逻辑移入专用模块，浏览器无新增服务端依赖。"],
+  ["src/strategy/persistent-research-cache.js", "1aa28e1e6c74996be214b7bc143909c0a25fafc9ccaf11f0658bacc378116d9e", "ad0604d4fa656b9e6ca9bf20ea73a182f449f1fe39013b9d7ca49413c7c32f7f", "持久化前同一元数据校验迁入后台模块，原时间截止保持。"],
+  ["src/strategy/position-ledger-backtest.js", "de6b0603efa3c2cb541717b250f5fad348315d0947489626e76540f56a65790e", "ea283c9fd0a7560f46f9da6bd06148a2c27607ec11fcb3bffa208722f7896ca7", "原回测入口继续在执行前对全部使用窗口调用严格账本凭据检查。"],
+  ["src/strategy/research-upload-validator.js", "941d5b38b379537446ab903631ee5018f9ab36e1a7874d7845689aa27c968d45", "f345292561fc7c692b5ff47e1dfec42c087e6d785fd17493772e0efdedffe4b4", "保留上传时逐根原始凭据检查及独立执行价口径，嵌套元数据函数迁至后台。"],
+  ["src/strategy/research-v2-position-ledger-backtest.js", "52775cf196d40b31abf867897a78e0e8f7d14e06be4f2a84693ed3aa61bd7a06", "0082e2f8ad8fcd0bc783ef8d06a482b1053000bcd81699ddbf15b35d52e8784a", "新版账本仍在执行前逐根校验证券、时点及价格口径，非法日线不进账本。"]
+]
