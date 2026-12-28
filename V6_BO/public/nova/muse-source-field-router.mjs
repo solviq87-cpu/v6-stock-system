@@ -95,7 +95,7 @@ export const FIELD_SOURCE_REGISTRY = Object.freeze([
         note: '榜单分页100/页约56页;报价批量与榜单分页分开'}),
       mainForce: c('daily-only', 'vendor-calculated', [DA, XC], {rank: 2,
         caliberExplicit: true, granularity: 'daily', unit: 'yuan',
-        definition: '主力=超大(r0)+大单(派生),日级MoneyFlow;中/小单无此源,分档阈值厂商未公开',
+        definition: '新浪日级主力为超大单(r0)，netamount 为四档合计；分档阈值未公开',
         note: '仅日级;聚合快照无时点且滞后,禁止当分钟/实时主力'}),
       daily: c('supplement', 'native', [DA, XC], {rank: 4, note: '5/30/60日K(背景口径)'}),
       focus: c('supplement', 'native', [FO, DE], {rank: 3}),

@@ -1,3 +1,4 @@
+import {sinaDailyEvidence} from './muse-fund-flow.mjs';
 // 运行链路编排（任务C）：takeover-01..06 接入实际业务链路，非孤立纯函数。
 // 全系统链路：入口守卫(11权限/01跨日) → 行情融合(03融合/01主备/03涨速资金盘口)
 //   → 池筛选(02池状态/01同批冲突隔离) → 形态6/十四条件/36规则(02证据三态)
@@ -188,8 +189,7 @@ export function runPipeline(input={},opts={}){
       // 第二十五轮：原生主力资金证据（新浪 MoneyFlow），与逐笔估算分开；
       // 异股/异日不进证据，不升级裁决。
       const ff=input.fundFlowNative;
-      const fundNative=(ff&&ff.code===code&&ff.date===(input.targetDay??ff.date)&&fin(ff.netAmountYuan))
-        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,r1NetYuan:ff.r1NetYuan??null,date:ff.date,timePrecision:ff.timePrecision??'date',definition:ff.definition??null,kind:ff.kind??'vendor-calculated',source:ff.source??null,checks:ff.checks??null,raw:ff.raw??null}:null;
+      const fundNative=sinaDailyEvidence(ff,code,input.targetDay??ff?.date);
       if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:厂商计算主力资金异股或异日已隔离');
       if(fundNative)trace.push('sina-moneyflow:fundFlowNative');
       // 第二十六轮：板块异动原生证据（新浪行业，回包无日期）。只认

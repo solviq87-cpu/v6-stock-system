@@ -8,16 +8,28 @@ import {normalizeStockCode} from './muse-code-normalize.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
 const NUM = /^-?\d+(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
+export const SINA_DAILY_FLOW_DEFINITION =
+  '新浪净流入为全部四档，主力净流入为 r0 超大单。其余三档仅能合计，来源无日内终态证明。';
 const base = (status, code, extra = {}) => ({ status,
   code: typeof code === 'string' ? code.slice(0, 16) : null, date: null, // batch96:对象code不回显
   close: null, netAmountYuan: null, netRatio: null, r0NetYuan: null, r0Ratio: null,
   kind: 'vendor-calculated', source: 'sina-moneyflow',
+  // 仅供核对旧解析记录。用户显示、路由和研究只认下方按 r0 的投影。
+  legacyOnly: true, signalEligible: false,
   definition: '主力净流入=超大单净流入+大单净流入(新浪厂商按成交单大小分档计算,非交易所原生/非账户身份)',
   timePrecision: 'date', fetchedAt: null, raw: null, r1NetYuan: null, checks: { closeOk: null, amountOk: null }, ...extra });
 
 const dateOk = s => typeof s === 'string' &&
   /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+
+// 日级样本见 0.08263452。只在独立成交额支持八位或更严的舍入边界时保留非零主力。
+function roundedSinaR0(amount, reported, turnover) {
+  if (!Number.isFinite(amount) || amount===0 || num(reported)!==0 ||
+      !Number.isFinite(turnover) || turnover<=0 || turnover>1e14) return false;
+  const digits=Math.max(8,reported.split('.')[1]?.length??0);
+  return Math.abs(amount)/turnover < 0.5*10**-digits;
+}
 
 export function parseSinaFundFlow(text, opts = {}) {
   // batch96: opts=null 解构抛错。
@@ -53,22 +65,22 @@ export function parseSinaFundFlow(text, opts = {}) {
     return base('invalid', code);
   const close = num(row.trade), net = num(row.netamount), ratio = num(row.ratioamount);
   const r0Net = num(row.r0_net), r0Ratio = num(row.r0_ratio);
+  const rounded = roundedSinaR0(r0Net, row.r0_ratio, expectedAmountYuan);
   if ([close, net, ratio, r0Net, r0Ratio].some(v => v === null) || close <= 0 ||
       close > 1e6 || Math.abs(net) > 1e13 || Math.abs(r0Net) > 1e13 ||
       Math.abs(ratio) > 1 || Math.abs(r0Ratio) > 1 ||
-      Math.sign(net) !== Math.sign(ratio) || Math.sign(r0Net) !== Math.sign(r0Ratio))
+      Math.sign(net) !== Math.sign(ratio) || (!rounded && Math.sign(r0Net) !== Math.sign(r0Ratio)))
     return base('invalid', code, { date: expectedDate });
   // batch86: raw 涨跌幅/换手存在却畸形或超域此前原样进证据;
-  // changeratio 为小数(实测 -0.0095),turnover 为百分数。
-  for (const [v, lo, hi] of [[row.changeratio, -0.35, 0.35],
-                             [row.turnover, 0, 1000]]) {
-    if (v != null && v !== '') {
-      const n = num(v);
-      if (n === null || n < lo || n > hi)
-        return base('invalid', code, { date: expectedDate });
-    }
+  // changeratio 为小数(实测 -0.0095),新浪页面以 turnover / 100 显示换手率百分点。
+  const turnover = num(row.turnover);
+  const turnoverPct = turnover === null ? null : turnover / 100;
+  for (const [v, n, lo, hi] of [[row.changeratio, num(row.changeratio), -0.35, 0.35],
+                                [row.turnover, turnoverPct, 0, 1000]]) {
+    if (v != null && v !== '' && (n === null || n < lo || n > hi))
+      return base('invalid', code, { date: expectedDate });
   }
-  // batch86: 主力与超大单两路反推成交额须一致;此前 r0 字段
+  // batch86: 全部与主力两路反推成交额须一致;此前 r0 字段
   // 错位/拼包时只要主力一路自洽仍报 ok。
   if (r0Ratio !== 0 && expectedAmountYuan != null) {
     const b = r0Net / r0Ratio;
@@ -86,7 +98,7 @@ export function parseSinaFundFlow(text, opts = {}) {
   // 红方成立：成交额复算不一致不得仍报 ok（同价串股靠此拦截）；
   // 无成交额证据时 amountOk=null 如实未复算，不冒充已核。
   if (Object.is(amountOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
-  // r1(大单)为派生计算值 net-r0,单独标注不冒充原生字段。
+  // 新浪按 r0 到 r3 四档汇总，全部减主力只能得到其余三档合计。
   // raw 保留原始字符串字段供主工程复核口径/单位。
   // batch96: raw 附加字段对象/巨型字符串此前原样进证据回显。
   const rawStr = v => typeof v === 'string' && v.length <= 64 ? v
@@ -96,8 +108,32 @@ export function parseSinaFundFlow(text, opts = {}) {
     r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: rawStr(row.r0x_ratio),
     cnt_r0x_ratio: rawStr(row.cnt_r0x_ratio), cate_ra: rawStr(row.cate_ra), cate_na: rawStr(row.cate_na) };
   return base('ok', code, { date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
-    r0NetYuan: r0Net, r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated', raw,
-    checks: { closeOk, amountOk } });
+    r0NetYuan: r0Net, r0Ratio: rounded ? null : r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated',
+    legacyFields: {r1NetYuan:'其余三档合计，非大单', definition:'历史口径，不作主力依据'},
+    remainingTiersNetYuan: net - r0Net, turnoverPct,
+    compassDegrees: num(row.r0x_ratio), sourceTime: null, closeConfirmed: false, raw,
+    checks: { closeOk, amountOk, ...(rounded ? {r0RatioRounded:true,r0BasisYuan:expectedAmountYuan} : {}) } });
+}
+
+// 有符号原值只认同股同日的回包。日级数据没有源时刻，也不能证明收盘终态。
+export function sinaDailyEvidence(flow, code, day) {
+  if (flow?.status !== 'ok' || flow.source !== 'sina-moneyflow' || flow.kind !== 'vendor-calculated' ||
+      flow.code !== code || flow.date !== day || !dateOk(day) || !flow.raw ||
+      flow.raw.opendate !== day || flow.checks?.closeOk === false || flow.checks?.amountOk === false)
+    return null;
+  const {r0NetYuan, r0Ratio, netAmountYuan, netRatio, raw} = flow;
+  const rounded = r0Ratio === null && flow.checks?.r0RatioRounded === true &&
+    roundedSinaR0(r0NetYuan, raw.r0_ratio, flow.checks.r0BasisYuan);
+  if (![r0NetYuan, netAmountYuan, netRatio].every(Number.isFinite) ||
+      num(raw.r0_net) !== r0NetYuan || num(raw.netamount) !== netAmountYuan ||
+      num(raw.ratioamount) !== netRatio || Math.abs(netRatio) > 1 ||
+      Math.sign(netAmountYuan) !== Math.sign(netRatio) ||
+      (!rounded && (!Number.isFinite(r0Ratio) || num(raw.r0_ratio) !== r0Ratio ||
+        Math.abs(r0Ratio) > 1 || Math.sign(r0NetYuan) !== Math.sign(r0Ratio)))) return null;
+  const {legacyFields, ...record} = flow;
+  return {...record, legacyOnly:false, signalEligible:false, mainField:'r0_net',
+    r1NetYuan:null, r1Kind:'unknown', remainingTiersNetYuan:netAmountYuan-r0NetYuan,
+    definition:SINA_DAILY_FLOW_DEFINITION, sourceTime:null, closeConfirmed:false};
 }
 
 export async function fetchSinaFundFlow(key, input = {}) {

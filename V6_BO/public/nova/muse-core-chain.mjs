@@ -9,7 +9,7 @@ import {reviewView, learningView} from './muse-wiring-batch14.mjs';
 import {fetchTencentQuote, crossCheckQuotes} from './muse-quote-backup.mjs';
 import {holdingsView} from './muse-wiring-batch15.mjs';
 import {fetchTencentMinute} from './muse-minute-series.mjs';
-import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
+import {fetchSinaFundFlow,sinaDailyEvidence} from './muse-fund-flow.mjs';
 import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
 import {fetchSinaIndexes} from './muse-index-quote.mjs';
 import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
@@ -474,6 +474,18 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     reviewEvidence, review, reviewReturns, reviewReturnsMeta, reviewSamples, declaredAccount, learning, riskLimits, wired, skipped };
 }
 
+// wired 是旧接线回执，含历史资金标题，禁止按标题读金额。展示和正式路由只使用原始凭据。
+export function visibleCoreWires(r) {
+  const wires = Array.isArray(r?.wired) ? r.wired : [];
+  const keep = wires.filter(w => typeof w !== 'string' || !w.startsWith('fundFlow:'));
+  if (keep.length === wires.length) return wires;
+  const f = sinaDailyEvidence(r.fundFlow, r.quote?.code, r.quote?.date);
+  if (!f || f.checks?.closeOk !== true) return [...keep,'fundFlow:资金原件未核实'];
+  const ratio = f.checks.r0RatioRounded ? '原报零（舍入范围）' : (f.r0Ratio*100).toFixed(2)+'%';
+  const state = r.status === 'stale' ? 'stale不进信号' : '无逐股时刻及收盘终态凭据，不进信号';
+  return [...keep,`fundFlow:主力净${f.r0NetYuan}元/占比${ratio}/全部四档净${f.netAmountYuan}元/${f.date}日级(新浪主力为超大单，${state})`];
+}
+
 export function coreChainSummary(r) {
   if (!r || typeof r !== 'object') r = {}; // batch79: null 此前抛错
   const q = r.quote;
@@ -483,7 +495,7 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 多周期:${r.multiTimeframe?.status==='ok'?`可用${r.multiTimeframe.okScales.length}/7档结构票${r.multiTimeframe.structureVotes}(同族1票辅助不计票)`:'未判定'} 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'} 策略证据:${r.strategyEvidence?`调度门${r.strategyEvidence.gate?.state}/K线业务${r.strategyEvidence.klineBusiness?.status}挂载${Object.values(r.strategyEvidence.attachments||{}).filter(a=>a.status==='attached').length}/5新增0票/工作台异动${r.strategyEvidence.workbench?.anomalies?.length??0}/自算${r.strategyEvidence.selfCalc?.overall}结构${r.strategyEvidence.selfCalc?.structure?.state}`:'未组装'}`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${visibleCoreWires(r).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 多周期:${r.multiTimeframe?.status==='ok'?`可用${r.multiTimeframe.okScales.length}/7档结构票${r.multiTimeframe.structureVotes}(同族1票辅助不计票)`:'未判定'} 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'} 策略证据:${r.strategyEvidence?`调度门${r.strategyEvidence.gate?.state}/K线业务${r.strategyEvidence.klineBusiness?.status}挂载${Object.values(r.strategyEvidence.attachments||{}).filter(a=>a.status==='attached').length}/5新增0票/工作台异动${r.strategyEvidence.workbench?.anomalies?.length??0}/自算${r.strategyEvidence.selfCalc?.overall}结构${r.strategyEvidence.selfCalc?.structure?.state}`:'未组装'}`;
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
@@ -1102,7 +1114,7 @@ export async function runCoreChain({
       book: staleBackup?.book ?? null,
       metrics: staleBackup?.metrics ?? raw?.metrics ?? null,
       series: series ?? null,
-      fundFlow: staleFund,
+      fundFlow: staleFund?.status === 'ok' ? sinaDailyEvidence(staleFund,code,raw.date) : staleFund,
       sector: staleSector,
       index: staleIndex,
       dailyBars,
@@ -1480,7 +1492,7 @@ export async function runCoreChain({
     backup: backupRaw,
     book,
     metrics,
-    fundFlow,
+    fundFlow: fundFlow?.status === 'ok' ? sinaDailyEvidence(fundFlow,code,raw.date) : fundFlow,
     sector,
     index,
     dailyBars,

@@ -15,7 +15,8 @@
 // 主力、pending/额度耗尽如实 missing、上游未披露不计独立备份。
 import { fetchQuotesBatch, normalizeCode } from './muse-source-tencent-extra.mjs';
 import { fetchSinaQuotes } from './muse-closure-batch4.mjs';
-import { fetchSinaFundFlow } from './muse-fund-flow.mjs';
+import { fetchSinaFundFlow, sinaDailyEvidence } from './muse-fund-flow.mjs';
+import { fromSinaFundFlow, verifiedSinaDailyRecord } from './muse-source-mainflow.mjs';
 import { fetchSinaIndustryBoards } from './muse-sector-board.mjs';
 import { createEastMoneyClient, codeToSecid, unavailableResult }
   from './muse-source-eastmoney.mjs';
@@ -158,10 +159,10 @@ export function createMarketSupply({
     ? materializedCache : new MaterializedCache({maxEntries: 8192});
   const shanghaiDay = () => new Date(now() + 8 * 3600000)
     .toISOString().slice(0, 10);
-  async function cachedDaily(dataset, version, params, maxAgeMs, producer) {
+  async function cachedDaily(dataset, version, params, maxAgeMs, producer, valid = null) {
     const hit = dailyCache.get(dataset, version, params,
       {nowMs: now(), maxAgeMs});
-    if (hit.status === 'ok')
+    if (hit.status === 'ok' && (!valid || valid(hit.value)))
       return {...structuredClone(hit.value), cached: true,
         cacheAgeMs: hit.ageMs};
     const value = await producer();
@@ -403,25 +404,29 @@ export function createMarketSupply({
     }).catch(e => { throw Object.assign(e,
       { supplyUnavailable: unavailableResult(e) }); });
   }
-  async function mainForceSinaDaily({ code, market, targetDay } = {}) {
+  async function readSinaDaily({ code, market, targetDay } = {}) {
     const key = keyOf(code, market); if (!key || !targetDay) return null;
     const produce = () => track('sina', async () => {
       const r = await fetchSinaFundFlow(key,
         { fetchImpl, code, expectedDate: targetDay });
-      if (r.status !== 'ok') return null;
-      return envelope('sina', 'mainForce', { source: 'sina', code,
-        granularity: 'daily', date: r.date, time: null, unit: 'yuan',
-        semantics: 'daily-total', mainNet: r.netAmountYuan,
-        mainRatio: r.netRatio,
-        tiers: { xlarge: { net: r.r0NetYuan, ratio: r.r0Ratio } },
+      const daily = fromSinaFundFlow(sinaDailyEvidence(r,code,targetDay));
+      if (!daily) return null;
+      return envelope('sina', 'mainForce', { ...daily,
         at: null, kind: 'vendor-calculated',
-        note: '新浪日级主力，仅盘后/日级场景，禁止冒充分钟主力' });
+        note: '新浪主力为 r0，日级缺分钟和收盘终态凭据' });
     });
     // 仅历史目标日缓存（当日日级累计盘中仍变，不缓存冒充定版）
     return targetDay < shanghaiDay()
       ? cachedDaily('sina-mainflow-daily', targetDay,
-          {code, market: market ?? null}, 7 * 24 * 3600000, produce)
+          {code, market: market ?? null, mainField: 'r0_net'}, 7 * 24 * 3600000, produce,
+          record => verifiedSinaDailyRecord(record,code,targetDay))
       : produce();
+  }
+  // 旧归档读取接口仍按历史键返回四档总额。只转换副本，不写回缓存、不进路由。
+  async function mainForceSinaDaily(input) {
+    const daily = await readSinaDaily(input);
+    return daily && {...daily, legacyOnly:true, signalEligible:false, mainField:'netamount',
+      mainNet:daily.netAmountYuan, mainRatio:daily.netRatio, note:'旧档 mainNet 为四档总额，禁止作为主力使用'};
   }
   const emCall = (field, fn, shape) => async (ctx = {}) =>
     track('eastmoney', async () => {
@@ -577,7 +582,7 @@ export function createMarketSupply({
         return memo.get(key);
       } },
       mainForce: { eastmoney: withCtx(mainForceEastmoney, 'eastmoney'),
-        sina: withCtx(mainForceSinaDaily, 'sina') },
+        sina: withCtx(readSinaDaily, 'sina') },
       stockAnomaly: { eastmoney: withCtx(stockAnomalyEastmoney, 'eastmoney') },
       boardAnomaly: { eastmoney: withCtx(boardAnomalyEastmoney, 'eastmoney') },
       sector: { eastmoney: withCtx(sectorEastmoney, 'eastmoney'),

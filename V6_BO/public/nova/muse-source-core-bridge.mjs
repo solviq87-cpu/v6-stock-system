@@ -23,8 +23,8 @@
 import {routeField, ROUTER_FIELDS} from './muse-source-field-router.mjs';
 import {evaluateSpeedAnomaly, normalizeSpeedSeries, shanghaiTradeDay, sessionOf}
   from './muse-source-speed-anomaly.mjs';
-import {normalizeMainFlowBatch} from './muse-source-mainflow.mjs';
-import {runCoreChain} from './muse-core-chain.mjs';
+import {normalizeMainFlowBatch,verifiedSinaDailyRecord} from './muse-source-mainflow.mjs';
+import {runCoreChain,visibleCoreWires} from './muse-core-chain.mjs';
 import {withSourceDeadline} from './muse-source-deadline.mjs';
 import {isStrictDateString, payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 
@@ -291,6 +291,14 @@ export function gateMainForceResults(results, {scenario, code, date, now} = {}) 
         (fin(now) && ((fin(rec.at) && rec.at > now) || (fin(minuteAt) && minuteAt > now)))) {
       reject('main-force-clock-invalid'); continue;
     }
+    if (alias === 'sina') {
+      if (!verifiedSinaDailyRecord(rec,code,date)) {
+        reject('sina-main-force-caliber-unverified'); continue;
+      }
+      // 此日级源只有观测值，不能靠自报标志升级为终态或加入多源表决。
+      retainedNotForScenario.push({sourceId:r.sourceId, granularity:gran,
+        reason:'sina-daily-main-not-confirmed-at-close'}); continue;
+    }
     expectedSources.push(alias);
     accepted.push({...rec, source: alias,
       _routeDefinition: r.definition, _routeUnit: r.unit,
@@ -308,7 +316,7 @@ export function gateMainForceResults(results, {scenario, code, date, now} = {}) 
   return {status: batch.status, verdict: batch.verdict, batch,
     acceptedMeta, rejected, retainedNotForScenario,
     kind: 'vendor-calculated',
-    label: '主力=厂商按单大小分档计算（超大+大），非交易所原生；' +
+    label: '主力按厂商分档计算（新浪为超大单，东财为超大+大），非交易所原生；' +
       'proxy/口径未公开/粒度错位不冒充，跨厂商只比方向量级不合并'};
 }
 
@@ -444,8 +452,9 @@ export async function runRoutedCoreChain({code, market = 'sh',
   }
   if (seriesWired) wired.push(seriesWired);
 
-  const core = await runCoreChainImpl({...coreArgs, code, market, now,
+  const rawCore = await runCoreChainImpl({...coreArgs, code, market, now,
     targetDay, series, wired});
+  const core = Array.isArray(rawCore?.wired) ? {...rawCore,wired:visibleCoreWires(rawCore)} : rawCore;
   // 路由报价与核心链报价同时点对照：冲突进桥门禁，不改核心裁决
   let coreQuoteConflict = null;
   const corePrice = core?.quote?.price, coreAt = recordAt(core?.quote);

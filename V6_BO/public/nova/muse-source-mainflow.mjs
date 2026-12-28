@@ -6,7 +6,7 @@
 // - 腾讯 zljlr：getBoardRankList 当日累计主力合计（万元），只有
 //   合计一档、无四档，阈值仅第三方假设未证实，经
 //   fromTencentZljlrRow 桥接；北交所恒填 0 必须置空；
-// - 新浪 MoneyFlow 日级：muse-fund-flow.mjs 已解析（主力+r0，
+// - 新浪 MoneyFlow 日级：muse-fund-flow.mjs 已解析（四档合计与 r0，
 //   余项派生，见 sina 口径注）；北交所旧码仅 stale 证据、新码未验；
 // - muse-minute-fund-flow.mjs 已解析东财分钟候选（授权未定）。
 // 三源口径不同（caliber 字段区分）：跨口径只比方向，量级差登记
@@ -18,7 +18,7 @@
 // 双证（muse-code-normalize），冲突 invalid、未知段未判定。
 // 本层输入为各源（东财四档/腾讯 zljlr/新浪日级/富途/通达信），
 // 输出统一四档结构。红线：
-// 1) 主力=超大+大 恒等式逐条复算，厂商主力与档位和冲突时未判定，
+// 1) 新浪按原 r0，其余按支持的超大+大复算，厂商主力与分档冲突时未判定，
 // 不挑赢家、不平均、不改值；
 // 2) 占比分母校验：有成交额则 ratio≈net/成交额，无则各档反推分母
 // 须互洽，单档反推只标未复算（null），不冒充已核；
@@ -45,6 +45,7 @@
 // 富途资金分布常给 in/out：net=in-out 派生并标注，不冒充厂商净额。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 import {normalizeStockCode} from './muse-code-normalize.mjs';
+import {sinaDailyEvidence} from './muse-fund-flow.mjs';
 
 // caliber 为口径标识：同 caliber 才可比量级/同组求和，跨 caliber
 // 只比方向。coverage 为已验证覆盖范围（北交所三源均未验证）。
@@ -57,7 +58,7 @@ tiers: [], coverage: 'sh-sz-only-verified',
 note: 'getBoardRankList 当日累计主力合计（万元），只有合计无四档；阈值（单笔>=20万元或>=6万股）仅第三方假设未证实；北交所恒填0必须置空；分页非同刻须逐行时刻'},
 sina: {label: '新浪 MoneyFlow', caliber: 'sina-moneyflow-daily',
 tiers: ['xlarge'], coverage: 'sh-sz-only-verified',
-note: '日级仅主力(netamount)+r0，余项=主力-r0 派生残差（仓内另有 netamount=r0+r1+r2 勾稽，余项是否纯大单未证实，不贴大单标签）；中/小单无此源；北交所旧码 stale、新码未验'},
+note: '新浪日级主力为 r0，netamount 为全部四档，不认定收盘终态；北交所旧码 stale、新码未验'},
 futu: {label: '富途', caliber: 'futu-4tier',
 tiers: ['xlarge', 'large', 'medium', 'small'], coverage: 'sh-sz-only-verified',
 note: '资金分布四档流入/流出，净额多为 in-out 派生，阈值与东财不同'},
@@ -94,7 +95,8 @@ sourceLabel: Object.hasOwn(MAIN_FLOW_SOURCES, rec?.source ?? '')
 granularity: rec?.granularity?? null, date: rec?.date?? null,
 time: rec?.time?? null, semantics: null,
 kind: 'vendor-calculated',
-definition: '主力净流入=超大单净流入+大单净流入(厂商按成交单大小分档计算,非交易所原生/非账户身份;各厂商分档阈值不同)',
+definition: rec?.source === 'sina' ? MAIN_FLOW_SOURCES.sina.note
+: '主力净流入=超大单净流入+大单净流入(厂商按成交单大小分档计算,非交易所原生/非账户身份;各厂商分档阈值不同)',
 tiers: Object.fromEntries(TIER_KEYS.map(k => [k, emptyTier()])),
 main: {netYuan: null, ratio: null, kind: null, vendorNetYuan: null, derivedNetYuan: null},
 denominator: {turnoverYuan: null, source: null, impliedYuan: null},
@@ -193,17 +195,25 @@ if (vendorMain!== null && mainRatio!== null &&
 Math.sign(vendorMain)!== Math.sign(mainRatio)) issues.push('main-ratio-sign-mismatch');
 
 const xl = out.tiers.xlarge.netYuan, lg = out.tiers.large.netYuan;
-// 新浪型缺口：有主力+r0、无大单时余项派生。新浪余项是否纯
-// 大单未证实（netamount=r0+r1+r2 勾稽并存），标残差不贴大单
-// 标签；其余源标 derived-main-minus-xlarge。均不冒充厂商档。
-if (lg === null && vendorMain!== null && xl!== null) {
+// 新浪资金页的主力就是 r0，不能据此推断大单金额。
+const sina = rec.source === 'sina' && rec.mainField === 'r0_net' && !rec.legacyOnly;
+if (rec.source === 'sina') {
+  // 原格式仅用于存量复核。usable 在旧格式只表示可回放，不构成信号资格。
+  out.legacyOnly = !sina;
+  out.signalEligible = false;
+  out.mainField = sina ? 'r0_net' : 'netamount';
+  out.definition = sina ? MAIN_FLOW_SOURCES.sina.note : '旧档四档合计，仅供回放，不能作为主力信号';
+}
+// 同一 r0 字段的两个副本不能按跨厂商容差比较。旧主力合计缺 r0 时也不能入信号。
+if (sina && vendorMain!== null && vendorMain !== xl) out.checks.mainSumOk = false;
+if (sina && mainRatio!== null && mainRatio !== out.tiers.xlarge.ratio) out.checks.ratioSumOk = false;
+if (!sina && lg === null && vendorMain!== null && xl!== null) {
 out.tiers.large = {netYuan: vendorMain - xl, ratio: null,
-kind: rec.source === 'sina'? 'derived-main-minus-r0-residual'
-: 'derived-main-minus-xlarge', missing: false};
+kind: rec.source === 'sina' ? 'derived-main-minus-r0-residual' : 'derived-main-minus-xlarge', missing: false};
 }
 // 大单若由主力反推则 xl+lg 恒等循环,不可作复算证据;其余
 // (厂商净额、富途 in-out 派生)均可求和。
-const derivedMain = (xl!== null && out.tiers.large.netYuan!== null &&
+const derivedMain = (!sina && xl!== null && out.tiers.large.netYuan!== null &&
 !String(out.tiers.large.kind).startsWith('derived-main-minus-'))
 ? xl + out.tiers.large.netYuan: null;
 
@@ -221,7 +231,9 @@ Math.max(10000, sumAbs * 0.02);
 const turnover = fin(rec.turnoverYuan) && rec.turnoverYuan > 0? rec.turnoverYuan: null;
 if (rec.turnoverYuan!== undefined && rec.turnoverYuan!== null && turnover === null)
 issues.push('turnover-invalid');
-const ratioPairs = [...TIER_KEYS.map(k => [out.tiers[k].netYuan, out.tiers[k].ratio]),
+// r0 and the Sina main flow are the same observation. Do not cross-verify it against itself.
+const denominatorTiers = sina && vendorMain !== null && mainRatio !== null ? [] : TIER_KEYS;
+const ratioPairs = [...denominatorTiers.map(k => [out.tiers[k].netYuan, out.tiers[k].ratio]),
 [vendorMain, mainRatio]].filter(([n, r]) => n!== null && r!== null && r!== 0);
 if (turnover!== null) {
 out.denominator = {turnoverYuan: turnover, source: 'declared', impliedYuan: null};
@@ -241,7 +253,7 @@ impliedYuan: ratioPairs[0][0] / ratioPairs[0][1]};
 }
 // 占比合计：四档占比≈0 且主力占比≈超大+大占比（齐全时）
 const ratios = TIER_KEYS.map(k => out.tiers[k].ratio);
-if (ratios.every(v => v!== null)) {
+if (!sina && ratios.every(v => v!== null)) {
 let ok = Math.abs(ratios.reduce((s, v) => s + v, 0)) <= 0.005;
 if (mainRatio!== null)
 ok = ok && Math.abs(mainRatio - ratios[0] - ratios[1]) <= 0.005;
@@ -260,7 +272,7 @@ if (Object.is(out.checks.ratioDenominatorOk, false)) issues.push('ratio-denomina
 if (Object.is(out.checks.ratioSumOk, false)) issues.push('ratio-sum-conflict');
 
 // 主力取值：冲突时不挑赢家，两值并列保留、netYuan 置 null 未判定
-out.main = {netYuan: null, ratio: mainRatio, kind: null,
+out.main = {netYuan: null, ratio: sina && conflict ? null : mainRatio, kind: null,
 vendorNetYuan: vendorMain, derivedNetYuan: derivedMain};
 if (!conflict) {
 if (vendorMain!== null) {
@@ -269,7 +281,7 @@ out.main.kind = derivedMain!== null? 'vendor-calculated-checked': 'vendor-calcul
 } else if (derivedMain!== null) {
 out.main.netYuan = derivedMain; out.main.kind = 'derived-xlarge-plus-large';
 }
-if (out.main.netYuan!== null && out.main.ratio === null &&
+if (!sina && out.main.netYuan!== null && out.main.ratio === null &&
 out.tiers.xlarge.ratio!== null && out.tiers.large.ratio!== null)
 out.main.ratio = out.tiers.xlarge.ratio + out.tiers.large.ratio;
 }
@@ -306,12 +318,29 @@ return out;
 
 // 既有解析器输出 -> 输入记录（桥接，不重复解析逻辑）
 export function fromSinaFundFlow(parsed) {
-if (!parsed || parsed.status!== 'ok') return null;
-return {source: 'sina', code: parsed.code, granularity: 'daily',
-date: parsed.date, time: null, unit: 'yuan', semantics: 'daily-total',
-mainNet: parsed.netAmountYuan, mainRatio: parsed.netRatio,
-tiers: {xlarge: {net: parsed.r0NetYuan, ratio: parsed.r0Ratio}},
-fetchedAt: parsed.fetchedAt?? null};
+const daily = sinaDailyEvidence(parsed,parsed?.code,parsed?.date);
+if (!daily) return null;
+const legacyOnly = parsed.legacyOnly === true;
+return {source: 'sina', code: daily.code, granularity: 'daily',
+date: daily.date, time: null, unit: 'yuan', semantics: 'daily-total',
+legacyOnly, signalEligible:false, mainField:legacyOnly ? 'netamount' : 'r0_net',
+mainNet:legacyOnly ? daily.netAmountYuan : daily.r0NetYuan,
+mainRatio:legacyOnly ? daily.netRatio : daily.r0Ratio,
+netAmountYuan:daily.netAmountYuan, netRatio:daily.netRatio,
+sourceTime:null,closeConfirmed:false,receipt:daily,
+tiers:{xlarge:{net:daily.r0NetYuan,ratio:daily.r0Ratio}},
+fetchedAt:daily.fetchedAt??null};
+}
+// 缓存也必须保持同股、同日、同口径。历史日级记录没有可升级为实时或收盘终态的时间戳。
+export function verifiedSinaDailyRecord(record, code, date) {
+const f = sinaDailyEvidence(record?.receipt, code, date);
+return !!f && record.code === code && record.date === date && record.source === 'sina' &&
+  record.granularity === 'daily' && record.unit === 'yuan' && record.mainField === 'r0_net' &&
+  record.legacyOnly === false && record.signalEligible === false && record.closeConfirmed === false &&
+  record.sourceTime === null && record.at == null && record.supply?.asOf == null &&
+  record.mainNet === f.r0NetYuan && record.mainRatio === f.r0Ratio &&
+  record.tiers?.xlarge?.net === f.r0NetYuan && record.tiers?.xlarge?.ratio === f.r0Ratio &&
+  record.netAmountYuan === f.netAmountYuan && record.netRatio === f.netRatio;
 }
 export function fromMinuteFundFlow(parsed) {
 if (!parsed || parsed.status!== 'ok' ||!parsed.latest) return null;
@@ -476,7 +505,7 @@ excluded.invalidOrMissing.push(r.code); continue;
 }
 if (r.market === 'bj' &&!r.usable) { excluded.bse.push(r.code); continue;}
 if (!r.market) { excluded.marketUnknown.push(r.code); continue;}
-if (!r.usable) { excluded.conflict.push(r.code); continue;}
+if (!r.usable || r.legacyOnly) { excluded.conflict.push(r.code); continue;}
 const key = `${r.caliber}|${r.granularity}|${r.semantics}|${r.date}|${r.time?? ''}`; // batch91: 累计/增量/快照不混加
 if (!groups.has(key)) groups.set(key, {caliber: r.caliber,
 source: r.source, granularity: r.granularity, semantics: r.semantics,
