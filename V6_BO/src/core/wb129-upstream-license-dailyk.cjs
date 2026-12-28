@@ -38,6 +38,7 @@ const ARTIFACTS = Object.freeze({
   calendar2027: 'V6_BO/config/research-calendar-2027.json',
   hithinkSource: 'V6_BO/src/core/hithink-history.js',
   closeDetailsSource: 'V6_BO/src/research/close-stock-details.js',
+  historyFallbackSource: 'V6_BO/src/research/public-history-fallback.js',
   governorSource: 'V6_BO/src/core/market-request-governor.js',
   failoverSource: 'V6_BO/src/core/market-failover.js',
   emSource: 'V6_BO/em.js',
@@ -266,6 +267,15 @@ function assessDailyKFallback(dossier, observed = {}) {
   const governor = createMarketRequestGovernor({ now: () => now, minIntervalMs: 0 });
   const state = governor.state(request.url);
   const src = dossier.files.hithinkSource, consumer = dossier.files.closeDetailsSource;
+  const guard=dossier.files.historyFallbackSource||'';
+  const delegated=consumer.includes("require('./public-history-fallback')") &&
+    consumer.includes('if(blockedHistory(result,code))return null') &&
+    consumer.includes('!blockedHistory(candidate,code)') &&
+    consumer.includes('!historyRowsMatch(code,stock.provider,bars)') &&
+    consumer.includes('!declarationsMatch(b,code,result.retrievedAt') &&
+    guard.includes("require('../core/market-evidence-quality')") &&
+    guard.includes('!marketEvidenceAdverse(row,{historical:true})') &&
+    guard.includes('[original,original.stock,original.provenance].some(x=>marketEvidenceAdverse(x,{historical:true}))');
   const govSrc = dossier.files.governorSource, em = dossier.files.emSource;
   const doc = dossier.files.hithinkDoc, hot = json(dossier.files.hotstandby);
   const checklist = markdownTable(dossier.files.authChecklist, '| 源 |');
@@ -298,7 +308,8 @@ function assessDailyKFallback(dossier, observed = {}) {
       originalHistoryFirst: /history=fetchResearchHistory/.test(consumer),
       optInExpression: /HITHINK_FINANCE_ENABLED==='1'&&Boolean\(process\.env\.HITHINK_FINANCE_API_KEY\)/.test(consumer),
       callSite: /await hithinkHistory\(input,\{clock\}\)/.test(consumer),
-      adverseGuard: /marketEvidenceAdverse/.test(consumer),
+      adverseGuard: delegated || consumer.includes('[result,result?.stock,result?.provenance].some(x=>marketEvidenceAdverse(x,{historical:true}))'),
+      delegatedGuard: delegated,
       readOnlyContract: /researchOnly===true&&candidate\.canTrade===false/.test(consumer),
       threeSourceKline: Object.freeze(sourceIds),
       allSourcesFailGuard: /_klineAllSrcFail/.test(em) }),

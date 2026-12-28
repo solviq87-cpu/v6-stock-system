@@ -126,3 +126,16 @@ test('an authorization denial permanently retires that grant even after restart'
  const second=fixture(opts);second.setTime(at+70000);await second.tick();
  assert.equal(sent,1);assert.equal(JSON.parse(fs.readFileSync(file)).remainingRequests,1);
 });
+
+test('snapshot and auction rows with a conflicting identity or receipt are not observations',()=>{
+ for(const scope of ['prices','auction']){
+  const read=data=>parseCandidate(data,{scope,codes,at,stage:'final'});
+  const make=()=>({timestamp:at,item:rows(),auction_phase:'closed',data_status:'final'});
+  assert.equal(read(make()).rows.length,2);
+  for(const change of [{symbol:'600519'},{exchange:'SSE'},{priceBasis:'qfq'},{firstKnownAt:at+1},
+     {feed:{source:'sina'}},{quality:{withdrawn:true}},{amountUnit:'thousands'}]){
+   const packet=make();Object.assign(packet.item[1],change);
+   assert.deepEqual(read(packet).rows,[],JSON.stringify(change));
+  }
+ }
+});

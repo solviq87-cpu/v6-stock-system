@@ -6,6 +6,8 @@ const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {marketRequests}=require('./market-request-governor');
+const {barOwnersMatch}=require('../strategy/kline-bar-validation');
+const {researchInstant}=require('./observed-market-timing');
 const {readHithinkKey}=require('./hithink-credential');
 const {reserveHithinkDispatch,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
 const ENDPOINT='https://fuyao.aicubes.cn/api/a-share/prices/historical-batch';
@@ -32,21 +34,51 @@ function decodeEnvelope(raw){
 function parseHistory(raw,request,receivedAt){
  return historyFromEnvelope(decodeEnvelope(raw),raw,request,receivedAt);
 }
+// Validate optional declarations before the provider-specific projection
+// discards them. A response business code belongs to the envelope only.
+const knowledgeFields=['knownAt','firstKnownAt','firstObservedAt','availableAt','retrievedAt','receivedAt',
+ 'observedAt','publishedAt','sourceAt','sourceTimestamp','priceKnownAt','volumeKnownAt','amountKnownAt'];
+function declarationsMatch(row,symbol,at,{envelope=false,daily=false,auction=false,day=null}={}){
+ const owner={code:symbol,feed:{source:SOURCE}}, expected=identity(symbol);
+ for(const layer of [row,row?.feed,row?.quality,row?.provenance]){
+  if(layer==null)continue;
+  if(typeof layer!=='object'||Array.isArray(layer)||marketEvidenceAdverse(layer,{historical:daily}))return false;
+  const {symbol:declared,exchange,market,code,ticker,thscode,units}=layer;
+  if(!barOwnersMatch(owner,[{symbol:declared,exchange,market,code:envelope&&layer===row?undefined:code}])||
+     ticker!=null&&ticker!==symbol||thscode!=null&&thscode!==expected||
+     daily&&layer.interval!=null&&layer.interval!=='1d'||
+     ['source','provider','quoteSource'].some(k=>layer[k]!=null&&layer[k]!==SOURCE)||
+     ['adjust','adjustment','priceBasis','priceAdjustment'].some(k=>layer[k]!=null&&!['unadjusted','none'].includes(layer[k])))return false;
+  if(day&&['tradeDate','trade_date','date'].some(k=>layer[k]!=null&&![day,day.replaceAll('-','')].includes(layer[k])))return false;
+  for(const k of knowledgeFields)if(layer[k]!=null){
+   const known=researchInstant(layer[k]);
+   if(known===null||known>at||day&&aShareCalendarDate(known)<day)return false;
+  }
+  if(units!=null&&(typeof units!=='object'||Array.isArray(units)))return false;
+  if([layer.currency,layer.amountUnit,layer.amount_unit,layer.priceUnit,layer.turnoverUnit,units?.price,units?.amount]
+    .some(u=>u!=null&&!['CNY','元'].includes(u)))return false;
+  // The auction source has not declared a verified volume multiplier.
+  if(!auction&&([layer.volumeUnit,layer.volume_unit,units?.volume,units?.sourceVolume].some(u=>u!=null&&!['shares','股'].includes(u))||
+     [layer.volumeMultiplier,units?.volumeMultiplier].some(u=>u!=null&&u!==1)))return false;
+ }
+ return true;
+}
 function historyFromEnvelope(packet,raw,request,receivedAt){
- if(!clockOK(receivedAt)||receivedAt<request.end)throw sourceError('HITHINK_INVALID_RECEIPT');
+ if(!clockOK(receivedAt)||!clockOK(request?.end)||receivedAt<request.end||request.thscode!==identity(request.symbol))throw sourceError('HITHINK_INVALID_RECEIPT');
  const d=packet?.data;
  if(packet?.code!==0||!d||d.interval!=='1d'||d.adjust!=='none'||!Array.isArray(d.item)||d.item.length!==1||
-  [packet,d].some(x=>marketEvidenceAdverse(x,{historical:true})))throw sourceError('HITHINK_INVALID_ENVELOPE');
+  !declarationsMatch(packet,request.symbol,receivedAt,{daily:true,envelope:true})||
+  !declarationsMatch(d,request.symbol,receivedAt,{daily:true}))throw sourceError('HITHINK_INVALID_ENVELOPE');
  const group=d.item[0];
  if(!group||group.thscode!==request.thscode||!Array.isArray(group.item)||group.item.length>2000||
-    marketEvidenceAdverse(group,{historical:true}))throw sourceError('HITHINK_IDENTITY_MISMATCH');
+    !declarationsMatch(group,request.symbol,receivedAt,{daily:true}))throw sourceError('HITHINK_IDENTITY_MISMATCH');
  if(!group.item.length){if(group.timestamp!==null)throw sourceError('HITHINK_INVALID_EMPTY');throw sourceError('HITHINK_NO_BARS');}
  if(!clockOK(group.timestamp)||group.timestamp>receivedAt)throw sourceError('HITHINK_INVALID_SOURCE_TIME');
  let prior='',priorMs=0;const bars=[],unclosedObservations=[];
  for(const row of group.item){
-  if(!row||marketEvidenceAdverse(row,{historical:true})||!clockOK(row.date_ms)||row.date_ms<request.start||row.date_ms>request.end||
+  if(!row||!clockOK(row.date_ms)||row.date_ms<request.start||row.date_ms>request.end||
    row.date_ms<=priorMs||row.date_ms>group.timestamp||
-   (row.thscode!=null&&row.thscode!==request.thscode)||(row.ticker!=null&&row.ticker!==request.symbol))
+   !declarationsMatch(row,request.symbol,receivedAt,{daily:true,day:aShareCalendarDate(row.date_ms)}))
    throw sourceError('HITHINK_INVALID_BAR_IDENTITY_TIME');
   const date=aShareCalendarDate(row.date_ms),{open_price:open,high_price:high,low_price:low,close_price:close,volume,turnover:amount}=row;
   if(date<=prior||![open,high,low,close].every(x=>number(x)&&x>0)||high<Math.max(open,close)||low>Math.min(open,close)||high<low||
@@ -149,4 +181,4 @@ async function fetchHithinkHistory({symbol,historyDays=30}={},{
    researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
  }finally{clearTimeout(timer);ctrl.abort();}
 }
-module.exports={fetchHithinkHistory,requestFor,parseHistory,SOURCE,identity,boundedBody,retryHeadersForDaily};
+module.exports={fetchHithinkHistory,requestFor,parseHistory,SOURCE,identity,declarationsMatch,boundedBody,retryHeadersForDaily};

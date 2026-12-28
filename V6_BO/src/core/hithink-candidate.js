@@ -2,7 +2,7 @@
 // Financial-API is a separate research receipt, never an executable price.
 // Neither the latest time in a batch nor auction response assembly dates an item.
 const {createHash}=require('node:crypto');
-const {identity,boundedBody,retryHeadersForDaily,SOURCE}=require('./hithink-history');
+const {identity,declarationsMatch,boundedBody,retryHeadersForDaily,SOURCE}=require('./hithink-history');
 const {readHithinkKey}=require('./hithink-credential');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {reserveHithinkDispatch,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
@@ -38,7 +38,7 @@ function parseCandidate(data,{scope,codes,at,stage}){
  const timestamp=data?.timestamp;
  if(!validTime(at)||!validTime(timestamp)||timestamp>at||day(timestamp)!==day(at))
   return {...result,status:'invalid-batch-clock'};
- if(conflicting(data,at))return {...result,status:'source-conflict'};
+ if(conflicting(data,at)||codes.some(code=>!declarationsMatch(data,code,at,{auction})))return {...result,status:'source-conflict'};
  result.batchAt=timestamp;
  if(!Array.isArray(data.item)||data.item.length!==codes.length)return {...result,status:'incomplete-batch'};
  const rows=[];
@@ -48,7 +48,8 @@ function parseCandidate(data,{scope,codes,at,stage}){
   const [r]=matches,price=auction?r.auction_price:r.last_price,volume=auction?r.auction_volume:r.volume;
   if(!Number.isFinite(price)||price<=0||!Number.isSafeInteger(volume)||volume<0)
    return {...result,status:'invalid-price-or-volume'};
-  if(conflicting(r,at)||(!auction&&[r.volumeUnit,r.volume_unit,data.volumeUnit,data.volume_unit].some(u=>u!=null&&u!=='shares')))
+  if(conflicting(r,at)||!declarationsMatch(r,code,at,{auction})||
+     (!auction&&[r.volumeUnit,r.volume_unit,data.volumeUnit,data.volume_unit].some(u=>u!=null&&u!=='shares')))
    return {...result,status:'source-conflict'};
   const amount=auction?r.auction_amount:r.turnover;
   const factor=amount/(volume*price);
@@ -141,7 +142,7 @@ function createHithinkCandidate({cadence,session,primary,stocks,authority=()=>0,
     }
     if(!allowed()||keyFor()!==key||receivedAt<attemptedAt||sourceWindow(receivedAt,session)!==scope||day(receivedAt)!==day(at))
      return {...meta,status:'session-changed'};
-    if(conflicting(packet,receivedAt))return {...meta,status:'source-conflict'};
+    if(conflicting(packet,receivedAt)||codes.some(symbol=>!declarationsMatch(packet,symbol,receivedAt,{envelope:true,auction:scope==='auction'})))return {...meta,status:'source-conflict'};
     return {...meta,...parseCandidate(packet.data,{scope,codes,stage,at:receivedAt})};
    },{signal});
   }catch(error){

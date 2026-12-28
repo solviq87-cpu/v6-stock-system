@@ -75,3 +75,30 @@ test('original close-flags entry explicitly opts in, retains original priority, 
  assert.equal(await fetchCloseFlags('600519','2026-12-24',{...opts,hithinkEnabled:false,hithinkHistory:async()=>{calls++;return valid();}}),null);
  assert.equal(calls,0);
 });
+
+test('wire ownership, units and knowledge time survive all four levels of the daily history reply',async()=>{
+ const good=packet(),group=good.data.item[0],mid=group.item[14];
+ Object.assign(mid,{ticker:'600519',symbol:'SH600519',exchange:'SSE',priceBasis:'unadjusted',knownAt:NOW,
+  feed:{provider:SOURCE,volumeUnit:'shares',amountUnit:'CNY'},units:{volume:'shares',amount:'CNY'}});
+ assert.equal(parseHistory(raw(good),req(NOW),NOW).stock.bars.length,30);
+ const bad=[{symbol:'000001'},{exchange:'SZSE'},{priceBasis:'qfq'},{source:'sina'},{knownAt:NOW+1},
+  {amountUnit:'thousands'},{volumeUnit:'lots'},{firstKnownAt:new Date(NOW+1).toISOString()},
+  {adjustment:'qfq'},{feed:{provider:'other'}},{provenance:{withdrawn:true}},
+  {units:{volumeMultiplier:100}},{quality:{amountUnit:'thousands'}},{currency:'USD'}];
+ for(const patch of bad)for(const layer of ['envelope','data','group','row']){
+  const p=packet(),g=p.data.item[0];
+  Object.assign({envelope:p,data:p.data,group:g,row:g.item[14]}[layer],patch);
+  assert.throws(()=>parseHistory(raw(p),req(NOW),NOW),e=>/^HITHINK_/.test(e.code),layer+' '+JSON.stringify(patch));
+ }
+ for(const patch of [{ticker:'000001'},{tradeDate:'2026-12-28'},{date:'2026-11-30'},{adjust:'forward'}]){
+  const p=packet();Object.assign(p.data.item[0].item[14],patch);
+  assert.throws(()=>parseHistory(raw(p),req(NOW),NOW),e=>/^HITHINK_/.test(e.code));
+ }
+ const read=receipt=>fetchCloseFlags('600519','2026-12-24',{clock:()=>NOW,hithinkEnabled:true,
+  history:async()=>({status:'unavailable',stock:null}),hithinkHistory:async()=>receipt});
+ assert.equal((await read(valid())).barSource,SOURCE);
+ for(const patch of bad){
+  const receipt=valid();Object.assign(receipt.stock.bars.at(-3),patch);
+  assert.equal(await read(receipt),null,JSON.stringify(patch));
+ }
+});

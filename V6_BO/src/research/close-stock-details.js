@@ -3,7 +3,7 @@ const {requestResearchBytes}=require('../core/research-curl-bytes');
 const {fetchResearchHistory,sinaSymbol,blockedHistory,historyRowsMatch}=require('./public-history-fallback');
 const {isPublicAshareSymbol}=require('../core/public-stock-history');
 const {isAShareCalendarDate}=require('../core/a-share-calendar');
-const {fetchHithinkHistory}=require('../core/hithink-history');
+const {fetchHithinkHistory,declarationsMatch,SOURCE:HITHINK}=require('../core/hithink-history');
 const {dailyFlowReceipt}=require('../core/market-evidence-quality');
 const {reviewFlags}=require('../../analysis');
 
@@ -100,6 +100,9 @@ async function fetchCloseFlags(code,day,{history=fetchResearchHistory,clock=Date
  // a conflicting or not-yet-known bar inside it.
  if(stock.bars.some(b=>!isAShareCalendarDate(b?.date)))return null;
  const bars=stock.bars.filter(b=>b.date<=day);
+ if(stock.provider===HITHINK&&([result,stock,result.provenance].some(r=>r!=null&&
+    !declarationsMatch(r,code,result.retrievedAt,{daily:true}))||
+    bars.some(b=>!declarationsMatch(b,code,result.retrievedAt,{daily:true,day:b.date}))))return null;
  if(!historyRowsMatch(code,stock.provider,bars)||bars.some(b=>
     !Number.isSafeInteger(b.knownAt)||
     b.knownAt<Date.parse(b.date+'T15:00:00+08:00')||b.knownAt>result.retrievedAt))return null;
