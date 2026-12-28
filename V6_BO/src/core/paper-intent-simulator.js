@@ -2,6 +2,7 @@
 /** Offline paper-intent simulator. Never connects to a broker or mutates inputs. */
 const crypto = require('node:crypto');
 const { preflightPaperExecution, priceWithinReference, buyLimitBlock, participationShares } = require('./paper-execution-preflight');
+const { sessions } = require('./paper-plan-observer');
 const scalar = v => typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -25,15 +26,22 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     if (!Number.isSafeInteger(fill.quantity) || fill.quantity <= 0) throw new Error('当日模拟流水成交量无效');
     usedVolume.set(fill.symbol, (usedVolume.get(fill.symbol) ?? 0) + fill.quantity);
   }
-  let cash = initialCash;
+  let cash = initialCash, openingAt;
   const fills = [];
   // Reconcile each original intent once in input order. Only fills recorded
   // in this local simulation consume cash, volume and the preflight estimate.
-  const gate = preflightPaperExecution(plan, snapshot, account, (row,intent,affordable) => {
+  const gate = preflightPaperExecution(plan, snapshot, account, (row,intent,affordable,window) => {
     const intentId = hash({ fingerprint: plan.datasetFingerprint, intent });
     if (seen.has(intentId)) return '重复意图，幂等保护拒绝重复撮合';
     const open = scalar(row.open), volume = participationShares(row);
     if (!Number.isFinite(open) || open <= 0) return '缺少有效开盘价';
+    // This matcher uses the opening price, never a later intraday price.
+    // A later replay clock cannot turn the full day's volume into capacity.
+    openingAt ??= sessions(snapshot.asOf)[0][0];
+    if (window.dailyVolume||window.volumeAvailable>openingAt)
+      return '历史开盘价可供观察，全日或开盘后才可知的成交量不能证明开盘容量';
+    if (window.available>openingAt||window.until<openingAt)
+      return '开盘时原行情、状态或限价尚不可知、时点不符或已失效';
     if (!Number.isFinite(volume) || volume <= 0) return '缺少有效成交量';
     const consumed = usedVolume.get(intent.symbol) ?? 0;
     if (intent.quantity > volumeCap(volume) - consumed) return '委托量超过成交量参与率限制';

@@ -44,7 +44,8 @@ function mismatchedRow(row,part) {
 // to one instant, including when it is declared only on the source row.
 const quoteClocks=['quoteAt','vendorQuoteAt','quoteTimestamp','currentQuoteAt','timestamp','sourceAt'];
 const receiptClocks=[...quoteClocks,'executionAt','sourceObservedAt','observedAt','receivedAt','firstKnownAt','knownAt',
-  'publishedAt','recordedAt','availableAt','revisedAt','capturedAt','validUntil','expiresAt'];
+  'publishedAt','recordedAt','availableAt','revisedAt','capturedAt','validUntil','expiresAt','retrievedAt',
+  'firstObservedAt','priceKnownAt','volumeKnownAt','statusKnownAt','limitKnownAt','corporateActionKnownAt'];
 function receiptIssue(value,day,window,row=null) {
   let quoteAt=null,provider=null,observed=0,received=Infinity,firstKnown=0,known=Infinity;
   for (const p of layers(value)) {
@@ -72,6 +73,11 @@ function receiptIssue(value,day,window,row=null) {
       if(typeof alias!=='string'||!alias.trim()||provider!=null&&alias!==provider)return '原行情来源不一致';
       provider=alias;
     }
+    // A dated, completed daily bar can supply a historical opening price.
+    // Its total quantity does not describe how much traded at the open.
+    if ([p.frequency,p.interval].some(x=>typeof x==='string'&&/^(?:1d|d|day|daily|日线)$/i.test(x.trim()))||
+        p.frequency==null&&p.interval==null&&p.time==null&&p.date===day&&p.closed===true&&
+        p.volume!=null&&p.close!=null&&p.high!=null&&p.low!=null) window.dailyVolume=true;
     for (const k of receiptClocks) {
       if (p[k]==null) continue;
       const t=researchInstant(p[k]);
@@ -85,6 +91,7 @@ function receiptIssue(value,day,window,row=null) {
         observed=Math.max(observed,t);
       }
       if(k==='receivedAt')received=Math.min(received,t);
+      if(k==='volumeKnownAt')window.volumeAvailable=Math.max(window.volumeAvailable,t);
       if(k==='firstKnownAt')firstKnown=Math.max(firstKnown,t);
       if(k==='knownAt')known=Math.min(known,t);
       if(k==='executionAt'||k==='validUntil'||k==='expiresAt')window.until=Math.min(window.until,t);
@@ -139,7 +146,7 @@ function preflightPaperExecution(plan, snapshot, account = {}, executionBlock) {
   }
   const decisions = []; let reserved = 0;
   const start=Date.parse(snapshot.asOf+'T00:00:00+08:00');
-  const window={start,available:start,until:start+86400000-1};
+  const window={start,available:start,until:start+86400000-1,volumeAvailable:0,dailyVolume:false};
   const snapshotIssue=receiptIssue(snapshot,snapshot.asOf,window);
   for (const intent of plan.intents || []) {
     const base = { system: intent.system, symbol: intent.symbol, executionDate: intent.executionDate, quantity: intent.quantity };
@@ -161,7 +168,8 @@ function preflightPaperExecution(plan, snapshot, account = {}, executionBlock) {
     else if (!priceWithinReference(row.price, intent.referencePrice)) reason = '最新参考价缺失或偏离计划价格超过3%';
     else if (!Number.isSafeInteger(intent.quantity) || intent.quantity < paperBuyLotSize(intent.symbol) || intent.quantity % 100 !== 0) reason = '委托数量不符合A股整手规则';
     else if (positions[intent.symbol]?.sellable!=null && (n(positions[intent.symbol].sellable)===null || n(positions[intent.symbol].sellable)<0)) reason = '持仓可卖数量无效';
-    if (!reason) reason = receiptIssue(row,snapshot.asOf,{...window},row)||
+    const rowWindow={...window};
+    if (!reason) reason = receiptIssue(row,snapshot.asOf,rowWindow,row)||
       buyLimitBlock(row,row.price) || (row.open == null ? '' : buyLimitBlock(row,row.open));
     if(!reason&&!Number.isSafeInteger(Math.round(intent.quantity*n(row.price)*100)))reason='委托估算金额超出安全精度';
     let gross = reason ? 0 : Math.round(intent.quantity * n(row.price) * 100) / 100;
@@ -170,7 +178,7 @@ function preflightPaperExecution(plan, snapshot, account = {}, executionBlock) {
     // either budget. A rejected match leaves the next intent's budget intact.
     const affordable=reserved+gross+fee<=cash;
     if (!reason && executionBlock) {
-      reason=executionBlock(row,intent,affordable);
+      reason=executionBlock(row,intent,affordable,rowWindow);
       if(reason){gross=0;fee=0;}
     }
     if (!reason && !affordable) reason = '可用现金不足（含估算佣金）';
