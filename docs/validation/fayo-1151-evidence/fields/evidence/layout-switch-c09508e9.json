@@ -1,0 +1,684 @@
+{
+  "sha": "c09508e91923a031d515bbffa5fdff2ffe1db03a",
+  "source": {
+    "public/nova/tianshu.html": "d3f16717a8724c218bfec10fdc82a90f05bf7c2b764268268abeff93436e86e5"
+  },
+  "scope": "UI03 supplement, desktop and touch contexts in isolated Chromium. No production or physical-device claim.",
+  "views": [
+    {
+      "entry": "/",
+      "actual": [
+        {
+          "step": "initial",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            83,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            83,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 390,
+          "width": 390,
+          "client": 390,
+          "visual": 390,
+          "screen": 390,
+          "scale": 1,
+          "mediaDesk": false,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            15,
+            61,
+            360,
+            1837
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            89,
+            2,
+            221,
+            44
+          ],
+          "bottom": [
+            10,
+            826,
+            370,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            83,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "force-phone",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            509,
+            65,
+            422,
+            1782
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            617,
+            2,
+            249,
+            44
+          ],
+          "bottom": [
+            506,
+            826,
+            428,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "phone-narrow",
+          "requested": 390,
+          "width": 390,
+          "client": 390,
+          "visual": 390,
+          "screen": 390,
+          "scale": 1,
+          "mediaDesk": false,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            15,
+            61,
+            360,
+            1837
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            89,
+            2,
+            221,
+            44
+          ],
+          "bottom": [
+            10,
+            770,
+            370,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "phone-return-wide",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            509,
+            65,
+            422,
+            1782
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            617,
+            2,
+            249,
+            44
+          ],
+          "bottom": [
+            506,
+            826,
+            428,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "reload-required",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            71,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        }
+      ]
+    },
+    {
+      "entry": "/m",
+      "actual": [
+        {
+          "step": "initial",
+          "requested": 390,
+          "width": 390,
+          "client": 390,
+          "visual": 390,
+          "screen": 390,
+          "scale": 1,
+          "mediaDesk": false,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            15,
+            61,
+            360,
+            1837
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            89,
+            2,
+            221,
+            44
+          ],
+          "bottom": [
+            10,
+            826,
+            370,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            83,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 390,
+          "width": 1055,
+          "client": 390,
+          "visual": 1055,
+          "screen": 390,
+          "scale": 0.36966824531555176,
+          "mediaDesk": false,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            79,
+            128,
+            6394
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            240,
+            10,
+            366,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "narrow-after-3s",
+          "requested": 390,
+          "width": 1055,
+          "client": 390,
+          "visual": 1055,
+          "screen": 390,
+          "scale": 0.36966824531555176,
+          "mediaDesk": false,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            79,
+            128,
+            6394
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            240,
+            10,
+            366,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "resize",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            83,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            284,
+            11,
+            578,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        },
+        {
+          "step": "force-phone",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            509,
+            65,
+            422,
+            1782
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            617,
+            2,
+            249,
+            44
+          ],
+          "bottom": [
+            506,
+            826,
+            428,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "phone-narrow",
+          "requested": 390,
+          "width": 390,
+          "client": 390,
+          "visual": 390,
+          "screen": 390,
+          "scale": 1,
+          "mediaDesk": false,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            15,
+            61,
+            360,
+            1837
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            89,
+            2,
+            221,
+            44
+          ],
+          "bottom": [
+            10,
+            770,
+            370,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "phone-return-wide",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "mobile",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            509,
+            65,
+            422,
+            1782
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            617,
+            2,
+            249,
+            44
+          ],
+          "bottom": [
+            506,
+            826,
+            428,
+            64
+          ],
+          "nav": 6,
+          "topControlCount": 3,
+          "switches": [],
+          "offScreen": []
+        },
+        {
+          "step": "reload-required",
+          "requested": 1440,
+          "width": 1440,
+          "client": 1440,
+          "visual": 1440,
+          "screen": 1440,
+          "scale": 1,
+          "mediaDesk": true,
+          "mode": "desktop",
+          "live": "live",
+          "view": "view-home",
+          "viewRect": [
+            240,
+            71,
+            1178,
+            1539
+          ],
+          "clipped": [],
+          "overflow": 0,
+          "cap": [
+            292,
+            11,
+            570,
+            44
+          ],
+          "bottom": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nav": 0,
+          "topControlCount": 3,
+          "switches": [
+            "auto",
+            "mobile",
+            "desktop"
+          ],
+          "offScreen": []
+        }
+      ]
+    }
+  ]
+}
