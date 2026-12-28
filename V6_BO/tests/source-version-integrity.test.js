@@ -46,7 +46,8 @@ test('the reviewed delta is exhaustive, including removed, added and overlapping
  const old=index(source),live=index(candidate);
  const reviews=[reviewed('review.json','c06372f58b087852e83be68c7685c7dcb5049b7a9de92b24fb4bb515f7d73fa5'),
    reviewed('review-4da7d2f2c.json','d7445376bc2949bc764bcf0be73f8e450b1747a307013ee9964908e7647c974f'),
-   reviewed('review-74f0a28f7.json','bb035b00a102dc5b342b37d10edbf6ecbd8ad09ee183d62acd770e49eef2c8c6')];
+   reviewed('review-74f0a28f7.json','bb035b00a102dc5b342b37d10edbf6ecbd8ad09ee183d62acd770e49eef2c8c6'),
+   reviewed('review-cf36dde22.json','77913309e4b3223e02e4c408f493ddbf3fc918bf9f5ff9876136e5a7abe32377')];
  for(const rows of reviews){
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
  for(const [file,from,to,reason] of rows){
