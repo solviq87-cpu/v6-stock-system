@@ -694,6 +694,33 @@
             "bash docs/validation/fayo-1151-evidence/numeric/flow-live-regress.sh",
             "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; node ../docs/validation/fayo-1151-evidence/numeric/flow-browser.cjs /tmp/flow-check'"
           ]
+        },
+        {
+          "原验收标准": "数据增量价值实验 · 研究资金独立贡献",
+          "原条件定位": "FAYO.xlsx 剩余原条件 49.b",
+          "修复提交": "262e694c6e7853febef84d70896738af5678b6b6",
+          "验证对象": "262e694c6e7853febef84d70896738af5678b6b6",
+          "实测": "原回执与物化缓存未复核撤回、异股或异价。6/9 转 9/9，集成回归 243/243。12 类源冲突、18 类显示反例及 8 类缓存反例由主线和隔离副本分别复核，逐值一致。两宽 10 次原页面操作，4 次正负对照正确，6 次错误原件均无主力金额。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-integrity-before.json",
+            "docs/validation/fayo-1151-evidence/numeric/flow-integrity-after.json",
+            "docs/validation/fayo-1151-evidence/numeric/flow-integrity-path.mjs",
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-browser.cjs",
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-browser.json",
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-browser-390.png",
+            "docs/validation/fayo-1151-evidence/numeric/flow-invalidation-browser-1366.png",
+            "docs/validation/fayo-1151-evidence/focus/invalid-regress.tap.gz",
+            "docs/validation/fayo-1151-evidence/numeric/flow-live-regress.sh"
+          ],
+          "仍缺条件": "独立贡献仍须可知时间早于决策的真实配对数据。",
+          "适用范围": "检验实际消费端和受控异常，未采集行情、交易或通知。撤回同版本不再用刷新解禁。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/numeric/flow-live-regress.sh",
+            "cd V6_BO && node ../docs/validation/fayo-1151-evidence/numeric/flow-integrity-path.mjs",
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; node ../docs/validation/fayo-1151-evidence/numeric/flow-invalidation-browser.cjs /tmp/flow-repeat'"
+          ]
         }
       ]
     },
@@ -1643,6 +1670,40 @@
         "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
         "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+          "原条件定位": "Muse冻结对应表·13复盘",
+          "修复提交": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "验证对象": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "实测": "对照 109 日原学习链，复核序列化后每视图 545 处健康变化，双分节及详情分别有据 432（含两个真零）、缺值 113、错值 0。 三项反例均先红后绿。主线关联 21/21。隔离 13 组 116/120，其余四项在旧版原样复现。主线与隔离副本逐值复算相同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/study/study-before.json",
+            "docs/validation/fayo-1151-evidence/study/study-after.json",
+            "docs/validation/fayo-1151-evidence/study/projection-before.json",
+            "docs/validation/fayo-1151-evidence/study/projection-after.json",
+            "docs/validation/fayo-1151-evidence/study/study-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/closure-original.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/local.sh",
+            "docs/validation/fayo-1151-evidence/study/replay.sh",
+            "docs/validation/fayo-1151-evidence/study/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study.cjs",
+            "docs/validation/fayo-1151-evidence/study/projection.cjs",
+            "docs/validation/fayo-1151-evidence/study/study-local.json",
+            "docs/validation/fayo-1151-evidence/study/projection-local.json",
+            "docs/validation/fayo-wb122-real-market-input-20261225.json",
+            "V6_BO/tests/fayo-study-window-inputs.test.js"
+          ],
+          "仍缺条件": "限复盘学习输入校正。未成熟、公司行动与不可成交等期限不得作可得收益结论。",
+          "适用范围": "WB122 真实历史和控错分开。未替换旧恢复档、正式阈值或验收指纹。旧版指 da25c32f，隔离副本以该提交为基准，按原始文件校验值核对增量。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/study/local.sh",
+            "bash docs/validation/fayo-1151-evidence/study/replay.sh <本地空目录>"
+          ]
+        }
       ]
     },
     "REVIEW11": {
@@ -1667,6 +1728,40 @@
         "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
         "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+          "原条件定位": "Muse冻结对应表·13复盘",
+          "修复提交": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "验证对象": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "实测": "固定期限及学习共用同股、可知时间和重复交易日校验。独立复算 665 个观察窗，其中 614 个有原始价格变化。 三项反例均先红后绿。主线关联 21/21。隔离 13 组 116/120，其余四项在旧版原样复现。主线与隔离副本逐值复算相同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/study/study-before.json",
+            "docs/validation/fayo-1151-evidence/study/study-after.json",
+            "docs/validation/fayo-1151-evidence/study/projection-before.json",
+            "docs/validation/fayo-1151-evidence/study/projection-after.json",
+            "docs/validation/fayo-1151-evidence/study/study-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/closure-original.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/local.sh",
+            "docs/validation/fayo-1151-evidence/study/replay.sh",
+            "docs/validation/fayo-1151-evidence/study/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study.cjs",
+            "docs/validation/fayo-1151-evidence/study/projection.cjs",
+            "docs/validation/fayo-1151-evidence/study/study-local.json",
+            "docs/validation/fayo-1151-evidence/study/projection-local.json",
+            "docs/validation/fayo-wb122-real-market-input-20261225.json",
+            "V6_BO/tests/fayo-study-window-inputs.test.js"
+          ],
+          "仍缺条件": "按策略及当时可知的状态、费用、公司行动复核可成交收益，保留未成熟。",
+          "适用范围": "WB122 真实历史和控错分开。未替换旧恢复档、正式阈值或验收指纹。旧版指 da25c32f，隔离副本以该提交为基准，按原始文件校验值核对增量。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/study/local.sh",
+            "bash docs/validation/fayo-1151-evidence/study/replay.sh <本地空目录>"
+          ]
+        }
       ]
     },
     "MD10": {
@@ -1742,6 +1837,38 @@
         }
       ]
     },
+    "SYS40": {
+      "原验收标准": "预注册与历史样本首次可知时间独立审计",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+      "验证对象": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+      "实测": "收件越过截止 1 毫秒及异股终价不再进入样本外 IC，与缺失终价逐值一致。 三项反例均先红后绿。主线关联 21/21。隔离 13 组 116/120，其余四项在旧版原样复现。主线与隔离副本逐值复算相同。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/study/study-before.json",
+        "docs/validation/fayo-1151-evidence/study/study-after.json",
+        "docs/validation/fayo-1151-evidence/study/projection-before.json",
+        "docs/validation/fayo-1151-evidence/study/projection-after.json",
+        "docs/validation/fayo-1151-evidence/study/study-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/study/study-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/study/study-regression.tap.gz",
+        "docs/validation/fayo-1151-evidence/study/closure-original.tap.gz",
+        "docs/validation/fayo-1151-evidence/study/local.sh",
+        "docs/validation/fayo-1151-evidence/study/replay.sh",
+        "docs/validation/fayo-1151-evidence/study/integrated.tap.gz",
+        "docs/validation/fayo-1151-evidence/study/study.cjs",
+        "docs/validation/fayo-1151-evidence/study/projection.cjs",
+        "docs/validation/fayo-1151-evidence/study/study-local.json",
+        "docs/validation/fayo-1151-evidence/study/projection-local.json",
+        "docs/validation/fayo-wb122-real-market-input-20261225.json",
+        "V6_BO/tests/fayo-study-window-inputs.test.js"
+      ],
+      "仍缺条件": "参数事前版本、财报披露和实际历史适用性应按原档逐项核对。",
+      "适用范围": "WB122 真实历史和控错分开。未替换旧恢复档、正式阈值或验收指纹。旧版指 da25c32f，隔离副本以该提交为基准，按原始文件校验值核对增量。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/study/local.sh",
+        "bash docs/validation/fayo-1151-evidence/study/replay.sh <本地空目录>"
+      ]
+    },
     "SYS49": {
       "原验收标准": "完整回归隔离重跑与超时归因",
       "原条件定位": "架构13项、恢复、复用审查及遗留",
@@ -1806,6 +1933,40 @@
         "bash docs/validation/fayo-1151-evidence/numeric/regress.sh",
         "python3 -B docs/validation/fayo-1151-evidence/numeric/review-tamper.py",
         "cd V6_BO && node --test tests/{dtl-research-source-continuity,dtl-evidence-integrity,review-window-identity,dtl-review-caller-contracts,review-case-contract}.test.js"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "未来数据泄漏 · 只用当时可得的行情、财报、公告及版本。",
+          "原条件定位": "策略真实性与有效性13项",
+          "修复提交": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "验证对象": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+          "实测": "异股或收件超时的日线原先会计入学习。修复后两者均按缺行处理，原正常样本 144 个不变，受控错股或迟到余 138 个。 三项反例均先红后绿。主线关联 21/21。隔离 13 组 116/120，其余四项在旧版原样复现。主线与隔离副本逐值复算相同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/study/study-before.json",
+            "docs/validation/fayo-1151-evidence/study/study-after.json",
+            "docs/validation/fayo-1151-evidence/study/projection-before.json",
+            "docs/validation/fayo-1151-evidence/study/projection-after.json",
+            "docs/validation/fayo-1151-evidence/study/study-before.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study-regression.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/closure-original.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/local.sh",
+            "docs/validation/fayo-1151-evidence/study/replay.sh",
+            "docs/validation/fayo-1151-evidence/study/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/study/study.cjs",
+            "docs/validation/fayo-1151-evidence/study/projection.cjs",
+            "docs/validation/fayo-1151-evidence/study/study-local.json",
+            "docs/validation/fayo-1151-evidence/study/projection-local.json",
+            "docs/validation/fayo-wb122-real-market-input-20261225.json",
+            "V6_BO/tests/fayo-study-window-inputs.test.js"
+          ],
+          "仍缺条件": "真实财报、公告、版本历史的首次可知时点仍须独立对齐。",
+          "适用范围": "WB122 真实历史和控错分开。未替换旧恢复档、正式阈值或验收指纹。旧版指 da25c32f，隔离副本以该提交为基准，按原始文件校验值核对增量。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/study/local.sh",
+            "bash docs/validation/fayo-1151-evidence/study/replay.sh <本地空目录>"
+          ]
+        }
       ]
     },
     "UI02": {

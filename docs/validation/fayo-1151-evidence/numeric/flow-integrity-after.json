@@ -1,0 +1,94 @@
+{
+  "baseline": true,
+  "noProvider": true,
+  "source": {
+    "code": "invalid",
+    "symbol": "invalid",
+    "daima": "invalid",
+    "differentTrade": "invalid",
+    "withdrawn": "invalid",
+    "retracted": "invalid",
+    "withdrawnAt": "invalid",
+    "superseded": "invalid",
+    "feedWithdrawal": "invalid",
+    "statusWithdrawal": "invalid",
+    "simulated": "invalid",
+    "conflict": "invalid"
+  },
+  "display": {
+    "code": false,
+    "symbol": false,
+    "daima": false,
+    "differentTrade": false,
+    "withdrawn": false,
+    "retracted": false,
+    "withdrawnAt": false,
+    "superseded": false,
+    "feedWithdrawal": false,
+    "statusWithdrawal": false,
+    "simulated": false,
+    "conflict": false,
+    "quotePrice": false,
+    "quoteWithdrawn": false,
+    "quoteCode": false,
+    "receiptPrice": false,
+    "receiptWithdrawn": false,
+    "receiptCode": false
+  },
+  "cache": {
+    "outer": {
+      "put": "ok",
+      "calls": 1,
+      "cached": false,
+      "reused": false
+    },
+    "supply": {
+      "put": "ok",
+      "calls": 1,
+      "cached": false,
+      "reused": false
+    },
+    "receipt": {
+      "put": "ok",
+      "calls": 1,
+      "cached": false,
+      "reused": false
+    },
+    "raw": {
+      "put": "ok",
+      "calls": 1,
+      "cached": false,
+      "reused": false
+    },
+    "rawCode": {
+      "put": "ok",
+      "calls": 2,
+      "cached": false,
+      "reused": false
+    },
+    "rawTrade": {
+      "put": "ok",
+      "calls": 2,
+      "cached": false,
+      "reused": false
+    },
+    "changedClose": {
+      "put": "ok",
+      "calls": 2,
+      "cached": false,
+      "reused": false
+    },
+    "outerPrice": {
+      "put": "ok",
+      "calls": 2,
+      "cached": false,
+      "reused": false
+    },
+    "unmodified": {
+      "put": "ok",
+      "calls": 1,
+      "cached": true,
+      "reused": true
+    }
+  }
+}

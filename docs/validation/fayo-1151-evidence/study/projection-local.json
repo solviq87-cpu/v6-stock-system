@@ -1,0 +1,878 @@
+{
+  "sha": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+  "node": "v22.23.4",
+  "scope": "Read-only local route handlers. The archive is unmodified. Mutations below are isolated copies of the calculated review, not observed production incidents. No login, transport, production ledger or money.",
+  "files": {
+    "total-taskbook-closure-runtime.cjs": "3f7cda3ae8569a6a69a38281ddd6596f5acff1800888fe789d7aaec83ef9a2b7",
+    "fayo-integration-runtime.cjs": "bf736df6e1d1a5e3e71dd5129b18cefacb54787b9b85f75620f486d33f03fa98",
+    "taskbook-real-verification-runtime.cjs": "6a567a42c27c33571f37531c43c427fa27ff499bec10defdc0969b6f7cb61dc4",
+    "wb129-research-evidence.cjs": "8436763771ee205c0a63b49e9586458df0b6cfbaeedfba4cb8e72c35fba99118"
+  },
+  "views": [
+    {
+      "route": "/api/fayo/total-taskbook-closure",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?view=detail",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=foundation",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=business",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=distillation",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=learning",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=architecture",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=acceptance",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/total-taskbook-closure?section=verification",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S4",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S5",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S6",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S7",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?phase=S8",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S1-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S1-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S1-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S2-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S2-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S2-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S3-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S3-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S3-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S4-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S4-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S4-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S5-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S5-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S5-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S6-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S6-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S6-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S7-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S7-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S7-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S8-K1",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S8-K2",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/taskbook-verification?checkpoint=S8-K3",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": null,
+      "oldWindowCounts": null,
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=FN043",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=STR06",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=REVIEW10",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=REVIEW11",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=STR12",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=C23",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "route": "/api/fayo/lineage-acceptance?id=SYS46",
+      "summary": "f53a7ca8ea63f219d85e51eaed85ea3c69dfd34f83f882a298a4bd35d50bd291",
+      "oldFills": 267,
+      "oldWindowCounts": [
+        132,
+        128,
+        126,
+        120,
+        108
+      ],
+      "strictWindowCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "arm": "candidate",
+      "days": 109,
+      "pairDatesAndFees": 128,
+      "held": 5,
+      "holdDays": 3
+    },
+    {
+      "arm": "baseline",
+      "days": 109,
+      "pairDatesAndFees": 103,
+      "held": 3,
+      "holdDays": 3
+    }
+  ],
+  "windows": {
+    "windows": 665,
+    "rawChecked": 614,
+    "nextFieldsChecked": 1188
+  },
+  "controls": [
+    {
+      "name": "absent-open",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "stale-sale-id",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "missing-T3",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "missing-receipt",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "stale-count",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "missing-policy-days",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "wrong-clock",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "missing-mode",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "wrong-receipt-price",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "wrong-receipt-date",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "next-raw-only",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "other-stock-T3",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "stale-price-T3",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "stale-date-T5",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    },
+    {
+      "name": "old-T3-observation",
+      "held": true,
+      "publishedViews": 0,
+      "rawDetails": 2,
+      "publishedObservedT3": null,
+      "canTrade": false,
+      "certified": false
+    }
+  ],
+  "controlRoutes": [
+    "/api/fayo/total-taskbook-closure",
+    "/api/fayo/total-taskbook-closure?view=detail",
+    "/api/fayo/total-taskbook-closure?section=business",
+    "/api/fayo/taskbook-verification",
+    "/api/fayo/taskbook-verification?phase=S1",
+    "/api/fayo/taskbook-verification?checkpoint=S1-K1",
+    "/api/fayo/lineage-acceptance?id=REVIEW10"
+  ],
+  "originalComparison": {
+    "first": "688981",
+    "other": "600030",
+    "day": "2026-07-20",
+    "firstRaw": 0.062069,
+    "otherRaw": 3.097983,
+    "otherPriceOnFirst": -80.262069,
+    "archiveStatus": "observed",
+    "archivePct": 0.062069,
+    "archiveDeclaration": "archive-declared-empty-not-independent-source",
+    "strictStatus": "corporate-action-unknown",
+    "strictDeclaration": "archive-explicit-fields-only"
+  }
+}
