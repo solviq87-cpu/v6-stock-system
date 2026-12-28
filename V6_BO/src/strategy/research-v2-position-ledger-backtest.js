@@ -30,7 +30,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
  const stop=end===undefined?n-1:Math.min(end,n-1);
  if(!Number.isInteger(start)||start<27||!Number.isInteger(stop)||stop<=start)throw Error('历史数据不足');
  assertAligned(stocks,stop,tradingDates);
- require('../core/historical-market-receipt').assertHistoricalReceipts(stocks,stop);
+ require('./kline-bar-validation').assertHistoricalReceipts(stocks,stop);
  let equityPeak=initialCash,alertActive=false,riskPauseDays=0;
  const cashFlows=[{day:start,kind:"initial",amount:initialCash,balance:initialCash}];
  const byCode=new Map();

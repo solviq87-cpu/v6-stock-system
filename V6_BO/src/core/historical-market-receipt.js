@@ -78,10 +78,4 @@ function historicalSeriesOK(stock,stop,cutoff=Date.now(),{upload=false}={}){
  for(let i=0;i<=stop;i++)if(!historicalReceiptOK(stock.bars[i],at,{bar:true,simulated,undatedFeed:stamp===undefined}))return false;
  return true;
 }
-function assertHistoricalReceipts(stocks,stop){
- const cutoff=Date.now();
- for(const stock of stocks){
-  if(!historicalSeriesOK(stock,stop,cutoff))throw Error('历史K线原始凭据已失效或首次可知时间冲突');
- }
-}
-module.exports={historicalReceiptOK,historicalSeriesOK,assertHistoricalReceipts};
+module.exports={historicalReceiptOK,historicalSeriesOK};

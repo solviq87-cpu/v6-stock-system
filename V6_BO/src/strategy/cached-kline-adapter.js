@@ -1,6 +1,6 @@
 'use strict';
 const {aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,isAShareCalendarDate:validTradingDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
-const {completeOHLCV,barOwnersMatch}=require('./kline-bar-validation');
+const {completeOHLCV,barOwnersMatch,dailyMetadataError}=require('./kline-bar-validation');
 const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const providerCode=value=>({tencent:'tx',eastmoney:'em',tonghuashun:'ths'})[value]??value;
 function validateLedgerMetadata(k){
@@ -38,6 +38,8 @@ function adaptResearchCache(code,k,{cachedAt=0,now=Date.now()}={},detailed=false
  const observedAt=k.receivedAt??cachedAt;
  const clockError='缓存无可信采集时间或超过24小时，拒绝研究扫描';
  if(!safeClock(now)||!safeClock(observedAt))return {stock:null,error:clockError};
+ const metadataError=dailyMetadataError(k,rows,{code:String(code),cutoff:observedAt,execution:expectedBasis==='unadjusted'});
+ if(metadataError)return {stock:null,error:metadataError};
  const last=bars.at(-1),age=now-observedAt;
  if(age<0||age>86400000)return {stock:null,error:clockError};
  if(last.date>aShareCalendarDate(now))return {stock:null,error:'K线日期位于未来'};

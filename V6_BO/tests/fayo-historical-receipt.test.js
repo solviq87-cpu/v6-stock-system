@@ -105,3 +105,40 @@ test('only the original receipt sets the cutoff, independent of the cache access
  b.sourceReceipt={quality:{revoked:true}};
  check(b,false);
 });
+
+test('nested daily identities cannot change securities, dates, prices or trading status',()=>{
+ for(const layer of layers.slice(1)){
+  const b=sample(),row=b.stocks[0].bars[26];
+  declare(row,layer,{symbol:'600519.SH',exchange:'SSE',priceBasis:'unadjusted',statusKnownAt:row.statusKnownAt,
+    isST:false,tradeDate:row.date});
+  check(b,true);
+  for(const patch of [{symbol:'000001'},{code:'600000'},{exchange:'SZSE'},{tradeDate:'2026-12-18'},
+    {priceBasis:'qfq'},{provider:'eastmoney-public-history-fqt-1'},{isST:true},{limitKnownAt:now+1},
+    {tradable:false},{statusKnownAt:row.statusKnownAt+1}]){
+   const c=structuredClone(b);
+   declare(c.stocks[0].bars[26],layer,patch);
+   const saved=structuredClone(c);
+   for(const check of [validateUpload,validateLedgerUpload])assert.match(check(c,{now}),/日线|复权/);
+   for(const run of [ledgerBacktest,v2])assert.throws(()=>run(c),/日线|复权/);
+   assert.deepEqual(c,saved);
+  }
+ }
+});
+test('direct persistent publication cannot discard the original invalid metadata before storage',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'receipt-history-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>now);
+ const s=sample().stocks[0],at=now-1000;
+ const k={src:'tx',code:symbol,receivedAt:at,adjust:'unadjusted',rows:s.bars};
+ const cache=require('../src/strategy/persistent-research-cache').createPersistentResearchCache(adaptMemoryResearch);
+ const write=snapshot=>cache.store(root,{code:symbol,snapshot,cachedAt:now,origin:'imported'});
+ write(k);
+ const file=path.join(root,symbol+'.json'),prior=fs.readFileSync(file);
+ for(const patch of [{symbol:'000001'},{priceBasis:'qfq'},{provider:'eastmoney-public-history-fqt-1'},
+   {revoked:true},{publishedAt:at+2},{statusKnownAt:now+1}]){
+  const next={...k,receivedAt:at+1,sourceReceipt:{quality:patch}};
+  assert.throws(()=>write(next),/日线|复权|撤回/);
+  assert.deepEqual(fs.readFileSync(file),prior);
+ }
+});

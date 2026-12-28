@@ -1,7 +1,7 @@
  'use strict';
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 const {visibleCloseFactors,assertAligned,openingLimitError}=require('./historical-session');
-const {barOwnersMatch}=require('./kline-bar-validation');
+const {barOwnersMatch,dailyMetadataError}=require('./kline-bar-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {firstDailyObservation}=require('../core/kline-source-continuity');
 const {historicalReceiptOK,historicalSeriesOK}=require('../core/historical-market-receipt');
@@ -35,6 +35,8 @@ function validateUpload(b,{maxStocks=100,maxBars=500,now=Date.now()}={}){
   }
   if(!historicalReceiptOK(b,Math.min(s.feed.timestamp,now),{simulated:s.feed.source==='simulated'})||
      !historicalSeriesOK(s,s.bars.length-1,now,{upload:true}))return '历史K线原始凭据已失效或首次可知时间冲突';
+  const metadataError=dailyMetadataError(s,s.bars,{series:b,cutoff:Math.min(s.feed.timestamp,now)});
+  if(metadataError)return metadataError;
   // HTTP uploads do not pass through either cache adapter. Gate their dated
   // last bar too, so a provisional intraday bar cannot reach scan/backtest.
   // Undated historical fixtures remain supported, but are not authenticated.
@@ -69,6 +71,8 @@ function validateLedgerUpload(b,options={}){
   const feed=stock.feed.timestamp;
   if(!Number.isSafeInteger(feed)||feed>now)return code+' 行情采集时间无效或来自未来';
   const raw=declaresRaw(b)||declaresRaw(stock);
+  const error=dailyMetadataError(stock,stock.bars,{series:b,cutoff:feed,execution:true});
+  if(error)return error;
   // A feed may contradict a raw declaration but cannot certify the prices
   // on its own. Check it independently from the ledger's consumed records.
   try{assertUnadjustedExecutionPriceBasis(stock.feed);}catch(e){return e.message;}
