@@ -23,7 +23,7 @@ const { isMarketRestrictionError } = require('./market-request-governor');
 const { classifyQuoteTime, chinaMarketWindowHint } = require('./market-snapshot-quote-time');
 const { quoteIdentity } = require('./source-coverage-audit');
 const { reviewEvidenceFields } = require('./data-source-readiness-audit');
-const { registeredSourceRows, validateRegistry } = require('./data-source-lineage');
+const { registeredSourceRows, validateRegistry, resolveEvidenceUpstream } = require('./data-source-lineage');
 const { cacheAction } = require('./quote-publication-order');
 const { createPanelRefreshPolicy } = require('./panel-refresh-policy');
 const intraday = require('./intraday-quote-runtime.cjs');
@@ -135,7 +135,7 @@ function publicationGaps(rounds) {
       withinTenMinuteSlot: b.publishedAt - a.publishedAt <= GATES.allMarket10m.producerMs,
       sameTradingDay: a.day === b.day,
       fromWindow: a.captureWindow, toWindow: b.captureWindow,
-      sameContinuousSession: a.captureWindow === b.captureWindow });
+      sameContinuousSession: !!a.day && a.day === b.day && !!a.captureWindow && a.captureWindow === b.captureWindow });
   }
   return gaps;
 }
@@ -175,7 +175,15 @@ function evaluateTenMinuteGate(a) {
   const rosterExpected = [...new Set(rounds.map(r => r.expected).filter(Number.isFinite))];
   const gateMaxAgeMs = [...new Set(rounds.map(r => r.maxAgeMs).filter(Number.isFinite))];
   const baseMs = [...new Set(rounds.map(r => r.baseMs).filter(Number.isFinite))];
-  const fullCoverage = rounds.filter(r => r.eligible === r.expected && r.expired === 0 && r.unverified === 0 && r.missing === 0);
+  const fullCoverage = rounds.filter(r => Number.isSafeInteger(r.expected) && r.expected > 0 &&
+    r.covered === r.expected && r.eligible === r.expected && r.expired === 0 && r.unverified === 0 && r.missing === 0);
+  // MD13 measures a complete base scan. Preserve the instantaneous diagnostic
+  // below for audit, but it cannot admit or disqualify a ten-minute round.
+  const scanned = rounds.filter(r => r.rosterComplete && r.cadenceMissing === 0 && r.sameRound === r.expected &&
+    r.duplicate === 0 && r.conflict === 0 && r.absent === 0 &&
+    isMs(r.startedAt) && isMs(r.publishedAt) && r.checkedAt === r.publishedAt &&
+    r.publishedAt >= r.startedAt && r.publishedAt - r.startedAt === r.elapsedMs &&
+    r.elapsedMs <= GATES.allMarket10m.producerMs && r.withinBudget);
   const partial = rounds.filter(r => !fullCoverage.includes(r));
   const fieldComplete = rounds.filter(r => r.complete === r.expected && r.missingSpeed === 0);
   const checks = [
@@ -194,18 +202,19 @@ function evaluateTenMinuteGate(a) {
         expired: rounds.map(r => r.expired), unverified: rounds.map(r => r.unverified), priorReceipt: rounds.map(r => r.priorReceipt),
         fullCoverageRounds: fullCoverage.length, partialRounds: partial.length, missingTotal: sum(rounds, 'missing'),
         unverifiedTotal: sum(rounds, 'unverified') },
-      met: partial.length === 0 },
+      met: rounds.length > 0 && partial.length === 0 },
     { name: '逐股时效与字段完整性（含原生涨速）', required: '每轮 complete=expected 且 missingSpeed=0',
       observed: { complete: rounds.map(r => r.complete), missingSpeed: rounds.map(r => r.missingSpeed),
         sameRound: rounds.map(r => r.sameRound), fieldCompleteRounds: fieldComplete.length,
         missingSpeedTotal: sum(rounds, 'missingSpeed'), sameSessionFresh: rounds.map(r => r.sameSessionFresh) },
       met: fieldComplete.length === rounds.length && rounds.length > 0 },
-    { name: '发布时点对逐股原报价时效的独立诊断', required: '发布时全部逐股15秒诊断有效（usableTime=expected）',
-      observed: { diagnosticDenominator: rounds.map(r => r.eligible),
+    { name: '同轮名册采集与扫描用时', required: '同轮逐股覆盖且从启动到发布不超过10分钟，15秒统计仅供诊断',
+      observed: { scannedRounds: scanned.length, elapsedMs: rounds.map(r => r.elapsedMs),
+        diagnosticDenominator: rounds.map(r => r.eligible),
         usableTime: rounds.map(r => r.usableTime), beforeReceipt: rounds.map(r => r.beforeReceipt),
         afterReceipt: rounds.map(r => r.afterReceipt), expected: rosterExpected,
         continuousCoverageCertified: a.publishedAge.continuousCoverageCertified === true },
-      met: rounds.length > 0 && rounds.every(r => r.usableTime === r.expected) && a.publishedAge.continuousCoverageCertified === true },
+      met: rounds.length > 0 && scanned.length === rounds.length },
   ];
   const reasons = checks.filter(c => !c.met).map(c => c.name);
   return Object.freeze({
@@ -219,12 +228,17 @@ function evaluateTenMinuteGate(a) {
     minimalRealSample: { rounds: rounds.length, rosterExpected: Math.max(...rosterExpected),
       fullCoverageRounds: fullCoverage.length, maxEligible: maxOf(rounds, 'eligible'),
       expiredTotal: sum(rounds, 'expired'), unverifiedTotal: sum(rounds, 'unverified'),
-      nativeRiseSpeedFields: 0, derivedRiseSpeedRealMinuteBars: a.minute.totalSessionBars,
-      formallyAdmittedInstantSignals: 0 },
-    stillMissing: ['连续同日冻结名册逐轮 5582/5582 均满足原报价10分钟覆盖且无未核',
-      '同轮异动初筛字段齐备（原生涨速）与逐股评分，不缺涨速、不以日涨幅替代',
-      '主源实际派发成功与备源净救回同轮可追溯，不能用备源补回冒主源有效',
-      '相同 SHA 下真实原消费者（发布→宽度→策略/池→风险→卡片）同批同股同值'],
+      nativeRiseSpeedFields: rounds.every(r => Number.isSafeInteger(r.sameRound) && Number.isSafeInteger(r.missingSpeed) &&
+        r.missingSpeed >= 0 && r.sameRound >= r.missingSpeed) ? sum(rounds, 'sameRound') - sum(rounds, 'missingSpeed') : null,
+      derivedRiseSpeedRealMinuteBars: a.minute.totalSessionBars,
+      formallyAdmittedInstantSignals: sum(a.focusOrder.order?.nomination || [], 'admitted') },
+    stillMissing: [
+      ...(!checks[0].met ? [checks[0].required] : []),
+      ...(!checks[1].met ? [checks[1].required] : []),
+      ...(!checks[2].met ? ['同轮名册逐股原报价10分钟覆盖', '每轮无过期、无未核、无缺页'] : []),
+      ...(!checks[3].met ? ['同轮初筛字段齐备，原生涨速不以日涨幅替代'] : []),
+      ...(!checks[4].met ? ['同轮采集及扫描完整且用时不越过10分钟'] : []),
+    ],
     evidence: [ARCHIVES.intraday108, ARCHIVES.publishedAge, ARCHIVES.focusOrder, 'V6_BO/src/core/refresh-cadence.js'],
   });
 }
@@ -238,7 +252,7 @@ function focusWindows(a) {
     adjacent: n(r[4]), advancedReceived5To10: n(r[5]), maxGapMs: n(r[6]),
   })).map(r => ({ ...r, ageMs: Number.isFinite(r.readAt) && Number.isFinite(r.asOf) ? r.readAt - r.asOf : null,
     within15s: Number.isFinite(r.readAt) && Number.isFinite(r.asOf) && r.readAt - r.asOf >= 0 && r.readAt - r.asOf <= GATES.focus15s.maxAgeMs,
-    withinFocusGap: Number.isFinite(r.maxGapMs) && r.maxGapMs <= GATES.focus15s.focusMaxGapMs }));
+    withinFocusGap: Number.isFinite(r.maxGapMs) && r.maxGapMs >= 0 && r.maxGapMs <= GATES.focus15s.focusMaxGapMs }));
 }
 function evaluateFifteenSecondGate(a) {
   const rounds = collectRounds(a);
@@ -294,16 +308,17 @@ function evaluateFifteenSecondGate(a) {
         canTrade: comparison.canTrade, certifiedLive: comparison.certifiedLive,
         minuteArchiveCodes: (a.minute.symbols || []).map(s => s.code),
         minuteSessionBars: a.minute.totalSessionBars },
-      met: comparisonEligible.length >= 2 && comparisonAges.every(x => x.ageMs <= 15000) && comparison.certifiedLive === false },
+      met: new Set(comparisonEligible.map(x => resolveEvidenceUpstream(x.provider).group).filter(Boolean)).size >= 2 &&
+        comparisonAges.every(x => isMs(x.quoteAt) && isMs(x.receivedAt) && x.ageMs >= 0 &&
+          x.receivedAt <= x.checkedAt && x.checkedAgeMs <= GATES.focus15s.maxAgeMs) && comparison.certifiedLive === false },
     { name: '分离不变量：不得拿全市场发布时15秒诊断冒充重点门或全市场15秒',
-      required: '如实登记 usableTime<expected、continuousCoverageCertified=false，且不以两票分钟/全市场10分钟层声称15秒',
+      required: '只以定向窗口原时点核重点层，不从全市场诊断或分钟样本推断逐股即时有效性',
       observed: { expected: maxOf(rounds, 'expected'), diagnosticDenominator: rounds.map(r => r.eligible),
         usableTime: rounds.map(r => r.usableTime), beforeReceipt: rounds.map(r => r.beforeReceipt),
         afterReceipt: rounds.map(r => r.afterReceipt),
         continuousCoverageCertified: a.publishedAge.continuousCoverageCertified === true,
         twoVoteCodes: (a.minute.symbols || []).map(s => s.code), realMinuteBars: a.minute.totalSessionBars },
-      met: rounds.every(r => r.usableTime < r.expected) && a.publishedAge.continuousCoverageCertified === false &&
-        (a.minute.symbols || []).length === 2 },
+      met: windows.length > 0 && windows.every(w => isMs(w.asOf) && isMs(w.readAt) && w.requested > 0) },
   ];
   const reasons = checks.filter(c => !c.met).map(c => c.name);
   return Object.freeze({

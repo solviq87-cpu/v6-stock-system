@@ -1,3 +1,7 @@
+## 2026-12-28 · #1151 原号交接
+
+用 [逐号证据索引](docs/validation/fayo-1151-evidence/index.json) 查看验证对象、原条件、回执和缺口。[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 是唯一正式台账。全市场 10 分钟采集及扫描与重点股 10 秒间隔独立核验。15 秒源龄仅核原即时用途。没有变更供应商授权、正式策略或生产环境。
+
 ## 2026-12-28 · #1151 同花顺候选观察及 Windows 凭据隔离
 
 继承 77a4b966 和 78ccef34。仅在原行情调度、原 ths 请求治理与仅所有者可读的 GET /api/system/readiness 下接入候选。未开启采集，未修改策略、行情正式准入或生产配置。对照说明见 [授权与回退](docs/validation/hithink-candidate-1228.md)。发布前须在同一候选核实完整 CI、授权和设备。没有实时报价证明时不得把诊断结果当入选依据。
