@@ -56,7 +56,7 @@ const manifest=req('./src/core/signal-rule-manifest').buildSignalRuleSourceManif
     readConfiguration:()=>({configured:false}),readHoldings:()=>[],readWatchlist:()=>[],clock:()=>now});
    const notices=[],decisions=[];
    c.S.prevPoolCodes=new Set(['600001']);c.S.prevTrendCodes=new Set(['600002']);
-   Object.assign(c,{modDayTake:()=>true,modDayRelease(){},basisLine:()=>'',zt90Label:()=>'',pickLogic:()=>'',laLogic:()=>'',
+   Object.assign(c,{scanIsCurrent:()=>true,modDayTake:()=>true,modDayRelease(){},basisLine:()=>'',zt90Label:()=>'',pickLogic:()=>'',laLogic:()=>'',
     fuseLine:row=>'融合'+row._fz.prob,govFoot:()=>'',assistantIntradayProducer:()=>sender,
     enqueueIntradayMsg(text,options){
      const part=sender.capturePart(text,options);
@@ -67,8 +67,9 @@ const manifest=req('./src/core/signal-rule-manifest').buildSignalRuleSourceManif
    const capture=c.govTake;
    c.govTake=(...args)=>{const receipt=capture(...args);decisions.push(receipt.governanceEvidence);return receipt;};
    const branch=section('  const prev = S.prevPoolCodes;','  S.prevPoolCodes = new Set(picked')+'\n'+
-    section('  const prevT = S.prevTrendCodes;','  S.trendRej = trendRej;');
-   vm.runInContext('(function(picked,trend){\n'+branch+'\n})',c)(rows,[]);
+    section('  const prevT = S.prevTrendCodes;','  S.trendRej = trendRej;')+'\n'+
+    section('  return finishWithheld();','  } finally { factors.end();strategies.end(); }');
+   await vm.runInContext('(function(picked,trend){\n'+branch+'\n})',c)(rows,[]);
    assert.equal(decisions.length,1);
    const gate=decisions[0];
    assert.equal(gate.decision.allow,admitted);assert.equal(gate.code,code);
@@ -91,6 +92,10 @@ const manifest=req('./src/core/signal-rule-manifest').buildSignalRuleSourceManif
    assert.equal(review.rows[0].signalId,link.signalId);assert.equal(review.rows[0].firstFreezeHash,seal.hash);
    assert.equal(frozen.tasks.length,5);
    const result={delay,admitted,riskAndReviewBound:true,preserved:require('node:util').isDeepStrictEqual(JSON.parse(JSON.stringify(row)),frozen.raw)};
+   const privateRecord=req('./src/core/pool-notice-evidence').read(g.dir,{date:day,code});
+   assert.equal(privateRecord.total,admitted?0:1);
+   const identity={producer:link.producer,sourceDay:day,code,inputHash:link.inputHash,signalId:link.signalId,
+    strategyVersion:link.strategyVersion,ruleFingerprint:link.ruleFingerprint};
    if(admitted){
     const learning=JSON.parse(fs.readFileSync(stats)).signals[0];
     assert.equal(learning.void,false);
@@ -101,6 +106,7 @@ const manifest=req('./src/core/signal-rule-manifest').buildSignalRuleSourceManif
     const evidence=J.readEvidence(g.dir,{date:day,code,id:learning.signalId}).records[0].evidence;
     assert.equal(evidence.signalId,learning.signalId);assert.equal(evidence.risk.text,frozen.raw.risk);
     assert.deepEqual(evidence.governanceEvidence,JSON.parse(JSON.stringify(gate)));
+    assert.deepEqual(evidence.inputs.metrics.producerReference,identity);
     const original=evidence.inputs.metrics.originalRecord;
     const same=require('node:util').isDeepStrictEqual(original,frozen.raw);
     result.originalMatched=same;
@@ -108,6 +114,14 @@ const manifest=req('./src/core/signal-rule-manifest').buildSignalRuleSourceManif
    }else{
     assert.equal(c.S.learn.signals.length,0);assert.equal(notices.length,0);
     assert.equal(fs.existsSync(stats),false);
+    assert.equal(J.readEvidence(g.dir,{date:day,code}).total,0);
+    const denial=privateRecord.records[0].evidence,metrics=denial.inputs.metrics;
+    assert.deepEqual(metrics.producerReference,identity);
+    assert.deepEqual(metrics.poolNotice.governance,JSON.parse(JSON.stringify(gate)));
+    assert.equal(metrics.poolNotice.reason,gate.decision.reason);
+    assert.equal(denial.canTrade,false);
+    for(const key of ['countsAsHit','canTrain','canNotify','attemptedDelivery'])assert.equal(metrics.poolNotice[key],false);
+    result.privateDenialJoined=true;
    }
    results.push(result);
   }finally{for(const f of clean)f();}
