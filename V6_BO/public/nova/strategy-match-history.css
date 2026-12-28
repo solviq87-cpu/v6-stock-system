@@ -5,11 +5,11 @@
   border:1px solid var(--product-line, var(--line-soft, currentColor));
   border-radius:12px;
   background:var(--product-paper, transparent);
-  color:inherit;
+  color:var(--product-ink, inherit);
   overflow-wrap:anywhere;
   line-height:1.65;
 }
-.fy-match-history summary {cursor:pointer; font-weight:650; padding-block:8px;}
+.fy-match-history summary {color:inherit; cursor:pointer; font-weight:650; padding-block:8px;}
 .fy-match-history p {margin:6px 0;}
 .fy-match-history .fy-field,.fy-match-history input {min-width:0; max-width:100%; box-sizing:border-box;}
 .fy-match-history [hidden] {display:none;}

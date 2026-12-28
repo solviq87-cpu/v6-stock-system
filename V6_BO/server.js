@@ -309,15 +309,12 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   if ((options.modDay==='bigmoney'||rows.some(row=>row?.fundsProof))&&
       !rows.every(row=>require('./src/core/candidate-fund-evidence').currentBigMoneyProof(row,now)))
     return {ok:false,text:'',kind:'expired-or-mismatched-order-size-evidence',canRecommend:false};
-  if(!options.forceHistoricalObservation&&typeof S!=='undefined'&&S.lastPx&&rows.some(row=>
-     require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,now)))
+  if(!options.forceHistoricalObservation&&typeof S!=='undefined'&&S.lastPx&&
+     rows.some(row=>require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,now)))
     return {ok:false,text:'',kind:'original-quote-withdrawn',canRecommend:false};
-  const current = rows.map(row => reviewRecommendation(row, 'intraday-recommendation', now));
-  // A second quote can only invalidate frozen current-price wording. It cannot
-  // supply missing evidence or renew the original candidate's quote clock.
-  const currentEligible = !options.forceHistoricalObservation && current.every(review => review.canRecommend);
+  const currentEligible = !options.forceHistoricalObservation && rows.every(row=>reviewRecommendation(row,'intraday-recommendation',now).canRecommend);
   const priceChanged = currentEligible && rows.some(row => {
-    const tick = S.lastPx?.get(row.code);
+    const tick = S.lastPx?.get(row.code); // May invalidate, never refresh the frozen trigger.
     if(tick?.priceConflict&&tick.quoteAt>=row.quoteAt)return true;
     const quote = tick?.wireQuote;
     return quote && quote.code === row.code && quote.quoteAt >= row.quoteAt && quote.price !== row.price &&
