@@ -237,6 +237,10 @@ export function cardGapEvidenceSummary(payloadByCard = {}, ctx = {}) {
     ownerQueue: gaps.ownerQueue,
     dispatchQueue: gapDispatchQueue(),
     totals: { ...gaps.totals,
+      perCardContractFieldSum: display.perCardContractFieldSum,
+      uniqueReadBindings: display.uniqueReadBindings,
+      sharedDuplicateCount: display.sharedDuplicateCount,
+      archivedRetiredReadInstances: display.archivedRetiredReadInstances,
       missingFieldInstances: display.missingFieldInstances,
       retiredInstances: display.retiredInstances,
       retiredUniqueFields: display.retiredUniqueFields,
@@ -267,7 +271,10 @@ export function formatCardGapSummary(summary) {
   const t = summary.totals;
   return `40卡 gap：${dist(summary.byGapVerdict)}；`
     + `归属 ${dist(summary.ownerQueue)}；tier ${dist(summary.byTier)}；`
-    + `缺契约字段实例 ${t.missingFieldInstances}、已取消 ${t.retiredInstances}、note未见 ${t.noteFieldsAbsentTotal}、`
+    + '现行只读字段共 ' + t.perCardContractFieldSum + ' 个逐卡实例，'
+    + '含 ' + t.uniqueReadBindings + ' 个唯一绑定，共享重复 ' + t.sharedDuplicateCount + ' 次。'
+    + '历史只读字段另有 ' + t.archivedRetiredReadInstances + ' 个实例已撤销。'
+    + '缺契约字段实例 ' + t.missingFieldInstances + '、note未见 ' + t.noteFieldsAbsentTotal + '、'
     + `skipped ${t.skippedRouteInstances}、extra ${t.extraRouteInstances}、`
     + `贴载荷不计 ${t.payloadNotCountedInstances}、`
     + `语义未知实例 ${t.semanticUnknownInstances}`

@@ -271,7 +271,7 @@ export function pendingRoutes() {
 
     for (const route of Array.isArray(card.routes) ? card.routes : []) {
       const path = route?.path;
-      if (typeof path !== 'string' || READ_ONLY_ROUTES.has(path)) continue;
+      if (typeof path !== 'string' || READ_ONLY_ROUTES.has(path) || retiredOwnerRoute(path)) continue;
 
       const matchingRoutes = viewRoutes.filter((item) => item?.path === path);
       const hasFieldContract = matchingRoutes.some(

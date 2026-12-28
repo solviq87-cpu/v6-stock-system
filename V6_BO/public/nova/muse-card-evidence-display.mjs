@@ -70,6 +70,7 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     payloadNotCountedRoutes: v.payloadNotCountedRoutes || [],
     extraRoutes: v.extraRoutes || [],
     retired: audit.retired,
+    archivedRetiredReadInstances: audit.archivedRetiredReadInstances,
     semanticUnknown: audit.semanticUnknown,
     sensitiveFieldCount: audit.sensitiveFieldCount ?? 0,
     // 本地卡（C36）gaps 纠正：audit 原文「待主工程补契约」对无路由
@@ -151,6 +152,8 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
         listText(d.routesWithoutFields, limit, r => r));
   }
   // 中央集成路6 G6：语义未知/贴载荷不计/敏感字段此前模型有、文本不显。
+  if (Number.isSafeInteger(d.archivedRetiredReadInstances) && d.archivedRetiredReadInstances > 0)
+    parts.push('历史只读字段中有' + d.archivedRetiredReadInstances + '项已撤销，不执行，不计通过');
   if (Number.isSafeInteger(d.retired) && d.retired > 0) parts.push(
     `原共享字段已取消${d.retired}项，不执行，不计通过`);
   if (Number.isSafeInteger(d.semanticUnknown) && d.semanticUnknown > 0) parts.push(
@@ -184,6 +187,9 @@ export function evidenceDisplayAll(payloadByCard = {}, ctx = {}) {
     noEvidenceCards: all.noEvidenceCards,
     uniqueContractBindings: all.uniqueContractBindings,
     perCardContractFieldSum: all.perCardContractFieldSum,
+    uniqueReadBindings: all.uniqueReadBindings,
+    sharedDuplicateCount: all.sharedDuplicateCount,
+    archivedRetiredReadInstances: all.archivedRetiredReadInstances,
     uniqueRoutes: all.uniqueRoutes,
     routesWithContractFields: all.routesWithContractFields,
     routesWithoutContractFields: all.routesWithoutContractFields,

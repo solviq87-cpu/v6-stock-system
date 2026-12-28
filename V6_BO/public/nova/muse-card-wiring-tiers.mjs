@@ -31,7 +31,8 @@ export function classifyCard(cardId) {
   // 通过本人和缺失身份的两个离线计划区分写操作和受保护读取。
   const editPlan = planCardQuery(cardId, { ...PROBE }, 'edit');
   const deniedPlan = planCardQuery(cardId, { ...PROBE }, null);
-  const writeOrUnconfirmed = editPlan.skipped.map(s => s.path);
+  const writeOrUnconfirmed = editPlan.skipped.map(s => s.path)
+    .filter(path => !audit.retiredRoutes.includes(path));
   const editOnly = deniedPlan.skipped
     .filter(s => skippedKind(s.reason) === 'skipped-role').map(s => s.path);
   const blockers = [];
@@ -65,6 +66,9 @@ export function classifyAllCards() {
     cards: all.cards, uniqueRoutes: all.uniqueRoutes,
     uniqueContractBindings: all.uniqueContractBindings,
     perCardContractFieldSum: all.perCardContractFieldSum,
+    uniqueReadBindings: all.uniqueReadBindings,
+    sharedDuplicateCount: all.sharedDuplicateCount,
+    archivedRetiredReadInstances: all.archivedRetiredReadInstances,
     routesWithContractFields: all.routesWithContractFields,
     routesWithoutContractFields: all.routesWithoutContractFields,
     pendingNonReadonlyRoutes: pendingRoutes(),
