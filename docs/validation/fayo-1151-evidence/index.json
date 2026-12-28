@@ -976,6 +976,31 @@
         }
       ]
     },
+    "C05": {
+      "原验收标准": "全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L8",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
+    },
     "C07": {
       "原验收标准": "自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发",
       "原条件定位": "FAYO.xlsx 卡片 + Muse L10",
@@ -1316,6 +1341,31 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": null
     },
+    "FN012": {
+      "原验收标准": "search · 搜索股票 GET /api/search",
+      "原条件定位": "FAYO.xlsx 原117 L15 global command search",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
+    },
     "FN043": {
       "原验收标准": "authority.settle · 导入权益结算 POST /api/research/order-account",
       "原条件定位": "FAYO.xlsx 原117 L46 #/assets/authority",
@@ -1542,6 +1592,106 @@
       "仍缺条件": "需首次可知时点、同日因子与 Python 原生证据，四体系逐日可判样本及真机复核。",
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": null
+    },
+    "FD033": {
+      "原验收标准": "C05 GET /api/search items[]",
+      "原条件定位": "FAYO.xlsx 页面字段 L36 symbol and name, price and pct may be missing V",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
+    },
+    "FD034": {
+      "原验收标准": "C05 GET /api/search items[].code",
+      "原条件定位": "FAYO.xlsx 页面字段 L37 symbol V",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
+    },
+    "FD035": {
+      "原验收标准": "C05 GET /api/search items[].name",
+      "原条件定位": "FAYO.xlsx 页面字段 L38 string V",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
+    },
+    "FD036": {
+      "原验收标准": "C05 GET /api/search items[].price",
+      "原条件定位": "FAYO.xlsx 页面字段 L39 price | null V",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "实时报价、日线及完整选股链路不由搜索回执证明。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ]
     },
     "FD139": {
       "原验收标准": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
@@ -1773,6 +1923,31 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/paper/compare-before.sh",
         "bash docs/validation/fayo-1151-evidence/paper/check-manual.sh"
+      ]
+    },
+    "RT093": {
+      "原验收标准": "/api/search 路由权限及异常边界 GET V",
+      "原条件定位": "105原路由 + FAYO.xlsx 接口 L96 C05",
+      "修复提交": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "验证对象": "a40aa4a523d4e65b3b2700405244e5777ef5069c",
+      "实测": "2b9e069e 的原主机包中，两端见 5584 只当日证券，600519 返回 0 行。补入经核验的当日名册后，同一查询返回 1 行。390 与 1440 各查 000001、600519、920081，代码和名称均可查，快速连搜仅留最后一项，价格及涨跌为空。关联回归 32/32，保留初次反例和旧回放缺少上下文的失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/search/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/legacy-replay.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/green.tap.gz",
+        "docs/validation/fayo-1151-evidence/search/run.sh",
+        "docs/validation/fayo-1151-evidence/search/before1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/routes.json",
+        "docs/validation/fayo-1151-evidence/search/after1400/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/routes.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/search.json",
+        "docs/validation/fayo-1151-evidence/search/click1403/check.json",
+        "V6_BO/tests/owner-roster-search.test.js"
+      ],
+      "仍缺条件": "旧查看身份不恢复。本次未重签路由权限。",
+      "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
       ]
     },
     "POOL10": {
