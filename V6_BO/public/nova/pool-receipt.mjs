@@ -1,3 +1,4 @@
+import {sha256Hex} from './muse-p3bc21-authority.mjs';
 import {isRejectedOk} from './muse-wiring-state.mjs';
 import {alignedQuantScope,liveMatchPageIssue} from './close-scan-panel.mjs';
 export function poolArchiveDate(value){
@@ -54,6 +55,60 @@ export function verifiedEmptyPool(data,key,archive){
   coverage.stockSnapshotAt<=data.asOf&&Number.isSafeInteger(data.asOf)&&data.asOf<8e15&&
   [coverage.stockSnapshotAt,data.asOf].every(at=>new Date(at+28800000).toISOString().slice(0,10)===archive.day);
 }
+// Recompute the two original quote identities with the publisher's
+// quoteRecordId field order. A valid-looking 64-character string alone
+// cannot bind a supplemental field to a security, price or receipt clock.
+const countOK=n=>Number.isSafeInteger(n)&&n>=0;
+const rejectedSpeed=v=>v&&(
+ ['retracted','withdrawn','revoked','invalidated','superseded','expired','partial','stale','delayed','conflict',
+  'sourceConflict','quoteSourceConflict','quoteConflict','simulated','mock','fixture','synthetic','testSample']
+   .some(k=>v[k]!=null&&v[k]!==false)||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>v[k]!=null)||
+ ['status','state','evidenceStatus','quoteStatus'].some(k=>typeof v[k]==='string'&&
+  /^(?:invalid|unavailable|missing|partial|derived|unknown|withdrawn|retracted|revoked|conflict|delayed|expired|stale)$/i.test(v[k].trim())));
+export function originalMomentumSpeed(row,publishedAt=Date.now()){
+ const p=row?.speedObservation;
+ if(!p||!countOK(publishedAt)||!countOK(row.quoteAt)||!row.quoteAt||row.quoteAt>=8e15||
+    !countOK(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>publishedAt||
+    !countOK(p.receivedAt)||p.receivedAt<row.quoteAt||p.receivedAt>publishedAt||
+    ![true,false].includes(p.supplemented)||p.windowMs!=null||p.kind!=='native'||p.field!=='f22'||p.unit!=='percent'||
+    p.source!=='eastmoney'||p.quoteAt!==row.quoteAt||p.code!==row.code||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||
+    !Number.isFinite(row.price)||row.price<=0||p.price!==row.price||p.priceBasis!=='unadjusted'||row.priceBasis!==p.priceBasis||
+    !Number.isFinite(p.value)||p.value<0||+p.value.toFixed(2)!==row.speed||row.fieldIssues?.f22||p.fieldIssues?.f22||
+    !['eastmoney','tencent'].includes(row.quoteSource)||!p.supplemented&&
+     (row.quoteSource!==p.source||p.receivedAt!==row.receivedAt))return false;
+ const day=new Date(row.quoteAt+28800000).toISOString().slice(0,10);
+ if([row,p,row.quality,row.feed,p.quality,p.feed].some(v=>v&&(rejectedSpeed(v)||
+    v.symbol!=null&&v.symbol!==row.code||v.tradeDate!=null&&poolArchiveDate(v.tradeDate)!==day||
+    ['knownAt','firstKnownAt','availableAt','capturedAt','revisedAt','recordedAt'].some(k=>v[k]!=null&&
+      (!countOK(v[k])||v[k]<row.quoteAt||v[k]>publishedAt)))))return false;
+ const id=(source,receivedAt)=>sha256Hex(JSON.stringify([row.code,row.quoteAt,receivedAt,source,row.priceBasis,row.price]));
+ return p.priceRecordId===id(row.quoteSource,row.receivedAt)&&p.recordId===id(p.source,p.receivedAt);
+}
+function alignedMomentumCount(data,day){
+ const c=data.momentumScope,at=data.stockSnapshotAt;
+ if(!c)return data.snapshotRetained===true; // Unmodified historical reports remain descriptive.
+ if(poolArchiveDate(c.day)!==day||!countOK(at)||at<1||at>=8e15||!countOK(data.asOf)||data.asOf<at||
+    new Date(at+28800000).toISOString().slice(0,10)!==day||
+    ![c.receivedRows,c.invalidQuote,c.eligibleQuotes,c.policyExcluded,c.outsideBoard,c.inScope,c.missingInputs,
+      c.ruleExcluded,c.undetermined,c.qualified,c.missingSpeed].every(countOK)||
+    c.invalidQuote!==data.invalidQuote||c.receivedRows!==c.invalidQuote+(c.outsideRows??0)+c.eligibleQuotes||
+    c.outsideRows!=null&&!countOK(c.outsideRows)||c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||
+    c.inScope!==c.ruleExcluded+c.undetermined+c.qualified||c.qualified!==data.total||data.count>c.qualified||
+    c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope)return false;
+ const gates=['pct','speed','turnover','amount','floatCap'];
+ if(!gates.every(k=>countOK(c.excludedBy?.[k]))||gates.reduce((n,k)=>n+c.excludedBy[k],0)!==c.ruleExcluded)return false;
+ if(c.pendingInputs!=null){
+  const rows=c.pendingInputs;
+  if(!Array.isArray(rows)||rows.length!==c.undetermined||new Set(rows.map(r=>r?.code)).size!==rows.length||
+     rows.some(r=>!r||typeof r.code!=='string'||!/^\d{6}$/.test(r.code)||data.items.some(q=>q.code===r.code)||
+       !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k))||
+       new Set(r.missing).size!==r.missing.length)||
+     rows.filter(r=>r.missing.includes('speed')).length!==c.missingSpeed)return false;
+ }
+ return data.items.every(r=>originalMomentumSpeed(r,at)&&
+   new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day);
+}
 // The publisher may retain a longer top list than the one sent to this
 // reader. Its count describes that list, never the entire screened universe.
 export function poolReportedCount(data,key,archive){
@@ -81,6 +136,7 @@ export function poolReportedCount(data,key,archive){
  if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
     r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||r.revoked||r.invalidated||
     [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
+ if(key==='intraday'&&!alignedMomentumCount(data,archive.day))return null;
  const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
  if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
  return count;

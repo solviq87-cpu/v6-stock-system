@@ -575,6 +575,18 @@ function quoteRecordId(row){
 const providerQuoteSpecs=Object.freeze({
  speed:['f22','percent'], volumeRatio:['f10','ratio'], fiveMinuteChangePct:['f11','percent']
 });
+// Native field declarations survive a same-tick supplement. A separate
+// optional percentage cannot repair a revoked speed or donate its window.
+function rejectedSpeedReceipt(proof,row,publishedAt){
+ return [proof,proof.quality,proof.feed].some(r=>r!=null&&(
+  negativeQuoteDeclaration(r)||declaredDelayedQuote(r)||snapshotSourceConflict(r)||
+  ['retracted','withdrawn','revoked','invalidated','superseded','expired','partial'].some(k=>r[k]!=null&&r[k]!==false)||
+  ['status','state'].some(k=>typeof r[k]==='string'&&/^(?:invalid|unavailable|missing|partial|derived|unknown)$/i.test(r[k].trim()))||
+  r.fieldIssues?.f22||r.windowMs!=null||r.symbol!=null&&r.symbol!==row.code||r.code!=null&&r.code!==row.code||
+  r.quoteSource!=null&&r.quoteSource!=='eastmoney'||r.tradeDate!=null&&r.tradeDate!==aShareCalendarDate(row.quoteAt)||
+  ['firstKnownAt','knownAt','availableAt','recordedAt','capturedAt','revisedAt'].some(k=>r[k]!=null&&
+   (!validObservationTime(r[k])||r[k]<row.quoteAt||r[k]>publishedAt))));
+}
 // Validate archived receipts as archived. The live caller must recheck
 // quoteUseEligibility at consumption, never at the price receipt alone.
 function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS,publishedAt=now){
@@ -590,6 +602,7 @@ function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS
  const source='eastmoney',value=row[key],{code,price,quoteAt,priceBasis}=row;
  let receivedAt=row.receivedAt,recordId=priceRecordId;
  if(proof!=null){
+  if(key==='speed'&&(row.speedStatus!=null&&row.speedStatus!=='supplemented'||rejectedSpeedReceipt(proof,row,publishedAt)))return null;
   if(proof.priceRecordId!==priceRecordId||proof.priceBasis!==priceBasis||proof.supplemented!==true||
      !['eastmoney','tencent'].includes(row.quoteSource)||proof.kind!=='native'||proof.source!==source||
      proof.field!==field||proof.unit!==unit||proof.code!==code||proof.price!==price||
@@ -684,6 +697,8 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  let result=row;
  for(const key of keys){
   if(row[key]!=null||row.fieldIssues?.[providerQuoteSpecs[key][0]])continue;
+  if(key==='speed'&&(row.speedEvidence!=null||row.speedStatus!=null&&
+     !['missing','no-verified-field'].includes(row.speedStatus)))continue;
   const proof=(base?baseProviderQuoteEvidence:providerQuoteEvidence)(other,key,now);
   if(!proof||proof.supplemented)continue;
   const receipt={...proof,priceRecordId,supplemented:true};

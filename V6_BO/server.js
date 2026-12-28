@@ -16800,6 +16800,31 @@ function rankedPoolSectors(rows) {
   return ranked.sort((a,b)=>b.secScore-a.secScore).slice(0,4);
 }
 
+// Reconfirm the receipts that earned the full candidate count, including
+// hits beyond the display limit. A row can be withdrawn in place while
+// history is being read without changing the containing array reference.
+function bindMomentumInputs(batch,candidates,baseResearch,sourceAt){
+  if(!candidates.length)return null;
+  const {nativeSpeedEvidence,baseProviderQuoteEvidence,baseQuoteEligibility}=require('./src/core/quote-observation-view');
+  const expected=new Map(candidates.map(({stock,speedObservation})=>[stock.code,{
+    name:stock.name,pct:stock.pct,turnover:stock.turnover,amount:stock.amount,floatCap:stock.floatCap,
+    speed:speedObservation.value,priceId:speedObservation.priceRecordId,fieldId:speedObservation.recordId
+  }]));
+  return at=>{
+    const seen=new Set();
+    for(const row of batch){
+      const prior=expected.get(row?.code);
+      if(!prior)continue;
+      if(seen.has(row.code)||row.name!==prior.name||row.pct!==prior.pct||row.turnover!==prior.turnover||
+         row.amount!==prior.amount||row.floatCap!==prior.floatCap||
+         baseResearch&&!baseQuoteEligibility(row,at).screeningEligible)return false;
+      const current=baseResearch?baseProviderQuoteEvidence(row,'speed',at,sourceAt):nativeSpeedEvidence(row,at,sourceAt);
+      if(!current||current.value!==prior.speed||current.priceRecordId!==prior.priceId||current.recordId!==prior.fieldId)return false;
+      seen.add(row.code);
+    }
+    return seen.size===expected.size;
+  };
+}
 const _intradayStrongCache = new Map();
 async function intradayStrongScan(opts = {}) {
   const max = Math.min(50, Math.max(1, Math.floor(Number(opts.max) || 20)));
@@ -16828,7 +16853,8 @@ async function intradayStrongScan(opts = {}) {
   const waiting=()=>({asOf:now,board,status:'computing',count:null,total:null,completeForScope:false,
     items:[],note:'正在等待同批次有效行情，命中数未知'});
   if(cache.busy)return waiting();
-  if(!force&&sameBatch&&cache.data&&(!internal||cache.internal)&&now-cache.ts<INTRADAY_STRONG_CACHE_MS)return cache.data;
+  if(!force&&sameBatch&&cache.data&&(!internal||cache.internal)&&now-cache.ts<INTRADAY_STRONG_CACHE_MS&&
+     (!cache.currentInputs||cache.currentInputs(now)))return cache.data;
   cache.busy=true;
   try {
     let inputs=sourceBatch||[],validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,rejected=0,momentumScope=null;
@@ -16899,6 +16925,7 @@ async function intradayStrongScan(opts = {}) {
       candidates.push({stock:s,speedObservation});
     }
 
+    const currentInputs=session.trading?bindMomentumInputs(sourceBatch,candidates,baseResearch,sourceAt):null;
     if(momentumScope)Object.assign(momentumScope,{missingInputs,excludedBy,
       ...(baseResearch?{validUntil,pendingInputs}:{}),
       policyExcluded:inputs.length-stocks.length,outsideBoard:stocks.length-inScope,
@@ -17059,7 +17086,7 @@ async function intradayStrongScan(opts = {}) {
       note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`+
         (baseResearch?' 涨速与量价保留原始报价时点，仅供观察。':'')
     };
-    if(!batchCurrent())return waiting();
+    if(!batchCurrent()||currentInputs&&!currentInputs(Date.now()))return waiting();
     if(momentumScope){
       // Optional score inputs may expire sooner than the base prices.
       if(baseResearch)momentumScope.validUntil=validUntil;
@@ -17077,7 +17104,7 @@ async function intradayStrongScan(opts = {}) {
       }
     }
     if(staged?.size&&!commitScanScores(staged,batchCurrent))return waiting();
-    cache.internal=internal;cache.rosterVersion=rosterVersion;
+    cache.currentInputs=currentInputs;cache.internal=internal;cache.rosterVersion=rosterVersion;
     cache.validUntil=validUntil;cache.day=session.day;cache.live=session.trading;cache.baseResearch=baseResearch;cache.window=marketWindow.window;
     data.invalidQuote=rejected;
     if(rejected)data.completeForScope=false;

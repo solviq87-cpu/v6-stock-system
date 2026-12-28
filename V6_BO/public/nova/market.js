@@ -1,5 +1,5 @@
 import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
-import {boardPoolHeld,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+import {boardPoolHeld,dailyEmptyReceipt,originalMomentumSpeed,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {alignedQuantScope,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
@@ -537,14 +537,7 @@ export function presealEventText(row){
 export function momentumSpeedLine(row){
  const p=row?.speedObservation;
  if(!p)return null;
- if(p.kind!=='native'||p.field!=='f22'||p.unit!=='percent'||p.source!=='eastmoney'||
-    p.code!==row.code||p.price!==row.price||p.priceBasis!=='unadjusted'||row.priceBasis!==p.priceBasis||
-    !Number.isFinite(p.value)||p.value<0||+p.value.toFixed(2)!==row.speed||
-    !Number.isSafeInteger(p.quoteAt)||p.quoteAt!==row.quoteAt||p.quoteAt<=0||
-    !Number.isSafeInteger(p.receivedAt)||p.receivedAt<p.quoteAt||p.receivedAt>Date.now()||
-    !/^[a-f0-9]{64}$/.test(p.recordId)||!/^[a-f0-9]{64}$/.test(p.priceRecordId)||
-    (!p.supplemented&&(row.quoteSource!==p.source||p.receivedAt!==row.receivedAt||p.recordId!==p.priceRecordId)))
-  return '原生涨速依据待核对';
+ if(!originalMomentumSpeed(row))return '原生涨速依据待核对';
  return '东财 f22 原生涨速 '+p.value+'%'+(p.supplemented?'（同刻补齐）':'')+
   ' · 原时点 '+dateTime(p.quoteAt)+' · 接收 '+dateTime(p.receivedAt)+' · 来源未标定统计窗口';
 }
@@ -1714,7 +1707,8 @@ export function momentumDiagnostic(data,board,now=Date.now()){
  if(!c||!['all','gem','main'].includes(board)||data.board!==board||!Array.isArray(data.items))return null;
  const mixed=data.status==='ready'&&c.qualified>0;
  if(mixed){
-  if(data.total!==c.qualified||data.count!==data.items.length||!data.count||data.count>Math.min(50,data.total)||
+  if(poolReportedCount(data,'intraday',{state:'live',day:reviewDate(c.day)})!==data.count||
+     data.total!==c.qualified||data.count!==data.items.length||!data.count||data.count>Math.min(50,data.total)||
      data.items.some(r=>!r||r.quoteUse!=='base-research-only'||r.canTrade!==false||r.canNotify!==false||
        typeof r.code!=='string'||!/^\d{6}$/.test(r.code))||
      new Set(data.items.map(r=>r.code)).size!==data.count)return null;
