@@ -34,7 +34,7 @@ function experimentOptions(history,options,validation){
  if(Object.hasOwn(e,'portfolioConfig')&&options.portfolioConfig!==undefined)throw Error('实验资金与成本配置只能有一个来源');
  const requested=Object.hasOwn(e,'portfolioConfig')?e.portfolioConfig:options.portfolioConfig;
  if(requested!==undefined&&!plain(requested))throw Error('实验资金与成本配置无效');
- const portfolioConfig=comparisonConfig({initialCash:1000000,...requested});
+ const portfolioConfig=comparisonConfig({initialCash:1000000,...requested},history);
  if(portfolioConfig.startDay>=validation.barsPerStock)throw Error('实验起点超过历史覆盖');
  return {...options,now,portfolioConfig,experiment:{root:e.root,experimentId:e.experimentId,seed:e.seed??0,action:e.action??'run'}};
 }

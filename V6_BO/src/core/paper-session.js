@@ -19,6 +19,10 @@ const contextHash=x=>sha(canonical(x));
  * revisions in its original quarantine; a review cannot replace frozen facts.
  */
 function assertHistoricalContextAppend(previous,next){
+ for(const key of require('./execution-risk').frozenReplayInputs){
+  if(contextHash(previous[key]??null)!==contextHash(next[key]??null))
+   throw Error('历史风控、资金或成交参数被改写，拒绝更新: '+key);
+ }
  const dates=previous.stocks[0].bars.map(bar=>bar.date).filter(date=>typeof date==='string');
  if(!dates.length)return;
  if(contextHash(previous.universeHistory??null)!==contextHash(next.universeHistory??null)){

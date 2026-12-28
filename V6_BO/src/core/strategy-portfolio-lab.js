@@ -7,7 +7,8 @@ const {tradingFees,validateFeeSchedules,maxAffordableQuantity}=require('./tradin
 const {validateEntryPolicy,evaluateEntryRisk,consecutiveLosses}=require('./common-entry-risk');
 const {validateUniverseHistory,universeObservation}=require('./historical-universe');
 const {validateDataset}=require('./historical-validation');
-const {validateExecutionRisk,executionCapacity}=require('./execution-risk');
+const {validateExecutionRisk,executionCapacity,bindReplayControls}=require('./execution-risk');
+const {evaluatePreviousCloseRisk}=require('./portfolio-risk-gate');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {SYSTEMS}=require('./independent-strategy-attribution');
 const {atLockedLimit,historicalLimitEvidence,researchMarket,limitPct:historicalLimitPct}=require('../strategy/historical-session');
@@ -82,7 +83,7 @@ function recordedWinRateMatches(rate,count,definiteWins,roundedZeroExits){
  return rate===r(possibleWins/count*100);
 }
 function replayStrategyPortfolios(history,signals,{config={}}={}){
- const ds=validateDataset(history),cfg=checkConfig(config);assertUnadjustedExecutionPriceBasis(history);
+ const ds=validateDataset(history),cfg=checkConfig(bindReplayControls(history,config));assertUnadjustedExecutionPriceBasis(history);
  for(const stock of history.stocks){assertUnadjustedExecutionPriceBasis(stock);for(const bar of stock.bars)assertUnadjustedExecutionPriceBasis(bar);}validateFeeSchedules(cfg.feeSchedules);validateEntryPolicy(cfg.riskPolicy);const settlementsBySystem=cfg.settlementsBySystem??history.strategySettlements??{};if(history.settlements?.length&&!SYSTEMS.every(k=>Array.isArray(settlementsBySystem[k])))throw Error('独立策略账户需要各自的权益结算凭据（无权益时显式空数组）');for(const [system,rows] of Object.entries(settlementsBySystem)){if(!SYSTEMS.includes(system))throw Error('未知权益策略账户');validateSettlementTable(rows);}const universeHistory=cfg.universeHistory??history.universeHistory;validateUniverseHistory(universeHistory);
  if(cfg.startDay>=ds.barsPerStock)throw Error('模拟起点超过行情日期');
  if(!Array.isArray(signals)||signals.length>ds.stocks*ds.barsPerStock*SYSTEMS.length)throw Error('独立模拟盘策略证据数量无效');
@@ -116,7 +117,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    v.closedTrades++;if(pnl>0)v.wins++;v.realizedPnl+=pnl;
   }
   const evaluate=day=>cash+[...positions.values()].reduce((sum,p)=>sum+p.qty*stocks.get(p.symbol).bars[day].close,0);
-  const block=(day,symbol,side,reason)=>orders.push({date:dates[day],symbol,side,status:'blocked',reason});
+  const block=(day,symbol,side,reason,entryRisk)=>orders.push({date:dates[day],symbol,side,status:'blocked',reason,...(entryRisk?{entryRisk}:{})});
   for(let day=cfg.startDay;day<dates.length;day++){
    // Use the stored previous close before today's settlements and opening
    // executions change cash or holdings. Current cash still limits purchases.
@@ -150,7 +151,10 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    // Circuit breaker is based on last available close and cannot peek at today's close.
    peak=Math.max(peak,prevEquity);
    if((peak-prevEquity)/peak*100>=cfg.maxDrawdownPct)halted=true;
-   if(halted){for(const {symbol} of selected)block(day,symbol,'buy','账户回撤熔断，禁止新增仓位');}
+   const previousClose={priorEquity:prevEquity,priorPeak:peak,previousEquity:equity.at(-2)?.equity??cfg.initialCash};
+   const pause=cfg.maxDailyLossPausePct!=null||cfg.maxDrawdownPausePct!=null?
+    evaluatePreviousCloseRisk({...cfg,...previousClose}):null;
+   if(halted||pause?.paused){for(const {symbol} of selected)block(day,symbol,'buy',halted?'账户回撤熔断，禁止新增仓位':pause.reasons.join('；'));}
    else for(const signalRef of selected){
     const {symbol}=signalRef;
     if(positions.has(symbol)||positions.size>=cfg.maxPositions)continue;
@@ -160,14 +164,14 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
     if(stStates.includes(true)){block(day,symbol,'buy','历史ST风险门禁');continue;}
     const opening=executionCheck(s,day,'buy',history);if(opening.blocked){block(day,symbol,'buy',opening.reason);continue;}
     const estimatedPrice=s.bars[day].open*(1+cfg.slippageBps/10000),price=finite(opening.boundary)?Math.min(opening.boundary,estimatedPrice):estimatedPrice,unit=price*(1+cfg.feeBps/10000);
-    const budget=Math.min(cash,prevEquity*cfg.allocationPct);let qty=cfg.feeSchedules?maxAffordableQuantity({budget,price,lotSize:cfg.lotSize,tradeDate:dates[day],schedules:cfg.feeSchedules}):Math.floor(budget/unit/cfg.lotSize)*cfg.lotSize;
+    const budget=Math.min(cash,prevEquity*Math.min(cfg.allocationPct,(cfg.maxPositionPct??100)/100));let qty=cfg.feeSchedules?maxAffordableQuantity({budget,price,lotSize:cfg.lotSize,tradeDate:dates[day],schedules:cfg.feeSchedules}):Math.floor(budget/unit/cfg.lotSize)*cfg.lotSize;
     while(!cfg.feeSchedules&&qty>=cfg.lotSize){const gross=price*qty,fee=Math.max(cfg.minCommission,gross*cfg.feeBps/10000);if(gross+fee<=budget+1e-7)break;qty-=cfg.lotSize;}
     if(qty<cfg.lotSize){block(day,symbol,'buy','含最低佣金后可用资金不足以购买一手');continue;}
     const requestedQty=qty,capacity=executionCapacity(s,s.bars[signalDay],qty,cfg.lotSize,cfg);
     qty=capacity.shares;
     if(qty<cfg.lotSize){block(day,symbol,'buy',capacity.reason);continue;}
-    const riskInput={policy:cfg.riskPolicy,symbol,strategyId:system,quantity:qty,price,cash,positions:[...positions.values()].map(p=>({symbol:p.symbol,quantity:p.qty,strategyId:system})),marks:Object.fromEntries([...stocks].map(([c,s])=>[c,s.bars[signalDay].close])),sectors:Object.fromEntries([...stocks.keys()].map(c=>[c,universeObservation(universeHistory,c,dates[signalDay]).sector])),lossStreak:consecutiveLosses(fills.filter(f=>f.side==='sell').map(f=>({side:'sell',realizedPnl:f.pnl}))),previousClose:{priorEquity:prevEquity,priorPeak:peak,previousEquity:equity.at(-2)?.equity??cfg.initialCash}};
-    const entryRisk=evaluateEntryRisk(riskInput);if(!entryRisk.allowed){block(day,symbol,'buy',entryRisk.reasonCodes.join(','));continue;}
+    const riskInput={policy:cfg.riskPolicy,symbol,strategyId:system,quantity:qty,price,cash,positions:[...positions.values()].map(p=>({symbol:p.symbol,quantity:p.qty,strategyId:system})),marks:Object.fromEntries([...stocks].map(([c,s])=>[c,s.bars[signalDay].close])),sectors:Object.fromEntries([...stocks.keys()].map(c=>[c,universeObservation(universeHistory,c,dates[signalDay]).sector])),lossStreak:consecutiveLosses(fills.filter(f=>f.side==='sell').map(f=>({side:'sell',realizedPnl:f.pnl}))),previousClose};
+    const entryRisk=evaluateEntryRisk(riskInput);if(!entryRisk.allowed){block(day,symbol,'buy',entryRisk.reasonCodes.join(','),entryRisk);continue;}
     const cost=price*qty,feeEvidence=cfg.feeSchedules?tradingFees({side:'buy',quantity:qty,price,tradeDate:dates[day],schedules:cfg.feeSchedules}):null,fee=feeEvidence?feeEvidence.total:Math.max(cfg.minCommission,cost*cfg.feeBps/10000);
     cash-=cost+fee;positions.set(symbol,{symbol,qty,buyDay:day,buyDate:dates[day],entry:r(price),cost:cost+fee,signalRef:{...signalRef}});
     versionOf(signalRef).buys++;
@@ -202,10 +206,10 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
 }
 // The interactive comparison accepts only the existing numeric research
 // settings. It never accepts a second set of per-system capital or risk rules.
-function comparisonConfig(value={}){
+function comparisonConfig(value={},history={}){
  const keys=['initialCash','maxPositions','allocationPct','feeBps','slippageBps','sellTaxBps','lotSize','minCommission','stopLossPct','maxDrawdownPct','startDay','maxParticipationPct','minPriorTurnover'];
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k)))throw Error('同条件回放配置只接受原研究资金、成本与退出参数');
- return checkConfig(value);
+ return checkConfig(bindReplayControls(history,value));
 }
 // Reconcile the original recorded summary against its own valuation and
 // transaction rows before projecting a comparison. This is a consistency
@@ -320,6 +324,7 @@ function describeStrategyComparison(history,native,portfolios){
  const inputs=portfolios.inputFingerprints;
  if(portfolios.executionModelVersion!==EXECUTION_MODEL_VERSION||!inputs||inputs.dataset!==inputDigest(history)||inputs.signals!==inputDigest(native.signals)||
     inputs.config!==inputDigest(cfg))throw Error('回放输入指纹不一致或缺失，须按相同数据、信号及配置重新回放');
+ if(!isDeepStrictEqual(bindReplayControls(history,cfg),cfg))throw Error('回放缺少历史风控或成本配置，须按原数据重新回放');
  const evaluated=s=>s&&['pass','fail'].includes(s.verdict)&&typeof s.observedThrough==='string'&&s.observedThrough<=s.date&&typeof s.evaluatorVersion==='string'&&!!s.evaluatorVersion.trim();
  const total=dataset.stocks*windowDates.length;
  let commonEvaluatedSignals=0;

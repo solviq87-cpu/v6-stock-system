@@ -85,7 +85,7 @@ const costStressAnnotation='仅为当前留出样本在假设成本压力下的�
 // reads, requests, timers, writes or second replay engine are introduced.
 const costStressContextKeys=['priceBasis','priceAdjustment','provider','adjust','adjustment',
   'universeHistory','settlements','feeSchedules','riskPolicy','stopLossPct','drawdownAlertPct',
-  'maxDrawdownPausePct','maxDailyLossPausePct','maxParticipationPct','minPriorTurnover'];
+  'maxDrawdownPausePct','maxDailyLossPausePct','maxParticipationPct','minPriorTurnover','maxPositionPct','topN','holdDays'];
 function costStressOptions(input){
   if(input===undefined)return {};
   if(!input||typeof input!=='object'||Array.isArray(input))throw Error('成本压力回测配置必须是对象');
@@ -144,7 +144,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[],watchJournal=null}
       // 'imported' applies rather than inventing a provenance here.
       if(['imported','simulated'].includes(history.source))options.source=history.source;
       for(const key of ['feeBps','slippageBps','sellTaxBps','initialCash'])
-        if(declared[key]!==undefined)options[key]=declared[key];
+        if(declared[key]!==undefined||history[key]!=null)options[key]=declared[key]??history[key];
       for(const key of costStressContextKeys)
         if(history[key]!==undefined)options[key]=history[key];
       const report=require('../strategy/cost-stress').costStress(options);
@@ -201,7 +201,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[],watchJournal=null}
   if(payload.includeStrategyComparison===true){
     try{
       const {replayStrategyPortfolios,comparisonConfig,describeStrategyComparison}=require('./strategy-portfolio-lab');
-      const portfolios=replayStrategyPortfolios(history,native.signals,{config:comparisonConfig(payload.strategyComparisonConfig)});
+      const portfolios=replayStrategyPortfolios(history,native.signals,{config:comparisonConfig(payload.strategyComparisonConfig,history)});
       // Preserve complete order/fill/valuation evidence, never a favorable
       // truncation. Larger reports belong in the original offline CLI.
       const evidenceRows=Object.values(portfolios.systems).reduce((n,s)=>n+s.orders.length+s.fills.length+s.equity.length+s.positions.length,0);

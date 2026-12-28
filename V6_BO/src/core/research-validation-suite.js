@@ -5,8 +5,13 @@ const {ledgerBacktest}=require('../strategy/research-v2-position-ledger-backtest
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const crypto=require('node:crypto');
 const {doubleCommission}=require('./research-commission-stress');
-function evaluateResearchSuite(data,{windows=3,testDays=20,gapDays=1,feeBps=8,slippageBps=10,sellTaxBps=5,topN=3,initialCash=100000,maxPositionPct=30,holdDays=2}={}){
+function evaluateResearchSuite(data,{windows=3,testDays=20,gapDays=1,feeBps=data?.feeBps??8,slippageBps=data?.slippageBps??10,sellTaxBps=data?.sellTaxBps??5,topN=3,initialCash=data?.initialCash??100000,maxPositionPct=30,holdDays=2}={}){
  const provenance=validateDataset(data);
+ if(data.maxPositionPct!=null){
+  if(!Number.isFinite(data.maxPositionPct)||data.maxPositionPct<=0||data.maxPositionPct>100||
+     !Number.isFinite(maxPositionPct)||maxPositionPct<=0||maxPositionPct>100)throw Error('历史单股仓位参数无效');
+  maxPositionPct=Math.min(maxPositionPct,data.maxPositionPct);
+ }
  assertUnadjustedExecutionPriceBasis(data);
  if(!Number.isInteger(windows)||windows<1||windows>12||!Number.isInteger(testDays)||testDays<3||testDays>500||
  !Number.isInteger(gapDays)||gapDays<1||gapDays>20)throw Error('滚动窗口配置无效');
