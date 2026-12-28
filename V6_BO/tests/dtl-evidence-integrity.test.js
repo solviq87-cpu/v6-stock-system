@@ -126,7 +126,10 @@ for index,item in reversed(list(enumerate(links))):
             else:raise AssertionError('damaged observed predecessor')
 active=source
 link=runpy.run_path(str(folder/'check_acceptance_80.py'))['integration_predecessor']
-current=link(name,active,row['audits'][0])
+current=link(name,live,row['audits'][0])
+try:link(name,active,row['audits'][0])
+except ValueError:pass
+else:raise AssertionError('old integration bypassed active receipt check')
 assert current!=active
 assert hashlib.sha256(active).hexdigest()==json.loads((folder/'source-continuity-1151-integration'/'manifest.json').read_bytes())[name]['candidate']
 packed=(checkpoint/(Path(name).name+'.gz')).read_bytes()
