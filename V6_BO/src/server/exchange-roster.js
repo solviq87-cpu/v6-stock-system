@@ -241,7 +241,7 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
    row.volumeStatus==='estimated'||row.volumeStatus==='estimate'?'estimated':row.volume!=null&&m.volumeShares==null?'invalid':null);
  field('amountYuan',row.amount,amountStatus==='estimate'?'estimated':amountStatus==='conflict'?'conflict':
    amountStatus==='reported'||amountStatus==='missing'?null:'invalid');
- field('turnover',row.turnover,row.turnoverConflict===true?'conflict':
+ field('turnover',row.turnover,m.turnoverStatus==='conflict'?'conflict':m.turnoverStatus==='estimated'?'estimated':
    row.turnover!=null&&quoteTurnoverPercent(row)===null?'invalid':null);
  field('pct',row.pct);
  // A field's presence, original clock and permission to use it for

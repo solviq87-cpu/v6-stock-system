@@ -9,7 +9,7 @@
  */
 const crypto = require('node:crypto');
 const {MAX_MARKET_INSTANT}=require('./a-share-calendar');
-const {quoteMeasureFields,volumeAtRead,quoteObservationView}=require('./quote-observation-view');
+const {maskRejectedMultiples,quoteTurnoverPercent,quoteMeasureFields,volumeAtRead,quoteObservationView}=require('./quote-observation-view');
 const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
@@ -66,6 +66,7 @@ function frozenVolume(item,asOf){
 }
 function project(item,asOf) {
   if (!item || typeof item !== 'object') return null;
+  item=maskRejectedMultiples(item);
   const profitKnown=finite(item.profitRatio)!==null&&item.profitRatio>=0&&item.profitRatio<=1&&
     ['snapshot-ratio','snapshot-percent','turnover-model'].includes(item.profitRatioBasis);
   const code=stockCode(item.code);
@@ -78,7 +79,7 @@ function project(item,asOf) {
     code,name:short(item.name,100),sector:short(item.sector,80),
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
-    turnover:finite(item.turnover),...frozenVolume(item,asOf),
+    turnover:quoteTurnoverPercent(item),...frozenVolume(item,asOf),
     profitRatio:profitKnown?item.profitRatio:null,profitRatioBasis:profitKnown?item.profitRatioBasis:null,
     receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
     priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,

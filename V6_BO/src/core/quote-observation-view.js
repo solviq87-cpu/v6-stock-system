@@ -225,8 +225,34 @@ function quoteUseEligibility(row,now=Date.now()){
 // of a volume, or borrow the current feed's unit for an undated historical row.
 const volumeUnits=new Map([['share',1],['shares',1],['股',1],['lots',100],['手',100],
  ['万股',10000],['万手',1000000],['亿股',100000000]]);
+// Preserve negative declarations through snapshots that copy only typed
+// public measurements. Never carry arbitrary supplier strings into the UI.
+const rejectedFlag=flag=>flag!==undefined&&flag!==false;
+const rejectedStatus=(status,consistent=false)=>status!=null&&status!=='reported'&&!(consistent&&status==='consistent');
+const turnoverRejected=row=>rejectedFlag(row.turnoverConflict)||rejectedStatus(row.turnoverStatus,true)||
+ row.turnoverUnit!=null&&row.turnoverUnit!=='percent'&&row.turnoverUnit!=='%';
+const floatCapRejected=row=>rejectedFlag(row.floatCapConflict)||rejectedStatus(row.floatCapStatus,true)||
+ row.floatCapUnit!=null&&row.floatCapUnit!=='CNY';
+function issueLabel(status,conflict){
+ if(conflict||status==='conflict'||status==='different')return 'conflict';
+ return status==='estimated'||status==='estimate'?'estimated':'invalid';
+}
+function measurementIssues(row){
+ const issues={};
+ if(rejectedFlag(row.volumeConflict)||rejectedStatus(row.volumeStatus))
+  issues.volumeStatus=issueLabel(row.volumeStatus,row.volumeConflict===true);
+ const amountConflict=rejectedFlag(row.amountConflict)||row.amountYuan!=null&&row.amount!=null&&row.amountYuan!==row.amount;
+ if(amountConflict||rejectedStatus(row.amountStatus))issues.amountStatus=issueLabel(row.amountStatus,amountConflict);
+ else if(row.amountUnit!=null&&row.amountUnit!=='CNY'||row.amountMethod!=null&&row.amountMethod!=='reported')
+  issues.amountStatus=['market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?'estimated':'invalid';
+ if(turnoverRejected(row))issues.turnoverStatus=issueLabel(row.turnoverStatus,row.turnoverConflict===true);
+ if(floatCapRejected(row))issues.floatCapStatus=issueLabel(row.floatCapStatus,row.floatCapConflict===true);
+ return issues;
+}
 function quoteMeasureFields(row){
- if(!row||typeof row!=='object'||!Object.hasOwn(row,'volume')&&!Object.hasOwn(row,'amount'))return {};
+ if(!row||typeof row!=='object')return {};
+ const issues=measurementIssues(row);
+ if(!Object.hasOwn(row,'volume')&&!Object.hasOwn(row,'amount'))return issues;
  const volume=Number.isFinite(row.volume)?row.volume:null;
  const volumeUnit=volumeUnits.has(row.volumeUnit)?row.volumeUnit:null;
  const raw=volume!=null&&volume>=0&&volumeUnit?volume*volumeUnits.get(volumeUnit):null;
@@ -239,12 +265,8 @@ function quoteMeasureFields(row){
  const amountMethod=['reported','market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?row.amountMethod:null;
  // An explicit estimate or invalidation survives repeated projections. Keep
  // the raw quantity and its own unit without certifying it as reported shares.
- const reported=(row.volumeStatus==null||row.volumeStatus==='reported')&&
-   (row.volumeConflict===undefined||row.volumeConflict===false);
- return {volume,volumeUnit,volumeShares:reported&&!conflict&&Number.isSafeInteger(shares)?shares:null,
+ return {...issues,volume,volumeUnit,volumeShares:!issues.volumeStatus&&!conflict&&Number.isSafeInteger(shares)?shares:null,
    ...(conflict?{volumeUnitConflict:true}:{}),
-   ...(!reported?{volumeStatus:row.volumeConflict===true||row.volumeStatus==='conflict'?'conflict':
-      row.volumeStatus==='estimate'||row.volumeStatus==='estimated'?'estimated':'invalid'}:{}),
    amount:Number.isFinite(row.amount)?row.amount:null,amountUnit,amountMethod};
 }
 // A per-bar declaration can fill a missing receipt field but cannot change
@@ -297,14 +319,10 @@ function amountReadout(row,volumeShares,amountUnit,amountMethod,receiptConflict=
 // yuan. Never substitute total capitalization, nor silently rescale a
 // contradictory unit. These checks do not alter the raw provider record.
 function quoteTurnoverPercent(row){
- return Number.isFinite(row.turnover)&&row.turnover>=0&&
-   (row.turnoverConflict===undefined||row.turnoverConflict===false)&&
-   (row.turnoverUnit==null||['percent','%'].includes(row.turnoverUnit))?row.turnover:null;
+ return Number.isFinite(row.turnover)&&row.turnover>=0&&!turnoverRejected(row)?row.turnover:null;
 }
 function quoteFloatCapCny(row){
- return Number.isFinite(row.floatCap)&&row.floatCap>=0&&
-   (row.floatCapConflict===undefined||row.floatCapConflict===false)&&
-   (row.floatCapUnit==null||row.floatCapUnit==='CNY')?row.floatCap:null;
+ return Number.isFinite(row.floatCap)&&row.floatCap>=0&&!floatCapRejected(row)?row.floatCap:null;
 }
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.
@@ -492,12 +510,36 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
 // Reassess the displayed rate at read time without rewriting admission evidence.
+// Keep amount, volume and turnover independent when revisiting a previously
+// computed multiple. A valid price cannot clear a rejected input.
+function maskRejectedMultiples(row){
+ if(!row||typeof row!=='object')return row;
+ const issues=measurementIssues(row);
+ const volume=issues.volumeStatus||row.volumeUnitConflict===true||row.volumeUnit!=null&&
+  (!volumeUnits.has(row.volumeUnit)||row.volume!=null&&quoteMeasureFields(row).volumeShares==null);
+ const amount=issues.amountStatus;
+ const turnover=issues.turnoverStatus;
+ if(!volume&&!turnover&&!amount)return row;
+ const out={...row,...issues};
+ if(volume)Object.assign(out,{volumeStatus:issues.volumeStatus||'invalid',volRatio:null,volumeRatio:null,volumeLots:null});
+ if(turnover)out.turnoverRatio=null;
+ if(amount)out.amountYuan=null;
+ if(row.volumeStats){
+  const stats=out.volumeStats={...row.volumeStats};
+  if(volume)Object.assign(stats,{liveVolumeRatio:null,dayVolumeMultiple:null,observedRatio:null,
+   volumeChange:null,status:'unavailable',reason:'成交量来源或单位未通过核对'});
+  if(turnover)stats.turnoverMultiple=null;
+  if(amount)stats.amountMultiple=null;
+ }
+ return out;
+}
 function volumeAtRead(row,now,archived=false){
+ row=maskRejectedMultiples(row);
  const stats=row?.volumeStats;
  if(!stats){
   if(!Number.isFinite(row?.volRatio))return row;
   // Older quant rows stored the six-condition turnover multiple in volRatio.
-  return {...row,turnoverRatio:row.turnoverRatio??row.volRatio,volRatio:null,volumeRatio:null};
+  return {...row,turnoverRatio:turnoverRejected(row)?null:row.turnoverRatio??row.volRatio,volRatio:null,volumeRatio:null};
  }
  if(stats.status!=='intraday'&&stats.liveVolumeRatio==null)return row;
  if(!archived&&stats.quoteAt===row.quoteAt&&quoteObservationView(row,now).missingReason===null)return row;
@@ -644,4 +686,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

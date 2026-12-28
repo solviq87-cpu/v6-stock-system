@@ -11,7 +11,7 @@ const {REFRESH_LAYERS}=require('./refresh-cadence');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','volumeUnitConflict','volumeStatus','volumeConflict','amount','amountUnit','amountMethod','amountStatus',
- 'amountConflict','amountYuan','turnover','turnoverConflict','turnoverUnit','floatCapUnit','floatCapConflict','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
+ 'amountConflict','amountYuan','turnover','turnoverConflict','turnoverUnit','turnoverStatus','floatCapUnit','floatCapConflict','floatCapStatus','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
 const {isDeepStrictEqual}=require('node:util');
 const linked=['fieldIssues','speedEvidence','fieldEvidence'];
 const providerKeys=['speed','volumeRatio','fiveMinuteChangePct'];

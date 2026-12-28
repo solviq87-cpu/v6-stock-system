@@ -106,3 +106,49 @@ test('a later conflict on the same numeric record cannot inherit a prepared scre
    assert.equal(x.result.assessedInBatches,0,JSON.stringify(patch));
  }
 });
+
+test('MD13 repeated projections cannot turn explicit rejection into a valid screening field',()=>{
+ const {quoteMeasureFields}=require('../src/core/quote-observation-view');
+ for(const [k,invalid] of [
+   ['turnover',{turnoverStatus:'conflict'}],['turnover',{turnoverStatus:'different'}],
+   ['turnover',{turnoverStatus:'estimated'}],['turnover',{turnoverUnit:'ratio'}],
+   ['floatCap',{floatCapStatus:'estimated'}],['floatCap',{floatCapStatus:'invalid'}],
+   ['floatCap',{floatCapConflict:true}],['floatCap',{floatCapUnit:'万元'}],
+   ['amountYuan',{amountUnit:'USD'}],['amountYuan',{amountMethod:'invalid'}],
+   ['amountYuan',{amountConflict:true}],['amountYuan',{amountStatus:'estimated'}],['amountYuan',{amountYuan:1}]
+ ]){
+  const original=quote(1,invalid),copy=row=>({...quote(1),...quoteMeasureFields(row)});
+  for(const q of [original,copy(original),copy(copy(original))]){
+   assert.equal(quoteNumbers(q)[k],null,JSON.stringify(invalid));
+   assert.equal(completeDiscoveryFields(q,at),false,JSON.stringify(invalid));
+  }
+ }
+ for(const status of [null,undefined,'reported','consistent']){
+  const q=quote(1,{floatCapStatus:status,turnoverStatus:status});
+  assert.equal(completeDiscoveryFields(q,at),true);
+ }
+});
+
+test('C03 live six-rule snapshots retain valid independent fields and clear disproved multiples',t=>{
+ t.mock.method(Date,'now',()=>at);
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const {volumeAtRead}=require('../src/core/quote-observation-view');
+ const volumeStats={unit:'shares',quoteAt:at,tradeDate:day,status:'intraday',tradingMinutes:40,
+  observedRatio:2,liveVolumeRatio:2,volumeChange:'放量',turnoverMultiple:1.5,amountMultiple:3};
+ for(const patch of [{},{volumeUnit:'g'},{volumeShares:1},{volumeStatus:'conflict'},{volumeConflict:true},{volumeStatus:'estimated'},
+   {turnoverConflict:true},{turnoverStatus:'different'},{amountStatus:'conflict'},{amountConflict:true}]){
+  const q=quote(1,{volRatio:2,volumeRatio:2,volumeStats,turnoverRatio:1.5,hit:[{id:2,text:'离线验证'}],...patch});
+  const store=createV6MatchesSnapshotStore();
+  assert.equal(store.publish({board:'all',totalScanned:1,asOf:at,items:[q]}).ok,true);
+  for(const row of [volumeAtRead(q,at),store.page().items[0]]){
+   const denied=!!(patch.volumeStatus||patch.volumeConflict||patch.volumeUnit||patch.volumeShares);
+   assert.equal(row.volRatio,denied?null:2,JSON.stringify(patch));
+   assert.equal(row.volumeStats.liveVolumeRatio,denied?null:2);
+   assert.equal(row.volumeStats.turnoverMultiple,patch.turnoverConflict||patch.turnoverStatus?null:1.5);
+   assert.equal(row.turnoverRatio,patch.turnoverConflict||patch.turnoverStatus?null:1.5);
+   assert.equal(row.volumeStats.amountMultiple,patch.amountConflict||patch.amountStatus?null:3);
+   assert.equal(row.price,10.3);
+  }
+  assert.equal(q.volumeStats.liveVolumeRatio,2);
+ }
+});
