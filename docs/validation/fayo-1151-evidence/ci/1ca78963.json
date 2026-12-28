@@ -1,0 +1,523 @@
+{
+  "candidate": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+  "tree": "9567e9b262aa3ebdf1ffc962e37a241429f622ad",
+  "mergeReadOnlyCheck": "48011fcd26b971fc0479474e52bb6b828efc9237",
+  "identity": {
+    "parents": [
+      "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+      "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba"
+    ],
+    "tree": "9567e9b262aa3ebdf1ffc962e37a241429f622ad"
+  },
+  "runs": [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:11Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725885",
+      "id": 52230725885,
+      "name": "V6 PR Commit Coverage",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:24:07Z"
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:11Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725859",
+      "id": 52230725859,
+      "name": "V6 Windows One-Click Desktop",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:24:36Z",
+      "jobs": [
+        {
+          "completed_at": "2026-12-28T05:20:47Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725859/job/161517709169",
+          "id": 161517709169,
+          "name": "build-offline-bundle",
+          "started_at": "2026-12-28T05:20:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:22:39Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725859/job/161517966019",
+          "id": 161517966019,
+          "name": "windows-verify",
+          "started_at": "2026-12-28T05:20:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:24:35Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725859/job/161518736955",
+          "id": 161518736955,
+          "name": "Compile and safely install real Windows EXE",
+          "started_at": "2026-12-28T05:22:41Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:11Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725990",
+      "id": 52230725990,
+      "name": "V6 Release Gate Quiescence Guard",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:20:30Z"
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:11Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725892",
+      "id": 52230725892,
+      "name": "V6 UI Browser Geometry",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:40:34Z",
+      "jobs": [
+        {
+          "completed_at": "2026-12-28T05:40:34Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725892/job/161517709981",
+          "id": 161517709981,
+          "name": "visual-geometry",
+          "started_at": "2026-12-28T05:20:14Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-28T05:20:11Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931",
+      "id": 52230725931,
+      "name": "V6 CI",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:43:27Z",
+      "jobs": [
+        {
+          "completed_at": "2026-12-28T05:21:41Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161517709875",
+          "id": 161517709875,
+          "name": "verify-web",
+          "started_at": "2026-12-28T05:20:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:56Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333365",
+          "id": 161518333365,
+          "name": "cloud-records-http-auth",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:22:05Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333409",
+          "id": 161518333409,
+          "name": "cloud-records-cas",
+          "started_at": "2026-12-28T05:21:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:22:03Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333424",
+          "id": 161518333424,
+          "name": "cloud-records-real-login",
+          "started_at": "2026-12-28T05:21:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:55Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333427",
+          "id": 161518333427,
+          "name": "cloud-records-ledger-anchor-audit",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:56Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333431",
+          "id": 161518333431,
+          "name": "cloud-records-cas-client",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:56Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333447",
+          "id": 161518333447,
+          "name": "a-share-session-data-quality",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:54Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333456",
+          "id": 161518333456,
+          "name": "cloud-ledger-failclosed",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:57Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333490",
+          "id": 161518333490,
+          "name": "cloud-records-backup-preflight",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:21:59Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333493",
+          "id": 161518333493,
+          "name": "workbuddy-readonly-audit",
+          "started_at": "2026-12-28T05:21:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:22:02Z",
+          "conclusion": "success",
+          "failed": [],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333500",
+          "id": 161518333500,
+          "name": "multi-source-data-lineage",
+          "started_at": "2026-12-28T05:21:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-28T05:43:26Z",
+          "conclusion": "failure",
+          "failed": [
+            "Verify source and run tests"
+          ],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333624",
+          "id": 161518333624,
+          "name": "verify",
+          "started_at": "2026-12-28T05:21:44Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:09Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230722113",
+      "id": 52230722113,
+      "name": "V6 Release Gate Quiescence Guard",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:20:26Z"
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-28T05:20:09Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230722134",
+      "id": 52230722134,
+      "name": "V6 Per-Commit Smoke",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:21:54Z"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-28T05:20:09Z",
+      "head_sha": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230722117",
+      "id": 52230722117,
+      "name": "WB129 Full Regression Reverify",
+      "status": "completed",
+      "updated_at": "2026-12-28T05:23:18Z",
+      "jobs": [
+        {
+          "completed_at": "2026-12-28T05:23:17Z",
+          "conclusion": "failure",
+          "failed": [
+            "Run every selected test with real per-test TAP credentials",
+            "Existing 1229 real-flock HTTP integration recheck (same inputs as Linux gate)",
+            "Assert every real test executed and passed (no skip, no draft shortcut)"
+          ],
+          "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230722117/job/161517697936",
+          "id": 161517697936,
+          "name": "wb129-real-regression",
+          "started_at": "2026-12-28T05:20:13Z",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "wb129": {
+      "digest": "sha256:6d6925e5d6a87889c6b202345ee780dcb03045e57831efc5173c03f91cbbef30",
+      "id": 18023638724,
+      "name": "wb129-full-regression-evidence-1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+      "size_in_bytes": 35593
+    },
+    "backend": {
+      "digest": "sha256:990d2c166bf5c8c4defdd2ebbb13e4b56945da6f46a48a793a4ac84ca5b2029f",
+      "id": 18025172618,
+      "name": "ci-backend-48011fcd26b971fc0479474e52bb6b828efc9237",
+      "size_in_bytes": 374803
+    },
+    "browser": {
+      "digest": "sha256:d3c1c246a30eb1a081e33672a37f01bbf78e9f1a648fad297ded12acf5a9f4dc",
+      "id": 18023919790,
+      "name": "ci-browser-48011fcd26b971fc0479474e52bb6b828efc9237",
+      "size_in_bytes": 430384
+    },
+    "windows": {
+      "digest": "sha256:21b208f434deef17d82b474f3c7f0ee599832e1c519b5da495b27d6d702f6e88",
+      "id": 18023454830,
+      "name": "TianShuV6-Native-Setup-EXE",
+      "size_in_bytes": 9674920
+    },
+    "host": {
+      "digest": "sha256:6b60fd448216f7008bb3ee86d130755e45f363681e4507f8852f2020dd474dbd",
+      "id": 18023023878,
+      "name": "TianShuV6-Windows-OneClick",
+      "size_in_bytes": 13642529
+    }
+  },
+  "wb129": {
+    "tests": 204,
+    "pass": 187,
+    "fail": 17,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "old64": {
+    "tests": 64,
+    "pass": 48,
+    "fail": 16,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "backend": {
+    "complete": false,
+    "failed": 45,
+    "unique": 45,
+    "WBalsoFailed": 17,
+    "WBonly": [],
+    "newSince7b30": [
+      [
+        "stage4-paper-account-http.test.js",
+        "G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads"
+      ]
+    ],
+    "clearedSince7b30": []
+  },
+  "files": {
+    "fayo-integration-http-1229.test.js": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb126-lineage-acceptance-1229.test.mjs": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb127-total-taskbook-closure.test.mjs": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb128-real-verification.test.mjs": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-architecture-audit.test.mjs": {
+      "tests": 13,
+      "pass": 5,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-baseline-p0-audit.test.mjs": {
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-c03-c37-closure.test.mjs": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-closure-substance.test.mjs": {
+      "tests": 12,
+      "pass": 8,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-dual-branch-integration.test.mjs": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-execution-constraints.test.mjs": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-factor-learning-verification.test.mjs": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-eight-api-groups.test.mjs": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-intraday-consumers.test.mjs": {
+      "tests": 8,
+      "pass": 7,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-phoenix-dom-integration.test.mjs": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-learning-ledger.test.mjs": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-pit-security-identity.test.mjs": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-realtime-gates.test.mjs": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-research-evidence.test.mjs": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-scheduler-fault-recovery.test.mjs": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-shadow-receipt-scope.test.js": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-strategy-pools.test.mjs": {
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wb129-upstream-license-dailyk.test.mjs": {
+      "tests": 7,
+      "pass": 6,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "backendEvidence": {
+    "runStarted": 1798435475000,
+    "runFinished": 1798436599588,
+    "testOutputSha256": "9ef382f3d52a691068481ed4dfd0f6050bd8adb2f4c756118fcc09a5a529deab"
+  },
+  "backendReport": {
+    "schemaVersion": 1,
+    "clockSensitive": false,
+    "layoutViewports": 9,
+    "deployAllowed": false,
+    "reused": false,
+    "phaseElapsedMs": 1351451,
+    "suiteReady": false,
+    "mergeAllowed": false
+  },
+  "browserSuites": {
+    "count": 81,
+    "failures": []
+  },
+  "browserReport": {
+    "schemaVersion": 1,
+    "clockSensitive": false,
+    "layoutViewports": 9,
+    "deployAllowed": false,
+    "reused": false,
+    "phaseElapsedMs": 1176502,
+    "suiteReady": true,
+    "mergeAllowed": false
+  }
+}

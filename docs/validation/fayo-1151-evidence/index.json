@@ -2694,6 +2694,45 @@
           "仍缺条件": "完整后台仍有 44 例与历史固定条件冲突。",
           "适用范围": "原工作流 ID、产物摘要和运行时钟见原件。",
           "复核": null
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+          "实测": "后台未完整通过，共 45 例。WB129 187/204，17 例在这 45 例内，原 64 组 48/64。新增 17703 在登录前因并行端口占用退出，未执行分批成交。该原文件在同提交与 f2a41594 独立运行均 5/5。浏览器 81/81、Windows 构建和备份预检通过。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/1ca78963.json",
+            "docs/validation/fayo-1151-evidence/ci/1ca78963-17703.txt.gz",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52230725931/job/161518333624",
+            "docs/validation/fayo-1151-evidence/ci/stage4.sh",
+            "docs/validation/fayo-1151-evidence/ci/stage4-1ca7.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/stage4-integrated.tap.gz"
+          ],
+          "仍缺条件": "修复端口争用后须重新验证整批；原有 44 个历史合同问题单列。",
+          "适用范围": "原日志第 17703 例与独立同版本运行，不据此将 CI 改绿。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ci/stage4.sh 1ca78963"
+          ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "19e6a857347cdd72ca9772f0276ccfcede2351d5",
+          "验证对象": "19e6a857347cdd72ca9772f0276ccfcede2351d5",
+          "实测": "额外监听在后台启动前占用同一个候选端口，旧实现复现实例退出。改由内核直接绑定，在子进程私有通道回传实际端口后才发出登录请求。原分批成交与所有者权限、恢复等 21/21。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/collision-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/collision-anon-status.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/collision-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/port-check.sh",
+            "V6_BO/tests/fayo-studio-port-isolation.test.js"
+          ],
+          "仍缺条件": "同一 SHA 后台 CI 仍待执行。",
+          "适用范围": "保留新反例首次误把匿名锁定响应预期为 403 的记录。依原合同分别验证无凭据响应 locked 且无业务数据、无效凭据 403、有效本人身份 200。未改原测试断言或等待预算。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/ci/port-check.sh"
+          ]
         }
       ]
     },
