@@ -80,6 +80,36 @@ function freezeKey(value){
   selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs),
   ...decisionEvidence(value)});
 }
+// The idempotency key intentionally ignores repeated receipt times. Bind the
+// actual first publication separately so a reimport cannot move those clocks.
+function selectionReceipt(day,{at,key,selected}){
+ return store.digest({day,at,key,selected});
+}
+function originalDecisionFreeze(d,recordedAt){
+ try{
+  if(!validDay(d.day)||!clock(d.at)||!clock(recordedAt)||d.at>recordedAt||aShareCalendarDate(d.at)!==d.day||
+     d.status!=='selected'||!Array.isArray(d.selected)||!d.selected.length||!Array.isArray(d.controls)||
+     !hash(d.key)||d.key!==freezeKey(d)||Object.hasOwn(d,'selectionReceipt')&&d.selectionReceipt!==selectionReceipt(d.day,d))return false;
+  const {historicalReceiptOK}=require('./historical-market-receipt');
+  const {decisionSourceVeto}=require('./decision-quote-receipt');
+  const seen=new Set(),identities=new Set();
+  if(!historicalReceiptOK(d,d.at)||d.canTrade===true||d.canNotify===true)return false;
+  for(const row of d.selected){
+   if(row.role!=='selected'||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||!hash(row.decisionId)||
+      seen.has(row.code)||identities.has(row.decisionId)||row.exclusionKind!=null||
+      !clock(row.quoteAt)||aShareCalendarDate(row.quoteAt)!==d.day||d.at-row.quoteAt>15000||
+      !clock(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>d.at||
+      !positive(row.price)||row.price!==row.plan?.buyHigh||!row.source||
+      row.plan.validThrough!==Math.min(row.quoteAt+15000,row.validUntil??Infinity)||row.plan.validThrough<d.at||
+      !historicalReceiptOK(row,d.at)||decisionSourceVeto({...row,quoteSource:row.source},d.at,{anchor:true})||
+      !Array.isArray(row.strategies)||!Array.isArray(row.evidence)||
+      row.evidence.some(c=>typeof c!=='string'&&(!historicalReceiptOK(c,d.at)||
+       c.updatedAt!=null&&(!clock(c.updatedAt)||c.updatedAt>d.at))))return false;
+   seen.add(row.code);identities.add(row.decisionId);
+  }
+  return true;
+ }catch{return false;}
+}
 function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
  const at=board?.calculatedAt,day=board?.day;
@@ -123,7 +153,9 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
   market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},blockedKindCounts:board.blockedKindCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls,
   ...(decisionLedger.status==='ready'?{decisionEntries:board.decisionEntries,decisionLedger}:{})};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
- return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
+ const key=freezeKey(value);
+ if(selected.length)value.selectionReceipt=selectionReceipt(day,{at,key,selected});
+ return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now,freezeKey);
 }
 const WINDOW_EVIDENCE='complete-original-window-v1';
 // A later receipt cannot erase an earlier explicit nontradable observation.
@@ -841,4 +873,4 @@ function projectReviewDegradation(reviews,options,now){
   limitations:['原冻结窗口只给毛价变化；成本指纹声明不能产生同期限净收益，原执行往返结果保持独立口径',
    '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
-module.exports={decisionEvidence,controlInputs,selectedInputs,completedEmptyScan,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
+module.exports={decisionEvidence,controlInputs,selectedInputs,completedEmptyScan,originalDecisionFreeze,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

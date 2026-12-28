@@ -95,7 +95,8 @@ function screenMatches(result,binding,rows,at){
    basisDay:text(q.barDate||item.patternDate),quality:q.simulated?'simulated':q.historical?'historical':q.fresh?'observed-unverified':'stale',
    risk,status:r.status,unknown,groups}];
  });
- return pack({type:'original-screen-matches',asOf:result.asOf,configHash:binding.configHash,symbols});
+ return pack({type:'original-screen-matches',asOf:result.asOf,configHash:binding.configHash,
+  inputHash:store.digest([binding,rows]),symbols});
 }
 function attachMatchReceipt(record,result){
  if(!record.strategyBinding)return record;

@@ -108,6 +108,7 @@ function publications(out,{dailyRoot,tradeDate,now}){
   check(d.day===tradeDate&&event.kind==='diagnostic');
   if(d.type==='daily-pick-freeze'){
    check(before(d.at,event.recordedAt)&&day(d.at)===tradeDate&&Array.isArray(d.selected));
+   if(d.selected.length&&!require('./daily-pick-review').originalDecisionFreeze(d,event.recordedAt)){out.gap();continue;}
    for(const r of d.selected){
     check(r.role==='selected'&&fullHash(r.decisionId));
     const strategies=list(r.strategies);
@@ -154,15 +155,28 @@ function triggers(out,{signalRoot,tradeDate,now}){
  if(result.available&&result.count)out.observe(result.count);
 }
 function screens(out,events,tradeDate,budget){
+ // On a screen provenance is the named input list, not a nested receipt.
+ const original=(row,at,stock=false)=>{
+  const {provenance,...record}=row;
+  if(stock){
+   // Rejected means the stock failed the screen, not a rejected receipt.
+   if(!['selected','rejected','unknown'].includes(record.status))return false;
+   delete record.status;
+  }
+  return !!text(provenance)&&require('./historical-market-receipt').historicalReceiptOK(record,at);
+ };
  for(const e of events){
   const d=e.data;
   if(e.kind!=='screen')continue;
   const signalAt=d.matchAsOf??d.asOf;
   check(before(signalAt,d.asOf));
   if(day(signalAt)!==tradeDate)continue;
-  check(before(d.asOf,e.recordedAt)&&Array.isArray(d.rows)&&d.rows.length===d.total);
+  check(before(d.asOf,e.recordedAt)&&Array.isArray(d.rows)&&d.rows.length===d.total&&
+    Object.entries(store.FLAGS).every(([k,v])=>d[k]===v)&&d.inputListRecorded===true&&
+    original(d,d.asOf));
   out.observe();
   if(!d.matchReceipt){
+   check(!Object.hasOwn(d,'matchReceipt')&&(!Object.hasOwn(d,'matchAsOf')||d.matchReceiptStatus==='unavailable'));
    // Old reports contain only the highest-ranked drivers. Their recorded
    // selection remains visible without inventing missing individual hits.
    out.gap();
@@ -173,16 +187,21 @@ function screens(out,events,tradeDate,budget){
   }
   const receipt=unpack(d.matchReceipt,budget);
   check(receipt.type==='original-screen-matches'&&fullHash(receipt.configHash)&&receipt.configHash===d.strategyBinding?.configHash&&
-    receipt.asOf===signalAt&&day(receipt.asOf)===tradeDate&&receipt.symbols?.length===d.total);
+    d.matchAsOf===signalAt&&receipt.asOf===signalAt&&day(receipt.asOf)===tradeDate&&receipt.symbols?.length===d.total&&
+    !Object.hasOwn(d,'matchReceiptStatus')&&text(d.strategyBinding.version)&&
+    (!Object.hasOwn(receipt,'inputHash')||receipt.inputHash===store.digest([d.strategyBinding,d.rows])));
   for(const [index,pair] of receipt.symbols.entries()){
    const [code,r]=pair,raw=d.rows[index];
-   check(symbol(code)&&code===raw.symbol&&raw.rank===index+1);
+   check(symbol(code)&&code===raw.symbol&&raw.rank===index+1&&raw.provenance===d.provenance&&
+     original(raw,d.asOf,true));
    if(!r){out.gap();continue;}
    if(r.unknown)out.gap();
-   check(r.status===raw.status&&Array.isArray(r.groups));
+   check(r.status===raw.status&&Array.isArray(r.groups)&&(r.feedAt==null||before(r.feedAt,signalAt))&&
+    (r.basisDay==null||date(r.basisDay)&&r.basisDay<=tradeDate));
    for(const [kind,id,label,version,hits,window,warning] of r.groups){
     check(['strategy','playbook','pattern','ladder','early'].includes(kind)&&
-       text(id)&&text(label)&&text(version)&&Array.isArray(hits)&&hits.length);
+       text(id)&&text(label)&&text(version)&&Array.isArray(hits)&&hits.length&&
+       (kind!=='strategy'||version===d.strategyBinding.version||version===d.strategyBinding.configHash));
     out.add('screen',{code,name:raw.name,at:receipt.asOf,source:r.source,feedAt:r.feedAt,basisDay:r.basisDay,
       quality:r.quality,risk:warning?'风险形态':r.risk==='blocked'?'风险规则拦截':r.risk==='passed'?'原风险检查通过':null,
       strategyId:id,version,label,window:window||'研究筛选',state:{selected:'原筛选入选',rejected:'未入选',unknown:'筛选依据不足'}[r.status],
