@@ -3,6 +3,20 @@ import {createDailyPickReview,decisionSelectionSummary} from './daily-pick-revie
 import {latestSourcedNews} from './market-evidence.js';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 
+export function decisionExpiry(card,calculatedAt,entries){
+ const time=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
+ if(!time(card?.quoteAt)||!time(calculatedAt))return null;
+ let end=Math.min(card.quoteAt,calculatedAt)+15000;
+ const entry=entries?.find(row=>row.code===card.code);
+ for(const row of [card,card.quoteBasis,entry,entry?.quoteBasis])for(const part of [row,row?.quality,row?.feed]){
+  for(const k of ['validUntil','expiresAt'])if(part?.[k]!=null){
+   const at=typeof part[k]==='string'?Date.parse(part[k]):part[k];
+   if(!time(at))return null;
+   end=Math.min(end,at);
+  }
+ }
+ return end;
+}
 export {decisionSelectionSummary};
 
 // Only a checked readDecisionBoard projection reaches this presentation.
@@ -155,7 +169,7 @@ export function createDecisionBrief(ctx,{separateWeather=false}={}) {
     risk.set(!editor?'仅编辑可见':pos===null?'持仓待核验':pos===0?'精选模拟账户空仓':'精选模拟持仓 '+pos+' 只',
       !editor?'账户持仓和风险按身份展示。':pos===0?'当前账户没有模拟持仓。':'查看逐项风险、触发原因及解除条件。');
     const first=board?.cards?.[0];
-    const expiry=first?Math.min(first.quoteAt+15000,board.calculatedAt+15000):null;
+    const expiry=decisionExpiry(first,board?.calculatedAt,board?.decisionEntries);
     signal.textContent=count&&Number.isFinite(expiry)?'首只 '+first.code+' · 报价与计划最迟至 '+dateTime(expiry):
       board?.reasons?.[0]||'等待原策略与行情回执';
     const news=latestSourcedNews(ctx.state||{});

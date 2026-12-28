@@ -190,8 +190,9 @@ export function projectNewsPage(r,{asOf,now=Date.now(),symbol=null,offset=0,limi
      r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||
      !Number.isSafeInteger(asOf)||asOf<=0||asOf>now||r.asOf!==asOf||
      r.attention?.asOf!==asOf||r.attention.symbol!==symbol||
-     symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||
-     !Number.isSafeInteger(r.total)||r.total<0||!Number.isSafeInteger(offset)||offset<0||offset>r.total||
+     symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)))
+    throw Error('新闻回执的证券、模式或截点未通过核验。');
+  if(!Number.isSafeInteger(r.total)||r.total<0||!Number.isSafeInteger(offset)||offset<0||offset>r.total||
      !Number.isSafeInteger(limit)||limit<1||limit>200||r.offset!==offset||r.limit!==limit||
      !Array.isArray(r.rows)||r.rows.length!==Math.min(limit,r.total-offset)||
      r.nextOffset!==(offset+limit<r.total?offset+limit:null)||

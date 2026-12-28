@@ -90,6 +90,38 @@ function receiptCurrent(row,q,day,calculatedAt,now){
  }
  return true;
 }
+function ledgerMatchesCards(payload,day,now){
+ const {decisionLedger:ledger,decisionEntries:entries,cards,calculatedAt}=payload;
+ if(!Object.hasOwn(payload,'decisionEntries')&&!Object.hasOwn(payload,'decisionLedger'))return true;
+ if(!Array.isArray(entries)||ledger?.status!=='ready'||ledger.kind!=='fayo-complete-decision-ledger-v1'||
+   entries.length!==ledger.denominator||payload.scan?.qualified!==ledger.qualified||payload.scan?.unassessed!==ledger.pending||
+   payload.scan?.blockedBeforeRanking!==ledger.blockedBeforeRanking||
+   ledger.selected!==cards.length||payload.scan?.examined!==entries.length||payload.scan?.selected!==cards.length)return false;
+ const codes=new Set(),selected=new Map(),counts={selected:0,rejected:0,pending:0};
+ let qualified=0;
+ for(const row of entries){
+  if(!codeOk(row?.code)||codes.has(row.code)||row.day!==day||!Object.hasOwn(counts,row.status)||
+    typeof row.qualified!=='boolean')return false;
+  if(row.status==='pending'?row.decisionId!==null||row.identityStatus!=='insufficient-evidence':
+    !/^[a-f0-9]{64}$/.test(row.decisionId||'')||row.identityStatus!=='stable')return false;
+  codes.add(row.code);counts[row.status]++;if(row.qualified)qualified++;
+  if(row.status==='selected')selected.set(row.code,row);
+ }
+ if(qualified!==ledger.qualified||entries.length-qualified!==ledger.blockedBeforeRanking||
+   ledger.identityCoverage?.pendingWithoutIdentity!==counts.pending||ledger.identityCoverage?.identified!==entries.length-counts.pending||
+   Object.keys(counts).some(k=>counts[k]!==ledger[k]||counts[k]!==ledger.entryStatusCounts?.[k]))return false;
+ return selected.size===cards.length&&cards.every(card=>{
+  const entry=selected.get(card?.code),basis=entry?.quoteBasis,q=card?.quoteBasis;
+  return entry?.qualified===true&&entry.identityStatus==='stable'&&entry.decisionId===card.decisionId&&
+   entry.score===card.score&&entry.strategyAt===card.strategyAt&&entry.exclusionKind==null&&
+   ['buyLow','buyHigh','stop','target','positionPct'].every(k=>entry.plan?.[k]===card.plan[k])&&
+   entry.priceBasis===(card.priceBasis??null)&&basis&&q&&['code','price','quoteAt','receivedAt','source','mode','validUntil','quoteAvailableAt']
+    .every(k=>q[k]===basis[k])&&
+   [entry,basis].every(row=>receiptCurrent(row,q,day,calculatedAt,now)&&
+    (row.price==null||row.price===q.price)&&(row.source==null||row.source===q.source)&&
+    (row.receivedAt==null||row.receivedAt===q.receivedAt));
+ });
+}
 function validCard(card,day,now,calculatedAt){
  if(!card||card.authority!==AUTHORITY||!/^[a-f0-9]{64}$/.test(card.decisionId||'')||!/^\d{6}$/.test(card.code||'')||card.day!==day||card.calculatedAt!==calculatedAt)return false;
  const plan=card.plan,q=card.quoteBasis;
@@ -132,6 +164,6 @@ export function readDecisionBoard(payload,{now=Date.now()}={}){
  if(new Set(cards.map(card=>card.code)).size!==cards.length||new Set(cards.map(card=>card.decisionId)).size!==cards.length||
   payload.cards.length&&!canDisplay)return emptyBoard(now,'后台机会与风险状态或当前连续竞价时段不一致，等待重新核验。');
  if(cards.some(card=>card.plan.positionPct>payload.weather.positionCapPct))return emptyBoard(now,'后台仓位计划与天气上限不一致，等待更新。');
- if(cards.length!==payload.cards.length)return {...emptyBoard(now,'后台候选的原始报价或完整计划未通过复核，等待更新。'),authority:AUTHORITY,schemaVersion:SCHEMA};
+ if(cards.length!==payload.cards.length||!ledgerMatchesCards(payload,day,now))return {...emptyBoard(now,'后台候选的原始报价或完整计划未通过复核，等待更新。'),authority:AUTHORITY,schemaVersion:SCHEMA};
  return {...payload,cards:canDisplay?cards:[],reasons:[...payload.reasons],conclusions:{...payload.conclusions},resonanceByCode:{...payload.resonanceByCode}};
 }

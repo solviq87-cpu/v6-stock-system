@@ -37,8 +37,18 @@ function frozenQuoteWindow(card,entry,at){
   const ledger=entry.quoteBasis;
   if(!ledger||['code','price','quoteAt','receivedAt','source','mode','quoteAvailableAt','validUntil']
     .some(k=>ledger[k]!==basis[k]))return null;
-  parts.push(ledger);
+  if(entry.day!==card.day||entry.priceBasis!==(card.priceBasis??null)||entry.strategyAt!==card.strategyAt||
+     entry.score!==card.score||entry.qualified!==true||entry.exclusionKind!=null||
+     ['buyLow','buyHigh','stop','target','positionPct'].some(k=>entry.plan?.[k]!==card.plan?.[k]))return null;
+  // A missing basis is represented as null only in the normalized ledger.
+  const record={...entry};
+  if(record.priceBasis===null)delete record.priceBasis;
+  parts.push(record,ledger);
  }
+ if(parts.some(row=>row.quoteSource!=null&&row.quoteSource!==basis.source||
+   row.quoteAt!=null&&row.quoteAt!==basis.quoteAt||row.receivedAt!=null&&row.receivedAt!==basis.receivedAt||
+   row.price!=null&&row.price!==basis.price||row.symbol!=null&&row.symbol!==card.code||
+   row.source!=null&&row!==card&&row.source!==basis.source))return null;
  const rows=parts.map(row=>({...row,code:card.code,quoteAt:basis.quoteAt,quoteSource:basis.source,price:basis.price}));
  if(rows.some(row=>decisionSourceVeto(row,at,{anchor:true})))return null;
  return decisionWindow(rows);

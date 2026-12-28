@@ -69,9 +69,12 @@ test('FD155–157 same-clock receipts use the intersection, preserve old anchor 
  assert.equal(card.quoteBasis.validUntil,now+500);
  assert.equal(card.quoteBasis.quoteAvailableAt,now);
  assert.equal(board.decisionEntries[0].quoteBasis.validUntil,now+500);
+ const {decisionExpiry}=await import('../public/nova/decision-brief.mjs');
  const {readDecisionBoard}=await import('../public/nova/decision-model.mjs');
+ assert.equal(decisionExpiry(card,now),now+500);
  assert.equal(readDecisionBoard(board,{now:now+500}).cards.length,1);
  assert.equal(readDecisionBoard(board,{now:now+501}).cards.length,0);
+ assert.throws(()=>freezeBoard(cfg.root,board,{...cfg,now:now+501}));
  const frozen=freezeBoard(cfg.root,board,cfg);
  const row=dailyReview({...cfg,now:now+1}).rows.find(r=>r.role==='selected');
  assert.equal(row.code,code);assert.equal(row.freezeHash,frozen.hash);assert.equal(row.price,10);
@@ -84,18 +87,43 @@ test('SYS06 frozen decisions and the client reject later contradictory quote dec
  const cfg=journal(t),board=await buildDecisionCenter(setup(),{now});
  assert.equal(board.cards.length,1);
  const {readDecisionBoard}=await import('../public/nova/decision-model.mjs');
- for(const edit of adverse)for(const slot of ['card','basis','ledger']){
+ for(const edit of adverse)for(const slot of ['card','basis','entry','ledger']){
   const altered=structuredClone(board),card=altered.cards[0];
-  Object.assign(slot==='card'?card:slot==='basis'?card.quoteBasis:altered.decisionEntries[0].quoteBasis,edit);
+  Object.assign(slot==='card'?card:slot==='basis'?card.quoteBasis:slot==='entry'?altered.decisionEntries[0]:altered.decisionEntries[0].quoteBasis,edit);
   assert.throws(()=>freezeBoard(cfg.root,altered,cfg),slot+JSON.stringify(edit));
-  if(slot!=='ledger')assert.equal(readDecisionBoard(altered,{now:now+200}).cards.length,0);
+  assert.equal(readDecisionBoard(altered,{now:now+200}).cards.length,0);
  }
  for(const edit of [{code:'600002'},{quoteAt:quoteAt-1},{price:11},{source:'eastmoney'}]){
   const altered=structuredClone(board);
   Object.assign(altered.decisionEntries[0].quoteBasis,edit);
   assert.throws(()=>freezeBoard(cfg.root,altered,cfg));
+  assert.equal(readDecisionBoard(altered,{now}).cards.length,0);
+ }
+ for(const mutate of [rows=>rows.push({...rows[0]}),rows=>rows.pop(),rows=>delete rows[0].quoteBasis,
+    rows=>rows[0].day='2026-11-24',rows=>rows[0].qualified=false,rows=>rows[0].plan.target=23,rows=>rows[0].score=1,rows=>rows[0].decisionId='f'.repeat(64)]){
+  const altered=structuredClone(board);
+  mutate(altered.decisionEntries);
+  assert.throws(()=>freezeBoard(cfg.root,altered,cfg));
+  assert.equal(readDecisionBoard(altered,{now}).cards.length,0);
  }
  const frozen=freezeBoard(cfg.root,board,cfg);
  assert.equal(dailyReview({...cfg,now:now+1}).rows[0].freezeHash,frozen.hash);
  assert.equal(readEvents(path.join(cfg.root,day)).length,1);
+});
+
+test('SYS06 redacted and pre-ledger receipts remain readable if the original basis is intact',async t=>{
+ const cfg=journal(t),board=await buildDecisionCenter(setup(),{now});
+ const {readDecisionBoard}=await import('../public/nova/decision-model.mjs');
+ for(const edit of [{denominator:0},{qualified:0},{pending:1},{rejected:1},{status:'conflict'}]){
+  const broken={...board,decisionLedger:{...board.decisionLedger,...edit}};
+  assert.throws(()=>freezeBoard(cfg.root,broken,cfg));
+  assert.equal(readDecisionBoard(broken,{now}).cards.length,0);
+ }
+ delete board.reviewControls;delete board.reviewStudy;
+ assert.equal(readDecisionBoard(board,{now}).cards.length,1);
+ delete board.decisionEntries;
+ assert.equal(readDecisionBoard(board,{now}).cards.length,0);
+ delete board.decisionLedger;
+ assert.equal(readDecisionBoard(board,{now}).cards.length,1);
+ assert.ok(freezeBoard(cfg.root,board,cfg).hash);
 });

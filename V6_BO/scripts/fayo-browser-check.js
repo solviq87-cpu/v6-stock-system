@@ -196,8 +196,18 @@ function respond(url,req,body){
  }
  if(p==='/api/research/evidence-workbench'&&url.searchParams.get('mode')==='replay'){
   const asOf=Number(url.searchParams.get('asOf')),symbol=url.searchParams.get('symbol'),window=Number(url.searchParams.get('window')),flags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,productionWeightsChanged:false},ref='a'.repeat(64),day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
-  const rows=Array.from({length:window},(_,i)=>({date:day(asOf-(window-i-1)*86400000),stock:{value:i*.1,source:'synthetic-replay-fixture',knownAt:asOf,ref,kind:'daily'},sector:null,index:null,close:null,comparison:'partial'}));
-  return {ok:true,result:{protocol:'fayo-evidence-replay-v1',symbol,asOf,window,from:rows[0].date,to:day(asOf),scope:'historical-readonly',rows,boards:[],missing:['合成验证：板块指数缺失'],markers:[{kind:'news',ref,at:asOf,knownAt:asOf,source:'synthetic-replay-fixture',detail:{title:'隔离合成新闻标记'},...flags}],...flags}};
+  // Match the sealed replay schema on both sides of the close. A partial
+  // current day can have a news marker, but cannot have a future close.
+  const digest=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const identity={type:'stock',code:symbol,frequency:'1d',provider:'synthetic-replay-fixture',priceBasis:'unadjusted',returnBasis:'close'};
+  const seriesIdentity=digest(identity);
+  const rows=Array.from({length:window},(_,i)=>{
+   const date=day(asOf-(window-i-1)*86400000),knownAt=Date.parse(date+'T15:00:00+08:00');
+   return {date,stock:knownAt>asOf?null:{value:i*.1,source:identity.provider,knownAt,ref:digest([seriesIdentity,date,i]),kind:'unadjusted-price-change',seriesIdentity,identity},
+    sector:null,index:null,close:null,comparison:'partial'};
+  });
+  const runId=digest({symbol,asOf,rows});
+  return {ok:true,result:{protocol:'fayo-evidence-replay-v1',mode:'replay',runId,symbol,asOf,window,from:rows[0].date,to:day(asOf),scope:'historical-readonly',rows,boards:[],missing:['合成验证：板块指数缺失'],markers:[{kind:'news',ref,at:asOf,knownAt:asOf,source:'synthetic-replay-fixture',detail:{title:'隔离合成新闻标记'},...flags}],...flags}};
  }
  if(p==='/api/research/workspace'&&url.searchParams.get('limit')==='1'&&role==='edit'){
   const symbol=url.searchParams.get('symbol')||'600101';

@@ -8,6 +8,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {buildIntelligenceVisuals}=require('../src/core/intelligence-visuals');
 const {buildIntelligenceResearch}=require('../src/core/intelligence-research');
 const {summarizeIntervalEvidence}=require('../src/core/model-forward-evaluation');
+const {workspaceView}=require('../src/core/research-workspace');
 const root=path.resolve(__dirname,'..'),publicRoot=path.join(root,'public');
 const output=process.env.FAYO_INTELLIGENCE_QA_DIR||(process.env.V6_UI_QA_DIR?path.join(process.env.V6_UI_QA_DIR,'intelligence-center'):fs.mkdtempSync(path.join(os.tmpdir(),'fayo-intelligence-browser-')));
 fs.mkdirSync(output,{recursive:true});
@@ -77,8 +78,17 @@ function reply(res,status,type,value){res.writeHead(status,{'Content-Type':type,
 function forecastCoveragePayload(){
   const intervalEvidence=summarizeIntervalEvidence({dueUnique:4,quantileLevels:[.1,.9],
     values:[{covered:true,intervalWidthPctOfOrigin:10},{covered:true,intervalWidthPctOfOrigin:30}]});
-  return {ok:true,result:{schemaVersion:1,mode:'research-workspace',researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,selectedRun:null,
-    asOf:Date.parse(initialDay+'T10:00:00+08:00'),runs:{rows:[]},scorecard:{groups:[]},
+  // Use the original empty, read-only catalogue. Only the interval model
+  // display below is synthetic. Its label is not a registered model identity.
+  const parent=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-empty-forecast-'));
+  let archive;
+  try{
+    archive=workspaceView(path.join(parent,'workspace'),{offset:0,limit:20,status:'all',minScore:0},
+      {now:Date.parse(initialDay+'T10:00:00+08:00')});
+    assert.equal(archive.selectedRun,null);assert.equal(archive.runs.total,0);
+    assert.equal(archive.storageReview.availability,'not-present');assert.deepEqual(fs.readdirSync(parent),[]);
+  }finally{fs.rmSync(parent,{recursive:true,force:true});}
+  return {ok:true,result:{...archive,
     forecastEvaluation:{status:'available',groupTotal:1,total:4,inputComparison:'隔离合成队列，不是实际模型成绩',
       groups:[{model:{id:'隔离区间模型',revision:'synthetic'},horizon:5,status:'insufficient-independent-samples',
         matured:2,pending:0,missing:2,dueUnique:4,notYetDueUnique:0,invalidDue:0,intervalCoveragePct:100,

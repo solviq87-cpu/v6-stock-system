@@ -86,7 +86,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
     day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
  const hasDecisionLedger=board.decisionEntries!==undefined||board.decisionLedger!==undefined,decisionLedger=validateDecisionLedger(board);
- if(hasDecisionLedger&&decisionLedger.status!=='ready')throw Error('完整决策总账未通过闭合校验');
+ if(hasDecisionLedger&&(decisionLedger.status!=='ready'||!require('node:util').isDeepStrictEqual(board.decisionLedger,decisionLedger)))throw Error('完整决策总账未通过闭合校验');
  const calendar=readResearchCalendar({asOf:at,calendarFile});
  const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
  if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
@@ -101,7 +101,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
      q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
      at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
   const window=frozenQuoteWindow(card,entries.get(card.code),at);
-  if(!window)throw Error('原始入选报价、时点或用途声明与冻结依据不一致');
+  if(!window||now>Math.min(q.quoteAt+15000,window.validUntil??Infinity))throw Error('原始入选报价、时点或用途声明与冻结依据不一致');
   return {...window,code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,exclusionKind:null,decisionStage:card.decisionStage||null,frozenWeather:card.frozenWeather?{...card.frozenWeather,missing:[...(card.frozenWeather.missing||[])]}:null,score:card.score??null,
    price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
    strategyAt:card.strategyAt,sharedQuoteGroups:card.sharedQuoteGroups||[],strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
