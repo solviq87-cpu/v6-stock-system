@@ -3,21 +3,22 @@
 const {createHash}=require('node:crypto');
 const {requestResearchBytes,createResearchRequest,restrictionFields}=require('./research-curl-bytes');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {timestampKey,evidenceTimestamp}=require('./research-evidence-timing');
 const MAX_BYTES=512*1024;
 const codeOK=s=>typeof s==='string'&&/^(?:60|68|00|30)\d{4}$/.test(s);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d(?: 00:00:00)?$/.test(x)&&day(x.slice(0,10))?x.slice(0,10):null;
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedExternal:false};
-const excludedFlags=['simulated','synthetic','mock','fixture','demo','retracted','readOnlyBackup','modelGenerated','sourceConflict','conflict','withdrawn','revoked','superseded'];
+const excludedFlags=['simulated','synthetic','mock','fixture','demo','retracted','readOnlyBackup','modelGenerated','sourceConflict','conflict','partial','stale','withdrawn','revoked','superseded'];
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
 const quarterDay=d=>day(d)&&/-(?:03-31|06-30|09-30|12-31)$/.test(d);
 const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
 function validFinancialDataset(d,symbol,kind,asOf){
- return validTime(asOf)&&d&&!excluded(d)&&d.symbol===symbol&&d.kind===kind&&
+ return validTime(asOf)&&d&&!excluded(d,d.receivedAt)&&d.symbol===symbol&&d.kind===kind&&
   d.status==='observed-unverified'&&d.source==='eastmoney-financials'&&typeof d.rawHash==='string'&&/^[a-f0-9]{64}$/.test(d.rawHash)&&
   validTime(d.receivedAt)&&d.receivedAt<=asOf&&Array.isArray(d.records)&&d.records.length>0&&d.records.length<=12&&
-  Array.from(d.records).every((r,i)=>r&&!excluded(r)&&(r.symbol==null||r.symbol===symbol)&&(r.code==null||r.code===symbol)&&quarterDay(r.reportDate)&&day(r.publicationDate)&&day(r.updatedDate)&&
+  Array.from(d.records).every((r,i)=>r&&!excluded(r,d.receivedAt)&&(r.symbol==null||r.symbol===symbol)&&(r.code==null||r.code===symbol)&&quarterDay(r.reportDate)&&day(r.publicationDate)&&day(r.updatedDate)&&
    r.periodKind===kind&&r.currency==='CNY'&&r.publicationBasis===(kind==='quarter'?'same-report-period-receipt':'supplier-row')&&
    r.publicationDate>=r.reportDate&&r.updatedDate>=r.publicationDate&&r.updatedDate<=chinaDay(d.receivedAt)&&
    r.values&&typeof r.values==='object'&&!Array.isArray(r.values)&&(!i||r.reportDate>d.records[i-1].reportDate));
@@ -39,17 +40,39 @@ function cashRatioStatus(row){
 }
 function latestCashRatioCheck(financials,{code,asOf}){
  const period=financials?.datasets?.period;
- if(!usableFinancialSource(financials,code)||!validFinancialDataset(period,code,'period',asOf))return null;
+ if(!usableFinancialSource(financials,code,asOf)||!validFinancialDataset(period,code,'period',asOf))return null;
  const record=period.records.at(-1),status=cashRatioStatus(record);
  return {status,value:status==='observed-unverified'?record.values.NCO_NETPROFIT:null,
   reportDate:record.reportDate,updatedDate:record.updatedDate,receivedAt:period.receivedAt,
   source:period.source,rawHash:period.rawHash};
 }
-function usableFinancialSource(financials,code){
- return codeOK(code)&&financials?.symbol===code&&(financials.code==null||financials.code===code)&&financials.source==='eastmoney-financials'&&!excluded(financials);
+function usableFinancialSource(financials,code,asOf){
+ return codeOK(code)&&financials?.symbol===code&&(financials.code==null||financials.code===code)&&financials.source==='eastmoney-financials'&&!excluded(financials,asOf);
 }
-function excluded(value){
- return !value||marketEvidenceAdverse(value)||excludedFlags.some(k=>Object.hasOwn(value,k)&&value[k]!==false)||['retractedAt','withdrawnAt','revokedAt','supersededAt'].some(k=>value[k]!=null);
+const adverseStatus=/^(?:partial|incomplete|unavailable|missing|pending|invalid|failed|error|future|stale|expired|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|simulat(?:ed|ion)|synthetic|fixture|mock)$/i;
+// Supplier envelope, result and row metadata disappear during projection.
+// Check each before extracting the numbers, and again on any saved declarations.
+// A later research decision must never repair a fact that postdates its bytes.
+function excluded(value,cutoff,depth=0){
+ if(!value||typeof value!=='object'||Array.isArray(value)||!validTime(cutoff)||depth>8||
+   marketEvidenceAdverse(value)||excludedFlags.some(k=>Object.hasOwn(value,k)&&value[k]!==false)||
+   ['complete','available','usable','valid','ok'].some(k=>value[k]===false)||
+   ['status','state','evidenceStatus','feedStatus','qualityStatus','feed','quality']
+    .some(k=>typeof value[k]==='string'&&adverseStatus.test(value[k].trim())))return true;
+ for(const [key,item] of Object.entries(value)){
+  if(item==null)continue;
+  if(key==='asOf'&&day(item)){
+   if(item>chinaDay(cutoff))return true;
+  }else if(timestampKey(key)){
+   const at=evidenceTimestamp(item);
+   if(!validTime(at)||at>cutoff)return true;
+  }else if(key==='expiresAt'||key==='validUntil'){
+   const until=evidenceTimestamp(item);
+   if(!validTime(until)||until<cutoff)return true;
+  }else if(['feed','quality','receipt','evidence','provenance','metadata'].includes(key)&&
+   typeof item==='object'&&excluded(item,cutoff,depth+1))return true;
+ }
+ return false;
 }
 function targetFor(symbol,kind){
  if(!codeOK(symbol)||!['period','quarter'].includes(kind))throw Error('财务请求身份无效');
@@ -70,10 +93,10 @@ function parseFinancials(raw,{symbol,kind,receivedAt,period}){
  const text=bytes.toString('utf8');
  if(!Buffer.from(text,'utf8').equals(bytes))throw Error('财务原始字节不是有效UTF-8');
  const j=JSON.parse(text),today=new Date(receivedAt+28800000).toISOString().slice(0,10);
- if(excluded(j)||excluded(j.result)||j.success!==true||!Array.isArray(j.result?.data)||j.result.data.length>12)throw Error('财务响应错误或行数超限');
+ if(excluded(j,receivedAt)||excluded(j.result,receivedAt)||j.success!==true||!Array.isArray(j.result?.data)||j.result.data.length>12)throw Error('财务响应错误或行数超限');
  const expected=symbol+(symbol.startsWith('6')?'.SH':'.SZ'),records=[],dates=new Set();
  for(const r of j.result.data){
-  if(!r||excluded(r)||(r.symbol!=null&&r.symbol!==symbol)||(r.code!=null&&r.code!==symbol)||r.SECURITY_CODE!==symbol||r.SECUCODE!==expected||(kind==='period'&&r.CURRENCY!=='CNY')||(kind==='quarter'&&r.CURRENCY!=null&&r.CURRENCY!=='CNY'))throw Error('财务证券或币种不一致');
+  if(!r||excluded(r,receivedAt)||(r.symbol!=null&&r.symbol!==symbol)||(r.code!=null&&r.code!==symbol)||r.SECURITY_CODE!==symbol||r.SECUCODE!==expected||(kind==='period'&&r.CURRENCY!=='CNY')||(kind==='quarter'&&r.CURRENCY!=null&&r.CURRENCY!=='CNY'))throw Error('财务证券或币种不一致');
   const reportDate=date(r.REPORT_DATE);
   // Quarter endpoint omits publication dates/currency: require the same report in the period receipt.
   const anchor=kind==='quarter'&&period?.symbol===symbol&&period.kind==='period'&&period.receivedAt<=receivedAt&&period.records?.find(x=>x.reportDate===reportDate);
@@ -120,7 +143,7 @@ async function fetchPublicStockFinancials({symbol}={},dependencies={}){
  return {schemaVersion:1,symbol,source:'eastmoney-financials',datasets,errors,rawEvidence,...flags};
 }
 function financialFeatures(financials,{code,asOf}){
- if(!validTime(asOf)||!usableFinancialSource(financials,code))return {};
+ if(!validTime(asOf)||!usableFinancialSource(financials,code,asOf))return {};
  const output={};
  const units={operatingCashToProfit:'ratio',basicEps:'CNY/share',operatingCashPerShare:'CNY/share',operatingCashPerSharePriorYear:'CNY/share',receivableDays:'days',inventoryDays:'days',receivableDaysPriorYear:'days',inventoryDaysPriorYear:'days',currentRatio:'ratio',quickRatio:'ratio'};
  const put=(field,value,d,r)=>{if(finite(value))output[field]={code,value,unit:units[field]||'percent',source:'eastmoney-financials',
@@ -156,7 +179,7 @@ function periodOperatingReview(versions,{code,asOf}){
  const rows=[];
  for(const version of versions){
   const d=version?.datasets?.period;
-  if(!usableFinancialSource(version,code)||!validFinancialDataset(d,code,'period',asOf))continue;
+  if(!usableFinancialSource(version,code,asOf)||!validFinancialDataset(d,code,'period',asOf))continue;
   const row=d.records.at(-1),yearAgo=(Number(row.reportDate.slice(0,4))-1)+row.reportDate.slice(4);
   rows.push({row,prior:d.records.find(r=>r.reportDate===yearAgo),hash:d.rawHash,receivedAt:d.receivedAt});
  }
@@ -226,4 +249,4 @@ function issuerPeriodSummary(period,code,start,end){
  return Object.freeze({code,source,reportDate,publicationDate,updatedDate,receivedAt,sha256:period.rawHash,
   verifiedExternal:false,values:Object.freeze({...values,...recurring})});
 }
-module.exports={fetchIssuerPeriod,issuerPeriodSummary,targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck,periodOperatingReview};
+module.exports={financialDeclarationExcluded:excluded,fetchIssuerPeriod,issuerPeriodSummary,targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck,periodOperatingReview};

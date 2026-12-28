@@ -2,15 +2,13 @@
 // Freeze parsed evidence and archive references; no source fetching or raw-byte ingestion.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
-const {validPublication}=require('./corporate-actions');
+const {timestampKey,evidenceTimestamp}=require('./research-evidence-timing');
 const {cleanStockPoolPublication}=require('./stock-observation-queue');
 const MAX_EVENTS=500,MAX_OBJECT=1024*1024,MAX_TOTAL=128*1024*1024,MAX_RECEIPT=2048;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,weightsChanged:false};
 const hex=/^[a-f0-9]{64}$/,instant=x=>Number.isSafeInteger(x)&&x>0;
 const validHash=x=>typeof x==='string'&&hex.test(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
-const plannedTimes=new Set(['dueAt','targetAt','plannedAt','scheduledAt','nextAttemptAt','expiresAt']);
-const timestampKey=key=>!plannedTimes.has(key)&&(/(?:At|Timestamp)$/.test(key)||['timestamp','asOf'].includes(key));
 function canonical(x,depth=0){
  if(depth>24)throw Error('evidence nesting limit');
  if(x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x))return x;
@@ -22,17 +20,6 @@ function canonical(x,depth=0){
 }
 const encode=x=>JSON.stringify(canonical(x)),sha=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 function identity(symbol,provider){if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||typeof provider!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(provider))throw Error('invalid identity');return {symbol,provider};}
-function evidenceTimestamp(value){
- if(typeof value==='number')return value;
- if(typeof value!=='string')return NaN;
- // The bundled calendar legitimately records microseconds. Validate the
- // same civil time/zone contract, retain the original string in the hash,
- // and round availability UP so submillisecond future evidence cannot pass.
- const precise=/\.(\d{4,9})(Z|[+-]\d{2}:\d{2})$/.exec(value);
- const normalized=precise?value.slice(0,precise.index)+'.'+precise[1].slice(0,3)+precise[2]:value;
- if(!normalized.includes('T')||!validPublication(normalized))return NaN;
- return Date.parse(normalized)+(precise&&/[1-9]/.test(precise[1].slice(3))?1:0);
-}
 function validateTimes(value,decisionAt){
  if(!value||typeof value!=='object')return;
  for(const [key,item]of Object.entries(value)){
