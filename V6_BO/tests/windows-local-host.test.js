@@ -219,3 +219,52 @@ test('a disabled upstream with a residual URL or token cannot start the standalo
   }
  }
 });
+
+test('browser entry follows the current healthy process and both manifest-bound pages only',async t=>{
+ const f=setup(t),port=await freePort(),options={port};
+ const pages={'public/nova/tianshu.html':'home','public/nova/index.html':'login'};
+ fs.mkdirSync(path.join(f.bundle,'payload/public/nova'),{recursive:true});
+ for(const [name,bytes] of Object.entries(pages))fs.writeFileSync(path.join(f.bundle,'payload',name),bytes);
+ writeManifest(f.bundle,['server.js',...Object.keys(pages)]);
+ const entry=()=>f.run('check',['--entry'],options);
+ assert.equal((await f.run('init',['--bundle',f.bundle])).code,'initialized');
+ assert.equal((await entry()).entry,undefined);
+ assert.equal((await f.run('start',['--smoke'],options)).code,'started');
+ assert.equal((await entry()).code,'health-not-ready');
+ assert.equal((await f.run('stop')).code,'stopped');
+ assert.equal((await f.run('start',[],options)).code,'started');
+ const current=await entry();
+ assert.equal(current.mode,'normal');assert.equal(current.health,true);
+ assert.deepEqual(current.entry,{home:hash('home'),login:hash('login'),instance:current.entry.instance});
+ assert.match(current.entry.instance,/^[a-f0-9]{64}$/);
+ assert.deepEqual((await entry()).entry,current.entry);
+ assert.equal((await f.run('check')).entry,undefined);
+ assert.equal((await f.run('check',['--entry'],{port:port===8787?8788:8787})).code,'health-not-ready');
+ assert.equal((await f.run('stop')).code,'stopped');
+ assert.equal((await f.run('start',[],options)).code,'started');
+ assert.notEqual((await entry()).entry.instance,current.entry.instance);
+ for(const [name,bytes] of Object.entries(pages)){
+  const file=path.join(f.root,'app',name);
+  fs.writeFileSync(file,bytes+'changed');
+  assert.equal((await entry()).code,'installed-code-changed');
+  assert.equal((await f.run('check')).code,'running');
+  fs.writeFileSync(file,bytes);
+ }
+ fs.appendFileSync(path.join(f.root,'source-manifest.json'),' ');
+ assert.equal((await entry()).code,'installed-manifest-changed');
+ assert.equal((await f.run('stop')).code,'stopped');
+ assert.equal((await f.run('start',['--entry'])).code,'usage');
+});
+
+test('desktop and first run check the same running instance across both loopback pages',()=>{
+ const script=name=>fs.readFileSync(path.join(__dirname,'../deploy/windows-host',name),'utf8');
+ const hostScript=script('windows-host.ps1'),wizard=script('TianShu-FirstRun.ps1'),installer=script('TianShu-Install.ps1');
+ const windowsRequests=hostScript.split('\n').filter(line=>line.includes('Invoke-WebRequest'));
+ assert.equal(windowsRequests.length,2);
+ for(const request of windowsRequests)assert.match(request,/127\.0\.0\.1:8787.*-MaximumRedirection 0/);
+ assert.match(hostScript,/\$before = Get-RunningEntry[\s\S]+RawContentStream[\s\S]+\$after = Get-RunningEntry[\s\S]+\$after\.entry\.instance -cne \$before\.entry\.instance/);
+ assert.match(hostScript,/\$Action -eq 'Open'\) \{\s+\$null = Test-RunningEntry\s+Start-Process 'http:\/\/127\.0\.0\.1:8787\/'/);
+ assert.match(wizard,/\$ready=Run-Control 'Entry'[\s\S]+Check-Entry 'http[\s\S]+\$confirmed=Run-Control 'Entry'[\s\S]+\$confirmed\.entry\.instance -cne \$ready\.entry\.instance[\s\S]+Start-Process 'http/);
+ assert.match(installer,/\$identity\.sourceSha -cne \$manifest\.sourceSha/);
+ assert.match(installer,/\$found\[\$key\] -cne \$file\.sha256/);
+});

@@ -171,13 +171,14 @@ function Run-Button([string]$Action) {
         if ($r.ExitCode -ne 0) { throw '当前操作没有通过安全检查。' }
         return $true
     } catch {
-        [Windows.Forms.MessageBox]::Show('操作未完成；请保留安装目录，原账户没有被覆盖。','天枢智策','OK','Warning') | Out-Null
+        $reason=if ($Action -eq 'Open') { '页面或后台版本未通过核对。请刷新状态，确认原服务正常运行后再打开。' } else { '操作未完成，请保留原安装目录和账户数据。' }
+        [Windows.Forms.MessageBox]::Show($reason,'天枢智策','OK','Warning') | Out-Null
         return $false
     } finally { $form.UseWaitCursor=$false }
 }
 $start.Add_Click({ $null=Run-Button 'Start'; Refresh-State })
 $stop.Add_Click({ if (Run-Button 'Stop') { Refresh-State } })
-$open.Add_Click({ $null=Run-Button 'Open' })
+$open.Add_Click({ if (-not (Run-Button 'Open')) { Refresh-State } })
 $refresh.Add_Click({ Refresh-State })
 $update.Add_Click({
     if (Run-Button 'Update') {

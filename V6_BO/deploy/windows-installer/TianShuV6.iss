@@ -8,7 +8,7 @@
 [Setup]
 AppId={{8EB4CD3A-D281-4A0B-A95F-89A5A7F9EF71}
 AppName=天枢智策 V6
-AppVersion=2026.11.16
+AppVersion={#GetDateTimeString('yyyy.mm.dd', '', '')}
 AppPublisher=天枢智策 V6 工程
 DefaultDirName={localappdata}\Programs\TianShuV6
 DefaultGroupName=天枢智策 V6

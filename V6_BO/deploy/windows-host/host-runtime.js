@@ -277,7 +277,27 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
  }finally{child?.unref();}
  const until=performance.now()+(deps.startupTimeoutMs||10000);while(performance.now()<until){if(!ownedProcess(root,state))fail('server-exited');if(await health(port,until-performance.now())){requireThat(ownedProcess(root,state),'server-exited');return {code:'started',sourceSha:meta.sourceSha,mode:state.mode,health:true,url:'http://127.0.0.1:'+port,phoneConnected:false};}await sleep(Math.max(0,Math.min(100,until-performance.now())));}
  fail('health-not-ready');}finally{release();}}
-async function checkHost({root},deps={}){
+// The desktop can outlive an update. Bind browser entry to the currently
+// installed app, never to the possibly older copy in the Windows launcher.
+// Keep this separate from ordinary status so unhealthy processes can be stopped.
+function browserEntry(root,state,meta,deps){
+ updateGuard(root,deps);
+ requireThat(state.mode==='normal'&&state.port===(deps.port||8787),'health-not-ready');
+ const bytes=read(path.join(root,'source-manifest.json'),8*1024*1024,true);
+ requireThat(digest(bytes)===meta.manifestHash,'installed-manifest-changed');
+ const manifest=JSON.parse(bytes);
+ requireThat(manifest?.schemaVersion===1&&manifest.sourceSha===meta.sourceSha&&Array.isArray(manifest.files),'invalid-manifest');
+ function asset(name){
+  const found=manifest.files.filter(f=>f?.path===name);
+  requireThat(found.length===1&&HASH.test(found[0].sha256),'invalid-manifest');
+  const actual=digest(read(path.join(root,'app',name),8*1024*1024));
+  requireThat(actual===found[0].sha256,'installed-code-changed');
+  return actual;
+ }
+ return {home:asset('public/nova/tianshu.html'),login:asset('public/nova/index.html'),
+  instance:digest(JSON.stringify([state.bootId,state.pid,state.startTime,state.port,meta.manifestHash]))};
+}
+async function checkHost({root,entry=false},deps={}){
  const report=dependencies(deps.env||process.env);
  try{
   const meta=metadata(root,deps),state=processState(root);
@@ -290,6 +310,7 @@ async function checkHost({root},deps={}){
    return stopped();
   }
   requireThat(state.sourceSha===meta.sourceSha,'running-source-mismatch');
+  const proof=entry?browserEntry(root,state,meta,deps):null;
   const healthy=await health(state.port);
   // The health response belongs to an interval, not to the instant it is returned.
   // Re-read both version and process record; concurrent updates cannot certify a stale instance.
@@ -297,7 +318,12 @@ async function checkHost({root},deps={}){
   requireThat(latest.sourceSha===meta.sourceSha&&latest.manifestHash===meta.manifestHash,'running-source-mismatch');
   requireThat(after&&['pid','startTime','bootId','exe','port','sourceSha','mode'].every(key=>after[key]===state[key]),'process-record-changed');
   requireThat(ownedProcess(root,state),'server-exited');
-  return {code:'running',sourceSha:meta.sourceSha,dependencies:report,mode:state.mode||null,health:healthy,phoneConnected:false};
+  if(entry){
+   requireThat(healthy,'health-not-ready');
+   updateGuard(root,deps);
+  }
+  return {code:'running',sourceSha:meta.sourceSha,dependencies:report,mode:state.mode||null,health:healthy,
+    ...(entry?{entry:proof}:{}),phoneConnected:false};
  }catch(e){
    if(e.code!=='ENOENT')throw e;
    // Missing an installation file is not the same as an absent root.
@@ -332,7 +358,21 @@ async function stop({root},deps={}){
   return {code:'stopped',sourceSha:meta.sourceSha};
  }finally{release();}
 }
-function parseArgs(args){const [action,...rest]=args;requireThat(['init','start','check','stop'].includes(action),'usage');let root=path.join(os.homedir(),'.tian-shu-local'),bundle,smoke=false;const seen=new Set();for(let i=0;i<rest.length;i++){const flag=rest[i];requireThat(!seen.has(flag),'usage');seen.add(flag);if(flag==='--home')root=rest[++i];else if(flag==='--bundle'&&action==='init')bundle=rest[++i];else if(flag==='--smoke'&&action==='start')smoke=true;else fail('usage');}rootPath(root);requireThat(action!=='init'||typeof bundle==='string','usage');return {action,root,bundle,smoke};}
+function parseArgs(args){
+ const [action,...rest]=args;requireThat(['init','start','check','stop'].includes(action),'usage');
+ let root=path.join(os.homedir(),'.tian-shu-local'),bundle,smoke=false,entry=false;
+ const seen=new Set();
+ for(let i=0;i<rest.length;i++){
+  const flag=rest[i];requireThat(!seen.has(flag),'usage');seen.add(flag);
+  if(flag==='--home')root=rest[++i];
+  else if(flag==='--bundle'&&action==='init')bundle=rest[++i];
+  else if(flag==='--smoke'&&action==='start')smoke=true;
+  else if(flag==='--entry'&&action==='check')entry=true;
+  else fail('usage');
+ }
+ rootPath(root);requireThat(action!=='init'||typeof bundle==='string','usage');
+ return {action,root,bundle,smoke,...(entry?{entry}:{})};
+}
 const CODES=new Set(['usage','unsafe-private-path','unsafe-private-permissions','unsafe-file','unsafe-lock','unsafe-log','invalid-state','invalid-installation','invalid-process-record','process-inspection-failed','dependencies-not-ready','invalid-manifest','invalid-payload','bundle-symlink','bundle-special-file','server-missing','manifest-file-set-mismatch','manifest-hash-mismatch','installation-already-exists','installed-manifest-changed','installed-code-changed','smoke-guard-changed','external-delivery-not-disabled','paper-not-disabled','host-busy','stale-process-record','port-in-use','server-start-failed','server-exited','running-source-mismatch','process-record-changed','health-not-ready','stop-timeout','update-in-progress','update-recovery-required']);
 async function main(args,deps={}){try{process.umask(0o077);const options=parseArgs(args);return await ({init:initialize,start,check:checkHost,stop}[options.action])(options,deps);}catch(e){return {code:CODES.has(e?.code)?e.code:'host-operation-failed',phoneConnected:false};}}
 if(require.main===module)main(process.argv.slice(2)).then(result=>{process.stdout.write(JSON.stringify(result)+'\n');if(!['initialized','started','already-running','running','stopped','already-stopped'].includes(result.code)&&!(process.argv[2]==='check'&&result.code==='not-initialized'))process.exitCode=2;});

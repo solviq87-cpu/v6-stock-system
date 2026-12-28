@@ -16,7 +16,7 @@ function Verify-Package([string]$Root) {
         if ($line -cnotmatch '^([0-9a-f]{64})  (.+)$') { throw '文件清单不合法。' }
         $digest=$matches[1]; $name=$matches[2]
         if ($name -match '(^[/\\]|\\|:|(^|/)\.\.?(/|$))' -or $found.ContainsKey($name)) { throw '安装文件路径不安全。' }
-        $found[$name]=$true
+        $found[$name]=$digest
         $full=[IO.Path]::GetFullPath((Join-Path $Root ($name.Replace('/',[IO.Path]::DirectorySeparatorChar))))
         if (-not $full.StartsWith($Root+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw '安装文件越界。' }
         if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw '安装文件缺失：'+$name }
@@ -34,7 +34,24 @@ function Verify-Package([string]$Root) {
     $files=@(Get-ChildItem -LiteralPath $Root -Recurse -Force -File | ForEach-Object { $_.FullName.Substring($Root.Length+1).Replace('\','/') } | Where-Object { $_ -ne 'SHA256SUMS.txt' })
     if ($files.Count -ne $found.Count -or @($files | Where-Object { -not $found.ContainsKey($_) }).Count -gt 0) { throw '发现不在校验清单中的文件。' }
     $identity=Get-Content -LiteralPath (Join-Path $Root 'source.json') -Raw | ConvertFrom-Json
-    if ([string]$identity.sourceSha -cnotmatch '^[0-9a-f]{40}$' -or $identity.sourceSha -cne $identity.controlsSourceSha) { throw '应用和控制器版本不一致。' }
+    $manifest=Get-Content -LiteralPath (Join-Path $Root 'manifest.json') -Raw | ConvertFrom-Json
+    if ($identity.sourceSha -isnot [string] -or $identity.sourceSha -cnotmatch '^[0-9a-f]{40}$' -or
+        $identity.sourceSha -cne $identity.controlsSourceSha -or $manifest.schemaVersion -ne 1 -or
+        $identity.sourceSha -cne $manifest.sourceSha -or $manifest.sourceSha -cne $manifest.provenance.sourceSha -or
+        $identity.sourceSha -cne $identity.provenance.sourceSha -or $identity.provenance.sourceTree -cnotmatch '^[0-9a-f]{40}$' -or
+        $identity.provenance.sourceTree -cne $manifest.provenance.sourceTree) { throw '应用、来源清单和控制器版本不一致。' }
+    # Check the inner WSL selection before moving any existing Windows controls.
+    $payload=@{}
+    foreach($file in $manifest.files) {
+        $key='payload/'+$file.path
+        if ($payload.ContainsKey($key) -or -not $found.ContainsKey($key) -or $found[$key] -cne $file.sha256) {
+            throw '后台文件与安装清单不匹配。'
+        }
+        $payload[$key]=$true
+    }
+    if ($payload.Count -ne @($found.Keys | Where-Object { $_ -like 'payload/*' }).Count -or
+        -not $payload.ContainsKey('payload/server.js') -or -not $payload.ContainsKey('payload/public/nova/tianshu.html') -or
+        -not $payload.ContainsKey('payload/public/nova/index.html')) { throw '后台文件清单不完整。' }
     return [string]$identity.sourceSha
 }
 function Install-Shortcut {
@@ -79,7 +96,7 @@ try {
         New-Item -ItemType Directory -Path $stage | Out-Null
         try {
             foreach($entry in Get-ChildItem -LiteralPath $source -Force) { Copy-Item -LiteralPath $entry.FullName -Destination $stage -Recurse -Force }
-            $null=Verify-Package $stage
+            if ((Verify-Package $stage) -cne $sha) { throw '复制过程中安装版本发生变化，原目录已保留。' }
             if(Test-Path -LiteralPath $target) { Move-Item -LiteralPath $target -Destination $previous }
             try { Move-Item -LiteralPath $stage -Destination $target }
             catch {

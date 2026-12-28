@@ -21,6 +21,10 @@ function Verify-Archive {
 }
 if($Mode -eq 'Probe') {
     Check-Files
+    $tokens=$null
+    $errors=$null
+    [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'windows-host.ps1'),[ref]$tokens,[ref]$errors)
+    if ($errors.Count -gt 0) { throw 'Windows 本机控制器语法检查失败。' }
     Write-Output 'NATIVE_FIRST_RUN_PROBE_OK'
     exit 0
 }
@@ -169,7 +173,7 @@ try {
     } else {
         throw '原后台状态不明确，已停止以保护订单和账户；不允许重复初始化。'
     }
-    $ready=Run-Control 'Status'
+    $ready=Run-Control 'Entry'
     if($ready.code -ne 'running' -or $ready.health -ne $true -or $ready.mode -ne 'normal') {
         throw '后台未通过本机健康检查。运行目录和备份保持原样。'
     }
@@ -190,6 +194,10 @@ try {
     }
     Check-Entry 'http://127.0.0.1:8787/' 'payload/public/nova/tianshu.html' 'id="bootStatus"'
     Check-Entry 'http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu' 'payload/public/nova/index.html' 'id="fayo-root"'
+    $confirmed=Run-Control 'Entry'
+    if ($confirmed.sourceSha -cne $installed -or $confirmed.entry.instance -cne $ready.entry.instance) {
+        throw '检查页面期间后台已切换，请在桌面管理器重新核对版本。'
+    }
     Start-Process 'http://127.0.0.1:8787/'
     Notice '安装并启动成功！以后双击桌面「天枢智策 V6」即可打开。首次设置口令时，请在所选 Ubuntu 中运行 cat ~/.tian-shu-local/run/owner-setup-token，将结果仅填入本机页面的「私有初始化凭证」，请勿转发或截图；手机远程访问、云端联动与自动应用更新仍需单独验收。'
     exit 0
