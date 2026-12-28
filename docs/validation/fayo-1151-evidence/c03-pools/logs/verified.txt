@@ -1,0 +1,1 @@
+PASS owner UI withdrawal and recovery, distinct quote time, stale completion veto, independent close and scoped controls. Offline synthetic diagnostics only.

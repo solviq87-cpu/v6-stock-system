@@ -1067,6 +1067,36 @@
             "bash docs/validation/fayo-1151-evidence/c03-boundary/test.sh pending >/tmp/fe1e0556.jsonl && python3 docs/validation/fayo-1151-evidence/c03-boundary/check.py /tmp/fe1e0556.jsonl",
             "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
           ]
+        },
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "验证对象": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "实测": "交叉复核发现首页撤下旧股后，精选和重点跟踪仍可由旧成员叠加新行情恢复计数。原入口桌面与 390 触摸浏览器在指数缺失时回读，换批待算撤下，正式同批回执后恢复。旧代迟回、权限失效不复活旧结果，盘后独立回看保留。相关 104/104，新增边界后原选股文件 36/36，二者有重叠。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/c03-pools/baseline.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/browser.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/offline.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/review-c03.cjs",
+            "docs/validation/fayo-1151-evidence/c03-pools/verify.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after-mobile.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/verified.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/replay.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/new.tap.gz",
+            "docs/validation/fayo-1151-evidence/c03-pools/merged.tap.gz"
+          ],
+          "仍缺条件": "各原池实际交易日的状态、命中、分母与分页。",
+          "适用范围": "受控时点与价格，账户为临时本人，未触发供应商采集。与主树三个产品文件逐字相同。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/c03-pools/replay.sh \"$PWD\" \"$(mktemp -d)/run\"",
+            "bash docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh"
+          ]
         }
       ]
     },
@@ -3347,6 +3377,38 @@
       "复核": [
         "unshare -rn bash docs/validation/fayo-1151-evidence/pool1-cross/target.sh",
         "bash docs/validation/fayo-1151-evidence/pool1-cross/merge.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）",
+          "原条件定位": "Muse冻结对应表·22池",
+          "修复提交": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "验证对象": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "实测": "交叉复核发现首页撤下旧股后，精选和重点跟踪仍可由旧成员叠加新行情恢复计数。原入口桌面与 390 触摸浏览器在指数缺失时回读，换批待算撤下，正式同批回执后恢复。旧代迟回、权限失效不复活旧结果，盘后独立回看保留。相关 104/104，新增边界后原选股文件 36/36，二者有重叠。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/c03-pools/baseline.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/browser.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/offline.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/review-c03.cjs",
+            "docs/validation/fayo-1151-evidence/c03-pools/verify.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after-mobile.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/verified.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/replay.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/new.tap.gz",
+            "docs/validation/fayo-1151-evidence/c03-pools/merged.tap.gz"
+          ],
+          "仍缺条件": "自然入选、原时点判据和应排除原因。",
+          "适用范围": "受控时点与价格，账户为临时本人，未触发供应商采集。与主树三个产品文件逐字相同。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/c03-pools/replay.sh \"$PWD\" \"$(mktemp -d)/run\"",
+            "bash docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh"
+          ]
+        }
       ]
     },
     "POOL10": {
@@ -3365,6 +3427,38 @@
       "适用范围": "原编号独立复核，继承的历史证据按其原始范围使用。",
       "复核": [
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
+          "原条件定位": "Muse冻结对应表·22池",
+          "修复提交": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "验证对象": "934c05adcba1bdc880a4874c7ab210e1c0a5a905",
+          "实测": "交叉复核发现首页撤下旧股后，精选和重点跟踪仍可由旧成员叠加新行情恢复计数。原入口桌面与 390 触摸浏览器在指数缺失时回读，换批待算撤下，正式同批回执后恢复。旧代迟回、权限失效不复活旧结果，盘后独立回看保留。相关 104/104，新增边界后原选股文件 36/36，二者有重叠。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/c03-pools/baseline.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/browser.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/offline.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/review-c03.cjs",
+            "docs/validation/fayo-1151-evidence/c03-pools/verify.py",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after-mobile.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-after.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/ui-before.ndjson",
+            "docs/validation/fayo-1151-evidence/c03-pools/logs/verified.txt",
+            "docs/validation/fayo-1151-evidence/c03-pools/replay.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh",
+            "docs/validation/fayo-1151-evidence/c03-pools/new.tap.gz",
+            "docs/validation/fayo-1151-evidence/c03-pools/merged.tap.gz"
+          ],
+          "仍缺条件": "重点跟踪自然入选及真实独立报价。",
+          "适用范围": "受控时点与价格，账户为临时本人，未触发供应商采集。与主树三个产品文件逐字相同。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/c03-pools/replay.sh \"$PWD\" \"$(mktemp -d)/run\"",
+            "bash docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh"
+          ]
+        }
       ]
     },
     "POOL17": {
