@@ -1248,7 +1248,7 @@ async function sectorSurgeScan() {
         const stocks=await members.get(sin.node);
         if (!stocks?.length||!current()) return;
         const codes=[...new Set(stocks.slice(0,12).map(x=>x.code))];
-        const focus=typeof tick==='function'?tick.sectorFocus:null;
+        const focus=sectorSurgeScan.focus;
         const age=focus&&Date.now()-focus.startedAt;
         if(focus&&age>=0&&(focus.pending||age<TICK_MS))
           for(const code of codes)if(!reads.has(code)&&focus.codes.has(code))reads.set(code,focus);
@@ -1271,7 +1271,7 @@ async function sectorSurgeScan() {
           const batch=reads.get(sn.code);
           // A later focus update can veto any delayed result. It never
           // supplies a replacement price, time or missing recommendation field.
-          if(batch?.codes&&batch!==tick.sectorFocus&&tick.sectorFocus?.codes.has(sn.code))continue;
+          if(batch?.codes&&batch!==sectorSurgeScan.focus&&sectorSurgeScan.focus?.codes.has(sn.code))continue;
           const latest=S.lastPx?.get(sn.code);
           if(latest&&['hold','conflict'].includes(require('./src/core/quote-publication-order').cacheAction(latest,sn)))continue;
           if (!reviewRecommendation(sn).canRecommend) continue;
@@ -7900,8 +7900,12 @@ async function tick() {
     const startedAt = Date.now();
     // Share only strategy rows after all publication checks. Private watches
     // and unconfirmed discoveries never supply a sector recommendation.
-    const focus=tick.sectorFocus={startedAt,codes:requestedCodes,pending:true};
-    focus.rows=new Promise(resolve=>{finishSector=rows=>{focus.pending=false;resolve(rows);};});
+    // The sector consumer owns the handoff. Standalone focus evaluation
+    // needs neither the scheduled task wrapper nor a pending sector read.
+    if(typeof sectorSurgeScan==='function'){
+      const focus=sectorSurgeScan.focus={startedAt,codes:requestedCodes,pending:true};
+      focus.rows=new Promise(resolve=>{finishSector=rows=>{focus.pending=false;resolve(rows);};});
+    }
     const rejected=new Map(),conflictTicks=[],dispatches=new WeakMap();
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
@@ -7969,7 +7973,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
-    finishSector(snaps);finishSector=null;
+    if(typeof finishSector==='function'){finishSector(snaps);finishSector=null;}
     const alerts = [];let watchChanged=false;
     // The provider await may outlive a user edit/removal. Re-read the original
     // private authority before admitting an event; never trigger a new condition
