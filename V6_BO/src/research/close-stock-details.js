@@ -68,8 +68,15 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
  }
  return null;
 }
+function historyEnabled(){
+ // Explicit environment settings, including an empty key, take precedence.
+ if(process.env.HITHINK_FINANCE_API_KEY!==undefined)
+  return process.env.HITHINK_FINANCE_ENABLED==='1'&&Boolean(process.env.HITHINK_FINANCE_API_KEY);
+ return process.env.HITHINK_FINANCE_ENABLED==='1'&&Boolean(require('../core/hithink-credential').readHithinkKey());
+}
 async function fetchCloseFlags(code,day,{history=fetchResearchHistory,clock=Date.now,
- hithinkHistory=fetchHithinkHistory,hithinkEnabled=process.env.HITHINK_FINANCE_ENABLED==='1'&&Boolean(process.env.HITHINK_FINANCE_API_KEY)}={}){
+ canUseHithink=()=>true,hithinkEnabled,
+ hithinkHistory=(input,options)=>fetchHithinkHistory(input,{...options,canUseHithink})}={}){
  if(!isPublicAshareSymbol(code)||!isAShareCalendarDate(day))return null;
  const cutoff=Date.parse(day+'T15:10:00+08:00'),startedAt=clock();
  if(!Number.isSafeInteger(startedAt)||startedAt<cutoff)return null;
@@ -78,7 +85,7 @@ async function fetchCloseFlags(code,day,{history=fetchResearchHistory,clock=Date
  // Existing providers retain priority. Only an explicit operator opt-in permits
  // the credentialed official fallback; never replace a populated or adverse receipt.
  if(blockedHistory(result,code))return null;
- if(hithinkEnabled&&!result?.stock?.bars?.length){
+ if(!result?.stock?.bars?.length&&canUseHithink()===true&&(hithinkEnabled??historyEnabled())){
   const candidate=await hithinkHistory(input,{clock});
   if(candidate?.status==='observed-unverified'&&candidate.provider==='hithink-finance'&&
      candidate.stock?.provider===candidate.provider&&candidate.researchOnly===true&&candidate.canTrade===false&&

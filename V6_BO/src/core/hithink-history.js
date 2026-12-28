@@ -6,6 +6,8 @@ const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {marketRequests}=require('./market-request-governor');
+const {readHithinkKey}=require('./hithink-credential');
+const {reserveHithink,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
 const ENDPOINT='https://fuyao.aicubes.cn/api/a-share/prices/historical-batch';
 const SOURCE='hithink-finance', MAX_BYTES=512*1024, DAY=86400000;
 const keyPresent=k=>typeof k==='string'&&k.length>0&&k.length<=1024&&!/[\r\n\s]/.test(k);
@@ -23,10 +25,12 @@ function requestFor(symbol,historyDays,at){
  const url=ENDPOINT+'?'+new URLSearchParams({thscodes:thscode,interval:'1d',start:String(start),end:String(at),adjust:'none'});
  return {url,start,end:at,thscode,symbol,historyDays};
 }
-function parseHistory(raw,request,receivedAt){
+function parseHistory(raw,request,receivedAt,onRefusal){
  if(!Buffer.isBuffer(raw)||!raw.length||raw.length>MAX_BYTES||!clockOK(receivedAt)||receivedAt<request.end)
   throw sourceError('HITHINK_INVALID_RECEIPT');
  const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),d=packet?.data;
+ const refusal=hithinkRefusal(packet?.code);
+ if(refusal&&onRefusal)onRefusal(refusal);
  if(packet?.code!==0||!d||d.interval!=='1d'||d.adjust!=='none'||!Array.isArray(d.item)||d.item.length!==1||
   [packet,d].some(x=>marketEvidenceAdverse(x,{historical:true})))throw sourceError('HITHINK_INVALID_ENVELOPE');
  const group=d.item[0];
@@ -80,20 +84,39 @@ function retryHeadersForDaily(headers,now){
  return {'retry-after':String(Math.max(86400,seconds,Number.isFinite(retryAt)?retryAt:0))};
 }
 async function fetchHithinkHistory({symbol,historyDays=30}={},{
- key=process.env.HITHINK_FINANCE_API_KEY,fetchImpl=globalThis.fetch,clock=Date.now,governor=marketRequests
+ key,fetchImpl=globalThis.fetch,clock=Date.now,governor=marketRequests,canUseHithink=()=>true
 }={}){
+ // An adapter with its own transport must also supply its own credential.
+ // Only the native transport can use the local credential and allowance.
+ const managed=fetchImpl===globalThis.fetch;
+ const grant=process.env.FAYO_HITHINK_BUDGET_FILE;
+ const allowed=()=>canUseHithink()===true && process.env.HITHINK_FINANCE_ENABLED==='1' &&
+  !!grant && grant===process.env.FAYO_HITHINK_BUDGET_FILE;
+ if(managed){
+  if(!allowed())return null;
+  const current=readHithinkKey();
+  if(key!==undefined&&key!==current)return null;
+  key=current;
+ }
  if(!keyPresent(key))return null;
+ const halt=()=>{if(managed)stopHithink(grant);};
  let request;
  try{request=requestFor(symbol,historyDays,clock());}catch{return null;}
  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);
  try{
   return await governor.run(request.url,async receipt=>{
    if(ctrl.signal.aborted)throw sourceError('HITHINK_TIMEOUT');
+   if(managed){
+    if(!allowed()||readHithinkKey()!==key||!reserveHithink(grant,clock(),'history',[symbol]))
+     throw sourceError('HITHINK_NO_FREE_RESERVATION');
+    if(!allowed()||readHithinkKey()!==key||ctrl.signal.aborted)throw sourceError('HITHINK_CANCELLED');
+   }
    receipt?.fetchStart?.();
    const response=await fetchImpl(request.url,{headers:{'X-api-key':key,Accept:'application/json'},redirect:'manual',signal:ctrl.signal});
    receipt?.fetchStatus?.(response?.status);
-   if(hasQuoteRedirect(response,request.url))throw sourceError('HITHINK_REDIRECT');
-   if(response?.status===403){governor.checkResponse(request.url,403,response.headers);throw sourceError('HITHINK_FORBIDDEN');}
+   if(hasQuoteRedirect(response,request.url)){halt();throw sourceError('HITHINK_REDIRECT');}
+   if(response?.status>=400&&response.status<500)halt();
+   if([401,402,403].includes(response?.status)){governor.checkResponse(request.url,403,response.headers);throw sourceError('HITHINK_FORBIDDEN');}
    if(response?.status===429){
     let daily=false;try{const raw=await boundedBody(response);daily=JSON.parse(raw.toString('utf8'))?.message==='daily_limited';}catch{}
     governor.checkResponse(request.url,429,daily?retryHeadersForDaily(response.headers,clock()):response.headers);
@@ -101,7 +124,14 @@ async function fetchHithinkHistory({symbol,historyDays=30}={},{
    }
    if(response?.status!==200||response.ok!==true)throw sourceError('HITHINK_HTTP');
    const raw=await boundedBody(response);
-   return parseHistory(raw,request,clock());
+   const receivedAt=clock();
+   const result=parseHistory(raw,request,receivedAt,refusal=>{
+    halt();
+    if(refusal!=='invalid')governor.checkResponse(request.url,refusal==='limited'?429:403,retryHeadersForDaily(response.headers,receivedAt));
+    throw sourceError('HITHINK_REFUSED');
+   });
+   if(managed&&(!allowed()||readHithinkKey()!==key))throw sourceError('HITHINK_CANCELLED');
+   return result;
   },{signal:ctrl.signal});
  }catch(error){
   // A transport or upstream error must never expose credentials, body or URL.

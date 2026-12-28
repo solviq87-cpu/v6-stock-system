@@ -21,7 +21,7 @@ function permits(data, now, scope, codes) {
       !clock(data.validFrom) || !clock(data.validUntil) || now < data.validFrom || now >= data.validUntil ||
       !Number.isSafeInteger(data.maxRequests) || !Number.isSafeInteger(data.remainingRequests) ||
       data.remainingRequests < 1 || data.remainingRequests > data.maxRequests ||
-      !unique(data.scopes, 2, s => s === 'prices' || s === 'auction') || !data.scopes.includes(scope) ||
+      !unique(data.scopes, 3, s => ['prices','auction','history'].includes(s)) || !data.scopes.includes(scope) ||
       !unique(data.codes, 100, isCode) || !codes.every(code => data.codes.includes(code)) ||
       !data.last || typeof data.last !== 'object' || Array.isArray(data.last)) return false;
 
@@ -82,4 +82,13 @@ function reserveHithink(file, now, scope, codes) {
     }, {oldLockRecovery:false});
   } catch { return false; }
 }
-module.exports = {reserveHithink,stopHithink};
+// Preserve the provider's existing authentication, entitlement and quota
+// distinctions on both the historical and the snapshot transports.
+function hithinkRefusal(code) {
+  if (!Number.isSafeInteger(code)) return null;
+  if (code === 4001) return 'limited';
+  if (code >= 2000 && code < 3000) return 'denied';
+  if ((code >= 1000 && code < 2000) || code === 3001 || code === 3004) return 'invalid';
+  return null;
+}
+module.exports = {reserveHithink,stopHithink,hithinkRefusal};

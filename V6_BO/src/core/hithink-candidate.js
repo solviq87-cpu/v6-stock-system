@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const {identity,boundedBody,retryHeadersForDaily,SOURCE}=require('./hithink-history');
 const {readHithinkKey}=require('./hithink-credential');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
-const {reserveHithink,stopHithink}=require('./hithink-free-budget');
+const {reserveHithink,stopHithink,hithinkRefusal}=require('./hithink-free-budget');
 const {marketRequests}=require('./market-request-governor');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -131,11 +131,10 @@ function createHithinkCandidate({cadence,session,primary,stocks,env=process.env,
     const code=Number.isSafeInteger(packet?.code)?packet.code:null;
     const meta={http,attemptedAt,receivedAt,code,rawHash:createHash('sha256').update(raw).digest('hex')};
     if(code!==0||http!==200||!res.ok){
-     if(code===4001||code>=2000&&code<3000){
-      if(!halted)halt();
-      governor.checkResponse(url,code===4001?429:403,retryHeadersForDaily(res.headers,receivedAt));
-     }
-     if(!halted&&((code>=1000&&code<2000)||code===3001||code===3004))halt();
+     const refusal=hithinkRefusal(code);
+     if(refusal&&!halted)halt();
+     if(refusal==='limited'||refusal==='denied')
+      governor.checkResponse(url,refusal==='limited'?429:403,retryHeadersForDaily(res.headers,receivedAt));
      return {...meta,status:halted?'provider-stopped':'business-error'};
     }
     if(!primary()||receivedAt<attemptedAt||sourceWindow(receivedAt,session)!==scope||day(receivedAt)!==day(at))
