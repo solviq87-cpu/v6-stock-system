@@ -1465,6 +1465,7 @@ let signalRuleVersion;
 // Object identity also preserves the decision for sealed candidates without changing their shape.
 const governanceEvidenceByCandidate = new WeakMap();
 const governanceEvidenceRecords = new WeakSet();
+const originalByGovernanceEvidence = new WeakMap();
 // Private result references only. They never change a model result, public
 // candidate or participation plan and cannot be supplied by a quote field.
 const poolObservationByResult = new WeakMap();
@@ -1534,8 +1535,10 @@ function learningSignalExtra(row,extra={}) {
   const quote=pick(row);
   for(const k of ['quality','feed'])if(row?.[k]&&typeof row[k]==='object')
     quote[k]=Array.isArray(row[k])?[]:pick(row[k]);
-  return {...extra,sourceRecord:row||null,quoteEvidence:quote,conditionEvidence:Array.isArray(row?.conditionEvidence)?row.conditionEvidence:[],conditionCoverage:row?.conditionCoverage||null,
-    governanceEvidence:typeof signalGovernanceEvidence==='function'?signalGovernanceEvidence(row,undefined,undefined,true):undefined,
+  const governanceEvidence=typeof signalGovernanceEvidence==='function'?signalGovernanceEvidence(row,undefined,undefined,true):undefined;
+  const original=governanceEvidence&&originalByGovernanceEvidence.get(governanceEvidence);
+  return {...extra,sourceRecord:original||row||null,quoteEvidence:quote,conditionEvidence:Array.isArray(row?.conditionEvidence)?row.conditionEvidence:[],conditionCoverage:row?.conditionCoverage||null,
+    governanceEvidence,
     strategyVersion:row?.strategyVersion||productionSignalVersion(),signalRisk:typeof row?.risk==='string'?row.risk:'',stopLoss:row?.stopRef||row?.stopLoss||'',invalidWhen:row?.invalidWhen||''};
 }
 function captureProductionSignal(record,quote={},rows=[],extra={}) {
@@ -6555,7 +6558,7 @@ async function rebuildPool({follow = false} = {}) {
   };
   function recordPoolObservation(type,row,value,inputs){
     const extra=learningSignalExtra(row,inputs);
-    extra.sourceRecord=poolOrigins.get(row)??null;
+    if(!extra.governanceEvidence)extra.sourceRecord=poolOrigins.get(row)??null;
     const result=logSignal(type,row.code,row.name,row.price,value,extra);
     const observation=poolObservationByResult.get(result),ref=observation?.ref;
     if(ref)poolObservationRefs.push(ref);
@@ -11931,6 +11934,14 @@ function govFilter(type, items, codeOf, strongOf, probOf) {
   const undo = [];
   let drop = 0, lowProb = 0, noScore = 0, follow = 0, negEv = 0;   // go 轮 C3：follow=跟风涨停被拦数（第四类）；ig 轮：negEv=实盘 EV 显著为负（第五类）
   for (const x of list) {
+    // These producers learn the pre-review input. The gate decorates its
+    // argument in place. Keep its top-level writes separate from that input,
+    // keyed by this actual reservation, never by symbol or a prior attempt.
+    let original=null;
+    if(x&&typeof x==='object'&&['pool','trend','sector','similar'].includes(type)&&
+       typeof originalByGovernanceEvidence!=='undefined'){
+      try{original={...x};}catch{} // Evidence collection cannot change eligibility.
+    }
     // A reused candidate rejected before govTake must not retain an earlier allowed reservation.
     if (x && typeof x === 'object') {
       if (typeof governanceEvidenceByCandidate !== 'undefined') governanceEvidenceByCandidate.set(x, null);
@@ -11953,6 +11964,10 @@ function govFilter(type, items, codeOf, strongOf, probOf) {
       continue;
     }
     const res = govTake(code, type, strong, probAt(x), x);
+    if(original&&res.ok&&governanceEvidenceRecords.has(res.governanceEvidence)){
+      try{originalByGovernanceEvidence.set(res.governanceEvidence,SignalEvidence.immutableSnapshot(original));}
+      catch{} // The ordinary evidence writer will report an oversized or invalid input.
+    }
     // ⛔ 2026-10-07 补（本轮角度：数据血缘 —— 显示的数必须是决策的那个数）：
     //    govTake 内部已经算过 fusedProb（排序也是它），但这个融合值过去**没有回写给 x**，
     //    于是 fuseLine(x) 读不到 `x._fz` → **静默返回空串**，文案照旧显示模型原值。

@@ -148,3 +148,18 @@ test('an adjacent or copied observation cannot be substituted into another queue
   assert.equal(c.intradaySendOptions(second.text,part.options,[part],false).signalRefs?.length??0,0);
  }
 });
+
+for(const type of ['pool','trend','sector','similar'])test(type+' direct governance retains the actual input separate from its new review',t=>{
+ const x=fixture(t),c=x.c;
+ const row=x.row('000001',{score:90,paths:['温和连阳'],prob:90}),original=structuredClone(row);
+ const [approved]=c.govFilter(type,[row]);
+ assert.equal(approved,row);assert.equal(approved.governanceEvidence.decision.allow,true);
+ assert.equal(approved._fz.prob,74);
+ row.paths.push('后到的附加解释');
+ const result=c.logSignal(type,row.code,row.name,row.price,row.score,c.learningSignalExtra(approved,{score:row.score,paths:original.paths}));
+ const e=x.read(row.code,result.signalId);
+ assert.deepEqual(e.inputs.metrics.originalRecord,original);
+ assert.deepEqual(e.governanceEvidence,plain(approved.governanceEvidence));
+ assert.equal(e.governanceEvidence.model.fusedValue,74);
+ assert.equal(x.writes(),1);
+});
