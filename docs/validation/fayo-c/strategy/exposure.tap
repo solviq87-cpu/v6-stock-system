@@ -1,0 +1,47 @@
+✔ 04 roster audit: lifecycle buckets, missing date, unexplained entry/exit, late known (5.346368ms)
+✔ 09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound needs QS def (1.369766ms)
+✔ 11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks (12.385728ms)
+✔ 11b strategy extreme exposure: matured-only error rate, duplicate rejected (1.314604ms)
+✔ 16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected (1.578215ms)
+✔ 15/18 response chain: segment delays, missing unknown, reversed invalid, state reversals (1.075351ms)
+✔ 21/32/40 stratified outcomes: denominators, unknown bucket, tradable subset, min sample (2.260284ms)
+✔ 14b repeat decay + 09q/50e calibration: ordinal/bucket denominators, no claim without min sample (3.048449ms)
+✔ aligned co-decline, unknown industry and whole portfolio shock remain distinct (6.919233ms)
+✔ all disputed or artificial observations reject the entire risk projection (1.650201ms)
+✔ future, reversed and unknown explicit receipts are rejected (3.815373ms)
+✔ duplicate dates, missing returns and invalid weights never become zeros (0.859781ms)
+✔ gap stress includes restricted holdings without promising execution (0.66313ms)
+✔ contrary first disclosure response preserves hypotheses without confirming pricing-in (0.295628ms)
+✔ restatement, unverifiable expectation and premature price window remain unknown (0.202029ms)
+✔ non-opposite outcome stays as a counterexample (0.109962ms)
+✔ original tail-risk consumer rejects disputed archive evidence and exposes stress for valid rows (19.432381ms)
+✔ invalid requested shares and lot size cannot create a historical fill (2.092124ms)
+✔ an explicit unknown prior-bar share unit cannot borrow the stock default (0.433251ms)
+✔ fractional and unsafe share volumes are not executable liquidity evidence (0.229029ms)
+✔ explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold (0.29074ms)
+✔ valid capacity stays bounded and retains odd-lot exit and optional-gate semantics (1.087419ms)
+✔ unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines (6.819697ms)
+✔ opening prices outside the explicitly observed opposite limit cannot be filled (0.445409ms)
+✔ invalid order direction cannot be interpreted as a sell (0.276559ms)
+✔ original one-sided limits, inferred board rules, ex-rights reference and opening causality remain (1.058956ms)
+✔ stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock (4.12449ms)
+✔ stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound (43.614217ms)
+✔ stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement (4.537181ms)
+✔ browser applies exchange opening-limit aliases, conflicts and receipt-clock gates (1.306472ms)
+✔ browser retains the exact existing shared historical-session implementation (0.840764ms)
+✔ historical snapshots use the signal-day limit and exemption flags with future rows isolated (0.551105ms)
+✔ explicit unknown daily limits cannot borrow a current board default (2.593366ms)
+✔ explicit no-limit sessions return an unsupported execution state without inventing a board cap (0.515002ms)
+✔ the original historical explanation uses dated security state in its actual rule evidence (66.613639ms)
+✔ 11.b/28.a/40.a/45.b whole ledger regenerates from archived prefixes, original gates and receipts (2511.484003ms)
+✔ 11.b/28.a distinguish missing dates, non-hits, single veto and unpriced hits (7.885765ms)
+✔ 45.b single-veto controls do not repeat failures and require the same day with known outcomes (0.634909ms)
+✔ 40.a lot, prior-volume only, partial capacity and strict metadata rejection (0.542522ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2804.257478

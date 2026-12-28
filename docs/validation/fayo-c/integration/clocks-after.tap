@@ -1,0 +1,131 @@
+TAP version 13
+# Subtest: FN095 STR08 late receipt cannot produce a historical forecast or mature feedback
+ok 1 - FN095 STR08 late receipt cannot produce a historical forecast or mature feedback
+  ---
+  duration_ms: 19.845656
+  type: 'test'
+  ...
+# Subtest: FN095 late weight and sector receipt cannot enter opening eligibility or learning
+ok 2 - FN095 late weight and sector receipt cannot enter opening eligibility or learning
+  ---
+  duration_ms: 263.534003
+  type: 'test'
+  ...
+# Subtest: FN095 malformed or withdrawn inputs cannot become a valid ranking
+ok 3 - FN095 malformed or withdrawn inputs cannot become a valid ranking
+  ---
+  duration_ms: 47.90718
+  type: 'test'
+  ...
+# Subtest: FN095 actual archived stock-only worker replay never supplies missing indices or labels
+ok 4 - FN095 actual archived stock-only worker replay never supplies missing indices or labels
+  ---
+  duration_ms: 901.501025
+  type: 'test'
+  ...
+# {"fingerprint":"441df2bf3c5f13cd9e866f96cac61e30f8cdf4167b6c985ed49ec8b16e6af379","day":"2026-12-25","stocks":24,"market":{"usable":false,"regime":"unknown"},"models":{"shanghai":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"shenzhen":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"chinext":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"a50":{"usable":false,"reason":"MISSING_INDEX_HISTORY"}},"learning":{"ma_cross":{"samples":0,"wins":0,"sum":0},"donchian_breakout":{"samples":0,"wins":0,"sum":0},"bollinger_reentry":{"samples":0,"wins":0,"sum":0},"fourteen":{"samples":0,"wins":0,"sum":0},"bazi":{"samples":0,"wins":0,"sum":0},"gpt":{"samples":0,"wins":0,"sum":0},"python":{"samples":0,"wins":0,"sum":0}},"liveRulesChanged":false}
+# Subtest: FN095 batch withdrawal and receipt use the final cutoff without redating the entire history
+ok 5 - FN095 batch withdrawal and receipt use the final cutoff without redating the entire history
+  ---
+  duration_ms: 197.400824
+  type: 'test'
+  ...
+# Subtest: STR08 source, observation and revision clocks cannot backdate an opening decision
+ok 6 - STR08 source, observation and revision clocks cannot backdate an opening decision
+  ---
+  duration_ms: 332.452384
+  type: 'test'
+  ...
+# Subtest: funds cannot incorporate intervening sessions into a T+5 forecast
+ok 7 - funds cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 17.850042
+  type: 'test'
+  ...
+# Subtest: funds late receipt or expired evidence invalidates a rehashed forecast
+ok 8 - funds late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 3.277923
+  type: 'test'
+  ...
+# Subtest: news cannot incorporate intervening sessions into a T+5 forecast
+ok 9 - news cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 6.463149
+  type: 'test'
+  ...
+# Subtest: news late receipt or expired evidence invalidates a rehashed forecast
+ok 10 - news late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 1.804015
+  type: 'test'
+  ...
+# Subtest: fundamental cannot incorporate intervening sessions into a T+5 forecast
+ok 11 - fundamental cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 5.741613
+  type: 'test'
+  ...
+# Subtest: fundamental late receipt or expired evidence invalidates a rehashed forecast
+ok 12 - fundamental late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 2.919693
+  type: 'test'
+  ...
+# Subtest: knowledge cannot incorporate intervening sessions into a T+5 forecast
+ok 13 - knowledge cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 7.710803
+  type: 'test'
+  ...
+# Subtest: knowledge late receipt or expired evidence invalidates a rehashed forecast
+ok 14 - knowledge late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 2.140822
+  type: 'test'
+  ...
+# Subtest: 49.b source aliases cannot override matching net or calendar
+ok 15 - 49.b source aliases cannot override matching net or calendar
+  ---
+  duration_ms: 2.627452
+  type: 'test'
+  ...
+# Subtest: 49.b/d/e/g original quote and publication timestamps must precede the recorded version
+ok 16 - 49.b/d/e/g original quote and publication timestamps must precede the recorded version
+  ---
+  duration_ms: 13.879126
+  type: 'test'
+  ...
+# Subtest: C23 STR08 target and intermediate receipts stay inside the declared vintage
+ok 17 - C23 STR08 target and intermediate receipts stay inside the declared vintage
+  ---
+  duration_ms: 1148.32823
+  type: 'test'
+  ...
+# Subtest: STR08 FN093 archive may not contradict its final observation or security status
+ok 18 - STR08 FN093 archive may not contradict its final observation or security status
+  ---
+  duration_ms: 177.047691
+  type: 'test'
+  ...
+# Subtest: C23 FN099 stock/batch withdrawal and displaced dates cannot be hidden by valid child bars
+ok 19 - C23 FN099 stock/batch withdrawal and displaced dates cannot be hidden by valid child bars
+  ---
+  duration_ms: 463.933032
+  type: 'test'
+  ...
+# Subtest: C23 declared first observation, revision and publication stay in the source vintage
+ok 20 - C23 declared first observation, revision and publication stay in the source vintage
+  ---
+  duration_ms: 113.204435
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2157.71832

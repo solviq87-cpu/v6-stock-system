@@ -1,0 +1,48 @@
+ce8ffb270f8f7b9118e2b015aa6788d948103ff8a3c0a1fa119224eae91b7679  V6_BO/src/core/wb129-research-evidence.cjs
+TAP version 13
+# 按分核对名单及费用情景 5886
+# Subtest: 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+ok 1 - 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+  ---
+  duration_ms: 23.730415
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+ok 2 - 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+  ---
+  duration_ms: 0.443282
+  type: 'test'
+  ...
+# Subtest: STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+ok 3 - STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+  ---
+  duration_ms: 2.355562
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+ok 4 - 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+  ---
+  duration_ms: 0.480977
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+ok 5 - 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+  ---
+  duration_ms: 11.978254
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+ok 6 - 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+  ---
+  duration_ms: 0.195748
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3785.040354

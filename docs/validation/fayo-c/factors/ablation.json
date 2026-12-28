@@ -1,0 +1,2627 @@
+{
+  "scope": "48.c/e historical, post-hoc, conditional paper scenarios only",
+  "archive": {
+    "file": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+    "exists": true,
+    "bytes": 1966187,
+    "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+  },
+  "terms": {
+    "initialCash": 1000000,
+    "feeBps": 8,
+    "sellTaxBps": 5,
+    "lotSize": 100,
+    "slotCny": 100000,
+    "topK": 3,
+    "costMultiples": [
+      1,
+      2,
+      4
+    ]
+  },
+  "canTrade": false,
+  "productionWeightsChanged": false,
+  "autoPromotion": false,
+  "horizons": {
+    "1": {
+      "fitDays": {
+        "qlib_cord20": 259,
+        "qlib_vsumd20": 259,
+        "qlib_wvma20": 259,
+        "qlib_sumd20": 259
+      },
+      "orientation": {
+        "qlib_cord20": -1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "qlib_sumd20": 1
+      },
+      "weights": {
+        "qlib_cord20": 0.04118052100098002,
+        "qlib_vsumd20": 1.968409445392335,
+        "qlib_wvma20": 1.2066472618878963,
+        "qlib_sumd20": 0.7837627717187885
+      },
+      "excluded": [
+        "amihud_illiq20_rmb"
+      ],
+      "removal": {
+        "qlib_cord20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 2
+            },
+            "raw": {
+              "n": 52,
+              "fullBp": -21.31697435897436,
+              "withoutBp": -21.394211538461544,
+              "deltaBp": [
+                0.07723717948717947,
+                0.07564743589743589,
+                0.07244871794871795
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 48,
+              "fullBp": -21.110541666666666,
+              "withoutBp": -21.19421527777778,
+              "deltaBp": [
+                0.08367361111111109,
+                0.08195138888888888,
+                0.0784861111111111
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 11,
+              "immature": 2
+            },
+            "raw": {
+              "n": 42,
+              "fullBp": -14.264706349206344,
+              "withoutBp": -13.351626984126979,
+              "deltaBp": [
+                -0.9130793650793653,
+                -0.8991666666666666,
+                -0.8713333333333331
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -10.966307692307693,
+                "ci95": [
+                  -29.961211841764325,
+                  8.028596457148941
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 42,
+              "fullBp": -14.264706349206344,
+              "withoutBp": -13.351626984126979,
+              "deltaBp": [
+                -0.9130793650793653,
+                -0.8991666666666666,
+                -0.8713333333333331
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -10.966307692307693,
+                "ci95": [
+                  -29.961211841764325,
+                  8.028596457148941
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 20,
+              "fullBp": 2.692949999999999,
+              "withoutBp": 4.406716666666668,
+              "deltaBp": [
+                -1.7137666666666664,
+                -1.7392166666666664,
+                -1.7901166666666668
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -5.7125555555555545,
+                "ci95": [
+                  -20.397147101729978,
+                  8.97203599061887
+                ],
+                "reason": null
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_vsumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 2
+            },
+            "raw": {
+              "n": 52,
+              "fullBp": -21.31697435897436,
+              "withoutBp": -16.71941666666668,
+              "deltaBp": [
+                -4.5975576923076895,
+                -4.484685897435895,
+                -4.259070512820515
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": -48.01787037037036,
+                "ci95": [
+                  -127.1778187088773,
+                  31.142077968136576
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 46,
+              "fullBp": -21.771978260869563,
+              "withoutBp": -15.994130434782614,
+              "deltaBp": [
+                -5.777847826086956,
+                -5.664920289855076,
+                -5.4392608695652145
+              ],
+              "disjoint": {
+                "n": 17,
+                "deltaBp": -48.86123529411764,
+                "ci95": [
+                  -132.8013886976954,
+                  35.0789181094601
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 26,
+              "immature": 2
+            },
+            "raw": {
+              "n": 27,
+              "fullBp": -29.684617283950608,
+              "withoutBp": -17.650086419753084,
+              "deltaBp": [
+                -12.034530864197539,
+                -11.980444444444446,
+                -11.871987654320984
+              ],
+              "disjoint": {
+                "n": 8,
+                "deltaBp": -71.92783333333333,
+                "ci95": [
+                  -145.5514917691068,
+                  1.6958251024401534
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 27,
+              "fullBp": -29.684617283950608,
+              "withoutBp": -17.650086419753084,
+              "deltaBp": [
+                -12.034530864197539,
+                -11.980444444444446,
+                -11.871987654320984
+              ],
+              "disjoint": {
+                "n": 8,
+                "deltaBp": -71.92783333333333,
+                "ci95": [
+                  -145.5514917691068,
+                  1.6958251024401534
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 15,
+              "fullBp": -14.120422222222219,
+              "withoutBp": -21.7788,
+              "deltaBp": [
+                7.658377777777775,
+                7.771844444444444,
+                7.999533333333333
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": -54.28616666666666,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_wvma20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "below-lot": 6,
+              "cross-phase": 2
+            },
+            "raw": {
+              "n": 46,
+              "fullBp": -23.73951449275362,
+              "withoutBp": -24.74578260869565,
+              "deltaBp": [
+                1.0062681159420321,
+                0.963384057971014,
+                0.877456521739132
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": -13.310814814814812,
+                "ci95": [
+                  -51.21904726318094,
+                  24.597417633551316
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 43,
+              "fullBp": -24.39048837209302,
+              "withoutBp": -28.822465116279076,
+              "deltaBp": [
+                4.431976744186051,
+                4.382689922480623,
+                4.283953488372092
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": -13.310814814814812,
+                "ci95": [
+                  -51.21904726318094,
+                  24.597417633551316
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 13,
+              "immature": 2
+            },
+            "raw": {
+              "n": 40,
+              "fullBp": -15.218458333333327,
+              "withoutBp": -15.764591666666666,
+              "deltaBp": [
+                0.5461333333333358,
+                0.48482500000000606,
+                0.3619583333333372
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -58.413717948717945,
+                "ci95": [
+                  -122.36968358721111,
+                  5.54224768977523
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 40,
+              "fullBp": -15.218458333333327,
+              "withoutBp": -15.764591666666666,
+              "deltaBp": [
+                0.5461333333333358,
+                0.48482500000000606,
+                0.3619583333333372
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -58.413717948717945,
+                "ci95": [
+                  -122.36968358721111,
+                  5.54224768977523
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 18,
+              "fullBp": 2.457685185185186,
+              "withoutBp": -14.261870370370369,
+              "deltaBp": [
+                16.719555555555555,
+                16.594759259259263,
+                16.344814814814818
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -89.01733333333334,
+                "ci95": [
+                  -192.09655504380274,
+                  14.061888377136057
+                ],
+                "reason": null
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_sumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 2
+            },
+            "raw": {
+              "n": 52,
+              "fullBp": -21.31697435897436,
+              "withoutBp": -0.5577051282051294,
+              "deltaBp": [
+                -20.759269230769235,
+                -20.781916666666667,
+                -20.82723717948718
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": -19.98274074074074,
+                "ci95": [
+                  -47.244291498259656,
+                  7.278810016778177
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 48,
+              "fullBp": -21.110541666666666,
+              "withoutBp": -3.246895833333339,
+              "deltaBp": [
+                -17.86364583333334,
+                -17.877916666666668,
+                -17.90646527777778
+              ],
+              "disjoint": {
+                "n": 18,
+                "deltaBp": -19.98274074074074,
+                "ci95": [
+                  -47.244291498259656,
+                  7.278810016778177
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 11,
+              "immature": 2
+            },
+            "raw": {
+              "n": 42,
+              "fullBp": -14.264706349206344,
+              "withoutBp": -22.813150793650795,
+              "deltaBp": [
+                8.54844444444445,
+                8.565126984126984,
+                8.598563492063489
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -18.058794871794873,
+                "ci95": [
+                  -88.63228601970573,
+                  52.514696276115984
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 42,
+              "fullBp": -14.264706349206344,
+              "withoutBp": -22.813150793650795,
+              "deltaBp": [
+                8.54844444444445,
+                8.565126984126984,
+                8.598563492063489
+              ],
+              "disjoint": {
+                "n": 13,
+                "deltaBp": -18.058794871794873,
+                "ci95": [
+                  -88.63228601970573,
+                  52.514696276115984
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 20,
+              "fullBp": 2.692949999999999,
+              "withoutBp": 3.156183333333332,
+              "deltaBp": [
+                -0.46323333333333566,
+                -0.3997999999999987,
+                -0.2729666666666667
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -65.262,
+                "ci95": [
+                  -181.81770325700444,
+                  51.293703257004424
+                ],
+                "reason": null
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        }
+      }
+    },
+    "3": {
+      "fitDays": {
+        "qlib_cord20": 257,
+        "qlib_vsumd20": 257,
+        "qlib_wvma20": 257,
+        "qlib_sumd20": 257
+      },
+      "orientation": {
+        "qlib_cord20": 1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "qlib_sumd20": 1
+      },
+      "weights": {
+        "qlib_cord20": 0.23921896474914245,
+        "qlib_vsumd20": 0.8884523804435489,
+        "qlib_wvma20": 1.652075035440882,
+        "qlib_sumd20": 1.2202536193664273
+      },
+      "excluded": [
+        "amihud_illiq20_rmb"
+      ],
+      "removal": {
+        "qlib_cord20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 4
+            },
+            "raw": {
+              "n": 50,
+              "fullBp": -29.31128666666667,
+              "withoutBp": -29.215479999999992,
+              "deltaBp": [
+                -0.09580666666666715,
+                -0.07367333333333277,
+                -0.029293333333333324
+              ],
+              "disjoint": {
+                "n": 10,
+                "deltaBp": 35.4342,
+                "ci95": [
+                  -28.852897882487717,
+                  99.7212978824877
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 38,
+              "fullBp": -9.924535087719299,
+              "withoutBp": -18.285149122807024,
+              "deltaBp": [
+                8.36061403508772,
+                8.372008771929824,
+                8.394921052631581
+              ],
+              "disjoint": {
+                "n": 8,
+                "deltaBp": 44.29275,
+                "ci95": [
+                  -39.0377984196967,
+                  127.6232984196967
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 19,
+              "immature": 4
+            },
+            "raw": {
+              "n": 32,
+              "fullBp": 6.7367500000000025,
+              "withoutBp": -7.858729166666665,
+              "deltaBp": [
+                14.595479166666664,
+                14.56597916666667,
+                14.506937500000003
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -2.930555555555556,
+                "ci95": [
+                  -26.283184792682686,
+                  20.42207368157157
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 32,
+              "fullBp": 6.7367500000000025,
+              "withoutBp": -7.858729166666665,
+              "deltaBp": [
+                14.595479166666664,
+                14.56597916666667,
+                14.506937500000003
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -2.930555555555556,
+                "ci95": [
+                  -26.283184792682686,
+                  20.42207368157157
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 19,
+              "fullBp": -18.377964912280692,
+              "withoutBp": -14.594666666666653,
+              "deltaBp": [
+                -3.783298245614035,
+                -3.799912280701754,
+                -3.833140350877193
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": -5.861111111111112,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_vsumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 4
+            },
+            "raw": {
+              "n": 50,
+              "fullBp": -29.31128666666667,
+              "withoutBp": -35.71306666666667,
+              "deltaBp": [
+                6.401780000000003,
+                6.496919999999996,
+                6.687079999999996
+              ],
+              "disjoint": {
+                "n": 10,
+                "deltaBp": 57.140499999999996,
+                "ci95": [
+                  -45.4139654017384,
+                  159.6949654017384
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 38,
+              "fullBp": -3.6961578947368414,
+              "withoutBp": -26.94197368421053,
+              "deltaBp": [
+                23.24581578947368,
+                23.301359649122812,
+                23.41221052631577
+              ],
+              "disjoint": {
+                "n": 7,
+                "deltaBp": 90.08980952380952,
+                "ci95": [
+                  -54.73110459585661,
+                  234.91072364347565
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 24,
+              "immature": 4
+            },
+            "raw": {
+              "n": 27,
+              "fullBp": -17.738333333333337,
+              "withoutBp": 3.867469135802474,
+              "deltaBp": [
+                -21.6058024691358,
+                -21.657407407407405,
+                -21.760543209876545
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -33.102333333333334,
+                "ci95": [
+                  -106.17126809328174,
+                  39.96660142661507
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 27,
+              "fullBp": -17.738333333333337,
+              "withoutBp": 3.867469135802474,
+              "deltaBp": [
+                -21.6058024691358,
+                -21.657407407407405,
+                -21.760543209876545
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -33.102333333333334,
+                "ci95": [
+                  -106.17126809328174,
+                  39.96660142661507
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 15,
+              "fullBp": -40.00951111111112,
+              "withoutBp": 4.934133333333341,
+              "deltaBp": [
+                -44.94364444444444,
+                -44.898422222222216,
+                -44.80793333333333
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": -72.53311111111111,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_wvma20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "below-lot": 10,
+              "cross-phase": 4
+            },
+            "raw": {
+              "n": 40,
+              "fullBp": -25.41910833333333,
+              "withoutBp": -24.459858333333333,
+              "deltaBp": [
+                -0.9592500000000015,
+                -1.0427749999999996,
+                -1.2097499999999974
+              ],
+              "disjoint": {
+                "n": 9,
+                "deltaBp": -2.19388888888888,
+                "ci95": [
+                  -203.7905393229865,
+                  199.4027615452087
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 29,
+              "fullBp": -12.649758620689662,
+              "withoutBp": -6.827459770114943,
+              "deltaBp": [
+                -5.822298850574714,
+                -5.856287356321837,
+                -5.924149425287349
+              ],
+              "disjoint": {
+                "n": 7,
+                "deltaBp": -2.6731428571428557,
+                "ci95": [
+                  -282.62420782614214,
+                  277.2779221118564
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 24,
+              "immature": 4
+            },
+            "raw": {
+              "n": 27,
+              "fullBp": 6.109802469135814,
+              "withoutBp": -56.62913580246912,
+              "deltaBp": [
+                62.738938271604944,
+                62.60875308641976,
+                62.34829629629629
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 100.19958333333334,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 27,
+              "fullBp": 6.109802469135814,
+              "withoutBp": -56.62913580246912,
+              "deltaBp": [
+                62.738938271604944,
+                62.60875308641976,
+                62.34829629629629
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 100.19958333333334,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 13,
+              "fullBp": -28.972410256410246,
+              "withoutBp": -30.18079487179487,
+              "deltaBp": [
+                1.2083846153846134,
+                1.122102564102563,
+                0.9491282051282075
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 23.96066666666667,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_sumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 4
+            },
+            "raw": {
+              "n": 50,
+              "fullBp": -29.31128666666667,
+              "withoutBp": -20.14515333333333,
+              "deltaBp": [
+                -9.16613333333334,
+                -9.12353333333333,
+                -9.038433333333337
+              ],
+              "disjoint": {
+                "n": 10,
+                "deltaBp": 12.886333333333335,
+                "ci95": [
+                  -84.48539905709701,
+                  110.25806572376369
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 40,
+              "fullBp": -16.925191666666674,
+              "withoutBp": -30.310616666666665,
+              "deltaBp": [
+                13.385424999999998,
+                13.360983333333328,
+                13.3119
+              ],
+              "disjoint": {
+                "n": 8,
+                "deltaBp": 37.49850000000001,
+                "ci95": [
+                  -79.54968235568889,
+                  154.54668235568892
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 18,
+              "immature": 4
+            },
+            "raw": {
+              "n": 33,
+              "fullBp": 5.831050505050503,
+              "withoutBp": 1.317191919191925,
+              "deltaBp": [
+                4.513858585858581,
+                4.461141414141417,
+                4.355616161616165
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -37.558166666666665,
+                "ci95": [
+                  -361.0904015914572,
+                  285.9740682581239
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 33,
+              "fullBp": 5.831050505050503,
+              "withoutBp": 1.317191919191925,
+              "deltaBp": [
+                4.513858585858581,
+                4.461141414141417,
+                4.355616161616165
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -37.558166666666665,
+                "ci95": [
+                  -361.0904015914572,
+                  285.9740682581239
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 19,
+              "fullBp": -18.377964912280692,
+              "withoutBp": -63.82487719298244,
+              "deltaBp": [
+                45.44691228070176,
+                45.29919298245614,
+                45.00368421052632
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 93.22366666666669,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        }
+      }
+    },
+    "5": {
+      "fitDays": {
+        "qlib_cord20": 255,
+        "qlib_vsumd20": 255,
+        "qlib_wvma20": 255,
+        "qlib_sumd20": 255
+      },
+      "orientation": {
+        "qlib_cord20": 1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "qlib_sumd20": 1
+      },
+      "weights": {
+        "qlib_cord20": 0.04394783328961739,
+        "qlib_vsumd20": 0.19572562136468932,
+        "qlib_wvma20": 2.5040879488470758,
+        "qlib_sumd20": 1.2562385964986171
+      },
+      "excluded": [
+        "amihud_illiq20_rmb"
+      ],
+      "removal": {
+        "qlib_cord20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 6
+            },
+            "raw": {
+              "n": 48,
+              "fullBp": -49.676402777777774,
+              "withoutBp": -53.998124999999995,
+              "deltaBp": [
+                4.321722222222221,
+                4.31842361111111,
+                4.311854166666667
+              ],
+              "disjoint": {
+                "n": 7,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 35,
+              "fullBp": -25.532247619047624,
+              "withoutBp": -38.236209523809535,
+              "deltaBp": [
+                12.703961904761904,
+                12.688828571428571,
+                12.658619047619048
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 15,
+              "immature": 6
+            },
+            "raw": {
+              "n": 34,
+              "fullBp": 24.683872549019604,
+              "withoutBp": 22.355166666666687,
+              "deltaBp": [
+                2.328705882352941,
+                2.3260588235294115,
+                2.32071568627451
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 33,
+              "fullBp": 31.4010303030303,
+              "withoutBp": 29.001757575757594,
+              "deltaBp": [
+                2.3992727272727272,
+                2.3965454545454543,
+                2.391040404040404
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 20,
+              "fullBp": -13.65213333333333,
+              "withoutBp": -17.610933333333342,
+              "deltaBp": [
+                3.9588,
+                3.9543,
+                3.945216666666667
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_vsumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 6
+            },
+            "raw": {
+              "n": 48,
+              "fullBp": -49.676402777777774,
+              "withoutBp": -44.64472222222222,
+              "deltaBp": [
+                -5.031680555555555,
+                -5.001548611111109,
+                -4.941319444444445
+              ],
+              "disjoint": {
+                "n": 7,
+                "deltaBp": 0,
+                "ci95": [
+                  0,
+                  0
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 37,
+              "fullBp": -32.49742342342342,
+              "withoutBp": -28.070171171171168,
+              "deltaBp": [
+                -4.427252252252251,
+                -4.42026126126126,
+                -4.406306306306307
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 16,
+              "immature": 6
+            },
+            "raw": {
+              "n": 33,
+              "fullBp": 13.083181818181847,
+              "withoutBp": 7.58580808080811,
+              "deltaBp": [
+                5.497373737373738,
+                5.49069696969697,
+                5.477373737373737
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 27.608933333333333,
+                "ci95": [
+                  -49.04575447973236,
+                  104.26362114639903
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 32,
+              "fullBp": 19.647729166666696,
+              "withoutBp": 13.978562500000029,
+              "deltaBp": [
+                5.669166666666667,
+                5.66228125,
+                5.648541666666667
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 27.608933333333333,
+                "ci95": [
+                  -49.04575447973236,
+                  104.26362114639903
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 20,
+              "fullBp": -13.65213333333333,
+              "withoutBp": -11.721016666666662,
+              "deltaBp": [
+                -1.9311166666666666,
+                -1.9288666666666667,
+                -1.9244333333333334
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_wvma20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "below-lot": 9,
+              "cross-phase": 6
+            },
+            "raw": {
+              "n": 39,
+              "fullBp": -37.66065811965812,
+              "withoutBp": 7.155615384615387,
+              "deltaBp": [
+                -44.816273504273504,
+                -44.82819658119658,
+                -44.852222222222224
+              ],
+              "disjoint": {
+                "n": 6,
+                "deltaBp": -72.28588888888889,
+                "ci95": [
+                  -308.4439259463432,
+                  163.87214816856545
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 26,
+              "fullBp": -17.109282051282054,
+              "withoutBp": 41.178551282051295,
+              "deltaBp": [
+                -58.28783333333334,
+                -58.27429487179488,
+                -58.24739743589743
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": -69.7098888888889,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 29,
+              "immature": 6
+            },
+            "raw": {
+              "n": 20,
+              "fullBp": 11.432466666666679,
+              "withoutBp": -12.800133333333344,
+              "deltaBp": [
+                24.232599999999998,
+                24.105250000000005,
+                23.850733333333338
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 76.81016666666666,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 19,
+              "fullBp": 22.401666666666678,
+              "withoutBp": 1.2533508771929724,
+              "deltaBp": [
+                21.14831578947368,
+                21.045789473684216,
+                20.840947368421055
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 76.81016666666666,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 9,
+              "fullBp": -124.59907407407407,
+              "withoutBp": -185.58933333333331,
+              "deltaBp": [
+                60.99025925925927,
+                60.61411111111113,
+                59.86174074074074
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 100.31483333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_sumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 6
+            },
+            "raw": {
+              "n": 48,
+              "fullBp": -49.676402777777774,
+              "withoutBp": 43.25375694444446,
+              "deltaBp": [
+                -92.93015972222219,
+                -92.80622222222222,
+                -92.55825000000003
+              ],
+              "disjoint": {
+                "n": 7,
+                "deltaBp": -47.29304761904762,
+                "ci95": [
+                  -88.11200400570415,
+                  -6.474091232391089
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 35,
+              "fullBp": -24.585723809523813,
+              "withoutBp": 26.89304761904764,
+              "deltaBp": [
+                -51.47877142857143,
+                -51.44145714285714,
+                -51.3667238095238
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": -24.009500000000003,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 15,
+              "immature": 6
+            },
+            "raw": {
+              "n": 34,
+              "fullBp": 24.683872549019604,
+              "withoutBp": 34.81107843137254,
+              "deltaBp": [
+                -10.127205882352943,
+                -10.06916666666667,
+                -9.953117647058832
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 146.871,
+                "ci95": [
+                  -384.795426657603,
+                  678.537426657603
+                ],
+                "reason": null
+              }
+            },
+            "pathScreen": {
+              "n": 33,
+              "fullBp": 31.4010303030303,
+              "withoutBp": 48.091414141414134,
+              "deltaBp": [
+                -16.69038383838384,
+                -16.622252525252527,
+                -16.48597979797981
+              ],
+              "disjoint": {
+                "n": 5,
+                "deltaBp": 146.871,
+                "ci95": [
+                  -384.795426657603,
+                  678.537426657603
+                ],
+                "reason": null
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 20,
+              "fullBp": -13.65213333333333,
+              "withoutBp": 12.702133333333332,
+              "deltaBp": [
+                -26.35426666666666,
+                -26.308616666666666,
+                -26.217383333333373
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 138.87211111111114,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        }
+      }
+    },
+    "10": {
+      "fitDays": {
+        "qlib_cord20": 250,
+        "qlib_vsumd20": 250,
+        "qlib_wvma20": 250,
+        "qlib_sumd20": 250
+      },
+      "orientation": {
+        "qlib_cord20": 1,
+        "qlib_vsumd20": -1,
+        "qlib_wvma20": -1,
+        "qlib_sumd20": 1
+      },
+      "weights": {
+        "qlib_cord20": 0.27677063548061254,
+        "qlib_vsumd20": 0.31569093873511295,
+        "qlib_wvma20": 2.8358506702875412,
+        "qlib_sumd20": 0.5716877554967333
+      },
+      "excluded": [
+        "amihud_illiq20_rmb"
+      ],
+      "removal": {
+        "qlib_cord20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 11
+            },
+            "raw": {
+              "n": 43,
+              "fullBp": 31.058744186046514,
+              "withoutBp": -1.122968992248064,
+              "deltaBp": [
+                32.18171317829457,
+                32.04718604651163,
+                31.778054263565892
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 30,
+              "fullBp": -8.46823333333334,
+              "withoutBp": -21.519766666666676,
+              "deltaBp": [
+                13.051533333333335,
+                12.973122222222223,
+                12.816222222222223
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 8,
+              "immature": 11
+            },
+            "raw": {
+              "n": 36,
+              "fullBp": 122.80261111111109,
+              "withoutBp": 129.10502777777776,
+              "deltaBp": [
+                -6.302416666666665,
+                -6.276064814814813,
+                -6.2234629629629605
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 29,
+              "fullBp": 108.52317241379309,
+              "withoutBp": 116.34686206896552,
+              "deltaBp": [
+                -7.823689655172412,
+                -7.79097701149425,
+                -7.7256781609195375
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 15,
+              "fullBp": 56.45484444444444,
+              "withoutBp": 92.22006666666668,
+              "deltaBp": [
+                -35.765222222222214,
+                -35.71706666666667,
+                -35.62084444444444
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_vsumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 11
+            },
+            "raw": {
+              "n": 43,
+              "fullBp": 31.058744186046514,
+              "withoutBp": -28.04565116279069,
+              "deltaBp": [
+                59.10439534883721,
+                59.02816279069767,
+                58.875728682170546
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": 67.83516666666667,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 31,
+              "fullBp": -18.30890322580646,
+              "withoutBp": -18.71445161290323,
+              "deltaBp": [
+                0.4055483870967752,
+                0.4068064516129029,
+                0.40933333333333255
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 135.67033333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 8,
+              "immature": 11
+            },
+            "raw": {
+              "n": 36,
+              "fullBp": 122.80261111111109,
+              "withoutBp": 59.1495925925926,
+              "deltaBp": [
+                63.653018518518515,
+                63.56355555555555,
+                63.38439814814814
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 29,
+              "fullBp": 108.52317241379309,
+              "withoutBp": 103.41308045977011,
+              "deltaBp": [
+                5.110091954022988,
+                5.097333333333332,
+                5.07151724137931
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 15,
+              "fullBp": 56.45484444444444,
+              "withoutBp": 29.01815555555555,
+              "deltaBp": [
+                27.436688888888888,
+                27.39353333333333,
+                27.306911111111113
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_wvma20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "below-lot": 12,
+              "cross-phase": 11
+            },
+            "raw": {
+              "n": 31,
+              "fullBp": 20.876827956989256,
+              "withoutBp": -44.687688172043,
+              "deltaBp": [
+                65.56451612903226,
+                65.28919354838709,
+                64.73863440860215
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": -66.71122222222222,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 21,
+              "fullBp": -25.130968253968245,
+              "withoutBp": -26.743761904761907,
+              "deltaBp": [
+                1.6127936507936462,
+                1.2843809523809528,
+                0.6274444444444444
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 10.307333333333332,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 15,
+              "immature": 11
+            },
+            "raw": {
+              "n": 29,
+              "fullBp": 129.15327586206894,
+              "withoutBp": -100.02091954022988,
+              "deltaBp": [
+                229.17419540229884,
+                228.7403563218391,
+                227.87262068965518
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 260.70722222222224,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 23,
+              "fullBp": 98.00147826086955,
+              "withoutBp": -18.04671014492753,
+              "deltaBp": [
+                116.0481884057971,
+                115.85433333333332,
+                115.46642028985507
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 362.04533333333336,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 10,
+              "fullBp": 6.00336666666667,
+              "withoutBp": -115.80366666666664,
+              "deltaBp": [
+                121.80703333333334,
+                121.54759999999999,
+                121.02820000000001
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": -84.812,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_sumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 11
+            },
+            "raw": {
+              "n": 43,
+              "fullBp": 31.058744186046514,
+              "withoutBp": 78.28752713178294,
+              "deltaBp": [
+                -47.22878294573643,
+                -47.26693023255815,
+                -47.34316279069767
+              ],
+              "disjoint": {
+                "n": 4,
+                "deltaBp": -79.56824999999999,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 30,
+              "fullBp": -8.46823333333334,
+              "withoutBp": 5.234366666666678,
+              "deltaBp": [
+                -13.702599999999995,
+                -13.683077777777779,
+                -13.643922222222226
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -102.84049999999999,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 8,
+              "immature": 11
+            },
+            "raw": {
+              "n": 36,
+              "fullBp": 122.80261111111109,
+              "withoutBp": 83.80987962962962,
+              "deltaBp": [
+                38.99273148148146,
+                38.949407407407406,
+                38.862685185185185
+              ],
+              "disjoint": {
+                "n": 3,
+                "deltaBp": 44.03022222222222,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 29,
+              "fullBp": 108.52317241379309,
+              "withoutBp": 26.58316091954023,
+              "deltaBp": [
+                81.94001149425286,
+                81.84564367816091,
+                81.65675862068964
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 102.781,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 15,
+              "fullBp": 56.45484444444444,
+              "withoutBp": -78.72064444444445,
+              "deltaBp": [
+                135.17548888888885,
+                135.01120000000003,
+                134.68235555555552
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        }
+      }
+    },
+    "20": {
+      "fitDays": {
+        "qlib_cord20": 240,
+        "qlib_vsumd20": 240,
+        "qlib_wvma20": 240,
+        "qlib_sumd20": 240
+      },
+      "orientation": {
+        "qlib_cord20": 1,
+        "qlib_vsumd20": 1,
+        "qlib_wvma20": -1,
+        "qlib_sumd20": -1
+      },
+      "weights": {
+        "qlib_cord20": 0.7303835672811946,
+        "qlib_vsumd20": 0.6906581124685407,
+        "qlib_wvma20": 2.5522531635352737,
+        "qlib_sumd20": 0.026705156714990918
+      },
+      "excluded": [
+        "amihud_illiq20_rmb"
+      ],
+      "removal": {
+        "qlib_cord20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 21
+            },
+            "raw": {
+              "n": 33,
+              "fullBp": 172.9831515151515,
+              "withoutBp": 148.1780909090909,
+              "deltaBp": [
+                24.805060606060607,
+                24.765696969696975,
+                24.68706060606061
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -184.77033333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 26,
+              "fullBp": 204.22174358974357,
+              "withoutBp": 173.77691025641028,
+              "deltaBp": [
+                30.444833333333335,
+                30.41012820512821,
+                30.340923076923083
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 4,
+              "immature": 21
+            },
+            "raw": {
+              "n": 30,
+              "fullBp": -22.188566666666663,
+              "withoutBp": 106.86978888888886,
+              "deltaBp": [
+                -129.05835555555555,
+                -128.88453333333337,
+                -128.53696666666667
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -3.7750000000000004,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 25,
+              "fullBp": 3.8591066666666687,
+              "withoutBp": 25.03866666666665,
+              "deltaBp": [
+                -21.179559999999988,
+                -21.136520000000015,
+                -21.050466666666676
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -3.7750000000000004,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 11,
+              "fullBp": -265.739,
+              "withoutBp": -123.2366666666667,
+              "deltaBp": [
+                -142.50233333333333,
+                -142.31384848484848,
+                -141.93687878787878
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_vsumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 21
+            },
+            "raw": {
+              "n": 33,
+              "fullBp": 172.9831515151515,
+              "withoutBp": 48.8659191919192,
+              "deltaBp": [
+                124.11723232323232,
+                123.84267676767676,
+                123.29340404040406
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -184.77033333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 24,
+              "fullBp": 155.66616666666667,
+              "withoutBp": 36.983875000000005,
+              "deltaBp": [
+                118.68229166666667,
+                118.47993055555555,
+                118.07513888888889
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 4,
+              "immature": 21
+            },
+            "raw": {
+              "n": 30,
+              "fullBp": -22.188566666666663,
+              "withoutBp": 46.29948888888888,
+              "deltaBp": [
+                -68.48805555555555,
+                -68.3415888888889,
+                -68.04871111111112
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -10.335833333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 25,
+              "fullBp": 3.8591066666666687,
+              "withoutBp": 67.84,
+              "deltaBp": [
+                -63.980893333333334,
+                -63.82704,
+                -63.51937333333333
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": -10.335833333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 11,
+              "fullBp": -265.739,
+              "withoutBp": -117.3762424242424,
+              "deltaBp": [
+                -148.36275757575757,
+                -148.16484848484848,
+                -147.7690303030303
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 5.491666666666666,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_wvma20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "below-lot": 9,
+              "cross-phase": 21
+            },
+            "raw": {
+              "n": 24,
+              "fullBp": 240.28227777777775,
+              "withoutBp": -16.10075,
+              "deltaBp": [
+                256.3830277777778,
+                255.94529166666666,
+                255.0699166666667
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": -528.1283333333333,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 13,
+              "fullBp": 232.83348717948715,
+              "withoutBp": -111.15574358974362,
+              "deltaBp": [
+                343.9892307692307,
+                343.45033333333333,
+                342.3724358974358
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 11,
+              "immature": 21
+            },
+            "raw": {
+              "n": 23,
+              "fullBp": -50.70260869565218,
+              "withoutBp": -115.79800000000003,
+              "deltaBp": [
+                65.09539130434783,
+                64.84731884057969,
+                64.35110144927533
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 142.94899999999998,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 19,
+              "fullBp": -1.4360526315789486,
+              "withoutBp": -80.50194736842109,
+              "deltaBp": [
+                79.06589473684213,
+                78.7965438596491,
+                78.2580526315789
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 142.94899999999998,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 9,
+              "fullBp": -200.1708518518518,
+              "withoutBp": 45.726925925925926,
+              "deltaBp": [
+                -245.89777777777778,
+                -245.91796296296297,
+                -245.95818518518516
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        },
+        "qlib_sumd20": {
+          "validation": {
+            "n": 54,
+            "blocked": {
+              "cross-phase": 21
+            },
+            "raw": {
+              "n": 33,
+              "fullBp": 172.9831515151515,
+              "withoutBp": 171.3452121212121,
+              "deltaBp": [
+                1.637939393939393,
+                1.6112626262626266,
+                1.557858585858586
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 27,
+              "fullBp": 224.40198765432095,
+              "withoutBp": 216.48106172839505,
+              "deltaBp": [
+                7.920925925925925,
+                7.881395061728396,
+                7.802271604938272
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 0,
+              "fullBp": null,
+              "withoutBp": null,
+              "deltaBp": [
+                null,
+                null,
+                null
+              ],
+              "disjoint": {
+                "n": 0,
+                "deltaBp": null,
+                "ci95": null,
+                "reason": "invalid-rows"
+              }
+            }
+          },
+          "holdout": {
+            "n": 55,
+            "blocked": {
+              "below-lot": 4,
+              "immature": 21
+            },
+            "raw": {
+              "n": 30,
+              "fullBp": -22.188566666666663,
+              "withoutBp": -22.188566666666663,
+              "deltaBp": [
+                0,
+                0,
+                0
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "pathScreen": {
+              "n": 26,
+              "fullBp": 18.20069230769231,
+              "withoutBp": 18.20069230769231,
+              "deltaBp": [
+                0,
+                0,
+                0
+              ],
+              "disjoint": {
+                "n": 2,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            },
+            "featureAndPathScreen": {
+              "n": 12,
+              "fullBp": -212.19905555555553,
+              "withoutBp": -212.19905555555553,
+              "deltaBp": [
+                0,
+                0,
+                0
+              ],
+              "disjoint": {
+                "n": 1,
+                "deltaBp": 0,
+                "ci95": null,
+                "reason": "insufficient-clusters"
+              }
+            }
+          },
+          "verdict": "unknown",
+          "reasons": [
+            "qs-minSample-not-supplied",
+            "independent-periods-below-2-or-undeclared",
+            "independent-securities-below-2-or-undeclared"
+          ]
+        }
+      }
+    }
+  },
+  "detailSha256": "915e5a0a9cadcbaaff229a1e4df1a2536b62d01478409fb6c6f50363b3651dae"
+}

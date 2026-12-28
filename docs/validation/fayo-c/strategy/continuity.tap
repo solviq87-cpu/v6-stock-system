@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: classifies sourced observed breadth with independently dated scores
+ok 1 - classifies sourced observed breadth with independently dated scores
+  ---
+  duration_ms: 5.324427
+  type: 'test'
+  ...
+# Subtest: insufficient coverage blocks regime and weights
+ok 2 - insufficient coverage blocks regime and weights
+  ---
+  duration_ms: 0.817559
+  type: 'test'
+  ...
+# Subtest: missing scores do not silently default to neutral
+ok 3 - missing scores do not silently default to neutral
+  ---
+  duration_ms: 0.705013
+  type: 'test'
+  ...
+# Subtest: rejects score source or trading-date mismatch
+ok 4 - rejects score source or trading-date mismatch
+  ---
+  duration_ms: 0.460762
+  type: 'test'
+  ...
+# Subtest: rejects out-of-range score rather than clipping it silently
+ok 5 - rejects out-of-range score rather than clipping it silently
+  ---
+  duration_ms: 0.401644
+  type: 'test'
+  ...
+# Subtest: historical identity stays separate from scoring, names never join codes or dates
+ok 6 - historical identity stays separate from scoring, names never join codes or dates
+  ---
+  duration_ms: 8.152221
+  type: 'test'
+  ...
+# Subtest: 30.g first crossing stays unconfirmed until the next session, retaining the original start
+ok 7 - 30.g first crossing stays unconfirmed until the next session, retaining the original start
+  ---
+  duration_ms: 5.403334
+  type: 'test'
+  ...
+# Subtest: 30.g no inferred recovery without prior hit, complete window, absence and two consecutive returns
+ok 8 - 30.g no inferred recovery without prior hit, complete window, absence and two consecutive returns
+  ---
+  duration_ms: 9.49008
+  type: 'test'
+  ...
+# Subtest: 14.b left-censor, gaps, miss and unobserved end are not repeat confirmations
+ok 9 - 14.b left-censor, gaps, miss and unobserved end are not repeat confirmations
+  ---
+  duration_ms: 0.360763
+  type: 'test'
+  ...
+# Subtest: 14.b / 30.g reconcile every formula, board and window to the receipt without publication or training
+ok 10 - 14.b / 30.g reconcile every formula, board and window to the receipt without publication or training
+  ---
+  duration_ms: 102.321714
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 270.208912

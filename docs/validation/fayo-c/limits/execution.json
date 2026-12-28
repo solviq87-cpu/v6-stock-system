@@ -1,0 +1,278 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "node": "v24.22.3",
+  "source": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+  "sourceSHA256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "moduleSHA256": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+  "actionSource": "strategy/action-source.json",
+  "actionSourceSHA256": "28438e1fa4010a04a09121efb74bb06a24f719c9a645c47d70214ea03cb0374b",
+  "disclosures": "strategy/disclosures.json",
+  "disclosuresSHA256": "1fefa920265a6abe39c827d706cb94e25ba815ebd2d9f00c8beef1f37c57172a",
+  "workbooks": [
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-20&txtEndDate=2026-07-24",
+      "name": "quotes2026-07-202026-07-24.xlsx",
+      "sha256": "e9a2387894e6da507e6bfd80544ef6421457259dded43445b66181890d22ac26",
+      "knownAt": "2026-12-26T13:50:56.869+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-07-27&txtEndDate=2026-07-31",
+      "name": "quotes2026-07-272026-07-31.xlsx",
+      "sha256": "0e1fcbb4fe94616849a4f3971072e9d5a9fcdb693cf8f8167ddf4cc5d99c9633",
+      "knownAt": "2026-12-26T13:50:35.352+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-03&txtEndDate=2026-08-07",
+      "name": "quotes2026-08-032026-08-07.xlsx",
+      "sha256": "32dc4ea9beb5a54681c49333e77efb4861fe6b6c70c21c43ad2d5c08babe66d2",
+      "knownAt": "2026-12-26T13:51:08.287+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-10&txtEndDate=2026-08-14",
+      "name": "quotes2026-08-102026-08-14.xlsx",
+      "sha256": "16fb6d5954279c8bf26e68123f90cc33bd15b3b7c664a3f1f3252bcce77c61b7",
+      "knownAt": "2026-12-26T13:50:45.286+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-17&txtEndDate=2026-08-21",
+      "name": "quotes2026-08-172026-08-21.xlsx",
+      "sha256": "073cb3bf7ccdc0e3f2199593b6ae4af547d8db92591189b8c77f83bb1fb55925",
+      "knownAt": "2026-12-26T13:51:20.196+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-24&txtEndDate=2026-08-28",
+      "name": "quotes2026-08-242026-08-28.xlsx",
+      "sha256": "8f472f4d5d3aa714b743feb53d0eaab552765e287e3632e2b328bb5da73dca42",
+      "knownAt": "2026-12-26T13:10:26.219+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-31&txtEndDate=2026-09-04",
+      "name": "quotes2026-08-312026-09-04.xlsx",
+      "sha256": "af9fbbde6451e99aa4b5d25c3bac8511c915cbc1d9f954085d5472559db310f6",
+      "knownAt": "2026-12-26T13:10:37.182+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-07&txtEndDate=2026-09-11",
+      "name": "quotes2026-09-072026-09-11.xlsx",
+      "sha256": "f2aa7396365ef63f54b528819da89dc1389721defde4a8a1281110ee959b7fc3",
+      "knownAt": "2026-12-26T13:10:46.987+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-14&txtEndDate=2026-09-18",
+      "name": "quotes2026-09-142026-09-18.xlsx",
+      "sha256": "436ce7c7839e76cb521ee9a6f4457e159f80a7e8387003d88f59467fc28612fe",
+      "knownAt": "2026-12-26T13:10:55.579+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-21&txtEndDate=2026-09-24",
+      "name": "quotes2026-09-212026-09-24.xlsx",
+      "sha256": "b3b4296bf8a8a893d17e6f46a217b95c612193741c889a5245c121935eeb655d",
+      "knownAt": "2026-12-26T13:12:06.049+00:00",
+      "matched": 24
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-28&txtEndDate=2026-09-30",
+      "name": "quotes2026-09-282026-09-30.xlsx",
+      "sha256": "6895ef7fd06acd77e310c10ce08b3f514812b3afc8a98dbb243b4de70442be3e",
+      "knownAt": "2026-12-26T13:11:20.499+00:00",
+      "matched": 18
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-08&txtEndDate=2026-10-09",
+      "name": "quotes2026-10-082026-10-09.xlsx",
+      "sha256": "315cb3f851801d554e30933eab3f26f3df64daf1c4263c6bc7b6543425a3533d",
+      "knownAt": "2026-12-26T13:10:36.077+00:00",
+      "matched": 12
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-12&txtEndDate=2026-10-16",
+      "name": "quotes2026-10-122026-10-16.xlsx",
+      "sha256": "1b014b2347c7c9ceb7e4d8f6ee98b144bccd91fdb2f7ba08f6a37996116350f5",
+      "knownAt": "2026-12-26T13:09:47.740+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-19&txtEndDate=2026-10-23",
+      "name": "quotes2026-10-192026-10-23.xlsx",
+      "sha256": "d96326c00ad9325c0defa65f8f1404aebcf340f5c641d44008c8ac4d483a744c",
+      "knownAt": "2026-12-26T13:08:58.598+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-26&txtEndDate=2026-10-30",
+      "name": "quotes2026-10-262026-10-30.xlsx",
+      "sha256": "03c56d50ded5121a83d847d410e8febd231ffc32d3cf3b4b7e26fdaf3e092168",
+      "knownAt": "2026-12-26T13:08:11.811+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-02&txtEndDate=2026-11-06",
+      "name": "quotes2026-11-022026-11-06.xlsx",
+      "sha256": "67994612b4f6df78f27262704643e0ded35796e736fdad04ef54c3f7394c0297",
+      "knownAt": "2026-12-26T13:07:17.408+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-09&txtEndDate=2026-11-13",
+      "name": "quotes2026-11-092026-11-13.xlsx",
+      "sha256": "60b154f918307478f13a4fbc74bc97c890b0c7bcde3863ab35b09c247f154169",
+      "knownAt": "2026-12-26T13:06:29.945+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20",
+      "name": "quotes2026-11-162026-11-20.xlsx",
+      "sha256": "fee49acaf5ea19c430534b2d7df7f8f4ab0c2520153f8261541b655e9770a1b6",
+      "knownAt": "2026-12-26T13:05:37.198+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27",
+      "name": "quotes2026-11-232026-11-27.xlsx",
+      "sha256": "bd9673764536927cfc3604f032c1c2deda848ce0ad51c4755c851be032e4ba4b",
+      "knownAt": "2026-12-26T13:04:44.451+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04",
+      "name": "quotes2026-11-302026-12-04.xlsx",
+      "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "knownAt": "2026-12-26T13:03:57.013+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-07&txtEndDate=2026-12-11",
+      "name": "quotes2026-12-072026-12-11.xlsx",
+      "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+      "knownAt": "2026-12-26T13:03:07.333+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-14&txtEndDate=2026-12-18",
+      "name": "quotes2026-12-142026-12-18.xlsx",
+      "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+      "knownAt": "2026-12-26T13:00:47.621+00:00",
+      "matched": 30
+    },
+    {
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25",
+      "name": "quotes2026-12-212026-12-25.xlsx",
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "knownAt": "2026-12-26T13:00:10.891+00:00",
+      "matched": 30
+    }
+  ],
+  "scope": "Historical gross paper fills with late official Shenzhen closes, reference prices and whole-day published volume. Shanghai has a Sohu-derived reference proxy only. Board formulas assume ordinary 10% and STAR/ChiNext 20% regimes. No full eligibility, queue, execution, live or point-in-time claims.",
+  "checks": {
+    "symbols": 24,
+    "dates": 109,
+    "ohlcWithSohu": 2616,
+    "ohlcWithSzse": 654,
+    "referenceMatchedSzse": 654,
+    "positiveSzseVolume": 654,
+    "riskName": 0,
+    "referenceBreaks": 11,
+    "referenceBreaksSzse": 3
+  },
+  "counterexamples": [
+    {
+      "arm": "candidate",
+      "code": "002594",
+      "day": "2026-07-31",
+      "side": "SELL",
+      "executionId": "S-002594-20260728-289:1000",
+      "reportedPriceFen": 9372,
+      "yesterdayCloseFen": 9620,
+      "exchangeReferenceFen": 9584,
+      "previousBoundsFen": {
+        "lower": 8658,
+        "upper": 10582
+      },
+      "exchangeBoundsFen": {
+        "lower": 8626,
+        "upper": 10542
+      },
+      "actionNoticeId": 1225438683,
+      "attachmentHash": "dc9b4d9d3a6f28d7ca966aa33d1d0060bc19afb3f76786721abd88ffdb2df80f",
+      "bothInside": true
+    },
+    {
+      "arm": "candidate",
+      "code": "300750",
+      "day": "2026-08-10",
+      "side": "BUY",
+      "executionId": "B-300750-295:200",
+      "reportedPriceFen": 38561,
+      "yesterdayCloseFen": 38807,
+      "exchangeReferenceFen": 38667,
+      "previousBoundsFen": {
+        "lower": 31046,
+        "upper": 46568
+      },
+      "exchangeBoundsFen": {
+        "lower": 30934,
+        "upper": 46400
+      },
+      "actionNoticeId": 1225456175,
+      "attachmentHash": "42196742c9fc92cceeb9ec23246c2cd7855189235e801908ee89b3a08cc94c59",
+      "bothInside": true
+    }
+  ],
+  "arms": {
+    "candidate": {
+      "buys": 135,
+      "sells": 132,
+      "fills": 267,
+      "roundTrips": 132,
+      "shorterThanThreeSessions": 4,
+      "TPlusOne": 132,
+      "openPriceMatched": 267,
+      "alignsLotAndBoardMinimum": 267,
+      "wholeDayVolumePositive": 267,
+      "wholeDayVolumeExceedsQuantity": 267,
+      "szseCompared": 72,
+      "szseWideVolumeExceedsQuantity": 72,
+      "shanghaiReferenceProxy": 195,
+      "maxQuantityAsPctDayVolume": 0.369358,
+      "exDateReferenceChanged": 2,
+      "limitGateChanged": 0,
+      "boardPricesCrossed": 0,
+      "amountAbovePerNameGrossBudget": 0,
+      "amountWithFeeAbovePerNameBudget": 10,
+      "exDateWithinHolding": 3,
+      "digest": "ecfdc715410b2eba9a168596357c085608571900dccd5ea73e50c0dc6e2ab1a9"
+    },
+    "baseline": {
+      "buys": 108,
+      "sells": 105,
+      "fills": 213,
+      "roundTrips": 105,
+      "shorterThanThreeSessions": 2,
+      "TPlusOne": 105,
+      "openPriceMatched": 213,
+      "alignsLotAndBoardMinimum": 213,
+      "wholeDayVolumePositive": 213,
+      "wholeDayVolumeExceedsQuantity": 213,
+      "szseCompared": 54,
+      "szseWideVolumeExceedsQuantity": 54,
+      "shanghaiReferenceProxy": 159,
+      "maxQuantityAsPctDayVolume": 0.375285,
+      "exDateReferenceChanged": 0,
+      "limitGateChanged": 0,
+      "boardPricesCrossed": 0,
+      "amountAbovePerNameGrossBudget": 0,
+      "amountWithFeeAbovePerNameBudget": 8,
+      "exDateWithinHolding": 1,
+      "digest": "1bde492ec91618ce9f0304184ee317315b690af4e6962c18e50377c99c618186"
+    }
+  }
+}

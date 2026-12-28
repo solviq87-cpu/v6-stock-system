@@ -1,0 +1,89 @@
+diff --git a/V6_BO/src/core/taskbook-real-verification-runtime.cjs b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+index 08f3a65d..04f44e77 100644
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -501,6 +501,7 @@ const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]); // 原任务书第九
+ // source or override a suspension, adjustment or corporate action.
+ const {barValid: replayBarValid} = require('./learning-outcome-integrity');
+ const {validPublication: replayClockValid} = require('./corporate-actions');
++const {consistentReceipt} = require('./wb122-receipt');
+ function replayBarUsable(bar, day, symbol) {
+   // A map key cannot overrule a different security declared on a target bar.
+   if (symbol != null && bar && (bar.code != null && bar.code !== symbol ||
+@@ -510,7 +511,9 @@ function replayBarUsable(bar, day, symbol) {
+       bar.corporateAction || bar.halt || !replayBarValid(bar) ||
+       !replayClockValid(bar.knownAt) || !replayClockValid(bar.observedAt)) return false;
+   const known = Date.parse(bar.knownAt), observed = Date.parse(bar.observedAt);
+-  return known >= Date.parse(day + 'T15:00:00+08:00') && known <= observed && observed <= closeOf(day) + 1000;
++  const close = Date.parse(day + 'T15:00:00+08:00');
++  return known >= close && known <= observed && observed <= closeOf(day) + 1000 &&
++    consistentReceipt(bar, close, known, observed);
+ }
+ // Missing company-action declarations are unknown. The dated WB128
+ // calculation remains available for exact reproduction of its old assumptions.
+diff --git a/V6_BO/src/core/wb122-receipt.js b/V6_BO/src/core/wb122-receipt.js
+new file mode 100644
+index 00000000..8ad02338
+--- /dev/null
++++ b/V6_BO/src/core/wb122-receipt.js
+@@ -0,0 +1,23 @@
++'use strict';
++const {validPublication}=require('./corporate-actions');
++const {marketEvidenceAdverse}=require('./market-evidence-quality');
++const clocks=['sourceTimestamp','quoteAt','firstObservedAt','publishedAt','revisedAt','firstKnownAt','receivedAt','retrievedAt','availableAt','recordedAt'];
++// WB122 dates each cross-section by its last observedAt. An explicit later
++// receipt would invalidate that vintage, even if replayed much later.
++function consistentReceipt(bar,close,known,observed) {
++  if (marketEvidenceAdverse(bar,{historical:true}) ||
++      ['halt','suspended','corporateAction'].some(k=>Object.hasOwn(bar,k)&&bar[k]!==false) ||
++      Object.hasOwn(bar,'tradable')&&bar.tradable!==true) return false;
++  let last=known,recorded;
++  for(const key of clocks){
++    if(!Object.hasOwn(bar,key))continue;
++    const value=bar[key];
++    const at=Number.isSafeInteger(value)?value:validPublication(value)?Date.parse(value):NaN;
++    if(!(at>=close && at<=observed))return false;
++    if(['sourceTimestamp','quoteAt','publishedAt','revisedAt','firstKnownAt'].includes(key)&&at>known)return false;
++    if(key==='recordedAt')recorded=at;
++    else last=Math.max(last,at);
++  }
++  return recorded===undefined||last<=recorded;
++}
++module.exports={consistentReceipt};
+diff --git a/V6_BO/src/core/wb129-learning-ledger.cjs b/V6_BO/src/core/wb129-learning-ledger.cjs
+index 4ee11d30..2632cdd5 100644
+--- a/V6_BO/src/core/wb129-learning-ledger.cjs
++++ b/V6_BO/src/core/wb129-learning-ledger.cjs
+@@ -19,6 +19,8 @@ const { discoverCaptureGaps, createManifest, verifyCanonicalManifestLineage } =
+ const { captureRecoveryPlan } = require('./factor-daily-research-cycle.js');
+ const { verifySeedRegistrationMetadata, SEED_MODE } = require('./factor-candidate-prereg.js');
+ const { validateShadowReview, readShadowRollbackReceipt } = require('./shadow-rollback-executor.js');
++const { consistentReceipt } = require('./wb122-receipt');
++const { marketEvidenceAdverse } = require('./market-evidence-quality');
+ const { barValid } = require('./learning-outcome-integrity.js');
+ // WB128 运行时由另一代理独占修改（自主学习闭环 380–402），此处只读 require：
+ // 若该文件正处于不可解析的中间态，回退到与 WB128 同构的逐日前缀投影（真实 bar 计算），
+@@ -97,6 +99,13 @@ function loadContext(r) {
+   const days = reports.map(x => x.day);
+   const dates = input.tradeDates;
+   const syms = input.stocks.map(s => s.symbol);
++  if (marketEvidenceAdverse(input, {historical:true}) ||
++      input.stocks.some(s => marketEvidenceAdverse(s, {historical:true}) ||
++        Object.hasOwn(s,'code') && s.code !== s.symbol))
++    throw Error('学习历史批次或证券存在失效或冲突证据');
++  if (!Number.isSafeInteger(input.splitDay) || input.splitDay < 0 ||
++      dates.length !== input.splitDay + days.length || days.some((d,i) => d !== dates[input.splitDay+i]))
++    throw Error('学习历史留出窗口与原日报日期不一致');
+   if (input.provider !== PROVIDER || input.priceAdjustment?.mode !== 'unadjusted' ||
+       input.priceAdjustment?.provider !== PROVIDER || !syms.length || new Set(syms).size !== syms.length ||
+       input.stocks.some(s => !/^\d{6}$/.test(s.symbol) || s.provider !== PROVIDER ||
+@@ -185,7 +194,8 @@ function availableAt(bar, day, asOf) {
+       known: sourceClock(bar.knownAt), observed: sourceClock(bar.observedAt) };
+     parsedClocks.set(bar, t);
+   }
+-  return t.known >= t.close && t.known <= t.observed && t.observed <= asOf ? t.observed : null;
++  return t.known >= t.close && t.known <= t.observed && t.observed <= asOf &&
++    consistentReceipt(bar, t.close, t.known, t.observed) ? t.observed : null;
+ }
+ function lastObservation(bySym, day) {
+   const at = cutoff(day);

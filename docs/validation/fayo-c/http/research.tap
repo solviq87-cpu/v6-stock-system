@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: FN095 / FN096 real server and research workers in a loopback-only namespace
+    # Subtest: FN095 / FN096 refuse unauthenticated requests without returning a result
+    ok 1 - FN095 / FN096 refuse unauthenticated requests without returning a result
+      ---
+      duration_ms: 21.751677
+      type: 'test'
+      ...
+    # {"route":"/api/research/complete-run","anonymousStatus":200,"ok":false,"locked":true,"needPassword":true,"resultPresent":false}
+    # {"route":"/api/research/adaptive-market","anonymousStatus":200,"ok":false,"locked":true,"needPassword":true,"resultPresent":false}
+    # Subtest: FN096 / STR06 HTTP stress reads both fee versions and reproduces each ledger
+    ok 2 - FN096 / STR06 HTTP stress reads both fee versions and reproduces each ledger
+      ---
+      duration_ms: 820.416833
+      type: 'test'
+      ...
+    # {"route":"/api/research/complete-run","status":200,"noStore":true,"source":"simulated","canTrade":false,"fixtureDigest":"c58f55cef4d3051b620a3cc75d9c057e4f91a711c1b9dc998d5cd95cd7423f71","feeSchedules":[{"version":"v1","effectiveFrom":"2025-01-01","feeBps":3,"minFee":5,"sellTaxBps":4,"transferBps":1},{"version":"v2","effectiveFrom":"2025-04-18","feeBps":1,"minFee":20,"sellTaxBps":5,"transferBps":1}],"rows":[{"name":"baseline","versions":["v1","v2"],"slippageBps":10,"feeBps":3,"closed":5,"finalEquity":106998.29,"realizedNetPnl":6998.29},{"name":"doubleFee","versions":["v1","v2"],"slippageBps":10,"feeBps":6,"closed":5,"finalEquity":106757.63,"realizedNetPnl":6757.63},{"name":"doubleSlip","versions":["v1","v2"],"slippageBps":20,"feeBps":3,"closed":5,"finalEquity":105976.72,"realizedNetPnl":5976.72},{"name":"combined","versions":["v1","v2"],"slippageBps":20,"feeBps":6,"closed":5,"finalEquity":105736.07,"realizedNetPnl":5736.07}]}
+    # Subtest: FN096 suppresses invalid double commission even on HTTP 200
+    ok 3 - FN096 suppresses invalid double commission even on HTTP 200
+      ---
+      duration_ms: 321.045736
+      type: 'test'
+      ...
+    # {"route":"/api/research/complete-run","status":200,"noStore":true,"feeBps":51,"stress":"unavailable","reason":"两倍佣金压力情景超出原费用配置范围，拒绝静默截断","canTrade":false}
+    # Subtest: FN095 rejected invalid worker input and body size above 2 MiB have no result
+    ok 4 - FN095 rejected invalid worker input and body size above 2 MiB have no result
+      ---
+      duration_ms: 109.172123
+      type: 'test'
+      ...
+    # {"route":"/api/research/adaptive-market","status":422,"reason":"研究来源、版本、日期或决策时点无效","bytes":2,"ok":false}
+    # {"route":"/api/research/adaptive-market","status":200,"reason":"研究请求超过2MB限制","bytes":2097166,"ok":false}
+    # Subtest: FN095 WB122 stock-only archive has no qualifying decision or learning update
+    ok 5 - FN095 WB122 stock-only archive has no qualifying decision or learning update
+      ---
+      duration_ms: 1234.279165
+      type: 'test'
+      ...
+    # {"route":"/api/research/adaptive-market","status":200,"noStore":true,"archiveSha":"0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6","asOf":"2026-12-25","stocks":24,"eligible":0,"market":{"usable":false,"regime":"unknown"},"learning":{"ma_cross":{"samples":0,"wins":0,"sum":0},"donchian_breakout":{"samples":0,"wins":0,"sum":0},"bollinger_reentry":{"samples":0,"wins":0,"sum":0},"fourteen":{"samples":0,"wins":0,"sum":0},"bazi":{"samples":0,"wins":0,"sum":0},"gpt":{"samples":0,"wins":0,"sum":0},"python":{"samples":0,"wins":0,"sum":0}},"autoUpdated":false,"liveRulesChanged":false,"canTrade":false}
+    1..5
+ok 1 - FN095 / FN096 real server and research workers in a loopback-only namespace
+  ---
+  duration_ms: 3877.768782
+  type: 'test'
+  ...
+# {"runtime":"v24.22.3","network":"isolated-loopback","anonymousTest":true,"role":"isolated-editor","sources":{"server.js":"37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3","src/core/adaptive-market-lab.js":"c7d21bd33c9fc9f53d344b67c24fed15dbdddf8a5270a0348ca6fdf4c46807ad","src/core/complete-workbench.js":"7d78afc7508797daaa38670af7958f72232d59203223c76590c610c33c8ee3ae","src/core/research-commission-stress.js":"a413d36a0b088c3f6c7167b13010b7d7c70c740f00678046dc4522767abbf04e","src/strategy/cost-stress.js":"8306b26ffef214298b2c0bb75ee8ab026274bbf6b42784d5cc73eb3d0e16208a","src/server/research-worker.js":"1e32c8b0ca8e569d6ef813b8d1714ef6b4298a975cbfb98c40ae079863fbe037","src/server/research-job.js":"633f99c1687ff26d3b9b7a89b0ba61efa53b993e9f0fd9c80d8667cd94651a28","src/server/adaptive-research-job.js":"b2c4ba65b4e52f4a96d720a35c5fb4ca8043cd83c2376d0b9f337e8eecc8309b"}}
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4019.194592

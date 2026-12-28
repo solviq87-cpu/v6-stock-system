@@ -1,0 +1,301 @@
+TAP version 13
+# Subtest: 04 roster audit: lifecycle buckets, missing date, unexplained entry/exit, late known
+ok 1 - 04 roster audit: lifecycle buckets, missing date, unexplained entry/exit, late known
+  ---
+  duration_ms: 12.722172
+  type: 'test'
+  ...
+# Subtest: 09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound needs QS def
+ok 2 - 09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound needs QS def
+  ---
+  duration_ms: 1.241376
+  type: 'test'
+  ...
+# Subtest: 11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks
+ok 3 - 11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks
+  ---
+  duration_ms: 44.24371
+  type: 'test'
+  ...
+# Subtest: 11b strategy extreme exposure: matured-only error rate, duplicate rejected
+ok 4 - 11b strategy extreme exposure: matured-only error rate, duplicate rejected
+  ---
+  duration_ms: 1.052467
+  type: 'test'
+  ...
+# Subtest: 16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected
+ok 5 - 16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected
+  ---
+  duration_ms: 5.784233
+  type: 'test'
+  ...
+# Subtest: 15/18 response chain: segment delays, missing unknown, reversed invalid, state reversals
+ok 6 - 15/18 response chain: segment delays, missing unknown, reversed invalid, state reversals
+  ---
+  duration_ms: 0.776338
+  type: 'test'
+  ...
+# Subtest: 21/32/40 stratified outcomes: denominators, unknown bucket, tradable subset, min sample
+ok 7 - 21/32/40 stratified outcomes: denominators, unknown bucket, tradable subset, min sample
+  ---
+  duration_ms: 1.357357
+  type: 'test'
+  ...
+# Subtest: 14b repeat decay + 09q/50e calibration: ordinal/bucket denominators, no claim without min sample
+ok 8 - 14b repeat decay + 09q/50e calibration: ordinal/bucket denominators, no claim without min sample
+  ---
+  duration_ms: 10.230447
+  type: 'test'
+  ...
+# Subtest: aligned co-decline, unknown industry and whole portfolio shock remain distinct
+ok 9 - aligned co-decline, unknown industry and whole portfolio shock remain distinct
+  ---
+  duration_ms: 5.761268
+  type: 'test'
+  ...
+# Subtest: all disputed or artificial observations reject the entire risk projection
+ok 10 - all disputed or artificial observations reject the entire risk projection
+  ---
+  duration_ms: 1.543973
+  type: 'test'
+  ...
+# Subtest: future, reversed and unknown explicit receipts are rejected
+ok 11 - future, reversed and unknown explicit receipts are rejected
+  ---
+  duration_ms: 2.411126
+  type: 'test'
+  ...
+# Subtest: duplicate dates, missing returns and invalid weights never become zeros
+ok 12 - duplicate dates, missing returns and invalid weights never become zeros
+  ---
+  duration_ms: 0.854684
+  type: 'test'
+  ...
+# Subtest: gap stress includes restricted holdings without promising execution
+ok 13 - gap stress includes restricted holdings without promising execution
+  ---
+  duration_ms: 0.421743
+  type: 'test'
+  ...
+# Subtest: contrary first disclosure response preserves hypotheses without confirming pricing-in
+ok 14 - contrary first disclosure response preserves hypotheses without confirming pricing-in
+  ---
+  duration_ms: 0.341455
+  type: 'test'
+  ...
+# Subtest: restatement, unverifiable expectation and premature price window remain unknown
+ok 15 - restatement, unverifiable expectation and premature price window remain unknown
+  ---
+  duration_ms: 0.22322
+  type: 'test'
+  ...
+# Subtest: non-opposite outcome stays as a counterexample
+ok 16 - non-opposite outcome stays as a counterexample
+  ---
+  duration_ms: 0.207026
+  type: 'test'
+  ...
+# Subtest: original tail-risk consumer rejects disputed archive evidence and exposes stress for valid rows
+ok 17 - original tail-risk consumer rejects disputed archive evidence and exposes stress for valid rows
+  ---
+  duration_ms: 19.247241
+  type: 'test'
+  ...
+# Subtest: invalid requested shares and lot size cannot create a historical fill
+ok 18 - invalid requested shares and lot size cannot create a historical fill
+  ---
+  duration_ms: 1.691541
+  type: 'test'
+  ...
+# Subtest: an explicit unknown prior-bar share unit cannot borrow the stock default
+ok 19 - an explicit unknown prior-bar share unit cannot borrow the stock default
+  ---
+  duration_ms: 0.31121
+  type: 'test'
+  ...
+# Subtest: fractional and unsafe share volumes are not executable liquidity evidence
+ok 20 - fractional and unsafe share volumes are not executable liquidity evidence
+  ---
+  duration_ms: 0.22984
+  type: 'test'
+  ...
+# Subtest: explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold
+ok 21 - explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold
+  ---
+  duration_ms: 0.279684
+  type: 'test'
+  ...
+# Subtest: valid capacity stays bounded and retains odd-lot exit and optional-gate semantics
+ok 22 - valid capacity stays bounded and retains odd-lot exit and optional-gate semantics
+  ---
+  duration_ms: 5.257204
+  type: 'test'
+  ...
+# Subtest: unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines
+ok 23 - unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines
+  ---
+  duration_ms: 11.188664
+  type: 'test'
+  ...
+# Subtest: opening prices outside the explicitly observed opposite limit cannot be filled
+ok 24 - opening prices outside the explicitly observed opposite limit cannot be filled
+  ---
+  duration_ms: 4.752667
+  type: 'test'
+  ...
+# Subtest: invalid order direction cannot be interpreted as a sell
+ok 25 - invalid order direction cannot be interpreted as a sell
+  ---
+  duration_ms: 0.809948
+  type: 'test'
+  ...
+# Subtest: original one-sided limits, inferred board rules, ex-rights reference and opening causality remain
+ok 26 - original one-sided limits, inferred board rules, ex-rights reference and opening causality remain
+  ---
+  duration_ms: 2.607485
+  type: 'test'
+  ...
+# Subtest: stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock
+ok 27 - stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock
+  ---
+  duration_ms: 11.61901
+  type: 'test'
+  ...
+# Subtest: stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound
+ok 28 - stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound
+  ---
+  duration_ms: 177.389678
+  type: 'test'
+  ...
+# Subtest: stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement
+ok 29 - stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement
+  ---
+  duration_ms: 12.156956
+  type: 'test'
+  ...
+# Subtest: browser applies exchange opening-limit aliases, conflicts and receipt-clock gates
+ok 30 - browser applies exchange opening-limit aliases, conflicts and receipt-clock gates
+  ---
+  duration_ms: 1.219944
+  type: 'test'
+  ...
+# Subtest: browser retains the exact existing shared historical-session implementation
+ok 31 - browser retains the exact existing shared historical-session implementation
+  ---
+  duration_ms: 1.623039
+  type: 'test'
+  ...
+# Subtest: historical snapshots use the signal-day limit and exemption flags with future rows isolated
+ok 32 - historical snapshots use the signal-day limit and exemption flags with future rows isolated
+  ---
+  duration_ms: 0.511476
+  type: 'test'
+  ...
+# Subtest: explicit unknown daily limits cannot borrow a current board default
+ok 33 - explicit unknown daily limits cannot borrow a current board default
+  ---
+  duration_ms: 3.932715
+  type: 'test'
+  ...
+# Subtest: explicit no-limit sessions return an unsupported execution state without inventing a board cap
+ok 34 - explicit no-limit sessions return an unsupported execution state without inventing a board cap
+  ---
+  duration_ms: 0.897837
+  type: 'test'
+  ...
+# Subtest: the original historical explanation uses dated security state in its actual rule evidence
+ok 35 - the original historical explanation uses dated security state in its actual rule evidence
+  ---
+  duration_ms: 91.730709
+  type: 'test'
+  ...
+# Subtest: 11.b/28.a/40.a/45.b whole ledger regenerates from archived prefixes, original gates and receipts
+ok 36 - 11.b/28.a/40.a/45.b whole ledger regenerates from archived prefixes, original gates and receipts
+  ---
+  duration_ms: 4111.862243
+  type: 'test'
+  ...
+# Subtest: 11.b/28.a distinguish missing dates, non-hits, single veto and unpriced hits
+ok 37 - 11.b/28.a distinguish missing dates, non-hits, single veto and unpriced hits
+  ---
+  duration_ms: 6.081823
+  type: 'test'
+  ...
+# Subtest: 45.b single-veto controls do not repeat failures and require the same day with known outcomes
+ok 38 - 45.b single-veto controls do not repeat failures and require the same day with known outcomes
+  ---
+  duration_ms: 0.907732
+  type: 'test'
+  ...
+# Subtest: 40.a lot, prior-volume only, partial capacity and strict metadata rejection
+ok 39 - 40.a lot, prior-volume only, partial capacity and strict metadata rejection
+  ---
+  duration_ms: 0.450056
+  type: 'test'
+  ...
+# {
+#   before: '217ba3b31407a7f538afa48703910afbc74ba069dc6fd7d9a5913e7a2c6ca4ce',
+#   after: '96817a7b611e445378fca19dfee83e3dc3ae8b38caadb8f75766c903f348e84d',
+#   count: 460,
+#   changed: [
+#     'src/strategy/research36-observation.js',
+#     'src/strategy/research36.js'
+#   ]
+# }
+# Subtest: 31.b isolated patch changes exactly two source digests and no diagnostic dependency paths
+ok 40 - 31.b isolated patch changes exactly two source digests and no diagnostic dependency paths
+  ---
+  duration_ms: 509.750759
+  type: 'test'
+  ...
+# Subtest: 31.b bollinger daily path reuses observation formula without loosening the receipt gate
+ok 41 - 31.b bollinger daily path reuses observation formula without loosening the receipt gate
+  ---
+  duration_ms: 90.078065
+  type: 'test'
+  ...
+# Subtest: 31.b restart daily path reuses observation formula without loosening the receipt gate
+ok 42 - 31.b restart daily path reuses observation formula without loosening the receipt gate
+  ---
+  duration_ms: 33.00271
+  type: 'test'
+  ...
+# Subtest: 31.b zero prior width and short retest history are unknown, a valid false remains false
+ok 43 - 31.b zero prior width and short retest history are unknown, a valid false remains false
+  ---
+  duration_ms: 0.44636
+  type: 'test'
+  ...
+# Subtest: 31.a/31.b no archive clocks inferred, candidate signal prefixes cannot see future prices or scores
+ok 44 - 31.a/31.b no archive clocks inferred, candidate signal prefixes cannot see future prices or scores
+  ---
+  duration_ms: 145.453285
+  type: 'test'
+  ...
+# Subtest: 51.a/b archive refuses duplicate securities, date shifts and mixed basis
+ok 45 - 51.a/b archive refuses duplicate securities, date shifts and mixed basis
+  ---
+  duration_ms: 113.922512
+  type: 'test'
+  ...
+# Subtest: 51.d raw path checks T+1 open, T+5 close, actual fee math, locked prices and missing exits
+ok 46 - 51.d raw path checks T+1 open, T+5 close, actual fee math, locked prices and missing exits
+  ---
+  duration_ms: 4.813157
+  type: 'test'
+  ...
+# Subtest: 27.a/21.b/51.a-d/STR05 regenerate every archived decision, label and comparison
+ok 47 - 27.a/21.b/51.a-d/STR05 regenerate every archived decision, label and comparison
+  ---
+  duration_ms: 2323.479649
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5448.579156

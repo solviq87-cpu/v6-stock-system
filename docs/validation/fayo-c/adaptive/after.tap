@@ -1,0 +1,1085 @@
+TAP version 13
+# Subtest: FN095 STR08 late receipt cannot produce a historical forecast or mature feedback
+ok 1 - FN095 STR08 late receipt cannot produce a historical forecast or mature feedback
+  ---
+  duration_ms: 27.898531
+  type: 'test'
+  ...
+# Subtest: FN095 late weight and sector receipt cannot enter opening eligibility or learning
+ok 2 - FN095 late weight and sector receipt cannot enter opening eligibility or learning
+  ---
+  duration_ms: 382.271471
+  type: 'test'
+  ...
+# Subtest: FN095 malformed or withdrawn inputs cannot become a valid ranking
+ok 3 - FN095 malformed or withdrawn inputs cannot become a valid ranking
+  ---
+  duration_ms: 62.003344
+  type: 'test'
+  ...
+# Subtest: FN095 actual archived stock-only worker replay never supplies missing indices or labels
+ok 4 - FN095 actual archived stock-only worker replay never supplies missing indices or labels
+  ---
+  duration_ms: 1067.532243
+  type: 'test'
+  ...
+# {"fingerprint":"441df2bf3c5f13cd9e866f96cac61e30f8cdf4167b6c985ed49ec8b16e6af379","day":"2026-12-25","stocks":24,"market":{"usable":false,"regime":"unknown"},"models":{"shanghai":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"shenzhen":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"chinext":{"usable":false,"reason":"MISSING_INDEX_HISTORY"},"a50":{"usable":false,"reason":"MISSING_INDEX_HISTORY"}},"learning":{"ma_cross":{"samples":0,"wins":0,"sum":0},"donchian_breakout":{"samples":0,"wins":0,"sum":0},"bollinger_reentry":{"samples":0,"wins":0,"sum":0},"fourteen":{"samples":0,"wins":0,"sum":0},"bazi":{"samples":0,"wins":0,"sum":0},"gpt":{"samples":0,"wins":0,"sum":0},"python":{"samples":0,"wins":0,"sum":0}},"liveRulesChanged":false}
+# Subtest: four distinct indices predict and report genuinely prior forecasts
+ok 5 - four distinct indices predict and report genuinely prior forecasts
+  ---
+  duration_ms: 130.629313
+  type: 'test'
+  ...
+# Subtest: insufficient forecast samples are unknown and cannot pass default ranking gate
+ok 6 - insufficient forecast samples are unknown and cannot pass default ranking gate
+  ---
+  duration_ms: 10.545508
+  type: 'test'
+  ...
+# Subtest: missing A50 is not silently substituted by another domestic index
+ok 7 - missing A50 is not silently substituted by another domestic index
+  ---
+  duration_ms: 35.535197
+  type: 'test'
+  ...
+# Subtest: stale A50 does not carry forward to the mainland target date
+ok 8 - stale A50 does not carry forward to the mainland target date
+  ---
+  duration_ms: 61.890547
+  type: 'test'
+  ...
+# Subtest: defensive sector 银行 is excluded with a reason
+ok 9 - defensive sector 银行 is excluded with a reason
+  ---
+  duration_ms: 66.882395
+  type: 'test'
+  ...
+# Subtest: defensive sector 保险 is excluded with a reason
+ok 10 - defensive sector 保险 is excluded with a reason
+  ---
+  duration_ms: 53.507659
+  type: 'test'
+  ...
+# Subtest: defensive sector 证券 is excluded with a reason
+ok 11 - defensive sector 证券 is excluded with a reason
+  ---
+  duration_ms: 46.810955
+  type: 'test'
+  ...
+# Subtest: defensive sector 白酒 is excluded with a reason
+ok 12 - defensive sector 白酒 is excluded with a reason
+  ---
+  duration_ms: 43.67174
+  type: 'test'
+  ...
+# Subtest: defensive sector 非银金融 is excluded with a reason
+ok 13 - defensive sector 非银金融 is excluded with a reason
+  ---
+  duration_ms: 43.371508
+  type: 'test'
+  ...
+# Subtest: heavy index weights and missing nonmembership proof are not inferred
+ok 14 - heavy index weights and missing nonmembership proof are not inferred
+  ---
+  duration_ms: 28.159218
+  type: 'test'
+  ...
+# Subtest: missing sector evidence blocks instead of treating a name as technology
+ok 15 - missing sector evidence blocks instead of treating a name as technology
+  ---
+  duration_ms: 23.448721
+  type: 'test'
+  ...
+# Subtest: same-time weight conflict is rejected but equal key ordering is immaterial
+ok 16 - same-time weight conflict is rejected but equal key ordering is immaterial
+  ---
+  duration_ms: 31.928773
+  type: 'test'
+  ...
+# Subtest: future additions do not change earlier rankings, weights or index forecasts
+ok 17 - future additions do not change earlier rankings, weights or index forecasts
+  ---
+  duration_ms: 86.60452
+  type: 'test'
+  ...
+# Subtest: learned versions at earlier dates remain frozen when new mature labels arrive
+ok 18 - learned versions at earlier dates remain frozen when new mature labels arrive
+  ---
+  duration_ms: 112.907338
+  type: 'test'
+  ...
+# Subtest: learning maturity never consumes the last two not-yet-completed signals
+ok 19 - learning maturity never consumes the last two not-yet-completed signals
+  ---
+  duration_ms: 86.656166
+  type: 'test'
+  ...
+# Subtest: late price availability cannot be used for an earlier index prediction
+ok 20 - late price availability cannot be used for an earlier index prediction
+  ---
+  duration_ms: 3.074227
+  type: 'test'
+  ...
+# Subtest: invalid time or A50 semantics fail closed x=>x.decisionAt='2099-01-01T16:00:00+08:00'
+ok 21 - invalid time or A50 semantics fail closed x=>x.decisionAt='2099-01-01T16:00:00+08:00'
+  ---
+  duration_ms: 1.059988
+  type: 'test'
+  ...
+# Subtest: invalid time or A50 semantics fail closed x=>x.stocks[0].bars[0].knownAt='2026-06-01T15:05:00'
+ok 22 - invalid time or A50 semantics fail closed x=>x.stocks[0].bars[0].knownAt='2026-06-01T15:05:00'
+  ---
+  duration_ms: 24.108768
+  type: 'test'
+  ...
+# Subtest: invalid time or A50 semantics fail closed x=>x.stocks[0].bars[0].knownAt='2026-06-01T14:00:00+08:00'
+ok 23 - invalid time or A50 semantics fail closed x=>x.stocks[0].bars[0].knownAt='2026-06-01T14:00:00+08:00'
+  ---
+  duration_ms: 19.18859
+  type: 'test'
+  ...
+# Subtest: invalid time or A50 semantics fail closed x=>delete x.indices.a50.instrument
+ok 24 - invalid time or A50 semantics fail closed x=>delete x.indices.a50.instrument
+  ---
+  duration_ms: 14.308022
+  type: 'test'
+  ...
+# Subtest: invalid time or A50 semantics fail closed x=>delete x.indices.a50.bars[0].sessionCloseAt
+ok 25 - invalid time or A50 semantics fail closed x=>delete x.indices.a50.bars[0].sessionCloseAt
+  ---
+  duration_ms: 11.764489
+  type: 'test'
+  ...
+# Subtest: simulation uses the existing T+1/fee ledger with independent entry evidence
+ok 26 - simulation uses the existing T+1/fee ledger with independent entry evidence
+  ---
+  duration_ms: 58.573331
+  type: 'test'
+  ...
+# Subtest: overnight sector change is rechecked at execution open and cannot be bypassed by earlier ranking
+ok 27 - overnight sector change is rechecked at execution open and cannot be bypassed by earlier ranking
+  ---
+  duration_ms: 46.3115
+  type: 'test'
+  ...
+# Subtest: simulation requires explicit calendar and one-session holding convention
+ok 28 - simulation requires explicit calendar and one-session holding convention
+  ---
+  duration_ms: 66.694072
+  type: 'test'
+  ...
+# Subtest: rule formulas exclude current high from Donchian threshold
+ok 29 - rule formulas exclude current high from Donchian threshold
+  ---
+  duration_ms: 0.746715
+  type: 'test'
+  ...
+# Subtest: file CLI creates auditable report without overwriting a previous model version
+ok 30 - file CLI creates auditable report without overwriting a previous model version
+  ---
+  duration_ms: 337.146976
+  type: 'test'
+  ...
+# Subtest: unavailable or ST trading status is never inferred from a stock name
+ok 31 - unavailable or ST trading status is never inferred from a stock name
+  ---
+  duration_ms: 43.564182
+  type: 'test'
+  ...
+# Subtest: late opening status blocks execution even when the previous close was eligible
+ok 32 - late opening status blocks execution even when the previous close was eligible
+  ---
+  duration_ms: 48.648592
+  type: 'test'
+  ...
+# Subtest: learning excludes labels whose entry was rejected by overnight evidence
+ok 33 - learning excludes labels whose entry was rejected by overnight evidence
+  ---
+  duration_ms: 80.858731
+  type: 'test'
+  ...
+# Subtest: classification and index weights cannot claim effective facts from after their known date
+ok 34 - classification and index weights cannot claim effective facts from after their known date
+  ---
+  duration_ms: 9.168956
+  type: 'test'
+  ...
+# Subtest: sector exclusions are configurable with explicit evidence rather than name heuristics
+ok 35 - sector exclusions are configurable with explicit evidence rather than name heuristics
+  ---
+  duration_ms: 30.880412
+  type: 'test'
+  ...
+# Subtest: full history archive preserves exact source/index/report bytes and optional matching input
+ok 36 - full history archive preserves exact source/index/report bytes and optional matching input
+  ---
+  duration_ms: 538.365782
+  type: 'test'
+  ...
+# Subtest: restore retains as protocol, full latest view and global revision without rerunning old code
+ok 37 - restore retains as protocol, full latest view and global revision without rerunning old code
+  ---
+  duration_ms: 519.873713
+  type: 'test'
+  ...
+# Subtest: exact completed restore retry is idempotent, but a changed or empty target is never overwritten
+ok 38 - exact completed restore retry is idempotent, but a changed or empty target is never overwritten
+  ---
+  duration_ms: 469.426268
+  type: 'test'
+  ...
+# Subtest: expected revision and restore fingerprint are required and stale values cannot publish
+ok 39 - expected revision and restore fingerprint are required and stale values cannot publish
+  ---
+  duration_ms: 437.426912
+  type: 'test'
+  ...
+# Subtest: archive refuses existing targets and racing empty targets with atomic no-replace
+ok 40 - archive refuses existing targets and racing empty targets with atomic no-replace
+  ---
+  duration_ms: 372.636505
+  type: 'test'
+  ...
+# Subtest: restore no-replace rejects a new empty target appearing just before publish
+ok 41 - restore no-replace rejects a new empty target appearing just before publish
+  ---
+  duration_ms: 408.606337
+  type: 'test'
+  ...
+# Subtest: input changing during export does not publish a mixed snapshot or alter report/index
+ok 42 - input changing during export does not publish a mixed snapshot or alter report/index
+  ---
+  duration_ms: 285.531751
+  type: 'test'
+  ...
+# Subtest: unknown source content, hidden stages and unreferenced reports are not silently discarded
+ok 43 - unknown source content, hidden stages and unreferenced reports are not silently discarded
+  ---
+  duration_ms: 320.784446
+  type: 'test'
+  ...
+# Subtest: missing or corrupted old reports keep the original history and cannot become a new archive
+ok 44 - missing or corrupted old reports keep the original history and cannot become a new archive
+  ---
+  duration_ms: 328.356459
+  type: 'test'
+  ...
+# Subtest: archive extra files, missing reports, tampering and report symlinks fail closed
+ok 45 - archive extra files, missing reports, tampering and report symlinks fail closed
+  ---
+  duration_ms: 389.550171
+  type: 'test'
+  ...
+# Subtest: rewriting outer hashes does not bypass the old report protocol/seal checks
+ok 46 - rewriting outer hashes does not bypass the old report protocol/seal checks
+  ---
+  duration_ms: 379.438826
+  type: 'test'
+  ...
+# Subtest: source/destination overlap and parent symlinks cannot mutate retained history
+ok 47 - source/destination overlap and parent symlinks cannot mutate retained history
+  ---
+  duration_ms: 310.008703
+  type: 'test'
+  ...
+# Subtest: active async monitor computation holds the same lock and archive cannot race publication
+ok 48 - active async monitor computation holds the same lock and archive cannot race publication
+  ---
+  duration_ms: 414.877761
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL archive-file-partial leaves source intact and retry/verify finds only a complete snapshot
+ok 49 - actual SIGKILL archive-file-partial leaves source intact and retry/verify finds only a complete snapshot
+  ---
+  duration_ms: 537.917199
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL archive-first-file leaves source intact and retry/verify finds only a complete snapshot
+ok 50 - actual SIGKILL archive-first-file leaves source intact and retry/verify finds only a complete snapshot
+  ---
+  duration_ms: 572.820557
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL archive-before-publish leaves source intact and retry/verify finds only a complete snapshot
+ok 51 - actual SIGKILL archive-before-publish leaves source intact and retry/verify finds only a complete snapshot
+  ---
+  duration_ms: 472.993959
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL archive-published leaves source intact and retry/verify finds only a complete snapshot
+ok 52 - actual SIGKILL archive-published leaves source intact and retry/verify finds only a complete snapshot
+  ---
+  duration_ms: 449.048024
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL restore-file-partial restores by retry without partial target or duplicate history
+ok 53 - actual SIGKILL restore-file-partial restores by retry without partial target or duplicate history
+  ---
+  duration_ms: 515.512869
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL restore-first-file restores by retry without partial target or duplicate history
+ok 54 - actual SIGKILL restore-first-file restores by retry without partial target or duplicate history
+  ---
+  duration_ms: 560.162554
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL restore-before-publish restores by retry without partial target or duplicate history
+ok 55 - actual SIGKILL restore-before-publish restores by retry without partial target or duplicate history
+  ---
+  duration_ms: 518.199735
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL restore-published restores by retry without partial target or duplicate history
+ok 56 - actual SIGKILL restore-published restores by retry without partial target or duplicate history
+  ---
+  duration_ms: 543.257097
+  type: 'test'
+  ...
+# Subtest: 1000-entry snapshot archives/restores all versions and does not reset the append boundary
+ok 57 - 1000-entry snapshot archives/restores all versions and does not reset the append boundary
+  ---
+  duration_ms: 3031.765288
+  type: 'test'
+  ...
+# Subtest: 1001 entries are not archived by dropping or renumbering old records
+ok 58 - 1001 entries are not archived by dropping or renumbering old records
+  ---
+  duration_ms: 201.730083
+  type: 'test'
+  ...
+# Subtest: exact 128MiB history archives, verifies and restores without relaxing report limits
+ok 59 - exact 128MiB history archives, verifies and restores without relaxing report limits
+  ---
+  duration_ms: 6650.088744
+  type: 'test'
+  ...
+# Subtest: over 128MiB or over 16MiB single report are rejected, not deleted or reset
+ok 60 - over 128MiB or over 16MiB single report are rejected, not deleted or reset
+  ---
+  duration_ms: 1681.818132
+  type: 'test'
+  ...
+# Subtest: real CLI archive/verify/restore and JSON results use the same complete history
+ok 61 - real CLI archive/verify/restore and JSON results use the same complete history
+  ---
+  duration_ms: 644.183357
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls archive a b
+ok 62 - CLI refuses missing/stale/unknown archive controls archive a b
+  ---
+  duration_ms: 0.511307
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 0
+ok 63 - CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 0
+  ---
+  duration_ms: 0.20918
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 1001
+ok 64 - CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 1001
+  ---
+  duration_ms: 0.078666
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls restore a b
+ok 65 - CLI refuses missing/stale/unknown archive controls restore a b
+  ---
+  duration_ms: 0.059999
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls verify a --expected-fingerprint bad
+ok 66 - CLI refuses missing/stale/unknown archive controls verify a --expected-fingerprint bad
+  ---
+  duration_ms: 0.083613
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 1 --expected-revision 2
+ok 67 - CLI refuses missing/stale/unknown archive controls archive a b --expected-revision 1 --expected-revision 2
+  ---
+  duration_ms: 0.042523
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing/stale/unknown archive controls verify a --input b
+ok 68 - CLI refuses missing/stale/unknown archive controls verify a --input b
+  ---
+  duration_ms: 0.037154
+  type: 'test'
+  ...
+# Subtest: competing processes cannot archive the same target or source until the killed writer releases locks
+ok 69 - competing processes cannot archive the same target or source until the killed writer releases locks
+  ---
+  duration_ms: 496.872802
+  type: 'test'
+  ...
+# Subtest: original adaptive HTTP rejects a FIFO index or referenced report while concurrent backend reads remain available
+ok 70 - original adaptive HTTP rejects a FIFO index or referenced report while concurrent backend reads remain available
+  ---
+  duration_ms: 2608.089363
+  type: 'test'
+  ...
+# Subtest: a growing adaptive index is rejected with a nonempty descriptor read bounded by its inspected size
+ok 71 - a growing adaptive index is rejected with a nonempty descriptor read bounded by its inspected size
+  ---
+  duration_ms: 155.311238
+  type: 'test'
+  ...
+# Subtest: same-size metadata changes during an adaptive read cannot publish an apparently verified snapshot
+ok 72 - same-size metadata changes during an adaptive read cannot publish an apparently verified snapshot
+  ---
+  duration_ms: 154.660346
+  type: 'test'
+  ...
+# Subtest: saved report read is strictly read-only and returns matching immutable revision
+ok 73 - saved report read is strictly read-only and returns matching immutable revision
+  ---
+  duration_ms: 208.020141
+  type: 'test'
+  ...
+# Subtest: unconfigured and missing directories never create output files or locks
+ok 74 - unconfigured and missing directories never create output files or locks
+  ---
+  duration_ms: 1.449324
+  type: 'test'
+  ...
+# Subtest: read-only handle cannot run learning or manufacture empty report folders
+ok 75 - read-only handle cannot run learning or manufacture empty report folders
+  ---
+  duration_ms: 161.800199
+  type: 'test'
+  ...
+# Subtest: staleness uses Shanghai dates and natural days with an explicit threshold
+ok 76 - staleness uses Shanghai dates and natural days with an explicit threshold
+  ---
+  duration_ms: 155.684491
+  type: 'test'
+  ...
+# Subtest: unknown source remains unknown; configured imported provider is still never verified live
+ok 77 - unknown source remains unknown; configured imported provider is still never verified live
+  ---
+  duration_ms: 302.181316
+  type: 'test'
+  ...
+# Subtest: whitelisting fixture provider cannot turn simulated data into imported evidence
+ok 78 - whitelisting fixture provider cannot turn simulated data into imported evidence
+  ---
+  duration_ms: 148.103608
+  type: 'test'
+  ...
+# Subtest: damaged historical report blocks a newer intact latest report without deleting history
+ok 79 - damaged historical report blocks a newer intact latest report without deleting history
+  ---
+  duration_ms: 284.336368
+  type: 'test'
+  ...
+# Subtest: missing referenced history and lost index do not fall back to an orphan report
+ok 80 - missing referenced history and lost index do not fall back to an orphan report
+  ---
+  duration_ms: 133.25788
+  type: 'test'
+  ...
+# Subtest: report and directory symlinks are rejected by read-only access
+ok 81 - report and directory symlinks are rejected by read-only access
+  ---
+  duration_ms: 153.70368
+  type: 'test'
+  ...
+# Subtest: future report is not displayed even with a valid archive hash
+ok 82 - future report is not displayed even with a valid archive hash
+  ---
+  duration_ms: 132.274646
+  type: 'test'
+  ...
+# Subtest: invalid date is rejected after archive integrity validation
+ok 83 - invalid date is rejected after archive integrity validation
+  ---
+  duration_ms: 151.767782
+  type: 'test'
+  ...
+# Subtest: bad freshness configuration fails closed without leaking a report
+ok 84 - bad freshness configuration fails closed without leaking a report
+  ---
+  duration_ms: 128.311055
+  type: 'test'
+  ...
+# Subtest: new data produces one immutable report and restart does not rerun identical input
+ok 85 - new data produces one immutable report and restart does not rerun identical input
+  ---
+  duration_ms: 212.336193
+  type: 'test'
+  ...
+# Subtest: new mature data automatically appends a version while retaining previous report bytes
+ok 86 - new mature data automatically appends a version while retaining previous report bytes
+  ---
+  duration_ms: 320.056739
+  type: 'test'
+  ...
+# Subtest: whitespace-only input edits do not add a model version
+ok 87 - whitespace-only input edits do not add a model version
+  ---
+  duration_ms: 195.218276
+  type: 'test'
+  ...
+# Subtest: invalid input keeps the last good model and index unchanged
+ok 88 - invalid input keeps the last good model and index unchanged
+  ---
+  duration_ms: 118.703819
+  type: 'test'
+  ...
+# Subtest: same named input version cannot silently change historical facts
+ok 89 - same named input version cannot silently change historical facts
+  ---
+  duration_ms: 136.020222
+  type: 'test'
+  ...
+# Subtest: date regression and return to an older version are rejected
+ok 90 - date regression and return to an older version are rejected
+  ---
+  duration_ms: 301.455223
+  type: 'test'
+  ...
+# Subtest: report-before-index interruption resumes without recomputing or replacing report
+ok 91 - report-before-index interruption resumes without recomputing or replacing report
+  ---
+  duration_ms: 162.901663
+  type: 'test'
+  ...
+# Subtest: index-after-publish interruption is idempotent on restart
+ok 92 - index-after-publish interruption is idempotent on restart
+  ---
+  duration_ms: 187.774171
+  type: 'test'
+  ...
+# Subtest: report tampering or absence blocks later writes instead of resetting history
+ok 93 - report tampering or absence blocks later writes instead of resetting history
+  ---
+  duration_ms: 160.914941
+  type: 'test'
+  ...
+# Subtest: missing multi-version index is not replaced by a one-report history
+ok 94 - missing multi-version index is not replaced by a one-report history
+  ---
+  duration_ms: 341.305742
+  type: 'test'
+  ...
+# Subtest: changing input while worker is computing cannot publish a stale report
+ok 95 - changing input while worker is computing cannot publish a stale report
+  ---
+  duration_ms: 89.255816
+  type: 'test'
+  ...
+# Subtest: one process and independent monitor instances cannot overlap on one output directory
+ok 96 - one process and independent monitor instances cannot overlap on one output directory
+  ---
+  duration_ms: 101.72237
+  type: 'test'
+  ...
+# Subtest: SIGKILL after durable report releases kernel lock and exact report is recovered
+ok 97 - SIGKILL after durable report releases kernel lock and exact report is recovered
+  ---
+  duration_ms: 317.160988
+  type: 'test'
+  ...
+# Subtest: ordinary paths are required for inputs, outputs and referenced reports
+ok 98 - ordinary paths are required for inputs, outputs and referenced reports
+  ---
+  duration_ms: 5.109038
+  type: 'test'
+  ...
+# Subtest: CLI once and verify use real persisted reports without starting a service
+ok 99 - CLI once and verify use real persisted reports without starting a service
+  ---
+  duration_ms: 368.577885
+  type: 'test'
+  ...
+# Subtest: invalid monitor CLI options are rejected --once --verify
+ok 100 - invalid monitor CLI options are rejected --once --verify
+  ---
+  duration_ms: 0.26301
+  type: 'test'
+  ...
+# Subtest: invalid monitor CLI options are rejected --poll-ms 999
+ok 101 - invalid monitor CLI options are rejected --poll-ms 999
+  ---
+  duration_ms: 0.084595
+  type: 'test'
+  ...
+# Subtest: invalid monitor CLI options are rejected --poll-ms bad
+ok 102 - invalid monitor CLI options are rejected --poll-ms bad
+  ---
+  duration_ms: 0.069232
+  type: 'test'
+  ...
+# Subtest: invalid monitor CLI options are rejected --unknown
+ok 103 - invalid monitor CLI options are rejected --unknown
+  ---
+  duration_ms: 0.123873
+  type: 'test'
+  ...
+# Subtest: invalid monitor CLI options are rejected --once --once
+ok 104 - invalid monitor CLI options are rejected --once --once
+  ---
+  duration_ms: 0.05389
+  type: 'test'
+  ...
+# Subtest: watch CLI notices replacement input, publishes a second version and stops gracefully
+ok 105 - watch CLI notices replacement input, publishes a second version and stops gracefully
+  ---
+  duration_ms: 1437.801838
+  type: 'test'
+  ...
+# Subtest: adaptive worker returns only bounded research output and refuses concurrent jobs
+ok 106 - adaptive worker returns only bounded research output and refuses concurrent jobs
+  ---
+  duration_ms: 149.713905
+  type: 'test'
+  ...
+# Subtest: worker validation failure and timeout release admission for subsequent requests
+ok 107 - worker validation failure and timeout release admission for subsequent requests
+  ---
+  duration_ms: 212.820626
+  type: 'test'
+  ...
+# Subtest: workspace merge deduplicates identity without backdating later optional fields
+ok 108 - workspace merge deduplicates identity without backdating later optional fields
+  ---
+  duration_ms: 6.875089
+  type: 'test'
+  ...
+# Subtest: contradictory identities are quarantined and formal/test partitions cannot poison each other
+ok 109 - contradictory identities are quarantined and formal/test partitions cannot poison each other
+  ---
+  duration_ms: 10.574279
+  type: 'test'
+  ...
+# Subtest: workspace sample markers survive parent real labels, provider normalization and benchmark inheritance
+ok 110 - workspace sample markers survive parent real labels, provider normalization and benchmark inheritance
+  ---
+  duration_ms: 1.955892
+  type: 'test'
+  ...
+# Subtest: future dates, late availability, absent receipts and impossible workspace timelines are rejected
+ok 111 - future dates, late availability, absent receipts and impossible workspace timelines are rejected
+  ---
+  duration_ms: 0.360313
+  type: 'test'
+  ...
+# Subtest: historical diagnostics merge daily server receipts but reject a single late import and timestamp bypass
+ok 112 - historical diagnostics merge daily server receipts but reject a single late import and timestamp bypass
+  ---
+  duration_ms: 25.145851
+  type: 'test'
+  ...
+# Subtest: historical provider selection follows effective analysis time and excludes test or conflicted days
+ok 113 - historical provider selection follows effective analysis time and excludes test or conflicted days
+  ---
+  duration_ms: 12.890936
+  type: 'test'
+  ...
+# Subtest: report integrates same-window evidence, closed calendar cycles, similarity and isolated independent-gain versions
+ok 114 - report integrates same-window evidence, closed calendar cycles, similarity and isolated independent-gain versions
+  ---
+  duration_ms: 548.602881
+  type: 'test'
+  ...
+# Subtest: stored selected-code preferences are replayed at the requested historical instant
+ok 115 - stored selected-code preferences are replayed at the requested historical instant
+  ---
+  duration_ms: 172.263942
+  type: 'test'
+  ...
+# Subtest: withdrawn or conflicting daily evidence cannot survive an earlier equal-price receipt
+ok 116 - withdrawn or conflicting daily evidence cannot survive an earlier equal-price receipt
+  ---
+  duration_ms: 3.157941
+  type: 'test'
+  ...
+# Subtest: parent source withdrawal invalidates inherited stock and benchmark bars, including an empty withdrawal receipt
+ok 117 - parent source withdrawal invalidates inherited stock and benchmark bars, including an empty withdrawal receipt
+  ---
+  duration_ms: 1.624793
+  type: 'test'
+  ...
+# Subtest: retained withdrawal gaps reset the original price-window consumers without crossing the missing date
+ok 118 - retained withdrawal gaps reset the original price-window consumers without crossing the missing date
+  ---
+  duration_ms: 6.858395
+  type: 'test'
+  ...
+# Subtest: normal publication, restart, formatting-only input changes and valid cross-instance append
+ok 119 - normal publication, restart, formatting-only input changes and valid cross-instance append
+  ---
+  duration_ms: 36.768316
+  type: 'test'
+  ...
+# Subtest: worker must explicitly succeed, and supply a valid research-only report
+ok 120 - worker must explicitly succeed, and supply a valid research-only report
+  ---
+  duration_ms: 24.269294
+  type: 'test'
+  ...
+# Subtest: new result must bind the original source, provider, input version, date and decision clock
+ok 121 - new result must bind the original source, provider, input version, date and decision clock
+  ---
+  duration_ms: 13.958077
+  type: 'test'
+  ...
+# Subtest: invalid input identity cannot be published even when injected worker returns matching metadata
+ok 122 - invalid input identity cannot be published even when injected worker returns matching metadata
+  ---
+  duration_ms: 15.783567
+  type: 'test'
+  ...
+# Subtest: recovered report must bind all original input metadata even with a valid seal
+ok 123 - recovered report must bind all original input metadata even with a valid seal
+  ---
+  duration_ms: 24.935225
+  type: 'test'
+  ...
+# Subtest: observed index cannot be truncated to an earlier valid revision
+ok 124 - observed index cannot be truncated to an earlier valid revision
+  ---
+  duration_ms: 22.679818
+  type: 'test'
+  ...
+# Subtest: observed single-report index deletion is not mistaken for interrupted first publication
+ok 125 - observed single-report index deletion is not mistaken for interrupted first publication
+  ---
+  duration_ms: 9.949207
+  type: 'test'
+  ...
+# Subtest: a re-sealed report and index cannot replace an observed history prefix
+ok 126 - a re-sealed report and index cannot replace an observed history prefix
+  ---
+  duration_ms: 7.587995
+  type: 'test'
+  ...
+# Subtest: same source-date-version identity cannot be repeated in an otherwise valid index
+ok 127 - same source-date-version identity cannot be repeated in an otherwise valid index
+  ---
+  duration_ms: 16.054872
+  type: 'test'
+  ...
+# Subtest: input replacement after report publish prevents index commit and preserves previous version
+ok 128 - input replacement after report publish prevents index commit and preserves previous version
+  ---
+  duration_ms: 22.316131
+  type: 'test'
+  ...
+# Subtest: newer or modified index during compute cannot be overwritten by stale commit
+ok 129 - newer or modified index during compute cannot be overwritten by stale commit
+  ---
+  duration_ms: 16.211991
+  type: 'test'
+  ...
+# Subtest: existing valid report-before-index interruption can recover without recomputation
+ok 130 - existing valid report-before-index interruption can recover without recomputation
+  ---
+  duration_ms: 12.144464
+  type: 'test'
+  ...
+# Subtest: worker input changes during calculation preserve existing good index
+ok 131 - worker input changes during calculation preserve existing good index
+  ---
+  duration_ms: 10.446122
+  type: 'test'
+  ...
+# Subtest: normal forecasts use matured samples and retain frozen historical prefixes
+ok 132 - normal forecasts use matured samples and retain frozen historical prefixes
+  ---
+  duration_ms: 8.008586
+  type: 'test'
+  ...
+# Subtest: future additions do not change visible historical inputs
+ok 133 - future additions do not change visible historical inputs
+  ---
+  duration_ms: 3.175607
+  type: 'test'
+  ...
+# Subtest: late bar is unknown at its original decision time
+ok 134 - late bar is unknown at its original decision time
+  ---
+  duration_ms: 1.713274
+  type: 'test'
+  ...
+# Subtest: unavailable middle session cannot be compressed into a fictitious adjacent session
+ok 135 - unavailable middle session cannot be compressed into a fictitious adjacent session
+  ---
+  duration_ms: 1.437918
+  type: 'test'
+  ...
+# Subtest: visible bar reader rejects invalid evaluation clock or date
+ok 136 - visible bar reader rejects invalid evaluation clock or date
+  ---
+  duration_ms: 0.404678
+  type: 'test'
+  ...
+# Subtest: forecast rejects invalid bar dates, duplicated or reversed sessions, prices and knowledge clocks
+ok 137 - forecast rejects invalid bar dates, duplicated or reversed sessions, prices and knowledge clocks
+  ---
+  duration_ms: 1.669039
+  type: 'test'
+  ...
+# Subtest: forecast clock and input bounds are strict
+ok 138 - forecast clock and input bounds are strict
+  ---
+  duration_ms: 1.023544
+  type: 'test'
+  ...
+# Subtest: unavailable forecast does not claim a trained-through date
+ok 139 - unavailable forecast does not claim a trained-through date
+  ---
+  duration_ms: 1.451987
+  type: 'test'
+  ...
+# Subtest: extreme invalid arithmetic does not contaminate samples or JSON metrics
+ok 140 - extreme invalid arithmetic does not contaminate samples or JSON metrics
+  ---
+  duration_ms: 1.83169
+  type: 'test'
+  ...
+# Subtest: prediction feedback matches exactly the preceding frozen probability and realized next observation
+ok 141 - prediction feedback matches exactly the preceding frozen probability and realized next observation
+  ---
+  duration_ms: 2.350066
+  type: 'test'
+  ...
+# Subtest: calibration bins reconcile with evaluated predictions and observed outcomes
+ok 142 - calibration bins reconcile with evaluated predictions and observed outcomes
+  ---
+  duration_ms: 2.702528
+  type: 'test'
+  ...
+# Subtest: neutral benchmark uses the identical evaluated population and no invented accuracy
+ok 143 - neutral benchmark uses the identical evaluated population and no invented accuracy
+  ---
+  duration_ms: 2.300182
+  type: 'test'
+  ...
+# Subtest: future delayed labels are not scored retroactively or added to the prior frozen forecast
+ok 144 - future delayed labels are not scored retroactively or added to the prior frozen forecast
+  ---
+  duration_ms: 2.21083
+  type: 'test'
+  ...
+# Subtest: residual intervals use the finite-sample rank on errors of prior frozen points only
+ok 145 - residual intervals use the finite-sample rank on errors of prior frozen points only
+  ---
+  duration_ms: 35.12788
+  type: 'test'
+  ...
+# Subtest: seeded future perturbations leave the entire earlier prediction history unchanged
+ok 146 - seeded future perturbations leave the entire earlier prediction history unchanged
+  ---
+  duration_ms: 292.412942
+  type: 'test'
+  ...
+# Subtest: late observations and too few mature residuals cannot produce an interval
+ok 147 - late observations and too few mature residuals cannot produce an interval
+  ---
+  duration_ms: 6.319477
+  type: 'test'
+  ...
+# Subtest: interval width exposes a volatility shock without changing the forecast rule
+ok 148 - interval width exposes a volatility shock without changing the forecast rule
+  ---
+  duration_ms: 14.537004
+  type: 'test'
+  ...
+# Subtest: normal research entry exposes intervals and paired zero-return error baseline
+ok 149 - normal research entry exposes intervals and paired zero-return error baseline
+  ---
+  duration_ms: 88.6896
+  type: 'test'
+  ...
+# Subtest: automatic original rules retain independent replay, unknown coverage and distinct verdicts
+ok 150 - automatic original rules retain independent replay, unknown coverage and distinct verdicts
+  ---
+  duration_ms: 136.954106
+  type: 'test'
+  ...
+# Subtest: three-round Python pass automatically participates in adaptive learning
+ok 151 - three-round Python pass automatically participates in adaptive learning
+  ---
+  duration_ms: 43.066995
+  type: 'test'
+  ...
+# Subtest: failed Python rounds remain failed rather than unknown or active
+ok 152 - failed Python rounds remain failed rather than unknown or active
+  ---
+  duration_ms: 48.778443
+  type: 'test'
+  ...
+# Subtest: late evidence never backfills a historical decision
+ok 153 - late evidence never backfills a historical decision
+  ---
+  duration_ms: 66.086519
+  type: 'test'
+  ...
+# Subtest: incomplete GPT factors remain unknown and snapshot cannot replace historical rows
+ok 154 - incomplete GPT factors remain unknown and snapshot cannot replace historical rows
+  ---
+  duration_ms: 62.762528
+  type: 'test'
+  ...
+# Subtest: automatic mode rejects manual signals, orphan keys, invalid schema and missing knownAt
+ok 155 - automatic mode rejects manual signals, orphan keys, invalid schema and missing knownAt
+  ---
+  duration_ms: 35.740472
+  type: 'test'
+  ...
+# Subtest: appending future bars and evidence leaves prior native decisions and learning versions unchanged
+ok 156 - appending future bars and evidence leaves prior native decisions and learning versions unchanged
+  ---
+  duration_ms: 185.612543
+  type: 'test'
+  ...
+# Subtest: adaptation does not mutate caller input and rejects historically unavailable bars
+ok 157 - adaptation does not mutate caller input and rejects historically unavailable bars
+  ---
+  duration_ms: 57.73396
+  type: 'test'
+  ...
+# Subtest: unfinished Python outcomes do not enter the learning state
+ok 158 - unfinished Python outcomes do not enter the learning state
+  ---
+  duration_ms: 49.52672
+  type: 'test'
+  ...
+# Subtest: fixed Shanghai daily cutoff blocks same-day evening backfill after appending future history
+ok 159 - fixed Shanghai daily cutoff blocks same-day evening backfill after appending future history
+  ---
+  duration_ms: 114.550172
+  type: 'test'
+  ...
+# Subtest: offline export preserves source bytes, writes separate replay and deterministically verifies
+ok 160 - offline export preserves source bytes, writes separate replay and deterministically verifies
+  ---
+  duration_ms: 211.500329
+  type: 'test'
+  ...
+# Subtest: export refuses existing directories without changing any retained files
+ok 161 - export refuses existing directories without changing any retained files
+  ---
+  duration_ms: 124.28727
+  type: 'test'
+  ...
+# Subtest: verification detects tampered report even if attacker rewrites its manifest hash
+ok 162 - verification detects tampered report even if attacker rewrites its manifest hash
+  ---
+  duration_ms: 135.910262
+  type: 'test'
+  ...
+# Subtest: incomplete export, extra file and symbolic link all fail closed
+ok 163 - incomplete export, extra file and symbolic link all fail closed
+  ---
+  duration_ms: 68.150708
+  type: 'test'
+  ...
+# Subtest: invalid native evidence leaves no completed output and input symlink is rejected
+ok 164 - invalid native evidence leaves no completed output and input symlink is rejected
+  ---
+  duration_ms: 14.465016
+  type: 'test'
+  ...
+# Subtest: real CLI export and verify return success; malformed mode exits nonzero
+ok 165 - real CLI export and verify return success; malformed mode exits nonzero
+  ---
+  duration_ms: 529.412359
+  type: 'test'
+  ...
+# Subtest: existing worker and monitor automatically consume native evidence and preserve report history
+ok 166 - existing worker and monitor automatically consume native evidence and preserve report history
+  ---
+  duration_ms: 246.018699
+  type: 'test'
+  ...
+# Subtest: S2-A01 KAMA and CMO-VIDYA equal independent finite-product solutions, with each exact first valid bar
+ok 167 - S2-A01 KAMA and CMO-VIDYA equal independent finite-product solutions, with each exact first valid bar
+  ---
+  duration_ms: 41.460949
+  type: 'test'
+  ...
+# Subtest: ALMA Gaussian orientation, HMA FIR kernel and ZLEMA closed convolution have independent arithmetic oracles
+ok 168 - ALMA Gaussian orientation, HMA FIR kernel and ZLEMA closed convolution have independent arithmetic oracles
+  ---
+  duration_ms: 9.557828
+  type: 'test'
+  ...
+# Subtest: T3 composes three independently expanded generalized-DEMA filters rather than using a single EMA
+ok 169 - T3 composes three independently expanded generalized-DEMA filters rather than using a single EMA
+  ---
+  duration_ms: 16.820101
+  type: 'test'
+  ...
+# Subtest: FRAMA uses both actual high/low halves and explicit zero-range handling, with a constant-alpha analytic path
+ok 170 - FRAMA uses both actual high/low halves and explicit zero-range handling, with a constant-alpha analytic path
+  ---
+  duration_ms: 3.726002
+  type: 'test'
+  ...
+# Subtest: McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable
+ok 171 - McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable
+  ---
+  duration_ms: 2.611893
+  type: 'test'
+  ...
+# Subtest: FRAMA dimension is scale invariant when positive subnormal ranges would vanish after window-length division
+ok 172 - FRAMA dimension is scale invariant when positive subnormal ranges would vanish after window-length division
+  ---
+  duration_ms: 20.790313
+  type: 'test'
+  ...
+# Subtest: all inherited baselines remain exact; gaps reset every method and appending future observations never repaints
+ok 173 - all inherited baselines remain exact; gaps reset every method and appending future observations never repaints
+  ---
+  duration_ms: 22.817822
+  type: 'test'
+  ...
+# Subtest: all twelve metrics use exactly one common mature intersection and never bridge a reset or a method failure
+ok 174 - all twelve metrics use exactly one common mature intersection and never bridge a reset or a method failure
+  ---
+  duration_ms: 13.323239
+  type: 'test'
+  ...
+# Subtest: HL2 input is genuinely common: close-only data and contradictory high/low are unavailable for every candidate
+ok 175 - HL2 input is genuinely common: close-only data and contradictory high/low are unavailable for every candidate
+  ---
+  duration_ms: 11.173036
+  type: 'test'
+  ...
+# Subtest: query cutoff, each high/low clock and latest contributing availability prevent future or late-field leakage
+ok 176 - query cutoff, each high/low clock and latest contributing availability prevent future or late-field leakage
+  ---
+  duration_ms: 37.586378
+  type: 'test'
+  ...
+# Subtest: suspension, company actions, withdrawal, mixed basis and absent times retain genuine gaps and fresh warmup
+ok 177 - suspension, company actions, withdrawal, mixed basis and absent times retain genuine gaps and fresh warmup
+  ---
+  duration_ms: 22.54596
+  type: 'test'
+  ...
+# Subtest: frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original 6000-bar limit
+ok 178 - frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original 6000-bar limit
+  ---
+  duration_ms: 1304.648235
+  type: 'test'
+  ...
+# Subtest: the original private diagnostic producer and readback store the new bounded study without changing close or S4 results
+ok 179 - the original private diagnostic producer and readback store the new bounded study without changing close or S4 results
+  ---
+  duration_ms: 852.945562
+  type: 'test'
+  ...
+1..179
+# tests 179
+# suites 0
+# pass 179
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22241.82311
