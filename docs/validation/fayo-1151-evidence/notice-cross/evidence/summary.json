@@ -1,0 +1,325 @@
+{
+  "baseline": "01e80dbc4c996d6e77f99a85ec82638882604dc8",
+  "patchSha256": "f09f3747834400879ea846c722e6bddfbf6f063e38f91d8c6d801ebc958445ab",
+  "ids": [
+    "C19",
+    "EV15",
+    "SYS41",
+    "EV05"
+  ],
+  "scope": "原新闻入链、原登录个股与申报持仓读端、提醒构造与交付前复核。合成隔离数据，未接入生产行情或实盘。",
+  "inherited": {
+    "path": "docs/validation/fayo-unified-20261226/proof/fourth/news.tap",
+    "passes": 61,
+    "countedHere": false
+  },
+  "riskReceiptScope": "同一原报价有效期内比较，新闻变动不改变行情时效。",
+  "before": {
+    "failedNewHttpScenarios": 5,
+    "failedNewPreHandoffScenarios": 3,
+    "partialOutageIndependentNegativeRetained": true
+  },
+  "after": {
+    "tests": 103,
+    "pass": 103,
+    "failed": 0,
+    "skipped": 0,
+    "includesNew": true,
+    "node": "22.23.4",
+    "isolation": "unshare -Urn / loopback only",
+    "externalSends": 0,
+    "realAccounts": 0,
+    "externalMarketRequests": 0
+  },
+  "suites": [
+    "fayo-holding-news-version",
+    "fayo-evidence-continuation-authority",
+    "phase4-holdings-add-risk",
+    "news-current-projection",
+    "news-evidence-journal",
+    "news-producer-dispatch-recheck"
+  ],
+  "sequentialProbeNote": "同一合成证券连续核验，缺发布时点的独立事件从 missing-time 起仍在档内。后续 unknown 可与另一条有效利空并存。",
+  "sequentialProbe": [
+    {
+      "scenario": "negative",
+      "before": {
+        "stock": "blocked",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "blocked",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      }
+    },
+    {
+      "scenario": "withdrawn-warm",
+      "before": {
+        "stock": "available",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "available",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "withdrawn-recomputed",
+      "before": {
+        "stock": "available",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      },
+      "after": {
+        "stock": "available",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "missing-time",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": false,
+        "actions": [
+          "关注",
+          "新闻待核实"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "new",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      }
+    },
+    {
+      "scenario": "clock-rollback",
+      "before": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": false,
+        "actions": [
+          "关注",
+          "新闻待核实"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "clock-restored",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      }
+    },
+    {
+      "scenario": "missing-archive-warm",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": true,
+        "actions": [
+          "减仓"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": false,
+        "actions": [
+          "关注",
+          "新闻待核实"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "missing-archive-forced",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": false,
+        "actions": [
+          "关注",
+          "新闻待核实"
+        ],
+        "urgent": false
+      }
+    },
+    {
+      "scenario": "restored",
+      "before": {
+        "stock": "unknown",
+        "news": "available",
+        "bad": false,
+        "actions": [
+          "关注"
+        ],
+        "urgent": false
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      }
+    },
+    {
+      "scenario": "one-column-loss",
+      "before": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "减仓",
+          "新闻待核实"
+        ],
+        "urgent": true
+      }
+    },
+    {
+      "scenario": "separate-stop",
+      "before": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "止损",
+          "新闻待核实"
+        ],
+        "urgent": true
+      },
+      "after": {
+        "stock": "unknown",
+        "news": "unknown",
+        "bad": true,
+        "actions": [
+          "止损",
+          "新闻待核实"
+        ],
+        "urgent": true
+      }
+    }
+  ],
+  "limits": [
+    "未验证真实非空账户集中度、避险权重或实际通知到达。",
+    "未扩展成全市场公告、政策与资金的完整覆盖，未核证生产实时情况。"
+  ],
+  "logDigests": {
+    "initial.log": "4e65712c83e3dff0226d213b3423634bc1dee7d2d2c0494108886412023188d0",
+    "final.log": "a68e3493daf98e0e6671bcc78ae7bb99b69fc4625f5e1b67610e8bf58c95d48d",
+    "red.tap": "4c01eb8dc8cc483cfa2c9840f8d6ae90e78a40ce8832fce8f48edeb7e1dc5499",
+    "red-dispatch.tap": "4d79136a77449329dfc94abf83a80839f3d72028b20a7394fedea5b0857c6a9b",
+    "green.tap": "2816471572f58ed34963f3cbd89326e46fd7caf66d44792a81ebce85fa0bf921"
+  },
+  "patchedFiles": {
+    "holdings.js": "8043b5f830e77eb6a8c9f0781e2890cc8c722dbe85ebc234e9ca22a1a593910f",
+    "server.js": "0020dfef8ed9df219d2e8296421459e5001ca916527c3bf7c5f2f2df3d4bb4c3",
+    "tests/fayo-holding-news-version.test.js": "0bc9c24ef10ed937360684fd41d118e8b78896fae90304e345d2f631d9b1a0ee"
+  }
+}
