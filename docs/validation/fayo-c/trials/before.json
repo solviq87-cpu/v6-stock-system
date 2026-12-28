@@ -1,0 +1,120 @@
+{
+  "mode": "historical-replay-only",
+  "lastDay": "2026-12-25",
+  "days": 109,
+  "historicalReportDays": 109,
+  "historicalInspections": 5,
+  "historicalBudget": {
+    "maxTrials": 6,
+    "windowDays": 90,
+    "usedTrials": 5,
+    "remainingTrials": 1,
+    "status": "budget-available",
+    "forcedToExhaust": false
+  },
+  "persisted": {
+    "proposals": 0,
+    "promoted": 0,
+    "productionWeightsChanged": false,
+    "trialBudget": {
+      "maxTrials": 6,
+      "windowDays": 90,
+      "usedTrials": 0,
+      "remainingTrials": 6,
+      "status": "budget-available",
+      "archiveEvidence": "empty-input"
+    },
+    "rollback": {
+      "available": true,
+      "pointer": "7534864a0d87cda8fa0817fdd15e72793bb242f996a3209a14776b6f352f6b2c",
+      "changedFiles": []
+    }
+  },
+  "check": {
+    "id": "S6-K2",
+    "phase": "S6",
+    "acceptanceObject": "逐日成熟标签、真实预注册、独立影子试验、试验预算、批准拒绝、版本留痕与真实 T+1/3/5/10/20 及 1/5/20/60 原期限",
+    "source": "《统一最终执行书》第二节第3项「assessGlobalTrialBudget([],…) 每天传空试验记录，仅有budget.status即累加shadowTrialDays，proposals=0、promoted=0、forwardLabelsMatured=0…改为原自动盘后队列…使用持久原试验记录，原6次/90个独立信号日不可绕过」；第三节阶段⑥",
+    "predicate": "使用持久原试验记录而非空数组；逐日真实成熟标签、真实预注册、独立影子试验与审批留账；6 次/90 独立信号日预算不被绕过",
+    "resultSource": "VERIFY.dailyLearning() 逐日真实报告中的 shadowTrial/strategyEvaluation 实际字段 + 执行书第二节第3项原条件",
+    "status": "部分完成",
+    "reason": "原业务完成条件未满足：真实成熟标签/预注册/独立影子试验与审批逐日留账（持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账；实测={\"forwardLabelsMatured\":15696,\"proposals\":436,\"promoted\":0,\"persistentTrialRecords\":null,\"preregistrationReceipts\":null,\"approvalDecisions\":null}）",
+    "inheritedFrom": null,
+    "conditionsMet": 1,
+    "conditionsTotal": 2,
+    "conditions": [
+      {
+        "name": "真实成熟标签/预注册/独立影子试验与审批逐日留账",
+        "kind": "original-consumer",
+        "observed": {
+          "forwardLabelsMatured": 15696,
+          "proposals": 436,
+          "promoted": 0,
+          "persistentTrialRecords": null,
+          "preregistrationReceipts": null,
+          "approvalDecisions": null
+        },
+        "required": "持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账",
+        "met": false,
+        "evidence": [
+          {
+            "file": "fayo-wb128-real-verification-20261226.json",
+            "exists": true,
+            "bytes": 2347622,
+            "sha256": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+          }
+        ]
+      },
+      {
+        "name": "原 1/3/5/10/20 与 1/5/20/60 期限真实成熟标签与试验预算",
+        "kind": "runtime-computation",
+        "observed": {
+          "horizons": [
+            1,
+            3,
+            5,
+            10,
+            20
+          ],
+          "forwardHorizons": [
+            1,
+            5,
+            20,
+            60
+          ],
+          "budget": {
+            "maxTrials": 6,
+            "windowDays": 90,
+            "usedTrials": 5,
+            "remainingTrials": 1,
+            "status": "budget-available",
+            "forcedToExhaust": false
+          },
+          "shadowTrialDays": 109,
+          "approvedPromotions": 0
+        },
+        "required": "两套原期限各自真实成熟标签且不绕过 6 次/90 独立信号日预算",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-wb122-real-market-input-20261225.json",
+            "exists": true,
+            "bytes": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          },
+          {
+            "file": "fayo-wb128-real-verification-20261226.json",
+            "exists": true,
+            "bytes": 2347622,
+            "sha256": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      "fayo-wb128-real-verification-20261226.json",
+      "fayo-wb122-real-market-input-20261225.json"
+    ],
+    "method": "真实运行时/原模块实际计算或真实回包结果判定；存在/计数/哈希/状态字段/常量 true/自报 passed 均不单独作通过判据"
+  }
+}

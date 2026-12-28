@@ -1,0 +1,168 @@
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -22,5 +22,5 @@
+ const { freezeCohort, evaluateForward, HORIZONS } = require('./forward-signal-observer.js');
+ const { freezeHealthBaseline, evaluateFactorHealth } = require('./factor-health.js');
+-const { assessGlobalTrialBudget, MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
++const { MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
+ const pack = require('../../strategies/extended-factor-pack.json');
+ const VERIFY = require('./taskbook-real-verification-runtime.cjs');
+@@ -383,4 +383,59 @@
+ // 四、内部自主学习 / 每日学习日报 / 因子净化 / 衰减淘汰 / 策略动态评价 / 影子权重与回滚
+ // ---------------------------------------------------------------------------
++// The historical daily simulation has its own immutable lineage. Never put its
++// reconstructed inspections in the original shadow archive or refund an
++// inspected trial because its approval or its registration cannot be verified.
++function shadowArchiveEvidence(root, dates) {
++  const { persistentRecords, trialWindow } = require('./wb129-learning-ledger.cjs');
++  const digest = data => crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex');
++  const packHash = digest(pack);
++  const source = persistentRecords({ root, packHash, lastRealDay: dates.at(-1) });
++  const { budget, files } = trialWindow(source.trialArchives, dates, packHash);
++  const reviews = new Map(source.promotionReviews.map(x => [x.file, x.review]));
++  const seeds = new Map(source.preregistrations.filter(x => x.verified).map(x => [x.record.fingerprint, x]));
++  const inspected = source.trialArchives.filter(({ report: r }) =>
++    r.schemaVersion === 1 && r.shadowOnly === true && r.trialAudit?.status === 'consumed');
++  const linked = [];
++  for (const { file, report: r } of inspected) {
++    const a = r.trialAudit, p = r.preregistration, v = reviews.get(file);
++    const seed = seeds.get(p?.registrationFingerprint), s = seed?.record;
++    // These are cross-references to a seed, not re-verification of unavailable
++    // feature bodies, proof of statistical independence, or human approval.
++    if (!s || !v || s.packFingerprint !== r.packFingerprint || !dates.includes(r.lastObservationDay) ||
++        p.status !== 'candidate-committed-before-new-signal' || p.status !== v.preregistrationStatus ||
++        p.canTrade !== false || p.productionWeightsChanged !== false ||
++        p.registeredAt !== s.registeredAt || p.recordedAt !== s.recordedAt ||
++        p.frozenPrefixDays !== s.frozenPrefixFingerprints.length ||
++        p.holdoutFirstDay !== a.firstHoldoutDay || v.holdoutFirstDay !== a.firstHoldoutDay ||
++        v.holdoutLastDay !== a.lastHoldoutDay || v.trialStatus !== a.status ||
++        !(s.recordedAt < Date.parse(a.firstHoldoutDay + 'T00:00:00+08:00')) ||
++        a.previousAcceptedFingerprint !== s.parentAcceptedFingerprint ||
++        a.previousTrialFingerprint !== s.parentTrialFingerprint ||
++        !r.trainingEnd || digest(s.factorIds) !== digest(r.factorIds ?? null) ||
++        digest(s.candidateWeights) !== digest(r.proposedShadowWeights ?? null) ||
++        a.candidateFingerprint !== digest({ factorIds: s.factorIds, oldWeights: s.acceptedWeights,
++          proposal: s.candidateWeights, trainingEnd: r.trainingEnd }) ||
++        v.originalShadowOutcome !== (r.status === 'shadow-updated' ? 'shadow-updated' : 'shadow-unchanged')) continue;
++    linked.push({ file, registration: seed.file, day: r.lastObservationDay,
++      reportFingerprint: r.fingerprint, shadowOutcome: v.originalShadowOutcome });
++  }
++  // Even an expired excess must stay visible on replay. The original global
++  // validator checks lineage and charges legacy summaries conservatively.
++  const charged = source.trialArchives.filter(({ report: r }) => r.trialAudit?.status === 'consumed' ||
++    (!r.trialAudit && ['shadow-updated', 'shadow-retained', 'paused-market-shock'].includes(r.status)));
++  const slots = new Map(dates.map((d,i) => [d,i]));
++  const days = charged.map(a => slots.get(a.report.lastObservationDay)).filter(Number.isInteger).sort((a,b) => a-b);
++  const exceeded = days.some((d,i) => i >= MAX_TRIALS && d - days[i - MAX_TRIALS] < WINDOW_DAYS);
++  const windowCheck = budget.archiveEvidence === 'sealed-native-verified' && budget.windowHistoryComplete &&
++    days.length === budget.allTimeTrialCount && days.length === inspected.length && days.length > 0 &&
++    !exceeded && budget.usedTrials <= MAX_TRIALS;
++  return { trialBudget: { ...budget, windowDays: WINDOW_DAYS, basis: 'historical-calendar-only' },
++    activity: { archivePaths: files, persistentTrialRecords: inspected.length,
++      persistedTrialDays: new Set(inspected.map(x => x.report.lastObservationDay)).size,
++      verifiedSeedMetadata: seeds.size, linkedShadowDecisions: linked,
++      independentTrialsCertified: budget.independenceCertified, windowCheck,
++      rollbackReceiptPaths: source.rollbackReceipts.map(x => x.file) } };
++}
++
+ function learningLoop(root, foundation, business) {
+   const input = readJson(root, REAL_INPUT);
+@@ -422,5 +477,10 @@
+   const learning = VERIFY.dailyLearning(resolveRoot(root), dates, syms, bySym, split, factorIds);
+   const health = learning.dailyReport.at(-1).health;
+-  const budget = assessGlobalTrialBudget([], dates, crypto.createHash('sha256').update(JSON.stringify(pack)).digest('hex'));
++  const { trialBudget, activity } = shadowArchiveEvidence(resolveRoot(root), dates);
++  const inspected = new Set(learning.trialLedger.entries.filter(r => r.trialAudit?.status === 'consumed')
++    .map(r => r.fingerprint));
++  activity.replayReportDays = learning.dailyReport.length;
++  activity.replayInspectionDays = learning.dailyReport.filter(r => r.shadowTrial.inspectedTrial === true &&
++    inspected.has(r.shadowTrial.realTrialRecord)).length;
+
+   const observedByHorizon = HORIZONS.map((h, i) => ({
+@@ -446,7 +506,7 @@
+       ablation: business.independentGain, descriptiveOnly: true },
+     shadowWeight: { proposals: 0, promoted: 0, productionWeightsChanged: false,
+-      trialBudget: { maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS, usedTrials: budget.usedTrials,
+-        remainingTrials: budget.remainingTrials, status: budget.status, archiveEvidence: budget.archiveEvidence },
+-      rollback: { available: true, pointer: learning.versionChainHead, changedFiles: [] } },
++      trialBudget, activity,
++      rollback: { available: learning.rollbackAvailable, basis: 'historical-replay-only',
++        pointer: learning.versionChainHead, changedFiles: [] } },
+     dailyLearning: learning,
+     dailyReport: learning.dailyReport.map(r => ({ day: r.day, asOfKnownData: r.asOfKnownData,
+@@ -455,5 +515,5 @@
+       productionWeightsChanged: r.version.productionWeightsChanged })),
+     dailyReportDays: learning.days,
+-    declaration: '真实冻结信号→等真实交易日标签成熟→按当日可知前缀逐日真实学习/评价/净化/影子试验→版本链留痕与审批→不晋级→可回退；断外网仍可从已存冻结档运行，不依赖外部大模型，未经验证不改正式策略权重。',
++    declaration: '历史冻结信号和成熟标签逐日回放，回放的检查、预算、版本和恢复与持久档案分列。独立前向和真实审批须另证。未改正式策略权重。',
+   };
+ }
+@@ -1275,20 +1335,29 @@
+     source: '《统一最终执行书》第二节第3项「assessGlobalTrialBudget([],…) 每天传空试验记录，仅有budget.status即累加shadowTrialDays，proposals=0、promoted=0、forwardLabelsMatured=0…改为原自动盘后队列…使用持久原试验记录，原6次/90个独立信号日不可绕过」；第三节阶段⑥',
+     predicate: '使用持久原试验记录而非空数组；逐日真实成熟标签、真实预注册、独立影子试验与审批留账；6 次/90 独立信号日预算不被绕过',
+-    resultSource: 'VERIFY.dailyLearning() 逐日真实报告中的 shadowTrial/strategyEvaluation 实际字段 + 执行书第二节第3项原条件',
++    resultSource: 'VERIFY.dailyLearning() 历史日报 + WB-129 persistentRecords / trialWindow 原档、时钟、预算、注册与审阅关联',
+     conditions: (p, mk) => {
+       const reports = p.v.dailyLearning.dailyReport;
++      const { activity: a, trialBudget: b } = p.learning.shadowWeight;
++      const matured = reports.filter(r => r.strategyEvaluation?.forwardLabelsMatured > 0);
++      const decisions = a.linkedShadowDecisions;
+       return [
+         mk('真实成熟标签/预注册/独立影子试验与审批逐日留账', 'original-consumer',
+-          { forwardLabelsMatured: reports.reduce((n, r) => n + (r.strategyEvaluation?.forwardLabelsMatured ?? 0), 0),
+-            proposals: reports.reduce((n, r) => n + (r.shadowTrial?.proposals ?? 0), 0),
+-            promoted: reports.reduce((n, r) => n + (r.shadowTrial?.promoted ?? 0), 0),
+-            persistentTrialRecords: null, preregistrationReceipts: null, approvalDecisions: null },
+-          '持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账', reports.reduce((n, r) => n + (r.strategyEvaluation?.forwardLabelsMatured ?? 0), 0) > 0 && reports.reduce((n, r) => n + (r.shadowTrial?.proposals ?? 0), 0) > 0 && p.receipts.preregistration > 0,
++          { replayForwardLabelsMatured: matured.reduce((n,r) => n + r.strategyEvaluation.forwardLabelsMatured, 0),
++            replayProposals: reports.reduce((n,r) => n + (r.shadowTrial?.proposals ?? 0), 0),
++            persistentTrialRecords: a.persistentTrialRecords, verifiedSeedMetadata: a.verifiedSeedMetadata,
++            linkedShadowDecisions: decisions, independentTrialsCertified: a.independentTrialsCertified },
++          '持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账',
++          a.independentTrialsCertified === true && a.windowCheck && decisions.length > 0 &&
++            decisions.length === a.persistentTrialRecords &&
++            decisions.every(x => matured.some(r => r.day === x.day && r.shadowTrial.proposals > 0)),
+           [SUBSTANCE_EVIDENCE.wb128Evidence]),
+         mk('原 1/3/5/10/20 与 1/5/20/60 期限真实成熟标签与试验预算', 'runtime-computation',
+           { horizons: p.v.nextSessionReview.horizons, forwardHorizons: p.learning.forwardObservation.horizons,
+-            budget: p.v.dailyLearning.budget, shadowTrialDays: p.v.dailyLearning.shadowTrialDays,
+-            approvedPromotions: p.v.dailyLearning.approvedPromotions },
+-          '两套原期限各自真实成熟标签且不绕过 6 次/90 独立信号日预算', p.v.nextSessionReview.horizonStats.every(h => h.observed > 0) && p.learning.forwardObservation.observedByHorizon.every(h => h.observed > 0) && reports.filter(r => (r.strategyEvaluation?.forwardLabelsMatured ?? 0) > 0).length === 109,
++            budget: b, archivePaths: a.archivePaths, replayReportDays: a.replayReportDays,
++            replayInspectionDays: a.replayInspectionDays, shadowTrialDays: a.persistedTrialDays,
++            historicalWindowChecked: a.windowCheck },
++          '两套原期限各自真实成熟标签且不绕过 6 次/90 独立信号日预算',
++          a.windowCheck && p.v.nextSessionReview.horizonStats.every(h => h.observed > 0) &&
++            p.learning.forwardObservation.observedByHorizon.every(h => h.observed > 0) && matured.length === 109,
+           [SUBSTANCE_EVIDENCE.realInput, SUBSTANCE_EVIDENCE.wb128Evidence]),
+       ];
+@@ -2063,5 +2132,5 @@
+
+ module.exports = { ROUTE, resolveRoot, buildClosure, summary, paperReviewSummary, marketFoundation, businessLoop,
+-  distillationLoop, learningLoop, architectureLoop, acceptanceLoop,
++  distillationLoop, learningLoop, shadowArchiveEvidence, architectureLoop, acceptanceLoop,
+   PHASES, SUBSTANCE_SPECS, SUBSTANCE_KINDS, SUBSTANCE_STATUSES, SUBSTANCE_EVIDENCE,
+   substanceProbes, substanceVerification };
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -105,5 +105,5 @@
+   // S6 自主学习及净化
+   ['S6-K1', 'S6', '109 天逐日真实学习（日报结果互不相同）', '任务书第五章；第⑥阶段', (c, v) => v.dailyLearning.days === c.learning.dailyReportDays && v.dailyLearning.distinctHealthResults > 1],
+-  ['S6-K2', 'S6', '因子净化/衰减淘汰/影子试验的真实逐日执行', '任务书第五章第4、6条', (c, v) => v.dailyLearning.shadowTrialDays > 0 && v.dailyLearning.retiredFormalFactors === 0],
++  ['S6-K2', 'S6', '因子净化/衰减淘汰/影子试验的真实逐日执行', '任务书第五章第4、6条', (c, v) => v.dailyLearning.trialLedger.inspectedTrials > 0 && v.dailyLearning.retiredFormalFactors === 0],
+   ['S6-K3', 'S6', '策略动态评价、影子权重与回滚（不改正式权重）', '任务书第五章；第⑥阶段', (c, v) => v.dailyLearning.productionWeightsChanged === false && v.dailyLearning.rollbackAvailable === true],
+   // S7 全系统融合与接口冻结
+@@ -1073,4 +1073,6 @@
+     distinctHealthResults: healthDigests.size, versionChainIntact: chainIntact,
+     versionChainHead: head, shadowTrialDays, retiredFormalFactors, approvedPromotions,
++    shadowTrialDaysBasis: 'historical-report-days-including-monitoring',
++    historicalInspectionDays: inspectedCount, historicalReplayOnly: true,
+     productionWeightsChanged: weightsChanged || false,
+     rollbackAvailable: chainIntact && dataPreserved && budgetPreserved && chainPreserved,
+@@ -1085,5 +1087,5 @@
+       status: lastBudget.status, forcedToExhaust: false },
+     dailyReport: reports,
+-    declaration: '原自动盘后队列真实闭环：freezeCohort 预注册 → evaluateForward/reviewOriginalPriceWindow 按 [1,3,5,10,20] 与 [1,5,20,60] 各自原期限成熟真实后验 → 质量与收益漂移分离 → assessFactorReliability 候选评估/影子净化 → 原生试验档案持久留账与 assessGlobalTrialBudget 6次/90独立信号日预算 → 版本留痕、审批拒绝、隔离恢复演练；无成熟标签或真实试验记录不计 shadowTrialDays；正式权重/阈值不变、无未来数据污染、不依赖外部大模型',
++    declaration: 'WB-128 历史回放。shadowTrialDays 沿用含监控日的日报计数。historicalInspectionDays 只计回放中的留出检查。独立持久档案及审批见 WB-129 实质核验，正式权重不变。',
+   };
+ }
