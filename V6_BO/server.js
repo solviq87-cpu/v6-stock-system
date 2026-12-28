@@ -8847,13 +8847,14 @@ function withLocalCloseReview(result) {
 }
 // Only an explicit live analysis may refresh a stale published quote. Search,
 // chart pagination, archive reads and the strategy snapshot remain read-only.
-async function analysisQuoteRows(code) {
+async function analysisQuoteRows(code,owner=false) {
   const original=detailQuoteRows(code);
   if(isReplica()||!isContinuousTrading()||original!==S.stocks||!Array.isArray(original))return original;
   const {latestQuote}=require('./src/core/stock-measurements');
   const {quoteObservationView}=require('./src/core/quote-observation-view');
   const at=Date.now(),prior=latestQuote(original,code,at);
-  if(!prior||prior.tradeDate!==aShareCalendarDate(at)||quoteObservationView(prior,at).quoteStatus!=='stale')return original;
+  if(!prior||prior.tradeDate!==aShareCalendarDate(at)||quoteObservationView(prior,at).quoteStatus!=='stale'||
+     owner===true&&ownerDetailFocus(code,at))return original;
   try {
     const rows=await detailWithin(em.dedup('analysis-quote:'+code,()=>em.fetchBatchSnapshot([code])),3500);
     if(original!==S.stocks||isReplica()||!isContinuousTrading())return detailQuoteRows(code);
@@ -8870,15 +8871,22 @@ async function analysisQuoteRows(code) {
     return [...original.filter(r=>r?.code===code),fresh];
   } catch {return detailQuoteRows(code);}
 }
-function detailQuote(code,history,now,review,quotes) {
+function ownerDetailFocus(code,now){
+  if(!S.lastPx?.has(code)||!S.candidatePool?.some(row=>row?.code===code)||!marketDisplaySession(now).trading)return null;
+  return require('./src/core/dashboard-view').detailFocusRow(S,marketDisplayState(),code,now,measureSession);
+}
+function detailQuote(code,history,now,review,quotes,owner=false) {
   const {latestQuote,stockMeasurements,closingBasisReview}=require('./src/core/stock-measurements');
-  const row=latestQuote(quotes||detailQuoteRows(code),code,now,review);
+  const rows=quotes||detailQuoteRows(code);
+  const focus=owner===true&&ownerDetailFocus(code,now);
+  const row=latestQuote(focus?[...rows.filter(r=>r?.code===code),focus]:rows,code,now,review);
   if(!row)return null;
   const info=require('./src/core/quote-observation-view').quoteObservationView(row,now);
   const base=require('./src/core/quote-observation-view').baseQuoteEligibility(row,now);
   const baseUntil=base.eligible&&measureSession(base.tradeDate)?
     Math.min(base.quoteAt+base.maxAgeMs,Date.parse(base.tradeDate+(new Date(now+28800000).getUTCHours()<12?'T11:30:00':'T14:57:00')+'+08:00')-1):null;
   return {code,...info,baseUntil,priceBasis:row.priceBasis??null,
+    ...(row===focus?{baseUntil:null,quoteUse:'display-only',focus:true}:{}),
     ...stockMeasurements(row,history,{session:measureSession,now}),
     closingBasisReview:closingBasisReview(row,history,now,measureSession)};
 }
@@ -27408,7 +27416,7 @@ function handle(req, res, u, body) {
         );
         const review={};
         const current=!cursor&&period==='day'?{currentQuote:archived?.estimatedOnly?null:
-          detailQuote(code,history,Date.now(),review,archived?[archived.quote]:undefined)}:{};
+          detailQuote(code,history,Date.now(),review,archived?[archived.quote]:undefined,!archived&&typeof isEditorReq==='function'&&isEditorReq(req,req.__tok||''))}:{};
         const dataQuality=require('./src/core/quote-observation-view').klineObservation(
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
@@ -27504,7 +27512,7 @@ function handle(req, res, u, body) {
           ok: true, code, name: displayName, asOf: tail[tail.length - 1].date,
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
           ...chartFocus(history,tail.at(-1).date,code,archived),
-          ...(!focusDate&&!archived?{currentQuote:detailQuote(code,history,Date.now())}:{}),
+          ...(!focusDate&&!archived?{currentQuote:detailQuote(code,history,Date.now(),null,null,canPaper)}:{}),
           replica: isReplica(), canSeePaper: !!canPaper,
           syncedAt: canPaper && isReplica() ? (_pullPaper.lastOkAt || null) : null,
           algo: mk.algo,
@@ -27562,10 +27570,13 @@ function handle(req, res, u, body) {
           if(items.length>=15)break;
           continue;
         }
-        const currentQuote=detailQuote(code,null,searchAt);
+        const owner=typeof isEditorReq==='function'&&isEditorReq(req,req.__tok||'');
+        const veto=owner?{}:null;
+        const currentQuote=detailQuote(code,null,searchAt,veto,null,owner);
         const review=bound&&currentQuote&&require('./src/server/close-scan-runtime')
           .recoveredSearchReview(scan,s,S.stocks,S.stocksVersion,_stocksSnapshotRuntime?.status());
-        items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote,...review});
+        items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote,...review,
+          ...(veto?.status==='conflict'?{quoteReview:{code,status:'conflict',quoteAt:veto.quoteAt}}:{})});
       }
       if (items.length >= 15) break;
     }
@@ -27629,12 +27640,12 @@ function handle(req, res, u, body) {
   }
   async function analyzeStock(code, canPaper, archived) {
     const {rows,history}=archived||await detailBars(code),review={};
-    const quotes=archived?.estimatedOnly?[]:archived?[archived.quote]:await analysisQuoteRows(code);
+    const quotes=archived?.estimatedOnly?[]:archived?[archived.quote]:await analysisQuoteRows(code,canPaper);
     const name=archived?.quote?.name||archived?.name||stockNameOf(code);
     // A quotation has its own tradeDate. It cannot certify an absent or unbound daily bar.
     const identity=rows.length?require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code):null;
     if(identity!=='matched'){
-      const currentQuote=detailQuote(code,history,Date.now(),review,quotes);
+      const currentQuote=detailQuote(code,history,Date.now(),review,quotes,canPaper&&!archived);
       if(!rows.length&&!currentQuote&&review.status!=='conflict')
         return {ok:false,error:'暂无K线和可核验的行情',code};
       const reason=!rows.length?'没有可用日线':
@@ -27658,7 +27669,7 @@ function handle(req, res, u, body) {
     else try { flowRec = await detailFlow(code); } catch (e) { flowRec = { at: Date.now(), data: null, why: (e && e.message) || '资金流未取到' }; }
     const wash = washVsDistribute(tail, flowRec);
     const brief = briefOfDay(tail, tail.length - 1, mk, code, name);
-    const currentQuote=detailQuote(code,history,Date.now(),review,quotes);
+    const currentQuote=detailQuote(code,history,Date.now(),review,quotes,canPaper&&!archived);
     const out = {
       ok: true, code, name,currentQuote,...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),...(review.status?{quoteReview:review}:{}),
       ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now(),measureSession)),

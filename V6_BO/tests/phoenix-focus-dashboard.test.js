@@ -150,6 +150,9 @@ test('a failed index cannot freeze C03, bypass a withdrawal or accept a rejected
   await refresh(veto,change);assert.equal(card.price,quote.price);assert.equal(chKey.lastOk,undefined);
  }
  await refresh(veto,{},true);assert.equal(card.price,null);assert.equal(card.quoteConflict,true);
+ for(const field of ['amount','vol','volume','turnover','pct'])assert.equal(card[field],null,
+  'a quarantined current price cannot retain the last amount or quantity: '+field);
+ assert.equal(card.raw.volume,base.volume,'the original selection is still independently available');
  await refresh({...base,currentQuote:q});assert.equal(card.price,null);
  const newer={...q,quoteAt:now-50,receivedAt:now-20,volumeShares:null,volRatio:null,amountYuan:null,
   pct:null,turnover:null};

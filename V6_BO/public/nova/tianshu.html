@@ -2851,8 +2851,11 @@ window.TIANSHU_CLUES = [
     if(binding)return {...st,binding:binding,canTrade:false,canNotify:false};
     // Selection evidence stays on raw / pickMeasures. The live price and its
     // display quantities always move together, including explicit unknowns.
-    const focus=poolName==="机会池重点股"&&observation.focus===true&&observedAt===quoteAt&&quoteAt!=null;
-    const measures=focus?{vol:observation.volRatio==null?null:String(observation.volRatio),
+    const focus=observation.focus===true&&observation.quoteUse==="display-only"&&
+      observation.code===code&&observedAt===quoteAt&&quoteAt!=null&&
+      observation.canTrade===false&&observation.canNotify===false;
+    const cleared={measurement:null,vol:null,amount:null,volume:null,turnover:null};
+    const measures=focus?{measurement:observation,vol:observation.volRatio==null?null:String(observation.volRatio),
       amount:num(observation.amountYuan),volume:num(observation.volumeShares),volumeUnit:"股",
       turnover:num(observation.turnover),canTrade:false,canNotify:false}:null;
     if(focus)Object.assign(st,measures);
@@ -2861,14 +2864,15 @@ window.TIANSHU_CLUES = [
       st.withdrawnQuoteAt=withdrawnAt;st.canNotify=false;st.canTrade=false;
     }
     if(dispute)nativeMarket.quarantineDisplayQuote(st,dispute);
+    if(st.quoteConflict||st.withdrawnQuoteAt)Object.assign(st,cleared);
     if(i===undefined){i=LIVE_STOCKS.length;LIVE_BY_CODE[code]=i;LIVE_STOCKS.push(Object.assign({},st))}
     else{
       var old=LIVE_STOCKS[i];
       if(withdrawnAt&&withdrawnAt>=Math.max(old.quoteAt||0,old.withdrawnQuoteAt||0)){
-        Object.assign(old,{price:null,pct:null,quoteAt:null,quoteSource:null,measurement:null,
+        Object.assign(old,{...cleared,price:null,pct:null,quoteAt:null,quoteSource:null,
           withdrawnQuoteAt:withdrawnAt,canNotify:false,canTrade:false});
       }
-      if(dispute&&nativeMarket.quarantineDisplayQuote(old,dispute))old.measurement=null;
+      if(dispute&&nativeMarket.quarantineDisplayQuote(old,dispute))Object.assign(old,cleared);
       if(old.withdrawnQuoteAt&&(!st.quoteAt||st.quoteAt<=old.withdrawnQuoteAt)){
         if(evidence)evidence[i]={...st,price:null,pct:null,quoteAt:null,quoteSource:null,canNotify:false,canTrade:false};
         return i;
@@ -2884,7 +2888,7 @@ window.TIANSHU_CLUES = [
         var conflict={code:code,quoteAt:st.quoteAt,status:"conflict"};
         nativeMarket.quarantineDisplayQuote(old,conflict);
         nativeMarket.quarantineDisplayQuote(st,conflict);
-        old.measurement=null;canUpdate=false;
+        Object.assign(old,cleared);Object.assign(st,cleared);canUpdate=false;
       }
       if((old.quoteConflict||old.withdrawnQuoteAt)&&canUpdate){
         var receipt=observation.code===code&&epoch(observation.quoteAt)===st.quoteAt?observation:raw;
@@ -2899,14 +2903,21 @@ window.TIANSHU_CLUES = [
       }
       if(canUpdate){
         delete old.withdrawnQuoteAt;
-        if(focus)Object.assign(old,measures);
-        Object.assign(old,{measurement:null,price:st.price,pct:st.pct,quoteAt:st.quoteAt,quoteSource:st.quoteSource,quoteConflict:false,quoteReview:null});
+        if(old.measurement?.focus)Object.assign(old,cleared);
+        if(focus){
+          Object.assign(old,measures);
+          // Search or detail may observe this tick before the home request.
+          // Keep the selected record, advancing only its display evidence.
+          if(old.pool!==poolName)old.raw={...old.raw,currentQuote:observation,quoteReview:null};
+        }else old.measurement=null;
+        Object.assign(old,{price:st.price,pct:st.pct,quoteAt:st.quoteAt,quoteSource:st.quoteSource,quoteConflict:false,quoteReview:null});
       }
       if(old.pool==="复盘索引"||poolName==="机会池重点股")old.pool=poolName;
       if(st.name===code&&old.name!==code)st.name=old.name;
       Object.keys(st).forEach(function(k){
         if(["raw","price","pct","quoteAt","quoteSource","quoteReview","quoteConflict","withdrawnQuoteAt"].includes(k))return;
-        if((old.quoteConflict||old.withdrawnQuoteAt)&&(k==="canTrade"||k==="canNotify"))return;
+        if((old.quoteConflict||old.withdrawnQuoteAt||old.measurement?.focus)&&
+           (k==="canTrade"||k==="canNotify"||Object.hasOwn(cleared,k)))return;
         if(old.pool!==poolName&&!["name","sector"].includes(k))return;
         if(st[k]!=null&&st[k]!=="未知"&&st[k]!==""&&!(Array.isArray(st[k])&&!st[k].length))old[k]=st[k];
       });

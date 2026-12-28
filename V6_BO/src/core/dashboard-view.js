@@ -441,6 +441,28 @@ function projectDashboardFocus(dashboard,state,now,session){
  });
  return {...dashboard,rows};
 }
+function candidatePrice(c,now,currentQuotes){
+   const observation=quoteObservationView(c,now);
+   // Keep the original row available for inspection, but do not count a
+   // withdrawn observation as an active watch. A risk veto alone is not a withdrawal.
+   const invalid=c.currentSourceConfirmed===false||observation.quoteStatus==='future'||
+     ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(observation.missingReason);
+   return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct)};
+}
+// Share the C03 veto and exact wire with owner-only current security reads.
+// Limit this lookup to a single already-published candidate.
+function detailFocusRow(state,display,code,now,session){
+ const pool=display.state?.candidatePool?.filter(row=>row?.code===code);
+ if(pool?.length!==1)return null;
+ const prices=currentCardQuotes(display.state,pool,now,session);
+ const dashboard={...display.meta,snapshotVersion:snapshotVersionFor(display.state),
+   observedAt:publishedAtFor(display.state,now),rows:[candidatePrice(pool[0],now,prices)]};
+ const card=projectDashboardFocus(dashboard,state,now,session).rows[0];
+ if(card.quoteReview?.status==='conflict')return {code,quoteAt:card.quoteReview.quoteAt,sourceConflict:true};
+ if(!card.currentQuote?.focus)return null;
+ const tick=state.lastPx.get(code);
+ return {...tick.display,...tick.wireQuote};
+}
 // Decorate only already-returned public research rows. Scan output, archives,
 // policy use, private cards and the complete market universe are untouched.
 function projectMarketCardQuotes(kind,value,state,now=Date.now()){
@@ -483,12 +505,9 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now,meta.measureSession);
  const rows=pool.map(c=>{
-   const observation=quoteObservationView(c,now);
-   // Keep the original row available for inspection, but do not count a
-   // withdrawn observation as an active watch. A risk veto alone is not a withdrawal.
-   const invalid=c.currentSourceConfirmed===false||observation.quoteStatus==='future'||
-     ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(observation.missingReason);
-   return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
+   const card=candidatePrice(c,now,currentQuotes);
+   const invalid=card.currentSourceConfirmed===false;
+   return {...card,score:number(c.score),
    ...quoteMeasureFields(c),
    // Retain the snapshot's own validated total valuation on the candidate.
    // currentQuotes may be newer and is not the source of this evidence.
@@ -532,4 +551,4 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    pushes,
    rows};
 }
-module.exports={dashboardView,projectMarketCardQuotes,projectDashboardFocus};
+module.exports={dashboardView,projectMarketCardQuotes,projectDashboardFocus,detailFocusRow};

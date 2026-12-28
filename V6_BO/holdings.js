@@ -674,6 +674,15 @@ module.exports = function createHoldings(dep) {
     const f=fundsObservationView(snap,at);
     return f.analysisEligible&&f.source===snap.fundsSource?f.analysisValue:null;
   }
+  // A concurrent publication can veto this observation, never supply a
+  // private mark. Keep a dated older estimate distinct from a live decision.
+  function supersededQuote(row){
+    const prior=S.lastPx?.get?.(row?.code);
+    if(!prior||!Number.isSafeInteger(row?.quoteAt))return false;
+    const action=require('./src/core/quote-publication-order').cacheAction(prior,row);
+    return action==='conflict'||action==='hold'&&
+      (prior.priceConflict||quoteUseEligibility(row,_nowDate().getTime()).canNotify);
+  }
   async function quotes(codes,gen) {
     const out = new Map();
     if (!codes.length) return out;
@@ -1038,7 +1047,10 @@ module.exports = function createHoldings(dep) {
   let _inflight = null;   // { gen, p, tok }
   let _gen = 0;
   async function compute(force) {
-    if (!force && _cache.data && Date.now() - _cache.t < 20000) return _cache.data;
+    if (!force && _cache.data && Date.now() - _cache.t < 20000) {
+      const marks=noticeBasis.get(_cache.data)?.quotes;
+      if(!marks||![...marks.values()].some(supersededQuote))return _cache.data;
+    }
     if (_inflight && _inflight.gen === _gen) return _inflight.p;   // 期间无写操作 → 可复用
     const g = _gen;
     // ⛔⛔ 2026-10-06 修（本轮角度：状态锁的获取与释放是否对称 —— **只能释放自己那把锁**）：
@@ -1139,11 +1151,11 @@ module.exports = function createHoldings(dep) {
   const noticeBasis = new WeakMap();
   function currentBasis(result,x,type,at) {
     const basis=noticeBasis.get(result),snap=basis?.quotes.get(x.code);
-    if(!basis||basis.gen!==_gen||!snap||snap.code!==x.code||x.valuationOnly||
+    if(!basis||basis.gen!==_gen||!snap||snap.code!==x.code||x.valuationOnly||supersededQuote(snap)||
        !quoteUseEligibility(snap,at).canNotify)return false;
     if(type!=='加仓')return true;
     return basis.complete&&originalFunds(snap,at)!==null&&
-      result.items.every(i=>quoteUseEligibility(basis.quotes.get(i.code),at).canNotify);
+      result.items.every(i=>!supersededQuote(basis.quotes.get(i.code))&&quoteUseEligibility(basis.quotes.get(i.code),at).canNotify);
   }
   function mayRearm(result,x,type,at) {
     if(!currentBasis(result,x,type,at)||x.suspended||!Number.isFinite(x.floatPct))return false;
@@ -1202,14 +1214,15 @@ module.exports = function createHoldings(dep) {
     const codes = items.map(h => h.code);
     const q = await quotes(codes,gen);
     if(gen!==_gen)return pendingDeclaration();
-    // 先按市值粗算总仓位，用于加仓建议的仓位约束
-    let preMarket = 0;
-    for (const h of items) preMarket += num((q.get(h.code) || {}).price) * num(h.shares);
-
     // 逐股取 K 线（5日线是减仓/加仓判断的关键依据），优先走缓存
     const rowMap = new Map();
     for (const h of items) rowMap.set(h.code, await klineOf(h.code));
     if(gen!==_gen)return pendingDeclaration();
+    for(const [code,row] of q)if(supersededQuote(row))q.delete(code);
+    // 先按市值粗算总仓位，用于加仓建议的仓位约束
+    let preMarket = 0;
+    for (const h of items) preMarket += num((q.get(h.code) || {}).price) * num(h.shares);
+
     const currentNews = readNewsContext();
     const confirmedContext=readConfirmedPositionContext();
     // Recheck the complete set after asynchronous K-line reads. Missing/stale
