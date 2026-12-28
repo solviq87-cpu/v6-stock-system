@@ -44,6 +44,8 @@ check('私密分支只向私密机器人发送',/feishuSendPrivate\(text, \{\.\.
  /beforeSend:_newsBeforeSend\|\|undefined\}\)\.then\(r =>/.test(priv)&&
  /id:channel\.id/.test(privateQueue)&&/job\.id !== current\.id/.test(privateQueue)&&
  /feishuProbeSend\(job\.id,\s*job\.secret,\s*job\.text\)/.test(privateQueue)&&
+ /if\(live\)pending=feishuProbeSend\(job\.id,job\.secret,job\.text,undefined,beforeRequest\)/.test(privateQueue)&&
+ /revision!==job\.channelRevision\|\|!usable\(Date\.now\(\)\)/.test(privateQueue)&&
  !/\b(?:feishuSend|feishuId|sendMail|mailSend)\s*\(/.test(privateQueue));
 check('私密队列共享限流始终绑定捕获的私密机器人',
  /scheduleAttempt:\(job,attempt\)=>feishuTransportScheduler\.schedule\(\{key:job\.id,\.\.\.attempt\}\)/.test(privateQueue));

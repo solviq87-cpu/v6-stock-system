@@ -13124,10 +13124,10 @@ function privReady() {
   return feishuSecReady();
 }
 
-function feishuProbeSend(id, secret, text, _https) {
+function feishuProbeSend(id, secret, text, _https, beforeRequest) {
   const current=feishuChannel('private');
   if(!id || id!==current.id || secret!==current.secret || !text)
-    return Promise.resolve({ok:false,status:'rejected',msg:'私密收件人未核验，未发送'});
+    return Promise.resolve({ok:false,status:'rejected',notSent:true,msg:'私密收件人未核验，未发送'});
   return new Promise(resolve => {
     let settled = false, req, response, deadline;
     const done = r => { if (!settled) { settled = true; clearTimeout(deadline); resolve(r); } };
@@ -13139,7 +13139,7 @@ function feishuProbeSend(id, secret, text, _https) {
     };
     let mod;
     try { mod = _https || require('https'); }
-    catch (e) { return done({ ok: false, msg: '无法发起网络请求' }); }
+    catch (e) { return done({ ok: false, notSent:true, msg: '无法发起网络请求' }); }
     const payload = { msg_type: 'text', content: { text: stripHtmlTags(text) } };
     if (secret) {
       try {
@@ -13147,12 +13147,19 @@ function feishuProbeSend(id, secret, text, _https) {
         payload.timestamp = String(ts);
         // Feishu signs an empty message with timestamp + newline + secret as the HMAC key.
         payload.sign = crypto.createHmac('sha256', ts + '\n' + secret).update('').digest('base64');
-      } catch (e) { return done({ ok: false, msg: '签名密钥异常' }); }
+      } catch (e) { return done({ ok: false, notSent:true, msg: '签名密钥异常' }); }
     }
     const buf = Buffer.from(JSON.stringify(payload), 'utf8');
     try {
       // Same original 8s budget, now including DNS/connect and a dribbling response.
       deadline=setTimeout(()=>stop('飞书请求超过8秒完整期限'),8000);
+      // No network activity before the final synchronous eligibility check.
+      // The channel read and payload preparation can outlive a frozen quote.
+      if(beforeRequest!==undefined){
+        let allowed=false;
+        try{allowed=beforeRequest(current.revision)===true;}catch{}
+        if(!allowed)return done({ok:false,status:'rejected',notSent:true,msg:'私密通道或原始推荐证据失效，未发送'});
+      }
       req = mod.request({
         hostname: 'open.feishu.cn', path: '/open-apis/bot/v2/hook/' + id, method: 'POST', timeout: 8000,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': buf.length }
@@ -13259,30 +13266,37 @@ const _fsPrivateQueue = FSQ.createQueue(
     if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
       currentAuthority.revision!==job.authority.revision)
       return cb(false,'发送权限或配置版本已变化，排队消息未发送');
-    if (job.options.recommendationRows && !job.options.forceHistoricalObservation) {
-      const checkedAt=Date.now();
+    const live=job.options.recommendationRows&&!job.options.forceHistoricalObservation;
+    const checkedAt=Date.now();
+    const usable=at=>at>=checkedAt&&!job.options.recommendationRows.some(row=>
+      (row.validUntil!=null&&row.validUntil<=at)||(row.expiresAt!=null&&row.expiresAt<=at)||
+      !require('./src/core/quote-observation-view').quoteUseEligibility(row,at).canNotify||
+      require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,at));
+    if (live) {
       const checked = prepareRecommendationDelivery(job.text, job.options,checkedAt);
       if (!checked.canRecommend) return cb(false, checked.reason==='CURRENT_PRICE_CHANGED'
         ? '排队期间价格已变化，等待重新核实，未发送' : '排队期间推荐证据失效，未发送');
-      // Subscription, channel and news checks can consume the last ms of
-      // freshness. Do not restart the clock from a later delivery attempt.
-      const at=Date.now();
-      if(at<checkedAt||at>checkedAt&&job.options.recommendationRows.some(row=>
-         (row.validUntil!=null&&row.validUntil<=at)||(row.expiresAt!=null&&row.expiresAt<=at)||
-         !require('./src/core/quote-observation-view').quoteUseEligibility(row,at).canNotify||
-         require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,at)))
-        return cb(false,'排队期间推荐证据失效，未发送');
+      if(!usable(Date.now()))return cb(false,'排队期间推荐证据失效，未发送');
     }
     if(!job.archiveAdmission?.transportStarting())return cb(false,'通知档案不可用，该条未发送');
-    const attempt=job.deliveryAudit?.attempt();
-    let pending;
-    try{pending=feishuProbeSend(job.id,job.secret,job.text);}
-    catch(error){job.deliveryAudit?.receipt(attempt,'unknown');throw error;}
+    let attempt,pending;
+    const recordAttempt=()=>{if(attempt===undefined)attempt=job.deliveryAudit?.attempt();};
+    const beforeRequest=revision=>{
+      if(revision!==job.channelRevision||!usable(Date.now()))return false;
+      recordAttempt();
+      return true;
+    };
+    try{
+      if(live)pending=feishuProbeSend(job.id,job.secret,job.text,undefined,beforeRequest);
+      else{recordAttempt();pending=feishuProbeSend(job.id,job.secret,job.text);}
+    }catch(error){recordAttempt();job.deliveryAudit?.receipt(attempt,'unknown');throw error;}
     return pending.then(r=>{
+      if(r?.notSent===true&&r.ok===false&&attempt===undefined)return cb(false,r.msg);
+      recordAttempt();
       const saved=job.archiveAdmission.attemptResult(r.ok,r.msg);
       job.deliveryAudit?.receipt(attempt,saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
       cb(saved.ok,saved.msg);
-    },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
+    },()=>{recordAttempt();job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
   { minGap: 1200, maxQ: 200, retry: 0, criticalPendingSlots:16,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),

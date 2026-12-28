@@ -289,3 +289,38 @@ test('a shorter same-tick expiry is retained at dispatch, without borrowing a ne
   else assert.equal(f.sent.length,1);
  }
 });
+
+test('a private adapter reread must not start a request for an expired quote or relabel local refusal as a gateway attempt',async()=>{
+ for(const change of ['late','expiry','channel','recipient','unchanged']){
+  const f=fixture(),c=f.c,original=c.feishuChannel,receipts=[];
+  let reserved=false,reads=0,requests=0;
+  c.PUSH_LOG=Object.assign([],{archiveOriginal(rows){
+   receipts.push(...structuredClone(rows));
+   if(rows[0].extra.deliveryReservation.phase==='reserved')reserved=true;
+   return true;
+  }});
+  c.feishuChannel=kind=>{
+   const channel=original(kind);
+   if(!reserved||++reads!==2)return channel;
+   if(change==='late')f.now+=14001;
+   if(change==='expiry')f.now+=100;
+   if(change==='recipient')return {...channel,id:'isolated-replacement'};
+   return change==='channel'?{...channel,revision:channel.revision+1}:channel;
+  };
+  const sink={request(){requests++;throw Error('in-memory adapter');}};
+  const load=c.require;
+  Object.assign(c,{Buffer,setTimeout:()=>0,clearTimeout(){},
+   require:name=>name==='https'||name==='node:https'?sink:load(name)});
+  vm.runInContext(fn('feishuProbeSend'),c);
+  const row=f.row(change==='expiry'?{sourceReceipt:{quality:{expiresAt:NOW+100}}}:{});
+  assert.ok(f.push(f.options('current',{},[row])));
+  await f.dispatch();none(f);
+  const receipt=realRequire('./src/server/feishu-archive-admission').readArchivedFeishuAdmission(receipts,
+    receipts[0].extra.deliveryReservation.eventId);
+  assert.equal(receipt.ok,true);
+  assert.equal(receipt.receiverConfirmed,false);
+  assert.equal(receipt.canRetry,false);
+  assert.equal(requests,Number(change==='unchanged'),change);
+  if(change!=='unchanged'){assert.equal(receipt.gatewayStatus,null,change);early(f);}
+ }
+});

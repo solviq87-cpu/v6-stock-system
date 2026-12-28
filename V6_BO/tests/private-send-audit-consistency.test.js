@@ -42,6 +42,8 @@ test('audit metadata adaptation still detects wrong private routing, missing rol
  const name='_test_priv_no_leak.js',src=fs.readFileSync(path.join(root,'server.js'),'utf8');fs.copyFileSync(path.join(root,name),path.join(temp,name));
  for(const [before,after,check]of [
   ['feishuProbeSend(job.id,job.secret,job.text)','feishuProbeSend(feishuId(),job.secret,job.text)','私密分支只向私密机器人发送'],
+  ['if(live)pending=feishuProbeSend(job.id,job.secret,job.text,undefined,beforeRequest)','if(live)pending=feishuProbeSend(job.id,job.secret,job.text)','私密分支只向私密机器人发送'],
+  ['revision!==job.channelRevision||!usable(Date.now())','revision!==job.channelRevision','私密分支只向私密机器人发送'],
   ["if (deliveryAudit?.attemptCount===0)",'if (true)','仅未派发的本地拒绝回滚额度'],
   ["note:'私密发送失败，未重发'","note:_release('私密通道拒收')",'仅未派发的本地拒绝回滚额度'],
   ["note:'私密发送失败，未重发'","note:feishuSend(text)",'私密分支没有公共飞书发送']
