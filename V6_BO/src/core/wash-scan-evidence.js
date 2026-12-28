@@ -1,9 +1,8 @@
 'use strict';
 const {createHash}=require('node:crypto');
 const {matchesDeclaredSecurity}=require('../strategy/repair-evidence-identity');
-const {negativeQuoteDeclaration,quoteScreenMeasures}=require('./quote-observation-view');
+const {watchQuoteBatch}=require('./quote-batch-watch');
 
-const scalar=(x)=>typeof x==='string'||typeof x==='number'||typeof x==='boolean'?x:null;
 const validAt=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
 const dayOf=t=>new Date(t+28800000).toISOString().slice(0,10);
 const sameDay=(d,day)=>d==null||typeof d==='string'&&[day,day.replaceAll('-','')].includes(d);
@@ -20,29 +19,18 @@ function contrary(row,code,at){
   clocks.some(k=>v[k]!=null&&(!validAt(v[k])||v[k]>at))));
 }
 const inBoard=(code,board)=>board==='main'?/^(00|60)/.test(code):board==='gem'?/^30/.test(code):/^(00|60|30)/.test(code);
-const quoteKeys=['code','name','symbol','price','quoteAt','receivedAt','quoteSource','priceBasis','tradeDate',
- 'suspended','halt','tradable','baseAnalysisAllowed','quoteFreshness','quoteMode','quoteMissingReason','quoteStatus',
- 'canTrade','canNotify','sector','sectorName','riskWarning','isST','quoteConflict','quoteSourceConflict','stale','delayed'];
-function stockKey(row,at){
- if(!row||typeof row!=='object')return null;
- const {pct,turnover,amount,floatCap}=quoteScreenMeasures(row);
- return JSON.stringify([quoteKeys.map(k=>scalar(row[k])),pct,turnover,amount,floatCap,contrary(row,row.code,at),
-   negativeQuoteDeclaration(row,{expiredInstant:true})]);
-}
 // Use the received securities once. Duplicate originals make one symbol
 // disputed, never two preselection slots or two weights in market breadth.
 function readWashBatch(batch,board,at){
- const rows=new Map(),sourceKeys=[],disputed=new Set();
+ const rows=new Map(),current=watchQuoteBatch(batch),disputed=new Set();
  let invalidIdentifiers=0,duplicateRows=0;
  for(const row of batch){
-  sourceKeys.push(stockKey(row,at));
   const code=row?.code;
   if(typeof code!=='string'||!/^\d{6}$/.test(code)){invalidIdentifiers++;continue;}
   if(rows.has(code)){duplicateRows++;disputed.add(code);rows.set(code,null);}
   else rows.set(code,row);
  }
  const missing=new Set([...disputed].filter(c=>inBoard(c,board)));
- const current=()=>batch.length===sourceKeys.length&&batch.every((s,i)=>stockKey(s,at)===sourceKeys[i]);
  return {current,missing,stocks:[...rows.values()].filter(Boolean),inBoard:code=>inBoard(code,board),
    counts:{receivedRows:batch.length,invalidIdentifiers,duplicateRows,ambiguousSymbols:disputed.size,
      uniqueSymbols:rows.size,boardSymbols:[...rows.keys()].filter(c=>inBoard(c,board)).length}};

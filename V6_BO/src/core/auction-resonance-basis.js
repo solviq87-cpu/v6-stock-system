@@ -2,7 +2,10 @@
 // The legacy auction snapshot is NOT an original provider quote; its day is
 // calculated at receipt/capture time. Never fabricate quoteAt or "live" status.
 // Keep this projection independent of data fetching, sending and learning.
-const {retainableQuote,quoteMeasureFields,negativeQuoteDeclaration}=require('./quote-observation-view');
+const {candidateRiskVeto}=require('./candidate-entry-receipt');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {watchQuoteBatch}=require('./quote-batch-watch');
+const {retainableQuote,quoteMeasureFields,quoteConstraints,quoteConstraintsBlock,nestedScreeningVeto,negativeQuoteDeclaration}=require('./quote-observation-view');
 const {validResearchContext,sameResearchBatch}=require('./market-research-context');
 const DAY=/^\d{8}$/;
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
@@ -96,6 +99,8 @@ function auctionScreenRows(auction,basis,now){
     row.auctionEvidenceKind==='provider-opening-field-before-continuous'||
     auction.coverageScope==='same-session-provider-opening-fields');
   if(!sourceOK||rows.has(code)||!validResearchContext(row,isoDay(day),at)||
+     quoteConstraintsBlock(quoteConstraints(row),now)||
+     bound&&quoteConstraintsBlock(quoteConstraints(row.fourteenAuctionEvidence),now)||
      !sameResearchBatch(auction,row)||row.score!=null&&!Number.isFinite(row.score)||
      row.auctionPct!=null&&!Number.isFinite(row.auctionPct)||
      row.auctionAmount!=null&&(!Number.isFinite(row.auctionAmount)||row.auctionAmount<0)||
@@ -105,19 +110,15 @@ function auctionScreenRows(auction,basis,now){
  }
  return {rows,disputed};
 }
+function auctionStockAllowed(row,now,publishedAt,baseResearch){
+ const limits=quoteConstraints(row);
+ return !candidateRiskVeto(row)&&!marketEvidenceAdverse(row)&&!negativeQuoteDeclaration(row,{expiredInstant:baseResearch})&&
+  !nestedScreeningVeto(row)&&!quoteConstraintsBlock(limits,now)&&!(limits.quoteAvailableAt>(publishedAt??now));
+}
 // Recheck the originals at the two publication boundaries, never inside
 // the per-security score loop. In-place mutations do not change S.stocks.
-function bindAuctionInputs(auction,stocks){
- const key=()=>require('node:crypto').createHash('sha256').update(JSON.stringify([
-  auction?.date,auction?.time,auction?.phase,auction?.signalObservedAt,auction?.publishedAt,
-  auction?.coverageScope,auction?.strong,auction?.ztProbMap,negativeQuoteDeclaration(auction),
-  auction?.quality,auction?.feed,auction?.batchId,auction?.status,
-  Array.isArray(stocks)?stocks.map(s=>s&&[s.code,s.name,s.price,s.pct,s.floatCap,s.floatCapStatus,s.floatCapConflict,
-    s.floatCapUnit,s.quoteAt,s.receivedAt,s.quoteSource,s.priceBasis,s.sector,s.tradeDate,s.suspended,s.halt,s.canTrade,
-    s.canNotify,s.symbol,s.quality,s.feed,s.fieldIssues,negativeQuoteDeclaration(s)]):[]
- ])).digest('hex');
- const initial=key();
- return ()=>initial===key();
+function bindAuctionInputs(auction,stocks,sectors,limits,roles){
+ return watchQuoteBatch([auction,stocks,sectors,limits,roles]);
 }
 // Older writers labelled the pool when enrichment completed. Keep that
 // label for audit. Recover observation time only from the immutable original
@@ -134,4 +135,4 @@ function restoredAuctionClock(archive,now=Date.now()){
     !a.strong.every(row=>finalOpeningEvidence(row,a.date,observed)))return a;
  return {...a,time:new Date(observed+28800000).toISOString().slice(11,19),legacyTime:a.time,publishedAt:saved};
 }
-module.exports={auctionScreenRows,bindAuctionInputs,auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};
+module.exports={auctionStockAllowed,auctionScreenRows,bindAuctionInputs,auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};

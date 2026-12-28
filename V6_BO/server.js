@@ -4779,7 +4779,8 @@ function marketSweepFocus(day,roster,now){
     if(cache?.batch!==S.stocks||cache?.batchAt!==S.stocksAt||cache?.batchVersion!==S.stocksVersion||
        data?.stockSnapshotAt!==S.stocksAt||data?.stockSnapshotVersion!==S.stocksVersion||
        data.board!=='all'||data.error||data.locked||data.isSnapshot||data.marketFrozen||data.snapshotRetained||
-       !Array.isArray(data.items))continue;
+       !Array.isArray(data.items)||cache.ts>now||cache.validUntil<now||
+       cache.inputsCurrent&&!cache.inputsCurrent()||cache.currentInputs&&!cache.currentInputs(now))continue;
     for(const row of data.items.slice(0,50)){
       if(focus.size>=220)return result;
       if(roster.codes.has(row?.code)&&!focus.has(row.code)){
@@ -16289,7 +16290,7 @@ async function auctionResonanceScan(opts = {}) {
   const auction=S.auction,sectors=S.sectors,auctionDay=auction?.date,phase=auction?.phase,entries=auction?.strong;
   const limitPool=S.ztPool,roles=S.ztBySector,roleDay=S.ztDay;
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./src/core/quote-observation-view');
+  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteConstraints}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&marketWindow.continuousTradingWindowHint&&isTradingTime();
   let validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,archiveUntil=Infinity;
@@ -16311,10 +16312,12 @@ async function auctionResonanceScan(opts = {}) {
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
+    const {auctionScreenRows,bindAuctionInputs,auctionStockAllowed}=require('./src/core/auction-resonance-basis');
     const inputs=Array.isArray(sourceBatch)?sourceBatch:[];
     const researchInputs=baseResearch?require('./src/core/candidate-scan-coverage').quantUniverse(inputs,now,{publicationAt:sourceAt,baseResearch}).stocks:inputs;
     const stocks = researchInputs.filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
+      if(!auctionStockAllowed(s,now,sourceAt,baseResearch))return false;
       if (board === 'main') return A.isMainBoard(s.code);
       if (board === 'gem') return A.isGEM(s.code);
       return A.isMainOrGEM(s.code);
@@ -16333,9 +16336,8 @@ async function auctionResonanceScan(opts = {}) {
       calendarDay:require('./src/core/news-china-clock').newsChinaClock(now).dayKey,
       expectedDay:quoteDayOf(now),stockSnapshotDay:sourceAt?quoteDayOf(sourceAt):''
     });
-    const {auctionScreenRows,bindAuctionInputs}=require('./src/core/auction-resonance-basis');
     const {rows:aucMap,disputed}=auctionScreenRows(auction,auctionEvidence,now);
-    const inputsCurrent=bindAuctionInputs(auction,sourceBatch);
+    const inputsCurrent=bindAuctionInputs(auction,sourceBatch,sectors,limitPool,roles);
     const roleOf = buildZTRoleMap();
 
     const candidates = [];
@@ -16364,14 +16366,20 @@ async function auctionResonanceScan(opts = {}) {
       now-stock.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS;
     // A cached zero still depends on the screened quotes. Its deadline
     // must follow those inputs even when the candidate loop is empty.
-    if(baseResearch&&!candidates.length)for(const stock of stocks)
-      validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
-    for(const {stock} of candidates){
-      if(baseResearch){
-        validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
-        archiveUntil=Math.min(archiveUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
-      }else if(recent(stock))validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+    for(const stock of stocks){
+      const deadline=quoteConstraints(stock).validUntil??Infinity;
+      validUntil=Math.min(validUntil,deadline);
+      if(baseResearch)validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+      else if(recent(stock))validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
     }
+    if(aucMap.size){
+      validUntil=Math.min(validUntil,quoteConstraints(auction).validUntil??Infinity);
+      for(const entry of aucMap.values())for(const row of [entry,entry.fourteenAuctionEvidence]){
+        if(row)validUntil=Math.min(validUntil,quoteConstraints(row).validUntil??Infinity);
+      }
+    }
+    if(baseResearch)for(const {stock} of candidates)
+      archiveUntil=Math.min(archiveUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
     if(!batchCurrent())return awaitingBatch();
     const scored = candidates.map(({ stock, auc, sector }) => {
       const code = stock.code, name = stock.name;
@@ -16860,28 +16868,10 @@ function rankedPoolSectors(rows) {
 // Reconfirm the receipts that earned the full candidate count, including
 // hits beyond the display limit. A row can be withdrawn in place while
 // history is being read without changing the containing array reference.
-function bindMomentumInputs(batch,candidates,baseResearch,sourceAt){
-  if(!candidates.length)return null;
-  const {quoteScreenMeasures,nativeSpeedEvidence,baseProviderQuoteEvidence,baseQuoteEligibility}=require('./src/core/quote-observation-view');
-  const expected=new Map(candidates.map(({stock,speedObservation})=>[stock.code,{
-    name:stock.name,pct:stock.pct,turnover:stock.turnover,amount:stock.amount,floatCap:stock.floatCap,
-    speed:speedObservation.value,priceId:speedObservation.priceRecordId,fieldId:speedObservation.recordId
-  }]));
-  return at=>{
-    const seen=new Set();
-    for(const row of batch){
-      const prior=expected.get(row?.code);
-      if(!prior)continue;
-      const fields=quoteScreenMeasures(row);
-      if(seen.has(row.code)||row.name!==prior.name||fields.pct!==prior.pct||fields.turnover!==prior.turnover||
-         fields.amount!==prior.amount||fields.floatCap!==prior.floatCap||
-         baseResearch&&!baseQuoteEligibility(row,at).screeningEligible)return false;
-      const current=baseResearch?baseProviderQuoteEvidence(row,'speed',at,sourceAt):nativeSpeedEvidence(row,at,sourceAt);
-      if(!current||current.value!==prior.speed||current.priceRecordId!==prior.priceId||current.recordId!==prior.fieldId)return false;
-      seen.add(row.code);
-    }
-    return seen.size===expected.size;
-  };
+function bindMomentumInputs(batch,state){
+  const {candidatePool,sectors,ztPool,ztBySector}=state;
+  const same=require('./src/core/quote-batch-watch').watchQuoteBatch([batch,candidatePool,sectors,ztPool,ztBySector]);
+  return ()=>state.candidatePool===candidatePool&&state.sectors===sectors&&state.ztPool===ztPool&&state.ztBySector===ztBySector&&same();
 }
 const _intradayStrongCache = new Map();
 async function intradayStrongScan(opts = {}) {
@@ -16892,7 +16882,7 @@ async function intradayStrongScan(opts = {}) {
   const session=marketDisplaySession(now);
   const internal=opts.internal===true&&session.trading===true;
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {quoteScreenMeasures,mainFlowAtTick,observedPercentOnly,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,mainFlowAtTick,observedPercentOnly,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&session.trading&&marketWindow.continuousTradingWindowHint;
   const cacheKey = board + ':' + max;
@@ -16915,6 +16905,7 @@ async function intradayStrongScan(opts = {}) {
      (!cache.currentInputs||cache.currentInputs(now)))return cache.data;
   cache.busy=true;
   try {
+    const currentInputs=bindMomentumInputs(sourceBatch,S);
     let inputs=sourceBatch||[],validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,rejected=0,momentumScope=null;
     if(session.trading){
       const {quantUniverse}=require('./src/core/candidate-scan-coverage');
@@ -16929,7 +16920,7 @@ async function intradayStrongScan(opts = {}) {
         listedWithoutSource:listing?.missing.length??null,outsideListing:listing?.outside.length??null,outsideRows:listing?outsideRows:null,
         receivedRows:universe.counts.receivedRows,invalidQuote:rejected,eligibleQuotes:inputs.length,
         missingInputs:null,fullMarketCertified:false,zeroHitsVerified:false};
-      for(const row of inputs)validUntil=Math.min(validUntil,row.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
+      for(const row of inputs)validUntil=Math.min(validUntil,quoteConstraints(row).validUntil??Infinity,row.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
     }
     const batchCurrent=()=>{
       if(opts.requestCurrent && !opts.requestCurrent())return false;
@@ -16938,7 +16929,8 @@ async function intradayStrongScan(opts = {}) {
         (rosterForBatch()?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
     };
     const policyName=require('./src/server/exchange-roster').policyNames(roster,sourceAt);
-    const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!A.isJunkName(policyName(s)));
+    const {candidateRiskVeto}=require('./src/core/candidate-entry-receipt');
+    const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!candidateRiskVeto(s)&&!A.isJunkName(policyName(s)));
     if (!stocks.length) {
       return { asOf:now, board, ...(session.trading?{count:null,total:null,invalidQuote:rejected,momentumScope,stockSnapshotAt:sourceAt??null}:{}),status: 'unavailable', completeForScope:false, items: [], note: '行情未就绪' };
     }
@@ -16955,8 +16947,11 @@ async function intradayStrongScan(opts = {}) {
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       inScope++;
       const {pct,turnover,amount,floatCap}=quoteScreenMeasures(s);
-      const speedObservation = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now) :
+      const speedLimits=s.speedEvidence&&quoteConstraints({...s.speedEvidence,quoteSource:'eastmoney'});
+      const rejectedSpeed=speedLimits&&(quoteConstraintsBlock(speedLimits,now)||speedLimits.quoteAvailableAt>(sourceAt??now));
+      const speedObservation = rejectedSpeed?null:!session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now) :
         baseResearch ? baseProviderQuoteEvidence(s,'speed',now,sourceAt) : nativeSpeedEvidence(s,now,sourceAt);
+      if(speedObservation&&speedLimits?.validUntil!=null)validUntil=Math.min(validUntil,speedLimits.validUntil);
       const speed = speedObservation?.value ?? null;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
@@ -16980,7 +16975,6 @@ async function intradayStrongScan(opts = {}) {
       candidates.push({stock:s,speedObservation});
     }
 
-    const currentInputs=session.trading?bindMomentumInputs(sourceBatch,candidates,baseResearch,sourceAt):null;
     if(momentumScope)Object.assign(momentumScope,{missingInputs,excludedBy,
       ...(baseResearch?{validUntil,pendingInputs}:{}),
       policyExcluded:inputs.length-stocks.length,outsideBoard:stocks.length-inScope,
@@ -18308,7 +18302,7 @@ async function washTrendScan(opts = {}) {
       if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
         S.nextplan.plan.repairResearch, missing.signals, {now});
       flushRepairChanges(missing.changes);
-      cache.sectorsCurrent=null;cache.inputsCurrent=null;
+      cache.sectorsCurrent=null;cache.inputsCurrent=preserveFrozen?null:batch.current;
       cache.ts = now;
       cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, status:'unavailable', completeForScope:false, items: [], day, frozen: afterClose, board}),
         repairSignals: missing.signals, repairChanges: missing.changes,
@@ -18334,12 +18328,14 @@ async function washTrendScan(opts = {}) {
     if(continuous)validUntil=require('./src/core/market-snapshot-quote-time').continuousDeadline(now);
     for(const s of stocks){
       measures.set(s,quoteScreenMeasures(s));
-      if(wash.contrary(s,s.code,sourceAt??now)||continuous&&(!baseQuoteEligibility(s,now).eligible||s.receivedAt>sourceAt))stale.add(s.code);
-      else if(continuous)validUntil=Math.min(validUntil,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+      const eligibility=continuous?baseQuoteEligibility(s,now,sourceAt??now):null;
+      if(wash.contrary(s,s.code,sourceAt??now)||continuous&&!eligibility.screeningEligible)stale.add(s.code);
+      else if(continuous)validUntil=Math.min(validUntil,eligibility.validUntil??Infinity,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);
     }
+    const {candidateRiskVeto}=require('./src/core/candidate-entry-receipt');
     const screenReady=s=>{
       const m=measures.get(s);
-      if(m&&!stale.has(s.code)&&[m.pct,m.turnover,m.amount].every(Number.isFinite))return true;
+      if(m&&!stale.has(s.code)&&[m.pct,m.turnover,m.amount].every(Number.isFinite))return !candidateRiskVeto(s);
       missing(s,'quote');return false;
     };
     const mktAvgPct = stocks.length&&!stale.size&&!batch.counts.ambiguousSymbols&&!batch.counts.invalidIdentifiers&&
@@ -18470,7 +18466,7 @@ async function washTrendScan(opts = {}) {
         const evaluatedAt = Date.now();
         const riskFacts = [];
         if (negativeNews) riskFacts.push({id: 'original-news-risk', triggered: true, knownAt: evaluatedAt, description: '原新闻风险门禁已触发'});
-        if (s.suspended === true || A.isJunkName(s.name)) riskFacts.push({id: 'security-status', triggered: true, knownAt: evaluatedAt, description: '停牌或原证券风险排除条件已触发'});
+        if (candidateRiskVeto(s) || A.isJunkName(s.name)) riskFacts.push({id: 'security-status', triggered: true, knownAt: evaluatedAt, description: '停牌或原证券风险排除条件已触发'});
         const readMeta=typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null;
         const historyOK=wash.originalHistory(s.code,rows,readMeta,evaluatedAt);
         const input = repairHistoryInput(s,rows,readMeta,evaluatedAt,priorRepairByCode.get(s.code)||null,riskFacts);
@@ -19029,12 +19025,18 @@ function decisionCenterInput(includePrivate=false) {
       ...(history.validUntil!=null?{validUntil:history.validUntil}:{})};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
+  const cachedAuction=_auctionResonanceCache.get('all');
+  const auction=cachedAuction?.data&&cachedAuction.batch===S.stocks&&cachedAuction.batchAt===S.stocksAt&&
+    cachedAuction.batchVersion===S.stocksVersion&&cachedAuction.auction===S.auction&&
+    cachedAuction.sectors===S.sectors&&cachedAuction.limitPool===S.ztPool&&cachedAuction.roles===S.ztBySector&&
+    cachedAuction.roleDay===S.ztDay&&now>=cachedAuction.ts&&now<=cachedAuction.validUntil&&
+    now-cachedAuction.ts<AUCTION_RESONANCE_CACHE_MS&&cachedAuction.inputsCurrent?.()?cachedAuction.data:null;
   return {...state,decisionRuleFingerprint:SIGNAL_RULE_SOURCE_HASH,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
     decisionApprovedRanking:includePrivate?approvedFactorCache().read({day:aShareCalendarDate(now)}):null,
     crossChecksByCode:Object.fromEntries(decisionCrossChecks),
     decisionAccountEvidence:includePrivate&&state.paper?.pool&&Number.isSafeInteger(state.now)?
       {source:'原模拟账户服务端快照',sourceAt:state.now,kind:'server-account-snapshot'}:null,
-    decisionPools:{auction:_auctionResonanceCache.get('all')?.data||state.closeSession?.cards?.auction||null}};
+    decisionPools:{auction:auction||state.closeSession?.cards?.auction||null}};
 }
 async function decisionCenterFor(includePrivate=false) {
   const input=decisionCenterInput(includePrivate);
