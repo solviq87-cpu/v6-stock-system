@@ -1034,6 +1034,39 @@
             "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
             "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
           ]
+        },
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+          "验证对象": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+          "实测": "原程序隔离登录，桌面和触摸视口按原定时器回读。基础行情先到时命中数由 0 改为未知，后到同批回执区分样本未入选和有入选。指数无效时独立按原个股回执更新，收到确切的同批冻结回执撤下旧股，跨日不能认领旧报价。五组 58 条、另两宽各 5 个状态都通过。初版错误隐藏原报价行造成 8 例失败，保留原始行后关联 104/104，含原报价、十四条件与持仓。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/c03-boundary/readback.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/pending.cjs",
+            "docs/validation/fayo-1151-evidence/c03-boundary/test.sh",
+            "docs/validation/fayo-1151-evidence/c03-boundary/check.py",
+            "docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh",
+            "docs/validation/fayo-1151-evidence/c03-boundary/before.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/final.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/related.tap.gz",
+            "docs/validation/fayo-1151-evidence/c03-boundary/final.tap.gz",
+            "docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh",
+            "docs/validation/fayo-1151-evidence/c03-boundary/replay/readback.cjs",
+            "docs/validation/fayo-1151-evidence/c03-boundary/replay-release-roll.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/auto-red.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/freeze-red.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/held-red.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/late-red.jsonl",
+            "docs/validation/fayo-1151-evidence/c03-boundary/release.patch.gz"
+          ],
+          "仍缺条件": "同名册真实入选和有效空批原证据，七池逐项核日期、状态、分母、分页、去重及实机。",
+          "适用范围": "仅首页当前入选、可用时点与样本标签。行情、名册场景和日期为隔离控制，非实时源、移动真机及全量零命中验收。",
+          "复核": [
+            "FAYO_REPO=\"$PWD\" bash docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh fe1e0556 all",
+            "bash docs/validation/fayo-1151-evidence/c03-boundary/test.sh pending >/tmp/fe1e0556.jsonl && python3 docs/validation/fayo-1151-evidence/c03-boundary/check.py /tmp/fe1e0556.jsonl",
+            "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
+          ]
         }
       ]
     },
@@ -3720,6 +3753,39 @@
         }
       ]
     },
+    "REPORT07": {
+      "原验收标准": "完整业务流程实际运行",
+      "原条件定位": "最终报告14项",
+      "修复提交": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+      "验证对象": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+      "实测": "原程序隔离登录，桌面和触摸视口按原定时器回读。基础行情先到时命中数由 0 改为未知，后到同批回执区分样本未入选和有入选。指数无效时独立按原个股回执更新，收到确切的同批冻结回执撤下旧股，跨日不能认领旧报价。五组 58 条、另两宽各 5 个状态都通过。初版错误隐藏原报价行造成 8 例失败，保留原始行后关联 104/104，含原报价、十四条件与持仓。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/c03-boundary/readback.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/pending.cjs",
+        "docs/validation/fayo-1151-evidence/c03-boundary/test.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/check.py",
+        "docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/before.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/final.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/related.tap.gz",
+        "docs/validation/fayo-1151-evidence/c03-boundary/final.tap.gz",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay/readback.cjs",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay-release-roll.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/auto-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/freeze-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/held-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/late-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/release.patch.gz"
+      ],
+      "仍缺条件": "仍缺真实入选、后续风险、学习和同批后效，受控样本不计为实盘观察。",
+      "适用范围": "仅首页当前入选、可用时点与样本标签。行情、名册场景和日期为隔离控制，非实时源、移动真机及全量零命中验收。",
+      "复核": [
+        "FAYO_REPO=\"$PWD\" bash docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh fe1e0556 all",
+        "bash docs/validation/fayo-1151-evidence/c03-boundary/test.sh pending >/tmp/fe1e0556.jsonl && python3 docs/validation/fayo-1151-evidence/c03-boundary/check.py /tmp/fe1e0556.jsonl",
+        "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
+      ]
+    },
     "REPORT09": {
       "原验收标准": "安全、权限、风控和故障恢复",
       "原条件定位": "最终报告14项",
@@ -6090,6 +6156,39 @@
         "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13",
         "bash docs/validation/fayo-1151-evidence/fields/run.sh ui13_watch",
         "python3 docs/validation/fayo-1151-evidence/fields/ui13_archive.py \"$BROWSER_7B30_ZIP\""
+      ]
+    },
+    "STATE01": {
+      "原验收标准": "正常 · 全链路异常传播与恢复验证",
+      "原条件定位": "8种状态与恢复",
+      "修复提交": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+      "验证对象": "fe1e055675d42e5a51419be3e22d39a71a7c9f25",
+      "实测": "原程序隔离登录，桌面和触摸视口按原定时器回读。基础行情先到时命中数由 0 改为未知，后到同批回执区分样本未入选和有入选。指数无效时独立按原个股回执更新，收到确切的同批冻结回执撤下旧股，跨日不能认领旧报价。五组 58 条、另两宽各 5 个状态都通过。初版错误隐藏原报价行造成 8 例失败，保留原始行后关联 104/104，含原报价、十四条件与持仓。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/c03-boundary/readback.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/pending.cjs",
+        "docs/validation/fayo-1151-evidence/c03-boundary/test.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/check.py",
+        "docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/before.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/final.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/related.tap.gz",
+        "docs/validation/fayo-1151-evidence/c03-boundary/final.tap.gz",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay/readback.cjs",
+        "docs/validation/fayo-1151-evidence/c03-boundary/replay-release-roll.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/auto-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/freeze-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/held-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/late-red.jsonl",
+        "docs/validation/fayo-1151-evidence/c03-boundary/release.patch.gz"
+      ],
+      "仍缺条件": "其他必需链路的异常与恢复仍按各自原条件核验。",
+      "适用范围": "仅首页当前入选、可用时点与样本标签。行情、名册场景和日期为隔离控制，非实时源、移动真机及全量零命中验收。",
+      "复核": [
+        "FAYO_REPO=\"$PWD\" bash docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh fe1e0556 all",
+        "bash docs/validation/fayo-1151-evidence/c03-boundary/test.sh pending >/tmp/fe1e0556.jsonl && python3 docs/validation/fayo-1151-evidence/c03-boundary/check.py /tmp/fe1e0556.jsonl",
+        "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
       ]
     },
     "STATE07": {
