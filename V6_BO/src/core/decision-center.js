@@ -3,6 +3,7 @@ const {decisionIdentity}=require('./decision-identity');
 const {validateDecisionLedger}=require('./decision-ledger');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
+const {decisionSourceVeto,decisionWindow}=require('./decision-quote-receipt');
 const {usableFundingEvidence}=require('./decision-evidence');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {validateScanEvidence}=require('./candidate-scan-coverage');
@@ -29,7 +30,7 @@ const quoteComparisonKeys=[...quoteKeys.filter(k=>k!=='receivedAt'),'name','sour
  'sourceConflict','quoteSourceConflict','conflict','evidenceStatus','retracted','historicalClose','readOnlyBackup',
  'simulated','imported','fixture','mock','synthetic','tradable','suspended','halt','riskWarning','isST',
  'blocked','bad','riskBlocked','blacklisted','currentSourceConfirmed','canOpen','excluded','selectionEvidenceStatus'];
-function selectDecisionQuotes(quotes,now){
+function selectDecisionQuotes(quotes,now,quoteGate){
  const groups=new Map();
  for(const quote of quotes){
   if(!quote||typeof quote.code!=='string'||!/^\d{6}$/.test(quote.code))continue;
@@ -46,8 +47,13 @@ function selectDecisionQuotes(quotes,now){
   const projection=q=>quoteComparisonKeys.map(k=>[k,q[k]]);
   const conflicting=same.some(q=>!isDeepStrictEqual(projection(q),projection(row))||
    !validTime(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>now);
-  selected.set(code,{row,reason:group.invalidClock?'同股报价组含未来或未知原始时点':
-   conflicting?'同股同原始时点报价或用途证据冲突':null});
+  // Check every latest-time retransmission before choosing a receipt.
+  // A nested veto must survive either input order and a later receipt.
+  const day=chinaDay(now);
+  const veto=same.some(q=>!quoteGate(q,{day,now,poolDay:day}).ok);
+  selected.set(code,{row,limits:!group.invalidClock&&!conflicting&&!veto?decisionWindow(same):{},
+   reason:group.invalidClock?'同股报价组含未来或未知原始时点':
+   conflicting||veto?'同股同原始时点报价或用途证据冲突':null});
  }
  return selected;
 }
@@ -56,7 +62,7 @@ function selectDecisionQuotes(quotes,now){
 function currentCandidates(state,now,normalizeDay,pickDay,quoteGate){
  const input=state.decisionQuotes;
  const quotes=input instanceof Map?[...input.values()]:Array.isArray(input)?input:input&&typeof input==='object'?Object.values(input):[];
- const byCode=selectDecisionQuotes(quotes,now);
+ const byCode=selectDecisionQuotes(quotes,now,quoteGate);
  return list(state.pool).filter(Boolean).map(original=>{
   const row={...original},strategyDay=pickDay(original,normalizeDay(state.poolDay||state.snapshotFieldDays?.candidatePool),now);
   const evaluations=list(original.conditionInputs).map(e=>e?.evaluatedAt).filter(at=>validTime(at)&&at<=now&&chinaDay(at)===strategyDay);
@@ -65,16 +71,23 @@ function currentCandidates(state,now,normalizeDay,pickDay,quoteGate){
    source:'V6 原策略候选',timestampKind:evaluations.length?'strategy-evaluation':'strategy-quote-anchor'};
   row.strategyAt=strategyAt;
   const selected=byCode.get(original.code),quote=selected?.row;
-  const originalReceipt=quoteSnapshotFields(original);
+  const anchorVeto=decisionSourceVeto(original,now,{anchor:true});
+  const originalReceipt=anchorVeto?{canTrade:false}:quoteSnapshotFields(original);
   if(originalReceipt.sourceConflict===true)row.sourceConflict=true;
   if(originalReceipt.canTrade===false)row.blocked=true;
-  const explicitlyBlocked=original.canTrade===false||original.canNotify===false||original.tradable===false||original.suspended===true||
+  if(anchorVeto)row.decisionBlockReasons=[...list(row.decisionBlockReasons),'原策略报价的可得时点或用途声明未通过'];
+  const explicitlyBlocked=anchorVeto||original.canTrade===false||original.canNotify===false||original.tradable===false||original.suspended===true||
    ['readOnlyBackup','imported','historicalClose','simulated','fixture','mock','synthetic','sourceConflict','quoteSourceConflict','conflict','retracted'].some(key=>original[key]===true)||
    originalReceipt.sourceConflict===true||originalReceipt.canTrade===false||
    ['quoteStatus','quoteFreshness','evidenceStatus'].some(k=>['conflict','conflicting'].includes(original[k]))||
    /simulat|research|readonlybackup|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(String(original.quoteSource||'')+' '+String(original.quoteMode||original.mode||''));
   if(quote&&!explicitlyBlocked&&strategyDay===chinaDay(now)&&validTime(strategyAt)&&strategyAt<=now){
+   // Keep the strategy's own restrictions, not its supplier's ticker
+   // fields, on the newer independent observation.
+   const bounds=decisionWindow([original,selected.limits]);
+   delete row.quality;delete row.feed;
    for(const key of quoteKeys)delete row[key];
+   Object.assign(row,bounds);
    for(const key of quoteKeys)if(Object.hasOwn(quote,key))row[key]=quote[key];
    for(const key of ['simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended'])if(Object.hasOwn(quote,key))row[key]=quote[key];
    if(typeof quote.name==='string'&&quote.name.trim())row.name=quote.name;
@@ -83,14 +96,14 @@ function currentCandidates(state,now,normalizeDay,pickDay,quoteGate){
    // Reuse the exact source row's existing gate before reducing its fields.
    // In particular, source aliases and secondary mode flags must not vanish
    // when a strategy row is refreshed. Original strategy vetoes stay intact.
-   const receipt=quoteSnapshotFields(quote),originalGate=quoteGate(quote,{day:strategyDay,now,poolDay:strategyDay});
+   const receipt=selected.reason?{canTrade:false}:quoteSnapshotFields(quote),originalGate=quoteGate(quote,{day:strategyDay,now,poolDay:strategyDay});
    if(receipt.sourceConflict===true)row.sourceConflict=true;
    if(quote.canTrade!==true||receipt.canTrade===false)row.blocked=true;
    if(!originalGate.ok)row.decisionBlockReasons=[...list(row.decisionBlockReasons),...originalGate.reasons];
    if(selected.reason)row.decisionBlockReasons=[...list(row.decisionBlockReasons),selected.reason];
-   row.quoteBasis={code:quote.code,price:quote.price,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,source:quote.quoteSource,
+   row.quoteBasis={...bounds,code:quote.code,price:quote.price,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,source:quote.quoteSource,
     mode:quote.quoteMode||quote.mode,kind:'independent-current-original-row'};
-  }else row.quoteBasis={code:row.code,price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource,
+  }else row.quoteBasis={...(!anchorVeto?decisionWindow([original]):{}),code:row.code,price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource,
    mode:row.quoteMode||row.mode,kind:'strategy-original-row'};
   const freshLevels=state.decisionLevels?.[original.code];
   if(freshLevels){

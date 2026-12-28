@@ -10,6 +10,7 @@ const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {validateDecisionLedger}=require('./decision-ledger');
 const {scanReceiptEvidenceGate}=require('./decision-center');
+const {frozenQuoteWindow}=require('./decision-quote-receipt');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
 const {horizons,dueReviewDay,savedWindow,readWindowSessions,reviewExpectedDays,reviewReadWindowDisclosure}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
@@ -60,7 +61,8 @@ function selectedInputs(row){
  const evidence=row.quoteBasis?row.conclusion?.evidence:row.evidence;
  return [row.decisionId,row.reason,strategies,row.sharedQuoteGroups||[],opposition,evidence||[],
   row.code,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
-  plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null];
+  plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null,
+  ...(q.quoteAvailableAt!=null||q.validUntil!=null?[q.quoteAvailableAt??null,q.validUntil??null]:[])];
 }
 // Do not lose a changed exclusion when the scan receipt itself is unchanged.
 // Exclude request and refresh clocks from both admission and persistence.
@@ -89,6 +91,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
  if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
  const selectedCodes=new Set(),selectedIds=new Set();
+ const entries=new Map((board.decisionEntries||[]).map(row=>[row.code,row]));
  const selected=Array.from(board.cards,card=>{
   if(!card||typeof card.code!=='string'||!/^\d{6}$/.test(card.code)||selectedCodes.has(card.code)||selectedIds.has(card.decisionId))
    throw Error('原始入选证券或决策身份重复或无效');
@@ -97,16 +100,17 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
   if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
      q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
      at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
-  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,exclusionKind:null,decisionStage:card.decisionStage||null,frozenWeather:card.frozenWeather?{...card.frozenWeather,missing:[...(card.frozenWeather.missing||[])]}:null,score:card.score??null,
+  const window=frozenQuoteWindow(card,entries.get(card.code),at);
+  if(!window)throw Error('原始入选报价、时点或用途声明与冻结依据不一致');
+  return {...window,code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,exclusionKind:null,decisionStage:card.decisionStage||null,frozenWeather:card.frozenWeather?{...card.frozenWeather,missing:[...(card.frozenWeather.missing||[])]}:null,score:card.score??null,
    price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
    strategyAt:card.strategyAt,sharedQuoteGroups:card.sharedQuoteGroups||[],strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
    opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
-   plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,positionPct:plan.positionPct??null,validThrough:Math.min(at,q.quoteAt)+15000},
+   plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,positionPct:plan.positionPct??null,validThrough:Math.min(q.quoteAt+15000,window.validUntil??Infinity)},
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row,frozenWeather:row.frozenWeather?{...row.frozenWeather,missing:[...(row.frozenWeather.missing||[])]}:row.frozenWeather??null}));
  if(decisionLedger.status==='ready'){
-  const entries=new Map(board.decisionEntries.map(row=>[row.code,row]));
   if(selected.some(card=>{const entry=entries.get(card.code);return entry?.status!=='selected'||entry.decisionId!==card.decisionId;}))throw Error('入选与冻结总账身份不一致');
   for(const row of controls){const entry=entries.get(row.code);
    if(entry?.identityStatus==='stable'&&(row.decisionId!==entry.decisionId||row.identityStatus!=='stable'))throw Error('对照与冻结总账身份不一致');

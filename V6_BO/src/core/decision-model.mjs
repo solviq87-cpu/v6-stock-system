@@ -1,3 +1,4 @@
+import {decisionSourceVeto,decisionWindow} from './decision-quote-receipt.js';
 import {eligiblePick,pickReasons,systemPickDay} from './system-pick-rules.mjs';
 export {systemPickDay};
 
@@ -46,6 +47,7 @@ function riskReasons(row){
 export function decisionQuoteGate(row,{day,now=Date.now(),poolDay}={}){
  const reasons=riskReasons(row),target=decisionDay(day)||chinaDay(now);
  const at=row?.quoteAt,received=row?.receivedAt,source=text(row?.quoteSource),mode=text(row?.quoteMode||row?.mode);
+ if(decisionSourceVeto(row,now))reasons.push('原始报价的可得时间、期限或用途声明未通过');
  if(!code(row?.code))reasons.push('股票代码无效');
  if(!positive(row?.price))reasons.push('缺少有效原始价格');
  if(!source||!mode||forbidden.test(source)||forbidden.test(mode))reasons.push('原始报价来源或用途待核验');
@@ -355,7 +357,11 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   if(!code(row?.code))continue;
   const previous=byCode.get(row.code);
   if(!previous||(row.quoteAt||0)>(previous.quoteAt||0))byCode.set(row.code,row);
-  else if(row.quoteAt===previous.quoteAt&&row.price!==previous.price)byCode.set(row.code,{...previous,blocked:true});
+  else if(row.quoteAt===previous.quoteAt){
+   const veto=row.price!==previous.price||!decisionQuoteGate(row,{day,now,poolDay}).ok||
+    !decisionQuoteGate(previous,{day,now,poolDay}).ok;
+   byCode.set(row.code,{...previous,...(veto?{blocked:true}:decisionWindow([previous,row]))});
+  }
  }
  const quoteInputs=new Map(),resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()],quoteInputs});
  let validQuotes=0,unassessed=0;
@@ -375,7 +381,8 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
    identityStatus:status==='pending'?'insufficient-evidence':'pending-center',reason:array(reasons).join('；'),
    exclusionKind,decisionStage,qualified,score:finite(row.score)?row.score:null,strategyAt:row.strategyAt??null,
    priceBasis:row.priceBasis||null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
-   quoteBasis:{code:row.code,price:source.price??row.price??null,quoteAt:source.quoteAt??row.quoteAt??null,
+   quoteBasis:{...(source.quoteAvailableAt!=null?{quoteAvailableAt:source.quoteAvailableAt}:{}),
+    ...(source.validUntil!=null?{validUntil:source.validUntil}:{}),code:row.code,price:source.price??row.price??null,quoteAt:source.quoteAt??row.quoteAt??null,
     receivedAt:source.receivedAt??row.receivedAt??null,source:source.source??row.quoteSource??null,
     mode:source.mode??row.quoteMode??row.mode??null},
    plan:plan?{buyLow:plan.buyLow??null,buyHigh:plan.buyHigh??null,stop:plan.stop??null,target:plan.target??null,

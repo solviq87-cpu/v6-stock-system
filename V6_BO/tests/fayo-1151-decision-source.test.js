@@ -1,0 +1,101 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {buildDecisionCenter}=require('../src/core/decision-center');
+const {dailyReview,freezeBoard}=require('../src/core/daily-pick-review');
+const {readEvents}=require('../src/core/research-workspace-store');
+const day='2026-11-25',now=Date.parse(day+'T10:00:00+08:00');
+const code='600001',quoteAt=now-1000;
+function setup(){
+ const q={code,name:'同股原始报价',price:10,preClose:9.8,volume:123456,quoteAt,receivedAt:now-500,
+  quoteSource:'tencent',quoteMode:'public-live-unverified',canTrade:true,canNotify:true};
+ const pool=[{...q,poolDay:day,score:85,quoteAt:now-600000,receivedAt:now-599000,price:9.9,paths:['横盘放量'],
+    pathWhy:{横盘放量:'成交量达到现有阈值'},sector:'芯片'}];
+ return {trading:true,marketClock:{day,trading:true},pool,poolDay:day,decisionQuotes:[q],
+  decisionLevels:{[code]:{code,levels:{ma5:9.8,stop:9.7,t1:11,r1:11.05},source:'原腾讯日 K',sourceAt:now-30000,
+   throughDay:day,asOf:now,quoteAt}},
+  decisionAccountEvidence:{source:'PAPER.pool / PAPER_CFG.pool',sourceAt:now-500,kind:'server-account-snapshot'},
+  marketDistribution:{kind:'market-distribution-intraday',source:'打板客盘中涨跌分布',scope:'沪深京 A 股（含 ST）',
+   day,quoteAt:now-30000,knownAt:now-20000,adv:3000,dec:1000,flat:100,observed:4100,total:4100,upLimit:70,downLimit:10},
+  dabanke:{day,knownAt:now-20000,ecology:[{label:'当日封板',success:70,total:90}]},
+  paper:{pool:{enabled:true,equity:100000,cash:100000,positions:[],executionPolicy:{maxPositions:5,allocationPct:19.6}}}};
+}
+function journal(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-c37-source-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ return {root:path.join(dir,'picks'),workspaceRoot:path.join(dir,'research'),authorize:()=>true,day,now};
+}
+const adverse=[{firstKnownAt:now+1},{knownAt:now+1},{validUntil:now-1},{expiresAt:now-1},
+ {quality:{revoked:true}},{feed:{canNotify:false}},{quality:{tradeDate:'2026-11-24'}},
+ {feed:{code:'600002'}},{feed:{receivedAt:now+1}},{quality:{status:'withdrawn'}},{partial:true}];
+
+test('C37 each current-time peer and strategy anchor is checked, without creating a second denominator',async()=>{
+ const {decisionQuoteGate,buildDecisionBoard}=await import('../src/core/decision-model.mjs');
+ for(const edit of adverse)for(const slot of ['only','first','last','strategy']){
+  const s=setup(),q={...s.decisionQuotes[0],...edit};
+  if(slot==='only')s.decisionQuotes=[q];
+  if(slot==='first')s.decisionQuotes.unshift(q);
+  if(slot==='last')s.decisionQuotes.push(q);
+  if(slot==='strategy')Object.assign(s.pool[0],edit);
+  const before=structuredClone(s),board=await buildDecisionCenter(s,{now});
+  assert.deepEqual(s,before);
+  assert.equal(board.cards.length,0,slot+JSON.stringify(edit));
+  assert.equal(board.conclusions[code].label,'回避');
+  assert.equal(board.decisionLedger.denominator,1);
+  assert.equal(board.decisionLedger.pending,1);
+  assert.equal(board.decisionEntries[0].decisionId,null);
+  assert.equal(board.decisionEntries[0].exclusionKind,'quote-gate');
+  assert.equal(decisionQuoteGate(q,{day,now,poolDay:day}).ok,false);
+  const base=setup();
+  const clean={...base.pool[0],...base.decisionQuotes[0],levels:base.decisionLevels[code].levels};
+  assert.equal(buildDecisionBoard({...s,pool:[clean]},{now}).cards.length,1);
+  const bad={...clean,...edit};
+  for(const rows of [[clean,bad],[bad,clean]])assert.equal(buildDecisionBoard({...s,pool:rows},{now}).cards.length,0);
+ }
+});
+
+test('FD155–157 same-clock receipts use the intersection, preserve old anchor and freeze the original price',async t=>{
+ const cfg=journal(t),s=setup();
+ const q=s.decisionQuotes[0],anchor=s.pool[0];
+ anchor.feed={quoteAt:anchor.quoteAt,code,quoteSource:anchor.quoteSource};
+ anchor.firstKnownAt=now-40000;
+ q.quality={firstKnownAt:new Date(now).toISOString(),validUntil:now+500};
+ s.decisionQuotes.push({...q,receivedAt:now,quality:{firstKnownAt:now-20,expiresAt:now+600}});
+ s.decisionQuotes.unshift({...q,quoteAt:quoteAt-500,withdrawn:true});
+ const board=await buildDecisionCenter(s,{now});
+ const card=board.cards[0];
+ assert.equal(card.code,code);assert.equal(card.price,10);
+ assert.equal(card.strategyAt,anchor.quoteAt);assert.equal(card.quoteAt,q.quoteAt);
+ assert.equal(card.quoteBasis.validUntil,now+500);
+ assert.equal(card.quoteBasis.quoteAvailableAt,now);
+ assert.equal(board.decisionEntries[0].quoteBasis.validUntil,now+500);
+ const {readDecisionBoard}=await import('../public/nova/decision-model.mjs');
+ assert.equal(readDecisionBoard(board,{now:now+500}).cards.length,1);
+ assert.equal(readDecisionBoard(board,{now:now+501}).cards.length,0);
+ const frozen=freezeBoard(cfg.root,board,cfg);
+ const row=dailyReview({...cfg,now:now+1}).rows.find(r=>r.role==='selected');
+ assert.equal(row.code,code);assert.equal(row.freezeHash,frozen.hash);assert.equal(row.price,10);
+ const [event]=readEvents(path.join(cfg.root,day));
+ assert.equal(event.data.selected[0].plan.validThrough,now+500);
+ assert.equal(event.data.selected[0].quoteAvailableAt,now);
+});
+
+test('SYS06 frozen decisions and the client reject later contradictory quote declarations',async t=>{
+ const cfg=journal(t),board=await buildDecisionCenter(setup(),{now});
+ assert.equal(board.cards.length,1);
+ const {readDecisionBoard}=await import('../public/nova/decision-model.mjs');
+ for(const edit of adverse)for(const slot of ['card','basis','ledger']){
+  const altered=structuredClone(board),card=altered.cards[0];
+  Object.assign(slot==='card'?card:slot==='basis'?card.quoteBasis:altered.decisionEntries[0].quoteBasis,edit);
+  assert.throws(()=>freezeBoard(cfg.root,altered,cfg),slot+JSON.stringify(edit));
+  if(slot!=='ledger')assert.equal(readDecisionBoard(altered,{now:now+200}).cards.length,0);
+ }
+ for(const edit of [{code:'600002'},{quoteAt:quoteAt-1},{price:11},{source:'eastmoney'}]){
+  const altered=structuredClone(board);
+  Object.assign(altered.decisionEntries[0].quoteBasis,edit);
+  assert.throws(()=>freezeBoard(cfg.root,altered,cfg));
+ }
+ const frozen=freezeBoard(cfg.root,board,cfg);
+ assert.equal(dailyReview({...cfg,now:now+1}).rows[0].freezeHash,frozen.hash);
+ assert.equal(readEvents(path.join(cfg.root,day)).length,1);
+});

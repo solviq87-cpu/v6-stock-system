@@ -57,6 +57,39 @@ function validRewardRisk(plan,conclusion){
   receipt.costBasis==='gross-before-fees-slippage-and-T+1-gap-risk'&&finite(receipt.ratio)&&
   Math.abs(receipt.ratio-ratio)<=Number.EPSILON*8*Math.max(1,Math.abs(ratio)));
 }
+// Admission is tied to the original calculation, while expiry remains
+// effective during display. A later paint cannot repair future evidence.
+function receiptTime(value){
+ if(time(value))return value;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||
+    !decisionDay(value.slice(0,10)))return null;
+ const at=Date.parse(value);
+ return time(at)?at:null;
+}
+function receiptCurrent(row,q,day,calculatedAt,now){
+ for(const part of [row,row.quality,row.feed]){
+  if(part==null||typeof part!=='object')continue;
+  if(Array.isArray(part)||['code','symbol'].some(k=>part[k]!=null&&part[k]!==q.code)||
+    ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==q.quoteAt)||
+    part.tradeDate!=null&&decisionDay(part.tradeDate)!==day||
+    part.quoteSource!=null&&part.quoteSource!==q.source||
+    ['canNotify','canTrade','tradable'].some(k=>part[k]!==undefined&&part[k]!==true)||
+    ['withdrawn','revoked','retracted','partial','invalidated','superseded','expired','conflict','sourceConflict',
+     'quoteSourceConflict','suspended','halt','delayed','isDelayed','stale','isStale'].some(k=>part[k]!==undefined&&part[k]!==false)||
+    ['withdrawnAt','revokedAt','retractedAt','invalidatedAt','supersededAt','expiredAt',
+     'quoteWithdrawnAt','quoteRevokedAt','quoteRetractedAt','quoteInvalidatedAt'].some(k=>part[k]!=null)||
+    ['status','state','feedStatus','evidenceStatus','quoteStatus','quoteFreshness','quoteMissingReason']
+     .some(k=>typeof part[k]==='string'&&/^(?:withdrawn|revoked|retracted|partial|conflict(?:ing)?|superseded|invalid(?:ated)?|expired|stale|future|delayed|unavailable|missing|pending|incomplete|failed)$/i.test(part[k].trim())))return false;
+  for(const k of ['quoteAvailableAt','firstKnownAt','knownAt','availableAt','receivedAt','recordedAt','retrievedAt','revisedAt','capturedAt']){
+   if(part[k]==null)continue;
+   const stamp=receiptTime(part[k]);
+   if(stamp===null||stamp>calculatedAt||chinaDay(stamp)!==day)return false;
+  }
+  if(part.firstKnownAt!=null&&part.knownAt!=null&&receiptTime(part.firstKnownAt)>receiptTime(part.knownAt))return false;
+  for(const k of ['validUntil','expiresAt'])if(part[k]!=null&&!(receiptTime(part[k])>=now))return false;
+ }
+ return true;
+}
 function validCard(card,day,now,calculatedAt){
  if(!card||card.authority!==AUTHORITY||!/^[a-f0-9]{64}$/.test(card.decisionId||'')||!/^\d{6}$/.test(card.code||'')||card.day!==day||card.calculatedAt!==calculatedAt)return false;
  const plan=card.plan,q=card.quoteBasis;
@@ -74,6 +107,7 @@ function validCard(card,day,now,calculatedAt){
   card.quoteAt!==q.quoteAt||card.quoteSource!==q.source||card.canTrade===false||card.canNotify===false||card.canTrade!==true&&card.canNotify!==true||card.readOnlyBackup===true||card.historicalClose===true||
   ['simulated','imported','fixture','mock','synthetic','sourceConflict','quoteSourceConflict','blocked','suspended'].some(k=>card[k]===true||q[k]===true)||
   card.tradable===false||q.tradable===false)return false;
+ if(!receiptCurrent(card,q,day,calculatedAt,now)||!receiptCurrent(q,q,day,calculatedAt,now))return false;
  if(!finite(card.score)||card.score<0||card.score>100||!Number.isInteger(card.resonanceScore)||card.resonanceScore<1||!Array.isArray(card.resonanceStrategies)||
   card.resonanceStrategies.length!==card.resonanceScore||card.resonanceStrategies.some(s=>!s||typeof s.id!=='string'||!s.id||typeof s.label!=='string'||!s.label)||
   new Set(card.resonanceStrategies.map(s=>s.id)).size!==card.resonanceScore)return false;
