@@ -22,8 +22,15 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
  if(!writing&&body)return reply(400,{ok:false,error:'读取操作不接受输入内容'});
  try{
   if(suffix==='/capital-policy'){
-   const result=await readCapitalPolicy(clock());
+   let result=await readCapitalPolicy(clock());
    if(!allowed())return reply(403,{ok:false,error:'编辑授权已失效'});
+   if(result?.stages?.some(r=>r.status==='current-declaration')){
+    const authorized=()=>allowed()&&!isReplica();
+    if(!authorized())return reply(403,{ok:false,error:'编辑授权或实例角色已变化'});
+    result=await require('../core/capital-policy-readout').recheckPolicy(result,
+      {root,newsRoot,clock,job,readCapitalPolicy,authorized});
+    if(!result||!authorized())return reply(403,{ok:false,error:'编辑授权或实例角色已变化'});
+   }
    return reply(200,{ok:true,result});
   }
   if(suffix==='/acceptance'){

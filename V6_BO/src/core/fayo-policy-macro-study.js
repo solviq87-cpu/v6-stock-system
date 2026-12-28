@@ -48,9 +48,10 @@ function validateDeclaration(type,r){
  }else throw Error('未知政策证据种类');
  return r;
 }
-function newsIndex(rows,cutoff){
- const all=new Map(),latest=new Map(),ambiguous=new Set();
- for(const row of list(rows).filter(r=>at(r?.recordedAt)&&r.recordedAt<=cutoff&&hash(r.eventHash)&&r.evidence).sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){
+function orderedNews(rows,cutoff){
+ return list(rows).filter(r=>at(r?.recordedAt)&&r.recordedAt<=cutoff&&hash(r.eventHash)&&r.evidence).sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence);
+}
+function indexNews({all,latest,ambiguous},row){
   const key=JSON.stringify([row.evidence.source,row.evidence.eventId]),prior=latest.get(key),same=all.get(row.eventHash);
   if(same&&JSON.stringify(same)!==JSON.stringify(row)){
    ambiguous.add(key);ambiguous.add(JSON.stringify([same.evidence.source,same.evidence.eventId]));
@@ -58,8 +59,11 @@ function newsIndex(rows,cutoff){
   if(prior&&prior.recordedAt===row.recordedAt&&(prior.sequence??0)===(row.sequence??0)&&prior.eventHash!==row.eventHash)ambiguous.add(key);
   if(prior?.evidence.kind==='retracted'&&row.evidence.kind!=='retracted')ambiguous.add(key);
   all.set(row.eventHash,row);latest.set(key,row);
- }
- return {all,latest,ambiguous};
+}
+function newsIndex(rows,cutoff){
+ const index={all:new Map(),latest:new Map(),ambiguous:new Set()};
+ for(const row of orderedNews(rows,cutoff))indexNews(index,row);
+ return index;
 }
 function receipt(row,news,cutoff,precise){
  if(row.inputOrigin!=='explicit-private-import'||!hash(row.archiveHash)||!at(row.recordedAt)||row.recordedAt>cutoff)return null;
@@ -90,6 +94,10 @@ function cleanRows(input,type,cutoff,history=false){
   g.sort((a,b)=>a.revision-b.revision||a.recordedAt-b.recordedAt);
   const first=g[0],byRevision=new Map();let bad=false,previous=null;
   for(const r of g){
+   // The private importer sets both clocks to its server receipt. Older
+   // declarations may omit firstKnownAt but a conflicting receipt must not
+   // let an earlier revision of the same declaration become active again.
+   if(Object.hasOwn(r,'firstKnownAt')&&r.firstKnownAt!==r.recordedAt){bad=true;break;}
    try{validateDeclaration(type,raw(r));}catch{bad=true;break;}
    if(!identityFor(first).every(k=>Object.is(first[k],r[k]))){bad=true;break;}
    const old=byRevision.get(r.revision);
@@ -229,14 +237,28 @@ function macroStudy(input=[],news=[],{asOf,background}={}){
   annualBackground:{source:'original-background-overview',status:background?.status??'unknown',worldBankReceipts:list(background?.rows).filter(r=>r.provider==='worldbank').map(r=>({archiveHash:r.archiveHash,scope:r.scope,availableAt:r.availableAt,sourcePublishedAt:null,pointInTimeReady:false}))},
   note:'仅使用原私有存证与明确引用的公开披露声明；数字映射、数据许可及独立真实性尚未认证。World Bank年度观察不补作事前发布、实时融资或信用数据。',...flags};
 }
+// Reuse exactly the same stage binding for a full study and for the live
+// read-only source check. Rows in one batch share an archive hash and may
+// also share an ID, so only the selected revision of that row is current.
+function policyStageHistory(input,news,asOf,selected){
+ if(visibleCount(input,asOf)>MAX_DECLARATIONS)throw Error('政策声明超过复核预算');
+ const current=new Set((selected||select(input,'policyEvidence',news,asOf,{precise:false})).map(x=>x.row));
+ // cleanRows is chronological. Advance the original index to each declaration
+ // once, without exposing later editions to any earlier receipt.
+ const original=newsIndex([],asOf),ordered=orderedNews(news,asOf);
+ let i=0;
+ return cleanRows(input,'policyEvidence',asOf,true).filter(r=>r.kind==='stage').map(r=>{
+  while(i<ordered.length&&ordered[i].recordedAt<=r.recordedAt)indexNews(original,ordered[i++]);
+  const then=receipt(r,original,r.recordedAt,false);
+  return {policyId:r.policyId,id:r.id,stage:r.stage,effectiveDate:r.effectiveDate,declaredAt:r.recordedAt,evidence:then,
+   status:then?(current.has(r)?'current-declaration':'superseded-or-withdrawn-source'):'unbound',actualDisbursement:null,actualEconomicEffect:null};
+ });
+}
 function policyStudy(input=[],news=[],eventStudy,{asOf}={}){
  const count=visibleCount(input,asOf);
  if(count>MAX_DECLARATIONS)return {status:'research-budget-exceeded',asOf,visibleDeclarations:count,limit:MAX_DECLARATIONS,stages:[],hypotheses:[],strategyPriceStudies:[],strategyNetValue:null,causalEffect:null,missing:['原档案保留；本次研究预算不足，不以截断样本冒充完整对照'],...flags};
  const current=select(input,'policyEvidence',news,asOf,{precise:false}),stageRows=current.filter(x=>x.row.kind==='stage');
- const stagesView=cleanRows(input,'policyEvidence',asOf,true).filter(r=>r.kind==='stage').map(r=>{
-  const original=newsIndex(news,r.recordedAt),then=receipt(r,original,r.recordedAt,false),active=stageRows.find(x=>x.row===r||x.row.archiveHash===r.archiveHash&&x.row.id===r.id);
-  return {policyId:r.policyId,id:r.id,stage:r.stage,effectiveDate:r.effectiveDate,declaredAt:r.recordedAt,evidence:then,status:active?'current-declaration':then?'superseded-or-withdrawn-source':'unbound',actualDisbursement:null,actualEconomicEffect:null};
- });
+ const stagesView=policyStageHistory(input,news,asOf,stageRows);
  // Hypotheses are immutable per source/id. Require the exact source document
  // and an original declared policy stage already visible before registration.
  const hypotheses=cleanRows(input,'policyEvidence',asOf).filter(r=>r.kind==='hypothesis');
@@ -287,4 +309,4 @@ function policyStudy(input=[],news=[],eventStudy,{asOf}={}){
  return {status:current.length?'declared-source-linked':'unknown',asOf,visibleDeclarations:count,stages:stagesView.slice(-100),stageHistoryTotal:stagesView.length,hypotheses:rows,hypothesisTotal:hypotheses.length,hypothesisOmitted:Math.max(0,hypotheses.length-rows.length),
   strategyPriceStudies:eventRows.slice(-100),strategyNetValue:null,causalEffect:null,missing:['实际拨付、经营传导及可成交成本后策略价值必须由各自原成熟证据独立核验；本报告不填补缺失数据'],...flags};
 }
-module.exports={validateDeclaration,macroStudy,policyStudy};
+module.exports={validateDeclaration,macroStudy,policyStudy,policyStageHistory};
