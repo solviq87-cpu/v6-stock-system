@@ -846,6 +846,11 @@ body.mobi .brandrow{padding:2px 10px;gap:6px;min-height:46px}
 body.mobi .refresh-capsule{order:0;flex:1 1 auto;justify-content:center;height:44px;min-height:44px;margin:0;font-size:12px;padding:0 8px;gap:5px}
 body.mobi .refresh-capsule .cap-hide-m{display:none}
 body.mobi .mode-switch,body.mobi .beidou{display:none}
+/* 手动预览保留原切换组，放在手机内容区外，不挤压行情或搜索。 */
+@media (min-width:1024px){
+ body.mobi .mode-switch{display:flex;position:absolute;left:calc(100% + 12px);top:2px;white-space:nowrap}
+ body.mobi .brandrow{min-height:54px}
+}
 body.mobi .brand{font-size:16px}
 body.mobi .refresh-drawer{top:54px;max-height:calc(100dvh - 130px)}
 .refresh-drawer{top:54px}
@@ -9476,7 +9481,10 @@ chans.forEach(chanRender);
 /* ===== 双版本切换：自动按宽度（≥1024 桌面），也可手动预览手机/桌面 ===== */
 var modePref="auto";
 function applyMode(){
-  var desk = modePref==="desktop" || (modePref==="auto" && window.innerWidth>=1024);
+  // Mobile browsers can keep the previous desktop content width in innerWidth
+  // while scaling the page down. Use the same layout viewport as the CSS.
+  var wide = window.matchMedia ? window.matchMedia("(min-width:1024px)").matches : document.documentElement.clientWidth>=1024;
+  var desk = modePref==="desktop" || (modePref==="auto" && wide);
   // A single live read panel follows the visible layout, including in-flight results.
   if(isLive()){
     const radar=$("#cardData-C38")?.parentElement;
@@ -9485,7 +9493,7 @@ function applyMode(){
   }
   document.body.classList.toggle("desk",desk);
   document.body.classList.toggle("mobi",!desk);
-  document.body.classList.toggle("rail",desk && window.innerWidth<1024);
+  document.body.classList.toggle("rail",desk && !wide);
   $$(".mode-switch button").forEach(function(b){
     var on=b.getAttribute("data-mode")===modePref;
     b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false");
