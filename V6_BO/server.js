@@ -1336,11 +1336,16 @@ async function sectorSurgeScan() {
           // ⛔ 这里的 prob 出自 A.nextDayLimitProb —— 赌的是【次日】封板，不标出来会被当成"今天就能封"
           top.map(x => `▪ ${x.name}(${x.code}) 现涨${x.pct > 0 ? '+' : ''}${x.pct.toFixed(1)}% 涨停概率${x.prob}%${probTag('ztNext', x.prob)}${x.mainPct ? ` 主力占比${x.mainPct.toFixed(0)}%` : ''}\n  ${pickLogic({ reason: `板块异动联动（${sg.name}${sg.delta == null ? '主力净流入为正，增量未知' : '30秒主力净流入' + signTxt(sg.delta) + inf(sg.delta)}、板块${sg.pct > 0 ? '+' : ''}${sg.pct.toFixed(2)}%）+ 个股现涨${x.pct.toFixed(1)}%走强` })}${fuseLine(x)}`).join('\n') +
           // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 这是涨停概率速报，改私密机器人
-          `\n（异动板块15分钟内不重复推送 · 已进入自学习样本）${govFoot()}`, false, recommendationSendOptions(top, { newsCoverageRequired:false, undo: top.$undo, modDay: 'sector', private: true }));
+          `\n（异动板块15分钟内不重复推送 · 仅前${Math.min(3,top.length)}只尝试登记，学习状态以实际记录为准）${govFoot()}`, false, recommendationSendOptions(top, { newsCoverageRequired:false, undo: top.$undo, modDay: 'sector', private: true }));
         // ⛔ 2026-10-07 修（本轮角度：数据血缘）：同上，原来第 5 参传 null，分数只塞进 extra.score。
         //    而 fusedProb 只认第 5 参、empcalib 只认样本里的 prob 字段 —— extra.score 没人读。
         //    判定端 govFilter 用 x.prob 判、留档端却没分 → 同一只票"判的时候有分、存的时候没分"。
-        for (const x of top.slice(0, 3)) logSignal('sector', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { score: x.prob, paths: ['板块异动联动'] }));
+        // Delivery already owns the reservation. A single failed observation
+        // cannot cancel it or exclude the remaining leading rows.
+        for (const x of top.slice(0, 3)) {
+          try { logSignal('sector', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { score: x.prob, paths: ['板块异动联动'] })); }
+          catch { console.error('[sectorSurge] 信号样本保存失败，仅跳过本条'); }
+        }
       } catch (e) { console.error('[sectorSurge]', e.message); }
       finally { if(pending.get(sg.name)===sectors)pending.delete(sg.name); }
     })();
@@ -1997,10 +2002,14 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   // ⚠️ 剪枝口径已改（原 string）：以前直接 slice(-1500) 丢最老的，配合"9/28 一天 1373 条"
   //    两天就能把 7~9 月的历史样本清空 → 学习库只剩两三天 → 又回到「拿一天下结论」的死循环。
   //    现在按「交易日配额」剪：每天最多留 quota 条，保住日期多样性。
-  pruneSignals();
-  if(saveLearn()===false){
+  try {
+    pruneSignals();
+    if(saveLearn()===false)throw Error('信号样本保存失败，未加入学习库');
+  } catch(error) {
+    // A throwing serializer or store must leave the same retry path as a
+    // refused write. Keep every earlier committed observation intact.
     S.learn.signals=previousSignals;
-    throw Error('信号样本保存失败，未加入学习库');
+    throw error;
   }
   return result;
 }
@@ -6615,7 +6624,9 @@ async function rebuildPool({follow = false} = {}) {
     }
     const missing=missingNoticeRecords+withheldNotices.length-saved;
     if(missing)console.error('[pool] 未发送判据尚未冻结：'+missing+' 条');
+    if(poolPreparationFailure)throw poolPreparationFailure;
   }
+  let poolPreparationFailure=null;
   let poolMsgPart = '';
   let _poolRows = [];
   let _poolUndo = [];   // 2026-10-06：本批占位句柄，交给 pushAll（发送失败才退）
@@ -6650,7 +6661,9 @@ async function rebuildPool({follow = false} = {}) {
       // ⛔ 2026-10-07 修（本轮角度：数据血缘）：同上。精选池的分数叫 `score`，
       //    govFilter 的 probAt 认得出它（判定端有分），但留档端原先传 null → 样本没分。
       //    'pool' 在 empcalib 里属 EMP_EARLY（未启动类），标定拿不到档就无法进化。
-      for (const c of fresh) recordPoolObservation('pool',c,c.score,{score:c.score,paths:c.paths||[]});
+      try {
+        for (const c of fresh) recordPoolObservation('pool',c,c.score,{score:c.score,paths:c.paths||[]});
+      } catch(error) { poolPreparationFailure??=error; }
       // 模拟盘A·跟单盘：新进池标的自动买入（paperBuy内部自动排除利空股）
       // Delivery quotas apply to notifications only.
     }
@@ -6835,7 +6848,9 @@ async function rebuildPool({follow = false} = {}) {
       //         这条链路的**证据永远是空的**，学不出来也就永远不会更准。
       //    判定端（govFilter 的 probAt）已经能取到 trendScore，留档端却取不到 ——
       //    "判的时候有分、存的时候没分"，典型的血缘断裂。现在把同一个数传进去。
-      for (const c of fresh) recordPoolObservation('trend',c,c.trendScore);
+      try {
+        for (const c of fresh) recordPoolObservation('trend',c,c.trendScore);
+      } catch(error) { poolPreparationFailure??=error; }
     }
   }
   S.prevTrendCodes = new Set(trend.map(c => c.code));
@@ -6849,9 +6864,23 @@ async function rebuildPool({follow = false} = {}) {
     //    主循环的信号快报（涨停/大单/后排概率）走缓冲，本段走直推，两条路径互不知晓，
     //    同一点上各发一条「═══ 📊 量化看盘·盘中推送 ═══」。现在统一走 enqueueIntradayMsg：
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
-    enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
-      recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false, undo: _u, modDay: _md,
-        intradaySourceRows:poolSources,poolObservationRefs }));
+    let options;
+    if(!poolPreparationFailure){
+      try {
+        options=recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false,
+          undo:_u,modDay:_md,intradaySourceRows:poolSources,poolObservationRefs });
+      } catch(error) { poolPreparationFailure=error; }
+    }
+    if(poolPreparationFailure){
+      // Neither module reached the queue. Restore the prior comparison sets
+      // so a new scan must recheck these rows using current quotes and rules.
+      S.prevPoolCodes=prev;
+      S.prevTrendCodes=prevT;
+      govReleaseAll(_u);
+      for(const mod of _md)if(modDayRelease(mod)===false)console.error('[pool] 模块额度退回未确认',mod);
+    }else{
+      enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`, options);
+    }
   }
   // 统计原流通市值门槛和大幅波动排除数量，供面板与接口解释。
   S.trendRej = trendRej;
@@ -23726,39 +23755,45 @@ async function scanPrePush() {
     if (!modDayTake('pre')) { pushLog('模块日上限拦截', '涨停前埋伏', { note: '本模块当日条数已达上限，本轮不推也不登记样本' }); return; }
     let fresh = [];
     const claimedAt=Date.now(),previousMarks=new Map();
-    for (const x of top) {
-      if (Date.now() - (S.prePushed.get(x.code) || 0) < 120 * 60000) continue;   // 同票 2 小时内不重复
-      // 选股类信号要过胜率质量门（第四个参数就是模型预估胜率）
-      // 早盘起爆窗口强条件放宽：prob≥60 即算强势（低位票 prob 天然低于追板票）
-      const strongThr = isEarlyPush ? 60 : 70;
-      const _g = govTake(x.code, 'pre', x.prob >= strongThr, x.prob, x);
-      if (!_g.ok) continue;
-      // ⛔ 2026-10-07 补（本轮角度：数据血缘）：与补涨龙那处对齐 —— 闸门判的是融合后的值，
-      //    不回写的话文案里的「埋伏分」显示的是模型原值，看到的数 ≠ 决策的数。
-      if (_g.fused) x._fz = _g.fused;
-      if (_g.undo) fresh.$undo = (fresh.$undo || []).concat([_g.undo]);   // 2026-10-06：发送失败要退
-      // CONDITION_EVIDENCE_BEGIN
-      annotateSignalConditions(x,'scanPrePush',[
-        ['historical-model-floor','原时段历史模型门',x.ztP||0,ztPThr,'>='],
-        ['code-age','原同票冷却',Date.now()-(S.prePushed.get(x.code)||0),120*60000,'>=']],
-        ['SHARED_GOVERNOR_AND_SORT_TRIM_ARE_SEPARATE_FROM_MODEL_CONDITIONS'],{isEarlyPush,ztPThr,strongThreshold:strongThr,governorFused:_g.fused||null});
-      // CONDITION_EVIDENCE_END
-      previousMarks.set(x.code,S.prePushed.get(x.code));
-      S.prePushed.set(x.code, claimedAt);
-      logSignal('pre', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['板块效应埋伏'], sector: x.sector, secZT: x.secZT }));
-      fresh.push(x);
-    }
-    // ⛔ 包一层（cx 轮）：2 小时去重把 5 只候选全挡掉时，模块日名额要还回去
-    fresh = modDayKeepOrDrop('pre', fresh);
-    if (!fresh.length) return;
     let marksReleased=false;
     const releaseMarks=()=>{
       if(marksReleased)return;marksReleased=true;
-      for(const row of fresh)if(S.prePushed.get(row.code)===claimedAt){
-        const previous=previousMarks.get(row.code);
-        if(previous===undefined)S.prePushed.delete(row.code);else S.prePushed.set(row.code,previous);
+      for(const [code,previous] of previousMarks)if(S.prePushed.get(code)===claimedAt){
+        if(previous===undefined)S.prePushed.delete(code);else S.prePushed.set(code,previous);
       }
     };
+    try {
+      for (const x of top) {
+        if (Date.now() - (S.prePushed.get(x.code) || 0) < 120 * 60000) continue;   // 同票 2 小时内不重复
+        // 选股类信号要过胜率质量门（第四个参数就是模型预估胜率）
+        // 早盘起爆窗口强条件放宽：prob≥60 即算强势（低位票 prob 天然低于追板票）
+        const strongThr = isEarlyPush ? 60 : 70;
+        const _g = govTake(x.code, 'pre', x.prob >= strongThr, x.prob, x);
+        if (!_g.ok) continue;
+        // ⛔ 2026-10-07 补（本轮角度：数据血缘）：与补涨龙那处对齐 —— 闸门判的是融合后的值，
+        //    不回写的话文案里的「埋伏分」显示的是模型原值，看到的数 ≠ 决策的数。
+        if (_g.fused) x._fz = _g.fused;
+        if (_g.undo) fresh.$undo = (fresh.$undo || []).concat([_g.undo]);   // 2026-10-06：发送失败要退
+        // CONDITION_EVIDENCE_BEGIN
+        annotateSignalConditions(x,'scanPrePush',[
+          ['historical-model-floor','原时段历史模型门',x.ztP||0,ztPThr,'>='],
+          ['code-age','原同票冷却',Date.now()-(S.prePushed.get(x.code)||0),120*60000,'>=']],
+          ['SHARED_GOVERNOR_AND_SORT_TRIM_ARE_SEPARATE_FROM_MODEL_CONDITIONS'],{isEarlyPush,ztPThr,strongThreshold:strongThr,governorFused:_g.fused||null});
+        // CONDITION_EVIDENCE_END
+        previousMarks.set(x.code,S.prePushed.get(x.code));
+        S.prePushed.set(x.code, claimedAt);
+        logSignal('pre', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['板块效应埋伏'], sector: x.sector, secZT: x.secZT }));
+        fresh.push(x);
+      }
+      // ⛔ 包一层（cx 轮）：2 小时去重把 5 只候选全挡掉时，模块日名额要还回去
+    } catch(error) {
+      releaseMarks();
+      govReleaseAll(fresh.$undo || []);
+      if(modDayRelease('pre')===false)console.error('[pre] 模块额度退回未确认');
+      throw error;
+    }
+    fresh = modDayKeepOrDrop('pre', fresh);
+    if (!fresh.length) return;
     const onReceipt=receipt=>{
       const audit=receipt?.deliveryAudit;
       if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
@@ -23932,29 +23967,35 @@ async function computeBuZhang() {
       const previousMarks=new Map(),previousLast=S.bzLastPush;
       const kept = [];
       const _bzUndo = [];   // ⛔ 2026-10-06：本批占位句柄
-      for (const x of picks) {
-        const g = govTake(x.code, 'buzhang', x.prob >= 85, x.prob, x);
-        if (!g.ok) continue;
-        if (g.undo) _bzUndo.push(g.undo);
-        x._fz = g.fused;
-        previousMarks.set(x.code,S.bzPushed.get(x.code));
-        S.bzPushed.set(x.code, now);
-        kept.push(x);
-        // ⚠️ 概率统一按「百分数」登记（如 68 表示 68%）。以前这里 /100 存成 0.68，
-        //    被学习库当成 0.68% 直接落进 <70 桶，污染了概率校准（见 logSignal 里的量纲防御）。
-        const fz = logSignal('buzhang', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['补涨龙联动'] }));
-        if (fz) x._fz = fz;
-      }
-      if (!kept.length) { modDayRelease('buzhang'); return; }
       let marksReleased=false;
       const releaseMarks=()=>{
         if(marksReleased)return;marksReleased=true;
-        for(const row of kept)if(S.bzPushed.get(row.code)===now){
-          const previous=previousMarks.get(row.code);
-          if(previous===undefined)S.bzPushed.delete(row.code);else S.bzPushed.set(row.code,previous);
+        for(const [code,previous] of previousMarks)if(S.bzPushed.get(code)===now){
+          if(previous===undefined)S.bzPushed.delete(code);else S.bzPushed.set(code,previous);
         }
         if(S.bzLastPush===now)S.bzLastPush=previousLast;
       };
+      try {
+        for (const x of picks) {
+          const g = govTake(x.code, 'buzhang', x.prob >= 85, x.prob, x);
+          if (!g.ok) continue;
+          if (g.undo) _bzUndo.push(g.undo);
+          x._fz = g.fused;
+          previousMarks.set(x.code,S.bzPushed.get(x.code));
+          S.bzPushed.set(x.code, now);
+          kept.push(x);
+          // ⚠️ 概率统一按「百分数」登记（如 68 表示 68%）。以前这里 /100 存成 0.68，
+          //    被学习库当成 0.68% 直接落进 <70 桶，污染了概率校准（见 logSignal 里的量纲防御）。
+          const fz = logSignal('buzhang', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['补涨龙联动'] }));
+          if (fz) x._fz = fz;
+        }
+      } catch(error) {
+        releaseMarks();
+        govReleaseAll(_bzUndo);
+        if(modDayRelease('buzhang')===false)console.error('[buzhang] 模块额度退回未确认');
+        throw error;
+      }
+      if (!kept.length) { modDayRelease('buzhang'); return; }
       const onReceipt=receipt=>{
         const audit=receipt?.deliveryAudit;
         if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||

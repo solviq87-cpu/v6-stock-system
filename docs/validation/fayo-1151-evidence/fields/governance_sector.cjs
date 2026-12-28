@@ -25,6 +25,7 @@ async function main(){
    saveLearn:()=>++writes===failAt?false:save(),console:{log(){},error:(...args)=>errors.push(args.join(' '))},
    pushAll(text,force,options){
     const saved=fs.existsSync(h.stats)?h.learn():[];
+    assert.match(text,new RegExp('仅前'+Math.min(size,3)+'只尝试登记，学习状态以实际记录为准'));
     tickets.push({count:options.undo?.length??0,claim:text.includes('已进入自学习样本'),saved:saved.length});
     return true;
    }});
@@ -42,6 +43,8 @@ async function main(){
      reserved:c.PUSH_GOV.total,used:c.modDayStat().used.sector??0,marked:c._sectorAlertMap.get(group)===now});
   }
   const [first,retry,last]=attempts;
+  assert.equal(last.samples,Math.min(size,3)-(failAt?1:0),'one failed write must not suppress later eligible observations');
+  assert.equal(writes,Math.min(size,3));
   const released=first.prepared===first.reserved&&first.batches===first.used&&first.marked===!!first.batches;
   const stable=JSON.stringify(retry)===JSON.stringify(last);
   const falseClaim=tickets.some(t=>t.claim&&t.saved<t.count);
