@@ -9,7 +9,10 @@ const providerFamily=v=>typeof v==='string'?(/^(eastmoney|tencent|sina|ths)(?:$|
 function conflictingQuoteIdentity(row){
  const source=providerFamily(row?.quoteSource),alias=providerFamily(row?.source);
  // A generic source may describe a separate funds stream or strategy, rather than a price.
- return !!(row?.quoteProvider!=null&&(typeof row.quoteProvider!=='string'||!row.quoteProvider.trim()||
+ return !!(
+   row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
+   ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
+   row?.quoteProvider!=null&&(typeof row.quoteProvider!=='string'||!row.quoteProvider.trim()||
    (providerFamily(row.quoteProvider)||row.quoteProvider.trim())!==(source||(typeof row?.quoteSource==='string'?row.quoteSource.trim():null)))||
    source&&alias&&source!==alias&&row?.source!==row?.fundsSource);
 }
@@ -17,8 +20,6 @@ function conflictingQuoteIdentity(row){
 function explicitQuoteConflict(row){
  return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','quoteConflict','conflict','volumeUnitConflict'])||conflictingQuoteIdentity(row)||
    row?.volumeUnitConflict===true||((row?.sharesPerLot!=null||row?.volumeShares!=null)&&quoteMeasureFields(row).volumeUnitConflict===true)||
-   row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
-   ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
    row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.quoteConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict'||
    row?.quoteMissingReason==='conflicting-quote-evidence';
 }
@@ -621,4 +622,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

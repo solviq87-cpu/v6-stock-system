@@ -44,7 +44,7 @@ function validateFillEvidence(value, expected = {}) {
 
 // A positive primary quote must not erase explicit negative evidence.
 // Validate the source before projecting the stable historical receipt format.
-const executionStatusFields = ['status','quoteStatus','feedStatus','evidenceStatus','quoteFreshness','freshness','quoteMissingReason'];
+const executionStatusFields = ['state','status','quoteStatus','feedStatus','evidenceStatus','quoteFreshness','freshness','quoteMissingReason'];
 function requireConsistentExecutionQuote(quote) {
   const revoked = executionStatusFields.some(k =>
     typeof quote?.[k] === 'string' &&

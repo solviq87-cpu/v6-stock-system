@@ -2495,6 +2495,7 @@ const SKIP_RULE = {
   buyStalePrice: '没有实时行情（陈旧价不成交）',
   buyMonitorCapacity: '持仓已达监控容量（暂停自动买入）',
   buySealed: '已封涨停（一字板买不进）',
+  buyLowerLimit: '报价触及或低于跌停，模拟盘不成交',
   buyNoCash: '现金不足一手',
   buyOverCash: '现金不足（含手续费）',
   ztNoCache: 'K线缓存读取失败',
@@ -19208,10 +19209,10 @@ function collectPaperQuotes(includeGaps){
   // Cheap denial only. Every possible fill still needs the full original gate.
   const {quoteUseEligibility}=require('./src/core/quote-observation-view');
   const {select,complete}=require('./src/core/quote-publication-order');
-  for(const [code,{row,origin,quoteAt}] of select(S,now,quoteUseEligibility)){
+  for(const [code,{row,origin,quoteAt,invalid:blocked}] of select(S,now,quoteUseEligibility,null,limitPctOfCode)){
     if(!row){
       if(includeGaps){
-        const invalid=S.lastPx?.get(code)?.incompleteWire===true;
+        const invalid=blocked||S.lastPx?.get(code)?.incompleteWire===true;
         quotes[code]={code,symbol:code,quoteAt,canTrade:false,canNotify:false,sourceConflict:!invalid,
           quoteMissingReason:invalid?'invalid-original-row':'conflicting-quote-evidence'};
       }
@@ -19222,10 +19223,10 @@ function collectPaperQuotes(includeGaps){
       if(includeGaps)quotes[code]={...row,symbol:code,provider:row.quoteSource,mode:row.quoteMode||row.mode,canTrade:false};
       continue;
     }
-    const timestamp=row.quoteAt,previous=Number(row.preClose),limit=limitPctOfCode(code,row.name);
+    const timestamp=row.quoteAt,limit=limitPctOfCode(code,row.name);
     const inputProvenance=require('./src/core/paper-input-provenance').createAutomaticInputProvenance({stock:row,observation:row,stockOrigin:origin,priceOrigin:origin,limitPct:limit});
     quotes[code]={symbol:code,price:Number(row.price),quoteSource:row.quoteSource,provider:row.quoteSource,quoteAt:timestamp,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,mode:row.quoteMode||row.mode||'public-live-unverified',tradeDate:require('./src/core/a-share-calendar').aShareCalendarDate(timestamp),timestamp,volumeUnit:'shares',volume:inputProvenance.volume.value,riskContext:{observedAt:timestamp,marks,requireImportedEvidence:true},
-      upperLimit:Math.round(previous*(1+limit)*100)/100,lowerLimit:Math.round(previous*(1-limit)*100)/100,suspended:row.suspended===true,tradable:row.tradable!==false,canTrade:row.canTrade===true,inputProvenance};
+      upperLimit:inputProvenance.limits.upperLimit,lowerLimit:inputProvenance.limits.lowerLimit,suspended:row.suspended===true,tradable:row.tradable!==false,canTrade:row.canTrade===true,inputProvenance};
   }
   return quotes;
 }
@@ -19747,13 +19748,15 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
-  const {cacheAction,quarantine,executionFacts,redundantRetry}=require('./src/core/quote-publication-order');
+  const {cacheAction,quarantine,executionFacts,redundantRetry,paperEvidenceBlocked,withdrawRejected}=require('./src/core/quote-publication-order');
+  const rejected=[];
+  const rateFor=typeof limitPctOfCode==='function'?limitPctOfCode:null;
   for (const s of rows) {
     // 全 A 列表只有接收时刻的行仍可展示，但不能进入模拟盘成交价缓存。
-    if (!s || s.canTrade !== true || !/^\d{6}$/.test(s.code) || typeof s.price !== 'number' || !Number.isFinite(s.price) || s.price <= 0) continue;
+    if (!s || typeof s.code!=='string' || !/^\d{6}$/.test(s.code)) continue;
     // Apply the same original-row use contract before writing any account cache.
     // Read-only/unknown/foreign-day rows cannot become marks that look executable.
-    if (!require('./src/core/quote-observation-view').quoteUseEligibility(s, t).canTrade) continue;
+    if (s.canTrade!==true || !require('./src/core/quote-observation-view').quoteUseEligibility(s, t).canTrade) { rejected.push(s); continue; }
     if (typeof s.quoteSource !== 'string' || !s.quoteSource.trim() || !Number.isSafeInteger(s.quoteAt) || s.quoteAt <= 0 || s.quoteAt > t || t - s.quoteAt > 15000) continue;
     // Parallel providers can return out of order; receipt order must not roll back provider time.
     const previous = S.lastPx.get(s.code);
@@ -19765,12 +19768,17 @@ function ingestPx(rows) {
     }
     // Retain only bounded scalar inputs; never hold a mutable provider object or whole payload.
     const wireQuote={};let bounded=true;
-    for(const key of ['code','name','price','priceBasis','volume','volumeUnit','sharesPerLot','volumeShares','volumeUnitConflict','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
+    for(const key of ['state','status','feedStatus','quoteStatus','evidenceStatus','quoteFreshness','freshness','quoteMissingReason',
+      'currentPrice','currentQuoteAt','sourceAt','atUpperLimit','atLowerLimit','complete','upperLimit','lowerLimit','limitUpPrice','limitDownPrice',
+      'adjust','adjustment','priceAdjustment','code','name','price','priceBasis','volume','volumeUnit','sharesPerLot','volumeShares','volumeUnitConflict','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
       const value=s[key];if(value===undefined)continue;
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
-    if(bounded&&action==='same'&&redundantRetry(previous.wireQuote,s))continue;
+    if(action==='same'&&previous.wireQuote){
+      if(paperEvidenceBlocked(previous.wireQuote,rateFor))continue;
+      if(bounded&&redundantRetry(previous.wireQuote,s)&&!paperEvidenceBlocked(s,rateFor))continue;
+    }
     S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,
       executionFacts:executionFacts(s,action==='same'?previous.executionFacts:null),wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,
@@ -19778,6 +19786,7 @@ function ingestPx(rows) {
       simulated:s.simulated===true,readOnlyBackup:s.readOnlyBackup===true,imported:s.imported===true,
       fixture:s.fixture===true,mock:s.mock===true,synthetic:s.synthetic===true,tradable:s.tradable,suspended:s.suspended });
   }
+  withdrawRejected(rejected,t,code=>S.lastPx.get(code)?.wireQuote,row=>quarantine(S.lastPx,S.lastPx.get(row.code),row,t),rateFor);
 }
 function paperPrices() {
   const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
@@ -19855,7 +19864,7 @@ function paperPxFresh(code) {
   const stocks=sa>0&&sa<=now&&now-sa<600000?S.stocks:[];
   const {quoteUseEligibility}=require('./src/core/quote-observation-view');
   const {select}=require('./src/core/quote-publication-order');
-  return select({lastPx:S.lastPx,stocks},now,quoteUseEligibility,c).get(c)?.price||0;
+  return select({lastPx:S.lastPx,stocks},now,quoteUseEligibility,c,typeof limitPctOfCode==='function'?limitPctOfCode:null).get(c)?.price||0;
 }
 function paperEquity(key, pm) {
   let mv = 0;
@@ -19920,6 +19929,8 @@ function paperBuy(key, cands, pm, reasonOf) {
     // Require a complete original execution row before changing cash, positions or trades.
     const price = executionQuotes[c.code]?.price;
     if (!price) { skipAdd('buyStalePrice'); continue; }
+    if (price <= executionQuotes[c.code].lowerLimit) { skipAdd('buyLowerLimit'); continue; }
+    if (price >= executionQuotes[c.code].upperLimit) { skipAdd('buySealed'); continue; }
     // 现实约束①：已封涨停的票买单排不上队（一字板永远买不进），按涨停价"幻想成交"会虚增收益率
     // ⚠️ 阈值必须按板块算：以前写死 pct >= 9.7，创业板涨 15% 会被误判成"封板"直接跳过，
     //    等于系统性地漏买一整类强势票（20cm 票涨得越猛越买不到），模拟盘收益被人为压低。
@@ -20043,7 +20054,7 @@ function paperSell(key, code, price, reason) {
   if (!isContinuousTrading()) return;
   // Price marks can trigger research checks, but execution must use one complete original row.
   const executionQuotes=paperAuthorityQuotes(),quote=executionQuotes[code];
-  if(!quote)return;
+  if(!quote||quote.price<=quote.lowerLimit||quote.price>=quote.upperLimit)return;
   price=quote.price;
   const amount = +(price * pos.shares).toFixed(2);
   // ⛔ 同上（dt 轮）：卖出费也必须生成时就舍，否则账户现金与流水里的 fee 不是同一个数

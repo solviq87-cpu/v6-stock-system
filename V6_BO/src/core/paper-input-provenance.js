@@ -1,4 +1,5 @@
 'use strict';
+const {priceToTickCents,roundToTickCents}=require('./a-share-price-limit');
 // Describe the inputs the paper engine actually used, without certifying the feed.
 const validTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
 const at=v=>validTime(v)?v:null;
@@ -53,6 +54,22 @@ function validVolume(volume,version){
  const measured=executionVolume({volume:volume.rawValue,volumeUnit:volume.rawUnit});
  return !!measured&&measured.value===volume.value&&volume.unit===measured.unit&&volume.calculation===measured.calculation;
 }
+const legacyLimitCalculation='Math.round(preClose * (1 +/- limitPct) * 100) / 100';
+// Keep the original board rate. New cent-aligned rows use the shared decimal
+// tick rule. Old receipts and non-stock precision remain reproducible.
+function executionLimits(previous,limitPct,legacy=false){
+ const cents=priceToTickCents(previous),bps=limitPct*10000;
+ if(!legacy&&cents!==null&&Number.isSafeInteger(bps)&&bps>0&&bps<10000){
+  return {upperLimit:roundToTickCents(cents,bps,'up')/100,lowerLimit:roundToTickCents(cents,bps,'down')/100,
+   calculation:'roundToTickCents(preCloseCents, limitPct * 10000, direction) / 100'};
+ }
+ return {upperLimit:Math.round(previous*(1+limitPct)*100)/100,lowerLimit:Math.round(previous*(1-limitPct)*100)/100,
+  calculation:legacyLimitCalculation};
+}
+function validLimits(limits){
+ const calculated=executionLimits(limits.preClose.value,limits.rule.limitPct,limits.calculation===legacyLimitCalculation);
+ return limits.calculation===calculated.calculation&&limits.upperLimit===calculated.upperLimit&&limits.lowerLimit===calculated.lowerLimit;
+}
 function validateInputProvenance(value,expected={}){
  boundedJson(value);
  if(!keys(value,['schemaVersion','mode','independentlyVerified','price','volume','limits','status'])||![1,2].includes(value.schemaVersion)||
@@ -73,9 +90,7 @@ function validateInputProvenance(value,expected={}){
   !keys(limits.rule,['method','code','name','nameTruncated','limitPct'])||limits.rule.method!=='limitPctOfCode(code,name)'||
   !/^\d{6}$/.test(limits.rule.code)||!(limits.rule.name===null||typeof limits.rule.name==='string'&&limits.rule.name.length<=120)||
   typeof limits.rule.nameTruncated!=='boolean'||!Number.isFinite(limits.rule.limitPct)||limits.rule.limitPct<=0||
-  limits.calculation!=='Math.round(preClose * (1 +/- limitPct) * 100) / 100'||
-  limits.upperLimit!==Math.round(limits.preClose.value*(1+limits.rule.limitPct)*100)/100||
-  limits.lowerLimit!==Math.round(limits.preClose.value*(1-limits.rule.limitPct)*100)/100||
+  !validLimits(limits)||
   !keys(status,['suspended','tradable']))throw Error('成交字段来源内容无效');
  for(const key of ['suspended','tradable']){
   const row=status[key];
@@ -110,13 +125,12 @@ function createAutomaticInputProvenance({stock,observation,priceOrigin,stockOrig
  if(!measurement)throw Error('成交量单位或数量无法核对');
  const value={schemaVersion:measurement.rawUnit==='engine-100-share-lot'?1:2,mode:'paper-input-audit',independentlyVerified:false,price:{...row(observation,priceOrigin,'price-observation'),value:Number(observation.price)},
   volume:{...origin,...measurement},
-  limits:{upperLimit:Math.round(previous*(1+limitPct)*100)/100,lowerLimit:Math.round(previous*(1-limitPct)*100)/100,
+  limits:{...executionLimits(previous,limitPct),
    preClose:{...origin,value:previous,rawValue:typeof stock.preClose==='string'?stock.preClose.slice(0,120):stock.preClose,
     rawTruncated:typeof stock.preClose==='string'&&stock.preClose.length>120},
-   rule:{method:'limitPctOfCode(code,name)',code:stock.code,name:clip(stock.name,120),nameTruncated:typeof stock.name==='string'&&stock.name.length>120,limitPct},
-   calculation:'Math.round(preClose * (1 +/- limitPct) * 100) / 100'},
+   rule:{method:'limitPctOfCode(code,name)',code:stock.code,name:clip(stock.name,120),nameTruncated:typeof stock.name==='string'&&stock.name.length>120,limitPct}},
   status:{suspended:status('suspended'),tradable:status('tradable')}};
  // Validate on the fill boundary; do not serialize every unused full-market quote.
  return value;
 }
-module.exports={executionPreClose,executionVolume,createAutomaticInputProvenance,validateInputProvenance};
+module.exports={executionLimits,executionPreClose,executionVolume,createAutomaticInputProvenance,validateInputProvenance};

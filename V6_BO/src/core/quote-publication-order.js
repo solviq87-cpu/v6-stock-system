@@ -1,5 +1,8 @@
 'use strict';
-const {executionVolume,executionPreClose}=require('./paper-input-provenance');
+const {executionVolume,executionPreClose,executionLimits}=require('./paper-input-provenance');
+const {boardOf,priceToTickCents}=require('./a-share-price-limit');
+const {requireConsistentExecutionQuote}=require('./paper-fill-evidence');
+const {QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
 
 // Bounded comparison witnesses only. Never complete an order input with
 // another packet's values, even when both prices and clocks agree.
@@ -35,15 +38,57 @@ function redundantRetry(prior,row){
  if(row.volume!=null&&executionVolume(row)===null)return false;
  return true;
 }
-function select(state,now,eligible,onlyCode){
- const rows=new Map();
+// Consult the original before deriving a clean execution quote. An adverse
+// observation is still a time witness; never fall back to an older fill.
+function paperEvidenceBlocked(row,limitPctFor){
+ const unadjusted=['priceBasis','adjust','adjustment','priceAdjustment'].some(k=>row[k]==='unadjusted');
+ if(unadjusted&&boardOf(row.code)&&priceToTickCents(row.price)===null)return true;
+ if(row.upperLimit!=null||row.lowerLimit!=null||row.limitUpPrice!=null||row.limitDownPrice!=null){
+  const previous=executionPreClose(row.preClose);
+  if(previous===null||typeof limitPctFor!=='function')return true;
+  const {upperLimit,lowerLimit}=executionLimits(previous,limitPctFor(row.code,row.name));
+  if(row.upperLimit!=null&&row.upperLimit!==upperLimit||row.lowerLimit!=null&&row.lowerLimit!==lowerLimit)return true;
+  row={...row,upperLimit,lowerLimit};
+ }
+ try{requireConsistentExecutionQuote(row);return false;}
+ catch(error){if(error.reasonCodes?.includes('EXECUTION_QUOTE_CONFLICT'))return true;throw error;}
+}
+// A same-source withdrawal may arrive with canTrade already disabled. Apply
+// these vetoes after normal selection, so packet order cannot revive a tick.
+// Read-only, synthetic, unrelated or noncausal rows cannot evict good data.
+function withdrawRejected(rejected,now,findPrior,withdraw,limitPctFor){
+ for(const row of rejected){
+  if(!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)continue;
+  const prior=findPrior(row.code);
+  if(!prior||prior.code!==row.code||prior.quoteSource!==row.quoteSource||prior.quoteAt>row.quoteAt||
+     row.tradeDate!=null&&row.tradeDate!==require('./a-share-calendar').aShareCalendarDate(row.quoteAt)||
+     row.readOnlyBackup||row.imported||nonMarketQuote(row)||conflictingQuoteIdentity(row))continue;
+  // Only an explicit correction of this provider tick may veto its live copy.
+  // A separate historical or simulated mode is never a comparable correction.
+  const delayed=declaredDelayedQuote(row);
+  if(delayed&&row.quoteAt!==prior.quoteAt)continue;
+  if(['quoteMode','mode'].some(k=>row[k]!=null&&row[k]!==prior[k]&&
+     !(delayed&&typeof row[k]==='string'&&/^delay(?:ed)?$/i.test(row[k].trim()))))continue;
+  // An explicit contradiction in the same provider's original is a veto.
+  // Sparse volume metadata alone cannot supersede a complete prior tick.
+  const conflict=snapshotSourceConflict(row)&&(Number.isFinite(row.volume)&&row.volume>0||
+    ['sourceConflict','quoteSourceConflict','quoteConflict','conflict'].some(k=>row[k]===true)||
+    row.quoteMissingReason==='conflicting-quote-evidence');
+  if(conflict||delayed||row.tradable===false||['suspended','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row[k]===true)||
+     negativeQuoteDeclaration(row)||paperEvidenceBlocked(row,limitPctFor))withdraw(row);
+ }
+}
+function select(state,now,eligible,onlyCode,limitPctFor){
+ const rows=new Map(),rejected=[];
  function consider(row,origin,witness){
-  if(row?.canTrade!==true||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||!eligible(row,now).canTrade)return;
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))return;
+  if(row.canTrade!==true||!eligible(row,now).canTrade){rejected.push(row);return;}
   const prior=rows.get(row.code);
   const action=decision(prior,row);
   if(action==='hold')return;
-  if(action==='conflict'){
-   rows.set(row.code,{quoteAt:row.quoteAt,conflict:true});
+  if(action==='conflict'||paperEvidenceBlocked(row,limitPctFor)){
+   rows.set(row.code,{quoteAt:row.quoteAt,conflict:true,invalid:action!=='conflict'});
    return;
   }
   const facts=witness||executionFacts(row,action==='same'?prior.facts:null);
@@ -57,6 +102,7 @@ function select(state,now,eligible,onlyCode){
   else if(tick?.wireQuote?.code===code)consider(tick.wireQuote,'S.lastPx.wireQuote',tick.executionFacts);
  }
  for(const row of state.stocks||[])if(!onlyCode||row?.code===onlyCode)consider(row,'S.stocks');
+ withdrawRejected(rejected,now,code=>rows.get(code)?.row,row=>rows.set(row.code,{quoteAt:row.quoteAt,conflict:true}),limitPctFor);
  return rows;
 }
 function cacheAction(previous,row){
@@ -101,4 +147,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};
+module.exports={withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

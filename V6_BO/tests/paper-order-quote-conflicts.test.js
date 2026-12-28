@@ -24,7 +24,7 @@ test('C10 SYS29 MD21 original fill route preserves cash on conflicting status an
   {halt:true},{quoteConflict:true},{quoteMissingReason:'conflicting-quote-evidence'},
   {volumeUnitConflict:true},{volumeShares:20},{isStale:true},{quoteStatus:'delayed'},
   {isDelayed:true},{status:'suspended'},{feedStatus:'withdrawn'},
-  {feedStatus:'suspended'},{status:'delayed'},{quoteMissingReason:'stale'},
+  {state:'withdrawn'},{state:'suspended'},{feedStatus:'suspended'},{status:'delayed'},{quoteMissingReason:'stale'},
   {quoteMissingReason:'withdrawn'},{quoteMissingReason:'suspended'},{sourceAt:at-1},
   {currentQuoteAt:at-1},{currentPrice:11},{feedStatus:'delayed'},
   {quoteConflict:true,quoteTimestamp:at-180000}

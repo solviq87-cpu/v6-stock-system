@@ -334,8 +334,16 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const after={feeSchedules:s.feeSchedules||null,riskPolicy:s.riskPolicy||null};if(hash(before)===hash(after))return {snapshot:s,noChange:true};
   s.policyChanges=[...(s.policyChanges||[]),{at:clock(),revision:s.revision,before,after}];return {snapshot:s};
  });}
+ // Missing timeInForce is the historical perpetual order. A malformed
+ // explicit term must neither create a reservation nor authorize a new fill.
+ // Keep old snapshots, original retries and cancellation available.
+ function requireKnownTimeInForce(order){
+  if(order.timeInForce!==undefined&&!['DAY','GTC'].includes(order.timeInForce))
+   throw Error('委托有效期无效，仅支持 DAY、GTC 或省略');
+ }
  function submit(order,{riskContext=null}={}){return mutate(s=>{if(!s)throw Error('账户未创建');if(!order||!/^[A-Za-z0-9_-]{1,80}$/.test(order.orderId)||!Number.isFinite(order.limitPrice)||order.limitPrice<=0||!validDate(order.tradeDate))throw Error('委托输入无效');if(order.strategyId!==undefined&&!(typeof order.strategyId==='string'&&/^[A-Za-z0-9_.:-]{1,80}$/.test(order.strategyId)))throw Error('策略归因ID无效');const state=reducePaperOrderEvents(order,[]);const old=s.orders[order.orderId];if(old){if(hash(old.order)!==hash(order))throw Error('订单ID内容冲突');return {snapshot:s,noChange:true};}
   // Only new intentions: replay of an already persisted order remains byte-stable.
+  requireKnownTimeInForce(order);
   const {boardOf,priceToTickCents}=require('./a-share-price-limit');
   // C06 retains legacy research precision when no price basis was supplied.
   if(boardOf(String(order.symbol))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>order[k]==='unadjusted')&&
@@ -369,6 +377,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
  function fill(orderId,eventId,quote){return mutate(s=>{const item=requireOrder(s,orderId);if(!/^[A-Za-z0-9_-]{1,100}$/.test(eventId))throw Error('成交事件ID无效');
   const requestHash=hash({orderId,quote});const existing=s.account.events.find(e=>e.eventId===eventId);
   if(existing){if(item.events.find(e=>e.eventId===eventId)?.requestHash!==requestHash)throw Error('成交事件ID内容冲突');return {snapshot:s,noChange:true};}
+  requireKnownTimeInForce(item.order);
   if(!calendar||typeof calendar.isOpen!=='function'||!calendar.isOpen(quote?.tradeDate))throw Error('缺少有效交易日历或当日休市');
   const now=clock();if(!quote||quote.symbol!==item.order.symbol||!['imported','simulated'].includes(quote.source)||!validDate(quote.tradeDate)||quote.tradeDate!==require('./a-share-calendar').aShareCalendarDate(quote.timestamp)||quote.tradeDate<item.order.tradeDate||quote.tradeDate< (s.lastTradeDate||'')||!Number.isFinite(quote.timestamp)||quote.timestamp>now||now-quote.timestamp>180000||quote.suspended!==false||quote.tradable!==true||quote.volumeUnit!=='shares'||!Number.isFinite(quote.volume)||quote.volume<=0||![quote.price,quote.upperLimit,quote.lowerLimit].every(v=>Number.isFinite(v)&&v>0)||quote.lowerLimit>=quote.upperLimit||quote.price<=quote.lowerLimit||quote.price>=quote.upperLimit)throw Error('行情过期、不完整或触及交易限制');
   requireExecutionClock(s,now,now);
