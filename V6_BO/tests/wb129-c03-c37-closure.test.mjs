@@ -305,7 +305,19 @@ test('六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复�
     assert.equal(po.simulatedFillsReviewed,135);
     assert.deepEqual(po.horizonStats, r.archivedHorizonStats);
   }
-  assert.equal(po.engineSha256, '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b');
+  const previousRoot = source.previousPublication();
+  const previous = require(path.join(previousRoot,'src/core/wb129-c03-c37-closure.cjs')).posteriorFiveHorizons({
+    root:path.dirname(previousRoot), business:{candidate:A.wb128Verification.business.candidate},
+    dates:history.tradeDates, bySym, syms:stocks.map(s => s.symbol)
+  });
+  {
+    const po = previous;
+    assert.equal(po.engineSha256, '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b');
+    assert.equal(po.simulatedFillsReviewed,135);
+    assert.deepEqual(po.horizonStats, prior.horizonStats);
+  }
+  assert.equal(po.engineSha256, '8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce');
+  assert.deepEqual(po, {...previous,engineSha256:po.engineSha256});
   assert.equal(po.engineSha256, source.sha(fs.readFileSync(path.join(source.current,'src/core/daily-pick-review.js'))));
   assert.deepEqual(po.horizonStats, prior.horizonStats);
   // The candidate additionally keeps the raw, independently recalculable

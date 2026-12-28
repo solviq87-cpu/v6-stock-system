@@ -18,12 +18,11 @@ const git = (args,input) => execFileSync('git',['--no-replace-objects',...args],
   cwd:path.dirname(current),input,maxBuffer:128*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}
 });
 let originalRoot;
-function historicalRoot(){
-  if(originalRoot)return originalRoot;
+function materialize(revision){
   const files=[];
   // Materialize all permissible *source* inputs, not a subset obtained from
   // the expected closure. No account data or files from other Git revisions.
-  for(const record of git(['ls-tree','-rz',original,'--','V6_BO']).toString().split('\0')){
+  for(const record of git(['ls-tree','-rz',revision,'--','V6_BO']).toString().split('\0')){
     if(!record)continue;
     const m=/^100(?:644|755) blob ([a-f0-9]{40})\tV6_BO\/(.+)$/.exec(record);
     if(!m)continue;
@@ -54,6 +53,19 @@ function historicalRoot(){
     fs.writeFileSync(target,bytes,{flag:'wx',mode:0o400});
   }
   assert.equal(offset,blobs.length);
+  return root;
+}
+function previousPublication(){
+  const root=materialize('a628854fbd9c4b06a0e1733a47354db061d516ec');
+  const bytes=fs.readFileSync(path.join(root,'src/core/daily-pick-review.js'));
+  assert.equal(sha(bytes),'449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b');
+  const saved=path.join(current,'docs/validation/digital-twin-20261211/source-continuity-1151-observation',sha(bytes)+'.js.gz');
+  assert.deepEqual(require('node:zlib').gunzipSync(fs.readFileSync(saved)),bytes);
+  return root;
+}
+function historicalRoot(){
+  if(originalRoot)return originalRoot;
+  const root=materialize(original);
   for(const file of ['factor-candidate-prereg.js','evolution-diagnostic-version.js','research-workspace.js','signal-rule-manifest.js']){
     const live=fs.readFileSync(path.join(current,'src/core',file));
     const previous=fs.readFileSync(path.join(root,'src/core',file));
@@ -90,4 +102,4 @@ function historical(){
   verify(diagnostic,signal,FROZEN,previousServer);
   return {root,diagnostic,signal};
 }
-module.exports={original,previousServer,sha,git,verifyCurrent,historical,current,CANDIDATE};
+module.exports={original,previousServer,sha,git,verifyCurrent,historical,current,CANDIDATE,previousPublication};
