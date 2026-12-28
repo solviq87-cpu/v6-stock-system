@@ -179,15 +179,19 @@ function quoteSourceIsLiveAttempt(row){
 // analysis only, re-read its original clocks and declarations. Neither
 // publishing, receiving a replay, nor reading a cache starts a new lifetime.
 const BASE_QUOTE_MAX_AGE_MS=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
-function baseQuoteEligibility(row,now=Date.now()){
- return screeningObservation(row,now,false);
+// A supplier veto cannot be reinterpreted as the local instant timeout.
+function nestedScreeningVeto(row){
+ return [row?.quality,row?.feed].some(v=>v?.canNotify!==undefined&&v.canNotify!==true||v?.baseAnalysisAllowed!==undefined&&v.baseAnalysisAllowed!==true);
+}
+function baseQuoteEligibility(row,now=Date.now(),publicationAt=now){
+ return screeningObservation(row,now,false,publicationAt);
 }
 // For scheduled candidate screening only. Never grant instant-use permissions.
 function publicationQuote(row,date,at){
  const view=screeningObservation(row,at,true);
  return view.tradeDate===date&&view.screeningEligible;
 }
-function screeningObservation(row,now,publication){
+function screeningObservation(row,now,publication,publicationAt=now){
  const quoteAt=validObservationTime(row?.quoteAt)?row.quoteAt:null;
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const quoteSource=typeof row?.quoteSource==='string'?row.quoteSource.trim():null;
@@ -201,6 +205,10 @@ function screeningObservation(row,now,publication){
  if(explicitQuoteConflict(row)||
     row.tradeDate!=null&&row.tradeDate!==tradeDate)return reject('conflicting-quote-evidence');
  if(tradeDate!==aShareCalendarDate(now))return reject('different-trade-date');
+ const limits=quoteConstraints(row);
+ if(!validObservationTime(publicationAt)||publicationAt>now||receivedAt>publicationAt||
+    quoteConstraintsBlock(limits,now)||limits.quoteAvailableAt>publicationAt)return reject('observation-only-source');
+ if(limits.validUntil!=null)result.validUntil=limits.validUntil;
  // Only the old instant TTL marker can be superseded. Explicit revocations,
  // delayed feeds, corrections, simulated inputs and conflicts remain vetoes.
  const timedOut=row.quoteFreshness==='stale'&&ageMs>QUOTE_NOTIFY_MAX_AGE_MS&&
@@ -216,7 +224,7 @@ function screeningObservation(row,now,publication){
    return reject('outside-base-session');
  if(ageMs>BASE_QUOTE_MAX_AGE_MS)return reject('base-window-expired');
  const denied=row.canTrade===false||row.canNotify===false;
- const screeningEligible=!invalidBooleanFlags(row,[...commonUseFlags,'canNotify'])&&(!denied||timedOut&&row.baseAnalysisAllowed===true)&&
+ const screeningEligible=!nestedScreeningVeto(row)&&!invalidBooleanFlags(row,[...commonUseFlags,'canNotify'])&&(!denied||timedOut&&row.baseAnalysisAllowed===true)&&
     row.suspended!==true&&row.halt!==true&&row.tradable!==false;
  return {...result,eligible:true,screeningEligible,missingReason:null};
 }
@@ -225,6 +233,7 @@ function screeningObservation(row,now,publication){
 // This receipt cannot grant live, training or notification eligibility.
 function closePublicationWindow(row,publishedAt){
  if(!validObservationTime(publishedAt)||!validObservationTime(row?.quoteAt)||!validObservationTime(row.receivedAt)||
+    quoteConstraintsBlock(quoteConstraints(row),publishedAt)||nestedScreeningVeto(row)||
     row.quoteAt>row.receivedAt||row.receivedAt>publishedAt||row.tradeDate!==aShareCalendarDate(publishedAt)||
     row.quoteAt<Date.parse(row.tradeDate+'T15:10:00+08:00')||row.priceBasis!=='unadjusted'||
     row.baseAnalysisAllowed===false||invalidBooleanFlags(row,[...commonUseFlags,'baseAnalysisAllowed','canNotify'])||
@@ -765,4 +774,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={nestedScreeningVeto,quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

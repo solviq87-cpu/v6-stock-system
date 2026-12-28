@@ -349,7 +349,7 @@ const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuo
 const quantInputGaps=['missingProfitRatio','missingTurnoverRatio','missingFloatCap',
  'missingSector','missingVolumeHistory','missingLimitHistory','missingReceiptTime'];
 function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null,publicationAt=null}={}){
- const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
+ const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteConstraints,quoteConstraintsBlock,nestedScreeningVeto}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields,...quantInputGaps].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
@@ -373,8 +373,12 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null,publ
       row.quoteAt<=0||row.quoteAt>row.receivedAt)){
    counts.invalidQuote++;counts.invalidBatchClock++;continue;
   }
+  const limits=quoteConstraints(row);
+  if(quoteConstraintsBlock(limits,now)||nestedScreeningVeto(row)||limits.quoteAvailableAt>(publicationAt??now)){
+   counts.invalidQuote++;continue;
+  }
   if(baseResearch){
-   if(!baseQuoteEligibility(row,now).screeningEligible){counts.invalidQuote++;continue;}
+   if(!baseQuoteEligibility(row,now,publicationAt).screeningEligible){counts.invalidQuote++;continue;}
   }else{
    const q=quoteObservationView(row,now);
    if(live&&(q.quoteStatus!=='recent-unverified'||q.missingReason!==null||q.receivedAt===null||
