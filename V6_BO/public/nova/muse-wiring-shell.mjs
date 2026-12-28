@@ -300,6 +300,20 @@ const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
   Object.is(payload?.ready, false) || payload?.unavailable === true ||
   !!payloadRejection(payload) || simulatedMarker(payload);
+// Only after shortlineExpiry has reconciled every original rank, an integer
+// screening.truncated describes the ten-row display cap, not missing input.
+// Keep inherited and non-enumerable vetoes and the original response intact.
+function shortlineBoardReceipt(payload){
+  const s=payload.screening;
+  if(!s.reasons||!(s.truncated>0)||s.omittedRanks?.length!==s.truncated||'omittedQualifiedRows' in s)return payload;
+  const envelope=Object.getOwnPropertyDescriptors(payload);
+  const fields=Object.getOwnPropertyDescriptors(s);
+  if(envelope.screening?.value!==s||fields.truncated?.value!==s.truncated)return payload;
+  fields.omittedQualifiedRows=fields.truncated;
+  delete fields.truncated;
+  envelope.screening.value=Object.create(Object.getPrototypeOf(s),fields);
+  return Object.create(Object.getPrototypeOf(payload),envelope);
+}
 // 第八轮视图层：模拟载荷单独标 simulated（行清空、count=null 不计 0），
 // 不混作 missing/empty/ready 透传。
 const simResult = (def, extra = {}) =>
@@ -346,7 +360,7 @@ function poolResult(def, state, label, rows, extra = {}) {
         label: '行数据拒绝（不计0）', rows: null, count: null, ...extra };
     rows = good;
     state = good.length ? 'ready' : 'empty';
-    if (!good.length) label = '真实空池';
+    if (!good.length && def.id!=='shortline') label = '真实空池';
   }
   const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
   return { id: def.id, pool: def.pool, source: def.source, state, label,
@@ -412,6 +426,8 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
         return poolResult(def, "missing", "收盘档案无日期，期望日已知不判 ready（不计0）", null);
       if (expectDay && closeDay && day10(closeDay) !== day10(expectDay))
         return poolResult(def, "stale", "收盘档案日期不一致（不计0）", null, { tradeDate: closeDay });
+      if (def.id==='shortline')
+        return poolResult(def,'stale','短线收盘资料仅供复盘，不能确认盘中入选（不计0）',null,{tradeDate:closeDay});
       if (!rowsFrom(close).length && !Array.isArray(close?.rows) && !Array.isArray(close?.items) && !Array.isArray(close?.candidates))
         return poolResult(def, "missing", "收盘档案缺档（不计0）", null);
       // 并行线E：candidates 也是行载体，extractRows 不认该键时不得误报空池
@@ -444,18 +460,20 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       }
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (payload?.status==='not-ready') return poolResult(def,'missing','未判定 · 本批次尚未发布',null);
-      if (unavailable(payload)) return poolResult(def, "missing", payload?.freezeUnavailable?'未判定 · 尚无该日策略归档（不计0）':'缺档/未就绪（不计0）', null);
-      if(def.id==='preseal'&&payload&&!payload.marketFrozen){
-        if(payload.sourceRecheckPending&&payload.sealedN==null)return poolResult(def,'missing','当日涨停池待核（不计0）',null);
-        try{presealExpiry(payload,opts.now??Date.now());}
-        catch{return poolResult(def,'missing','封板前哨的原池或留档时点待核（不计0）',null);}
-      }
-      if(def.id==='shortline'&&payload?.screening&&!payload.marketFrozen){
+      let source=payload;
+      if(def.id==='shortline'&&payload?.screening){
         try{
           if(!shortlineExpiry(payload,opts.now??Date.now())||
              !payload.candidates.length&&payload.screening.unjudged)
             return poolResult(def,"missing","短线来源待核实（不计0）",null);
+          source=shortlineBoardReceipt(payload);
         }catch{return poolResult(def,"missing","短线原批次已失效或无法核实（不计0）",null);}
+      }
+      if (unavailable(source)) return poolResult(def, "missing", payload?.freezeUnavailable?'未判定 · 尚无该日策略归档（不计0）':'缺档/未就绪（不计0）', null);
+      if(def.id==='preseal'&&payload&&!payload.marketFrozen){
+        if(payload.sourceRecheckPending&&payload.sealedN==null)return poolResult(def,'missing','当日涨停池待核（不计0）',null);
+        try{presealExpiry(payload,opts.now??Date.now());}
+        catch{return poolResult(def,'missing','封板前哨的原池或留档时点待核（不计0）',null);}
       }
       // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
       // quant/matches 等仅 candidates 回包被误报真实空池）
@@ -479,6 +497,20 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       // batch69 P2-A: 路由池元字段透传(标量), boardFallback明示兜底非原生命中
       const meta={}; for(const k of ['reportedCount','boardFallback','note','marketFrozen','freezeUnavailable','snapshotRetained','snapshotDay','generatedAt','sealedN','preN','preRate','totalScanned','totalStocks','totalSignals','hasMore','nextCursor','snapshotId','completeForScope','liveCertified'])
         if(payload?.[k]!=null && typeof payload[k]!=='object') meta[k]=payload[k];
+      if(def.id==='shortline'){
+        if(!rows.length){
+          const outcome=emptyPoolOutcome(payload,def.id,closedPoolArchiveState(payload,expectDay),opts.now??Date.now());
+          if(outcome.state!=='zero-hit')return poolResult(def,'missing',outcome.label,null,{tradeDate});
+          meta.reportedCount=0;
+          return poolResult(def,'empty',outcome.label,[],{tradeDate,meta});
+        }
+        if(!payload?.screening){
+          const legacy=poolResult(def,'ready','原始短线观察',rows,{tradeDate});
+          return legacy.state==='error'?legacy:poolResult(def,'missing','缺少原池判定回执（不计0）',null,{tradeDate});
+        }
+        const s=payload.screening;
+        Object.assign(meta,{reportedCount:s.qualified,totalScanned:s.submitted,excluded:s.excluded,unjudged:s.unjudged,truncated:s.truncated});
+      }
       if(receiptPools.has(def.id)){
         delete meta.reportedCount;
         return receiptResult(def,payload,rows,expectDay,tradeDate,meta);

@@ -12,6 +12,8 @@ const {aShareCalendarDate}=require('./src/core/a-share-calendar');
 const {nextDay,tradeDay}=require('./src/core/learning-outcome-integrity');
 const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
 const {visibleUntil,archiveUntil,shortlineBinding,rowObservation,watchShortline}=require('./src/core/shortline-screening-receipt');
+const {sameResearchBatch}=require('./src/core/market-research-context');
+const {sealTime}=require('./src/core/shortline-structure');
 async function fetchThsPool(date){
   const day=String(date).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
   if(!tradeDay(day))return null;
@@ -117,6 +119,7 @@ function shortlineCandidates(S,stage,day,now,stageUntil){
   result.finishedAt=binding.finishedAt;
   result.validUntil=Math.min(bindingUntil,stageUntil??Infinity);
   result.reasons={};
+  const heightExclusions=[];
   const skip=(reason,key='unjudged')=>{
     result[key]++;
     result.reasons[reason]=(result.reasons[reason]||0)+1;
@@ -134,10 +137,19 @@ function shortlineCandidates(S,stage,day,now,stageUntil){
     const boards=shortlineBoards(row,q,day,binding.finishedAt);
     if(stage==='亢奋期'||stage==null){
       if(boards==null||stage==null&&boards>=3){skip('board');continue;}
-      if(boards>=3){skip('height','excluded');continue;}
+      if(boards>=3){
+        heightExclusions.push({code:q.code,originalRank:index+1,boards,tradeDate:day,evidenceAt:binding.finishedAt,
+          quoteSource:q.quoteSource,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+          validUntil:Math.min(observation.validUntil,bindingUntil,stageUntil??Infinity)});
+        skip('height','excluded');continue;
+      }
     }
     result.qualified++;
-    if(result.candidates.length>=10){result.truncated++;continue;}
+    if(result.candidates.length>=10){
+      result.truncated++;
+      (result.omittedRanks??=[]).push(index+1);
+      continue;
+    }
     result.candidates.push({evidenceAt:binding.finishedAt,originalRank:index+1,shortlineSource:result.source,
       validUntil:Math.min(observation.validUntil,bindingUntil,stageUntil??Infinity),code:q.code,name:q.name,price:q.price,pct:q.pct,
       quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource,tradeDate:day,boards,
@@ -145,6 +157,10 @@ function shortlineCandidates(S,stage,day,now,stageUntil){
       sector:row.sector||row.industry||'',reason:row.reason||row.why||(Array.isArray(row.paths)?row.paths.filter(x=>typeof x==='string').join('、'):''),
       canNotify:false,canTrade:false,selectionRisk:'短线研究观察，需独立核价和风险复核。'});
   }
+  // Only the submitted list is covered. An empty upstream list, risk
+  // uncertainty or a partial assessment does not certify a zero.
+  if(heightExclusions.length===pool.length&&stage==='亢奋期'&&
+     (binding.evidenceMissing==null||binding.evidenceMissing===0))result.heightExclusions=heightExclusions;
   return result;
 }
 
@@ -186,11 +202,16 @@ function shortlineResult(S,day,prior,packet,now){
   const poolAt=packet?.pool?.receivedAt;
   const poolUntil=validClock(poolAt)&&Array.isArray(rows)?visibleUntil([packet.pool,book,seal,...rows],day,poolAt,now):null;
   const aligned=poolUntil!=null&&seal?.complete===true&&seal.tradeDate===day&&
-    Array.isArray(rows)&&rows.length>0&&rows.length===seal.totalCount&&rows.every(x=>/^\d{6}$/.test(x.symbol)&&
-      /^\d{2}:\d{2}:\d{2}$/.test(x.lastSealTime)&&Date.parse(day+'T'+x.lastSealTime+'+08:00')<=packet.pool.receivedAt)&&
+    seal.scope==='同花顺沪深主板、创业板和科创板池'&&seal.source==='同花顺涨停聚焦'&&
+    Array.isArray(rows)&&rows.length>0&&rows.length===seal.totalCount&&sameResearchBatch(packet.pool,book,seal,...rows)&&
+    rows.every(x=>typeof x.symbol==='string'&&/^\d{6}$/.test(x.symbol)&&
+      /^\d{2}:\d{2}:\d{2}$/.test(x.lastSealTime)&&sealTime(x.lastSealTime)===x.lastSealTime&&
+      (x.firstSealTime==null||typeof x.firstSealTime==='string'&&sealTime(x.firstSealTime)===x.firstSealTime&&x.firstSealTime<=x.lastSealTime)&&
+      Date.parse(day+'T'+x.lastSealTime+'+08:00')<=packet.pool.receivedAt)&&
     new Set(rows.map(x=>x.symbol)).size===rows.length;
   const priorUntil=prior&&tradeDay(prior.day)?archiveUntil([prior],prior.day,now):null;
   const matched=aligned&&priorUntil!=null&&nextDay(prior.day)===day&&prior.source===seal.source&&prior.scope===seal.scope&&
+    typeof prior.sha256==='string'&&/^[a-f0-9]{64}$/.test(prior.sha256)&&
     Number.isSafeInteger(prior.knownAt)&&prior.knownAt>=Date.parse(prior.day+'T15:10:00+08:00')&&prior.knownAt<=now&&Array.isArray(prior.codes)&&prior.codes.length>0&&
     prior.codes.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))&&new Set(prior.codes).size===prior.codes.length;
   const common=matched?prior.codes.filter(code=>rows.some(x=>x.symbol===code)):[];
@@ -205,8 +226,10 @@ function shortlineResult(S,day,prior,packet,now){
     {pass:null,note:'未取得连续至今日的上证指数日线'};
   const stageUntil=aligned?Math.min(poolUntil,matched?priorUntil:Infinity,poolAt+BASE_QUOTE_MAX_AGE_MS):null;
   const {candidates,...screening}=shortlineCandidates(S,cycle.stage,day,now,stageUntil);
+  const zero=matched&&screening.heightExclusions?.length>0;
   return {strongPositiveRate:rate,cycle,timing,candidates,screening,generatedAt:now,
-    snapshotDay:day.replaceAll('-',''),completeForScope:false,canNotify:false,canTrade:false,liveCertified:false,
+    snapshotDay:day.replaceAll('-',''),completeForScope:zero,canNotify:false,canTrade:false,liveCertified:false,
+    ...(zero?{scope:'shortline-published-candidates',ran:true,judged:true,totalScanned:screening.submitted,count:0,zeroHitsVerified:true}:{}),
     evidence:matched?{source:seal.source,scope:seal.scope,day,priorDay:prior.day,priorCount:prior.codes.length,
       currentCount:rows.length,continued:common,down,receivedAt:packet.pool.receivedAt,
       priorKnownAt:prior.knownAt,archiveHash:prior.sha256}:null,sourceErrors:[...(packet?.errors||[]),

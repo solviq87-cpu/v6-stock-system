@@ -24,7 +24,7 @@ function visibleUntil(rows,day,observedAt,now){
     if(t===null||t<now)return null;
     end=Math.min(end,t);
    }
-   for(const key of ['publishedAt','quoteAvailableAt'])if(item[key]!=null){
+   for(const key of ['publishedAt','quoteAvailableAt','sourceObservedAt'])if(item[key]!=null){
     const t=researchInstant(item[key]);
     if(t===null||t>observedAt||aShareCalendarDate(t)!==day)return null;
    }
@@ -53,7 +53,7 @@ function archiveUntil(rows,day,now){
       code!=null&&['code','symbol'].some(k=>r[k]!=null&&r[k]!==code))return null;
    for(const k of ['validUntil','expiresAt'])if(r[k]!=null)end=Math.min(end,researchInstant(r[k]));
    for(const k of ['knownAt','firstKnownAt','asOf','observedAt','receivedAt','availableAt','recordedAt',
-     'retrievedAt','capturedAt','revisedAt','publishedAt'])if(r[k]!=null){
+     'retrievedAt','capturedAt','revisedAt','publishedAt','sourceObservedAt'])if(r[k]!=null){
     const at=archiveTime(r[k]);
     if(at===null||at<floor||at>now)return null;
    }
@@ -80,6 +80,21 @@ function shortlineBinding(state,pool,binding,day,now){
  if(!close||continuousDeadline(stocksAt)!==close||continuousDeadline(binding.finishedAt)!==close)return null;
  return Math.min(end,close,stocksAt+BASE_QUOTE_MAX_AGE_MS);
 }
+function boardUntil(proof,q,day,observedAt,now){
+ if(proof==null)return Infinity;
+ const heightRows=Array.isArray(proof.evidence)?proof.evidence.filter(r=>r?.basis==='same-original-quote-limitUpCount'):[];
+ // A previous close is not a same-tick height. A missing supplemental
+ // risk assessment leaves the existing, independent boards field intact.
+ const check=proof.status==='unknown'?{...proof,status:undefined}:proof;
+ const until=archiveUntil([check,...heightRows],day,observedAt);
+ if(until==null||until<now||proof.maximumKnownConsecutive>=4||proof.status==='blocked'||
+    proof.code!=null&&proof.code!==q.code||proof.reviewedAt!=null&&
+    (!Number.isSafeInteger(proof.reviewedAt)||proof.reviewedAt<q.receivedAt||proof.reviewedAt>observedAt)||
+    heightRows.some(h=>h.tradeDate!==day||h.knownAt!==q.receivedAt||h.sourceObservedAt!==q.quoteAt||
+      h.source!==q.quoteSource||h.consecutiveLimitUps!==q.limitUpCount||
+      researchReceiptLayers(h).some(layer=>layer&&['code','symbol'].some(k=>layer[k]!=null&&layer[k]!==q.code))))return null;
+ return until;
+}
 function rowObservation(q,row,binding,day,now){
  const quote=baseQuoteEligibility(q,now,binding.receivedAt);
  if(!quote.screeningEligible)return {reason:'quote'};
@@ -87,17 +102,9 @@ function rowObservation(q,row,binding,day,now){
     [q,row].some(r=>/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(r.name||'').trim()))||
     q.boardRiskEvidence?.blocked===true||[q,row].some(source=>researchReceiptLayers(source).some(r=>r&&
       (candidateRiskVeto(r.symbol!=null&&r.code==null?{...r,code:q.code}:r)||negative(r)))))return {reason:'security'};
- const proof=row.boardRiskEvidence;
- const heightRows=Array.isArray(proof?.evidence)?proof.evidence.filter(r=>r?.basis==='same-original-quote-limitUpCount'):[];
- // A previous close is not a same-tick height. A missing supplemental
- // risk assessment leaves the existing, independent boards field intact.
- const check=proof?.status==='unknown'?{...proof,status:undefined}:proof;
- const proofUntil=check?archiveUntil([check,...heightRows],day,binding.finishedAt):Infinity;
- if(proof&&(proofUntil==null||proofUntil<now||proof.maximumKnownConsecutive>=4||proof.status==='blocked'||
-    proof.code!=null&&proof.code!==row.code||proof.reviewedAt!=null&&
-    (!Number.isSafeInteger(proof.reviewedAt)||proof.reviewedAt<q.receivedAt||proof.reviewedAt>binding.finishedAt)||
-    heightRows.some(h=>h.tradeDate!==day||h.knownAt!==q.receivedAt||h.sourceObservedAt!==q.quoteAt||
-      h.source!==q.quoteSource||h.consecutiveLimitUps!==q.limitUpCount)))return {reason:'board'};
+ const quoteProof=boardUntil(q.boardRiskEvidence,q,day,binding.receivedAt,now);
+ const rowProof=boardUntil(row.boardRiskEvidence,q,day,binding.finishedAt,now);
+ if(quoteProof==null||rowProof==null)return {reason:'board'};
  const limits=quoteConstraints(row);
  // The original stock supplies clocks for a sparse candidate. A candidate's
  // own source can still veto it. Only the ordinary instant timeout can coexist
@@ -111,8 +118,14 @@ function rowObservation(q,row,binding,day,now){
     row.baseAnalysisAllowed!=null&&row.baseAnalysisAllowed!==true||negativeQuoteDeclaration(row,{expiredInstant:timedOut})||row.scanVersion!=null&&row.scanVersion!==binding.snapshotVersion||
     row.scanFinishedAt!=null&&row.scanFinishedAt!==binding.finishedAt||
     ['quoteAt','receivedAt','quoteSource','price','pct'].some(k=>Object.hasOwn(row,k)&&row[k]!==q[k])||
-    [row,q].some(r=>['vendorQuoteAt','quoteTimestamp'].some(k=>r[k]!=null&&r[k]!==q.quoteAt)))return {reason:'candidate'};
- return {validUntil:Math.min(proofUntil,q.quoteAt+BASE_QUOTE_MAX_AGE_MS,quote.validUntil??Infinity,limits.validUntil??Infinity)};
+    [row,q].some(r=>researchReceiptLayers(r).some(layer=>{
+      if(layer==null)return false;
+      if(['vendorQuoteAt','quoteTimestamp'].some(k=>layer[k]!=null&&layer[k]!==q.quoteAt))return true;
+      if(layer.sourceObservedAt==null)return false;
+      const observedAt=researchInstant(layer.sourceObservedAt);
+      return observedAt==null||aShareCalendarDate(observedAt)!==day||observedAt>(r===q?binding.receivedAt:binding.finishedAt);
+    })))return {reason:'candidate'};
+ return {validUntil:Math.min(quoteProof,rowProof,q.quoteAt+BASE_QUOTE_MAX_AGE_MS,quote.validUntil??Infinity,limits.validUntil??Infinity)};
 }
 function watchShortline(state){
  const {stocks,stocksAt,stocksVersion,candidatePool,candidateScanReceipt}=state;

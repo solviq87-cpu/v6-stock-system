@@ -16,9 +16,19 @@ export function closedPoolArchiveState(data={},target) {
 }
 // Retention proves that a response was stored, not that every candidate was evaluated.
 // Inspect the raw array before rowsFrom discards malformed securities.
-export function verifiedEmptyPool(data,key,archive){
+export function verifiedEmptyPool(data,key,archive,now=Date.now()){
  const matches=key==='matches';
  if(!data||['day','tradeDate'].some(k=>data[k]!=null&&poolArchiveDate(data[k])!==archive?.day))return false;
+ if(key==='shortline'){
+  if(!archive?.day||!['live','same-session'].includes(archive.state)||poolArchiveDate(data.snapshotDay)!==archive.day||
+     data.zeroHitsVerified!==true||data.completeForScope!==true||data.scope!=='shortline-published-candidates'||
+     data.ran!==true||data.judged!==true||data.count!==0||data.totalScanned!==data.screening?.submitted||
+     data.scanCoverage!=null||['undecided','undetermined','unjudged','withoutInputs','unresolved','missingInputs',
+       'reportedHits','totalStocks','totalSignals'].some(k=>k in data&&data[k]!==0)||
+     !Array.isArray(data.candidates)||data.candidates.length||data.screening?.unjudged!==0||
+     !Array.isArray(data.screening.heightExclusions)||!data.screening.heightExclusions.length)return false;
+  try{return !!shortlineExpiry(data,now);}catch{return false;}
+ }
  if(key==='quant'&&data.offset!=null&&data.offset!==0)return false;
  if(matches&&(liveMatchPageIssue(data)||data.totalStocks!==0||data.totalSignals!==0))return false;
  if(!archive?.day||!['live','same-session'].includes(archive.state)||
@@ -260,7 +270,7 @@ export function presealExpiry(data,now=Date.now()){
 }
 export function shortlineScope(data){
  const s=data?.screening;
- if(!s?.bound||!Array.isArray(data.candidates)||
+ if(s?.bound!==true||!Array.isArray(data.candidates)||
     ![s.submitted,s.qualified,s.excluded,s.unjudged,s.truncated].every(n=>Number.isSafeInteger(n)&&n>=0)||
     !s.submitted||s.submitted!==s.qualified+s.excluded+s.unjudged||
     data.candidates.length!==Math.min(10,s.qualified)||s.qualified!==data.candidates.length+s.truncated)return null;
@@ -285,12 +295,14 @@ function shortlineWindow(source,day,cutoff){
  for(const r of receiptLayers(source)){
   if(r==null)continue;
   if(rejectedEvidence(r)||r.currentSourceConfirmed===false||r.valid===false||r.complete===false||
+     ['status','state','evidenceStatus','quoteStatus','feedStatus'].some(k=>typeof r[k]==='string'&&
+      /^(?:incomplete|pending|failed|withdrawn|retracted|revoked|invalidated|superseded|expired|stale|invalid|unavailable|partial|missing|unknown)$/i.test(r[k].trim()))||
      r.pending||r.blocked||r.error||!readableSection(r)||r.canNotify===true||r.canTrade===true||
      r.isDelayed||r.readOnlyBackup||r.imported||r.excluded===true||r.baseAnalysisAllowed===false||
      ['quoteMode','mode','quoteSource','quoteProvider','feedStatus'].some(k=>typeof r[k]==='string'&&
       /(?:^|[-_:/.\s])(?:delay|delayed|demo|paper|backtest|replay(?:ed)?|cached?|cache-only|imported|synthetic|mock)(?:$|[-_:/.\s])/i.test(r[k]))||
      ['day','tradeDate','snapshotDay','sourceTradeDate'].some(k=>r[k]!=null&&poolArchiveDate(r[k])!==day)||
-     ['knownAt','firstKnownAt','asOf','availableAt','observedAt','revisedAt','capturedAt','publishedAt',
+     ['knownAt','firstKnownAt','asOf','availableAt','observedAt','sourceObservedAt','revisedAt','capturedAt','publishedAt',
       'receivedAt','retrievedAt','recordedAt','quoteAvailableAt'].some(k=>r[k]!=null&&
        (!countOK(r[k])||!r[k]||r[k]>cutoff||new Date(r[k]+28800000).toISOString().slice(0,10)!==day)))
     throw Error('短线候选已失效或来源不一致。');
@@ -298,6 +310,49 @@ function shortlineWindow(source,day,cutoff){
    if(!countOK(r[k]))throw Error('短线候选截止时点无法核验。');
    deadline=Math.min(deadline,r[k]+1);
   }
+ }
+ return deadline;
+}
+function shortlineQuoteWindow(row,day){
+ for(const record of receiptLayers(row)){
+  if(record==null)continue;
+  if(record.code!=null&&record.code!==row.code||record.symbol!=null&&record.symbol!==row.code||
+     record.tradable===false||record.quoteScreeningVeto||record.isST||record.suspended||record.halt||
+     record.riskBlocked||record.canOpen===false||['suspended','halted'].includes(record.tradeStatus)||
+     ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>record[k]!=null&&record[k]!==row.quoteAt)||
+     record.quoteSource!=null&&record.quoteSource!==row.quoteSource)
+    throw Error('短线候选已失效或来源不一致。');
+ }
+ return Math.min(row.quoteAt+600001,shortlineWindow(row,day,row.evidenceAt));
+}
+// The only normal shortline exclusion is a reviewed high board during
+// the euphoric phase. Check the original denominator and every skipped
+// quote before calling the *submitted list* empty, never the full market.
+function heightExclusionDeadline(data,day,close){
+ const s=data.screening,e=data.evidence;
+ const invalid=()=>{throw Error('短线高位排除的原始周期或逐股依据无法核对。');};
+ if(data.cycle?.stage!=='亢奋期'||e?.day!==day||e.source!=='同花顺涨停聚焦'||e.scope!=='同花顺沪深主板、创业板和科创板池'||
+    poolArchiveDate(e.priorDay)!==e.priorDay||!e.priorDay||e.priorDay>=day||
+    !countOK(e.priorKnownAt)||e.priorKnownAt<Date.parse(e.priorDay+'T15:10:00+08:00')||e.priorKnownAt>data.generatedAt||
+    !countOK(e.receivedAt)||boardDay(e.receivedAt)!==day||e.receivedAt>data.generatedAt||
+    !countOK(e.priorCount)||!e.priorCount||!countOK(e.currentCount)||!e.currentCount||
+    !Array.isArray(e.continued)||!e.continued.every(stockCode)||e.continued.length>Math.min(e.priorCount,e.currentCount)||
+    new Set(e.continued).size!==e.continued.length||data.strongPositiveRate!==e.continued.length/e.priorCount||
+    data.strongPositiveRate<0.25||typeof e.archiveHash!=='string'||!/^[a-f0-9]{64}$/.test(e.archiveHash)||
+    data.sourceErrors?.some(r=>['archive','ths'].includes(r?.source)))invalid();
+ let deadline=Math.min(e.receivedAt+600001,shortlineWindow(e,day,data.generatedAt),shortlineWindow(data.cycle,day,data.generatedAt));
+ if(s.validUntil>=deadline)invalid();
+ const rows=s.heightExclusions;
+ if(rows==null&&data.zeroHitsVerified!==true)return deadline;
+ if(s.excluded!==s.submitted||!Array.isArray(rows)||rows.length!==s.excluded||!rows.length||
+    new Set(rows.map(r=>r?.code)).size!==rows.length)invalid();
+ for(const [index,row] of rows.entries()){
+  if(!stockCode(row?.code)||row.originalRank!==index+1||!countOK(row.boards)||row.boards<3||
+     row.tradeDate!==day||row.evidenceAt!==s.finishedAt||baseWindowClose(row.quoteAt)!==close||
+     !countOK(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>s.stockSnapshotAt||
+     typeof row.quoteSource!=='string'||!row.quoteSource.trim()||
+     !countOK(row.validUntil)||row.validUntil<s.validUntil||row.validUntil>row.quoteAt+600000)invalid();
+  deadline=Math.min(deadline,shortlineQuoteWindow(row,day));
  }
  return deadline;
 }
@@ -309,15 +364,21 @@ export function shortlineExpiry(data,now=Date.now()){
  const structured=s&&(s.reasons!=null||s.validUntil!=null||s.finishedAt!=null);
  if(!close||baseWindowClose(at)!==close||baseWindowClose(data.generatedAt)!==close||
     data.generatedAt<at||data.generatedAt>now||data.snapshotDay!==day.replaceAll('-','')||
-    !shortlineScope(data)||!/^[a-f0-9]{64}$/.test(s.snapshotVersion)||
+    !shortlineScope(data)||typeof s.snapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(s.snapshotVersion)||
     data.canNotify!==false||data.canTrade!==false||data.liveCertified!==false||
-    data.items!=null||
+    ['items','rows','stocks','pool','hits','list','top','picks','strong'].some(k=>data[k]!=null)||
+    data.isSnapshot||data.snapshotRetained||data.boardFallback||data.nextCursor||data.hasMore||
+    data.locked||data.hidden||data.status&&data.status!=='ok'||isRejectedOk(data)||
+    [data.count,data.reportedCount,data.total].some(n=>n!=null&&n!==s.qualified)||
+    data.zeroHitsVerified===true&&(s.qualified!==0||s.excluded!==s.submitted||!structured)||
     structured&&(!['candidatePool','preselect'].includes(s.source)||!s.reasons||
      !countOK(s.finishedAt)||s.finishedAt<at||s.finishedAt>data.generatedAt||
      !countOK(s.validUntil)||s.validUntil<at||s.validUntil>at+600000||s.validUntil>=close))
   throw Error('短线原池批次无法核验，入选数量待核。');
  let deadline=Math.min(close,at+600001,shortlineWindow(data,day,data.generatedAt),
    shortlineWindow(s,day,s.finishedAt??data.generatedAt)),lastRank=0;
+ if(structured&&(s.excluded||s.heightExclusions!=null))
+  deadline=Math.min(deadline,heightExclusionDeadline(data,day,close));
  const seen=new Set();
  for(const row of data.candidates){
   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
@@ -332,18 +393,17 @@ export function shortlineExpiry(data,now=Date.now()){
        row.boards!=null&&!countOK(row.boards)||
        (data.cycle?.stage==null||data.cycle.stage==='亢奋期')&&(row.boards==null||row.boards>=3)))
     throw Error('短线入选依据与批次不一致，请重新读取。');
-  for(const record of receiptLayers(row)){
-   if(record==null)continue;
-   if(record.code!=null&&record.code!==row.code||record.symbol!=null&&record.symbol!==row.code||
-      record.tradable===false||record.quoteScreeningVeto||record.isST||record.suspended||record.halt||
-      record.riskBlocked||record.canOpen===false||['suspended','halted'].includes(record.tradeStatus)||
-      ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>record[k]!=null&&record[k]!==row.quoteAt)||
-      record.quoteSource!=null&&record.quoteSource!==row.quoteSource)
-     throw Error('短线候选已失效或来源不一致。');
-  }
   seen.add(row.code);
   lastRank=row.originalRank;
-  deadline=Math.min(deadline,row.quoteAt+600001,shortlineWindow(row,day,row.evidenceAt));
+  deadline=Math.min(deadline,shortlineQuoteWindow(row,day));
+ }
+ if(structured&&(s.truncated>0||s.omittedRanks!=null)){
+  const bad=()=>{throw Error('短线入选顺序与未展示数量无法核对。');};
+  if(!Array.isArray(s.omittedRanks)||s.omittedRanks.length!==s.truncated)bad();
+  for(const rank of s.omittedRanks){
+   if(!countOK(rank)||rank<=lastRank||rank>s.submitted)bad();
+   lastRank=rank;
+  }
  }
  const message='本批短线初筛已过期，请读取最新结果。';
  if(now>=deadline)throw Error(message);
@@ -416,9 +476,9 @@ export function boardPoolHeld(state,key,now=Date.now()){
  }
  return false;
 }
-export function emptyPoolOutcome(data,key,archive){
+export function emptyPoolOutcome(data,key,archive,now=Date.now()){
  if(data?.boardHeld)return {state:'unjudged',label:'未判定 · 板块或行情证据未就绪，暂不展示上轮候选'};
- if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
+ if(verifiedEmptyPool(data,key,archive,now))return {state:'zero-hit',label:key==='shortline'?'原池送评范围内零命中':'本次已完成范围内零命中'};
  const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
  if(archive?.state==='date-conflict')return unknown('归档日期冲突');
  if(archive?.state==='historical')return unknown('仅有旧交易日归档');
