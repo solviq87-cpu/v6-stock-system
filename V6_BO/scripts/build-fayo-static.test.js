@@ -423,3 +423,24 @@ test('compact dictionary references preserve token boundaries, expression preced
  assert.equal(JSON.stringify(after.out),JSON.stringify(before.out));
  assert.equal(after.out.kept,0);assert.deepEqual(Array.from(after.out.keys),[prose]);
 });
+
+test('SYS42 embeds the original match history style and denies alternate or remote assets',async()=>{
+ const f=fixture();
+ try{
+  const file='strategy-match-history.css';
+  const css=fs.readFileSync(path.join(__dirname,'../public/nova',file));
+  const style=path.join(f.frontendDir,file);
+  fs.writeFileSync(style,css);
+  const index=path.join(f.frontendDir,'index.html');
+  const entry=name=>f.source.replace('</head>','<link rel="stylesheet" href="/nova/'+name+'"></head>');
+  fs.writeFileSync(index,entry(file));
+  const built=await buildFayoStatic(f);
+  assert.match(built.html,/\.fy-match-history\s*\{/);
+  assert.doesNotMatch(built.html,/href=["']\/nova\/strategy-match-history/);
+  assert.equal(built.sources.find(s=>s.file===file)?.sha256,require('node:crypto').createHash('sha256').update(css).digest('hex'));
+  fs.appendFileSync(style,'\n.fy-match-history{background:url(https://unapproved.example/photo.png)}');
+  await assert.rejects(buildFayoStatic(f),/external CSS/);
+  fs.writeFileSync(index,entry('strategy-match-history-copy.css'));
+  await assert.rejects(buildFayoStatic(f),/assets are ambiguous/);
+ }finally{f.close();}
+});

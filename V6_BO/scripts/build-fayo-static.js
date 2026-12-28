@@ -75,7 +75,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const source=regular(path.join(sourceRoot,'index.html'));
   if(!/<title\b[^>]*>[^<]*绯曜[^<]*FAYO[^<]*<\/title>/i.test(source))throw Error('FAYO canonical entry must identify the new product');
   const cssTags=[...source.matchAll(/<link\b[^>]*\brel=['"]stylesheet['"][^>]*>/gi)];
-  const approvedStyles=new Set(['fayo.css','product-shell.css','decision-brief.css']);
+  const approvedStyles=new Set(['fayo.css','product-shell.css','strategy-match-history.css','decision-brief.css']);
   const cssFiles=cssTags.map(tag=>tag[0].match(/\bhref=['"]\/nova\/([^'"?]+)(?:\?[^'"]*)?['"]/i)?.[1]);
   if(cssFiles[0]!=='fayo.css'||cssFiles.some(file=>!approvedStyles.has(file))||new Set(cssFiles).size!==cssFiles.length)
     throw Error('FAYO canonical entry assets are ambiguous');
