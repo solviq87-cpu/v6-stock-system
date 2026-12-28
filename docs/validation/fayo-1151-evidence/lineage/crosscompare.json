@@ -1,0 +1,727 @@
+{
+  "tested": [
+    "561e41218c28b1032d0705973b34793f8095f057",
+    "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+    "bdb2037db24aff8864364e8179f363a787c87ff4"
+  ],
+  "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52254453469",
+  "path": "verify/20_Verify source and run tests.txt",
+  "memberSha256": "6fa82435ed73a1e5bf1d15ab8e55a3e9e925c8d7360c403782436b7a9b5cde92",
+  "logSha256": "c62d75e774b4b0efe063cb687d76369b557f7655a7b5d162be03d3b51a25cbf0",
+  "sourceFiles": [
+    "V6_BO/tests/assistant-news-digest-producer.test.js",
+    "V6_BO/tests/batch-quote-publication.test.js",
+    "V6_BO/tests/close-freeze-http.test.js",
+    "V6_BO/tests/data-source-readiness-audit.test.js",
+    "V6_BO/tests/em-request-budget.test.js",
+    "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+    "V6_BO/tests/fayo-shared-authority-http.test.js",
+    "V6_BO/tests/kline-history-pagination.test.js",
+    "V6_BO/tests/market-consumer-contract.test.js",
+    "V6_BO/tests/monitor-capacity.test.js",
+    "V6_BO/tests/news-current-projection.test.js",
+    "V6_BO/tests/opportunity-radar.test.js",
+    "V6_BO/tests/phase4-reserved-cash-completeness.test.js",
+    "V6_BO/tests/product-market-scope.test.js",
+    "V6_BO/tests/quote-anomaly-intake.test.js",
+    "V6_BO/tests/selection-command.test.mjs",
+    "V6_BO/tests/stock-measurements.test.js"
+  ],
+  "rounds": {
+    "src.tap": {
+      "hash": "7db7e6aac080cae714a442459e463d0d287b8a8da2ca9115e55a17e04202075a",
+      "tests": 415,
+      "pass": 414,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "replay-src.tap": {
+      "hash": "ef0d4c757459edf90fbf4e7483e6c3b5870792e8ce55327a97f0d0e418751617",
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "changed.tap": {
+      "hash": "53226ae3e1ba1f59b8221f0126a6f251b865ba2bb6af4659839c9161e8ea5e34",
+      "tests": 415,
+      "pass": 332,
+      "fail": 83,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "note": "The original historical suite initially lacked the repository root package.json. Preserve the failure and a separate replay with the original package manifest. No title match is equivalent to a passed historical fixture. No change to the 44 failures in the current suite.",
+  "rows": [
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 1,
+      "title": "daily uses bound publication day for ISO and millisecond events at China midnight",
+      "current": 573,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 2,
+      "title": "manual uses bound publication day for ISO and millisecond events at China midnight",
+      "current": 574,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 3,
+      "title": "holiday uses bound publication day for ISO and millisecond events at China midnight",
+      "current": 575,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 4,
+      "title": "manual-holiday uses bound publication day for ISO and millisecond events at China midnight",
+      "current": 576,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 5,
+      "title": "P17 original daily entry preserves private legacy delivery and its original selected body",
+      "current": 577,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 6,
+      "title": "P17 original daily entry cannot bypass a saved disabled assistant",
+      "current": 578,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 7,
+      "title": "P17 original weekend entry preserves private legacy delivery and its original selected body",
+      "current": 579,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 8,
+      "title": "P17 original weekend entry cannot bypass a saved disabled assistant",
+      "current": 580,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 9,
+      "title": "P17 original holiday entry preserves private legacy delivery and its original selected body",
+      "current": 581,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 10,
+      "title": "P17 original holiday entry cannot bypass a saved disabled assistant",
+      "current": 582,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 11,
+      "title": "P17 original manual entry preserves private legacy delivery and its original selected body",
+      "current": 583,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 12,
+      "title": "P17 original manual entry cannot bypass a saved disabled assistant",
+      "current": 584,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 13,
+      "title": "P17 original manual-holiday entry preserves private legacy delivery and its original selected body",
+      "current": 585,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 14,
+      "title": "P17 original manual-holiday entry cannot bypass a saved disabled assistant",
+      "current": 586,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 15,
+      "title": "P17 whole aggregate and portfolio body respects the saved content scope {\"enabled\":true,\"categories\":{\"news\":false}}",
+      "current": 587,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 16,
+      "title": "P17 whole aggregate and portfolio body respects the saved content scope {\"enabled\":true,\"mode\":\"holdings-only\"}",
+      "current": 588,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 17,
+      "title": "P17 whole aggregate and portfolio body respects the saved content scope {\"enabled\":true,\"mode\":\"watchlist-only\"}",
+      "current": 589,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 18,
+      "title": "P17 whole aggregate and portfolio body respects the saved content scope {\"enabled\":true,\"mode\":\"industries-only\",\"industries\":[\"银行\"]}",
+      "current": 590,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 19,
+      "title": "P17 whole aggregate and portfolio body respects the saved content scope {\"enabled\":true,\"mode\":\"risk-only\"}",
+      "current": 591,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 20,
+      "title": "P17 saved news-only custom renders and sends news without reading any account",
+      "current": 592,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 21,
+      "title": "P17 saved news-only market-summary renders and sends news without reading any account",
+      "current": 593,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 22,
+      "title": "P17 queued original summary rereads saved preferences: disabled",
+      "current": 594,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 23,
+      "title": "P17 queued original summary rereads saved preferences: removed",
+      "current": 595,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 24,
+      "title": "P17 queued original summary rereads saved preferences: unreadable",
+      "current": 596,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 25,
+      "title": "P17 every original aggregate contributor remains bound even beyond eight headline items",
+      "current": 597,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 26,
+      "title": "P17 a wholly unrelated out-of-period event retraction does not invalidate this summary",
+      "current": 598,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 27,
+      "title": "P17 the literal archive-count line stays bound even when a removed row is outside the requested dates",
+      "current": 599,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 28,
+      "title": "P17 a current held negative outside the summary dates is an actual portfolio contributor",
+      "current": 600,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 29,
+      "title": "P17 the current portfolio predicate expires independently of historical summary evidence",
+      "current": 601,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 30,
+      "title": "P17 a deleted original account is not recreated or adopted by a digest",
+      "current": 602,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 31,
+      "title": "P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt",
+      "current": 603,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 32,
+      "title": "P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL",
+      "current": 604,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 33,
+      "title": "P17 an actual journal revision cannot lend its identity to an older queued body",
+      "current": 605,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 34,
+      "title": "P17 queued summary rejects an unreadable or changed original dependency: unknown-intake",
+      "current": 606,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 35,
+      "title": "P17 queued summary rejects an unreadable or changed original dependency: damaged-journal",
+      "current": 607,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 36,
+      "title": "P17 queued summary rejects an unreadable or changed original dependency: damaged-account",
+      "current": 608,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 37,
+      "title": "P17 queued summary rejects an unreadable or changed original dependency: reset-account",
+      "current": 609,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 38,
+      "title": "P17 queued summary rejects an unreadable or changed original dependency: stale-projection",
+      "current": 610,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 39,
+      "title": "P17 an unknown gateway result keeps the original daily marker without public fallback or retry",
+      "current": 611,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "assistant-news-digest-producer.test.js",
+      "original": 40,
+      "title": "P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery",
+      "current": 612,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "batch-quote-publication.test.js",
+      "original": 79,
+      "title": "重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟",
+      "current": 1301,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "close-freeze-http.test.js",
+      "original": 105,
+      "title": "real desktop/mobile state and card APIs retain last preclose frame while review/relay remain current",
+      "current": 2090,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "close-freeze-http.test.js",
+      "original": 106,
+      "title": "C03 archive-only board, count, role and source time survive an isolated HTTP read",
+      "current": 2091,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 161,
+      "title": "identical EM funds inputs share one request, distinct scopes do not merge",
+      "current": 3999,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 172,
+      "title": "a truncated, older or malformed response cannot evict retained pool history from memory or disk",
+      "current": 4010,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 187,
+      "title": "focus reports both original 429 refusals separately from the locally held second batch",
+      "current": 4025,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 188,
+      "title": "a refused curl repair cannot hide the original failed Eastmoney transport",
+      "current": 4026,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 189,
+      "title": "a previous on-wire failure remains unavailable when a node retry sees the new circuit",
+      "current": 4027,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "em-request-budget.test.js",
+      "original": 190,
+      "title": "focus reorders already approved transports only during a short streak backed by fresh replacement quotes",
+      "current": 4028,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 196,
+      "title": "117/backtest original HTTP excludes unfinished current daily outcomes from memory",
+      "current": 6805,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 197,
+      "title": "117/backtest closing later does not finalize the original intraday cache receipt",
+      "current": 6806,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 198,
+      "title": "117/backtest original disk fallback applies the same finality rule without using file mtime",
+      "current": 6807,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 199,
+      "title": "117/backtest a completed after-close observation remains included in original research",
+      "current": 6808,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 200,
+      "title": "C22 starts by editor POST only, shares active identity and keeps previous result distinct",
+      "current": 6809,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 201,
+      "title": "C22 disk cache with conflicting stock identity cannot contribute an outcome",
+      "current": 6810,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 202,
+      "title": "C22 fresh process restores only committed results, fails closed on damage or failed replacement",
+      "current": 6811,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-legacy-backtest-finality-http.test.js",
+      "original": 203,
+      "title": "C22 receipt rejects future, inflated or public research and rechecks authority at publication",
+      "current": 6812,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-shared-authority-http.test.js",
+      "original": 204,
+      "title": "desktop and mobile share original server authority, current permission projection and independent readiness receipts",
+      "current": 7680,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-shared-authority-http.test.js",
+      "original": 205,
+      "title": "L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote",
+      "current": 7681,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-shared-authority-http.test.js",
+      "original": 206,
+      "title": "账户回执标明所属账户，数组和数字不能别名读写主账户",
+      "current": 7682,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-shared-authority-http.test.js",
+      "original": 207,
+      "title": "market reads recheck the admitted device after compression before writing either projection",
+      "current": 7683,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "fayo-shared-authority-http.test.js",
+      "original": 208,
+      "title": "original evidence reads reject mixed sessions and ambiguous identities without returning a record",
+      "current": 7684,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "kline-history-pagination.test.js",
+      "original": 213,
+      "title": "month/year lazy loading asks for more real pages while day-only selection stays at one request",
+      "current": 9757,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "kline-history-pagination.test.js",
+      "original": 216,
+      "title": "stock detail uses one admitted session, forbids watcher-driven replica sync, rechecks on expiry",
+      "current": 9760,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "kline-history-pagination.test.js",
+      "original": 217,
+      "title": "analyze cannot borrow a quote date for missing or unidentified daily history",
+      "current": 9761,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "market-consumer-contract.test.js",
+      "original": 225,
+      "title": "index collection retains Tencent original time, including old and unknown observations",
+      "current": 10385,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "market-consumer-contract.test.js",
+      "original": 232,
+      "title": "ingest keeps actual receivedAt/mode separately from local ingestion time",
+      "current": 10392,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "market-consumer-contract.test.js",
+      "original": 233,
+      "title": "automatic paper authority rejects observation/simulated sources, including through its price cache",
+      "current": 10393,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "market-consumer-contract.test.js",
+      "original": 234,
+      "title": "imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders",
+      "current": 10394,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "monitor-capacity.test.js",
+      "original": 272,
+      "title": "a returning f22 cannot promote a superseded public probe into strategies or marks",
+      "current": 10922,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "monitor-capacity.test.js",
+      "original": 273,
+      "title": "public-only nominations need a distinct later source tick from the planned read before strategy admission",
+      "current": 10923,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "news-current-projection.test.js",
+      "original": 287,
+      "title": "bounded cache cost with 100 journal rows and 6000 actual support checks",
+      "current": 11255,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "news-current-projection.test.js",
+      "original": 288,
+      "title": "bounded cache cost with 1000 journal rows and 6000 actual support checks",
+      "current": 11256,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 298,
+      "title": "watch prices and conditions stay private in the original journal, and equal state does not append",
+      "current": 11633,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 301,
+      "title": "same-state quotes update the displayed condition gap without rewriting the frozen event, and expiry invalidates a fresh quote",
+      "current": 11636,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 309,
+      "title": "a failed private watch update cannot certify its newer quote or leak the failure to public viewers",
+      "current": 11644,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 311,
+      "title": "merged source conclusions retain their own first quote, scope, strategy and read generation",
+      "current": 11646,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 314,
+      "title": "same-state archive additions persist once, retain exact receipts across restart and never re-confirm",
+      "current": 11649,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "opportunity-radar.test.js",
+      "original": 315,
+      "title": "older same-day archives retain independent identities without borrowing newer rule matches or receipt times",
+      "current": 11650,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "phase4-reserved-cash-completeness.test.js",
+      "original": 324,
+      "title": "paper cash reads the exact original reservation, never a subtotal or a replica approximation",
+      "current": 12996,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "quote-anomaly-intake.test.js",
+      "original": 356,
+      "title": "L02 original durable full-A publication reaches the existing anomaly sampler",
+      "current": 14447,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "stock-measurements.test.js",
+      "original": 395,
+      "title": "six HTTP contracts agree, reuse daily and funds requests, separate archived quotes and reject absent focus days",
+      "current": 17916,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    },
+    {
+      "file": "stock-measurements.test.js",
+      "original": 397,
+      "title": "cached quant, sector and matches reads expire a live ratio without changing the frozen observation",
+      "current": 17918,
+      "oldFixtureOnCandidate": "not ok",
+      "currentFixture": "ok"
+    }
+  ],
+  "replayedOriginal": {
+    "file": "data-source-readiness-audit.test.js",
+    "title": "both npm entry points invoke the existing read-only readiness CLI"
+  }
+}

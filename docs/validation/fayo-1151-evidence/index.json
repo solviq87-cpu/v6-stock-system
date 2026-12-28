@@ -1097,6 +1097,50 @@
             "bash docs/validation/fayo-1151-evidence/c03-pools/replay.sh \"$PWD\" \"$(mktemp -d)/run\"",
             "bash docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh"
           ]
+        },
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "验证对象": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "实测": "bdb2037d 原浏览器脚本等待核价卡超时。本地保留红例。恢复独立核价后又复现旧理由回流、撤权重绘和首页聚合误计。现详情旧字段 3→0，撤权后重绘 1→0。未确认不纳入聚合，确认恢复。390 和 1440 显示保留记录价，独立价更新、过期回到待核验，仅标基础观察价；再更新后撤回。原浏览器脚本通过，关联 76/76，独审保留前像与复测。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/l38/red/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/red/exit",
+            "docs/validation/fayo-1151-evidence/l38/final/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/final/exit",
+            "docs/validation/fayo-1151-evidence/l38/agg-baseline.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/agg-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/inputs.sha256",
+            "docs/validation/fayo-1151-evidence/l38/related.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/related.sh",
+            "docs/validation/fayo-1151-evidence/l38/test.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/RECEIPTS.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggpre/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggfinal/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/drawer-390.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/drawer-1440.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/review.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/verify.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/run.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/result.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/REPLAY.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/replay.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/drawer-to-before.patch",
+            "docs/validation/fayo-1151-evidence/l38/independent/final-to-drawer.patch"
+          ],
+          "仍缺条件": "七池各原交易日真实命中、分母、去重、状态与分页。",
+          "适用范围": "隔离 Chromium、原发布器及受控输入，未修改原脚本、超时或门禁。详情和聚合分两次独审，唯一差量可逆校验。",
+          "复核": [
+            "cd V6_BO && node scripts/fayo-authority-linkage-browser-check.js",
+            "bash docs/validation/fayo-1151-evidence/l38/independent/replay.sh V6_BO"
+          ]
         }
       ]
     },
@@ -3458,6 +3502,50 @@
             "bash docs/validation/fayo-1151-evidence/c03-pools/replay.sh \"$PWD\" \"$(mktemp -d)/run\"",
             "bash docs/validation/fayo-1151-evidence/c03-pools/check-merged.sh"
           ]
+        },
+        {
+          "原验收标准": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
+          "原条件定位": "Muse冻结对应表·22池",
+          "修复提交": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "验证对象": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "实测": "bdb2037d 原浏览器脚本等待核价卡超时。本地保留红例。恢复独立核价后又复现旧理由回流、撤权重绘和首页聚合误计。现详情旧字段 3→0，撤权后重绘 1→0。未确认不纳入聚合，确认恢复。390 和 1440 显示保留记录价，独立价更新、过期回到待核验，仅标基础观察价；再更新后撤回。原浏览器脚本通过，关联 76/76，独审保留前像与复测。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/l38/red/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/red/exit",
+            "docs/validation/fayo-1151-evidence/l38/final/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/final/exit",
+            "docs/validation/fayo-1151-evidence/l38/agg-baseline.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/agg-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/inputs.sha256",
+            "docs/validation/fayo-1151-evidence/l38/related.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/related.sh",
+            "docs/validation/fayo-1151-evidence/l38/test.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/RECEIPTS.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggpre/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggfinal/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/drawer-390.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/drawer-1440.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/review.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/verify.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/run.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/result.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/REPLAY.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/replay.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/drawer-to-before.patch",
+            "docs/validation/fayo-1151-evidence/l38/independent/final-to-drawer.patch"
+          ],
+          "仍缺条件": "重点跟踪自然入选及同股真实报价。",
+          "适用范围": "隔离 Chromium、原发布器及受控输入，未修改原脚本、超时或门禁。详情和聚合分两次独审，唯一差量可逆校验。",
+          "复核": [
+            "cd V6_BO && node scripts/fayo-authority-linkage-browser-check.js",
+            "bash docs/validation/fayo-1151-evidence/l38/independent/replay.sh V6_BO"
+          ]
         }
       ]
     },
@@ -3986,6 +4074,27 @@
       "适用范围": "临时所有者，本地可见 Chromium。隔离升级替换远端发现与候选准备，只验证实际备份、切换和回滚路径，不能代表本人 Windows、真实手机或授权行情。",
       "复核": [
         "gh run view 52250609724"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "手机端及电脑端验收",
+          "原条件定位": "最终报告14项",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "安装载荷逐文件核对，临时本人登录。14 个实际接口 HTTP 200，1440、390 视口搜索共 6 次，无合规报价未显示价格。原升级程序通过、故障回滚、再升级，仍用原密码登录。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/routes.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/search.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/integrity.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/updates/result.jsonl"
+          ],
+          "仍缺条件": "真机桌面、iOS 和本人账户核对。",
+          "适用范围": "Linux 隔离运行已打包服务。替代远端发现和候选准备，注入健康异常，执行原备份、切换和回退。",
+          "复核": [
+            "gh run view 52254453407"
+          ]
+        }
       ]
     },
     "REPORT09": {
@@ -4060,7 +4169,45 @@
       ],
       "仍缺条件": "缺原完整合并历史现场重放和逐项真实迁移行为、写后回读。原后台接口冻结测试仍是 460 对 456，补丁前后相同，未改门禁。",
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
-      "复核": null
+      "复核": null,
+      "增量复核": [
+        {
+          "原验收标准": "原有功能保留与迁移",
+          "原条件定位": "最终报告14项",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "补全历史后验证 #1148 已由 6ceda93d 归并。141 路径均存，22 个入口可达、138 个导出保留。原始 117 编号及标题逐一核对。旧检测仍退出 1，严格路径 156→154，4 个退役、2 个增加。旧 17 份脚本原制品首次 414/415，漏根清单的文件补齐原件后 24/24。相同历史夹具在当前工程 332/415，83 个不兼容用例均找到本轮 CI 同题通过记录，保留两者差异。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/owner/checks/owner.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/owner/checks/retired.json",
+            "docs/validation/fayo-1151-evidence/lineage/compare.json",
+            "docs/validation/fayo-1151-evidence/lineage/result.json",
+            "docs/validation/fayo-1151-evidence/lineage/details.json",
+            "docs/validation/fayo-1151-evidence/lineage/retirement.json",
+            "docs/validation/fayo-1151-evidence/lineage/removed-tests.txt",
+            "docs/validation/fayo-1151-evidence/lineage/crosscompare.json",
+            "docs/validation/fayo-1151-evidence/lineage/src.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/replay-src.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/changed.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/src.sha256",
+            "docs/validation/fayo-1151-evidence/lineage/changed.sha256",
+            "docs/validation/fayo-1151-evidence/lineage/crosscompare.py",
+            "docs/validation/fayo-1151-evidence/lineage/view.py",
+            "docs/validation/fayo-1151-evidence/lineage/compare.py",
+            "docs/validation/fayo-1151-evidence/lineage/prove.sh",
+            "docs/validation/fayo-1151-evidence/lineage/missing-root.sh",
+            "docs/validation/fayo-1151-evidence/lineage/features.py",
+            "docs/validation/fayo-1151-evidence/lineage/verify-features.mjs"
+          ],
+          "仍缺条件": "原功能无减少合同与本人已撤下的 FN055、FN056、FN060、FN072 按原号核对等效安全和真实迁移。",
+          "适用范围": "同题通过不覆盖旧脚本失败，未恢复访客、双通道及授权前探测。",
+          "复核": [
+            "node --expose-internals V6_BO/scripts/verify-1148-retention.cjs bdb2037db24aff8864364e8179f363a787c87ff4",
+            "git merge-base --is-ancestor 6ceda93d bdb2037db24aff8864364e8179f363a787c87ff4"
+          ]
+        }
+      ]
     },
     "MD01": {
       "原验收标准": "逐源接口、授权用途与免费额度逐份核对",
@@ -4556,6 +4703,25 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/md13-ui/browser.sh /tmp/fayo-md13-local",
             "cd V6_BO && node --test tests/{refresh-cadence-ssot,sw-cache-version}.test.js tests/wb129-realtime-gates.test.mjs"
+          ]
+        },
+        {
+          "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "分层边界复核。4000 个控制输入，15000、300000、600000 毫秒均计入基础覆盖，只有 15000 可实时确认。15001 不作实时确认，无需按全市场补采。越过 600000 后只向备用询问 1 只。发布晚 1 毫秒按实记 3999。快照与竞价只有批次时刻，同花顺均标观察。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/md13-last/BASE",
+            "docs/validation/fayo-1151-evidence/md13-last/check.cjs",
+            "docs/validation/fayo-1151-evidence/md13-last/offline.sh",
+            "docs/validation/fayo-1151-evidence/md13-last/run.json",
+            "docs/validation/fayo-1151-evidence/md13-last/SHA256SUMS"
+          ],
+          "仍缺条件": "原同轮名册十分钟覆盖、字段与扫描实收。",
+          "适用范围": "隔离生产函数，合成输入不计入自然交易窗口。原全市场 10 分钟独立核验，重点刷新上限 10 秒，15 秒源龄只用于要求即时确认的重点报价与实时信号。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/md13-last/offline.sh V6_BO"
           ]
         }
       ]
@@ -5058,6 +5224,25 @@
           "适用范围": "临时所有者，本地可见 Chromium。隔离升级替换远端发现与候选准备，只验证实际备份、切换和回滚路径，不能代表本人 Windows、真实手机或授权行情。",
           "复核": [
             "gh run view 52250609724"
+          ]
+        },
+        {
+          "原验收标准": "断电、崩溃、重启恢复写入一致性",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "安装载荷逐文件核对，临时本人登录。14 个实际接口 HTTP 200，1440、390 视口搜索共 6 次，无合规报价未显示价格。原升级程序通过、故障回滚、再升级，仍用原密码登录。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/routes.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/search.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/integrity.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/updates/result.jsonl"
+          ],
+          "仍缺条件": "Windows 本机可见重启、异常中断和升级回退，含本人数据连续性。",
+          "适用范围": "Linux 隔离运行已打包服务。替代远端发现和候选准备，注入健康异常，执行原备份、切换和回退。",
+          "复核": [
+            "gh run view 52254453407"
           ]
         }
       ]
@@ -5613,6 +5798,25 @@
           "复核": [
             "gh run view 52250609724"
           ]
+        },
+        {
+          "原验收标准": "所有者Ubuntu全量回归与开机自启、WSL更新",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "安装载荷逐文件核对，临时本人登录。14 个实际接口 HTTP 200，1440、390 视口搜索共 6 次，无合规报价未显示价格。原升级程序通过、故障回滚、再升级，仍用原密码登录。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/routes.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/pages/search.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/installed/integrity.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/updates/result.jsonl"
+          ],
+          "仍缺条件": "本人 Windows 可见安装与真实 Ubuntu、开机自启。",
+          "适用范围": "Linux 隔离运行已打包服务。替代远端发现和候选准备，注入健康异常，执行原备份、切换和回退。",
+          "复核": [
+            "gh run view 52254453407"
+          ]
         }
       ]
     },
@@ -5866,6 +6070,32 @@
             "gh run view 52250609436 --attempt 2",
             "gh run view 52250609510",
             "gh run view 52250604434"
+          ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "原后台 TAP 19473/19517，44 项失败与 048a83f2 同名，跳过 0。WB129 187/204 和冻结 48/64 是交叉结果。备份预检与 Windows 构建成功。浏览器 80/81，重点跟踪的核价入口 12 秒找不到，后续修复见 POOL10。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/manifest.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/browser-steps.json",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52254453407",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52254453481",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52254453469",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52254448741"
+          ],
+          "仍缺条件": "原依赖 456→460、诊断与信号摘要、历史服务和日 K 字节、恢复身份冲突。",
+          "适用范围": "保留失败，未用后续本地验证回写本轮成绩。",
+          "复核": [
+            "gh run view 52254453469",
+            "gh run view 52254453481",
+            "gh run view 52254448741"
           ]
         }
       ]
@@ -6507,6 +6737,52 @@
         "FAYO_REPO=\"$PWD\" bash docs/validation/fayo-1151-evidence/c03-boundary/replay/recheck.sh fe1e0556 all",
         "bash docs/validation/fayo-1151-evidence/c03-boundary/test.sh pending >/tmp/fe1e0556.jsonl && python3 docs/validation/fayo-1151-evidence/c03-boundary/check.py /tmp/fe1e0556.jsonl",
         "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "正常 · 全链路异常传播与恢复验证",
+          "原条件定位": "8种状态与恢复",
+          "修复提交": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "验证对象": "a7291d72fb13300d86da3bc1e265c66328e26692",
+          "实测": "bdb2037d 原浏览器脚本等待核价卡超时。本地保留红例。恢复独立核价后又复现旧理由回流、撤权重绘和首页聚合误计。现详情旧字段 3→0，撤权后重绘 1→0。未确认不纳入聚合，确认恢复。390 和 1440 显示保留记录价，独立价更新、过期回到待核验，仅标基础观察价；再更新后撤回。原浏览器脚本通过，关联 76/76，独审保留前像与复测。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/l38/red/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/red/exit",
+            "docs/validation/fayo-1151-evidence/l38/final/browser.log.gz",
+            "docs/validation/fayo-1151-evidence/l38/final/exit",
+            "docs/validation/fayo-1151-evidence/l38/agg-baseline.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/agg-after.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/inputs.sha256",
+            "docs/validation/fayo-1151-evidence/l38/related.tap.gz",
+            "docs/validation/fayo-1151-evidence/l38/related.sh",
+            "docs/validation/fayo-1151-evidence/l38/test.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/RECEIPTS.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggpre/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggfinal/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/review.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/phone/out/drawer-390.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/active/out/drawer-1440.png",
+            "docs/validation/fayo-1151-evidence/l38/independent/review.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/verify.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/redall.cjs",
+            "docs/validation/fayo-1151-evidence/l38/independent/run.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/aggregate.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/result.json",
+            "docs/validation/fayo-1151-evidence/l38/independent/REPLAY.sha256",
+            "docs/validation/fayo-1151-evidence/l38/independent/replay.sh",
+            "docs/validation/fayo-1151-evidence/l38/independent/drawer-to-before.patch",
+            "docs/validation/fayo-1151-evidence/l38/independent/final-to-drawer.patch"
+          ],
+          "仍缺条件": "其他链路的实际异常传播及恢复。",
+          "适用范围": "隔离 Chromium、原发布器及受控输入，未修改原脚本、超时或门禁。详情和聚合分两次独审，唯一差量可逆校验。",
+          "复核": [
+            "cd V6_BO && node scripts/fayo-authority-linkage-browser-check.js",
+            "bash docs/validation/fayo-1151-evidence/l38/independent/replay.sh V6_BO"
+          ]
+        }
       ]
     },
     "STATE07": {
@@ -6648,6 +6924,42 @@
           "复核": [
             "d=docs/validation/fayo-1151-evidence/desktop-bind && work=$(mktemp -d) && cp \"$d\"/{probe.py,exercise.sh} \"$d\"/primary/after.{txt,sha256} \"$work/\" && python3 -B V6_BO/scripts/build-windows-host-bundle.py --repo \"$PWD\" --sha f97170019d9c9178d7dbf1252d2c7f449979199c --output \"$work/after.zip\" && bash \"$work/exercise.sh\" after",
             "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/desktop-bind/verify-off-host.sh"
+          ]
+        },
+        {
+          "原验收标准": "真实身份账户权限和受限状态",
+          "原条件定位": "外部现场与隔离入口",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "临时所有者经原入口初始化、重置密码，同一主账户在桌面和移动视口核对。恢复凭据重用拒绝，桌面撤销另一端，重启后原会话持续无效，可重新恢复。4 个已退役入口所有者 GET/POST 均 404，无权会话未返回受限内容。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/owner/checks/owner.json",
+            "docs/validation/fayo-1151-evidence/ci/bdb2037d/owner/checks/retired.json",
+            "docs/validation/fayo-1151-evidence/lineage/compare.json",
+            "docs/validation/fayo-1151-evidence/lineage/result.json",
+            "docs/validation/fayo-1151-evidence/lineage/details.json",
+            "docs/validation/fayo-1151-evidence/lineage/retirement.json",
+            "docs/validation/fayo-1151-evidence/lineage/removed-tests.txt",
+            "docs/validation/fayo-1151-evidence/lineage/crosscompare.json",
+            "docs/validation/fayo-1151-evidence/lineage/src.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/replay-src.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/changed.tap.gz",
+            "docs/validation/fayo-1151-evidence/lineage/src.sha256",
+            "docs/validation/fayo-1151-evidence/lineage/changed.sha256",
+            "docs/validation/fayo-1151-evidence/lineage/crosscompare.py",
+            "docs/validation/fayo-1151-evidence/lineage/view.py",
+            "docs/validation/fayo-1151-evidence/lineage/compare.py",
+            "docs/validation/fayo-1151-evidence/lineage/prove.sh",
+            "docs/validation/fayo-1151-evidence/lineage/missing-root.sh",
+            "docs/validation/fayo-1151-evidence/lineage/features.py",
+            "docs/validation/fayo-1151-evidence/lineage/verify-features.mjs"
+          ],
+          "仍缺条件": "本人 Windows、第二台实际设备及正式受限会话。",
+          "适用范围": "无外网，临时账户和隔离服务。首启令牌文件未立即移除，旧文件不代表重新初始化许可。",
+          "复核": [
+            "gh run view 52254453407",
+            "cd V6_BO && node --test tests/*owner*.test.js"
           ]
         }
       ]
@@ -6865,6 +7177,25 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/md13-ui/browser.sh /tmp/fayo-md13-local",
             "cd V6_BO && node --test tests/{refresh-cadence-ssot,sw-cache-version}.test.js tests/wb129-realtime-gates.test.mjs"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "bdb2037db24aff8864364e8179f363a787c87ff4",
+          "实测": "分层边界复核。4000 个控制输入，15000、300000、600000 毫秒均计入基础覆盖，只有 15000 可实时确认。15001 不作实时确认，无需按全市场补采。越过 600000 后只向备用询问 1 只。发布晚 1 毫秒按实记 3999。快照与竞价只有批次时刻，同花顺均标观察。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/md13-last/BASE",
+            "docs/validation/fayo-1151-evidence/md13-last/check.cjs",
+            "docs/validation/fayo-1151-evidence/md13-last/offline.sh",
+            "docs/validation/fayo-1151-evidence/md13-last/run.json",
+            "docs/validation/fayo-1151-evidence/md13-last/SHA256SUMS"
+          ],
+          "仍缺条件": "实际重点股 5–10 秒实收、逐股时点和延迟。",
+          "适用范围": "隔离生产函数，合成输入不计入自然交易窗口。原全市场 10 分钟独立核验，重点刷新上限 10 秒，15 秒源龄只用于要求即时确认的重点报价与实时信号。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/md13-last/offline.sh V6_BO"
           ]
         }
       ]

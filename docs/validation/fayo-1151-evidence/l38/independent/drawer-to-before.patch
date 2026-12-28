@@ -1,0 +1,102 @@
+--- market.js
++++ market.js
+@@ -467,7 +467,4 @@
+  return {quote,expiresAt:Math.min(quote.quoteAt+600001,close)};
+ }
+-// Bind the historical price privately to the drawer identity. Neither the
+-// selection fields nor the record price are inputs to the decision panel.
+-const focusComparisons=new WeakMap();
+ export function stockPriceReadout(row,ctx,showBase=true){
+  const archived=row.historicalStrategyArchive===true;
+@@ -2084,5 +2081,5 @@
+  const boardSelect=h('select',{'aria-label':'市场范围'},[['all','全部市场'],['main','主板'],['gem','创业板']].map(([value,label])=>h('option',{value},label)));
+  function clearPoolResult(){
+-  focusPriceRecords=null;sortSelect.disabled=false;
++  focusPriceRecords=null;
+   current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;
+   matchReceipt=null;closeWatch=null;unarchived=true;loadMore.hidden=true;
+@@ -2158,18 +2155,5 @@
+   updateReadout(auctionHost,...(panel?[panel]:[]));
+  }
+- function ownerPresent(){
+-  if(!ctx.signal.aborted&&ctx.role==='edit')return true;
+-  clearPoolResult();delete status.dataset.poolOutcome;
+-  status.textContent='请先验证本人身份。';
+-  return false;
+- }
+- function openComparison(row,trigger){
+-  if(ctx.signal.aborted||ctx.role!=='edit'||!body.contains(trigger)||!focusPriceRecords?.includes(row))return;
+-  const identity={code:row.code,name:row.name,tradeDate:systemPickDay(row)};
+-  focusComparisons.set(identity,row);
+-  ctx.selectStock(row.code,identity,trigger);
+- }
+  function paint(background=false) {
+-  if(!ownerPresent())return;
+   paintOpening();
+   const replaceList=(...children)=>refreshPoolList(body,background,children);
+@@ -2182,5 +2166,5 @@
+     ...(rows.length?[h('div',{class:'fy-pool-board fy-lanes-1','aria-label':'原记录核价'},
+      h('section',{},rows.map(row=>h('button',{type:'button',class:'fy-stock-card','data-code':row.code,
+-      onClick:e=>openComparison(row,e.currentTarget)},
++      onClick:e=>ctx.selectStock(row.code,null,e.currentTarget)},
+       h('div',{class:'fy-stock-head'},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code)),
+       stockPriceReadout(row,ctx)))))] : []));
+@@ -2237,5 +2221,4 @@
+  }
+  async function load(append=false,background=false,recalculate=false) {
+-  if(!ownerPresent()){++loadGeneration;readingBoard=null;return;}
+   if(recompute)recompute.disabled=recomputing||!canRecompute();
+   if(recalculate&&!canRecompute())return;
+@@ -2249,4 +2232,5 @@
+   evidence?.update(state);
+   loadMore.disabled=true;
++  if(ctx.role!=='edit'){body.replaceChildren(note('请先验证本人身份。'));return;}
+   if(!background){delete status.dataset.poolOutcome;status.textContent='正在读取 '+active[1]+'…';}
+   try {
+@@ -2255,6 +2239,4 @@
+     data=curated?{items:[],snapshotDay:target}:poolStateResult(active,state);
+     focusPriceRecords=data.priceRecords?.length?unique(data.priceRecords):null;
+-    sortSelect.disabled=!!focusPriceRecords;
+-    sortSelect.value=focusPriceRecords?'original':sort;
+     if(['trend','smallyang'].includes(active[0])&&state.closeSession?.archiveOnlyRead&&!data.items.length){
+      const replay=closeTrendBoard(state,active[0]);
+@@ -2475,6 +2457,5 @@
+  let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
+  if(key==='focused'){
+-  const trading=state.marketClock?.trading??state.trading??state.dashboard?.trading;
+-  const target=closeSessionDay(state)||(trading===true?new Date(now+28800000).toISOString().slice(0,10):null);
++  const target=closeSessionDay(state)||(state.trading===true?new Date(Date.now()+28800000).toISOString().slice(0,10):null);
+   const declared=state.snapshotFieldDays?.dashboard??state.dashboard?.snapshotDay??state.snapshotFieldDays?.candidatePool;
+   items=items.filter(row=>{
+@@ -3561,15 +3542,7 @@
+   const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),independentQuote(ctx.state,code)?.quoteAt]
+    .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
+-  if(focusComparisons.has(row))dates.push(...quoteExpiries([focusComparisons.get(row)],ctx.state,now));
+   expiry.watch(dates);
+  }
+- function refreshQuoteLabel(){
+-  if(focusComparisons.has(row)){
+-   quote.hidden=false;meta.hidden=false;
+-   updateReadout(quote,stockPriceReadout(focusComparisons.get(row),ctx));
+-   meta.textContent='仅核对原记录价格，未引用原入选理由。';
+-   armExpiry();
+-  }else if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);
+- }
++ function refreshQuoteLabel(){if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);}
+  const conflictProof=h('details',{class:'fy-details',hidden:true,'data-stock-conflict':true});
+  const shortline=h('section',{class:'fy-drawer-shortline',hidden:true,'aria-live':'polite','aria-label':'短线校验'});
+@@ -4043,5 +4016,5 @@
+   if(tab==='visual')study?.update(ctx.state?.opportunityRadar?.revision);
+   if(tab==='leadership')paintLeadership();
+-  if(next?.code!==code||focusComparisons.has(row))return;
++  if(next?.code!==code)return;
+   if(boundEvidence){
+    const at=quoteAt(next);
+@@ -4146,6 +4119,5 @@
+   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
+   conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
+-  title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;
+-  if(focusComparisons.has(row))refreshQuoteLabel();else displayQuote(row);
++  title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;displayQuote(row);
+   const valuation=row.valuationQuote;
+   if(!row.historicalClose&&quote.hidden&&valuation?.valuationKind==='observed-price'){

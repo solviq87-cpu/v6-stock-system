@@ -1,0 +1,17 @@
+V6_BO/tests/assistant-news-digest-producer.test.js
+V6_BO/tests/batch-quote-publication.test.js
+V6_BO/tests/close-freeze-http.test.js
+V6_BO/tests/data-source-readiness-audit.test.js
+V6_BO/tests/em-request-budget.test.js
+V6_BO/tests/fayo-legacy-backtest-finality-http.test.js
+V6_BO/tests/fayo-shared-authority-http.test.js
+V6_BO/tests/kline-history-pagination.test.js
+V6_BO/tests/market-consumer-contract.test.js
+V6_BO/tests/monitor-capacity.test.js
+V6_BO/tests/news-current-projection.test.js
+V6_BO/tests/opportunity-radar.test.js
+V6_BO/tests/phase4-reserved-cash-completeness.test.js
+V6_BO/tests/product-market-scope.test.js
+V6_BO/tests/quote-anomaly-intake.test.js
+V6_BO/tests/selection-command.test.mjs
+V6_BO/tests/stock-measurements.test.js

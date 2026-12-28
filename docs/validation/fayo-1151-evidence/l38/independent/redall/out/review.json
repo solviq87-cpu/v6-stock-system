@@ -1,0 +1,264 @@
+{
+  "scope": "isolated original published-market fixture, browser on actual nova assets with pinned market.js and synthetic old-reason canaries added to authority response; no production or external traffic",
+  "marketSha256": "411e6c45d5240030a776499a7dee27da4b399890ee2fdbebbcac694b7e7fd88e",
+  "reads": [
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 14.56,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 15.67,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 15.67,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 16.78,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 16.78,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "focused": true,
+      "snapshot": true
+    },
+    {
+      "phase": "empty",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "focused": true,
+      "snapshot": true
+    },
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "focused": true,
+      "snapshot": true
+    }
+  ],
+  "errors": [],
+  "tests": {
+    "card": {
+      "oldWhy": false,
+      "oldRisk": false,
+      "oldHit": false,
+      "recordPrice": true,
+      "currentPrice": true,
+      "count": 1,
+      "status": [
+        "重点跟踪 · 未判定 · 未取得完整扫描回执"
+      ]
+    },
+    "isolatedView": {
+      "membership": {
+        "pending": {
+          "items": 0,
+          "records": 1
+        },
+        "pendingNoPrice": {
+          "items": 0,
+          "records": 0
+        },
+        "pendingWithdrawn": {
+          "items": 0,
+          "records": 0
+        },
+        "pendingFuture": {
+          "items": 0,
+          "records": 0
+        },
+        "foreign": {
+          "items": 0,
+          "records": 0
+        },
+        "confirmed": {
+          "items": 1,
+          "records": 0
+        }
+      },
+      "transition": [
+        {
+          "code": "600000",
+          "price": null,
+          "oldReasons": false,
+          "bound": false
+        },
+        {
+          "code": "600000",
+          "price": 8.25,
+          "oldReasons": true,
+          "bound": true
+        },
+        {
+          "code": "600000",
+          "price": null,
+          "oldReasons": false,
+          "bound": false
+        }
+      ],
+      "role": {
+        "before": 0,
+        "after": 1,
+        "detachedClicks": 1
+      },
+      "abort": {
+        "before": 1,
+        "after": 1,
+        "detachedClicks": 1
+      },
+      "empty": {
+        "before": 0,
+        "after": 0,
+        "detachedClicks": 1
+      },
+      "clear-focus": {
+        "before": 0,
+        "after": 0,
+        "detachedClicks": 1
+      }
+    },
+    "searchHidden": 0,
+    "searchShown": 1,
+    "switchHidden": 0,
+    "switchShown": 1,
+    "drawer": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830"
+      ]
+    },
+    "evidence": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830",
+        "原命中标记S941"
+      ]
+    },
+    "newerQuote": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830",
+        "原命中标记S941"
+      ]
+    },
+    "expiredQuote": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830",
+        "原命中标记S941"
+      ]
+    },
+    "recovery": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830",
+        "原命中标记S941"
+      ]
+    },
+    "withdrawn": {
+      "oldWhy": true,
+      "oldRisk": true,
+      "oldHit": true,
+      "recordPrice": true,
+      "currentPrice": false,
+      "head": "FAYO / STOCK LENS\n合成发布验证0 / 600000\n8.25\n+1.00%\n\n原记录/源端观测 · 非实时认证 · 2026/11/16 13:59:00 · tencent · 历史报价\n\n暂无有效策略结论 · 可先查看行情与历史走势\n\n研究原因\n归档原因标记Q729\n\n已列明支",
+      "lines": [
+        "归档原因标记Q729",
+        "原命中标记S941",
+        "失效风险标记R830",
+        "原命中标记S941"
+      ]
+    },
+    "clearedAfterEmpty": 0,
+    "restoredAfterEmpty": 1,
+    "clearedAfter401": {
+      "cards": 0,
+      "oldMarkerPresent": false
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "scope": "local Chromium plus isolated published-market fixture and synthetic stale labels only",
+  "files": {
+    "before": "411e6c45d5240030a776499a7dee27da4b399890ee2fdbebbcac694b7e7fd88e",
+    "detail": "a7b5f6aea719239c8fe91993a8bc0d928bf1bdbcdd5545ae9a49affd9688ed4c",
+    "aggregate": "4147c30e0da7b563c84099bf081533dd3a4cd09c09a50de3f653ae81b62cdbe9"
+  },
+  "before": {
+    "oldFieldsReentered": 3,
+    "roleRepaint": 1,
+    "unconfirmedAggregate": "已汇总 1 只候选"
+  },
+  "phone": {
+    "width": 390,
+    "drawerWidth": 390,
+    "noHorizontalOverflow": true,
+    "oldFieldsReentered": 0,
+    "independent": {
+      "drawer": "14.56",
+      "evidence": "14.56",
+      "newerQuote": "15.67",
+      "expiredQuote": "待核验",
+      "recovery": "16.78",
+      "withdrawn": "待核验"
+    },
+    "record": "8.25",
+    "expiryBase": "15.67",
+    "roleRepaint": 0,
+    "detachedClicks": 0,
+    "emptyAnd401Cleared": true,
+    "markerByPendingConfirmedPending": [
+      false,
+      true,
+      false
+    ]
+  },
+  "active": {
+    "width": 1440,
+    "drawerWidth": 619,
+    "noHorizontalOverflow": true,
+    "oldFieldsReentered": 0,
+    "independent": {
+      "drawer": "14.56",
+      "evidence": "14.56",
+      "newerQuote": "15.67",
+      "expiredQuote": "待核验",
+      "recovery": "16.78",
+      "withdrawn": "待核验"
+    },
+    "record": "8.25",
+    "expiryBase": "15.67",
+    "roleRepaint": 0,
+    "detachedClicks": 0,
+    "emptyAnd401Cleared": true,
+    "markerByPendingConfirmedPending": [
+      false,
+      true,
+      false
+    ]
+  },
+  "after": {
+    "unconfirmedAggregate": "候选数量待核验",
+    "confirmedAggregate": "已汇总 1 只候选"
+  },
+  "onlyDelta": "renderAllOpportunities.entries omits pending home candidates"
+}
