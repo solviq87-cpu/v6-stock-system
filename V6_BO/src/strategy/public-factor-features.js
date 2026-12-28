@@ -6,6 +6,8 @@ const {observedTime}=require('../core/research-calendar-source');
 const {barOwnersMatch,completeOHLCV}=require('./kline-bar-validation');
 const {dailyModelClock,modelEvidenceClock,clockFields,nullableSourceFields}=require('./model-evidence-clock');
 const {researchInstant}=require('../core/observed-market-timing');
+const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
+const {amountReadout,quoteMeasureFields}=require('../core/quote-observation-view');
 const definition=require('../../strategies/public-research-factors.json');
 const catalog=Object.freeze(definition.factors.map(f=>Object.freeze({...f,
   requiredFields:Object.freeze([...f.requiredFields])})));
@@ -38,6 +40,75 @@ function declaredClocks(record,cutoff,minTime=null){
   return {valid:finite(available)&&available<=cutoff,clocks};
 }
 const declaredIdentity=record=>Object.fromEntries(['code','symbol','market','exchange'].filter(k=>record&&Object.hasOwn(record,k)).map(k=>[k,record[k]]));
+
+// A field-specific receipt can veto an earlier generic availableAt, never
+// replace the required daily receipt. Do this only on the causal window.
+// The first close supplies a denominator, not a turnover observation.
+const priceClocks=['firstObservedAt','priceKnownAt','volumeKnownAt','factorsPublishedAt','timestamp'];
+const barDeclarations=['source','datasetVersion','priceAdjustment','volumeAdjustment','volumeUnit'];
+function receiptLimit(row,cutoff){
+  let limit=cutoff;
+  for(const key of ['receivedAt','retrievedAt','recordedAt'])if(row[key]!=null)limit=Math.min(limit,timestamp(row[key]));
+  return limit;
+}
+const volumeFields=['volumeStatus','volumeConflict','volumeUnitConflict','volumeShares'];
+const turnoverFields=['amountKnownAt','amountStatus','amountConflict','amountYuan','currency'];
+function fieldEvidence(metadata,contexts,window,identity,cutoff){
+  const proof=[];
+  let amountReason=null;
+  const check=(record,scope,index=-1)=>{
+    const session=index>=0?closeTime(record.date):null;
+    const receipt=receiptLimit(record,cutoff);
+    for(const [layer,row] of [['record',record],['feed',record.feed],['quality',record.quality]]){
+      if(row==null||layer==='quality'&&typeof row!=='object')continue;
+      if(marketEvidenceAdverse(row)||row.usable===false||row.fresh===false)return 'CONTEXT_NOT_AVAILABLE_AT_CUTOFF';
+      const extra={};
+      if(layer!=='record'){
+        const timing=declaredClocks(row,receipt,session);
+        if(!timing.valid)return 'CONTEXT_NOT_AVAILABLE_AT_CUTOFF';
+        if(!barOwnersMatch({...identity,feed:metadata},[row]))return 'SECURITY_IDENTITY_CONFLICT';
+        if(barDeclarations.some(k=>row[k]!==undefined&&row[k]!==metadata[k])||
+          row.adjustmentAsOf!==undefined&&timestamp(row.adjustmentAsOf)!==timestamp(metadata.adjustmentAsOf))
+          return 'MIXED_BAR_METADATA';
+        Object.assign(extra,timing.clocks);
+      }
+      if(['raw','unadjusted','none'].includes(row.priceBasis))return 'MIXED_BAR_METADATA';
+      if(volumeFields.some(k=>Object.hasOwn(row,k))){
+        const m=quoteMeasureFields({...row,volume:record.volume,volumeUnit:metadata.volumeUnit});
+        if(m.volumeStatus||m.volumeUnitConflict||row.volumeUnitConflict!==undefined&&row.volumeUnitConflict!==false)
+          return 'MIXED_BAR_METADATA';
+      }
+      const latest=layer==='record'?receipt:receiptLimit(row,receipt);
+      const timely=(k,v)=>v!==null&&v<=latest&&(session===null||k==='factorsPublishedAt'||v>=session);
+      for(const k of priceClocks){
+        if(!Object.hasOwn(row,k))continue;
+        const v=researchInstant(row[k]);
+        if(!timely(k,v))return 'CONTEXT_NOT_AVAILABLE_AT_CUTOFF';
+        extra[k]=v;
+      }
+      if(row.quoteAt!=null&&timestamp(row.quoteAt)>latest)return 'CONTEXT_NOT_AVAILABLE_AT_CUTOFF';
+      if(index!==0){
+        if(Object.hasOwn(row,'amountKnownAt')&&!timely('amountKnownAt',researchInstant(row.amountKnownAt)))
+          amountReason='AMOUNT_NOT_AVAILABLE_AT_CUTOFF';
+        if(row.currency!==undefined&&row.currency!=='CNY'||row.amountStatus!==undefined&&row.amountStatus!=='reported'||
+           row.amountConflict!==undefined&&row.amountConflict!==false||
+           index>0&&row.amountYuan!=null&&amountReadout({...record,amountYuan:row.amountYuan},record.volume,'CNY','reported').amountYuan===null)
+          amountReason='ACTUAL_CNY_AMOUNT_REQUIRED';
+        const keys=layer==='record'?turnoverFields:[...turnoverFields,'amountUnit','amountMethod','amountBasis'];
+        for(const k of keys)if(Object.hasOwn(row,k))extra[k]=k==='amountKnownAt'?researchInstant(row[k])??row[k]:row[k];
+        if(layer!=='record'&&(row.amountUnit!==undefined&&row.amountUnit!==metadata.amountUnit||
+           row.amountBasis!==undefined&&row.amountBasis!==metadata.amountBasis||
+           row.amountMethod!==undefined&&row.amountMethod!=='reported'))amountReason='MIXED_AMOUNT_METADATA';
+      }
+      if(Object.keys(extra).length)proof.push([scope,layer,extra]);
+    }
+    return null;
+  };
+  let reason=check(metadata,'metadata');
+  for(let i=0;!reason&&i<contexts.length;i++)reason=check(contexts[i],i?'parent':'stock');
+  for(let i=0;!reason&&i<window.length;i++)reason=check(window[i],i,i);
+  return {reason,amountReason,proof};
+}
 
 /**
  * asOf is an explicit completed China equity session, observedAt is its
@@ -74,7 +145,7 @@ function featureObservation(stock={},options={}){
   // A stock or enclosing batch cannot relabel an adjusted factor series.
   const parent=options.parentEvidence;
   const contexts=[stock,parent].filter(x=>x!=null);
-  if(contexts.some(x=>['priceAdjustment','volumeAdjustment','volumeUnit'].some(k=>x[k]!==undefined&&x[k]!==metadata[k])||
+  if(contexts.some(x=>barDeclarations.some(k=>x[k]!==undefined&&x[k]!==metadata[k])||
      x.adjustmentAsOf!==undefined&&timestamp(x.adjustmentAsOf)!==adjustmentAt))
     return stop('MIXED_BAR_METADATA');
   const stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
@@ -108,10 +179,12 @@ function featureObservation(stock={},options={}){
     const timing=declaredClocks(b,cutoff,closeTime(b.date)),available=dailyModelClock(b);
     if(!timing.valid||!finite(available)||available>cutoff)return stop('BAR_NOT_AVAILABLE_AT_CUTOFF');
     clocks.push(available);barTimes.push(timing.clocks);
-    for(const key of ['source','datasetVersion','priceAdjustment','volumeAdjustment','volumeUnit'])
+    for(const key of barDeclarations)
       if(b[key]!==undefined&&b[key]!==metadata[key])return stop('MIXED_BAR_METADATA');
     if(b.adjustmentAsOf!==undefined&&timestamp(b.adjustmentAsOf)!==adjustmentAt)return stop('MIXED_BAR_METADATA');
   }
+  const fields=fieldEvidence(metadata,contexts,window,identity,cutoff);
+  if(fields.reason)return stop(fields.reason);
   const returns=[],changes=[],logChanges=[],weighted=[];
   for(let i=1;i<window.length;i++){
     const b=window[i],prior=window[i-1],r=b.close/prior.close-1;
@@ -132,11 +205,11 @@ function featureObservation(stock={},options={}){
   // A batch-level CNY declaration never overrides an estimated amount.
   const estimatedAmount=[metadata,...contexts,...window.slice(1)].some(x=>x.amountMethod!==undefined&&x.amountMethod!=='reported');
   const amountConflicts=['amountUnit','amountBasis'].filter(k=>contexts.some(x=>x[k]!==undefined&&x[k]!==metadata[k]));
-  const amountReason=estimatedAmount||metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
+  const amountReason=fields.amountReason||(estimatedAmount||metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
     'ACTUAL_CNY_AMOUNT_REQUIRED':window.slice(1).some(b=>!finite(b.amount)||b.amount<=0)?
     'MISSING_OR_INVALID_AMOUNT':amountConflicts.length||window.slice(1).some(b=>
       (b.amountUnit!==undefined&&b.amountUnit!==metadata.amountUnit)||
-      (b.amountBasis!==undefined&&b.amountBasis!==metadata.amountBasis))?'MIXED_AMOUNT_METADATA':null;
+      (b.amountBasis!==undefined&&b.amountBasis!==metadata.amountBasis))?'MIXED_AMOUNT_METADATA':null);
   entries.push(['amihud_illiq20_rmb',amountReason?null:
     mean(returns.map((r,i)=>Math.abs(r)/window[i+1].amount)),amountReason]);
   if(includeTrend){
@@ -182,6 +255,7 @@ function featureObservation(stock={},options={}){
   result.provenance={...declarations,verification:'declared-unverified',firstSession:window[0].date,
     lastSession:asOf,sessions:21,calendarSha256:hash(requiredDates),
     inputSha256:hash({symbol:result.symbol,asOf,observedAt:cutoff,metadata:declarations,bars:usedBars,
+      ...(fields.proof.length?{fieldEvidence:fields.proof}:{}),
       ...(Object.keys(context).length?{context}:{}),...(Object.keys(parentContext).length?{parentContext}:{})})};
   return result;
 }
