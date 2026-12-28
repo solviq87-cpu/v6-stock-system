@@ -1,5 +1,6 @@
 """No network, synthetic times test dispatch only and never appear in a field receipt."""
 import contextlib
+import datetime as dt
 import io
 import json
 import os
@@ -18,6 +19,83 @@ at, day = capture['at'], capture['DAY']
 
 
 class Opening(unittest.TestCase):
+    def setUp(self):
+        # The live guard uses Shanghai civil time while the deadline uses
+        # epoch seconds. Bind both clocks, including the pre-existing live
+        # tests which must keep checking the legacy default after Dec 28.
+        self.freeze(at(8, 40))
+
+    def freeze(self, instant):
+        class Frozen(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromtimestamp(instant.timestamp(), tz)
+        clock = patch.object(dt, 'datetime', Frozen)
+        clock.start()
+        self.addCleanup(clock.stop)
+        epoch = patch.object(capture['time'], 'time', return_value=instant.timestamp())
+        epoch.start()
+        self.addCleanup(epoch.stop)
+
+    def test_next_day_roster_budget_and_session_boundaries(self):
+        target='2026-12-29'
+        self.freeze(at(9,13,target))
+        with tempfile.TemporaryDirectory() as w, patch.object(subprocess,'run',
+                side_effect=subprocess.CalledProcessError(1, 'exchange', stderr=b'timed out')) as call:
+            log=Mock()
+            self.assertFalse(capture['roster_check'](Path(w),True,log,target))
+            call.assert_called_once()
+            self.assertEqual(call.call_args.kwargs['timeout'],60)
+            log.assert_called_once_with(step='roster',failure='timed out',exit=1)
+            self.freeze(at(9,14,target))
+            self.assertFalse(capture['roster_check'](Path(w),True,log,target))
+            call.assert_called_once()
+            log.assert_called_with(step='roster',failure='preflight-window-ended')
+
+    def test_target_day_dispatch_preserves_permission_and_clean_version_guards(self):
+        target='2026-12-29'
+        self.freeze(at(9,13,target))
+        branch='integration/fayo-wb129-phoenix-20261226'
+        session={'BRANCHES':[branch],'run':Mock(),'wait_until':Mock()}
+        old=os.umask(0o077)
+        self.addCleanup(os.umask,old)
+        for dirty in ['changed','']:
+            def git(*args):
+                return {'rev-parse':'abc','status':dirty,'branch':branch}[args[0]]
+            with tempfile.TemporaryDirectory() as w, patch.dict(os.environ), \
+                    patch.object(sys,'argv',['capture',w,'--live','--day',target]), \
+                    patch.object(subprocess,'check_output',return_value='node'), \
+                    patch.object(subprocess,'run') as run, patch.object(runpy,'run_path',return_value=session), \
+                    contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()), \
+                    patch.dict(capture['main'].__globals__,git=git,permitted_sources=lambda:(),roster_check=Mock()) as g:
+                with self.assertRaises(SystemExit) as error:
+                    capture['main']()
+                self.assertEqual(error.exception.code,2 if dirty else 3)
+                self.assertFalse((Path(w)/target/'candidate.json').exists())
+                self.assertFalse((Path(w)/day).exists())
+                run.assert_not_called()
+                session['run'].assert_not_called()
+                session['wait_until'].assert_not_called()
+                if dirty:
+                    g['roster_check'].assert_not_called()
+                else:
+                    g['roster_check'].assert_called_once()
+                    self.assertEqual(g['roster_check'].call_args.args[-1],target)
+                    rows=[json.loads(s) for s in (Path(w)/target/'checks.jsonl').read_text().splitlines()]
+                    self.assertTrue(all(row['at'].startswith(target+'T09:13:00') for row in rows))
+                    self.assertEqual([r['step'] for r in rows if r.get('failure')=='permission-pending'],
+                                     ['opening','continuous'])
+
+    def test_live_rejects_the_old_default_on_the_new_day(self):
+        self.freeze(at(9,13,'2026-12-29'))
+        with tempfile.TemporaryDirectory() as w, patch.object(sys,'argv',
+                ['capture',str(Path(w)/'archive'),'--live']), patch.object(subprocess,'check_output') as cmd:
+            with self.assertRaises(SystemExit) as error:
+                capture['main']()
+            self.assertEqual(error.exception.code,2)
+            cmd.assert_not_called()
+            self.assertFalse((Path(w)/'archive').exists())
+
     def test_explicit_session_date_drives_market_clock(self):
         next_day='2026-12-29'
         self.assertEqual(at(9,25,next_day).isoformat(),'2026-12-29T09:25:00+08:00')

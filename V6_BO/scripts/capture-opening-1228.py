@@ -33,8 +33,10 @@ def preflight_seconds(live, cap, day=DAY):
     return max(0, min(cap, int(at(9, 14, day).timestamp() - time.time())))
 
 
-def roster_check(work, live, log):
-    budget = preflight_seconds(live, 300)
+def roster_check(work, live, log, day=DAY):
+    # Use the selected session for the deadline. The exchange response is
+    # still checked against its real Shanghai retrieval date, never re-dated.
+    budget = preflight_seconds(live, 300, day)
     if budget < 1:
         log(step='roster', failure='preflight-window-ended')
         return False
@@ -233,7 +235,7 @@ def main():
                              for s in json.loads(probe.read_bytes())['sources']])
                 except (OSError,ValueError,TypeError,KeyError) as error:
                     log(step='quotes-read',failure=type(error).__name__)
-            roster_check(work,args.live,log)
+            roster_check(work,args.live,log,args.day)
         if not args.live:
             return
         # The isolated child restricts outbound calls to the approved
