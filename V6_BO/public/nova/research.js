@@ -11,7 +11,8 @@ import {h as fyNode,button as fyAction,plainResearchMeaning} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
 import {renderRecords,strategyParameters} from './research-records.js';
 import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
-import {quoteCrossCheckPanel} from './market.js';
+import {quoteCrossCheckPanel,baseWindowClose} from './market.js';
+import {sha256Hex} from './muse-p3bc21-authority.mjs';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
 import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
@@ -2558,6 +2559,19 @@ function checkSectorReceipt(r){
 
 // The archived membership identifies the board. A name, a leader or a
 // similarly sized sector is not evidence of the same constituent set.
+function sectorEvidenceCurrent(value,cutoff){
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ return [value,value.quality,value.feed].every(v=>!v||(
+   ['retracted','withdrawn','invalidated','revoked','expired','superseded','synthetic','simulated','mock',
+    'sourceConflict','quoteSourceConflict','conflict','heldRecord','stale','delayed'].every(k=>v[k]==null||v[k]===false)&&
+   ['revokedAt','retractedAt','withdrawnAt','expiredAt','supersededAt','invalidatedAt'].every(k=>v[k]==null)&&
+   ['validUntil','expiresAt'].every(k=>{
+    if(v[k]==null)return true;
+    const at=typeof v[k]==='string'&&/(?:Z|[+-]\d\d:\d\d)$/.test(v[k])?Date.parse(v[k]):v[k];
+    return Number.isSafeInteger(at)&&at>=cutoff;
+   })&&['status','state','evidenceStatus','quoteStatus'].every(k=>
+    !/^(?:unavailable|withdrawn|invalid|expired|revoked|retracted|delayed|stale|conflict|held)$/i.test(v[k]))));
+}
 export function sectorSessionSummary(data,now=Date.now()){
  const l=data?.sessionLinkage,c=data?.result?.current;
  const missing=reason=>({status:'unknown',reason});
@@ -2575,20 +2589,48 @@ export function sectorSessionSummary(data,now=Date.now()){
     !Array.isArray(c.boards)||l.boards.length!==c.boards.length||!Array.isArray(l.indices)||l.indices.length!==4||
     !/^[a-f0-9]{64}$/.test(l.stockSnapshotVersion)||![l.indexSnapshotAt,l.stockSnapshotAt,l.limitReceiptAt].every(time)||
     !count(l.limitPoolCount)||!l.limitPoolCount)return invalid;
+ const windowEnd=baseWindowClose(l.asOf);
+ const cutoff=windowEnd&&baseWindowClose(now)===windowEnd?now:l.asOf;
+ const active=v=>sectorEvidenceCurrent(v,cutoff),derived=c.sectorCurrent;
+ const refs=data.result.rawRefs;
+ if(![data.result,c,derived,l].every(active)||c.requestedDate!==l.day||
+    derived.classificationVersion!==l.classificationVersion||derived.tradeDate!==l.day||
+    derived.observedAt!==c.retrievedAt||!time(c.retrievedAt)||!time(c.recordedAt)||c.retrievedAt>c.recordedAt||
+    !Array.isArray(derived.sectors)||derived.sectors.length!==l.boards.length||
+    !Array.isArray(refs)||!refs.length||!refs.every(r=>!['members','catalogue'].includes(r?.kind)||
+      active(r)&&time(r.observedAt)&&r.observedAt<=c.retrievedAt))return invalid;
+ const originalRef=(kind,key,hash)=>refs.some(r=>r.kind===kind&&r.code===key&&r.source==='eastmoney'&&
+   /^[a-f0-9]{64}$/.test(hash)&&r.rawHash===hash);
+ const latestIndex=Math.max(...l.indices.map(r=>r?.quoteAt)),indexCutoff=windowEnd?cutoff:latestIndex;
  const indexCodes=['1.000001','0.399001','0.399006','1.000688'];
  const names=[['上证指数','上证综指','上证'],['深证成指','深成指','深成'],['创业板指','创业板指数','创业板'],['科创50','科创50指数']];
- if(l.indices.some((r,i)=>r?.code!==indexCodes[i]||!names[i].includes(r.name)||!percent(r.pct)||!time(r.quoteAt)||!time(r.receivedAt)||
+ if(l.indices.some((r,i)=>!active(r)||indexCutoff-r.quoteAt>15000||r?.code!==indexCodes[i]||!names[i].includes(r.name)||!percent(r.pct)||!time(r.quoteAt)||!time(r.receivedAt)||
     r.quoteAt>r.receivedAt||r.receivedAt>l.indexSnapshotAt||!['tencent-index','sina-index'].includes(r.quoteSource)))return invalid;
  let observed=0;
  for(const [i,row] of l.boards.entries()){
-  const original=c.boards[i];
-  if(!original||!row||row.code!==original.code||row.category!==original.category||row.name!==original.name||
+  const original=c.boards[i],projection=derived.sectors[i],p=original?.provenance,m=p?.membership;
+  if(![original,row,projection,p,m].every(active)||!Array.isArray(original.members)||
+     !Array.isArray(m.rawHashes)||!m.rawHashes.length||!m.rawHashes.every(h=>originalRef('members',original.code,h))||
+     !Array.isArray(p.catalogueRawHashes)||!p.catalogueRawHashes.length||
+     !p.catalogueRawHashes.every(h=>originalRef('catalogue',original.category,h))||
+     ['code','name','category','quoteDate','quoteAt','changePct','membersObservedAt','mainNetInflow','amountCny']
+       .some(k=>original[k]!==projection[k])||!Array.isArray(projection.members)||
+     sha256Hex(JSON.stringify(original.members))!==original.membershipFingerprint||
+     sha256Hex(JSON.stringify(projection.members))!==original.membershipFingerprint||
+     row.code!==original.code||row.category!==original.category||row.name!==original.name||
      row.memberSetHash!==original.membershipFingerprint||row.membersObservedAt!==original.membersObservedAt||
      row.boardQuoteAt!==original.quoteAt||row.reportedPct!==original.changePct||!percent(row.reportedPct)||
      !time(row.membersObservedAt)||!time(row.boardQuoteAt)||!count(row.memberCount)||!row.memberCount||
      row.memberCount!==original.members?.length||!count(row.quotedCount)||row.quotedCount>row.memberCount)return invalid;
   if(row.status==='unknown'&&row.quotedCount<row.memberCount)continue;
+  const flow=row.catalogueFunds;
+  if(flow!=null&&(!active(flow)||flow.mainNetInflow!==original.mainNetInflow||!Number.isFinite(flow.mainNetInflow)||
+     flow.units!==p.units||flow.units!=='vendor-CNY-unverified'||flow.fundsMethod!==p.fundsMethod||
+     flow.fundsMethod!=='vendor-order-size-estimate'||flow.quoteAt!==original.quoteAt||
+     Math.abs(latestIndex-flow.quoteAt)>15000||!time(flow.receivedAt)||flow.receivedAt<flow.quoteAt||
+     flow.receivedAt!==p.quoteObservedAt||JSON.stringify(flow.rawHashes)!==JSON.stringify(p.catalogueRawHashes)))return invalid;
   if(row.status!=='observed'||row.quotedCount!==row.memberCount||!percent(row.sectorAvgPct)||
+     row.lastQuoteAt-latestIndex>15000||
      !count(row.limitUpCount)||row.limitUpCount>Math.min(row.memberCount,l.limitPoolCount)||
      !count(row.upCount)||row.upCount>row.memberCount||row.breadthPct!==100*row.upCount/row.memberCount||
      row.limitUpRatePct!==100*row.limitUpCount/row.memberCount||![row.firstQuoteAt,row.lastQuoteAt,row.lastReceiptAt].every(time)||
@@ -2615,6 +2657,8 @@ function renderSectorSession(data){
     ['上涨家数',b.upCount+' / '+b.memberCount+' · '+ratio(b.breadthPct)],
     ['东财涨停池命中',b.limitUpCount+' / '+b.memberCount+' · '+ratio(b.limitUpRatePct)],['等权走势对比',same]]),
     detail('查看成员和报价时点',facts([['成员观测',clock(b.membersObservedAt)],['板块报价',clock(b.boardQuoteAt)],
+      ['东财板块主力净额',b.catalogueFunds?number(b.catalogueFunds.mainNetInflow)+' 元（供应商估算）':'缺少同刻原行'],
+      ['板块资金收件',b.catalogueFunds?clock(b.catalogueFunds.receivedAt):'待核对'],
       ['最早成分报价',clock(b.firstQuoteAt)],['最晚成分报价',clock(b.lastQuoteAt)],['最晚收件',clock(b.lastReceiptAt)]])));
  });
  return box('板块、指数与涨停观察',l.day+' · 按已存成分逐股核对，同日各来源的报价时点可能不同。概念可能重叠，家数不相加。',items,

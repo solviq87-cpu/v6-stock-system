@@ -418,7 +418,7 @@ export function independentCardQuote(state,row,now=Date.now()){
  if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis','quoteRecordId'].every(key=>shared[key]===quote[key]))return null;
  return quote;
 }
-function baseWindowClose(at){
+export function baseWindowClose(at){
  if(!Number.isSafeInteger(at)||at<=0||at>8e15)return null;
  const china=new Date(at+28800000),minute=china.getUTCHours()*60+china.getUTCMinutes();
  if(china.getUTCDay()===0||china.getUTCDay()===6)return null;

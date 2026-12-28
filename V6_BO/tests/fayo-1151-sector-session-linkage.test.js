@@ -126,3 +126,61 @@ test('MD25 research page checks the original membership, ratios, index clocks an
   assert.equal(sectorSessionSummary(changed,now).status,'unknown',change.toString());
  }
 });
+test('MD25 original index cutoff remains bounded in-session and a later historical read preserves its common clock',async()=>{
+ const {sectorSessionSummary}=await import('../public/nova/research.js');
+ const inspect=(s,at=now)=>({result:archive,sessionLinkage:sectorSessionLinkage(archive,s,at)});
+ const off=Date.parse(day+'T16:00:00+08:00'),s=state();
+ assert.equal(sectorSessionSummary(inspect(s,off),off).status,'observed');
+ assert.equal(sectorSessionSummary(inspect(s),now+15000).status,'unknown');
+ const r=state();r.idxRt.items[0].quoteAt=now-15000;
+ assert.equal(inspect(r).sessionLinkage.status,'observed');
+ r.idxRt.items[0].quoteAt--;
+ assert.equal(inspect(r).sessionLinkage.status,'unknown');
+ for(const row of s.idxRt.items){row.quoteAt-=3600000;row.receivedAt-=3600000;}
+ s.idxRt.at-=3600000;
+ assert.equal(inspect(s,off).sessionLinkage.status,'unknown');
+});
+test('MD25 original withdrawals and contradictory batches cannot be dropped during a same-day projection',async()=>{
+ const {sectorSessionSummary}=await import('../public/nova/research.js');
+ for(const mutate of [
+  (a,s)=>s.idxRt.items[1].expiresAt=now-20,
+  (a,s)=>{s.idxRt.items[0].batchId='1';s.idxRt.items[2].batchId='2';},
+  (a,s)=>s.ztReviewPoolMeta.currentSourceConfirmed=false,
+  (a,s)=>s.ztReviewPool[0].recordStatus='held-source-observation',
+  (a,s)=>s.ztReviewPool[0].heldSources=['eastmoney'],
+  (a,s)=>s.ztReviewPool[0].researchEvidence={source:'em',tradeDate:day,receivedAt:now+1},
+  (a,s)=>s.ztReviewPool[0].factEvidence={kind:'provider-limit-up-pool-record',tradeDate:day,source:'cls',observedAt:now-100},
+  (a,s)=>{s.ztReviewPoolMeta.batchId='old';s.ztReviewPoolMeta.sources[0].batchId='new';},
+  a=>a.current.boards[0].provenance.membership.revoked=true,
+  a=>a.current.sectorCurrent.sectors[0].members[0]='600090',
+  a=>a.rawRefs.find(r=>r.kind==='members').withdrawn=true
+ ]){
+  const a=structuredClone(archive),s=state();mutate(a,s);
+  const linked=sectorSessionLinkage(a,s,now);
+  assert.equal(linked.status,'unknown',mutate.toString());
+  assert.equal(sectorSessionSummary({sessionLinkage:linked,result:a},now).status,'unknown');
+ }
+ const s=state();s.stocks[0].validUntil=now-5;
+ const mixed=sectorSessionLinkage(archive,s,now);
+ assert.deepEqual(mixed.boards.map(b=>b.status),['observed','unknown']);
+});
+test('MD25 link the original catalogue CNY estimate separately from a daily history, including zero and omitted observations',async()=>{
+ const {sectorSessionSummary}=await import('../public/nova/research.js');
+ const s=state(),row=s.ztReviewPool[0];
+ row.factEvidence={kind:'provider-limit-up-pool-record',tradeDate:day,source:row.src,observedAt:row.receivedAt};
+ row.researchEvidence={source:row.src,tradeDate:day,receivedAt:row.receivedAt};
+ for(const value of [0,-150,null]){
+  const a=structuredClone(archive),b=a.current.boards[0];
+  b.mainNetInflow=a.current.sectorCurrent.sectors[0].mainNetInflow=value;
+  const linked=sectorSessionLinkage(a,s,now),r=sectorSessionSummary({result:a,sessionLinkage:linked},now);
+  assert.equal(r.status,'observed');
+  assert.equal(r.boards[0].catalogueFunds?.mainNetInflow??null,value);
+  if(value!=null)assert.deepEqual(r.boards[0].catalogueFunds.rawHashes,b.provenance.catalogueRawHashes);
+ }
+ for(const edit of [v=>v.result.current.withdrawn=true,v=>v.result.current.requestedDate='2026-11-25',
+   v=>v.result.current.boards[0].withdrawn=true,v=>v.sessionLinkage.indices[0].expiresAt=now-1,
+   v=>v.sessionLinkage.indices[0].quoteAt-=3600000,v=>v.sessionLinkage.boards[0].catalogueFunds.mainNetInflow=0]){
+  const value=structuredClone({result:archive,sessionLinkage:sectorSessionLinkage(archive,s,now)});
+  edit(value);assert.equal(sectorSessionSummary(value,now).status,'unknown',edit.toString());
+ }
+});
