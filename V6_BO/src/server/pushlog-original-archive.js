@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createSegmentedAuditStore}=require('../core/segmented-audit-store');
 const {withAccountLock}=require('../core/account-process-lock');
+const {readArchivedFeishuAdmission}=require('./feishu-archive-admission');
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?
  Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
 const recordHash=record=>crypto.createHash('sha256').update(JSON.stringify(canonical(record))).digest('hex');
@@ -65,7 +66,7 @@ function createPushLogArchive(file,options={}){
  let pending=new Map(),pendingBytes=0,verifiedKeys=new Set(),verifiedHead=null,verifiedTotal=-1,busy=false;
  function capture(records){
   if(busy)throw problem('PUSHLOG_ORIGINAL_CAPTURE_BUSY');
-  let buffered=false;busy=true;
+  let buffered=false,result=null;busy=true;
   try{
    if(!Array.isArray(records)||records.length>limits.maxInputRecords)throw problem('PUSHLOG_ORIGINAL_INPUT_LIMIT');
    const staged=new Map(pending),occurrences=new Map(),nodes={count:0};let inputBytes=2,stagedBytes=pendingBytes;
@@ -76,19 +77,29 @@ function createPushLogArchive(file,options={}){
     if(inputBytes>limits.maxInputBytes)throw problem('PUSHLOG_ORIGINAL_INPUT_LIMIT');
     const hash=recordHash(cloned.record),occurrence=(occurrences.get(hash)||0)+1;occurrences.set(hash,occurrence);
     const key=hash+':'+occurrence;
+    const item={recordHash:hash,occurrence,record:cloned.record},bytes=Buffer.byteLength(JSON.stringify(item));
+    const meta=cloned.record.extra?.deliveryReservation;
+    // A single callback can use the slot already granted to its own attempt.
+    // It remains bounded as input, even when the pending queue has no room.
+    // Do not enqueue a competing log or claim it was committed with the result.
+    if(records.length===1&&pending.size&&meta?.attemptNo>=1&&
+       ['receipt','settled'].includes(meta.phase)&&bytes<=limits.maxPendingBytes){
+     result={key,value:{item,bytes},eventId:meta.eventId,history:[]};
+     continue;
+    }
     if(!staged.has(key)){
-     const item={recordHash:hash,occurrence,record:cloned.record},bytes=Buffer.byteLength(JSON.stringify(item));
      if(staged.size+1>limits.maxPendingRecords||stagedBytes+bytes>limits.maxPendingBytes)throw problem('PUSHLOG_ORIGINAL_PENDING_LIMIT');
      staged.set(key,{item,bytes});stagedBytes+=bytes;
     }
    }
-   pending=staged;pendingBytes=stagedBytes;buffered=true;
+   pending=staged;pendingBytes=stagedBytes;buffered=!result||pending.has(result.key);
    fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});
    // The outer original guard serializes adapter scan+append; the unchanged
    // segmented store retains its own inner transaction guard. All writers of
    // this dedicated archive must use this adapter, not append to the store.
    return withAccountLock(file+'.capture',()=>{
     const wanted=new Set(pending.keys()),found=new Set();
+    if(result)wanted.add(result.key);
     const open=new Map();
     let recordCount=0;
     return store.scanAndAppend({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
@@ -97,14 +108,32 @@ function createPushLogArchive(file,options={}){
        if(++recordCount>limits.maxScanRecords)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
        if(!item||!item.record||typeof item.record!=='object'||Array.isArray(item.record)||!Number.isSafeInteger(item.occurrence)||item.occurrence<1||item.recordHash!==recordHash(item.record))throw problem('PUSHLOG_ORIGINAL_RECORD_HASH_MISMATCH');
        recordReservation(open,item.record);
+       if(result&&item.record.extra?.deliveryReservation?.eventId===result.eventId){
+        if(result.history.length>=64)throw problem('PUSHLOG_ORIGINAL_RECEIPT_CAPACITY');
+        result.history.push(item.record);
+       }
        const key=item.recordHash+':'+item.occurrence;
        if(wanted.has(key)){if(found.has(key))throw problem('PUSHLOG_ORIGINAL_IDENTITY_DUPLICATED');found.add(key);}
       }
     }},(state,commit)=>{
-    for(const key of found){const value=pending.get(key);pending.delete(key);pendingBytes-=value.bytes;}
+    for(const key of found){const value=pending.get(key);if(pending.delete(key))pendingBytes-=value.bytes;}
+    if(result&&!found.has(result.key)){
+     const {eventId,history,value}=result;
+     const before=readArchivedFeishuAdmission(history,eventId);
+     const after=readArchivedFeishuAdmission([...history,value.item.record],eventId);
+     const remaining=new Map(open);
+     recordReservation(remaining,value.item.record);
+     if(!before.ok||!before.incomplete||!after.ok||after.incomplete||remaining.size!==open.size-1)
+      throw problem('PUSHLOG_ORIGINAL_RECEIPT_CAPACITY');
+     // Preserve a verified callback on I/O failure if buffer capacity exists.
+     if(!pending.has(result.key)&&pending.size<limits.maxPendingRecords&&pendingBytes+value.bytes<=limits.maxPendingBytes){
+      pending.set(result.key,value);pendingBytes+=value.bytes;buffered=true;
+     }
+    }
     // Same full-record hash/occurrence means the same observed original, not a
     // newly certified send attempt. Mirror replay does not increase multiplicity.
-    const entries=[...pending];let offset=0,total=state.total,head=state.head;
+    const entries=result?(found.has(result.key)?[]:[[result.key,result.value]]):[...pending];
+    let offset=0,total=state.total,head=state.head;
     if(entries.length>limits.maxScanRecords-recordCount)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
     while(offset<entries.length){
      if(total+1>limits.maxScanEvents)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
@@ -129,7 +158,7 @@ function createPushLogArchive(file,options={}){
      recordCount+=count;
      const event=commit({kind:'pushlog-original-records',records:batch.map(([,value])=>value.item)});
      total=event.sequence;head=event.fingerprint;offset+=count;
-     for(const [key,value]of batch){found.add(key);pending.delete(key);pendingBytes-=value.bytes;}
+     for(const [key,value]of batch){found.add(key);if(pending.delete(key))pendingBytes-=value.bytes;}
     }
     verifiedKeys=found;verifiedHead=head;verifiedTotal=total;
     return true;

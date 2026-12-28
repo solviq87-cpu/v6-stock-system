@@ -55,3 +55,38 @@ test('模拟账户存储异常只保留安全分类，路径、凭据和原始�
  });
  assert.equal(fs.existsSync(file),false);
 });
+const {createPushLogArchive}=require('../src/server/pushlog-original-archive');
+const {createFeishuArchiveAdmission,readArchivedFeishuAdmission}=require('../src/server/feishu-archive-admission');
+for(const competing of ['log','queued'])test('SYS23 仅原预留的回执可先于满缓冲区的 '+competing+' 写入，失败原件留待处理',t=>{
+ const {file}=fixture(t);
+ const archive=createPushLogArchive(file,{maxScanRecords:3,maxPendingRecords:1});
+ let at=Date.parse('2026-12-15T09:30:00+08:00'),received;
+ const event=id=>createFeishuArchiveAdmission({clock:()=>++at,id:id.repeat(32),text:'研究归档回执隔离验收',
+  binding:{capturedAt:at,recipientClass:'private',channelRevision:1,authorityRevision:1,authorityEpoch:2},
+  capture:rows=>{
+   if(rows[0].extra.deliveryReservation.phase==='receipt'){received=structuredClone(rows[0]);return true;}
+   return archive.capture(rows);
+  }});
+ const a=event('a'),hooks=a.wrapOptions();
+ assert.equal(hooks.onQueued(),true);assert.equal(hooks.beforeSend(),true);assert.equal(a.transportStarting(),true);
+ if(competing==='queued')assert.equal(event('b').wrapOptions().onQueued(),false);
+ else assert.throws(()=>archive.capture([{ts:++at,title:'unrelated'}]),/RECEIPT_CAPACITY/);
+ assert.equal(archive.status().pendingRecords,1);
+ const pending=archive.status().pendingBytes;
+ a.attemptResult(true,'ok');
+ const before=fs.readFileSync(file);
+ for(const change of [{eventId:'b'.repeat(32)},{attemptNo:2},{authorityRevision:2},{sequence:7},{receiverConfirmed:true},
+   {eligibilityCheckedAt:null},{at:1},{channelRevision:3},{gatewayStatus:null},{recipientClass:'public'}]){
+  const wrong=structuredClone(received);Object.assign(wrong.extra.deliveryReservation,change);
+  assert.throws(()=>archive.capture([wrong]),/RECEIPT_CAPACITY/);
+  assert.deepEqual(fs.readFileSync(file),before);
+ }
+ assert.equal(archive.capture([received]),true);
+ assert.equal(archive.capture([received]),true);
+ assert.equal(archive.status().pendingRecords,1);assert.equal(archive.status().pendingBytes,pending);
+ const rows=[];createPushLogArchive(file).scanRecords(r=>rows.push(r));
+ assert.equal(rows.length,3);
+ const read=readArchivedFeishuAdmission(rows,a.eventId);
+ assert.equal(read.status,'accepted');assert.equal(read.incomplete,false);
+ for(const k of ['receiverConfirmed','canSend','canRetry'])assert.equal(read[k],false);
+});
