@@ -185,3 +185,14 @@ test('queued observations cannot switch owner, credential, grant or requested se
   assert.deepEqual([attempts,sends],[0,0],event);
  }
 });
+for(const [kind,http,code,stopped] of [['clock rollback',200,2004,true],['denied on 503',503,2004,true],['temporary 503',503,5001,false]]){
+ test('upstream denial and receipt quality stay independent on '+kind,async t=>{
+  const x=fixture(t,{scopes:['prices','history']});
+  x.wire.status=http;x.wire.body={code};
+  const f=await x.history({clock:()=>now-(http===200&&x.sends.length?1:0)});
+  assert.equal(f.stock,null);
+  assert.equal(x.sends.length,1);
+  assert.equal(x.read().remainingRequests,1);
+  assert.equal(reserveHithink(x.file,now,'prices',[symbol]),!stopped);
+ });
+}

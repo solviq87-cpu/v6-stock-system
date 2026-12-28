@@ -25,12 +25,16 @@ function requestFor(symbol,historyDays,at){
  const url=ENDPOINT+'?'+new URLSearchParams({thscodes:thscode,interval:'1d',start:String(start),end:String(at),adjust:'none'});
  return {url,start,end:at,thscode,symbol,historyDays};
 }
-function parseHistory(raw,request,receivedAt,onRefusal){
- if(!Buffer.isBuffer(raw)||!raw.length||raw.length>MAX_BYTES||!clockOK(receivedAt)||receivedAt<request.end)
-  throw sourceError('HITHINK_INVALID_RECEIPT');
- const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),d=packet?.data;
- const refusal=hithinkRefusal(packet?.code);
- if(refusal&&onRefusal)onRefusal(refusal);
+function decodeEnvelope(raw){
+ if(!Buffer.isBuffer(raw)||!raw.length||raw.length>MAX_BYTES)throw sourceError('HITHINK_INVALID_RECEIPT');
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+}
+function parseHistory(raw,request,receivedAt){
+ return historyFromEnvelope(decodeEnvelope(raw),raw,request,receivedAt);
+}
+function historyFromEnvelope(packet,raw,request,receivedAt){
+ if(!clockOK(receivedAt)||receivedAt<request.end)throw sourceError('HITHINK_INVALID_RECEIPT');
+ const d=packet?.data;
  if(packet?.code!==0||!d||d.interval!=='1d'||d.adjust!=='none'||!Array.isArray(d.item)||d.item.length!==1||
   [packet,d].some(x=>marketEvidenceAdverse(x,{historical:true})))throw sourceError('HITHINK_INVALID_ENVELOPE');
  const group=d.item[0];
@@ -122,14 +126,19 @@ async function fetchHithinkHistory({symbol,historyDays=30}={},{
     governor.checkResponse(request.url,429,daily?retryHeadersForDaily(response.headers,clock()):response.headers);
     throw sourceError('HITHINK_LIMITED');
    }
-   if(response?.status!==200||response.ok!==true)throw sourceError('HITHINK_HTTP');
-   const raw=await boundedBody(response);
-   const receivedAt=clock();
-   const result=parseHistory(raw,request,receivedAt,refusal=>{
+   // An explicit denial survives an HTTP error or a backwards local clock.
+   // Neither condition can admit market data, even with a valid-looking body.
+   const ok=response?.status===200&&response.ok===true;
+   if(!ok&&!/^application\/json(?:;|$)/i.test(response?.headers?.get?.('content-type')||''))throw sourceError('HITHINK_HTTP');
+   const raw=await boundedBody(response),packet=decodeEnvelope(raw);
+   const receivedAt=clock(),refusal=hithinkRefusal(packet?.code);
+   if(refusal){
     halt();
     if(refusal!=='invalid')governor.checkResponse(request.url,refusal==='limited'?429:403,retryHeadersForDaily(response.headers,receivedAt));
     throw sourceError('HITHINK_REFUSED');
-   });
+   }
+   if(!ok)throw sourceError('HITHINK_HTTP');
+   const result=historyFromEnvelope(packet,raw,request,receivedAt);
    if(managed&&(!allowed()||readHithinkKey()!==key))throw sourceError('HITHINK_CANCELLED');
    return result;
   },{signal:ctrl.signal});
