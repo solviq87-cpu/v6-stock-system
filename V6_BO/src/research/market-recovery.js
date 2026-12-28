@@ -209,7 +209,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         const writes=new Map();
         await Promise.all(todo.slice(i,i+3).map(async row=>{
           const [flow,flags]=await Promise.allSettled([
-            readFlow&&!Number.isFinite(row.mainInflow)?Promise.resolve().then(()=>currentRole()?readFlow(row.code,day,{expectedClose:row.price??undefined}):null):null,
+            readFlow&&!Number.isFinite(row.mainInflow)?Promise.resolve().then(()=>currentRole()?readFlow(row.code,day,{expectedClose:row.price??undefined,expectedAmountYuan:row.amount??undefined}):null):null,
             readFlags&&needsFlags(row)?Promise.resolve().then(()=>currentRole()?readFlags(row.code,day):null):null
           ]);
           const same=(x,time)=>x?.day===day&&x.code===row.code&&Number.isSafeInteger(x[time])&&x[time]>=Date.parse(day+'T15:00:00+08:00')&&x[time]<=clock();

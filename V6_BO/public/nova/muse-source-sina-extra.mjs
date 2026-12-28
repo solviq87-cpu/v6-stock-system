@@ -30,11 +30,11 @@
 //    ssl_qsfx_zjlrqs?daima= 返回全历史日级序列（单股 1.1MB，无分页参数已证），
 //      调用方须本地截取并注意带宽；ssl_qsfx_lscjfb 为历史日级按 netamount 排序的
 //      分布榜（非当日、非分钟）。板块资金 bkzjlr 两种前缀均 Service not found。
-//    口径：r0/r1/r2 为分档（厂商未公开阈值，不臆测超大/大/中/小标签），r3 样本恒 0；
-//      netamount=r0_net+r1_net+r2_net（样本勾稽成立）；changeratio 为小数
+//    口径：新浪分类净流入表 r0、r1、r2、r3 依次为超大、大、小、散，阈值未证。
+//      netamount 等于四档净额之和。changeratio 为小数
 //      （0.0233=2.33%），与 Market_Center.changepercent 百分点不同，归一时分开；
 //      curr_capital=流通股本万股（600519 样本 125008 万股勾稽成立）；
-//      turnover 字段单位未明（样本 24.9481 与成交额/量均不勾稽），只留 raw。
+//      新浪资金页换手率按 turnover / 100 显示百分点。
 //  异动：所探公开端点无异动字段/榜单（证伪范围限于此）；只能本地双快照派生
 //    涨速/异动，派生值必须标 derived，不得冒充源字段。
 //  K线（背景已知，未复测）：money.finance.sina.com.cn .../CN_MarketData.getKLineData
@@ -223,10 +223,10 @@ export function inferSectorAsOf(constituentRows, { tradeDate = null } = {}) {
 export function normalizeMoneyFlowSnapshot(obj, { quote = null } = {}) {
   if (!obj || obj.__ERROR || payloadRejection(obj)) return { error: obj?.__ERRORMSG ?? 'empty-or-rejected', missing: ['payload'] };
   const tier = (k) => ({ inYuan: num(obj[`${k}_in`]), outYuan: num(obj[`${k}_out`]), totalYuan: num(obj[k]) });
-  const r0 = tier('r0'); const r1 = tier('r1'); const r2 = tier('r2');
+  const r0 = tier('r0'); const r1 = tier('r1'); const r2 = tier('r2'); const r3 = tier('r3');
   const net = (t) => (t.inYuan === null || t.outYuan === null ? null : t.inYuan - t.outYuan);
   const netAmountYuan = num(obj.netamount);
-  const sumNet = [r0, r1, r2].map(net).reduce((a, b) => (a === null || b === null ? null : a + b), 0);
+  const sumNet = [r0, r1, r2, r3].map(net).reduce((a, b) => (a === null || b === null ? null : a + b), 0);
   const staleSuspected = quote
     ? (posOrNull(obj.trade) !== null && quote.price !== null && Math.abs(posOrNull(obj.trade) - quote.price) > 0.005) ||
       (num(obj.volume) !== null && quote.volumeShares !== null && num(obj.volume) !== quote.volumeShares)
@@ -236,13 +236,14 @@ export function normalizeMoneyFlowSnapshot(obj, { quote = null } = {}) {
     changePct: num(obj.changeratio) === null ? null : num(obj.changeratio) * 100, // 小数->百分点
     volumeShares: num(obj.volume),
     floatShares: num(obj.curr_capital) === null ? null : num(obj.curr_capital) * 1e4, // 万股->股
-    tiers: { r0, r1, r2, r3: tier('r3') }, // 分档阈值厂商未公开，不贴超大/大/中/小标签
-    tierNetYuan: { r0: net(r0), r1: net(r1), r2: net(r2) },
+    tiers: { r0, r1, r2, r3 }, // 分档阈值未证，仅保留厂商档号
+    tierNetYuan: { r0: net(r0), r1: net(r1), r2: net(r2), r3: net(r3) },
     netAmountYuan,
     netCheckOk: sumNet !== null && netAmountYuan !== null
       ? Math.abs(sumNet - netAmountYuan) < 1 : null,
-    mainRatioPct: num(obj.r0x_ratio),
-    turnoverRaw: num(obj.turnover), turnoverUnit: null, // 单位未明，禁止换算
+    // 无时点快照与日级接口分开，未证明快照单位前保留原始值。
+    mainRatioPct: null, compassRaw: num(obj.r0x_ratio),
+    turnoverRaw: num(obj.turnover), turnoverUnit: null,
     date: null, time: null, asOf: null, granularity: 'snapshot-unknown-time',
     staleSuspected, missing: ['date', 'time'],
   };
@@ -258,8 +259,10 @@ export function normalizeMoneyFlowDaily(rows, { limit = 30 } = {}) {
     netAmountYuan: num(r?.netamount),
     netRatio: num(r?.ratioamount),
     tierNetYuan: { r0: num(r?.r0_net), r1: num(r?.r1_net), r2: num(r?.r2_net), r3: num(r?.r3_net) },
-    mainRatioPct: num(r?.r0x_ratio),
-    turnoverRaw: num(r?.turnover), turnoverUnit: null,
+    mainRatioPct: num(r?.r0_ratio) == null || Math.abs(num(r?.r0_ratio)) > 1 ? null : 100 * num(r?.r0_ratio),
+    mainRatioRaw: num(r?.r0_ratio), compassDegrees: num(r?.r0x_ratio),
+    turnoverRaw: num(r?.turnover), turnoverUnit: 'basis-points',
+    turnoverPct: num(r?.turnover) == null ? null : num(r?.turnover) / 100,
     granularity: 'daily',
   }));
 }

@@ -12,7 +12,7 @@ function numeric(value){
  if(typeof value!=='string'||!/^[-+]?\d+(?:\.\d+)?$/.test(value))return null;
  const n=Number(value);return Number.isFinite(n)?n:null;
 }
-async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.now,expectedClose}={}){
+async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.now,expectedClose,expectedAmountYuan}={}){
  if(!isPublicAshareSymbol(code)||!isAShareCalendarDate(day))return null;
  const startedAt=clock();
  if(!Number.isSafeInteger(startedAt)||startedAt<Date.parse(day+'T15:00:00+08:00'))return null;
@@ -45,6 +45,17 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
     if(row.daima==null?expectedClose===undefined:row.daima!==(exchange==='1'?'sh':'sz')+code)continue;
     layers=[row];
     amount=numeric(row.r0_net);price=numeric(row.trade);
+    // 新浪日级主力为 r0。保留缺占比的旧回包。非零净额仅在独立成交额
+    // 可证明占比小于日级样本八位小数的半个末位时，才兼容占比舍入到零。
+    if(Object.hasOwn(row,'r0_ratio')){
+     const ratio=numeric(row.r0_ratio);
+     if(ratio===null||Math.abs(ratio)>1||amount===null)continue;
+     if(Math.sign(amount)!==Math.sign(ratio)){
+      const digits=Math.max(8,String(row.r0_ratio).split('.')[1]?.length??0);
+      if(ratio!==0||!Number.isFinite(expectedAmountYuan)||expectedAmountYuan<=0||expectedAmountYuan>1e14||
+         Math.abs(amount)/expectedAmountYuan>=0.5*10**-digits)continue;
+     }
+    }
    }
    if(amount===null||expectedClose!==undefined&&price!==expectedClose)continue;
    const flowKnownAt=clock();

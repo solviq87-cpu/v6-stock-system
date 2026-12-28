@@ -4,6 +4,7 @@
 // 一致（517.0M vs 516.87M），netamount 单位为元（非万元）。
 // 回包无 code 字段：以请求 daima 为准，并用 trade 收盘价与行情价
 // 核对防串股；成交额复算不一致 checks 如实 false，不改值不升级。
+import {normalizeStockCode} from './muse-code-normalize.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
 const NUM = /^-?\d+(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
@@ -22,7 +23,7 @@ export function parseSinaFundFlow(text, opts = {}) {
   // batch96: opts=null 解构抛错。
   const { code, expectedDate, expectedClose, expectedAmountYuan } =
     opts && typeof opts === 'object' ? opts : {};
-  if (!/^\d{6}$/.test(code ?? '')) return base('invalid', code);
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return base('invalid', code);
   // batch77: 非法日历日期(2026-02-30)此前行与期望同错即报 ok。
   if (expectedDate !== undefined && !dateOk(expectedDate))
     return base('invalid', code);
@@ -48,6 +49,8 @@ export function parseSinaFundFlow(text, opts = {}) {
       dates.some((d, i) => i > 0 && d >= dates[i - 1])) return base('invalid', code);
   const row = rows.find(r => r.opendate === expectedDate);
   if (!row) return base('stale', code, { date: dates[0] });
+  if (row.daima != null && row.daima !== normalizeStockCode(code).key)
+    return base('invalid', code);
   const close = num(row.trade), net = num(row.netamount), ratio = num(row.ratioamount);
   const r0Net = num(row.r0_net), r0Ratio = num(row.r0_ratio);
   if ([close, net, ratio, r0Net, r0Ratio].some(v => v === null) || close <= 0 ||
@@ -67,7 +70,7 @@ export function parseSinaFundFlow(text, opts = {}) {
   }
   // batch86: 主力与超大单两路反推成交额须一致;此前 r0 字段
   // 错位/拼包时只要主力一路自洽仍报 ok。
-  if (ratio !== 0 && r0Ratio !== 0 && expectedAmountYuan != null) {
+  if (r0Ratio !== 0 && expectedAmountYuan != null) {
     const b = r0Net / r0Ratio;
     if (!(b > 0) || b > 1e14 ||
         Math.abs(b - expectedAmountYuan) / expectedAmountYuan > 0.05)
@@ -104,7 +107,8 @@ export async function fetchSinaFundFlow(key, input = {}) {
     input && typeof input === 'object' ? input : {};
   const keyCode = typeof key === 'string' ? key.slice(2) : null;
   const code = opts.code ?? keyCode;
-  if (!/^(sh|sz|bj)\d{6}$/.test(key ?? '')) return base('invalid', code);
+  if (typeof key !== 'string' || !/^(sh|sz|bj)\d{6}$/.test(key) || normalizeStockCode(key).key !== key)
+    return base('invalid', code);
   if (opts.code != null && opts.code !== keyCode)
     return base('invalid', code);
   if (typeof fetchImpl !== 'function') return base('missing', code);
