@@ -59,12 +59,15 @@ function assess(row,batch,at) {
     Object.hasOwn(row,'fundsRetrievedAt')&&row.fundsRetrievedAt!==row.retrievedAt||
     row.source!=='eastmoney'||row.upstream!==row.source||row.fundsMethod!==method||
     row.fundsUnit!=='CNY'||row.unit!=='CNY'||!barOwnersMatch({code:row.code},[row])||
-    [['fundsSource','source'],
+    [['fundsSource','source'],['mainNetInflow','today'],
      ['fundsTradeDate','tradeDate'],['mainInflow','today'],['main','today'],['mainInflowYuan','today'],
      ['netInflowYuan','today'],['mainPct','pct'],['big','bigNet'],['super','superNet'],['mid','midNet'],['small','smallNet']].some(([a,b])=>row[a]!=null&&row[a]!==row[b]))
   return reject('conflict-or-invalid-provenance');
  if(!stamp(row.retrievedAt)||row.retrievedAt<batch.startedAt||row.retrievedAt>batch.finishedAt)
   return reject('receipt-clock-conflict');
+ // The scan or batch can finish after this row was received. Neither
+ // later time can rescue an impossible observation in the original row.
+ if(!flowClocksOK(row,row.retrievedAt,row.tradeDate))return reject('source-clock-conflict');
  if(row.today==null||row.pct==null)return reject('missing-fields');
  if(['today','pct','superNet','bigNet','midNet','smallNet','d5','d10','superPct','bigPct','midPct','smallPct']
    .some(k=>row[k]!=null&&(!finite(row[k])||/pct$/i.test(k)&&Math.abs(row[k])>100))||
@@ -93,10 +96,16 @@ function auditFundBatch({roster,eligible,rows=[],coverage=rows.fundsCoverage,asO
   if(!scope.has(row?.code)||returned.has(row.code))throw Error('资金返回身份重复或越界');
   returned.set(row.code,row);
  }
+ // Keep request and return denominators even for invalidated data.
+ // One withdrawn chunk must not discard independent chunks in the scan.
+ const rejected=new Set();
+ const usable=entry=>batchFlowSourceOK(entry)&&flowClocksOK(entry,coverage.finishedAt);
+ const scopeOK=usable(coverage);
  for(const [i,b] of coverage.batches.entries()){
   if(b?.index!==i||!Number.isSafeInteger(b.attempts)||b.attempts<0||b.attempts>2||
      b.reasonCode!=null&&(typeof b.reasonCode!=='string'||!/^[A-Z][A-Z0-9_]{0,80}$/.test(b.reasonCode))||
      !Array.isArray(b.codes)||!b.codes.length||b.codes.length>100)throw Error('资金分批回执无效');
+  if(!scopeOK||!usable(b))rejected.add(b);
   for(const code of b.codes){
    if(!scope.has(code)||plan.has(code)||!b.attempts&&returned.has(code))throw Error('资金请求范围或尝试记录冲突');
    plan.set(code,b);
@@ -115,7 +124,8 @@ function auditFundBatch({roster,eligible,rows=[],coverage=rows.fundsCoverage,asO
  const total=counts(),byExchange={SSE:counts(),SZSE:counts(),BSE:counts()};
  const details=roster.map(code=>{
   const {exchange}=aShareIdentity(code),b=plan.get(code),row=returned.get(code);
-  const result=row?assess(row,coverage,asOf):{valid:false,timely:false,reason:
+  const result=row&&rejected.has(b)?{valid:false,timely:false,reason:'batch-evidence-conflict'}:
+   row?assess(row,coverage,asOf):{valid:false,timely:false,reason:
    !scope.has(code)?'not-applicable':!b?'not-planned':!b.attempts?'not-attempted':'not-returned'};
   const zero=result.valid&&row.today===0;
   const timelyZero=result.timely&&row.today===0; // stale/missing-time zero is not a timely true zero

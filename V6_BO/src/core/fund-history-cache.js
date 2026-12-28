@@ -2,6 +2,7 @@
 
 // Daily funds retain their provider dates and receipt times. Refreshing this
 // cache never turns a daily estimate into a live executable quote.
+const {flowMetadataOK,flowClocksOK}=require('./market-evidence-quality');
 const REFRESH_MS=15*60*1000;
 const WINDOW=12;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -32,7 +33,7 @@ function verifiedRows(input,{day,now,code}={}){
   const date=dayOf(value?.date),source=value?.source||value?.upstream,receivedAt=value?.retrievedAt;
   const sources=[value?.source,value?.upstream,value?.fundsSource].filter(v=>v!=null);
   const units=[value?.fundsUnit,value?.unit].filter(v=>v!=null);
-  const aliases=[value?.mainInflow,value?.mainInflowYuan,value?.netInflowYuan].filter(v=>v!=null);
+  const aliases=[value?.mainNetInflow,value?.mainInflow,value?.mainInflowYuan,value?.netInflowYuan].filter(v=>v!=null);
   if(!value||typeof value!=='object'||Array.isArray(value)||
    ['code','symbol'].some(k=>value[k]!=null&&(typeof value[k]!=='string'||!/^\d{6}$/.test(value[k])||code!==undefined&&value[k]!==code))||
    value.code!=null&&value.symbol!=null&&value.code!==value.symbol||
@@ -48,6 +49,7 @@ function verifiedRows(input,{day,now,code}={}){
    ['status','evidenceStatus','quoteStatus','fundsStatus'].some(key=>typeof value[key]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|expired|stale|fixture|mock|simulated|synthetic)$/i.test(value[key].trim()))||
    ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(key=>value[key]!=null)||
    value.fundsMethod!=='vendor-order-size-estimate'||(value.fundsUnit||value.unit)!=='CNY'||
+   !flowMetadataOK(value,source)||!flowClocksOK(value,receivedAt,date)||
    !validTime(receivedAt)||receivedAt>now||receivedAt<Date.parse(date+'T00:00:00+08:00')||
    ['firstObservedAt','firstKnownAt','observedAt','receivedAt','knownAt','availableAt','recordedAt'].some(k=>
     value[k]!=null&&(!validTime(value[k])||value[k]>receivedAt||value[k]<Date.parse(date+'T00:00:00+08:00')))||
@@ -86,7 +88,7 @@ function alignedFundWindow(input,stock,bars,now,size){
   row.date=dayOf(row.date);
   if(row.date!==dayOf(bars.at(i-size)?.date)||!finite(row.main)||!dailyEvidenceAvailable(row,row.retrievedAt)||
      !assessDailyBarFinality(row.date,{observedAt:row.retrievedAt,now:stamp}).usable||
-     row.sourceTimestamp!=null&&row.sourceTimestamp<Date.parse(row.date+'T15:00:00+08:00'))return null;
+     !flowClocksOK(row,row.retrievedAt,row.date,Date.parse(row.date+'T15:00:00+08:00')))return null;
  }
  return recent;
 }
@@ -260,7 +262,7 @@ function inspectWindow({code,day,asOf,rows,calendarFile}={},read){
  const window=valid.slice(-3);
  if(window.some((r,i)=>dayOf(r.date)!==coverage.expectedSessions[i]||
     !assessDailyBarFinality(dayOf(r.date),{observedAt:r.retrievedAt,now:asOf}).usable||
-    r.sourceTimestamp!=null&&r.sourceTimestamp<Date.parse(dayOf(r.date)+'T15:00:00+08:00')))
+    !flowClocksOK(r,r.retrievedAt,dayOf(r.date),Date.parse(dayOf(r.date)+'T15:00:00+08:00'))))
   return {...base,status:'unsettled'};
  const total=window.reduce((n,r)=>n+r.main,0);
  if(!finite(total))return {...base,status:'rejected'};

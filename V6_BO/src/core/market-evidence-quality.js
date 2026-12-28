@@ -62,8 +62,20 @@ function flowTime(value){
  const x=Date.parse(value);return flowClock(x)?x:null;
 }
 const fundAmounts=['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'];
+// A funds record may carry a provider receipt or a quality declaration.
+// Check both before projecting the narrower numerical representation.
+function fundLayers(row){
+ return [row,row?.quality,row?.feed].filter(x=>x&&typeof x==='object');
+}
 function flowMetadataOK(row,provider='eastmoney'){
- if(!row||typeof row!=='object'||Array.isArray(row)||['simulated','synthetic','mock','retracted','fundsConflict','fundsSourceConflict'].some(k=>row[k]===true)||
+ if(!row||typeof row!=='object')return false;
+ return fundLayers(row).every(layer=>flowLayerOK(layer,provider));
+}
+function flowLayerOK(row,provider){
+ const {invalidated,unsupportedSource}=require('./quote-observation-view').fundsSourceDeclarations(row,provider);
+ if(invalidated||unsupportedSource||marketEvidenceAdverse(row)||row.usable===false||row.fresh===false||
+    ['status','state'].some(k=>typeof row[k]==='string'&&/^(?:revoked|withdrawn|invalidated|superseded|expired|conflicting|mock|synthetic|fixture)$/i.test(row[k].trim())))return false;
+ if(Array.isArray(row)||row.fundsConflict===true||row.fundsSourceConflict===true||
     ['unknown','unavailable','not-requested','retracted','simulated','conflict','partial-evidence'].includes(row.status))return false;
  if(['source','provider','upstream','fundsSource'].some(k=>row[k]!=null&&row[k]!==provider)||
     ['unit','fundsUnit','amountUnit','currency'].some(k=>row[k]!=null&&row[k]!=='CNY')||
@@ -71,18 +83,32 @@ function flowMetadataOK(row,provider='eastmoney'){
  const aliases=fundAmounts.filter(k=>row[k]!=null).map(k=>row[k]);
  return aliases.length<2||aliases.every(x=>Number.isFinite(x)&&x===aliases[0]);
 }
-const fundTimes=['sourceTimestamp','firstObservedAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
-function flowClocksOK(row,upper,tradeDate=null){
+const fundTimes=['sourceTimestamp','firstObservedAt','firstKnownAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
+// Keep the strict zoned timestamp parser. Two textual representations of
+// the same instant agree, but two declarations of a clock may not drift.
+function readFundTimes(row,times){
+ for(const layer of fundLayers(row)){
+  for(const k of fundTimes){
+   if(layer[k]==null)continue;
+   const t=flowTime(layer[k]);
+   if(t===null||times[k]!==undefined&&times[k]!==t)return false;
+   times[k]=t;
+  }
+ }
+ return true;
+}
+function flowClocksOK(row,upper,tradeDate=null,lower=0){
  if(!flowClock(upper))return false;
  const times={};
- for(const k of fundTimes){
-  if(row[k]==null)continue;
-  const t=flowTime(row[k]);if(t===null||t>upper||tradeDate&&flowDay(t)<tradeDate)return false;
-  times[k]=t;
+ if(!readFundTimes(row,times))return false;
+ const source=times.sourceTimestamp??times.fundsSourceTimestamp;
+ for(const t of Object.values(times)){
+  if(t>upper||t<lower||tradeDate&&flowDay(t)<tradeDate||source!==undefined&&t<source)return false;
  }
- for(const [a,b] of [['sourceTimestamp','retrievedAt'],['sourceTimestamp','receivedAt'],['sourceTimestamp','knownAt'],
-  ['sourceTimestamp','availableAt'],['observedAt','knownAt'],['observedAt','availableAt'],
-  ['availableAt','recordedAt'],['firstObservedAt','retrievedAt'],['fundsSourceTimestamp','fundsRetrievedAt']]){
+ for(const [a,b] of [['observedAt','knownAt'],['observedAt','availableAt'],
+  ['firstKnownAt','knownAt'],['firstKnownAt','retrievedAt'],['firstKnownAt','recordedAt'],
+  ['firstKnownAt','receivedAt'],['firstKnownAt','fundsRetrievedAt'],['knownAt','recordedAt'],
+  ['availableAt','recordedAt'],['firstObservedAt','retrievedAt']]){
   if(times[a]!==undefined&&times[b]!==undefined&&times[a]>times[b])return false;
  }
  return !(times.fundsRetrievedAt!==undefined&&times.retrievedAt!==undefined&&times.fundsRetrievedAt!==times.retrievedAt||
@@ -101,12 +127,7 @@ function dailyFlowReceipt(layers,{day,provider,code,kind='stock',market,amount,r
   if(kind!=='stock'&&(
      (row.market!=null&&row.market!==market&&row.market!==Number(market))||
      ['code','symbol',kind==='sector'?'sectorCode':'indexCode'].some(k=>row[k]!=null&&row[k]!==code)))return null;
-  for(const k of fundTimes){
-   if(row[k]==null)continue;
-   const at=flowTime(row[k]);
-   if(at===null||clocks[k]!=null&&clocks[k]!==at)return null;
-   clocks[k]=at;
-  }
+  if(!readFundTimes(row,clocks))return null;
   if(row.partial===true||row.dailyResearchEligible===false)partial=true;
  }
  // Publication in the inner record cannot follow an outer receipt. A late

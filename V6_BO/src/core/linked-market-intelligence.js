@@ -25,9 +25,7 @@ function closedFlowResearch(row,flow,received){
  if(!flowClock(flowTime(flow.retrievedAt))||received<cutoff||flow.partial===true||row.partial===true||
     flow.closed===false||flow.isClosed===false||row.closed===false||row.isClosed===false||
     flow.dailyResearchEligible===false||row.dailyResearchEligible===false)return false;
- return [flow.sourceTimestamp,flow.fundsSourceTimestamp,flow.firstObservedAt,flow.observedAt,
-  row.sourceTimestamp,row.fundsSourceTimestamp,row.observedAt,row.retrievedAt,row.receivedAt,row.firstObservedAt]
-  .every(t=>t==null||flowTime(t)>=cutoff);
+ return flowClocksOK(flow,received,null,cutoff)&&flowClocksOK(row,received,row.tradeDate,cutoff);
 }
 function publicContextView(context,asOf){
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -38,9 +36,10 @@ function publicContextView(context,asOf){
   indices:null,funds:{market:null,sector:null,stock:null},sentiment:{status:'unknown',reason:'缺少同日完整涨停和炸板未封池'},
   limitation:'接收时间不是原始行情时间；资金为供应商按订单大小估算，不能识别真实账户身份'};
  if(!usable)return out;
+ const fundsAvailable=flowMetadataOK(context)&&flowClocksOK(context,retrievedAt);
  for(const [key,input] of [['market','marketFlow'],['sector','sectorFlow'],['stock','stockFlow']]){
   const flow=context[input];
-  if(!flowMetadataOK(context)||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow))continue;
+  if(!fundsAvailable||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow))continue;
   const received=flow.retrievedAt===undefined?retrievedAt:flowTime(flow.retrievedAt);
   const sourceAt=flow.sourceTimestamp==null?null:flowTime(flow.sourceTimestamp);
   if(!flowClock(received)||received>retrievedAt||!flowClocksOK(flow,received))continue;
