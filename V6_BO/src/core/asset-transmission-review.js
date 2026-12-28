@@ -4,6 +4,7 @@
 const {sessionMinute,PRIOR_DAYS}=require('./index-window-research').sameMinuteResearchPolicy;
 const {reviewConditionalMarkets}=require('./conditional-market-research');
 const {reviewFoundationReadiness}=require('./conditional-model-research');
+const {marketEvidenceAdverse,flowTime}=require('./market-evidence-quality');
 const MIN=60000,MAX=500,WIDTH=5;
 const flags={researchOnly:true,canTrade:false,canNotify:false,independentlyVerified:false,independentValueVerified:false};
 const finite=x=>typeof x==='number'&&Number.isFinite(x),pos=x=>finite(x)&&x>0;
@@ -35,12 +36,49 @@ function licensed(r,a,b,scope){const g=r.authorization;return g?.status==='grant
 function quote(q,identity,at,ccy,source){return q&&q.code===identity&&q.source===source&&q.currency===ccy&&q.quoteAt===at&&time(q.receivedAt)&&q.receivedAt>=at&&q.receivedAt-at<=15000&&q.suspended===false&&q.sessionOpen===true&&q.priceBasis==='unadjusted'&&q.corporateAction===false&&!fake(q)&&pos(q.price);}
 function pair(s,identity,a,b,ccy,source,recordedAt){if(!s||!quote(s.start,identity,a,ccy,source)||!quote(s.end,identity,b,ccy,source)||s.start.receivedAt>recordedAt||s.end.receivedAt>recordedAt)return null;const change=100*(s.end.price/s.start.price-1);return finite(change)?change:null;}
 function calendarAt(cal,a){return cal?.status==='available'&&hash(cal.metadata?.sha256)&&time(Date.parse(cal.metadata.knowledgeAvailableAt))&&Date.parse(cal.metadata.knowledgeAvailableAt)<=a&&['SSE','SZSE'].every(x=>cal.metadata.supportedExchanges?.includes(x))&&Array.isArray(cal.tradeDates)&&cal.tradeDates.length<=1000&&cal.tradeDates.every((d,i)=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(!i||d>cal.tradeDates[i-1]));}
+// ETF turnover is a difference of reported cumulative CNY amounts. A
+// vendor estimate, an inconsistent denomination or a late constituent may
+// never inherit the enclosing window's declaration or its receipt clock.
+function reportedFundReceipt(r,{source,fund,unit,lower=0,upper,quoteAt}){
+ if(!r||!time(upper))return false;
+ const clocks=new Map();
+ for(const l of [r,r.feed,r.quality]){
+  if(l==null)continue;
+  if(typeof l!=='object'||Array.isArray(l)||marketEvidenceAdverse(l)||l.usable===false||
+    ['estimated','amountEstimated','estimatedAmount','estimatedShares','amountConflict'].some(k=>Object.hasOwn(l,k)&&l[k]!==false)||
+    ['status','state'].some(k=>typeof l[k]==='string'&&/^(?:estimated?|withdrawn|retracted|revoked|expired|invalidated|superseded|conflict|unavailable)$/i.test(l[k].trim()))||
+    ['source','provider','upstream'].some(k=>Object.hasOwn(l,k)&&l[k]!==source)||
+    fund&&['code','symbol','fund'].some(k=>Object.hasOwn(l,k)&&l[k]!==fund)||
+    unit&&Object.hasOwn(l,'unit')&&l.unit!==unit)return false;
+  if((unit==='CNY'||unit==='万元人民币')&&(
+     Object.hasOwn(l,'amountUnit')&&l.amountUnit!==unit||Object.hasOwn(l,'currency')&&l.currency!=='CNY'||
+     ['amountMethod','amountStatus'].some(k=>Object.hasOwn(l,k)&&l[k]!=='reported')))return false;
+  if(unit==='CNY'&&(Object.hasOwn(l,'amountBasis')&&l.amountBasis!=='cumulative-traded-amount'||
+    Object.hasOwn(l,'amountYuan')&&l.amountYuan!==r.amount||
+    Object.hasOwn(l,'amount')&&l.amount!==r.amount))return false;
+  for(const k of ['firstKnownAt','knownAt','availableAt','observedAt','receivedAt','recordedAt','retrievedAt',
+     'declaredFirstKnownAt','declaredRecordedAt','amountKnownAt','sourceTimestamp','quoteAt']){
+   if(!Object.hasOwn(l,k))continue;
+   const stamp=flowTime(l[k]);
+   if(stamp===null||stamp<lower||stamp>upper||clocks.has(k)&&clocks.get(k)!==stamp||
+      quoteAt&&['sourceTimestamp','quoteAt'].includes(k)&&stamp!==quoteAt)return false;
+   clocks.set(k,stamp);
+  }
+ }
+ return true;
+}
+function fundGrant(r,a,b,scope){
+ return licensed(r,a,b,scope)&&reportedFundReceipt(r.authorization,{source:r.source,fund:r.fund,upper:r.recordedAt});
+}
 function fundWindow(r,rows){
  const p=r.points;if(!Array.isArray(p)||p.length!==WIDTH+1)return null;
- const a=p[0]?.quoteAt,b=p.at(-1)?.quoteAt;if(!interval(r,a,b)||!licensed(r,a,b,'etf-minute')||day(a)!==day(b)||r.unit!=='CNY'||r.amountBasis!=='cumulative-traded-amount'||typeof r.rebalanceDay!=='boolean')return null;
+ const a=p[0]?.quoteAt,b=p.at(-1)?.quoteAt;if(!interval(r,a,b)||!fundGrant(r,a,b,'etf-minute')||
+  !reportedFundReceipt(r,{source:r.source,fund:r.fund,unit:'CNY',lower:b,upper:r.recordedAt})||day(a)!==day(b)||r.unit!=='CNY'||r.amountBasis!=='cumulative-traded-amount'||typeof r.rebalanceDay!=='boolean')return null;
  const m=metadata(rows,r,'fund-profile',a,b),slot=sessionMinute(a);
- if(!m||!id(m.fund)||m.fund!==r.fund||!['broad','industry'].includes(m.class)||!id(m.exchange)||!['SSE','SZSE'].includes(m.exchange)||slot===null)return null;
- for(let i=0;i<p.length;i++){const q=p[i];if(!q||!time(q.quoteAt)||q.quoteAt!==a+i*MIN||q.quoteAt%MIN>=10000||sessionMinute(q.quoteAt)!==slot+i||q.source!==r.source||q.code!==m.fund||q.currency!=='CNY'||q.suspended!==false||q.sessionOpen!==true||fake(q)||!time(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt-q.quoteAt>15000||q.receivedAt>r.recordedAt||!finite(q.amount)||q.amount<0||i&&q.amount<p[i-1].amount)return null;}
+ if(!m||!reportedFundReceipt(m,{source:m.source,fund:m.fund,upper:m.recordedAt})||!id(m.fund)||m.fund!==r.fund||!['broad','industry'].includes(m.class)||!id(m.exchange)||!['SSE','SZSE'].includes(m.exchange)||slot===null)return null;
+ for(let i=0;i<p.length;i++){const q=p[i];if(!q||!time(q.quoteAt)||q.quoteAt!==a+i*MIN||q.quoteAt%MIN>=10000||sessionMinute(q.quoteAt)!==slot+i||q.source!==r.source||q.code!==m.fund||q.currency!=='CNY'||q.suspended!==false||q.sessionOpen!==true||fake(q)||!time(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt-q.quoteAt>15000||q.receivedAt>r.recordedAt||
+   !reportedFundReceipt(q,{source:r.source,fund:m.fund,unit:'CNY',lower:q.quoteAt,upper:q.receivedAt,quoteAt:q.quoteAt})||
+   !finite(q.amount)||q.amount<0||i&&q.amount<p[i-1].amount)return null;}
  return {r,m,a,b,slot,date:day(a),amount:p.at(-1).amount-p[0].amount,excluded:r.rebalanceDay||slot<585||slot>=780&&slot<785||slot+WIDTH>=885};
 }
 function commodity(r,rows){
@@ -134,11 +172,13 @@ function reviewAssetTransmission(records,{asOf,calendar,background,forecastEvalu
   if(!broad.length||!ind.length){out.rejected++;continue;}
   const totals=a=>a.reduce((n,x)=>n+x.amount,0),b=totals(broad),i=totals(ind);if(!finite(b)||!finite(i)||!pos(b+i)){out.rejected++;continue;}
   // Count and amount are descriptive only: the samples need not cover all ETFs.
-  const shares=g.map(w=>{const idx=calendar.tradeDates.indexOf(w.date),prior=calendar.tradeDates[idx-1];const find=d=>rows.filter(r=>r.kind==='fund-shares'&&r.fund===w.m.fund&&r.source===w.r.source&&r.effectiveDate===d&&r.unit==='fund-shares'&&r.recordedAt<=w.b&&r.publishedAt<=w.b&&Number.isSafeInteger(r.shares)&&r.shares>0&&licensed(r,r.publishedAt,r.recordedAt,'fund-shares'));const a=prior?find(prior):[],z=find(w.date);return {fund:w.m.fund,shareChange:a.length===1&&z.length===1&&z[0].recordedAt>=Date.parse(w.date+'T00:00:00+08:00')&&a[0].recordedAt>=Date.parse(prior+'T00:00:00+08:00')?z[0].shares-a[0].shares:null,netSubscription:null};});
-  out.rows.push({source:g[0].r.source,startAt:g[0].a,endAt:g[0].b,broadFunds:broad.length,industryFunds:ind.length,broadAmountCny:b,industryAmountCny:i,industryAmountShare:round(i/(b+i)),shares,fullFundUniverseVerified:false,netSubscription:null,evidence:g.map(w=>evidence(w.r))});
+  const shares=g.map(w=>{const idx=calendar.tradeDates.indexOf(w.date),prior=calendar.tradeDates[idx-1];const find=d=>rows.filter(r=>r.kind==='fund-shares'&&r.fund===w.m.fund&&r.source===w.r.source&&r.effectiveDate===d&&r.unit==='fund-shares'&&r.recordedAt<=w.b&&r.publishedAt<=w.b&&Number.isSafeInteger(r.shares)&&r.shares>0&&
+   fundGrant(r,r.publishedAt,r.recordedAt,'fund-shares')&&reportedFundReceipt(r,{source:r.source,fund:r.fund,unit:'fund-shares',upper:r.recordedAt}));const a=prior?find(prior):[],z=find(w.date);return {fund:w.m.fund,shareChange:a.length===1&&z.length===1&&z[0].recordedAt>=Date.parse(w.date+'T00:00:00+08:00')&&a[0].recordedAt>=Date.parse(prior+'T00:00:00+08:00')?z[0].shares-a[0].shares:null,netSubscription:null};});
+  out.rows.push({source:g[0].r.source,startAt:g[0].a,endAt:g[0].b,
+   amountUnit:'CNY',amountMethod:'reported',firstKnownAt:Math.max(...g.map(w=>w.r.recordedAt)),broadFunds:broad.length,industryFunds:ind.length,broadAmountCny:b,industryAmountCny:i,industryAmountShare:round(i/(b+i)),shares,fullFundUniverseVerified:false,netSubscription:null,evidence:g.map(w=>evidence(w.r))});
  }
  reports.F022.rejected=reports.F022.attempted-reports.F022.rows.length;
  for(const out of Object.values(reports)){out.computed=out.rows.filter(r=>out.task!=='F02.2'||r.status==='descriptive-same-minute').length;out.status=out.computed?'observed-research':'unknown';out.truncated=out.rows.length>30;out.rows.sort((a,b)=>(b.endAt??b.quoteAt??b.evidence?.recordedAt??0)-(a.endAt??a.quoteAt??a.evidence?.recordedAt??0));out.rows=out.rows.slice(0,30);}
  return {...result,status:'read-only-research'};
 }
-module.exports={reviewAssetTransmission};
+module.exports={reviewAssetTransmission,reportedFundReceipt};
