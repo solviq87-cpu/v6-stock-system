@@ -71,12 +71,13 @@ function featureObservation(stock={},options={}){
     metadata.volumeUnit!=='shares')return stop('ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED');
   const adjustmentAt=timestamp(metadata.adjustmentAsOf);
   if(!finite(adjustmentAt)||modelEvidenceClock(metadata,adjustmentAt,adjustmentAt)>cutoff)return stop('ADJUSTMENT_VINTAGE_UNAVAILABLE');
-  // Never reinterpret a contradictory stock-level unit or adjustment as
-  // matching the factor declaration. Keep undeclared legacy inputs intact.
-  if(['priceAdjustment','volumeAdjustment','volumeUnit'].some(k=>stock[k]!==undefined&&stock[k]!==metadata[k])||
-     stock.adjustmentAsOf!==undefined&&timestamp(stock.adjustmentAsOf)!==adjustmentAt)
+  // A stock or enclosing batch cannot relabel an adjusted factor series.
+  const parent=options.parentEvidence;
+  const contexts=[stock,parent].filter(x=>x!=null);
+  if(contexts.some(x=>['priceAdjustment','volumeAdjustment','volumeUnit'].some(k=>x[k]!==undefined&&x[k]!==metadata[k])||
+     x.adjustmentAsOf!==undefined&&timestamp(x.adjustmentAsOf)!==adjustmentAt))
     return stop('MIXED_BAR_METADATA');
-  const parent=options.parentEvidence,stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
+  const stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
   if(!stockTimes.valid||!metadataTimes.valid||!parentTimes.valid)return stop('CONTEXT_NOT_AVAILABLE_AT_CUTOFF');
   if(!Array.isArray(tradingDates)||tradingDates.length<21||tradingDates.length>20000||
     Array.from(tradingDates,(d,i)=>!Object.hasOwn(tradingDates,i)||!dateOK(d)||(i>0&&d<=tradingDates[i-1])).some(Boolean))return stop('INVALID_TRADING_CALENDAR');
@@ -129,8 +130,8 @@ function featureObservation(stock={},options={}){
     ['qlib_wvma20',wMean>0?wSD/wMean:null,'NO_WEIGHTED_PRICE_CHANGE']
   ];
   // A batch-level CNY declaration never overrides an estimated amount.
-  const estimatedAmount=[metadata,stock,...window.slice(1)].some(x=>x.amountMethod!==undefined&&x.amountMethod!=='reported');
-  const amountConflicts=['amountUnit','amountBasis'].filter(k=>stock[k]!==undefined&&stock[k]!==metadata[k]);
+  const estimatedAmount=[metadata,...contexts,...window.slice(1)].some(x=>x.amountMethod!==undefined&&x.amountMethod!=='reported');
+  const amountConflicts=['amountUnit','amountBasis'].filter(k=>contexts.some(x=>x[k]!==undefined&&x[k]!==metadata[k]));
   const amountReason=estimatedAmount||metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
     'ACTUAL_CNY_AMOUNT_REQUIRED':window.slice(1).some(b=>!finite(b.amount)||b.amount<=0)?
     'MISSING_OR_INVALID_AMOUNT':amountConflicts.length||window.slice(1).some(b=>
@@ -174,7 +175,9 @@ function featureObservation(stock={},options={}){
   // The normal legacy symbol is already in the original fingerprint. Preserve
   // that identity when no extra evidence was declared, while binding every
   // newly consumed receipt and parent/metadata identity to the input hash.
-  for(const k of amountConflicts)context[k]=typeof stock[k]==='string'?stock[k]:null;
+  for(const k of amountConflicts)if(stock[k]!==undefined)context[k]=typeof stock[k]==='string'?stock[k]:null;
+  for(const k of ['priceAdjustment','volumeAdjustment','volumeUnit','adjustmentAsOf','amountMethod','amountUnit','amountBasis'])
+    if(parent?.[k]!==undefined)parentContext[k]=parent[k];
   delete context.symbol;
   result.provenance={...declarations,verification:'declared-unverified',firstSession:window[0].date,
     lastSession:asOf,sessions:21,calendarSha256:hash(requiredDates),

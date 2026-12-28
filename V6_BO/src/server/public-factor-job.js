@@ -8,13 +8,14 @@ function analyzePublicFactors(input){
  const symbols=input.stocks.map(s=>s?.symbol||s?.code);
  if(symbols.some(s=>typeof s!=='string'||!/^\d{6}$/.test(s))||new Set(symbols).size!==symbols.length)throw Error('股票代码必须唯一');
  if(input.stocks.some(x=>x.code!=null&&x.symbol!=null&&x.code!==x.symbol))throw Error('证券标识冲突');
- const {schemaVersion,asOf,observedAt,tradingDates,stocks}=input;
+ // observedAt is the research cutoff. Other declared batch clocks and units describe the source.
+ const {schemaVersion,asOf,observedAt,tradingDates,stocks,...parentEvidence}=input;
  const batchSha256=require('node:crypto').createHash('sha256')
-  .update(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks})).digest('hex');
+  .update(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks,...parentEvidence})).digest('hex');
  const {featureObservation,catalog}=require('../strategy/public-factor-features');
  return {schemaVersion:1,mode:'public-factor-research-batch',catalog,batchSha256,
-  observations:input.stocks.map(stock=>featureObservation({...stock,symbol:stock.symbol||stock.code},{asOf:input.asOf,
-   observedAt:input.observedAt,tradingDates:input.tradingDates})),
+  observations:stocks.map(stock=>featureObservation({...stock,symbol:stock.symbol||stock.code},
+   {asOf,observedAt,tradingDates,parentEvidence})),
   canTrade:false,productionWeightsChanged:false,autoPromotion:false};
 }
 let active=false;

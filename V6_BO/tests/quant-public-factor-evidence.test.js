@@ -120,3 +120,36 @@ test('FN093 HTTP and worker isolate mixed ten-thousand-yuan amounts and share lo
   assert.deepEqual(await submit(),baseline);
  }finally{await server.close();}
 });
+
+test('FN093 public batch binds parent receipts and rejects a withdrawn or late batch',()=>{
+ const {analyzePublicFactors}=require('../src/server/public-factor-job');
+ const {stock,options,at}=observation();
+ const run=extra=>analyzePublicFactors({schemaVersion:1,...options,stocks:[stock],...extra});
+ const base=run({}),timely=run({receivedAt:at-1});
+ assert.deepEqual(base.observations[0],featureObservation(stock,options));
+ assert.deepEqual(timely.observations[0].values,base.observations[0].values);
+ assert.notEqual(timely.batchSha256,base.batchSha256);
+ assert.notEqual(timely.observations[0].provenance.inputSha256,base.observations[0].provenance.inputSha256);
+ for(const extra of [{receivedAt:at+1},{firstKnownAt:at+1},{withdrawn:true},{quality:{usable:false}},{revisedAt:at}]){
+   const r=run(extra);
+   assert.notEqual(r.batchSha256,base.batchSha256);
+   assert.deepEqual(r.observations[0].reasons,['CONTEXT_NOT_AVAILABLE_AT_CUTOFF']);
+   assert.ok(Object.values(r.observations[0].values).every(v=>v===null));
+ }
+});
+
+test('FN093 public batch unit conflicts propagate without suppressing independent non-amount factors',()=>{
+ const {analyzePublicFactors}=require('../src/server/public-factor-job');
+ const {stock,options}=observation();
+ const run=extra=>analyzePublicFactors({schemaVersion:1,...options,stocks:[stock],...extra}).observations[0];
+ const base=run({});
+ for(const extra of [{amountUnit:'wan'},{amountBasis:'estimated'},{amountMethod:'close-times-volume-estimate'}]){
+  const r=run(extra);
+  assert.deepEqual(r.values,{...base.values,amihud_illiq20_rmb:null});
+  assert.equal(r.status,'partial');
+  assert.notEqual(r.provenance.inputSha256,base.provenance.inputSha256);
+ }
+ for(const extra of [{volumeUnit:'lots'},{priceAdjustment:'unadjusted'},{volumeAdjustment:'raw'},{adjustmentAsOf:0}]){
+  assert.deepEqual(run(extra).reasons,['MIXED_BAR_METADATA']);
+ }
+});

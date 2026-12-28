@@ -204,6 +204,8 @@ function renderReport(result,ctx,includeRules=true){
       reasons:arr(f.reasons).length?f.reasons:f.status==='available'?[]:arr(row.reasons)})));
     const factorReasons={ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED:'价格复权、成交量调整或单位未核实',
       SOURCE_METADATA_REQUIRED:'缺少来源或数据版本',ADJUSTMENT_VINTAGE_UNAVAILABLE:'无法确认当时可用的调整版本',
+      CONTEXT_NOT_AVAILABLE_AT_CUTOFF:'批次或个股数据在截止时点不可用，请核对接收、修订或撤回记录',
+      MIXED_BAR_METADATA:'价格复权、成交量调整或单位声明不一致',MIXED_AMOUNT_METADATA:'成交额单位或口径声明不一致',
       ACTUAL_CNY_AMOUNT_REQUIRED:'需要人民币实报成交额，不能使用估算值',MISSING_OR_INVALID_AMOUNT:'缺少有效成交额',
       INVALID_TRADING_CALENDAR:'缺少有效交易日历',MISSING_TRADING_SESSION:'缺少交易日日线'};
     if(factors.length)el.append(box('因子计算核对','按股票与日期核对。数值缺失时保留拒绝原因。',
@@ -1756,8 +1758,8 @@ function strategies(ctx){
   factor.action('计算公开因子',async({signal,current})=>{
     const imported=factors.chosen(),x=imported?null:await readSelected();
     const payload=imported?await factors.read():{schemaVersion:1,asOf:x.tradeDate,observedAt:x.asOf,tradingDates:x.tradeDates,stocks:[x.stock]};
-    const {schemaVersion,asOf,observedAt,tradingDates,stocks}=payload;
-    const bytes=new TextEncoder().encode(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks}));
+    const {schemaVersion,asOf,observedAt,tradingDates,stocks,...parentEvidence}=payload;
+    const bytes=new TextEncoder().encode(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks,...parentEvidence}));
     if(bytes.length>2*1024*1024)throw Error('研究数据超过2MiB');
     const digest=globalThis.crypto?.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
       b=>b.toString(16).padStart(2,'0')).join(''):null;
