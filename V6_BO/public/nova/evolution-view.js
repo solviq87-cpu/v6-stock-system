@@ -94,6 +94,42 @@ function competitionFacts(g,s){
    ['失效条件',conditions.length?conditions.join('。')+'。上述条件仅限制证据的使用，策略本身何时失效尚未确认。':
     '缺少原失效条件，需由研究和策略负责人核实后重评。']]));
 }
+// Before rendering either the summary or its raw disclosure, reconcile the
+// reported row and candidate totals with the four distinct versioned systems.
+// Missing optional risk fields keep the existing unknown readout.
+function competitionReconciles(c,asOf){
+ const d=c.denominator,ids=Object.keys(competitionNames),count=x=>Number.isSafeInteger(x)&&x>=0;
+ const total=o=>o&&Object.values(o).every(count)?Object.values(o).reduce((n,x)=>n+x,0):null;
+ if(d?.reconciled!==true||![d.inputRows,d.candidateMemberRows,d.rowExclusionTotal,d.identifiableCandidates,
+    d.identifiableCandidatesSeen,d.candidatesExcludedBeforeGrouping,d.excludedCandidates,d.commonCandidates,d.duplicateIdenticalRows].every(count)||
+    d.inputRows!==d.candidateMemberRows+d.rowExclusionTotal||total(c.rowExclusions)!==d.rowExclusionTotal||
+    d.identifiableCandidatesSeen!==d.identifiableCandidates+d.candidatesExcludedBeforeGrouping||
+    d.identifiableCandidates!==d.commonCandidates+d.excludedCandidates||total(c.candidateExclusions)!==d.excludedCandidates||
+    ids.length*d.commonCandidates+d.duplicateIdenticalRows>d.candidateMemberRows||c.commonSamples!==d.commonCandidates)return false;
+ const seen=new Set();let samples=0;
+ for(const g of c.groups){
+  if(!g||seen.has(g.id)||!count(g.commonSamples)||!g.commonSamples||
+    ![g.distinctSymbols,g.commonDates].every(n=>count(n)&&n>0&&n<=g.commonSamples)||
+    !Array.isArray(g.systems)||g.systems.length!==ids.length)return false;
+  seen.add(g.id);samples+=g.commonSamples;
+  const env=g.regimeEvidence,range=env?.knownAtRange;
+  if(range!=null&&(!Array.isArray(range)||range.length!==2||!range.every(count)||range[0]<=0||range[0]>range[1]||range[1]>asOf))return false;
+  if(env&&(!count(env.frozenSamples)||!count(env.unknownSamples)||env.frozenSamples+env.unknownSamples!==g.commonSamples||
+    env.status==='frozen'&&(env.unknownSamples!==0||knownDirection(g)&&!range)))return false;
+  for(const id of ids){
+   const s=g.systems.find(x=>x?.system===id),v=g.versions?.[id];
+   if(!s||typeof v!=='string'||!v.trim()||v.length>256||s.version!==undefined&&v!==s.version||
+      !count(s.passed)||!count(s.rejected)||s.passed+s.rejected!==g.commonSamples||s.commonSamples!==g.commonSamples||
+      s.exposurePct!==100*s.passed/g.commonSamples)return false;
+   const r=s.riskExposure,u=s.statisticalUncertainty;
+   if(r&&(r.passed!==s.passed||r.rejected!==s.rejected||r.exposurePct!==s.exposurePct||
+      r.commonSamples!==g.commonSamples||r.commonDates!==g.commonDates))return false;
+   if(u&&(u.commonSamples!=null&&u.commonSamples!==g.commonSamples||u.commonDates!=null&&u.commonDates!==g.commonDates||
+      u.nonOverlappingPeriods!=null&&u.nonOverlappingPeriods!==s.nonOverlappingPeriods))return false;
+  }
+ }
+ return samples===c.commonSamples;
+}
 export function competitionPanel(c,{asOf,horizon}){
  const title='四策略竞争',wait=reason=>section(title,'研究工作区 · 共同候选',
   h('p',{class:'fy-note'},reason+' 暂不能判断适用范围、失效条件、风险暴露和统计不确定性。'));
@@ -101,7 +137,8 @@ export function competitionPanel(c,{asOf,horizon}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now()||c.asOf!==asOf||
   c.groups.some(g=>g?.horizon!==horizon||g.regimeEvidence?.knownAtRange?.[1]>asOf))
   return wait('比较报告的截止时间、证据时点或观察窗口与本次查询不符，请重新读取。');
- if(c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||c.denominator?.reconciled!==true)
+ if(c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||c.productionWeightsChanged!==false||
+  c.autoPromotion!==false||c.canTrain===true||!competitionReconciles(c,asOf))
   return wait('研究用途或共同样本分母尚未核对，请核实原报告后刷新。');
  const raw=professionalDetails('专业指标、原始样本与检验限制',evidence(c));
  const description='工作区共同候选 · T+'+horizon+' · 截至 '+dateTime(asOf)+'（北京时间）';

@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {observation} from './helpers/competition-receipts.cjs';
+import {scorecards} from '../src/core/research-workspace-analytics.js';
+import {workspaceStatisticalRows,strategyCompetition} from '../src/core/evolution-research-statistics.js';
+import {competitionPanel} from '../public/nova/evolution-view.js';
+import {at,event} from './helpers/research-workspace-fixtures.js';
+import {digest} from '../src/core/research-workspace-store.js';
+
+// Same source and dates under the existing paper evaluation contract.
+// Isolated inputs exercise validation only, not market performance.
+const scope={asOf:at(140),horizon:5};
+const original=[event(observation(70)),event(observation(140),2)];
+const rows=events=>workspaceStatisticalRows(events,scope);
+const comparison=events=>strategyCompetition(rows(events),scope);
+test('C20 first receipt and all holding days reject late or withdrawn prices',()=>{
+ assert.equal(comparison(original).commonSamples,1);
+ for(const where of ['signal','source','entry','window','exit']){
+  const index=where==='signal'?70:140;
+  for(const patch of [{firstKnownAt:at(index)+1},{revisedAt:at(index)+1},{capturedAt:at(index)+1},
+   {revoked:true},{complete:false},{quality:{withdrawn:true}},{feed:{status:'partial'}}]){
+   const events=structuredClone(original),target=where==='signal'?events[0].data:events[1].data;
+   const bar={entry:71,window:74,exit:76}[where];
+   Object.assign(bar?target.bars[bar]:target,patch);
+   const first=scorecards(events,scope).attempts.find(x=>x.runId===events[0].hash&&x.system==='fourteen'&&x.horizon===5);
+   assert.notEqual(first.status,'paper-estimate',where+JSON.stringify(patch));assert.equal(first.netReturnPct,null);
+   const c=comparison(events);assert.equal(c.commonSamples,0);assert.equal(c.denominator.reconciled,true);
+  }
+ }
+ const late=structuredClone(original);late[1].data.bars[76].capturedAt=at(140);
+ assert.equal(comparison(late).commonSamples,1);
+});
+test('C20 original system receipt and direct cohort rows cannot overrule a conflicting member with another copy',()=>{
+ const valid=rows(original).filter(r=>r.horizon===5);
+ assert.equal(valid.length,4);
+ const late=at(70)+1;
+ for(const patch of [{firstKnownAt:late},{revisedAt:late},{capturedAt:late},{revoked:true},{partial:true},
+  {quality:{retracted:true}},{sourceReceipt:{availableAt:late}},{feed:{quality:{invalidated:true}}}]){
+  const events=structuredClone(original);Object.assign(events[0].data.systems[2],patch);
+  const c=comparison(events);
+  assert.equal(c.commonSamples,0,JSON.stringify(patch));assert.equal(c.denominator.reconciled,true);
+  const other=scorecards(events,scope).attempts.find(x=>x.runId===events[0].hash&&x.system==='fourteen'&&x.horizon===5);
+  assert.equal(other.status,'paper-estimate');
+  const conflicting=structuredClone(valid);Object.assign(conflicting[2],patch);
+  for(const input of [conflicting,valid.concat(conflicting[2])]){
+   const rejected=strategyCompetition(input,scope);assert.equal(rejected.commonSamples,0);
+   assert.equal(rejected.denominator.reconciled,true);
+  }
+ }
+ const revised=valid.map(row=>({...row,recordedAt:row.recordedAt+1,firstKnownAt:row.signalAt}));
+ assert.equal(strategyCompetition(revised,scope).commonSamples,1);
+ for(const patch of [{withdrawn:true},{firstKnownAt:late},{quality:{revoked:true}}]){
+  const bad=valid.map(r=>{const {evidenceHash,...body}=r.regimeEvidence;Object.assign(body,patch);
+   return {...r,regimeEvidence:{...body,evidenceHash:digest(body)}};});
+  assert.equal(strategyCompetition(bad,scope).commonSamples,0);
+ }
+});
+function installDom(t){
+ class Element{
+  constructor(){this.children=[];this.attributes={};}
+  setAttribute(key,value){this.attributes[key]=value;}
+  addEventListener(){}
+  append(...items){this.children.push(...items);}
+  replaceChildren(...items){this.children=items;}
+  get textContent(){return this.children.map(x=>x.textContent).join('');}
+ }
+ const old={Node:globalThis.Node,document:globalThis.document};
+ globalThis.Node=Element;
+ globalThis.document={createElement:()=>new Element(),createTextNode:textContent=>({textContent})};
+ t.after(()=>Object.assign(globalThis,old));
+}
+test('C20 the viewer checks actual strategy, common and exposure counts even if a receipt claims reconciliation',t=>{
+ installDom(t);
+ const originalReport=comparison(original),text=c=>competitionPanel(c,scope).textContent;
+ assert.match(text(originalReport),/十四条.*fourteen-v1/);
+ for(const change of [
+   c=>c.commonSamples++,c=>c.denominator.commonCandidates++,c=>c.denominator.candidateMemberRows++,
+   (c,g)=>g.systems.pop(),(c,g)=>g.systems.push(g.systems[1]),(c,g)=>g.versions.fourteen='different-version',
+   (c,g)=>g.regimeEvidence.knownAtRange.reverse().fill(scope.asOf+1,0,1),(c,g)=>g.regimeEvidence.frozenSamples++,
+   (c,g,s)=>s.riskExposure.exposurePct=0,(c,g,s)=>s.passed++,(c,g,s)=>s.statisticalUncertainty.commonSamples++
+ ]){
+  const report=structuredClone(originalReport),g=report.groups[0];
+  change(report,g,g.systems[0]);assert.equal(report.denominator.reconciled,true);
+  const shown=text(report);
+  assert.match(shown,/暂不能判断适用范围/,String(change));
+  assert.doesNotMatch(shown,/fourteen-v1|different-version|100.00%|专业指标/);
+ }
+});

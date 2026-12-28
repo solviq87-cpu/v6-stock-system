@@ -1,6 +1,6 @@
 'use strict';
 const {FLAGS,digest}=require('./research-workspace-store');
-const {conditionChanges}=require('./research-workspace-decision');
+const {conditionChanges,declaredObservationProblem,workspacePriceReceipt}=require('./research-workspace-decision');
 const {describeTail,environmentEvidence}=require('./research-review-metrics');
 const evaluationProtocol=require('./research-evaluation-protocol');
 const {quoteUseEligibility,quoteObservationView}=require('./quote-observation-view');
@@ -107,6 +107,20 @@ function timeline(events,symbol,asOf){
    changes,changeDetected:!!prior&&(changes.changes.length>0||changes.systemChanges.length>0||changes.assessmentChanges.length>0),status:e.data.dueAt&&e.data.dueAt<=asOf?'awaiting-evidence':'observed'};
  });
 }
+// The decision's observation clocks are distinct from the server's later
+// journal timestamp. Reject explicit late and withdrawn system evidence
+// before a counterfactual projection can turn it into a pass.
+function decisionReceiptUsable(row,symbol,cutoff){
+ if(!row||typeof row!=='object'||Array.isArray(row))return false;
+ const layers=[row,row.quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality];
+ return layers.filter(x=>x&&typeof x==='object').every(x=>
+  !declaredObservationProblem(x,{symbol},cutoff)&&!unusableObservation(x)&&
+  x.partial!==true&&x.usable!==false&&x.fresh!==false&&x.finalized!==false&&
+  !['revokedAt','withdrawnAt','expiredAt'].some(k=>x[k]!=null)&&
+  !['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|unfinished|revoked|invalid)$/i.test(x[k]))&&
+  ['capturedAt','revisedAt','firstObservedAt','generatedAt'].every(k=>x[k]==null||
+   Number.isSafeInteger(x[k])&&x[k]>0&&x[k]<=cutoff));
+}
 function scorecards(events,options={}){
  const {asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5}=options;
  if(!Number.isSafeInteger(asOf)||asOf<=0)throw Error('成绩单观察时点无效');
@@ -127,11 +141,34 @@ function scorecards(events,options={}){
   const counts=new Map();for(const bar of array(e.data.bars))if(typeof bar?.date==='string')counts.set(bar.date,(counts.get(bar.date)||0)+1);
   for(const bar of array(e.data.bars))if(typeof bar?.date==='string')prices.get(identity).set(bar.date,{bar,event:e,duplicate:counts.get(bar.date)>1});
  }
- const validPrice=row=>{if(!row||row.duplicate)return false;const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
+ // Recheck the same price contract used for archival display. The most
+ // recent correction remains authoritative even when it is unusable.
+ const acceptedRuns=new Map(),acceptedBars=new Map(),acceptedSignals=new Map();
+ const runReceipt=e=>{
+  if(!acceptedRuns.has(e))acceptedRuns.set(e,workspacePriceReceipt(e.data,e.data,Math.min(asOf,e.data.asOf,e.recordedAt)));
+  return acceptedRuns.get(e);
+ };
+ const signalReceipt=(run,s)=>{
+  if(!acceptedSignals.has(run))acceptedSignals.set(run,new Map());
+  const accepted=acceptedSignals.get(run);
+  if(!accepted.has(s)){
+   const d=run.data,source=d.nativeInputs?.[s.id],basis=array(d.bars).filter(b=>b?.date===d.tradeDate);
+   accepted.set(s,runReceipt(run)&&basis.length<=1&&(!basis.length||workspacePriceReceipt(basis[0],d,d.asOf,{daily:true}))&&
+    decisionReceiptUsable(s,d.symbol,d.asOf)&&(source==null||decisionReceiptUsable(source,d.symbol,d.asOf)));
+  }
+  return accepted.get(s);
+ };
+ const checkPrice=row=>{const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
   return /^\d{4}-\d{2}-\d{2}$/.test(b.date)&&Number.isFinite(closed)&&day(closed)===b.date&&Number.isSafeInteger(b.knownAt)&&b.knownAt>=closed&&b.knownAt<=Math.min(asOf,e.data.asOf,e.recordedAt)&&
+   runReceipt(e)&&workspacePriceReceipt(b,e.data,Math.min(asOf,e.data.asOf,e.recordedAt),{daily:true})&&
    !unusableObservation(b)&&declaredIdentityMatches(b,{symbol:e.data.symbol,code:e.data.symbol,provider:e.data.provider,source:e.data.provider,priceBasis:e.data.priceBasis,currency:'CNY'})&&
    declaredClocksVisible(b,Math.min(asOf,e.data.asOf,e.recordedAt))&&
    ['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&finite(b.volume)&&b.volume>=0;
+ };
+ const validPrice=row=>{
+  if(!row||row.duplicate)return false;
+  if(!acceptedBars.has(row))acceptedBars.set(row,checkPrice(row));
+  return acceptedBars.get(row);
  };
  // The first server receipt owns the signal; a later backdated analysis must
  // not replace an already frozen pass/fail or remove its outcome sample.
@@ -166,6 +203,7 @@ function scorecards(events,options={}){
    benchmarkNetReturnPct:null,matchedCostExcessReturnPct:null,benchmarkScope,benchmarkScopeHash,
    outcomePolicy:'latest-available-snapshot-containing-date',entryOutcomeRunId:null,exitOutcomeRunId:null,entryOutcomeRecordedAt:null,exitOutcomeRecordedAt:null};
   attempts.push(obs);
+  if(!signalReceipt(run,s)){b.unknown++;obs.status='unknown';obs.evaluationReason='signal-source-or-knowledge-conflict';continue;}
   if(s.verdict!=='pass'){obs.status=s.verdict==='fail'?'rejected':'unknown';b[obs.status]++;continue;}b.passed++;
   if(declared&&!protocolValid){b.blocked++;obs.status='invalid-evaluation-protocol';obs.evaluationReason='declared-protocol-does-not-match-original-signal';observations.push(obs);continue;}
   if(index<0){b.missing++;obs.evaluationReason='original-calendar-unavailable';continue;}
@@ -275,5 +313,5 @@ function qualityReport(decision){
  const gaps=new Map();for(const c of array(decision?.conditions).filter(c=>c.status==='unknown')){const g=gaps.get(c.field)||{field:c.field,strategies:new Set(),reason:c.reason};g.strategies.add(c.system);gaps.set(c.field,g);}
  return {sources:[...bySource.values()],gaps:[...gaps.values()].map(g=>({...g,strategies:[...g.strategies],affectedStrategies:g.strategies.size})).sort((a,b)=>b.affectedStrategies-a.affectedStrategies||a.field.localeCompare(b.field)),...FLAGS};
 }
-module.exports={analysisEvents,marketPosition,timeline,scorecards,holdingDefense,qualityReport,
+module.exports={analysisEvents,marketPosition,timeline,scorecards,decisionReceiptUsable,holdingDefense,qualityReport,
  buildEvaluationProtocol:evaluationProtocol.buildEvaluationProtocol,validateEvaluationProtocol:evaluationProtocol.validateEvaluationProtocol};

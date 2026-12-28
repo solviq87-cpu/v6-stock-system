@@ -1,7 +1,7 @@
 'use strict';
 /** Research projections only. This module never writes an account, parameter pack or trial ledger. */
 const crypto = require('node:crypto');
-const { scorecards } = require('./research-workspace-analytics');
+const { scorecards, decisionReceiptUsable } = require('./research-workspace-analytics');
 const { SYSTEMS } = require('./independent-strategy-attribution');
 const { assessGlobalTrialBudget } = require('./factor-global-trial-budget');
 const { validateDataset, validateBacktestConfig } = require('./historical-validation');
@@ -175,7 +175,8 @@ function validatedRegimeEvidence(evidence, { regime, tradeDate, signalAt, asOf }
       clockOk && sourceOk &&
       (regime === 'unknown'
         ? evidence.status === 'unknown' && evidence.shanghaiChangePct === null
-        : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate);
+        : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate &&
+          decisionReceiptUsable(evidence, evidence.indexCode, evidence.frozenAt));
     if (!ok) throw Error('regime evidence');
     return { ...evidence };
   } catch {
@@ -260,10 +261,14 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     // Broken clocks, however, do not prove that a record was not yet visible.
     if (stamp(r.recordedAt) && r.recordedAt > asOf) { skipRow('not-yet-known'); continue; }
     const key = candidateKey(r);
+    // recordedAt belongs to the archive and can be later than signalAt.
+    // All other declared signal receipts must already have been available.
+    const { recordedAt: archivedAt, ...signalReceipt } = r;
     if (typeof r.symbol !== 'string' || !/^\d{6}$/.test(r.symbol) || !date(r.signalDate) || !date(r.entryDate) || !date(r.exitDate) || r.entryDate <= r.signalDate || r.exitDate <= r.entryDate ||
         !['eastmoney', 'tencent', 'native-replay'].includes(r.provider) || r.priceBasis !== 'unadjusted' || !validIdentityLabel(r.version, 256) ||
         !validIdentityLabel(r.regime, 80) || !fingerprint(r.costFingerprint) || !fingerprint(r.scopeFingerprint) ||
-        !stamp(r.signalAt) || !stamp(r.recordedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > r.recordedAt ||
+        !stamp(r.signalAt) || !stamp(archivedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > archivedAt ||
+        !decisionReceiptUsable(signalReceipt, r.symbol, r.signalAt) ||
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
       if (key !== null) malformedMembers.add(key);
@@ -535,7 +540,7 @@ function strategyCompetition(rows, options = {}) {
         nonOverlappingPeriods: nonOverlapping(series).length, independentObservations: false,
         rankingScope: coverage.rankingScope, singleEnvironment: coverage.singleEnvironment,
         longTermAdvantageClaim: false };
-      return { system, commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
+      return { system, version: group.versions[system], commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
         exposurePct, commonDateCount: series.length,
         meanNetReturnPct: mean(series.map(x => x.value)), selectedOutcome, rejectedOutcome, outcomeReview,
         series, nonOverlappingPeriods: nonOverlapping(series).length, pathStatistics: path,
