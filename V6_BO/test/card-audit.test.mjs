@@ -105,13 +105,43 @@ test('archive facts keep empty samples distinct from a measured zero',()=>{
  market.flat++;
  assert.deepEqual(verify(),[]);
 });
-test('research diagnostics do not accept wrong stock or denied envelope',()=>{
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {observeStock,readStockObservationResearch} from '../src/core/stock-observation-research.js';
+
+// 构造本地供数后经原写入及回读路径，禁止测试自己编造能通过的 revision 或 observationHash。
+async function localObservation(t,symbol,dates){
+ const dir=mkdtempSync(join(tmpdir(),'card-receipt-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const provider='tencent',priceBasis='unadjusted',identity={symbol,provider};
+ const observedAt=Date.parse('2026-12-18T18:00:00+08:00');
+ t.mock.method(Date,'now',()=>observedAt);
+ const bars=dates.map(date=>({date,open:10,high:13,low:8,close:10,volume:520,amount:5200}));
+ const stock={...identity,name:'单元测试股票',priceBasis,source:provider,observedAt,bars};
+ const bytes=Buffer.from(JSON.stringify(stock)),rawHash=createHash('sha256').update(bytes).digest('hex');
+ const deps={observationRoot:join(dir,'obs'),memoryRoot:join(dir,'memory'),now:()=>observedAt,
+  readCalendar:()=>({status:'unavailable',reason:'isolated-calendar'}),
+  fetchHistory:async()=>({status:'observed-unverified',provider,source:provider,priceBasis,retrievedAt:observedAt,rawHash,
+   rawEvidence:{encoding:'base64',data:bytes.toString('base64'),byteLength:bytes.length,sha256:rawHash},
+   units:{volume:'shares',amount:'CNY'},errors:[],provenance:{source:provider,rawHash,firstObservedAt:observedAt,sourceTimestamp:null},stock})};
+ const read=()=>readStockObservationResearch(identity,{...deps,barsOnly:true});
+ const empty=read(),capture=await observeStock(identity,deps),archive=read();
+ assert.equal(capture.status,'captured');
+ assert.equal(archive.observation.observationHash,capture.observation.observationHash);
+ assert.deepEqual(archive.stock.bars.map(b=>b.date),dates);
+ return {archive,capture,empty};
+}
+test('research diagnostics do not accept wrong stock or denied envelope',async t=>{
  const ctx={code:'000001',date:'2026-12-18'};
  const response={ok:true,result:{status:'captured',researchOnly:true,canTrade:false,
   canNotify:false,verifiedLive:false,observation:{revision:1,observationHash:'a'.repeat(64)},
   history:{status:'stored-observation',tradeDate:ctx.date,priceBasis:'unadjusted',archiveReadOnly:true,provider:'tencent'},
   stock:{symbol:ctx.code,provider:'tencent',priceBasis:'unadjusted',bars:[{date:ctx.date,provider:'tencent',priceBasis:'unadjusted',knownAt:Date.now(),close:10}]}}};
  const verify=()=>reviewCardFacts('C26',{}, {'/api/research/stock-observations':response}, ctx);
+ assert.deepEqual(verify(),[],'旧版缺少归属与时间的记录拒绝显示');
+ response.result=(await localObservation(t,ctx.code,[ctx.date])).archive;
  assert.match(verify()[0],/1 根/);
  response.result.stock.symbol='600000';
  assert.deepEqual(verify(),[]);
@@ -220,21 +250,25 @@ test('field lookup separates reads and writes and identifies the affected cards 
  }
 });
 
-test('C26 rejects an earlier bar mismatch despite identical receipt and final close',async()=>{
+test('C26 rejects an earlier bar mismatch despite identical receipt and final close',async t=>{
  const {archiveMatches,emptyArchiveMatches}=await import('../public/nova/observation-archive.mjs');
  const provider='tencent',symbol='600519',priceBasis='unadjusted';
  const bars=['2026-12-17','2026-12-18'].map(date=>({date,close:10,volume:520,knownAt:Date.now(),provider,priceBasis}));
- const r={status:'captured',researchOnly:true,verifiedLive:false,canNotify:false,canTrade:false,scope:'archive-bars-only',
+ const old={status:'captured',researchOnly:true,verifiedLive:false,canNotify:false,canTrade:false,scope:'archive-bars-only',
   history:{tradeDate:bars[1].date,archiveReadOnly:true,status:'stored-observation',provider,priceBasis},
   observation:{revision:1,observationHash:'b'.repeat(64)},stock:{symbol,provider,priceBasis,bars}};
- const capture=structuredClone(r);
+ assert.equal(archiveMatches(old,symbol,provider,structuredClone(old)),false,'旧镜像不能证明原始采集');
+ const {archive:r,capture,empty}=await localObservation(t,symbol,bars.map(b=>b.date));
+ assert.equal(archiveMatches(r,symbol,provider,structuredClone(r)),false,'归档复本不能充当采集');
+ assert.equal(archiveMatches(r,symbol,provider),true);
  assert.equal(archiveMatches(r,symbol,provider,capture),true);
  for(const [field,value] of Object.entries({close:12,volume:521,provider:'eastmoney',knownAt:1,date:bars[1].date})){
   const changed=structuredClone(r);
   changed.stock.bars[0][field]=value;
   assert.equal(archiveMatches(changed,symbol,provider,capture),false,field);
  }
- const empty={...r,status:'empty',stock:null,observation:{revision:0},history:{...r.history,symbol,status:'empty',tradeDate:null}};
+ const pseudoEmpty={...old,status:'empty',stock:null,observation:{revision:0},history:{...old.history,symbol,status:'empty',tradeDate:null}};
+ assert.equal(emptyArchiveMatches(pseudoEmpty,symbol,provider),false);
  assert.equal(emptyArchiveMatches(empty,symbol,provider),true);
  assert.equal(emptyArchiveMatches(empty,symbol,'eastmoney'),false);
  assert.equal(emptyArchiveMatches(empty,'600000',provider),false);

@@ -281,12 +281,26 @@ test('backend10 全链：候选供数 R01/R02/R03 执行、缺供数如实、手
     { manualText: JSON.stringify(fetched) });
   assert.equal(man.ownerResult.supply.seeded, 0);
   assert.equal(man.countingVerdict, 'missing');
-  // view 会话：R01 供数 seed+读回可走，R03 不入队只读状态
-  role = 'view';
-  const v1 = m.dispatchLive('R01', { fetchedByRoute: fetched });
-  assert.equal(v1.countingVerdict, 'isolated-ok');
-  const v3 = m.dispatchLive('R03', { fetchedByRoute: fetched });
-  assert.match(v3.ownerResult.supply.note, /view/);
+  // 2ff2f892e 旧版的 view 可供数。7acb19e56 起，旧响应中残留 edit 也不能让失权会话读写。
+  for (role of ['view', null, '']) {
+    for (const id of ['R01', 'R02', 'R03', ...Object.keys(expect)]) {
+      const denied = m.dispatchLive(id, { fetchedByRoute: fetched });
+      assert.equal(denied.countingVerdict, 'rejected', id);
+      assert.equal(denied.ok, false, id);
+      assert.equal(denied.ownerResult.executed, false, id);
+      assert.equal(Object.hasOwn(denied.ownerResult, 'computed'), false, id);
+      assert.equal(Object.hasOwn(denied.ownerResult, 'supply'), false, id);
+      assert.equal(denied.ownerResult.realPost, false, id);
+      assert.equal(denied.ownerResult.countsAsReal, false, id);
+      assert.equal(denied.ownerResult.signoffDelta, 0, id);
+      assert.match(denied.ownerResult.reason, id === 'R10' ? /R10 私密证据不认.*零执行/ : /零执行不认载荷自报身份/, id);
+    }
+  }
+  role = 'edit';
+  const restored = m.dispatchLive('R01', { fetchedByRoute: fetched });
+  assert.equal(restored.countingVerdict, 'isolated-ok');
+  assert.equal(restored.ownerResult.supply.seeded, 1);
+  assert.equal(restored.ownerResult.countsAsReal, false);
   // 无 mount 供给：hub 只贴契约明示 supplyMissing，不冒充执行
   const bare = mount('edit').dispatchLive('R01',
     { fetchedByRoute: fetched });
