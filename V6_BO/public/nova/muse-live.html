@@ -1015,7 +1015,7 @@ async function loadPools() {
     }
   }
   mountScan($('outPools'),statePayload,'/api/v6/matches',apiGet,code=>{ $('inCode').value=code; selectStock(code,'pool:close'); });
-  if(sessionRole==='edit'&&sessionAuthenticated===true){
+  if(sessionRole==='edit'&&sessionAuthenticated===true&&$('outPools').isConnected){
     archiveFlight=new AbortController();
     $('outPools').append(strategyHistory({
       get role(){return sessionAuthenticated===true?sessionRole:null;},state:statePayload,signal:archiveFlight.signal,
