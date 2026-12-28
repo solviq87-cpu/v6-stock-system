@@ -1508,14 +1508,22 @@ function annotateSignalConditions(row,producer,rules,missing=[],inputs={}) {
   return row;
 }
 function learningSignalExtra(row,extra={}) {
-  const quote={};
-  // Preserve the source's existing vetoes and price identity before the
-  // narrow quote projection reaches the original archive and use gate.
-  for(const field of ['price','pct','quoteAt','receivedAt','quoteSource','quoteFreshness','canTrade','canNotify','mode',
+  // Detach the original declarations at intake. Nested quality/feed
+  // receipts may constrain this tick, never supply a different price.
+  const fields=['code','symbol','price','pct','quoteAt','receivedAt','quoteSource','quoteFreshness','canTrade','canNotify','mode',
     'quoteMode','quoteStatus','freshness','evidenceStatus','quoteProvider','source','fundsSource','tradeDate',
     'simulated','synthetic','mock','fixture','testSample','readOnlyBackup','imported','tradable','suspended',
     'retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict',
-    'retractedAt','revokedAt','supersededAt','invalidatedAt','negativeEvidence']) if(row && row[field]!==undefined)quote[field]=row[field];
+    'retractedAt','revokedAt','supersededAt','invalidatedAt','negativeEvidence','withdrawnAt','expiredAt',
+    'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt',
+    'quoteTimestamp','vendorQuoteAt','firstKnownAt','recordedAt','capturedAt','revisedAt','knownAt','availableAt','retrievedAt',
+    'quoteAvailableAt','observedAt','asOf','expiresAt','validUntil','partial','state','status','feedStatus','quoteMissingReason',
+    'halt','isStale','delayed','isDelayed','isSimulated','isReplay','isMock','replay','demo','env','real','quoteConflict',
+    'priceBasis','adjust','adjustment','priceAdjustment','baseAnalysisAllowed','volumeUnitConflict','sharesPerLot','volumeShares','volumeUnit','volume','volumeLots'];
+  const pick=value=>Object.fromEntries(fields.filter(k=>value?.[k]!==undefined).map(k=>[k,value[k]]));
+  const quote=pick(row);
+  for(const k of ['quality','feed'])if(row?.[k]&&typeof row[k]==='object')
+    quote[k]=Array.isArray(row[k])?[]:pick(row[k]);
   return {...extra,sourceRecord:row||null,quoteEvidence:quote,conditionEvidence:Array.isArray(row?.conditionEvidence)?row.conditionEvidence:[],conditionCoverage:row?.conditionCoverage||null,
     governanceEvidence:typeof signalGovernanceEvidence==='function'?signalGovernanceEvidence(row,undefined,undefined,true):undefined,
     strategyVersion:row?.strategyVersion||productionSignalVersion(),signalRisk:typeof row?.risk==='string'?row.risk:'',stopLoss:row?.stopRef||row?.stopLoss||'',invalidWhen:row?.invalidWhen||''};
@@ -1524,7 +1532,28 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
   const at=record.ts,capturedAt=Date.now();
   const bars=Array.isArray(rows)?rows:[]; // Preserve each actual row, including provenance fields not known by this adapter.
   const eligibility=require('./src/core/quote-observation-view').quoteUseEligibility;
-  const qualityEvidence=typeof eligibility==='function'?eligibility(quote,at):{canTrade:false,canNotify:false,missingReason:'QUALITY_CONTRACT_UNAVAILABLE'};
+  let qualityEvidence=typeof eligibility==='function'?eligibility(quote,at):{canTrade:false,canNotify:false,missingReason:'QUALITY_CONTRACT_UNAVAILABLE'};
+  const original=extra.metrics?.originalRecord;
+  let learningQuoteVeto=false;
+  if(original&&typeof eligibility==='function'){
+    // Intersect the captured view with the source at final freeze. A later
+    // correction, a mismatched symbol or a changed price cannot lift a veto.
+    const current=eligibility(original,at);
+    const same=[quote,original].every(q=>['code','symbol'].every(k=>q[k]==null||q[k]===record.code))&&
+      ['quoteAt','receivedAt','quoteSource','price'].every(k=>original[k]===quote[k])&&
+      (record.price==null||record.price===quote.price);
+    qualityEvidence={...qualityEvidence,canTrade:same&&current.canTrade===true&&qualityEvidence.canTrade===true,
+      canNotify:same&&current.canNotify===true&&qualityEvidence.canNotify===true,
+      missingReason:same?qualityEvidence.missingReason||current.missingReason:'conflicting-quote-evidence'};
+    // A valid base-only observation retains its own ten-minute contract.
+    // A notification preference alone must not invalidate a useful quote.
+    const base=require('./src/core/quote-observation-view').baseQuoteEligibility;
+    learningQuoteVeto=!same||!qualityEvidence.canTrade&&!qualityEvidence.canNotify&&
+      !(quote.baseAnalysisAllowed===true&&original.baseAnalysisAllowed===true&&typeof base==='function'&&
+        base(quote,at).screeningEligible&&base(original,at).screeningEligible);
+    if(!qualityEvidence.canTrade||!qualityEvidence.canNotify)quote={...quote,
+      ...(!qualityEvidence.canTrade?{canTrade:false}:{}),...(!qualityEvidence.canNotify?{canNotify:false}:{})};
+  }
   let news;
   try{
     const binding=require('./src/core/news-signal-evidence').capture(process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence'),{code:record.code,triggerAt:at,now:Date.now()});
@@ -1554,7 +1583,7 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
   let archiveStatus='unavailable';
   try{SignalJournal.appendEvidence(process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),evidence,{clock:()=>Date.now()});archiveStatus='archived';}
   catch(error){console.error('[signal-evidence] 冻结归档不可用，不能声称可持久回放');}
-  return SignalEvidence.immutableSnapshot({...record,signalId:evidence.signalId,evidenceFingerprint:evidence.evidenceFingerprint,
+  return SignalEvidence.immutableSnapshot({...record,...(learningQuoteVeto?{learningQuoteVeto:true}:{}),signalId:evidence.signalId,evidenceFingerprint:evidence.evidenceFingerprint,
     versionIdentityFingerprint:evidence.versionEvidence?.fingerprint||null,
     evidenceStatus:evidence.status,evidenceArchiveStatus:archiveStatus,evidenceMissingReasons:evidence.missingReasons,
     strategyVersion:evidence.strategyVersion,conditionEvidence:evidence.conditions,conditionCoverage:evidence.conditionCoverage,governanceEvidence:evidence.governanceEvidence,qualityEvidence,
@@ -1927,7 +1956,8 @@ function logSignal(type, code, name, price, prob, extra = {}) {
     date: todayStr(), ts: observation.ts, type, code, name, price,
     prob: _p, probKind: probKindOf(type),
     fused: _fz.prob, laP: _fz.la, empP: _fz.emp, delta: _fz.delta,
-    void: !isTradeDay(_nd),
+    void: !isTradeDay(_nd)||observation.learningQuoteVeto===true,
+    ...(observation.learningQuoteVeto===true?{voidReason:'ORIGINAL_QUOTE_NOT_ELIGIBLE'}:{}),
     signalId:observation.signalId,evidenceFingerprint:observation.evidenceFingerprint,
     evidenceArchiveStatus:observation.evidenceArchiveStatus,strategyVersion:observation.strategyVersion
   });

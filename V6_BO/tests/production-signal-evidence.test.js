@@ -363,3 +363,34 @@ test('SYS16 concurrent signal receipt rejects a valid archive for a different si
  });
  assert.throws(()=>Journal.appendEvidence(dir,e,{clock:()=>at+6000}),/标识冲突/);
 });
+
+test('learning veto retains the original identity for review and excludes the observation from learning',t=>{
+ const dir=root(t),{c}=serverContext(dir);
+ let n=0;
+ function run(patch,change,expectedVoid){
+  const code=String(++n).padStart(6,'0'),row={code,price:10,pct:1,quoteAt:at-800,receivedAt:at-500,
+    quoteSource:'eastmoney',quoteFreshness:'recent-unverified',canTrade:true,canNotify:true,...patch};
+  const extra=c.learningSignalExtra(row);
+  change?.(row);
+  const result=c.logSignal('pool',code,'测试',10,55,extra);
+  const stored=c.S.learn.signals.at(-1);
+  assert.equal(stored.signalId,result.signalId);
+  assert.equal(stored.void,expectedVoid,code);
+  const receipt=Journal.readEvidence(dir,{date:'2026-11-12',code,id:result.signalId}).records[0].evidence;
+  assert.equal(receipt.signalId,result.signalId);
+  assert.equal(receipt.canTrade,false);
+  assert.equal(stored.voidReason,expectedVoid?'ORIGINAL_QUOTE_NOT_ELIGIBLE':undefined);
+  if(expectedVoid){
+   assert.equal(receipt.inputs.qualityEvidence.canTrade,false);
+   assert.equal(receipt.inputs.qualityEvidence.canNotify,false);
+  }
+ }
+ run({firstKnownAt:at+1},null,true);
+ run({quality:{revoked:true}},q=>{q.quality.revoked=false;},true);
+ run({feed:{}},q=>{q.feed.withdrawn=true;},true);
+ run({},q=>{q.code='600000';},true);
+ run({},q=>{q.price=11;},true);
+ run({canNotify:false},null,false);
+ run({quoteAt:at-16500,quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false},null,false);
+ run({quoteAt:at-16500,quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false,feed:{revoked:true}},null,true);
+});
