@@ -208,3 +208,53 @@ test('the same stock declarations cannot reuse yesterday’s attribution across 
   assert.deepEqual(Object.values(result.items).map(x=>x.count),[null,null,null,null]);
  }
 });
+
+test('an explicit veto or a post-freeze attribution receipt invalidates the whole comparison without editing the source',()=>{
+ const day='2026-12-24',at=Date.parse(day+'T10:05:00+08:00'),readAt=at+15000;
+ const rows=['rule14','bazi','gpt','python'].map((strategy,i)=>({code:String(600001+i),strategy}));
+ const scan={published:4,day,receivedAt:at-1000,finishedAt:at,
+  snapshotVersion:'e'.repeat(64),scanEvidence:scanEvidenceFor(day,4),
+  strategyAttribution:buildReferenceStrategyStats(rows,at)};
+ const read=(s,r)=>buildReferenceStrategyStats(r,readAt,{scan:s,sourceRows:r.length});
+ for(const stage of ['row','frozen','item','scan','funnel']){
+  for(const layer of ['','quality','feed','sourceReceipt','feed.quality','sourceReceipt.quality']){
+   for(const patch of [{withdrawn:true},{revoked:true},{firstKnownAt:at+1},{publishedAt:at+1},{availableAt:at+1},
+    {invalidatedAt:at},{retracted:true},{sourceConflict:true},{evidenceStatus:'expired'}]){
+    const [s,r]=structuredClone([scan,rows]);
+    let item={row:r[0],frozen:s.strategyAttribution,item:s.strategyAttribution.items.rule14,
+     scan:s,funnel:s.scanEvidence}[stage];
+    for(const key of layer.split('.').filter(Boolean))item=item[key]??={};
+    Object.assign(item,patch);
+    const before=structuredClone([s,r]);
+    const result=read(s,r);
+    assert.equal(result.attributionBinding,'unverified',[stage,layer,Object.keys(patch)].join('/'));
+    assert.equal(result.snapshotVersion,undefined);
+    assert.equal(result.candidatePoolSize,4);
+    assert.equal(result.unresolvedRows,4);
+    assert.equal(result.explicitUnique,null);
+    assert.deepEqual(Object.values(result.items).map(x=>x.count),[null,null,null,null]);
+    assert.deepEqual([s,r],before);
+   }
+   const restored=read(scan,rows.map(r=>({...r,firstKnownAt:at,price:11,score:91})));
+   assert.equal(restored.attributionBinding,'matched');
+  }
+ }
+});
+test('an empty tag set cannot be described as a matched four-strategy comparison',()=>{
+ const day='2026-12-24',at=Date.parse(day+'T10:05:00+08:00');
+ const rows=[{code:'600001',paths:['rule14'],bazi:true}];
+ const read=rows=>buildReferenceStrategyStats(rows,at,{sourceRows:1,scan:{
+   published:1,day,receivedAt:at-1000,finishedAt:at,snapshotVersion:'f'.repeat(64),
+   scanEvidence:scanEvidenceFor(day,1),strategyAttribution:buildReferenceStrategyStats(rows,at)}});
+ const result=read(rows);
+ assert.equal(result.attributionBinding,'unbound');
+ assert.equal(result.unresolvedRows,1);
+ assert.equal(result.explicitUnique,null);
+ const revoked=read([{...rows[0],strategy:'gpt',revoked:true}]);
+ assert.equal(revoked.attributionBinding,'unverified');
+ assert.equal(revoked.items.gpt.count,null);
+ const restored=read([{...rows[0],strategy:'gpt'}]);
+ assert.equal(restored.attributionBinding,'matched');
+ assert.equal(restored.items.gpt.count,1);
+ assert.equal(restored.items.rule14.count,null);
+});

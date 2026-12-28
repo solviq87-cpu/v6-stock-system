@@ -4,6 +4,7 @@ const { symbolExchange } = require('../core/research-calendar-source');
 const { isAShareCalendarDate, aShareCalendarDate, knownOnMarketDay } = require('../core/a-share-calendar');
 const { validateScanEvidence } = require('../core/candidate-scan-coverage');
 const { marketEvidenceAdverse } = require('../core/market-evidence-quality');
+const { historicalReceiptOK } = require('../core/historical-market-receipt');
 const DEFINITIONS = Object.freeze({
   rule14: ['十四条选股', '十四条', 'rule14', 'myrules'],
   bazi: ['八字口诀', '八字', 'bazi'],
@@ -67,7 +68,23 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
   const readAt = Number.isFinite(Number(asOf)) ? Number(asOf) : Date.now();
   // Identity hashes bind rows, not the summary derived from them. A changed
   // per-strategy denominator must not earn a matched publication badge.
-  const conflict=frozen!=null&&(frozen.ok!==true||frozen.source!==sourceKind||
+  // Check explicit provenance at the original decision, not the later GET.
+  // A price or score refresh cannot create or withdraw a strategy label.
+  const at=frozen?.asOf??scan?.finishedAt??readAt;
+  const decisionOK=value=>historicalReceiptOK(value,at);
+  const scanOK=value=>historicalReceiptOK(value,scan.finishedAt);
+  const revoked=source.some(row=>row!=null&&typeof row==='object'&&!decisionOK(row))||
+    scan!=null&&(!scanOK(scan)||scan.scanEvidence!=null&&!scanOK(scan.scanEvidence))||
+    frozen!=null&&(frozen.attributionBinding==='unverified'||!decisionOK(frozen)||
+      Object.keys(DEFINITIONS).some(key=>{
+        const item=frozen.items?.[key];
+        if(!item||typeof item!=='object'||Array.isArray(item))return true;
+        // 'unavailable' on an item is the original result for an unlabelled
+        // strategy. Its exact value is checked against the recomputed item below.
+        const {status,...receipt}=item;
+        return !decisionOK(receipt);
+      }));
+  const conflict=revoked||frozen!=null&&(frozen.ok!==true||frozen.source!==sourceKind||
     !knownOnMarketDay(frozen.asOf,scan.day,readAt)||
     frozen.inputHash!==inputHash||frozen.candidatePoolSize!==source.length||
     scan.published!==source.length||sourceRows!==source.length||
@@ -99,7 +116,7 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
     source: sourceKind,
     asOf: readAt,
     inputHash,
-    attributionBinding:conflict?'unverified':completeScan&&frozen?'matched':'unbound',
+    attributionBinding:conflict?'unverified':completeScan&&frozen&&knownRows>0?'matched':'unbound',
     ...(completeScan ? {day:scan.day,snapshotVersion:scan.snapshotVersion,scanFinishedAt:scan.finishedAt} : {}),
     candidatePoolSize: source.length,
     explicitUnique:knownRows?union.size:null,unresolvedRows:source.length-knownRows,
