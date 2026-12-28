@@ -1,0 +1,156 @@
+{
+  "id": "REPORT11",
+  "history": {
+    "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+    "original": "561e41218c28b1032d0705973b34793f8095f057",
+    "merge": "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+    "retirement": "d54402b489e01e6fb565055c87a938ec7d1d8234",
+    "numbered": "a374b2eea37761c904923bdcf6ec7b50d78a1ae0",
+    "mapped": "385a3d93adf892b1e6dad9ad45a1cfa79412e9ae",
+    "legacyExit": 1,
+    "retainedPaths": 141,
+    "changedAfterIntegration": 52,
+    "modules": 22,
+    "exports": 138,
+    "oldRoutes": 156,
+    "currentRoutes": 154,
+    "removedRoutes": [
+      "/api/feishu/probe",
+      "/api/lock/pending-approve",
+      "/api/lock/pending-list",
+      "/api/lock/pending-status"
+    ],
+    "addedReadOnly": [
+      "/api/paper/ledger-recon-readback",
+      "/api/research/recon-health-readback"
+    ]
+  },
+  "policy": {
+    "before": 117,
+    "retainedByPolicy": 113,
+    "retired": [
+      "FN055",
+      "FN056",
+      "FN060",
+      "FN072"
+    ],
+    "oldGate": "rejected",
+    "currentGate": "partial",
+    "signoff": false
+  },
+  "scope": "隔离所有者界面及角色撤销，未接入实机送达或实盘交易。FN060 保留所有者改密接口，禁止查看身份。",
+  "originalComparison": [
+    "retired methods absent 5 view identity denied, owner and private settings read, two isolated account readbacks, no sample export, read-only verbs and withdrawn device verified",
+    "retired methods absent 5 view identity denied, owner and private settings read, two isolated account readbacks, no sample export, read-only verbs and withdrawn device verified",
+    "same candidate current original writes 4",
+    "same candidate watch original writes 6"
+  ],
+  "restartVerifiedEachPair": true,
+  "templateAndWatch": [
+    {
+      "archive": "ui13-current.json",
+      "width": 1440,
+      "writes": [
+        {
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "otherDeviceEqual": true,
+          "oldRole": 403
+        },
+        {
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "otherDeviceEqual": true,
+          "oldRole": 403
+        }
+      ]
+    },
+    {
+      "archive": "ui13-current.json",
+      "width": 390,
+      "writes": [
+        {
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "otherDeviceEqual": true,
+          "oldRole": 403
+        },
+        {
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "otherDeviceEqual": true,
+          "oldRole": 403
+        }
+      ]
+    },
+    {
+      "archive": "ui13-watch.json",
+      "width": 1440,
+      "writes": [
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 409
+        },
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        },
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        }
+      ]
+    },
+    {
+      "archive": "ui13-watch.json",
+      "width": 390,
+      "writes": [
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 409
+        },
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        },
+        {
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        }
+      ]
+    }
+  ],
+  "localTests": {
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0
+  },
+  "receiptHashes": {
+    "tests.tap": "8146fb1c0ba91873a9b69168e59a48b212e137264f4106404f8dff3d2397c052",
+    "report11.log": "f118ddbd4197bfb38f89bdb5f553aa9f3ab56b3b370b61669abcd9268ade3704",
+    "ui13-current.json": "ab86d30da3670dfeaa18334b79ac63eafdb95f9f6c48cede0d48e351f5f803d5",
+    "ui13-watch.json": "444ee67b9fbe8940d100b11314bd7451ea398828ad989b933afc058e63a915bb"
+  }
+}

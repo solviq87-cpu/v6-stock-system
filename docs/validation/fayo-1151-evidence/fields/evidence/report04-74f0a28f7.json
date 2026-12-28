@@ -1,0 +1,81 @@
+{
+  "id": "REPORT04",
+  "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+  "source": "5304b434cff7bd287c0f1f807b0f77ab813625e81ff339631a4ad1aafcbf4dfa",
+  "scope": "隔离所有者双宽显示位置、空缺区分、单位和时点、写入口权限映射。历史写入按 UI13 原凭证继承，未触发通知或实际交易。",
+  "views": [
+    {
+      "width": 1440,
+      "sha256": "91f37fd1f9190a4c6f8a73b39698ebba5fed710fa9642250949e672108f4ec13",
+      "states": {
+        "ok": 133,
+        "missing": 144,
+        "ok-null": 11,
+        "ok-empty": 5,
+        "retired": 4
+      },
+      "indicators": 268,
+      "writePositions": 118,
+      "readPositions": 297,
+      "diagnosticNamesOnly": 2,
+      "exactValues": 131,
+      "originalArchive": {
+        "id": "REPORT04",
+        "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+        "ready": true,
+        "signoffAllowed": false,
+        "authority": "f3d2bddd0cfb69b51b94a5432bef4c436d0da300b41837c52368ccc87b2ad91f",
+        "artifact": "9f1762420a515ef97425d5ccd15835f61eaca4da7a440ba7e88d3540fd44bb34",
+        "rejected": 5
+      },
+      "freshlyCheckedArchive": {
+        "id": "REPORT04",
+        "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+        "ready": true,
+        "signoffAllowed": false,
+        "authority": "f3d2bddd0cfb69b51b94a5432bef4c436d0da300b41837c52368ccc87b2ad91f",
+        "artifact": "fc4a99b164d421775c99033eb4aa9810883240c1325fe66cf66625aa7e300af5",
+        "rejected": 5
+      }
+    },
+    {
+      "width": 390,
+      "sha256": "b8eeb808daf5eee23849de423f437695a4e73252ab571abc6e77cce4c228801f",
+      "states": {
+        "ok": 138,
+        "missing": 139,
+        "ok-null": 11,
+        "ok-empty": 5,
+        "retired": 4
+      },
+      "indicators": 268,
+      "writePositions": 118,
+      "readPositions": 297,
+      "diagnosticNamesOnly": 2,
+      "exactValues": 136,
+      "originalArchive": {
+        "id": "REPORT04",
+        "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+        "ready": true,
+        "signoffAllowed": false,
+        "authority": "f3d2bddd0cfb69b51b94a5432bef4c436d0da300b41837c52368ccc87b2ad91f",
+        "artifact": "e7c0897433f413392243a0e82c4c2df05d77f9a7fb4896d0c79a6aa649b56a24",
+        "rejected": 5
+      },
+      "freshlyCheckedArchive": {
+        "id": "REPORT04",
+        "revision": "74f0a28f723f999bd06ea139d0f3beefe60b9be3",
+        "ready": true,
+        "signoffAllowed": false,
+        "authority": "f3d2bddd0cfb69b51b94a5432bef4c436d0da300b41837c52368ccc87b2ad91f",
+        "artifact": "166765affd80426c078354a8435b1b6501551b795e38cdbde8f5fdaeacb4bf5b",
+        "rejected": 5
+      }
+    }
+  ],
+  "differentC18Positions": 5,
+  "cards": 40,
+  "readRoutes": 105,
+  "writeGroups": 27,
+  "retainedWriteReceipts": 17
+}
