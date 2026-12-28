@@ -66,7 +66,7 @@ function Test-PrivateNetwork {
     Write-Host 'A valid Serve configuration does not prove a phone connected. Verify the same account and holdings through your private HTTPS URL on the phone.'
 }
 
-function Test-WindowsEndpoint {
+function Test-WindowsEndpoint([switch]$Quiet) {
     # A Linux loopback check does not establish Windows-to-WSL forwarding.
     $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/api/lock/status' -MaximumRedirection 0 -TimeoutSec 5
     $status = $response.Content | ConvertFrom-Json
@@ -74,8 +74,10 @@ function Test-WindowsEndpoint {
         $status.hasPassword -isnot [bool] -or $status.local -isnot [bool] -or $status.local) {
         throw 'The expected authenticated V6 service was not verified through Windows loopback.'
     }
-    Write-Host 'Windows -> WSL HTTP check passed. This does not verify phone connectivity.'
-    if (-not $status.hasPassword) { Write-Host 'Set the developer password in the local page BEFORE enabling remote access.' }
+    if (-not $Quiet) {
+        Write-Host 'Windows -> WSL HTTP check passed. This does not verify phone connectivity.'
+        if (-not $status.hasPassword) { Write-Host 'Set the developer password in the local page BEFORE enabling remote access.' }
+    }
     return $status
 }
 
@@ -153,6 +155,8 @@ try {
     } elseif ($Action -eq 'NetworkStatus') {
         Test-PrivateNetwork
     } elseif ($Action -eq 'Entry') {
+        # Reusing an already-running instance skips Start and its endpoint check.
+        $null = Test-WindowsEndpoint -Quiet
         Get-RunningEntry | ConvertTo-Json -Depth 5 -Compress
     } elseif ($Action -eq 'Open') {
         $null = Test-RunningEntry

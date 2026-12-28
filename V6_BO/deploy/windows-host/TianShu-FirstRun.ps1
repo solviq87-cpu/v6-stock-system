@@ -15,6 +15,23 @@ function Check-Files {
         }
     }
 }
+function Assert-PageIdentity([string]$contentType,[string]$actual,[string]$expected,[object]$runningHash) {
+    if($contentType -notmatch '^text/html(?:\s*;|$)' -or
+       $runningHash -isnot [string] -or $runningHash -cnotmatch '^[0-9a-f]{64}$' -or
+       $actual -cne $expected -or $actual.ToLowerInvariant() -cne $runningHash) {
+        throw '本机页面、安装包与正在运行的版本不一致，拒绝打开。'
+    }
+}
+function Read-Distribution {
+    if(-not (Test-Path -LiteralPath $distributionFile)) { return $null }
+    $record=Get-Item -LiteralPath $distributionFile -Force
+    if($record.PSIsContainer -or ($record.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $record.Length -gt 128) {
+        throw '已保存的 Ubuntu 选择不安全，拒绝自动修改账户位置。'
+    }
+    $name=([IO.File]::ReadAllText($distributionFile)).Trim()
+    if($name -notin @('Ubuntu-24.04','Ubuntu')) { throw '已保存的 Ubuntu 选择无效，拒绝自动修改账户位置。' }
+    return $name
+}
 function Verify-Archive {
     & $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -Mode Verify
     if($LASTEXITCODE -ne 0) { throw '完整性校验未通过。请勿使用来历不明或损坏的安装程序。' }
@@ -25,6 +42,14 @@ if($Mode -eq 'Probe') {
     $errors=$null
     [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'windows-host.ps1'),[ref]$tokens,[ref]$errors)
     if ($errors.Count -gt 0) { throw 'Windows 本机控制器语法检查失败。' }
+    # Read-only checks on both actual packaged pages. No WSL, HTTP or browser.
+    $homeHash=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'payload/public/nova/tianshu.html') -Algorithm SHA256).Hash
+    $loginHash=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'payload/public/nova/index.html') -Algorithm SHA256).Hash
+    Assert-PageIdentity 'text/html; charset=utf-8' $homeHash $homeHash ($homeHash.ToLowerInvariant())
+    Assert-PageIdentity 'text/html' $loginHash $loginHash ($loginHash.ToLowerInvariant())
+    $refused=$false
+    try { Assert-PageIdentity 'text/html' $homeHash $homeHash ($loginHash.ToLowerInvariant()) } catch { $refused=$true }
+    if(-not $refused) { throw '首启页面交叉核对失败。' }
     Write-Output 'NATIVE_FIRST_RUN_PROBE_OK'
     exit 0
 }
@@ -60,10 +85,8 @@ try {
         }
     }
     # Preserve an explicitly selected distro; never silently switch to another ledger.
-    $preferred=$null
-    if(Test-Path -LiteralPath $distributionFile -PathType Leaf) {
-        $preferred=([IO.File]::ReadAllText($distributionFile)).Trim()
-        if($preferred -notin @('Ubuntu-24.04','Ubuntu')) { throw '已保存的 Ubuntu 选择无效，拒绝自动修改账户位置。' }
+    $preferred=Read-Distribution
+    if($preferred) {
         if($available -notcontains $preferred) { throw '上次安装使用的 Ubuntu 不可用；拒绝切换到另一个账户环境。' }
     }
     if($available.Count -eq 0) {
@@ -136,9 +159,15 @@ try {
     }
     # Store the selected Linux distribution only after it is unambiguous.
     if(-not $preferred) {
-        [IO.File]::WriteAllText($distributionFile,$chosen,[Text.Encoding]::ASCII)
+        $stream=[IO.File]::Open($distributionFile,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try {
+            $bytes=[Text.Encoding]::ASCII.GetBytes($chosen)
+            $stream.Write($bytes,0,$bytes.Length)
+            $stream.Flush($true)
+        } finally { $stream.Dispose() }
     }
     function Run-Control([string]$action) {
+        if((Read-Distribution) -cne $chosen) { throw '检查期间 Ubuntu 选择已变化。请核对原账户位置。' }
         $output=@(& $hostExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $controller -Action $action -Distribution $chosen 2>&1)
         $exitCode=$LASTEXITCODE
         if($exitCode -ne 0) { throw ('后台 '+$action+' 安全检查失败，原账户和文件未被重装。') }
@@ -182,7 +211,7 @@ try {
     if($checkedPackage -cne $installed -or $ready.sourceSha -cne $installed) {
         throw '运行版本与安装包不同。已保留原账户，请在桌面管理器核对原版本，勿重复初始化。'
     }
-    function Check-Entry([string]$uri,[string]$asset,[string]$marker) {
+    function Check-Entry([string]$uri,[string]$asset,[string]$marker,[object]$runningHash) {
         $page=Invoke-WebRequest -UseBasicParsing -Uri $uri -MaximumRedirection 0 -TimeoutSec 8
         if($page.StatusCode -ne 200 -or ([string]$page.Content) -cnotmatch $marker) {
             throw '页面身份未通过验证。'
@@ -190,12 +219,16 @@ try {
         $page.RawContentStream.Position=0
         $actual=(Get-FileHash -InputStream $page.RawContentStream -Algorithm SHA256).Hash
         $expected=(Get-FileHash -LiteralPath (Join-Path $staged $asset) -Algorithm SHA256).Hash
-        if($actual -cne $expected) { throw '本机页面与已校验安装包不一致。' }
+        Assert-PageIdentity ([string]$page.Headers['Content-Type']) $actual $expected $runningHash
     }
-    Check-Entry 'http://127.0.0.1:8787/' 'payload/public/nova/tianshu.html' 'id="bootStatus"'
-    Check-Entry 'http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu' 'payload/public/nova/index.html' 'id="fayo-root"'
+    Check-Entry 'http://127.0.0.1:8787/' 'payload/public/nova/tianshu.html' 'id="bootStatus"' $ready.entry.home
+    Check-Entry 'http://127.0.0.1:8787/nova/index.html?fayoReturn=tianshu' 'payload/public/nova/index.html' 'id="fayo-root"' $ready.entry.login
     $confirmed=Run-Control 'Entry'
-    if ($confirmed.sourceSha -cne $installed -or $confirmed.entry.instance -cne $ready.entry.instance) {
+    $finalPackage=([IO.File]::ReadAllText((Join-Path $staged 'source.json')) | ConvertFrom-Json).sourceSha
+    if ($finalPackage -cne $installed -or $confirmed.sourceSha -cne $installed -or
+        $confirmed.entry.instance -cne $ready.entry.instance -or
+        $confirmed.entry.home -cne $ready.entry.home -or $confirmed.entry.login -cne $ready.entry.login -or
+        (Read-Distribution) -cne $chosen) {
         throw '检查页面期间后台已切换，请在桌面管理器重新核对版本。'
     }
     Start-Process 'http://127.0.0.1:8787/'

@@ -15,13 +15,24 @@ function Assert-Launcher {
     }
     if (-not (Test-Path -LiteralPath (Join-Path $installed 'source.json'))) { throw '安装来源清单缺失。' }
 }
-function Run-Host([ValidateSet('Start','Stop','Status','Open','Update','NetworkStatus')][string]$Action) {
-    $distro='Ubuntu-24.04'
+function Read-DesktopDistribution([bool]$Required) {
     $distroConfig=Join-Path $env:LOCALAPPDATA 'TianShuV6\WSLDistribution.txt'
-    if(Test-Path -LiteralPath $distroConfig -PathType Leaf) {
-        $distro=([IO.File]::ReadAllText($distroConfig)).Trim()
-        if($distro -notin @('Ubuntu-24.04','Ubuntu')) { throw 'Ubuntu 安装位置记录无效，拒绝操作其他账户。' }
+    if (-not (Test-Path -LiteralPath $distroConfig)) {
+        if ($Required) { throw '未找到已确认的 Ubuntu 位置。请先继续安装环境。' }
+        return 'Ubuntu-24.04'
     }
+    $record=Get-Item -LiteralPath $distroConfig -Force
+    if ($record.PSIsContainer -or ($record.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $record.Length -gt 128) {
+        throw 'Ubuntu 安装位置记录不安全，拒绝操作其他账户。'
+    }
+    $distro=([IO.File]::ReadAllText($distroConfig)).Trim()
+    if ($distro -notin @('Ubuntu-24.04','Ubuntu')) { throw 'Ubuntu 安装位置记录无效，拒绝操作其他账户。' }
+    return $distro
+}
+function Run-Host([ValidateSet('Start','Stop','Status','Open','Update','NetworkStatus')][string]$Action,
+                  [string]$ExpectedDistribution='') {
+    $distro=Read-DesktopDistribution ($Mode -eq 'AutoStart' -or [bool]$ExpectedDistribution)
+    if ($ExpectedDistribution -and $distro -cne $ExpectedDistribution) { throw '操作期间 Ubuntu 位置已变化。' }
     $output=@(& $exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $control -Action $Action -Distribution $distro 2>&1)
     $code=$LASTEXITCODE
     $row=@($output | ForEach-Object { [string]$_ } | Where-Object { $_.TrimStart().StartsWith('{') } | Select-Object -Last 1)
@@ -62,11 +73,14 @@ function Startup-Arguments {
 function Startup-IsOurs {
     if (-not (Test-Path -LiteralPath $startup -PathType Leaf)) { return $false }
     try {
+        $item=Get-Item -LiteralPath $startup -Force
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { return $false }
         $link=(New-Object -ComObject WScript.Shell).CreateShortcut($startup)
         return ($link.TargetPath -and [IO.Path]::GetFullPath($link.TargetPath) -ieq [IO.Path]::GetFullPath($exe) -and $link.Arguments -ceq (Startup-Arguments))
     } catch { return $false }
 }
 function Set-Startup([bool]$Enabled) {
+    if ($Enabled) { $null=Read-DesktopDistribution $true }
     if (Test-Path -LiteralPath $startup -PathType Leaf) {
         if (-not (Startup-IsOurs)) { throw '发现同名但不属于本程序的启动项，拒绝修改。' }
         if (-not $Enabled) { Remove-Item -LiteralPath $startup -Force }
@@ -82,16 +96,41 @@ function Set-Startup([bool]$Enabled) {
     $link.Save()
     if (-not (Startup-IsOurs)) { throw '无法确认启动快捷方式。' }
 }
+function Test-StartupStatus([object]$response,[bool]$allowStopped) {
+    if ($null -eq $response -or $response.ExitCode -ne 0 -or $null -eq $response.Result) { return $false }
+    $state=$response.Result
+    if ($state.sourceSha -isnot [string] -or $state.sourceSha -cnotmatch '^[0-9a-f]{40}$' -or
+        $state.health -isnot [bool]) { return $false }
+    if ($allowStopped -and $state.code -ceq 'stopped') { return (-not $state.health) }
+    return ($state.code -ceq 'running' -and $state.mode -ceq 'normal' -and $state.health)
+}
 if ($Mode -eq 'Probe') {
     if (-not (Test-Path -LiteralPath $control -PathType Leaf)) { throw 'missing-controller' }
+    # Exercise status classification only. Never access login settings or WSL here.
+    $sha=([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'source.json')) | ConvertFrom-Json).sourceSha
+    $probe=[pscustomobject]@{ExitCode=0;Result=[pscustomobject]@{sourceSha=$sha;code='stopped';health=$false;mode='normal'}}
+    if (-not (Test-StartupStatus $probe $true) -or (Test-StartupStatus $probe $false)) { throw 'invalid-stop-guard' }
+    $probe.Result.code='running'; $probe.Result.health=$true
+    if (-not (Test-StartupStatus $probe $false)) { throw 'invalid-run-guard' }
+    $probe.Result.mode='smoke'
+    if (Test-StartupStatus $probe $true) { throw 'invalid-smoke-guard' }
     Write-Output 'DESKTOP_PROBE_OK'
     exit 0
 }
 Assert-Launcher
 if ($Mode -eq 'AutoStart') {
     try {
-        $r=Run-Host 'Start'
-        if ($r.ExitCode -ne 0 -or (Get-State).State -ne 'running') { exit 2 }
+        if (-not (Startup-IsOurs)) { exit 2 }
+        $target=Read-DesktopDistribution $true
+        $before=Run-Host 'Status' $target
+        if (-not (Test-StartupStatus $before $true)) { exit 2 }
+        $r=Run-Host 'Start' $target
+        if ($r.ExitCode -ne 0 -or $r.Result.code -cnotin @('started','already-running') -or
+            $r.Result.sourceSha -cne $before.Result.sourceSha -or $r.Result.mode -cne 'normal' -or
+            $r.Result.health -isnot [bool] -or -not $r.Result.health) { exit 2 }
+        $after=Run-Host 'Status' $target
+        if (-not (Test-StartupStatus $after $false) -or $after.Result.sourceSha -cne $before.Result.sourceSha -or
+            (Read-DesktopDistribution $true) -cne $target) { exit 2 }
         exit 0
     } catch { exit 3 }
 }
@@ -203,7 +242,7 @@ $auto.Add_CheckedChanged({
         }
         Set-Startup $auto.Checked
     } catch {
-        [Windows.Forms.MessageBox]::Show('自动启动项未更改。','天枢智策','OK','Warning') | Out-Null
+        [Windows.Forms.MessageBox]::Show('自动启动项未更改。请先继续安装环境，确认原 Ubuntu 账户位置。','天枢智策','OK','Warning') | Out-Null
         $auto.Checked=Startup-IsOurs
     }
 })
