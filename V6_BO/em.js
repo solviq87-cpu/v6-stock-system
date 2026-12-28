@@ -2893,6 +2893,9 @@ async function collectTencentBlocks(requested,options){
   if(trace)trace.started=true;
   const read=async codes=>{
     const startedAt=Date.now();
+    // Only the original full sweep can bind an actual backup request to
+    // its frozen roster. The callback consumes these codes in memory.
+    const request=options.incremental&&!options.monitor?{requestedCodes:[...codes]}:{};
     let rows,failed=false,notDispatched=false;
     try{
       rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint,focusWire:options.monitor===true});
@@ -2907,7 +2910,7 @@ async function collectTencentBlocks(requested,options){
       if(trace&&error?.rejectedBeforeStart!==true)
         for(const code of codes)if(!trace.states.has(code))trace.states.set(code,'unavailable');
       if(error?.code==='MARKET_RESTRICTED'){
-        if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,outcome:'restricted',
+        if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,...request,outcome:'restricted',
           notDispatched:error?.rejectedBeforeStart===true,attemptEndedAt:Date.now()});
         if(!options.monitor&&chosen.size&&typeof options.onRestrictedPrefix==='function')options.onRestrictedPrefix([...chosen.values()]);
         throw error;
@@ -2915,7 +2918,7 @@ async function collectTencentBlocks(requested,options){
       failed=true;notDispatched=error?.rejectedBeforeStart===true;lastError=error;rows=[];
     }
     if(!rows.length){
-      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),notDispatched,outcome:failed?'failed':'empty'});
+      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,...request,attemptEndedAt:Date.now(),notDispatched,outcome:failed?'failed':'empty'});
       consecutive++;return;
     }
     consecutive=0;
@@ -2924,7 +2927,7 @@ async function collectTencentBlocks(requested,options){
       rows=rows.map(row=>options.completeFields(row,at));
     }
     for(const row of rows)chosen.set(row.code,row);
-    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),outcome:'returned'});
+    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length,...request,attemptEndedAt:Date.now(),outcome:'returned'});
   };
   for(let i=0;i<todo.length&&consecutive<4;){
     const block=todo.slice(i,i+limit);

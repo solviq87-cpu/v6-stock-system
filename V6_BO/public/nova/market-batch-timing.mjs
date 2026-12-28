@@ -8,6 +8,24 @@ const elapsed=(a,b)=>count(a)&&count(b)&&a>0&&b>=a?number(b-a)+' 毫秒':'未核
 // The projected reader drops the raw quality block (including "expired",
 // which is a count here). Only carry text calculated locally, never wire text.
 export const coverageKey=Symbol('publicationCoverage');
+// Validate the aggregate from the committed sweep. No stock lists or
+// permissions belong in this display projection.
+export function backupPublicationBreakdown(a){
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const {listings:l,base10m:b,sourceComparison:s,captureSession:c}=a;
+ const p=b?.backupAudit;
+ if(!p||!s||!l||a.primarySkipped||c?.status!=='continuous'||!c.startWindow||c.startWindow!==c.endWindow||
+    ![a.rosterSha256,a.snapshotVersion].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||
+    !['returned','failed'].includes(s.outcome)||p.verifiedIndependent!==false||p.netIndependent!==null||
+    ![p.requested,p.alreadyCovered,p.recoveredAbsent,p.recoveredIncomplete,l.expected,l.receivedAt,
+      a.startedAt,a.publishedAt,s.returned,s.absent,b.eligible,b.primaryEligible,b.backupRecovered].every(count)||
+    !l.receivedAt||l.receivedAt>a.startedAt||a.startedAt>a.publishedAt||!l.expected||b.expected!==l.expected||
+    b.maxAgeMs!==600000||b.checkedAt!==a.publishedAt||s.returned+s.absent!==l.expected||
+    b.eligible>l.expected||b.primaryEligible+b.backupRecovered>b.eligible||p.requested>l.expected||
+    p.alreadyCovered+p.recoveredIncomplete>s.returned||p.recoveredAbsent>s.absent||
+    p.recoveredAbsent+p.recoveredIncomplete!==b.backupRecovered||p.alreadyCovered+b.backupRecovered>p.requested)return null;
+ return p;
+}
 export function batchCoverage(a,day){
  const {listings:l,base10m:b,rosterQuality:q,sourceComparison:s,captureSession:c}=a;
  if(!l||!b||!q||!day||l.day!==day||c?.status!=='continuous'||!c.startWindow||c.startWindow!==c.endWindow||
@@ -16,7 +34,8 @@ export function batchCoverage(a,day){
     !l.receivedAt||l.receivedAt>a.startedAt||!l.expected||l.covered+l.missing!==l.expected||
     q.absent+q.duplicate!==l.missing||b.expected!==l.expected||b.checkedAt!==a.publishedAt||
     b.maxAgeMs!==600000||b.eligible+b.expired+b.unverified!==l.expected)return '';
- const paired=s&&[s.returned,s.absent,b.primaryEligible,b.backupRecovered].every(count)&&
+ const audit=backupPublicationBreakdown(a);
+ const paired=s&&(b.backupAudit===undefined||audit)&&[s.returned,s.absent,b.primaryEligible,b.backupRecovered].every(count)&&
     s.returned+s.absent===l.expected&&b.primaryEligible+b.backupRecovered<=b.eligible;
  const inputs=a.baseInputs;
  const fields=inputs&&[inputs.sameRound,inputs.missingSpeed,inputs.complete].every(count)&&
@@ -30,7 +49,8 @@ export function batchCoverage(a,day){
  const skipped=a.primarySkipped==='transport-circuit'?'主源熔断':a.primarySkipped==='not-dispatched'?'主源未派发':'';
  return '发布时名册 '+l.expected+' · 覆盖 '+l.covered+' · 缺失 '+l.missing+' · 名册外 '+q.outside+' · 冲突 '+q.conflict+
   ' · 10分钟初筛有效 '+b.eligible+' · 过期 '+b.expired+' · 未核 '+b.unverified+
-  (paired&&!skipped?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:(skipped?' · '+skipped:'')+' · 主备对照未判定')+fields+timing+
+  (paired&&!skipped?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered+
+    (audit?' · 可核请求 '+audit.requested+' · 上游独立性未核':''):(skipped?' · '+skipped:'')+' · 主备对照未判定')+fields+timing+
   '。即时确认仍须核对15秒内报价。';
 }
 export function batchPanel(state,now=Date.now()){

@@ -1,3 +1,4 @@
+import {backupPublicationBreakdown} from './market-batch-timing.mjs';
 import {exchangeTurnoverSummary,exchangeTurnoverPanel} from './exchange-turnover.mjs';
 import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {validWatchList} from './account-write.mjs';
@@ -2284,9 +2285,14 @@ function cadenceReadout(s,detail=false){
  const b=a?.base10m;
  const checked=verified&&b?.maxAgeMs===c.baseMs&&b.checkedAt===a.publishedAt&&b.expected===a.listings?.expected&&
   count(b.expected)&&b.expected>0&&[b.eligible,b.expired,b.unverified].every(count)&&b.eligible+b.expired+b.unverified===b.expected;
+ const audit=checked&&b.backupAudit!==undefined&&a.listings.day===s.marketClock.day&&backupPublicationBreakdown(a);
+ const backup=audit?kv([['备用可核请求（去重）',num(audit.requested)],['其中主源已覆盖',num(audit.alreadyCovered)],
+   ['补回主源缺报',num(audit.recoveredAbsent)],['补回主源不完整报价',num(audit.recoveredIncomplete)]])+
+   '<p class="hint">仅计同轮同股实际请求、原报文和发布结果一致，且价格与涨幅有效的记录。上游独立性未核，独立净补回未知。</p>':
+   checked&&b.backupAudit!==undefined?'<p>备用请求与补回明细待核。</p>':'';
  const coverage=checked?kv([['本轮基础有效 / 名册',num(b.eligible)+' / '+num(b.expected)],
   ['10 分钟基础覆盖',num(100*b.eligible/b.expected,'%')],['超过基础窗口',num(b.expired)],['其他未核',num(b.unverified)],
-  ['主源基础有效',num(b.primaryEligible)],['备用实际补回',num(b.backupRecovered)]])+'<p>按同轮名册、接收和原始报价时点计算。基础有效不代表字段齐全或允许发送信号。</p>':
+  ['主源基础有效',num(b.primaryEligible)],['备用实际补回',num(b.backupAudit===undefined||audit?b.backupRecovered:null)]])+backup+'<p>按同轮名册、接收和原始报价时点计算。基础有效不代表字段齐全或允许发送信号。</p>':
   '<p>本轮 10 分钟基础有效覆盖待核。重点股实收及 15 秒有效率在检测中心按来源单列。</p>';
  const roster=verified&&c.rosterComplete===false?'不完整':verified&&c.rosterComplete===true&&missing===0?'完整':'未核';
  return '<h3>分层采集</h3><p class="hint">'+configured+' · '+policy+'。</p>'+

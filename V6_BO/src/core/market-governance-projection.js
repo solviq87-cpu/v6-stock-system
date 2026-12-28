@@ -32,7 +32,7 @@ function primaryDispatch(acquisition){
   return {known:true,status:comparison.outcome,log:[{sourceId:'eastmoney',status:comparison.outcome==='failed'?'failed':'ok'}]};
  return {known:false,status:'unknown',log:[]};
 }
-function marketQuoteGovernance({rows,roster,acquisition}={}){
+function marketQuoteGovernance({rows,roster,acquisition,disputedCodes}={}){
  const version=acquisition?.snapshotVersion,publishedAt=acquisition?.publishedAt;
  if(!HASH.test(version||'')||!validTime(publishedAt))return unavailable('INVALID_PUBLICATION_IDENTITY');
  try{
@@ -44,11 +44,14 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
    const sourceKey=row.code+'|'+(typeof row.quoteSource==='string'?row.quoteSource:'');
    if(seen.has(sourceKey))duplicateRows++;else seen.add(sourceKey);
    const observed=quoteObservationView(row,publishedAt);
-   const observedState=observed.quoteStatus==='recent-unverified'&&observed.missingReason===null?'observed':
+   // An earlier packet may have contradicted the selected publication
+   // without being retained among the final winners. Keep that veto.
+   const disputed=disputedCodes instanceof Set&&disputedCodes.has(row.code);
+   const observedState=disputed?'unknown':observed.quoteStatus==='recent-unverified'&&observed.missingReason===null?'observed':
     observed.quoteStatus==='stale'?'stale':'unknown';
    const invalidPrice=row.price!==undefined&&row.price!==null&&
     (typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<=0);
-   const state=invalidPrice?'observed':observedState;
+   const state=invalidPrice&&!disputed?'observed':observedState;
    observationStates[observedState]=(observationStates[observedState]||0)+1;
    const measured=quoteMeasureFields(row);
    const amount=amountReadout(row,measured.volumeShares,measured.amountUnit,measured.amountMethod);

@@ -12,7 +12,9 @@ function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing,market
  const textLine=ui.split('\n').find(line=>line.startsWith('const text='));
  const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition,exchangeListing,marketQuoteGovernance}};
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
+ const timing=fs.readFileSync(require.resolve('../public/nova/market-batch-timing.mjs'),'utf8');
  return vm.runInContext([numLine,stampLine,textLine,
+  timing.slice(timing.indexOf('function backupPublicationBreakdown('),timing.indexOf('export function batchCoverage(')),
   ui.slice(ui.indexOf('function cadenceReadout('),ui.indexOf('function fundsPanel(')),
   'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state),speed:()=>speedCoverageReadout(state),minuteSpeedReadout,nativeQuoteFields,fastMoveReadout})'].join('\n'),scope);
 }
@@ -1586,4 +1588,30 @@ test('MD13 same-stock detail uses a real batch intersection and refuses inconsis
   assert.doesNotMatch(detail,/同股价格与成交量/);
  }
  assert.doesNotMatch(batchReceiptReadout(a,'2026-12-18')(),/同股价格与成交量/);
+});
+
+test('MD15 survey and quote detail agree on request, gap, recovery and unverified upstream independence',async()=>{
+ const {batchCoverage}=await import('../public/nova/market-batch-timing.mjs');
+ const day='2026-12-17',at=Date.parse(day+'T10:00:00+08:00');
+ const a={publishedAt:at,startedAt:at-1000,snapshotVersion:'a'.repeat(64),rosterSha256:'b'.repeat(64),
+  listings:{day,expected:10,receivedAt:at-2000,covered:10,missing:0},
+  captureSession:{status:'continuous',startWindow:'morning-continuous-window',endWindow:'morning-continuous-window'},
+  rosterQuality:{absent:0,duplicate:0,outside:0,conflict:0},sourceComparison:{outcome:'returned',returned:7,absent:3},
+  base10m:{expected:10,eligible:10,expired:0,unverified:0,maxAgeMs:600000,checkedAt:at,primaryEligible:6,backupRecovered:4,
+   backupAudit:{requested:4,alreadyCovered:0,recoveredAbsent:3,recoveredIncomplete:1,verifiedIndependent:false,netIndependent:null}},
+  cadence:{baseMs:600000,focusMs:5000,focusMaxGapMs:10000,instantMaxAgeMs:15000,withinBudget:true,elapsedMs:1000}};
+ const read=()=>batchReceiptReadout(a)();
+ matchReceipt(read(),'备用实际补回','4');
+ matchReceipt(read(),'补回主源缺报','3');
+ matchReceipt(read(),'补回主源不完整报价','1');
+ assert.match(read(),/上游独立性未核，独立净补回未知/);
+ assert.match(batchCoverage(a,day),/备源补回 4 .*可核请求 4 .*上游独立性未核/);
+ const saved=a.base10m.backupAudit;
+ for(const patch of [{recoveredAbsent:4},{requested:3},{requested:-1},{alreadyCovered:1},
+   {netIndependent:4},{verifiedIndependent:true},{recoveredIncomplete:'1'}]){
+  a.base10m.backupAudit={...saved,...patch};
+  assert.match(read(),/备用请求与补回明细待核/);
+  matchReceipt(read(),'备用实际补回','未知');
+  assert.doesNotMatch(batchCoverage(a,day),/备源补回/);
+ }
 });
