@@ -22,6 +22,8 @@ import getpass
 import json
 import os
 import urllib.parse
+import stat
+import tempfile
 import sys
 import urllib.request
 
@@ -45,6 +47,51 @@ def read_sync_export(host, token):
     req.add_unredirected_header("X-QD-Token", token)
     with urllib.request.build_opener(_NoRedirect()).open(req, timeout=60) as r:
         return json.load(r)
+
+
+def write_news_projection(path, incoming):
+    # Keep only this host's pending checkpoint. Install the projection atomically
+    # so an interrupted import cannot erase a pending retry.
+    if not isinstance(incoming, dict):
+        raise ValueError("新闻投影格式异常")
+    key = "pendingLocalJournalTip"
+    news = {k: v for k, v in incoming.items() if k != key}
+
+    def identity():
+        try:
+            info = os.lstat(path)
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("本机新闻投影路径异常")
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    def install(target, data):
+        fd, stage = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".news.json-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if identity() != before:
+                raise RuntimeError("本机新闻投影已更新，请重新同步")
+            os.replace(stage, target)
+        finally:
+            if os.path.exists(stage):
+                os.unlink(stage)
+
+    before = identity()
+    if before is not None:
+        with open(path, "rb") as src:
+            raw = src.read()
+        try:
+            current = json.loads(raw)
+        except (ValueError, UnicodeError):
+            current = None
+        if isinstance(current, dict) and key in current:
+            news[key] = current[key]
+        install(path + ".bak", raw)
+    install(path, json.dumps(news, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
 def main():
@@ -76,6 +123,11 @@ def main():
             print("  跳过 %s（线上也没有）" % name)
             continue
         p = os.path.join(out, name)
+        if name == "news.json":
+            write_news_projection(p, val)
+            n += 1
+            print("  %s" % name)
+            continue
         if os.path.exists(p):
             try:
                 os.replace(p, p + ".bak")

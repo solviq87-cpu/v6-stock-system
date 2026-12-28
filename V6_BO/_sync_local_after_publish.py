@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
-from _fetch_online_data import read_sync_export
+from _fetch_online_data import read_sync_export, write_news_projection
 import urllib.request
 
 ROOT = r"C:\Users\28957\WorkBuddy\2026-09-25-13-40-58\stock-dashboard"
@@ -74,6 +74,10 @@ def cover_local(tok):
             continue
         p = os.path.join(ROOT, name)
         try:
+            if name == "news.json":
+                write_news_projection(p, val)
+                n += 1
+                continue
             if os.path.exists(p):
                 shutil.copy2(p, p + ".bak")
             with open(p, "w", encoding="utf-8") as f:

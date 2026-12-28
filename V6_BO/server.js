@@ -20476,8 +20476,9 @@ function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news',retryInta
         }
         // A valid shorter journal or a different chain cannot clear known risk.
         // Keep only unchanged, still-present negatives from the last complete read.
-        const {tip,known=newsEvidenceCache.latest}=newsEvidenceCache;
-        if(tip&&rows[tip.sequence-1]?.eventHash!==tip.eventHash){
+        const {tip,priorTip,known=newsEvidenceCache.latest}=newsEvidenceCache;
+        if(tip&&rows[tip.sequence-1]?.eventHash!==tip.eventHash||
+           priorTip&&rows[priorTip.sequence-1]?.eventHash!==priorTip.eventHash){
           for(const [id,current] of latest)if(known.get(id)?.eventHash!==current.eventHash)latest.delete(id);
           return newsEvidenceCache={...newsEvidenceCache,stamp,inventory,files,known,latest,unknown:true,historyGap:true,metadataCheckedAt:now};
         }
@@ -20669,15 +20670,17 @@ const NEWS_ARCHIVE_CAP = 300;
 // This local rollback check can only hold a decision. It never replaces the
 // original journal or travels with the cross-host news.json projection.
 const NEWS_TIP_FILE=path.join(DURABLE_DIR,'news-journal-tip.json');
-let savedNewsTip;
+let savedNewsTip,pendingNewsTip;
+function checkedNewsTip(tip){
+  if(!Number.isSafeInteger(tip?.sequence)||tip.sequence<1||tip.sequence>NEWS_EVIDENCE_MAX_FILES||
+     typeof tip.eventHash!=='string'||!/^[a-f0-9]{64}$/.test(tip.eventHash))throw Error();
+  return {sequence:tip.sequence,eventHash:tip.eventHash};
+}
 try{
   if(!fs.lstatSync(DURABLE_DIR).isDirectory())throw Error();
   const file=fs.lstatSync(NEWS_TIP_FILE);
   if(!file.isFile()||file.nlink!==1||file.size>256)throw Error();
-  const tip=JSON.parse(fs.readFileSync(NEWS_TIP_FILE,'utf8'));
-  if(!Number.isSafeInteger(tip?.sequence)||tip.sequence<1||tip.sequence>NEWS_EVIDENCE_MAX_FILES||
-     typeof tip.eventHash!=='string'||!/^[a-f0-9]{64}$/.test(tip.eventHash))throw Error();
-  newsEvidenceCache.tip=savedNewsTip={sequence:tip.sequence,eventHash:tip.eventHash};
+  newsEvidenceCache.tip=savedNewsTip=checkedNewsTip(JSON.parse(fs.readFileSync(NEWS_TIP_FILE,'utf8')));
 }catch(error){
   if(error.code!=='ENOENT'){
     newsEvidenceCache.invalidTip=true;
@@ -20687,6 +20690,21 @@ try{
 S.news = { time: null, bad: [], good: [], badAll: [], goodAll: [], neutralAll: [], badCodes: new Set(), goodCodes: new Set(), badSectors: new Set(), goodPushed: new Set(), baseline: false, holidayBuf: [] };
 try { // 3日归档落盘：重启不丢历史
   const nj = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8'));
+  // A failed local tip write may be retried from this device's last projection.
+  // A newer pending tip must not hide a different, previously saved prefix.
+  if(Object.hasOwn(nj,'pendingLocalJournalTip')){
+    try{
+      const tip=checkedNewsTip(nj.pendingLocalJournalTip);
+      if(tip.sequence===savedNewsTip?.sequence&&tip.eventHash!==savedNewsTip.eventHash)throw Error();
+      if(!savedNewsTip||tip.sequence>savedNewsTip.sequence){
+        newsEvidenceCache.priorTip=savedNewsTip;
+        newsEvidenceCache.tip=pendingNewsTip=tip;
+      }
+    }catch{
+      newsEvidenceCache.invalidTip=true;
+      console.error('[news] 本机待补末端异常，请核对私有备份后重启');
+    }
+  }
   newsRetrievalCoverage.restore(nj.retrievalCoverageSnapshot);
   if (Array.isArray(nj.badAll)) S.news.badAll = nj.badAll;
   if (Array.isArray(nj.goodAll)) S.news.goodAll = nj.goodAll;
@@ -20769,19 +20787,22 @@ function newsIsBad(title, summary) {
   return require('./src/core/news-sentiment').assessNews(title || '', summary || '').type === 'bad';
 }
 function saveNews() {
+  if(newsEvidenceCache.invalidTip)return false;
   const {tip,unknown}=newsEvidenceCurrent();
   if(!unknown&&tip&&(tip.eventHash!==savedNewsTip?.eventHash||!fs.existsSync(NEWS_TIP_FILE))){
     try{
       fs.mkdirSync(DURABLE_DIR,{recursive:true,mode:0o700});
       if(!fs.lstatSync(DURABLE_DIR).isDirectory()||!atomicWrite(NEWS_TIP_FILE,JSON.stringify(tip)))throw Error();
       savedNewsTip=tip;
+      pendingNewsTip=undefined;
     }catch{
+      pendingNewsTip=tip;
       if(S.news.riskSnapshot)S.news.riskSnapshot.status='unknown';
       _diskFail('新闻日志末端记录');
     }
   }
   // ⛔ 三个归档用同一个上限常量（见 NEWS_ARCHIVE_CAP 注释）：内存截多少，磁盘就截多少。
-  const _o = atomicWrite(NEWS_FILE, JSON.stringify({ badAll: S.news.badAll.slice(0, NEWS_ARCHIVE_CAP), goodAll: S.news.goodAll.slice(0, NEWS_ARCHIVE_CAP), neutralAll: S.news.neutralAll.slice(0, NEWS_ARCHIVE_CAP), goodPushed: [...S.news.goodPushed].slice(-600), holidayBuf: (S.news.holidayBuf || []).slice(0, HOLIDAY_BUF_CAP), retrievalCoverageSnapshot:newsRetrievalCoverage.snapshot() }));
+  const _o = atomicWrite(NEWS_FILE, JSON.stringify({ badAll: S.news.badAll.slice(0, NEWS_ARCHIVE_CAP), goodAll: S.news.goodAll.slice(0, NEWS_ARCHIVE_CAP), neutralAll: S.news.neutralAll.slice(0, NEWS_ARCHIVE_CAP), goodPushed: [...S.news.goodPushed].slice(-600), holidayBuf: (S.news.holidayBuf || []).slice(0, HOLIDAY_BUF_CAP), retrievalCoverageSnapshot:newsRetrievalCoverage.snapshot(), pendingLocalJournalTip:pendingNewsTip }));
   // ⛔ 内存里的 Set 必须跟着一起裁：以前只截断落盘的那份，Set 本身只 add 从不删，
   //    而东财快讯 id 是永不复用的纯时间维度 key → 一年涨到上百万条，
   //    且每 2 分钟 saveNews 都要 [...Set] 全量展开一次，直接阻塞事件循环。
@@ -28262,13 +28283,15 @@ function handle(req, res, u, body) {
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要所有者权限才能导出业务数据', readOnly: true });
     const rd = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')); } catch { return null; } };
+    const exportedNews=rd('news.json');
+    if(exportedNews)delete exportedNews.pendingLocalJournalTip;
     return json(res, {
       ok: true, ts: Date.now(), appVer: APP_VER,
       files: { 'holdings.json': rd('holdings.json'), 'paper.json': rd('paper.json'), 'stats.json': rd('stats.json'),
         // news.json = 利好/利空3日归档（线上持续积累，漏了它发布会把线上归档清空——线上拉不到快讯源没法重建）；
         // learnall.json = 全A股学习库（同理，漏了会被包内旧版覆盖，线上积累丢失）；
         // pushlog.json = 推送流水（"到底推没推"的唯一证据，内存版一重启就清零）
-        'news.json': rd('news.json'), 'learnall.json': rd('learnall.json'), 'pushlog.json': rd('pushlog.json'),
+        'news.json': exportedNews, 'learnall.json': rd('learnall.json'), 'pushlog.json': rd('pushlog.json'),
         // .holdings_ops.json = 持仓变更流水（2026-09-30 新增）：用户两次发现「持仓又没有了」时，
         //   系统对持仓的增删改一条痕迹都没留，事后连"那只票到底存在过吗"都回答不了。
         //   跨发版必须保留这份流水，否则每次上线又把线索清零，等于什么都没做。
