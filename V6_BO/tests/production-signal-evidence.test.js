@@ -206,6 +206,11 @@ test('actual tick freezes a causal funds condition, raw provenance and archive b
  assert.equal(c.enqueued.length,1);const signal=c.enqueued[0];
  const liveAt=t=>require("../src/core/intraday-discoveries").signalStreamPayload([signal],"public",t).items.length;
  assert.equal(liveAt(at),1);assert.equal(liveAt(signal.quoteAt+15000),1);assert.equal(liveAt(signal.quoteAt+15001),0);
+ // Archive completeness does not replace the original quote gate.
+ for(const patch of [{partial:true},{evidenceStatus:'partial'},{canNotify:false},{price:11},{quoteAt:at-900},{validUntil:at-1}]){
+  const changed={...signal,originalQuote:{...signal.originalQuote,...patch}};
+  assert.equal(require('../src/core/intraday-discoveries').signalStreamPayload([changed],'public',at).items.length,0);
+ }
  assert.equal(signal.type,'大单快速流入');assert.equal(signal.quoteAt,stock.quoteAt);assert.equal(signal.quoteSource,'eastmoney');
  assert.equal(signal.conditionEvidence.find(x=>x.id==='fast-flow').threshold,3e6);
  assert.equal(signal.evidenceArchiveStatus,'archived');assert.ok(Object.isFrozen(signal.conditionEvidence));

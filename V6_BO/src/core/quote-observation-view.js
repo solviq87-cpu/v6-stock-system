@@ -33,6 +33,48 @@ const quoteSourceAlias=row=>typeof row?.source==='string'&&row.source!==row.fund
 const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||delayLabel(quoteSourceAlias(row))||
  ['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason','feedStatus','status','state'].some(key=>delayLabel(row?.[key]));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
+// Additional receipts can only restrict the original quote. Store the most
+// restrictive clock/permission, never a supplier object or a new source time.
+const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt'];
+const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|pending|unknown|failed|not-realtime)$/i;
+function quoteConstraints(row,prior){
+ let start=0,end=Infinity,invalid=false,denyNotify=false;
+ const readTime=v=>validObservationTime(v)?v:require('./observed-market-timing').researchInstant(v);
+ const code=row?.code??row?.symbol;
+ for(const part of [row,row?.quality,row?.feed,prior]){
+  if(!part||typeof part!=='object')continue;
+  const nested=part!==row&&part!==prior;
+  if(nested&&(Array.isArray(part)||negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||
+    ['code','symbol'].some(k=>part[k]!=null&&part[k]!==code)||
+    ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==row.quoteAt)||
+    part.tradeDate!=null&&part.tradeDate!==aShareCalendarDate(row.quoteAt)||
+    part.quoteSource!=null&&part.quoteSource!==row.quoteSource||
+    part.canTrade!==undefined&&part.canTrade!==true||part.tradable!==undefined&&part.tradable!==true||
+    ['withdrawn','retracted','revoked','expired','superseded','invalidated','conflict','sourceConflict','quoteSourceConflict',
+     'quoteConflict','suspended','halt','readOnlyBackup','imported'].some(k=>part[k]!==undefined&&part[k]!==false)))invalid=true;
+  if(part.partial!==undefined&&part.partial!==false||
+     ['status','state','evidenceStatus','feedStatus','quoteStatus'].some(k=>typeof part[k]==='string'&&extraQuoteStatus.test(part[k].trim())))invalid=true;
+  if(part.canNotify!==undefined&&part.canNotify!==true)denyNotify=true;
+  for(const key of nested?[...extraQuoteClocks,'receivedAt','observedAt','asOf']:extraQuoteClocks){
+   if(part[key]==null)continue;
+   const at=readTime(part[key]);
+   if(at===null||validObservationTime(row?.quoteAt)&&aShareCalendarDate(at)!==aShareCalendarDate(row.quoteAt))invalid=true;
+   else start=Math.max(start,at);
+  }
+  if(part.firstKnownAt!=null&&part.knownAt!=null&&readTime(part.firstKnownAt)>readTime(part.knownAt))invalid=true;
+  for(const key of ['validUntil','expiresAt']){
+   if(part[key]==null)continue;
+   const at=readTime(part[key]);
+   if(at===null)invalid=true;
+   else end=Math.min(end,at);
+  }
+ }
+ return {...(start?{quoteAvailableAt:start}:{}),...(end!==Infinity?{validUntil:end}:{}),
+  ...(invalid||start>end?{evidenceStatus:'invalidated'}:{}),...(denyNotify?{canNotify:false}:{})};
+}
+function quoteConstraintsBlock(limits,now){
+ return limits.evidenceStatus==='invalidated'||limits.quoteAvailableAt>now||limits.validUntil<now;
+}
 function quoteObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('报价视图时钟无效');
  const quoteAt=Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
@@ -53,7 +95,7 @@ function quoteObservationView(row,now=Date.now()){
  const withdrawn=negativeQuoteDeclaration(row)||['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!=null&&row[k]!==false);
  // Fresh timestamps alone do not make an explicitly non-market price a fresh market observation.
  // Share the existing use-basis gate, without granting permissions or hiding dated historical marks.
- const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&(delayed||withdrawn||!originalQuoteBasis(row));
+ const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&(delayed||withdrawn||!originalQuoteBasis(row)||quoteConstraintsBlock(quoteConstraints(row),now));
  if(conflicting||withdrawn||unsupportedFreshBasis)quoteStatus='unknown';
  const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis&&!delayed?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':delayed?'declared-delayed-quote':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
@@ -218,7 +260,7 @@ function quoteUseEligibility(row,now=Date.now()){
    invalidUse?'invalid-quote-use-flags':!eligible?'observation-only-source':invalidNotify?'invalid-notification-use-flag':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
  view.missingReason=missingReason;
  view.canTrade=eligible&&row?.canTrade===true;
- view.canNotify=eligible&&!invalidNotify&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
+ view.canNotify=eligible&&!invalidNotify&&quoteConstraints(row).canNotify!==false&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
  return view;
 }
 // Preserve the exact source number and its unit. Never infer a unit from the size
@@ -367,7 +409,8 @@ function quoteSnapshotFields(row){
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
-   ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
+   ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{}),
+   ...quoteConstraints(row)};
 }
 // Validate supplier declarations before an adapter discards the original flags.
 // Clock and amount checks remain specific to each authorised use.
@@ -719,4 +762,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

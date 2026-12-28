@@ -247,3 +247,49 @@ test('MD07 inadmissible packets stay isolated and a notification veto is never i
  assert.equal(x.c.S.lastPx.get('600000').canNotify,false);
  assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
 });
+
+test('SYS41 C07 a same-source veto can precede the original in another callback',t=>{
+ for(const patch of [{canTrade:false},{withdrawn:true},{partial:true},{feed:{revoked:true}},{quality:{code:'000001'}},
+   {quality:{status:'conflict'}},{firstKnownAt:now+1},{validUntil:now-1}]){
+  const x=harness(t,{stocks:[]}),row=wire();
+  x.c.ingestPx([{...row,...patch}]);
+  assert.equal(x.c.S.lastPx.size,0);
+  x.c.ingestPx([row]);x.c.S.stocks=[row];
+  assert.equal(x.c.paperAuthorityQuotes()[row.code],undefined,JSON.stringify(patch));
+  assert.equal(x.c.paperPxFresh(row.code),0);
+  assert.equal(x.c.paperPrices().has(row.code),false);
+  x.c.ingestPx([wire({quoteAt:now,receivedAt:now})]);
+  assert.equal(x.c.paperAuthorityQuotes()[row.code].price,10);
+  assert.equal(x.c.paperPxFresh(row.code),10);
+  const other=harness(t,{stocks:[]});
+  other.c.ingestPx([row]);
+  assert.equal(other.c.paperAuthorityQuotes()[row.code].price,10);
+ }
+});
+test('SYS41 SYS23 notification vetoes survive both selection orders without losing a valid paper price',t=>{
+ const {quoteUseEligibility,quoteSnapshotFields}=serverRequire('./src/core/quote-observation-view');
+ for(const patch of [{canNotify:false},{canNotify:'false'},{quality:{canNotify:false}},{feed:{canNotify:false}}]){
+  for(const order of [false,true]){
+   const x=harness(t,{stocks:[]}),row=wire(),denied={...row,...patch};
+   x.c.ingestPx([order?row:denied]);x.c.ingestPx([order?denied:row]);
+   x.c.S.stocks=[row];
+   const q=x.c.paperAuthorityQuotes()[row.code];
+   assert.equal(q.canTrade,true);assert.equal(quoteUseEligibility(q,now).canNotify,false);
+   assert.equal(quoteSnapshotFields(denied).canNotify,false);
+   const {guardFocus}=serverRequire('./src/core/quote-publication-order');
+   assert.equal(guardFocus(x.c.S.lastPx,[row],now,new Map(),[]).length,0);
+   x.c.ingestPx([wire({quoteAt:now,receivedAt:now})]);
+   assert.equal(quoteUseEligibility(x.c.paperAuthorityQuotes()[row.code],now).canNotify,true);
+  }
+ }
+});
+test('SYS23 the earliest explicit expiry remains inclusive at cutoff and expires on the next millisecond',t=>{
+ const {quoteUseEligibility}=serverRequire('./src/core/quote-observation-view');
+ const x=harness(t,{stocks:[]}),row=wire({validUntil:now+2,quality:{expiresAt:now}});
+ x.c.ingestPx([row]);x.c.ingestPx([wire()]);
+ const q=x.c.paperAuthorityQuotes()[row.code];
+ assert.equal(q.validUntil,now);
+ assert.equal(quoteUseEligibility(q,now).canTrade,true);
+ assert.equal(quoteUseEligibility(q,now+1).canTrade,false);
+ assert.equal(quoteUseEligibility(q,now+1).canNotify,false);
+});

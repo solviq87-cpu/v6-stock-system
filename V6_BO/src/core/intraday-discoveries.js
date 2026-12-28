@@ -51,8 +51,16 @@ function signalStreamPayload(rows,scope,now) {
   const isPublic=isPublicDiscovery(row);
   if(scope!==(isPublic?'public':'editor'))continue;
   // The archive survives expiry. Only its live notification expires.
+  // The signal's evidenceStatus describes the *whole archive* (including
+  // news, strategy and learning inputs). A partial archive is only eligible
+  // here when the independently retained original quote still authorizes
+  // notification, and the displayed packet is the very same observation.
+  const raw=row.originalQuote;
+  if(raw&&(['code','price','quoteAt','receivedAt','quoteSource'].some(k=>raw[k]!==row[k])||
+     !quoteUseEligibility(raw,now).canNotify))continue;
+  const observation=raw&&row.evidenceStatus==='partial'?{...row,evidenceStatus:raw.evidenceStatus}:row;
   if(row.qualityEvidence?.canNotify!==true||row.receivedAt>row.ts||
-     !quoteUseEligibility(row,now).canNotify||chinaMarketWindowHint(row.quoteAt).window!==window||
+     !quoteUseEligibility(observation,now).canNotify||chinaMarketWindowHint(row.quoteAt).window!==window||
      ['weekend','pre-market','lunch-break','post-market'].includes(window))continue;
   seen.add(row.signalId);
   const quoteAt=Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=row.ts?row.quoteAt:null;

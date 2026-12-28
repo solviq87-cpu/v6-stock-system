@@ -2,7 +2,7 @@
 const {executionVolume,executionPreClose,executionLimits}=require('./paper-input-provenance');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const {requireConsistentExecutionQuote}=require('./paper-fill-evidence');
-const {QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
+const {quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
 
 // Bounded comparison witnesses only. Never complete an order input with
 // another packet's values, even when both prices and clocks agree.
@@ -53,17 +53,54 @@ function paperEvidenceBlocked(row,limitPctFor){
  try{requireConsistentExecutionQuote(row);return false;}
  catch(error){if(error.reasonCodes?.includes('EXECUTION_QUOTE_CONFLICT'))return true;throw error;}
 }
+// A withdrawal can precede a good-looking retry in a separate callback.
+// Keep no price or payload and never create a tradable cache entry for it.
+// The key contains the exact provider clock, so a new tick is independent.
+const denials=new WeakMap();
+class QuotePriceCache extends Map{
+ clear(){denials.delete(this);super.clear();}
+ clonePriceCache(){
+  const copy=new QuotePriceCache(this);
+  if(denials.has(this))denials.set(copy,new Map(denials.get(this)));
+  return copy;
+ }
+}
+function vetoKey(row){
+ return JSON.stringify([row.code,row.quoteSource,row.quoteAt,row.quoteMode??null,row.mode??null]);
+}
+function deniedTick(cache,row,now){
+ const seen=denials.get(cache);
+ return !!seen&&seen.size>0&&now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&seen.has(vetoKey(row));
+}
+function rememberVeto(cache,row,now){
+ if(!cache||typeof row.quoteSource!=='string'||!row.quoteSource.trim()||row.quoteSource.length>240||
+    [row.mode,row.quoteMode].some(x=>x!=null&&(typeof x!=='string'||x.length>240)))return;
+ let seen=denials.get(cache);
+ if(!seen){seen=new Map();denials.set(cache,seen);}
+ // Entries are inserted in callback order, which may differ from provider time.
+ while(seen.size){
+  const [key,at]=seen.entries().next().value;
+  if(seen.size<32768&&now-at<=QUOTE_NOTIFY_MAX_AGE_MS)break;
+  seen.delete(key);
+ }
+ seen.set(vetoKey(row),now);
+}
 // A same-source withdrawal may arrive with canTrade already disabled. Apply
 // these vetoes after normal selection, so packet order cannot revive a tick.
 // Read-only, synthetic, unrelated or noncausal rows cannot evict good data.
-function withdrawRejected(rejected,now,findPrior,withdraw,limitPctFor){
+function withdrawRejected(rejected,now,findPrior,withdraw,limitPctFor,cache){
  for(const row of rejected){
   if(!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
      !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)continue;
-  const prior=findPrior(row.code);
-  if(!prior||prior.code!==row.code||prior.quoteSource!==row.quoteSource||prior.quoteAt>row.quoteAt||
-     row.tradeDate!=null&&row.tradeDate!==require('./a-share-calendar').aShareCalendarDate(row.quoteAt)||
+  if(row.tradeDate!=null&&row.tradeDate!==require('./a-share-calendar').aShareCalendarDate(row.quoteAt)||
      row.readOnlyBackup||row.imported||nonMarketQuote(row)||conflictingQuoteIdentity(row))continue;
+  const veto=quoteConstraintsBlock(quoteConstraints(row),now);
+  const disabled=row.canTrade!==undefined&&row.canTrade!==true;
+  if(disabled||veto||negativeQuoteDeclaration(row)||row.suspended===true||row.tradable===false||
+     row.halt===true||['withdrawn','revoked','retracted','invalidated','superseded','expired'].some(k=>row[k]===true))
+    rememberVeto(cache,row,now);
+  const prior=findPrior(row.code);
+  if(!prior||prior.code!==row.code||prior.quoteSource!==row.quoteSource||prior.quoteAt>row.quoteAt)continue;
   // Only an explicit correction of this provider tick may veto its live copy.
   // A separate historical or simulated mode is never a comparable correction.
   const delayed=declaredDelayedQuote(row);
@@ -75,7 +112,7 @@ function withdrawRejected(rejected,now,findPrior,withdraw,limitPctFor){
   const conflict=snapshotSourceConflict(row)&&(Number.isFinite(row.volume)&&row.volume>0||
     ['sourceConflict','quoteSourceConflict','quoteConflict','conflict'].some(k=>row[k]===true)||
     row.quoteMissingReason==='conflicting-quote-evidence');
-  if(conflict||delayed||row.tradable===false||['suspended','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row[k]===true)||
+  if(conflict||delayed||row.tradable===false||disabled&&row.quoteAt===prior.quoteAt||veto||['suspended','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row[k]===true)||
      negativeQuoteDeclaration(row)||paperEvidenceBlocked(row,limitPctFor))withdraw(row);
  }
 }
@@ -87,13 +124,16 @@ function select(state,now,eligible,onlyCode,limitPctFor){
   const prior=rows.get(row.code);
   const action=decision(prior,row);
   if(action==='hold')return;
-  if(action==='conflict'||paperEvidenceBlocked(row,limitPctFor)){
+  if(action==='conflict'||deniedTick(state.lastPx,row,now)||paperEvidenceBlocked(row,limitPctFor)){
    rows.set(row.code,{quoteAt:row.quoteAt,conflict:true,invalid:action!=='conflict'});
    return;
   }
   const facts=witness||executionFacts(row,action==='same'?prior.facts:null);
-  if(action==='same'&&(complete(prior.row)||!complete(row)))prior.facts=facts;
-  else rows.set(row.code,{quoteAt:row.quoteAt,price:row.price,row,origin,facts});
+  const limits=quoteConstraints(row,action==='same'?prior.row:null);
+  if(action==='same'&&(complete(prior.row)||!complete(row))){
+   prior.facts=facts;
+   if(Object.keys(limits).length)prior.row={...prior.row,...limits};
+  }else rows.set(row.code,{quoteAt:row.quoteAt,price:row.price,row:Object.keys(limits).length?{...row,...limits}:row,origin,facts});
  }
  const cache=onlyCode?[[onlyCode,state.lastPx?.get(onlyCode)]]:state.lastPx||[];
  for(const [code,tick] of cache){
@@ -132,11 +172,19 @@ function guardFocus(cache,rows,now,rejected,ticks){
    ticks.push({...tick,quoteSource:prior.quoteSource});
  }
  return rows.filter(row=>{
+  if(row&&deniedTick(cache,row,now)){rejected.set(row.code,'invalid');return false;}
   const prior=cache.get(row?.code);
   if(!prior||!Number.isSafeInteger(row.quoteAt))return true;
   const action=cacheAction(prior,row);
   if(action==='hold'){
    if(!rejected.has(row.code))rejected.set(row.code,prior.priceConflict?'conflict':'invalid');
+   return false;
+  }
+  // The focus feed is consumed before ingestPx. A retry must not regain
+  // notification permission at the watch or signal stages in between.
+  if(action==='same'&&prior.wireQuote&&(prior.wireQuote.canNotify===false||
+     quoteConstraintsBlock(quoteConstraints(prior.wireQuote),now))){
+   rejected.set(row.code,'invalid');
    return false;
   }
   if(action!=='conflict'||!quoteUseEligibility(row,now).canNotify)return true;
@@ -147,4 +195,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};
+module.exports={QuotePriceCache,deniedTick,withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

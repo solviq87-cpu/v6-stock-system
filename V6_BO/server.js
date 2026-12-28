@@ -4824,7 +4824,7 @@ function marketSnapshotRuntime() {
       // Stage the synchronous price-cache update so a consumer exception cannot
       // leave a partially published universe carrying a misleading version.
       const previousPx = S.lastPx;
-      if (previousPx instanceof Map) S.lastPx = new Map(previousPx);
+      if (previousPx instanceof Map) S.lastPx = previousPx.clonePriceCache?.() || new Map(previousPx);
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
@@ -19333,7 +19333,8 @@ function collectPaperQuotes(includeGaps){
     const timestamp=row.quoteAt,limit=limitPctOfCode(code,row.name);
     const inputProvenance=require('./src/core/paper-input-provenance').createAutomaticInputProvenance({stock:row,observation:row,stockOrigin:origin,priceOrigin:origin,limitPct:limit});
     quotes[code]={symbol:code,price:Number(row.price),quoteSource:row.quoteSource,provider:row.quoteSource,quoteAt:timestamp,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,mode:row.quoteMode||row.mode||'public-live-unverified',tradeDate:require('./src/core/a-share-calendar').aShareCalendarDate(timestamp),timestamp,volumeUnit:'shares',volume:inputProvenance.volume.value,riskContext:{observedAt:timestamp,marks,requireImportedEvidence:true},
-      upperLimit:inputProvenance.limits.upperLimit,lowerLimit:inputProvenance.limits.lowerLimit,suspended:row.suspended===true,tradable:row.tradable!==false,canTrade:row.canTrade===true,inputProvenance};
+      upperLimit:inputProvenance.limits.upperLimit,lowerLimit:inputProvenance.limits.lowerLimit,suspended:row.suspended===true,tradable:row.tradable!==false,canTrade:row.canTrade===true,
+      ...require('./src/core/quote-observation-view').quoteConstraints(row),inputProvenance};
   }
   return quotes;
 }
@@ -19855,7 +19856,7 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
-  const {cacheAction,quarantine,executionFacts,redundantRetry,paperEvidenceBlocked,withdrawRejected}=require('./src/core/quote-publication-order');
+  const {cacheAction,quarantine,executionFacts,redundantRetry,paperEvidenceBlocked,withdrawRejected,deniedTick,QuotePriceCache}=require('./src/core/quote-publication-order');
   const rejected=[];
   const rateFor=typeof limitPctOfCode==='function'?limitPctOfCode:null;
   for (const s of rows) {
@@ -19867,6 +19868,7 @@ function ingestPx(rows) {
     if (typeof s.quoteSource !== 'string' || !s.quoteSource.trim() || !Number.isSafeInteger(s.quoteAt) || s.quoteAt <= 0 || s.quoteAt > t || t - s.quoteAt > 15000) continue;
     // Parallel providers can return out of order; receipt order must not roll back provider time.
     const previous = S.lastPx.get(s.code);
+    if(deniedTick(S.lastPx,s,t))continue;
     const action=cacheAction(previous,s);
     if(action==='hold')continue;
     if(action==='conflict'){
@@ -19879,12 +19881,19 @@ function ingestPx(rows) {
       'currentPrice','currentQuoteAt','sourceAt','atUpperLimit','atLowerLimit','complete','upperLimit','lowerLimit','limitUpPrice','limitDownPrice',
       'adjust','adjustment','priceAdjustment','code','name','price','priceBasis','volume','volumeUnit','sharesPerLot','volumeShares','volumeUnitConflict','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
       const value=s[key];if(value===undefined)continue;
+      if(key==='canNotify'){wireQuote.canNotify=value===true;continue;}
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
+    const limits=require('./src/core/quote-observation-view').quoteConstraints(s,action==='same'?previous.wireQuote:null);
+    Object.assign(wireQuote,limits);
     if(action==='same'&&previous.wireQuote){
       if(paperEvidenceBlocked(previous.wireQuote,rateFor))continue;
-      if(bounded&&redundantRetry(previous.wireQuote,s)&&!paperEvidenceBlocked(s,rateFor))continue;
+      if(bounded&&redundantRetry(previous.wireQuote,s)&&!paperEvidenceBlocked(s,rateFor)){
+        if(Object.keys(limits).some(k=>limits[k]!==previous.wireQuote[k]))
+          S.lastPx.set(s.code,{...previous,wireQuote:{...previous.wireQuote,...limits},canNotify:limits.canNotify!==false&&previous.canNotify!==false});
+        continue;
+      }
     }
     // C03 display only. Keep the optional figures of this exact receipt
     // outside the execution wire and its completeness/eligibility checks.
@@ -19896,17 +19905,19 @@ function ingestPx(rows) {
     S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,display:Object.freeze(display),
       executionFacts:executionFacts(s,action==='same'?previous.executionFacts:null),wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,
-      mode:typeof (s.quoteMode||s.mode)==='string'?(s.quoteMode||s.mode):null,canNotify:s.canNotify!==false,
+      mode:typeof (s.quoteMode||s.mode)==='string'?(s.quoteMode||s.mode):null,canNotify:wireQuote.canNotify!==false,
       simulated:s.simulated===true,readOnlyBackup:s.readOnlyBackup===true,imported:s.imported===true,
       fixture:s.fixture===true,mock:s.mock===true,synthetic:s.synthetic===true,tradable:s.tradable,suspended:s.suspended });
   }
-  withdrawRejected(rejected,t,code=>S.lastPx.get(code)?.wireQuote,row=>quarantine(S.lastPx,S.lastPx.get(row.code),row,t),rateFor);
+  // Carry source denials across staged publications, and discard them with an explicit cache clear.
+  if(rejected.length&&!(S.lastPx instanceof QuotePriceCache))S.lastPx=new QuotePriceCache(S.lastPx);
+  withdrawRejected(rejected,t,code=>S.lastPx.get(code)?.wireQuote,row=>quarantine(S.lastPx,S.lastPx.get(row.code),row,t),rateFor,S.lastPx);
 }
 function paperPrices() {
   const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
   const contract = require('./src/core/quote-observation-view');
   const basis = require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis;
-  const {executionFacts,contradicts}=require('./src/core/quote-publication-order');
+  const {executionFacts,contradicts,deniedTick}=require('./src/core/quote-publication-order');
   const conflicts=new Map(),facts=new Map();
   for(const [code,tick] of S.lastPx||[])if(tick?.priceConflict)conflicts.set(code,tick.quoteAt);
   const add = (row, origin, witness) => {
@@ -19917,6 +19928,8 @@ function paperPrices() {
     // Existing raw read-only backups may remain labelled valuation marks;
     // this exception never changes their original execution permissions.
     const valuationSource = row.readOnlyBackup === true ? {...row, readOnlyBackup:false} : row;
+    if(!reason&&(contract.quoteConstraintsBlock(contract.quoteConstraints(valuationSource),t)||deniedTick(S.lastPx,row,t)))
+      reason='invalid-original-observation-time';
     if (!reason && !contract.quoteSourceIsLiveObservation(valuationSource)) reason = 'invalid-or-observation-only-source';
     if (!reason && (row.quoteAt != null && (!Number.isSafeInteger(row.quoteAt) || row.quoteAt <= 0 || row.quoteAt > t) ||
         row.receivedAt != null && (!Number.isSafeInteger(row.receivedAt) || row.receivedAt <= 0 || row.receivedAt > t || row.receivedAt < row.quoteAt) ||
