@@ -146,10 +146,19 @@ test('L01 quant cache cannot return a different stock publication as the current
  const cache={rosterVersion:roster.sha256,day:'20261109',live:true,baseResearch:false,validUntil:now+1000,ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
  const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,require:require('node:module').createRequire(path.resolve(__dirname,'../server.js')),
   marketDisplaySession:()=>({trading:true,day:'20261109'}),_quantPicksCache:cache,exchangeRoster:{forDay(day){assert.equal(day,'2026-11-09');return roster;}}});
+ // A generation without a captured input witness is not a reusable
+ // publication. Install the actual producer's witness, never a true stub.
+ const unbound=await scan({max:1,cacheOnly:true});
+ assert.equal(unbound.status,'computing');assert.equal(unbound.items.length,0);
+ cache.inputsCurrent=require('../src/core/quote-batch-watch').watchQuoteBatch(previous);
  assert.equal((await scan({max:1})).items[0].price,10);
  cache.busy=true;roster.sha256='d'.repeat(64);
  const replaced=await scan({max:1});assert.equal(replaced.status,'computing');assert.equal(replaced.items.length,0);
  roster.sha256=cache.rosterVersion;
+ assert.equal((await scan({max:1})).items[0].price,10);
+ previous[0].quality={revoked:true};
+ const mutated=await scan({max:1});assert.equal(mutated.status,'computing');assert.equal(mutated.items.length,0);
+ delete previous[0].quality;
  assert.equal((await scan({max:1})).items[0].price,10);
  S.stocks=[{code:'000001',price:11}];S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);cache.busy=true;
  const stale=await scan({max:1});assert.equal(stale.status,'computing');assert.equal(stale.items.length,0);
