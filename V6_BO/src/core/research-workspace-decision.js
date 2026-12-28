@@ -122,6 +122,111 @@ function strategyVersions(){
  const files={fourteen:['../../myrules.js','../../analysis.js'],bazi:['../../bazi.js','../../analysis.js'],gpt:['multi-strategy-engine.js','strategy-engine.js','market-regime.js','../../strategies/a-share-strategy-pack.json'],python:['python-three-round-evidence.js']};
  return Object.fromEntries(Object.entries(files).map(([id,names])=>[id,id+'/'+digest(names.map(f=>fs.readFileSync(path.join(__dirname,f),'utf8'))).slice(0,16)]));
 }
+// Retain the exact experimental rule edition that ran. A list of conditions
+// alone cannot establish activation, a zero-hit run or the parameter version.
+// The current catalog is consulted only during a new observation.
+function ruleDeclarationOK(value,symbol,at){
+ return value&&[value,value.feed,value.quality,value.feed?.quality,value.sourceReceipt].filter(x=>x!=null).every(x=>
+  !declaredObservationProblem(x,{symbol},at)&&!marketEvidenceAdverse(x,{historical:true})&&x.partial!==true&&
+  !['capturedAt','revisedAt'].some(k=>x[k]!=null&&!known(x[k],at)));
+}
+function originalRuleInput(r,symbol,at,observationHash){
+ if(!r||r.schemaVersion!==1||r.code!==symbol||r.asOf!==at||!hash(observationHash)||
+    r.pipeline?.observationHash!==observationHash||r.pipeline.mode!=='existing-observation-pipeline'||
+    !hash(r.inputHash)||!hash(r.configHash)||!Object.keys(FLAGS).every(k=>r[k]===FLAGS[k])||
+    !ruleDeclarationOK(r,symbol,at)||!ruleDeclarationOK(r.pipeline,symbol,at)||
+    !Array.isArray(r.evaluations)||r.evaluations.length!==36)return false;
+ const ruleEngine=require('../strategy/research36'),catalog=ruleEngine.getCatalog();
+ if(catalog.version!==r.catalogVersion||catalog.strategies.length!==36)return false;
+ const settings=[];
+ for(const [i,row] of r.evaluations.entries()){
+  const original=catalog.strategies[i];
+  if(!ruleDeclarationOK(row,symbol,at)||row.productionEnabled!==false||row.canTrade!==false||
+    !['id','version','family','name','invalidation'].every(k=>row[k]===original[k])||
+    !finite(row.weight)||row.weight<0||row.weight>100||!Array.isArray(row.checks)||row.checks.length!==original.rules.length)return false;
+  const rules=[];
+  for(const [j,c] of row.checks.entries()){
+   const rule=original.rules[j];
+   if(!ruleDeclarationOK(c,symbol,at)||!['field','op','unit'].every(k=>c[k]===rule[k]))return false;
+   const thresholdOK=rule.type==='boolean'?typeof c.threshold==='boolean':rule.op==='between'?
+    Array.isArray(c.threshold)&&c.threshold.length===2&&c.threshold.every(finite)&&c.threshold[0]<=c.threshold[1]:finite(c.threshold);
+   if(!thresholdOK)return false;
+   const originalRule={...rule,value:c.threshold};rules.push(originalRule);
+   if(c.missing){if(c.value!==null||c.pass!==null)return false;continue;}
+   const p=c.evidence;
+   if(!ruleDeclarationOK(p,symbol,at)||evidenceProblem(p,symbol,at)||
+      ruleEngine.proofProblem({...p,value:c.value},originalRule,symbol,at)||
+      c.pass!==ruleEngine.accepts(c.value,originalRule))return false;
+  }
+  // A zero weight disables a rule irrespective of its configured switch.
+  const configured={...original,enabled:row.status!=='disabled',weight:row.weight,rules};
+  if(row.weight===0&&row.status==='disabled'&&digest(configured)!==row.configHash)configured.enabled=true;
+  if(digest(configured)!==row.configHash)return false;
+  settings.push(configured);
+ }
+ return digest(settings)===r.configHash;
+}
+function sealRuleObservation(source,{tradeDate,provider,priceBasis,conditions}){
+ const rows=conditions.filter(c=>c.system==='research36'),byId=new Map(rows.map(c=>[c.id,c]));
+ const evaluations=source.evaluations.map(row=>{
+  const conditionIds=row.checks.map(c=>row.id+':'+c.field);
+  return {id:row.id,name:row.name,family:row.family,version:row.version,configHash:row.configHash,
+   weight:row.weight,status:row.status,score:row.score,productionEnabled:false,canTrade:false,
+   conditionIds,evidenceIds:conditionIds.map(id=>byId.get(id).evidenceIds[0])};
+ });
+ const body={schemaVersion:1,scope:'sealed-rule-observation',...FLAGS,code:source.code,provider,priceBasis,tradeDate,asOf:source.asOf,
+  observationHash:source.pipeline.observationHash,catalogVersion:source.catalogVersion,inputHash:source.inputHash,
+  configHash:source.configHash,conditionsHash:digest(rows),matched:source.matched,evaluations};
+ return {...body,receiptHash:digest(body)};
+}
+// Verify only the sealed edition against its own conditions and field receipts.
+// Never call today's catalog or regenerate a historical strategy.
+function verifiedRuleObservation(run){
+ const r=run?.research36;
+ if(!r||r.schemaVersion!==1||r.scope!=='sealed-rule-observation'||r.code!==run.symbol||r.asOf!==run.asOf||
+    r.provider!==run.provider||r.priceBasis!==run.priceBasis||r.priceBasis!=='unadjusted'||
+    !time(r.asOf)||r.asOf>Date.now()||r.tradeDate!==run.tradeDate||!dayValid(r.tradeDate)||
+    run.recordedAt!=null&&(!known(run.recordedAt,Date.now())||run.recordedAt<r.asOf)||
+    r.observationHash!==run.observationHash||![r.inputHash,r.configHash,r.observationHash,r.receiptHash,r.conditionsHash].every(hash)||
+    !Object.keys(FLAGS).every(k=>run[k]===FLAGS[k]&&r[k]===FLAGS[k])||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
+    !Array.isArray(run.conditions)||!Array.isArray(run.evidence))return null;
+ try{
+  const {recordedAt,...owner}=run;
+  if(!ruleDeclarationOK(owner,r.code,r.asOf))return null;
+  const {receiptHash,...body}=r,rows=run.conditions.filter(c=>c.system==='research36');
+  if(digest(body)!==receiptHash||digest(rows)!==r.conditionsHash)return null;
+  const conditions=new Map(rows.map(c=>[c.id,c])),nodes=new Map(run.evidence.map(n=>[n.id,n])),seen=new Set();
+  if(nodes.size!==run.evidence.length||conditions.size!==rows.length)return null;
+  let matched=0;
+  for(const rule of r.evaluations){
+   if(!rule.id||seen.has(rule.id)||!rule.version||!hash(rule.configHash)||rule.canTrade!==false||rule.productionEnabled!==false||
+      !Array.isArray(rule.conditionIds)||!rule.conditionIds.length||rule.conditionIds.length!==rule.evidenceIds?.length)return null;
+   seen.add(rule.id);
+   let unknown=0,passed=0;
+   for(const [i,id] of rule.conditionIds.entries()){
+    const c=conditions.get(id),node=nodes.get(rule.evidenceIds[i]);
+    if(!c||!node||c.ruleId!==rule.id||c.version!==rule.version||id!==rule.id+':'+c.field||c.evidenceIds.length!==1||
+       c.evidenceIds[0]!==node.id||node.symbol!==r.code||node.field!==c.field||node.value!==c.value)return null;
+    conditions.delete(id);
+    const {id:ref,...proof}=node;if(digest(proof)!==ref)return null;
+    if(c.status==='unknown'){
+     if(c.value!==null||node.status!=='unknown')return null;
+     unknown++;
+    }else{
+     if(!['pass','fail'].includes(c.status)||node.status!=='observed-unverified'||!node.source||!node.evidenceRef||
+        ![node.periodEnd,node.availableAt,node.receivedAt].every(t=>known(t,r.asOf))||
+        node.periodEnd>node.availableAt||node.availableAt>node.receivedAt)return null;
+     if(c.status==='pass')passed++;
+    }
+   }
+   const count=rule.conditionIds.length;
+   if(rule.score!==(unknown?null:Math.round(passed/count*100))||
+      rule.status!=='disabled'&&(rule.weight===0||rule.status!==(unknown?'insufficient_data':passed===count?'research_candidate':'not_matched')))return null;
+   if(rule.status==='research_candidate')matched++;
+  }
+  return !conditions.size&&matched===r.matched?r:null;
+ }catch{return null;}
+}
 function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvidence,benchmarkEvidence,marketLinkageEvidence}={},{publicHistory=false,includePatternReadout=false}={}){
  const r=result||{},stock=r.stock,at=r.asOf,bundle=r.evidenceBundle;
  if(!stock||!/^\d{6}$/.test(stock.symbol)||!time(at)||!known(stock.observedAt,at)||
@@ -232,13 +337,17 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  array(systems.python.rules).forEach(x=>addRule('python',x));
  if(!systems.python.available)addRule('python',{id:'native-three-rounds',label:'原生三轮结果',status:'unknown',reason:systems.python.reason});
  const research36=r.research36;
- const research36Visible=research36?.code===stock.symbol&&(!own(research36,'asOf')||known(research36.asOf,at));
+ const fullRules=research36?.schemaVersion!==undefined||research36?.catalogVersion!==undefined;
+ const research36Visible=fullRules?originalRuleInput(research36,stock.symbol,at,r.observation?.observationHash):
+  research36?.code===stock.symbol&&(!own(research36,'asOf')||known(research36.asOf,at));
  for(const rule of array(research36Visible?research36.evaluations:[]))for(const c of array(rule.checks)){
-  const id=add(c.field,c.value,c.evidence||{},c.missing||c.pass!==true&&c.pass!==false?'unknown':undefined);
+  const id=add(c.field,c.value,c.evidence||{},c.missing||c.pass!==true&&c.pass!==false||
+   c.evidence&&!ruleDeclarationOK(c.evidence,stock.symbol,at)?'unknown':undefined);
   const admitted=nodes.find(n=>n.id===id),missing=c.missing||admitted.missingReason;
   rules.push({id:rule.id+':'+c.field,system:'research36',name:rule.name,field:c.field,value:missing?null:admitted.value,
    op:c.op||null,threshold:c.threshold??null,status:missing||c.pass!==true&&c.pass!==false?'unknown':c.pass?'pass':'fail',
-   coverageOnly:false,evidenceIds:[id],reason:missing||null,invalidation:rule.invalidation||null,version:typeof r.research36?.version==='string'?r.research36.version:digest(r.research36?.version||'research36')});
+   coverageOnly:false,evidenceIds:[id],reason:missing||null,invalidation:rule.invalidation||null,
+   ...(fullRules?{ruleId:rule.id,version:rule.version,unit:c.unit}:{version:typeof research36.version==='string'?research36.version:digest(research36.version||'research36')})});
  }
  const conditionGroups=['fourteen','bazi','gpt','python'].map(id=>{
   const rows=rules.filter(x=>x.system===id),missing=rows.filter(x=>x.status==='unknown');
@@ -281,7 +390,7 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   meaning:'同日上证涨跌方向分组，不是市场环境认证、行情因果或生产市场择时'};
  const regimeEvidence={...regimeEvidenceBody,evidenceHash:digest(regimeEvidenceBody)};
  const decisionAssessment=assessResearchAlignment(conditionGroups,{linked:linked&&known(bundle.recordedAt,at)&&sourceRefs.length>0,marketRegime:regime});
- return {schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
+ const run={schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
   priceBasis:stock.priceBasis,observationHash:r.observation?.observationHash||null,bundleHash,sourceRefs,
   inputCoverage:{providedBars:stock.bars.length,admittedClosedBars:bars.length,excludedBars:stock.bars.length-bars.length},
   ...(includePatternReadout===true?{patternReadout:{schemaVersion:1,scope:'original-workspace-native-pattern-readout',symbol:stock.symbol,provider:stock.provider,tradeDate:last.date,asOf:at,priceBasis:stock.priceBasis,patternEvidence:systems.fourteen.patternEvidence??null,technicalPatternEvidence:systems.fourteen.technicalPatternEvidence??null,verifiedLive:false,canTrade:false,rankingModified:false}}:{}),
@@ -294,6 +403,11 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   originalResearch:r.decisionReview||null,sourceStatus:r.history?.status||'unknown',statusEvidence:statusRows.length,
   diagnostics:array(r.decisionReview?.diagnostics),
   limitations:['四体系条件独立，不相加为买卖票数','八字维度pass仅表示评分证据存在','研究观察不认证供应商真实性或可成交性']};
+ if(fullRules){
+  if(research36Visible)run.research36=sealRuleObservation(research36,run);
+  if(!verifiedRuleObservation(run)){delete run.research36;run.ruleObservationIssue='original-evidence-inconsistent';}
+ }
+ return run;
 }
 // Compare semantic fields, not node IDs that also hash capture time and bundle.
 function evidenceMeaning(nodes,row){
@@ -349,4 +463,4 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
  return require('./screening-research-context').attachScreenResearchContexts(
   {asOf,provenance,...require('../strategy/strategy-run').screeningBinding(result),inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
-module.exports={declaredObservationProblem,workspacePriceReceipt,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
+module.exports={declaredObservationProblem,workspacePriceReceipt,verifiedRuleObservation,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
