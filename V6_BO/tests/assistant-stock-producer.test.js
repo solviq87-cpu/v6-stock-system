@@ -244,3 +244,48 @@ test('the original source check follows a stock callback that changes final disp
   f.push(options);dispatching=true;await f.dispatch();none(f);
   assert.equal(f.quota.total,0);assert.deepEqual(f.releases,['original-stock','original-module']);
 });
+
+// SYS06. The queue can outlive the price cache snapshot used at preparation.
+test('a same-feed withdrawal survives a retry, a staged clone and both mode spellings without consuming another use',async()=>{
+ for(const warm of [false,true])for(const correction of [
+  {canNotify:false},{feed:{quality:{canNotify:false}}},{sourceReceipt:{canNotify:false}},
+  {revoked:true},{sourceReceipt:{quality:{withdrawn:true}}},{canTrade:false},{partial:true}
+ ]){
+  const f=fixture(),row=f.row({quoteSource:'tencent',canTrade:true,preClose:10});
+  vm.runInContext(fn('ingestPx'),f.c);
+  if(warm)f.c.ingestPx([row]);
+  assert.ok(f.push(f.options('current',{},[row])));
+  f.now+=3;
+  const {mode,...same}=row;
+  f.c.ingestPx([{...same,quoteMode:mode,...correction,receivedAt:f.now}]);
+  const copy=f.S.lastPx.clonePriceCache();
+  f.S.lastPx.clear();
+  f.S.lastPx=copy;
+  f.c.ingestPx([{...row,receivedAt:f.now}]);
+  const contract=realRequire('./src/core/quote-observation-view');
+  if(contract.quoteUseEligibility({...row,...correction},f.now).canTrade)
+   assert.ok(contract.quoteUseEligibility(copy.get(row.code).wireQuote,f.now).canTrade);
+  await f.dispatch();early(f);
+  f.now+=10;
+  const next={...row,quoteAt:f.now-1,receivedAt:f.now,ts:f.now,signalId:'b'.repeat(64)};
+  f.c.ingestPx([next]);
+  assert.ok(f.push(f.options('current',{},[next])));
+  await f.dispatch();
+  assert.equal(f.sent.length,1);
+  assert.equal(f.quota.total,1);
+ }
+});
+
+test('a shorter same-tick expiry is retained at dispatch, without borrowing a newer quote or another provider',async()=>{
+ for(const delta of [0,1])for(const source of ['tencent','eastmoney']){
+  const f=fixture(),row=f.row({quoteSource:'tencent',canTrade:true,preClose:10});
+  vm.runInContext(fn('ingestPx'),f.c);
+  assert.ok(f.push(f.options('current',{},[row])));
+  f.c.ingestPx([{...row,quoteSource:source,feed:{quality:{validUntil:f.now+10}}}]);
+  f.now+=10+delta;
+  f.c.ingestPx([{...row,quoteAt:f.now-1,receivedAt:f.now}]);
+  await f.dispatch();
+  if(delta===1&&source==='tencent')early(f);
+  else assert.equal(f.sent.length,1);
+ }
+});

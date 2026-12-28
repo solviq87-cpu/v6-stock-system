@@ -309,6 +309,9 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   if ((options.modDay==='bigmoney'||rows.some(row=>row?.fundsProof))&&
       !rows.every(row=>require('./src/core/candidate-fund-evidence').currentBigMoneyProof(row,now)))
     return {ok:false,text:'',kind:'expired-or-mismatched-order-size-evidence',canRecommend:false};
+  if(!options.forceHistoricalObservation&&typeof S!=='undefined'&&S.lastPx&&rows.some(row=>
+     require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,now)))
+    return {ok:false,text:'',kind:'original-quote-withdrawn',canRecommend:false};
   const current = rows.map(row => reviewRecommendation(row, 'intraday-recommendation', now));
   // A second quote can only invalidate frozen current-price wording. It cannot
   // supply missing evidence or renew the original candidate's quote clock.
@@ -13209,15 +13212,24 @@ const _fsPrivateQueue = FSQ.createQueue(
     const current=feishuChannel('private');
     if (!current.id || job.id !== current.id || job.secret !== current.secret || job.channelRevision !== current.revision)
       return cb(false, '私密通道配置已变更，排队消息未发送');
-    if (job.options.recommendationRows && !job.options.forceHistoricalObservation) {
-      const checked = prepareRecommendationDelivery(job.text, job.options);
-      if (!checked.canRecommend) return cb(false, checked.reason==='CURRENT_PRICE_CHANGED'
-        ? '排队期间价格已变化，等待重新核实，未发送' : '排队期间推荐证据失效，未发送');
-    }
     const currentAuthority=feishuProbeAuthority();
     if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
       currentAuthority.revision!==job.authority.revision)
       return cb(false,'发送权限或配置版本已变化，排队消息未发送');
+    if (job.options.recommendationRows && !job.options.forceHistoricalObservation) {
+      const checkedAt=Date.now();
+      const checked = prepareRecommendationDelivery(job.text, job.options,checkedAt);
+      if (!checked.canRecommend) return cb(false, checked.reason==='CURRENT_PRICE_CHANGED'
+        ? '排队期间价格已变化，等待重新核实，未发送' : '排队期间推荐证据失效，未发送');
+      // Subscription, channel and news checks can consume the last ms of
+      // freshness. Do not restart the clock from a later delivery attempt.
+      const at=Date.now();
+      if(at<checkedAt||at>checkedAt&&job.options.recommendationRows.some(row=>
+         (row.validUntil!=null&&row.validUntil<=at)||(row.expiresAt!=null&&row.expiresAt<=at)||
+         !require('./src/core/quote-observation-view').quoteUseEligibility(row,at).canNotify||
+         require('./src/core/quote-publication-order').notificationDenied(S.lastPx,row,at)))
+        return cb(false,'排队期间推荐证据失效，未发送');
+    }
     if(!job.archiveAdmission?.transportStarting())return cb(false,'通知档案不可用，该条未发送');
     const attempt=job.deliveryAudit?.attempt();
     let pending;
@@ -20158,12 +20170,16 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
-  const {cacheAction,quarantine,executionFacts,redundantRetry,paperEvidenceBlocked,withdrawRejected,deniedTick,QuotePriceCache}=require('./src/core/quote-publication-order');
+  const {cacheAction,quarantine,executionFacts,redundantRetry,paperEvidenceBlocked,withdrawRejected,deniedTick,retainNoticeLimit,QuotePriceCache}=require('./src/core/quote-publication-order');
   const rejected=[];
   const rateFor=typeof limitPctOfCode==='function'?limitPctOfCode:null;
   for (const s of rows) {
     // 全 A 列表只有接收时刻的行仍可展示，但不能进入模拟盘成交价缓存。
     if (!s || typeof s.code!=='string' || !/^\d{6}$/.test(s.code)) continue;
+    // Also observe notification-only corrections that do not grant permission
+    // for paper fills and so will not necessarily create a wireQuote.
+    const restrictions=require('./src/core/quote-observation-view').quoteConstraints(s);
+    S.lastPx=retainNoticeLimit(S.lastPx,s,restrictions,t);
     // Apply the same original-row use contract before writing any account cache.
     // Read-only/unknown/foreign-day rows cannot become marks that look executable.
     if (s.canTrade!==true || !require('./src/core/quote-observation-view').quoteUseEligibility(s, t).canTrade) { rejected.push(s); continue; }
@@ -20187,7 +20203,7 @@ function ingestPx(rows) {
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
-    const limits=require('./src/core/quote-observation-view').quoteConstraints(s,action==='same'?previous.wireQuote:null);
+    const limits=action==='same'?require('./src/core/quote-observation-view').quoteConstraints(s,previous.wireQuote):restrictions;
     Object.assign(wireQuote,limits);
     if(action==='same'&&previous.wireQuote){
       if(paperEvidenceBlocked(previous.wireQuote,rateFor))continue;

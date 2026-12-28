@@ -59,11 +59,15 @@ function paperEvidenceBlocked(row,limitPctFor){
 // earlier ticks from that stream. Ambiguous receipts deny only the exact
 // tick. A strictly newer quote is always evaluated independently.
 const denials=new WeakMap();
+// A notification-only withdrawal cannot make an executable quote disappear.
+// Keep this bounded, per-cache evidence separate from trading restrictions.
+const noticeLimits=new WeakMap();
 class QuotePriceCache extends Map{
- clear(){denials.delete(this);super.clear();}
+ clear(){denials.delete(this);noticeLimits.delete(this);super.clear();}
  clonePriceCache(){
   const copy=new QuotePriceCache(this);
   if(denials.has(this))denials.set(copy,new Map(denials.get(this)));
+  if(noticeLimits.has(this))noticeLimits.set(copy,new Map(noticeLimits.get(this)));
   return copy;
  }
 }
@@ -89,6 +93,46 @@ function deniedTick(cache,row,now){
  const seen=denials.get(cache);
  return !!seen&&seen.size>0&&now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&
    (seen.has(vetoKey(row))||seen.get(vetoKey(row,true))?.through>=row.quoteAt);
+}
+function noticeKey(row){
+ const mode=row.quoteMode??row.mode;
+ return JSON.stringify([row.code,row.quoteSource,row.quoteAt,mode,row.mode!=null&&row.mode!==mode?row.mode:null]);
+}
+// A later receipt may shorten, but never extend, this provider tick's deadline.
+// Canonicalise the two mode spellings like quoteSnapshotFields. Never index
+// other symbols, historical copies or noncausal receipts under a live tick.
+function retainNoticeLimit(cache,row,limits,now){
+ if(limits.canNotify!==false&&limits.validUntil==null)return cache;
+ if(!cache||typeof row.quoteSource!=='string'||!row.quoteSource.trim()||row.quoteSource.length>240||
+    [row.mode,row.quoteMode].some(x=>x!=null&&(typeof x!=='string'||x.length>240))||
+    !Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+    !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now||
+    row.tradeDate!=null&&row.tradeDate!==require('./a-share-calendar').aShareCalendarDate(row.quoteAt)||
+    row.readOnlyBackup||row.imported||nonMarketQuote(row)||declaredDelayedQuote(row)||conflictingQuoteIdentity(row))return cache;
+ if(!(cache instanceof QuotePriceCache))cache=new QuotePriceCache(cache);
+ let seen=noticeLimits.get(cache);
+ if(!seen){seen=new Map();noticeLimits.set(cache,seen);}
+ const key=noticeKey(row),old=seen.get(key)?.until??Infinity;
+ const until=limits.canNotify===false?0:Math.min(old,limits.validUntil);
+ seen.delete(key);
+ while(seen.size){
+  const [oldest,entry]=seen.entries().next().value;
+  if(seen.size<32768&&now-entry.at<=QUOTE_NOTIFY_MAX_AGE_MS)break;
+  seen.delete(oldest);
+ }
+ seen.set(key,{at:now,until});
+ return cache;
+}
+function notificationDenied(cache,row,now){
+ if(!cache||!row||!Number.isSafeInteger(row.quoteAt)||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return false;
+ if(noticeLimits.get(cache)?.get(noticeKey(row))?.until<now||deniedTick(cache,row,now))return true;
+ // Review snapshots may retain just quoteMode, or both aliases. Inspect
+ // the equivalent original keys without relaxing the shared cache gate.
+ const mode=row.quoteMode??row.mode;
+ if(!denials.has(cache)||!mode||row.mode!=null&&row.mode!==mode)return false;
+ const base={code:row.code,quoteSource:row.quoteSource,quoteAt:row.quoteAt};
+ return deniedTick(cache,{...base,quoteMode:mode},now)||deniedTick(cache,{...base,mode},now)||
+   deniedTick(cache,{...base,quoteMode:mode,mode},now);
 }
 function rememberVeto(cache,row,now){
  if(!cache||typeof row.quoteSource!=='string'||!row.quoteSource.trim()||row.quoteSource.length>240||
@@ -216,4 +260,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={QuotePriceCache,deniedTick,withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};
+module.exports={QuotePriceCache,deniedTick,retainNoticeLimit,notificationDenied,withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

@@ -52,3 +52,26 @@ for(const [kind,group] of [['similar','single'],['bigmoney','normal'],['bigmoney
   }
  });
 }
+
+for(const kind of ['pre','buzhang']){
+ test(kind+' releases only this unqueued batch and preserves the prior per-stock marks on a failed learning write',async()=>{
+  for(const failAt of [1,2]){
+   const h=fixture({kind,rows:2}),released=[];
+   let writes=0,used=0;
+   Object.assign(h.c,{
+    logSignal(){if(++writes===failAt)throw Error('learning store unavailable');},
+    govTake(code,type){return {ok:true,undo:{code,type}};},
+    govReleaseAll(list){released.push(...list.map(u=>u.code));},
+    modDayTake(){used++;return true;},
+    modDayRelease(){used--;return true;}
+   });
+   await h.run();
+   assert.equal(writes,failAt);assert.equal(h.deliveries.length,0);assert.equal(used,0);
+   assert.deepEqual(released,h.items.slice(0,failAt).map(r=>r.code));
+   assert.deepEqual([...h.map().values()],[prior,prior]);
+   if(kind==='buzhang')assert.equal(h.c.S.bzLastPush,prior);
+   await h.run();assert.equal(h.deliveries.length,1);assert.equal(used,1);
+   assert.deepEqual([...h.map().values()],[now,now]);
+  }
+ });
+}
