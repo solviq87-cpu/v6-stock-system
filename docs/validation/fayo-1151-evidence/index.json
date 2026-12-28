@@ -1458,6 +1458,59 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/notice-cross/paired.sh",
         "cd V6_BO && unshare -rn bash ../docs/validation/fayo-1151-evidence/notice-cross/integrate.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L22",
+          "修复提交": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "验证对象": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "实测": "持仓关联监管函缺发布时间，归档再丢失时原程序可能从新闻待核实变为加仓。原日志仍是唯一事实源。记录已核前缀序号和哈希，缺页、截断、替换时保留不确定；本机标记缺失时由完整原档补回。主树分别实测热读、强算、空拉、重启空拉 4 个错误放行均消失，补写 9 步和两轮 488、140 个关联用例通过（有交叉）。价格止损独立保留，未恢复已撤稿内容。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/red.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/green.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/marker.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news1.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news2.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-accepted.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-rejected.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/sync.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-news.py"
+          ],
+          "仍缺条件": "首次写入本机末端记录失败后原日志也全部丢失，重启空拉仍可能允许加仓。缺源头文件时需从同机可信备份恢复并核对版本。未证现场供应商送达。",
+          "适用范围": "原本地服务、原账户、实际子进程重启与同步导入，合成新闻，外发计数为零。交叉原始 60 步，初补丁 62 步，补写前后另各 9 步，保留双重丢失反例。CLI 或外部追加后的独立留存仍按新闻运维手册办理。",
+          "复核": [
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-news.py",
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; d=../docs/validation/fayo-1151-evidence/news-recovery; node \"$d/news.cjs\"; node \"$d/news-cold.cjs\"; node \"$d/news-marker.cjs\"'"
+          ]
+        }
       ]
     },
     "C20": {
@@ -3405,7 +3458,10 @@
             "docs/validation/fayo-1151-evidence/sector/regression.tap.gz",
             "docs/validation/fayo-1151-evidence/sector/strength.log.gz",
             "docs/validation/fayo-1151-evidence/scheduler-cross/run.sh",
-            "docs/validation/fayo-1151-evidence/scheduler-cross/count.cjs"
+            "docs/validation/fayo-1151-evidence/scheduler-cross/count.cjs",
+            "docs/validation/fayo-1151-evidence/sector/verify-sector.py",
+            "docs/validation/fayo-1151-evidence/sector/sector-red.jsonl",
+            "docs/validation/fayo-1151-evidence/sector/sector-extra-red.jsonl"
           ],
           "仍缺条件": "真实停复牌、退市及历史变迁按原条件另核。",
           "适用范围": "隔离原服务、受控市场输入、未发送。即时信号沿用 15 秒门，不改变全市场扫描与原策略条件。",
@@ -3754,6 +3810,59 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/notice-cross/paired.sh",
         "cd V6_BO && unshare -rn bash ../docs/validation/fayo-1151-evidence/notice-cross/integrate.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "持仓集中度、避险权重、公告风险联动",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "验证对象": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "实测": "持仓关联监管函缺发布时间，归档再丢失时原程序可能从新闻待核实变为加仓。原日志仍是唯一事实源。记录已核前缀序号和哈希，缺页、截断、替换时保留不确定；本机标记缺失时由完整原档补回。主树分别实测热读、强算、空拉、重启空拉 4 个错误放行均消失，补写 9 步和两轮 488、140 个关联用例通过（有交叉）。价格止损独立保留，未恢复已撤稿内容。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/red.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/green.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/marker.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news1.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news2.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-accepted.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-rejected.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/sync.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-news.py"
+          ],
+          "仍缺条件": "首次写入本机末端记录失败后原日志也全部丢失，重启空拉仍可能允许加仓。缺源头文件时需从同机可信备份恢复并核对版本。未证现场供应商送达。",
+          "适用范围": "原本地服务、原账户、实际子进程重启与同步导入，合成新闻，外发计数为零。交叉原始 60 步，初补丁 62 步，补写前后另各 9 步，保留双重丢失反例。CLI 或外部追加后的独立留存仍按新闻运维手册办理。",
+          "复核": [
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-news.py",
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; d=../docs/validation/fayo-1151-evidence/news-recovery; node \"$d/news.cjs\"; node \"$d/news-cold.cjs\"; node \"$d/news-marker.cjs\"'"
+          ]
+        }
       ]
     },
     "SYS42": {
@@ -3936,6 +4045,30 @@
           "适用范围": "CI 各自同树比对，浏览器环境版本不同，不能断定远端超时根因已消除。保留完整失败。",
           "复核": [
             "bash docs/validation/fayo-1151-evidence/learning-ci/run.sh same-group scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js"
+          ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "bf7ed3ba9415bbbb6f021a4be6baf0a836a69376",
+          "验证对象": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+          "实测": "原 CI 树一致。浏览器 81/81，Windows 构建及静默检查成功。后台 TAP 19432/19491，59 个失败含 WB129 17 个及原冻结 16 个，WB129 187/204、原 48/64。未更改原门禁。相较 7b30 增加的 15 个均为同一文件独立运行依赖 tick，bf7ed3ba 在原测试本地 0/15→15/15。其余 44 题仍与先前失败集合相同。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/0d5a68e5/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/0d5a68e5/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/0d5a68e5/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/0d5a68e5/manifest.log.gz",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689183",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689195",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241689382",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52241684500",
+            "docs/validation/fayo-1151-evidence/focus-check/before.tap.gz",
+            "docs/validation/fayo-1151-evidence/focus-check/after.tap.gz"
+          ],
+          "仍缺条件": "本地修复待远端同树验证。44 个旧合同涉及诊断和信号、历史服务字节、SO-01、S3-K3 双角色恢复与日 K 字节。",
+          "适用范围": "含首失败原日志块 SHA256、行号、测试名和冻结对照，按原名归并。Windows 静默回执不替代可见首启。",
+          "复核": [
+            "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js"
           ]
         }
       ]
@@ -4309,6 +4442,59 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/notice-cross/paired.sh",
         "cd V6_BO && unshare -rn bash ../docs/validation/fayo-1151-evidence/notice-cross/integrate.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "公告政策、新闻及资金按首次可知时点取证",
+          "原条件定位": "逐项证据及独立正确性验证",
+          "修复提交": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "验证对象": "ffbad92b27a5966a3fc5f8e590d0514782fcb421",
+          "实测": "持仓关联监管函缺发布时间，归档再丢失时原程序可能从新闻待核实变为加仓。原日志仍是唯一事实源。记录已核前缀序号和哈希，缺页、截断、替换时保留不确定；本机标记缺失时由完整原档补回。主树分别实测热读、强算、空拉、重启空拉 4 个错误放行均消失，补写 9 步和两轮 488、140 个关联用例通过（有交叉）。价格止损独立保留，未恢复已撤稿内容。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/red.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/green.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/marker.log.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news1.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/primary/news2.tap.gz",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cold.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-cross.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-disk.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-first.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-marker.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-partial.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-accepted.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection-rejected.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-projection.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-green.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync-red.jsonl",
+            "docs/validation/fayo-1151-evidence/news-recovery/news-sync.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/news.cjs",
+            "docs/validation/fayo-1151-evidence/news-recovery/sync.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "docs/validation/fayo-1151-evidence/news-recovery/verify-news.py"
+          ],
+          "仍缺条件": "首次写入本机末端记录失败后原日志也全部丢失，重启空拉仍可能允许加仓。缺源头文件时需从同机可信备份恢复并核对版本。未证现场供应商送达。",
+          "适用范围": "原本地服务、原账户、实际子进程重启与同步导入，合成新闻，外发计数为零。交叉原始 60 步，初补丁 62 步，补写前后另各 9 步，保留双重丢失反例。CLI 或外部追加后的独立留存仍按新闻运维手册办理。",
+          "复核": [
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-news.py",
+            "python3 docs/validation/fayo-1151-evidence/news-recovery/verify-marker.py",
+            "cd V6_BO && unshare -rn bash -ec 'ip link set lo up; d=../docs/validation/fayo-1151-evidence/news-recovery; node \"$d/news.cjs\"; node \"$d/news-cold.cjs\"; node \"$d/news-marker.cjs\"'"
+          ]
+        }
       ]
     },
     "UI02": {
