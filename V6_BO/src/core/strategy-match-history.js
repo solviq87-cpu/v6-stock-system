@@ -150,8 +150,9 @@ function publications(out,{dailyRoot,tradeDate,now}){
      quoteAt:raw.quoteAt,receivedAt:raw.receivedAt,strategyId:d.producer,label:raw.strategyName||d.producer,
      version:d.strategyVersion,conditions:hits,window:'选股池原发布',quality:'原始发布记录',
      basisDay:r.sourceDay,feedAt:r.researchEvidence?.receivedAt,
-     risk:raw.riskLevel||raw.risk,reference:event.hash,sourceId:r.signalId,state:revoked?'已被后续名单撤回':'原时点入选',
-     incomplete:raw.conditionCoverage?.status!=='complete'});
+     risk:raw.riskLevel||raw.risk,reference:event.hash,sourceId:r.signalId,
+     state:revoked?'已被后续名单撤回':d.outOfOrder?'迟到发布，未替换名单':'原时点入选',
+     incomplete:d.outOfOrder===true||raw.conditionCoverage?.status!=='complete'});
    }
    if(!d.completePublishedList)out.gap();
   }

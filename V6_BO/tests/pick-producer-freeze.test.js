@@ -52,6 +52,27 @@ test('a conflicting reimport cannot replace, withdraw, or become an idempotent r
  assert.equal(late.producerCounts.yier.currentSelected,1);
  assert.equal(late.producerCounts.lianban.currentSelected,1);
 });
+test('a later publication of the same delayed inputs can replace the list without a second set of review windows',t=>{
+ const cfg=setup(t),first=write(cfg.root,publication('yier',rows(1),at+20));
+ const repeat=stamp=>publication('yier',rows(1,600001),stamp);
+ const delayed=write(cfg.root,repeat(at+15),at+21);
+ assert.equal(delayed.data.outOfOrder,true);
+ assert.equal(write(cfg.root,repeat(at+15),at+22).hash,delayed.hash);
+ const later=write(cfg.root,repeat(at+30));
+ assert.equal(later.reused,false);
+ assert.equal(later.data.key,delayed.data.key);
+ assert.equal(later.data.completePublishedList,true);
+ assert.equal(later.data.withdrawn[0].from,first.hash);
+ assert.equal(write(cfg.root,repeat(at+30),at+31).hash,later.hash);
+ const view=dailyReview({...cfg,day,now:at+32}).producerReview;
+ assert.equal(view.freezeCount,3);
+ assert.equal(view.taskCount,10);
+ assert.equal(view.rows.find(r=>r.code==='600000').currentStatus,'withdrawn');
+ const selected=view.rows.find(r=>r.code==='600001');
+ assert.equal(selected.currentStatus,'selected');
+ assert.equal(selected.firstFreezeHash,delayed.hash);
+ assert.deepEqual(selected.tasks.map(t=>t.id),delayed.data.rows[0].tasks.map(t=>t.id));
+});
 test('every window remains bound to its captured issuer, target, horizon, status and calendar',t=>{
  const cfg=setup(t),frozen=write(cfg.root,publication('yier',rows(1),at));
  const {reviewProducerPublications}=require('../src/core/pick-producer-freeze');

@@ -289,13 +289,15 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   same=e=>e.data.type===TYPE&&e.data.producer===publication.producer,
   source=events.filter(same),last=source.at(-1),
   verified=verifiedProducerPublications(source,publication.archiveDay,now);
- // Only the last same-producer publication is idempotent. A→B→A appends A again.
- if(last?.data.key===publication.key&&verified.at(-1)===last)return store.appendEvent(dir,'diagnostic',last.data,{
+ // An out-of-order receipt cannot stand in for a later, current publication
+ // of the same inputs. Retries within the same timing class remain idempotent.
+ const outOfOrder=verified.some(e=>e.data.capturedAt>publication.capturedAt);
+ if(last?.data.key===publication.key&&verified.at(-1)===last&&(!last.data.outOfOrder||outOfOrder))
+  return store.appendEvent(dir,'diagnostic',last.data,{
   requestId:last.requestId,now,beforeCommit:authorize,
   beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last.hash});
  // Preserve a delayed callback's original registration. It cannot be a
  // replacement for a more recent capture, even if its own list was complete.
- const outOfOrder=verified.some(e=>e.data.capturedAt>publication.capturedAt);
  const prior=verified.filter(e=>e.data.completePublishedList===true&&
   !e.data.rows.some(row=>originalInput(row,e.data)!==row.raw)).at(-1);
  const value=publicationSnapshot(publication,prior,row=>registration(row,publication,now,calendarFile),outOfOrder);
