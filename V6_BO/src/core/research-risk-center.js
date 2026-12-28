@@ -4,6 +4,7 @@ const path=require('node:path');
 const {riskEvidenceView}=require('./risk-evidence-view');
 const {readManualHoldingWatchFile}=require('./manual-holding-risk-watch');
 const {readAgentStatus}=require('./factor-research-agent');
+const {newsEditionTime}=require('./news-edition-time');
 const text=(v,max=240)=>typeof v==='string'?v.slice(0,max):null;
 const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const timestamp=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15?v:null;
@@ -51,7 +52,7 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
   // Never pass private positions to a pluggable reader. This selection is
   // local to the validated journal and only used by the risk workbench.
   const result=query(newsRoot,{symbol:null,limit:50,now,...(!readNews&&holdingSymbols.length?{holdingSymbols}:{})});
-  const summary=result.summary,summaryKeys=['totalRevisions','currentEvents','retractedEvents','eligibleForResearchSupport','unknownEvents'];
+  const summary={...result.summary},summaryKeys=['totalRevisions','currentEvents','retractedEvents','eligibleForResearchSupport','unknownEvents'];
   if(result.mode!=='news-evidence-readonly'||!Array.isArray(result.rows)||result.rows.length>50||
     result.canTrade!==false||result.canNotify!==false||!summary||
     !summaryKeys.every(k=>count(summary[k])!==null))throw Error('news-shape');
@@ -59,32 +60,49 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
    const e=row.evidence;
    if(!e||!['original','revised','retracted'].includes(e.kind)||
      !['superseded','retracted','unknown','source-declared-unverified'].includes(row.supportStatus)||typeof row.current!=='boolean')throw Error('news-row');
+   const visible=timestamp(row.recordedAt)!==null&&row.recordedAt<=now;
+   // A legacy link can still be opened for independent verification even
+   // when no local archive receipt was supplied. It cannot support a claim.
+   const showSource=visible||!Object.hasOwn(row,'recordedAt')&&timestamp(e.receivedAt)!==null&&e.receivedAt<=now;
+   const edition=visible?newsEditionTime(e,row.recordedAt):null;
+   const dated=edition?.originalAt!=null&&edition.editionAt!=null;
+   const supportStatus=!dated&&row.supportStatus==='source-declared-unverified'?'unknown':row.supportStatus;
    // Preserve the original page-local PDF review through this consumer. Rebuild
    // it from the validated journal row rather than trusting caller-supplied
    // review flags; the existing reader keeps every occurrence unconfirmed.
    let issuerBodyReview;
    if(inspectBody&&e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&
-     timestamp(row.recordedAt)!==null&&row.recordedAt<=now){
+     edition){
     try{
      const review=require('../strategy/issuer-event-linkage').reviewArchivedIssuerBody(row);
      if(review.status!=='unavailable')issuerBodyReview=review;
     }catch{ /* Optional body inspection must not hide ordinary news evidence. */ }
    }
    return {eventHash:text(row.eventHash,64),source:text(e.source,120),eventId:text(e.eventId,120),
-    sourceRevisionId:text(e.sourceRevisionId,120),recordedAt:timestamp(row.recordedAt),title:text(e.title,1000),kind:e.kind,
-    current:row.current,supportStatus:row.supportStatus,
-    eligibleForResearchSupport:row.current&&e.kind!=='retracted'&&row.supportStatus==='source-declared-unverified'&&row.eligibleForResearchSupport===true,
-    securities:Array.isArray(e.securities)?e.securities.filter(s=>typeof s==='string'&&/^\d{6}$/.test(s)):[],
-    publishedAt:timestamp(e.publishedAt),receivedAt:timestamp(e.receivedAt),revisedAt:timestamp(e.revisedAt),url:safeUrl(e.url),
+    sourceRevisionId:text(e.sourceRevisionId,120),recordedAt:visible?row.recordedAt:null,title:showSource?text(e.title,1000):null,kind:e.kind,
+    current:row.current,supportStatus,
+    eligibleForResearchSupport:dated&&row.current&&e.kind!=='retracted'&&supportStatus==='source-declared-unverified'&&row.eligibleForResearchSupport===true,
+    securities:visible&&Array.isArray(e.securities)?e.securities.filter(s=>typeof s==='string'&&/^\d{6}$/.test(s)):[],
+    publishedAt:edition?.originalAt??null,receivedAt:edition?e.receivedAt:null,revisedAt:edition?timestamp(e.revisedAt):null,
+    editionAt:edition?.editionAt??null,url:showSource?safeUrl(e.url):null,
+    ...(edition&&e.firstObservedEditionRevisedAt!=null?{firstObservedEditionRevisedAt:edition.revisionAt}:{}),
     ...(e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&e.attachment?.publicationDate?
       {publicationDate:e.attachment.publicationDate}:{}),
     ...(issuerBodyReview?{issuerBodyReview}:{})};
   };
   const rows=result.rows.map(row=>project(row,true));
+  // Correct only rejected entries on this page. Other valid sources and
+  // the original archive-wide denominator are independent.
+  const rejected=rows.filter((r,i)=>r.current&&r.supportStatus==='unknown'&&
+    result.rows[i].supportStatus==='source-declared-unverified'&&result.rows[i].eligibleForResearchSupport===true).length;
+  if(rejected){
+   summary.eligibleForResearchSupport=Math.max(0,summary.eligibleForResearchSupport-rejected);
+   summary.unknownEvents=Math.min(summary.currentEvents,summary.unknownEvents+rejected);
+  }
   const holdingWindow=!readNews&&result.holdingWindow?
     {total:result.holdingWindow.total,rows:result.holdingWindow.rows.map(row=>project(row,false))}:null;
   news={...(holdingWindow?{holdingWindow}:{}),status:summary.totalRevisions?'observed-unverified':'empty',summary:Object.fromEntries(summaryKeys.map(k=>[k,summary[k]])),rows,
-   visibleRevisedEvents:rows.filter(r=>r.current&&r.kind==='revised').length,
+   visibleRevisedEvents:rows.filter(r=>r.current&&(r.kind==='revised'||r.firstObservedEditionRevisedAt!=null)).length,
    independentlyVerified:false,headlineSentimentUsed:false};
   if(!summary.currentEvents)add(missing,'news','NO_CURRENT_NEWS_EVIDENCE','没有已归档的当前新闻证据，不能据此判断没有消息风险');
   if(summary.retractedEvents)add(supports,'news','RETRACTED_NEWS','新闻档案存在撤稿，撤稿内容不能作为支持依据');
@@ -96,7 +114,7 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
   add(missing,'news','NEWS_EVIDENCE_UNAVAILABLE','新闻模块、档案或证据链不可用，新闻风险未知');
  }
  let researchAgent;
- try{researchAgent=readAgentStatus(agentDir);}
+ try{researchAgent=readAgentStatus(agentDir,{asOf:now});}
  catch{researchAgent={status:'blocked-invalid-agent-journal',canTrade:false,productionWeightsChanged:false};}
  if(researchAgent.status==='unconfigured')add(missing,'research-agent','AGENT_UNCONFIGURED','研究代理尚未配置证据');
  else if(['blocked-invalid-agent-journal','failed-stop-and-audit-before-retry'].includes(researchAgent.status))add(missing,'research-agent','AGENT_EVIDENCE_INVALID','研究代理档案校验失败或流程已暂停，不能据此判断策略有效');

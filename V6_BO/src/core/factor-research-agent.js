@@ -258,17 +258,24 @@ function readEvents(dir){
  }
  return events;
 }
-function readAgentStatus(dir){
+function readAgentStatus(dir,{asOf}={}){
  // Policy projection only. Never rewrite sealed journal bytes.
- return {...readJournalStatus(dir),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
+ return {...readJournalStatus(dir,asOf),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
 }
-function readJournalStatus(dir){
+function readJournalStatus(dir,asOf){
  if(!dir)return summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  try{
   privatePath(dir);
   const events=readEvents(dir),pending=pendingEntry(dir,events);
-  if(pending)return pendingStatus(pending);
-  const event=events.at(-1);
+  // A historical read can ask for an earlier, verified prefix. A rollback
+  // of the actual clock is different: never fall back to an older success
+  // while a later check or an interrupted run is ahead of this machine.
+  const now=Date.now(),cutoff=asOf===undefined?now:asOf;
+  if(!clockOk(now)||!clockOk(cutoff)||cutoff>now)throw Error('agent-invalid-status-time');
+  requireClock(events,now);
+  if(pending&&pending.entry.summary.checkTime>now)throw Error('agent-clock-rollback');
+  if(pending&&pending.entry.summary.checkTime<=cutoff)return pendingStatus(pending);
+  const event=events.findLast(e=>e.summary.checkTime<=cutoff);
   return event?summary({...event.summary,eventFingerprint:event.fingerprint}):
    summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  }catch{return summary({stage:'reflection',status:'blocked-invalid-agent-journal',nextAction:'audit-private-research-artifacts-before-retry'});}

@@ -93,7 +93,7 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
   report.configuration.status='configured';
  }catch{report.overall='blocked';report.nextAction='check-private-configuration';return report;}
  try{
-  const last=readAgentStatus(config.outputDir);
+  const last=readAgentStatus(config.outputDir,{asOf:now});
   if(last.status==='blocked-invalid-agent-journal')throw Error('journal');
   if(last.status!=='unconfigured')report.lastRun=last;
   if(modelKeys.some(k=>(env[k]||'')!==(process.env[k]||'')))throw Error('environment');
