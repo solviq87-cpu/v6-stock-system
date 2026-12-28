@@ -84,3 +84,27 @@ test('C23 uses the learning audit denominator and never reports rejected counts'
  assert.match(facts(),/分母无法核对/);
  assert.doesNotMatch(facts(),/99/);
 });
+
+test('C21 and C32 retain the rejection reason and never turn future receipts or contradictory states into successful preflight',async()=>{
+ const {isRuntime,previousSuccess}=await import('../public/nova/learning-readout.mjs');
+ const checkedAt=Date.now()-100,clock=String,check={checkedAt,kind:'research-preflight'};
+ const result={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt,readOnly:true,researchOnly:true,
+   canTrade:false,productionWeightsChanged:false,productionReady:null,overall:'ready-for-research',
+   configuration:{status:'configured'},model:{status:'disabled',inferenceVerified:false},current:{status:'preview-ready'}};
+ assert.ok(isRuntime(result));
+ assert.ok(isRuntime({...result,current:{status:'unchanged'},model:{...result.model,status:'verified',checkedAt}}));
+ for(const v of [{configuration:{status:'invalid'}},{model:{status:'digest-mismatch',inferenceVerified:false}},
+  {current:{status:'blocked'}},{current:{status:'unchanged',nextAction:'provide-current-day-authorized-source'}}]){
+  assert.equal(isRuntime({...result,...v}),false);
+ }
+ assert.deepEqual(previousSuccess({...check,secret:'private'},checkedAt),check);
+ assert.equal(previousSuccess({...check,checkedAt:checkedAt+1},checkedAt),null);
+ for(const id of ['C21','C32']){
+  const lines=x=>learningCardFacts(id,{'/api/research/learning-runtime':x},clock);
+  const invalid={...check,checkedAt:checkedAt+1};
+  assert.ok(lines({ok:true,result:{...result,lastSuccessfulCheck:invalid}}).some(v=>v.includes('上次')&&v.includes('无记录')));
+  const refusal=lines({ok:false,reason:'capacity-unavailable',checkedAt,lastSuccessfulCheck:invalid});
+  assert.match(refusal.join(' '),/容量.*上次.*无记录/);
+  assert.equal(refusal.join(' ').includes(String(invalid.checkedAt)),false);
+ }
+});

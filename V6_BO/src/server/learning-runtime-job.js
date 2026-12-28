@@ -14,8 +14,13 @@ function capacity(){
     budget.runtimeOptionalAdmission.pausedKinds.includes('learning-runtime'),
   hostCapacityCertified:false};
 }
+// A clock rollback must not expose a future success on either response.
+function visibleSuccess(cutoff=Date.now()){
+ return lastSuccessfulCheck&&Number.isSafeInteger(cutoff)&&lastSuccessfulCheck.checkedAt<=cutoff&&
+   lastSuccessfulCheck.checkedAt<=Date.now()?{...lastSuccessfulCheck}:null;
+}
 function refused(httpStatus,error,reason){
- return {ok:false,httpStatus,error,reason,capacity:capacity(),lastSuccessfulCheck};
+ return {ok:false,httpStatus,error,reason,capacity:capacity(),lastSuccessfulCheck:visibleSuccess()};
 }
 function runLearningRuntimeJob({probeModel=false}={}){
  if(typeof probeModel!=='boolean')return Promise.resolve({ok:false,httpStatus:400,error:'运行检查参数无效'});
@@ -33,9 +38,11 @@ function runLearningRuntimeJob({probeModel=false}={}){
    await lease.stop(stopReason);active=false;
    if(!result.ok){resolve(refused(result.httpStatus,result.error,result.reason));return;}
    const report=result.result;
-   if(report.overall==='ready-for-research'&&(!probeModel||report.model?.status==='verified'))
+   if(report.overall==='ready-for-research'&&Number.isSafeInteger(report.checkedAt)&&report.checkedAt>0&&report.checkedAt<=Date.now()&&
+      report.configuration?.status==='configured'&&['preview-ready','unchanged'].includes(report.current?.status)&&
+      (report.model?.status==='verified'&&report.model.checkedAt===report.checkedAt||!probeModel&&report.model?.status==='disabled'))
     lastSuccessfulCheck={checkedAt:report.checkedAt,kind:probeModel?'model-digest':'research-preflight'};
-   resolve({...result,result:{...report,capacity:capacity(),lastSuccessfulCheck,productionReady:null}});
+   resolve({...result,result:{...report,capacity:capacity(),lastSuccessfulCheck:visibleSuccess(report.checkedAt),productionReady:null}});
   };
   try{
    worker=lease.watch(new Worker(__filename,lease.options({kind:'learning-runtime',probeModel})));

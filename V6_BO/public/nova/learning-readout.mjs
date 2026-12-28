@@ -39,8 +39,12 @@ function capacityFacts(capacity){
  return ['研究后台工作进程 · 当前 '+capacity.active+'，准入上限 '+capacity.maxWorkers+
   ' · 单次检查的 V8 老生代限额 '+capacity.declaredOldGenerationSizeMb+' MiB'+(capacity.paused?' · 已暂停准入':'')];
 }
-function priorCheck(check,clock){
- return '本次服务进程内上次通过预检 · '+(time(check?.checkedAt)&&['model-digest','research-preflight'].includes(check.kind)
+export function previousSuccess(check,cutoff=Date.now()){
+ return time(cutoff)&&time(check?.checkedAt)&&check.checkedAt<=cutoff&&check.checkedAt<=Date.now()&&
+    ['model-digest','research-preflight'].includes(check.kind)?{checkedAt:check.checkedAt,kind:check.kind}:null;
+}
+function priorCheck(check,clock,cutoff){
+ return '本次服务进程内上次通过预检 · '+(previousSuccess(check,cutoff)
   ?clock(check.checkedAt)+(check.kind==='model-digest'?' · 模型摘要':' · 研究条件'):'无记录');
 }
 const inputs=new Map([['history','授权历史行情'],['picks','原始选股记录'],['factors','信号时点因子']]);
@@ -52,7 +56,14 @@ function isolatedResearch(value){
   ['canNotify','autoPromotion','eligibleForPromotion','productionStrategyChanged','verifiedLive']
    .every(key=>!Object.hasOwn(value,key)||value[key]===false);
 }
-function isRuntime(r){
+export function isRuntime(r){
+ // A positive overall label cannot supersede conflicting producer states.
+ if(r?.overall==='ready-for-research'&&(
+   r.configuration?.status!=='configured'||!['preview-ready','unchanged'].includes(r.current?.status)||
+   !['disabled','verified'].includes(r.model?.status)||
+   [r.current?.nextAction,r.nextAction].some(k=>['provide-current-day-authorized-source','provide-causal-current-day-picks-and-factor-evidence',
+     'check-private-configuration','check-local-model-configuration','probe-local-model','audit-private-research-artifacts-before-retry'].includes(k))||
+   r.current?.nextAction!=null&&r.nextAction!=null&&r.current.nextAction!==r.nextAction))return false;
  const missing=r?.current?.missingInputs;
  if(missing!==undefined&&(!Array.isArray(missing)||missing.length>inputs.size||
    new Set(missing).size!==missing.length||missing.some(kind=>!inputs.has(kind))||
@@ -105,7 +116,7 @@ export function projectLearningRuntime(data,clock,probe=false){
   '本地模型 · '+model+(time(r.model.checkedAt)?' · '+clock(r.model.checkedAt):''),
   '推理验证 · 未验证','生产就绪 · 未验证',
   '最近研究周期 · '+(lastCompleted?clock(r.lastRun.checkTime)+' · 研究周期已记录，尚未认证':r.lastRun?'最近记录未确认周期完成':'无记录'),
-  priorCheck(r.lastSuccessfulCheck,clock),...capacityFacts(r.capacity)
+  priorCheck(r.lastSuccessfulCheck,clock,r.checkedAt),...capacityFacts(r.capacity)
  ];
  if(r.configuration?.status==='configured'){
   const {sourceDay,captureDays,status}=r.current??{};
@@ -123,7 +134,7 @@ export function projectLearningRuntime(data,clock,probe=false){
 }
 export function learningRuntimeRefusal(data,clock){
  const label=refusals.get(data?.reason);
- return receiptOk(data)===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock),...capacityFacts(data.capacity)]:null;
+ return receiptOk(data)===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock,data.checkedAt),...capacityFacts(data.capacity)]:null;
 }
 export function learningCardFacts(id,table,clock=value=>new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})){
  if(id!=='C32'&&id!=='C21')return [];

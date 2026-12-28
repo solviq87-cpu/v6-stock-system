@@ -1,3 +1,4 @@
+import {isRuntime,previousSuccess} from './learning-readout.mjs';
 import {backupPublicationBreakdown} from './market-batch-timing.mjs';
 import {exchangeTurnoverSummary,exchangeTurnoverPanel} from './exchange-turnover.mjs';
 import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
@@ -748,9 +749,9 @@ async function mountPanel(){
     ctx.api('/api/research/learning-runtime'),ctx.api('/api/research/capabilities')]);
    if(signal.aborted)return;
    const m=config.value?.result,a=agent.value?.agent;
-   const r=runtime.value?.result,refusal=runtime.value?.ok===false?runtime.value:runtime.reason?.body;
+   const r=runtime.value?.ok===true&&isRuntime(runtime.value.result)?runtime.value.result:null,refusal=runtime.value?.ok===false?runtime.value:runtime.reason?.body;
    const capacity=r?.capacity??refusal?.capacity;
-   const lastSuccess=r?.lastSuccessfulCheck??refusal?.lastSuccessfulCheck;
+   const lastSuccess=previousSuccess(r?.lastSuccessfulCheck??refusal?.lastSuccessfulCheck,r?.checkedAt??refusal?.checkedAt);
    const caps=capabilities.value;
    slot.innerHTML='<h3>模型配置与运行证据</h3>'+kv([
     ['本地模型',m?.configured===true?text(m.model):m?.configured===false?text(m.reason||'未配置'):'未取得配置'],
