@@ -5,7 +5,7 @@ import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js
 // No synthetic quotes, trade actions or new backend contracts are introduced here.
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
 import {quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
-import {newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
+import {dashboardBreadthRatio,breadthPercentLabel,newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
 import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
 import {createDecisionHome} from './decision-view.mjs';
@@ -819,7 +819,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   // Price-sensitive visuals only use explicitly dated, source-valued records.
   const mood=state.dashboard?.mood||{};
  const classified=recoveredMetric(recovery,'emotion');
- const upRatio=state.marketClock?.trading!==true&&state.trading!==true&&marketDay&&(mood.source||state.dashboard?.source)&&valid(mood.upRatio)&&mood.upRatio>=0&&mood.upRatio<=100?mood.upRatio:null;
+ const upRatio=state.marketClock?.trading!==true&&state.trading!==true&&marketDay&&(mood.source||state.dashboard?.source)?dashboardBreadthRatio(state.dashboard,marketDay):null;
  const observations=observedMarketValues(recovery,[['breakRate','炸板率','%'],['downLimit','跌停',' 家'],['adv','上涨',' 家'],['dec','下跌',' 家'],['amount','成交额',' 亿元'],['trend','全A趋势',''],['sh','上证趋势',''],['cy','创业板趋势',''],['leader','高标反馈','%'],['diffusion','题材扩散度','%'],['premium','昨日涨停溢价','%'],['theme','题材','']]);
  const scopes=coveragePanel(recovery);
  const target=closeSessionDay(state),distribution=distributionPanel(state),reasonList=publishedReasons(state,ctx);
@@ -832,7 +832,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   const showFacts=upRatio!==null||classified||source||(!distribution&&state.trading===false);
   const expanded=new Set([...signalContent.querySelectorAll('details[open]')].map(d=>d.firstElementChild?.textContent));
   updateReadout(signalContent,...(showFacts?[h('div',{class:'fy-signal-summary'},
-   upRatio!==null?h('div',{class:'fy-reference-signal-ring','data-valued':'true',style:'--fy-up-arc:'+upRatio+'%','aria-label':'上涨占比 '+upRatio+'%'},h('strong',{},format(upRatio,0)+'%'),h('small',{},'上涨占比')):null,
+   upRatio!==null?h('div',{class:'fy-reference-signal-ring','data-valued':'true',style:'--fy-up-arc:'+upRatio+'%','aria-label':'上涨占比 '+breadthPercentLabel(upRatio)},h('strong',{},breadthPercentLabel(upRatio)),h('small',{},'上涨占比')):null,
    h('div',{class:'fy-reference-signal-notes'},marketNotes))]:[]),...(distribution?[distribution]:[]),
    ...(!distribution&&observations.length?[h('div',{class:'fy-signal-metrics'},observations.slice(0,2))]:[]),
    ...((distribution?observations.length:observations.length>2)?[h('details',{class:'fy-details'},h('summary',{},'历史收盘参考（非盘中）'),h('div',{class:'fy-signal-metrics'},observations.slice(distribution?0:2)))]:[]),

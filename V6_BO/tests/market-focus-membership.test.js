@@ -112,3 +112,23 @@ test('POOL10 only a bound, fully evaluated candidate list can report no focus fl
   assert.equal(emptyPoolOutcome(bad.pool,'focused',closedPoolArchiveState(bad.pool)).state,'unjudged');
  }
 });
+
+test('MD36 historical drawers expire only independent quotes and live focus comparisons retain their own clocks',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
+ const arm=src.slice(src.indexOf('function armExpiry()'),src.indexOf('function refreshQuoteLabel()'));
+ const row={code:'600276',historicalClose:true,price:45.15,quoteAt:now-86400000},prior=structuredClone(row);
+ const peer={code:row.code,quoteAt:now-4000},raw={code:row.code,name:'离线观测'};
+ const comparisons=new WeakMap([[row,peer],[raw,peer]]);
+ const dates=[],seen=[];
+ const context=vm.createContext({ctx:{state:{}},code:row.code,row,focusComparisons:comparisons,
+  displayedQuoteAt:now-3000,Date:class extends Date{static now(){return now;}},
+  independentQuote:()=>({quoteAt:now-1000}),expiry:{watch:times=>dates.push(Array.from(times))},
+  quoteExpiries:items=>{seen.push(items[0]);return [items[0].quoteAt+15001,now+30001];}});
+ vm.runInContext(arm,context);context.armExpiry();
+ assert.deepEqual(dates[0],[now+14001]);
+ assert.deepEqual(row,prior);
+ context.row=raw;context.armExpiry();
+ assert.deepEqual(dates[1],[now+12001,now+14001,now+11001,now+30001]);
+ assert.deepEqual(seen,[peer]);
+});

@@ -258,7 +258,7 @@ function currentMarketRows(input,now=Date.now(),scope=null){
  const universe=currentMarketUniverse(scope,now),raw=Array.isArray(input)?input:[];
  const scoped=universe.valid?raw.filter(row=>universe.roster.codes.has(row?.code)):raw;
  const outsideUniverseRows=universe.valid?raw.length-scoped.length:null;
- const groups=new Map(),rows=[];
+ const groups=new Map(),rows=[],byDirection={up:0,down:0,flat:0};
  const excluded={duplicate:0,identity:0,invalidChange:0,untraded:0,stale:0,conflict:0,unqualified:0};
  let invalidIdentityRows=0;
  for(const row of scoped){
@@ -282,7 +282,8 @@ function currentMarketRows(input,now=Date.now(),scope=null){
     !Number.isSafeInteger(row.receivedAt)||row.receivedAt<universe.acquisition.startedAt||
     row.receivedAt>universe.acquisition.stockSnapshotAt||row.pctChange!=null&&row.pctChange!==row.pct))reason='unqualified';
   }
-  if(reason)excluded[reason]++;else rows.push(row);
+  if(reason)excluded[reason]++;
+  else {rows.push(row);byDirection[row.pct>0?'up':row.pct<0?'down':'flat']++;}
  }
  const stamps=rows.map(row=>row.quoteAt),excludedSymbols=groups.size-rows.length;
  const universeSize=universe.valid?universe.roster.codes.size:null;
@@ -307,12 +308,45 @@ function currentMarketRows(input,now=Date.now(),scope=null){
   !boardCoverageEligible?'board-coverage-insufficient':null;
  return {rows,quality:{status:!rows.length?'unavailable':excludedSymbols||invalidIdentityRows||outsideUniverseRows?'partial':'observed-unverified',
   inputRows:raw.length,uniqueSymbols:groups.size,observed:rows.length,excludedSymbols,invalidIdentityRows,excluded,
+  // Direction and publication identity travel with this exact exclusion set.
+  // They survive the retained snapshot even when its original rows are absent.
+  byDirection,
+  ...(Number.isSafeInteger(scope?.stockSnapshotAt)&&scope.stockSnapshotAt>0?{stockSnapshotAt:scope.stockSnapshotAt}:{}),
+  ...(/^[a-f0-9]{64}$/.test(scope?.snapshotVersion||'')?{snapshotVersion:scope.snapshotVersion}:{}),
   oldestQuoteAt:stamps.length?Math.min(...stamps):null,newestQuoteAt:stamps.length?Math.max(...stamps):null,
   quoteWindowMs:15000,scope:universe.valid?'roster-bound-A-share-publication':'collected-A-share-quote-sample',
   universeSize,matchedRosterSymbols:universe.valid?groups.size:null,missingUniverseSymbols,outsideUniverseRows,
   coverage,minCoverage:universe.minCoverage,boardCoverage,capitalObserved,capitalMissing:rows.length-capitalObserved,
   marketCapCoverage:null,marketCapBiasStatus:'unknown-independent-denominator-unavailable',
   fullMarketCertified:false,decisionEligible,decisionMissingReason}};
+}
+// FD139 is a descriptive percentage for this one sample. The roster, when
+// present, is an independent coverage denominator, never the ratio divisor.
+function publishedBreadthCount(mood,observedAt,snapshotVersion){
+ const validCount=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!observedAt||!mood||conflict(mood))return null;
+ const {upN,downN,flatN,snapAt,breadthQuality:q}=mood;
+ if(![upN,downN,flatN].every(validCount))return null;
+ const n=upN+downN+flatN;
+ if(!n||!validCount(n)||snapAt!=null&&(!validCount(snapAt)||!snapAt||snapAt>observedAt||
+   aShareCalendarDate(snapAt)!==aShareCalendarDate(observedAt)))return null;
+ if(q==null)return n; // legacy arithmetic has no claim of independent coverage
+ const b=q.byDirection;
+ if(typeof q!=='object'||Array.isArray(q)||conflict(q)||q.status==='unavailable'||
+   q.observed!==n||b!=null&&(b.up!==upN||b.down!==downN||b.flat!==flatN)||
+   q.stockSnapshotAt!=null&&q.stockSnapshotAt!==observedAt||
+   q.snapshotVersion!=null&&q.snapshotVersion!==snapshotVersion||
+   q.oldestQuoteAt!=null&&q.oldestQuoteAt!==snapAt||
+   q.newestQuoteAt!=null&&(!snapAt||!validCount(q.newestQuoteAt)||q.newestQuoteAt<snapAt||q.newestQuoteAt>observedAt)||
+   q.uniqueSymbols!=null&&(!validCount(q.uniqueSymbols)||q.uniqueSymbols<n||
+    q.excludedSymbols!=null&&q.excludedSymbols!==q.uniqueSymbols-n||
+    q.inputRows!=null&&(!validCount(q.inputRows)||q.inputRows<q.uniqueSymbols)))return null;
+ const u=q.universeSize;
+ if(q.scope==='roster-bound-A-share-publication'||u!=null||q.coverage!=null){
+  if(!validCount(u)||u<n||q.missingUniverseSymbols!=null&&q.missingUniverseSymbols!==u-n||
+     q.coverage!=null&&q.coverage!==+(n/u).toFixed(4)&&q.coverage!==n/u)return null;
+ }
+ return n;
 }
 // Display only. Use the exact eligible breadth population, never a second scan
 // of the unfiltered market. Exclude estimated turnover and undeclared volume units.
@@ -339,4 +373,4 @@ function turnoverSample(rows){
    amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
    volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
 }
-module.exports={observedRows,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+module.exports={observedRows,publishedBreadthCount,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

@@ -616,6 +616,57 @@ export function currentDistribution(r,day,now=Date.now()){
   rejectedCurrent(r)||!distributionCounts(r))return null;
  return r;
 }
+// The adapter transports percentage points. Older receipts rounded to whole
+// points. Neither rounding nor a stale publication can create a true 0 or 100.
+function breadthQualityMatches(d,n,now){
+ const m=d.mood,s=m.scope,q=s?.quality,at=s?.snapAt,observed=d.observedAt;
+ if(badQuote(m)||s&&badQuote(s)||s?.sample!=null&&s.sample!==n||
+   observed!=null&&(!priceTime(observed)||observed>now)||
+   at!=null&&(!priceTime(at)||at>now||observed!=null&&(observed<at||chinaDay(observed)!==chinaDay(at))))return false;
+ if(q==null)return true;
+ const b=q.byDirection,u=q.universeSize;
+ if(typeof q!=='object'||Array.isArray(q)||badQuote(q)||q.status==='unavailable'||q.observed!==n||
+   b!=null&&(b.up!==m.upN||b.down!==m.downN||b.flat!==m.flatN)||
+   q.stockSnapshotAt!=null&&q.stockSnapshotAt!==observed||
+   q.snapshotVersion!=null&&(q.snapshotVersion!==d.snapshotVersion||!/^[a-f0-9]{64}$/.test(q.snapshotVersion))||
+   q.oldestQuoteAt!=null&&q.oldestQuoteAt!==at||
+   q.newestQuoteAt!=null&&(!priceTime(q.newestQuoteAt)||!at||q.newestQuoteAt<at||q.newestQuoteAt>(observed??now))||
+   q.uniqueSymbols!=null&&(!Number.isSafeInteger(q.uniqueSymbols)||q.uniqueSymbols<n||
+      q.excludedSymbols!=null&&q.excludedSymbols!==q.uniqueSymbols-n||
+      q.inputRows!=null&&(!Number.isSafeInteger(q.inputRows)||q.inputRows<q.uniqueSymbols)))return false;
+ if(q.scope==='roster-bound-A-share-publication'||u!=null||q.coverage!=null){
+  if(!Number.isSafeInteger(u)||u<n||q.missingUniverseSymbols!=null&&q.missingUniverseSymbols!==u-n||
+   q.coverage!=null&&q.coverage!==+(n/u).toFixed(4)&&q.coverage!==n/u)return false;
+ }
+ return true;
+}
+function breadthRatioMatches(m,n){
+ const ratio=m.upRatio,exact=100*m.upN/n;
+ return ratio===exact||!m.scope?.quality?.byDirection&&ratio>0&&ratio<100&&ratio===Math.round(m.upN/n*100);
+}
+export function dashboardBreadthRatio(d,day=null,now=Date.now()){
+ const m=d?.mood,ratio=m?.upRatio;
+ if(!finite(ratio)||ratio<0||ratio>100||badQuote(m))return null;
+ const counts=[m.upN,m.downN,m.flatN];
+ // A dated, legacy display value can be shown as provided, with no inferred
+ // count or eligibility. A reported zero needs the original denominator.
+ if(!m.scope&&counts.every(v=>v==null))return ratio>0&&ratio<100?ratio:null;
+ if(!counts.every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+ const n=m.upN+m.downN+m.flatN;
+ if(!Number.isSafeInteger(n)||n<1||!breadthRatioMatches(m,n)||!breadthQualityMatches(d,n,now)||
+   day&&m.scope?.snapAt!=null&&chinaDay(m.scope.snapAt)!==day)return null;
+ return ratio;
+}
+// Keep the existing compact whole-point chart. Preserve a nonzero tail
+// when the display rounding would otherwise imply all or none.
+function compactBreadthRatio(ratio){
+ return ratio>0&&ratio<.5?+ratio.toPrecision(2):ratio>=99.5&&ratio<100?
+   Math.min(99.99,+ratio.toFixed(2)):Math.round(ratio);
+}
+export function breadthPercentLabel(ratio){
+ if(!finite(ratio)||ratio<0||ratio>100)return '未判定';
+ return ratio>0&&ratio<0.01?'<0.01%':ratio>99.99&&ratio<100?'>99.99%':+ratio.toFixed(2)+'%';
+}
 export function currentBreadthSample(state,now=Date.now()){
  const m=state?.dashboard?.mood,at=m?.scope?.snapAt,count=m?.scope?.sample,day=state?.marketClock?.day||chinaDay(now);
  if(!m||!m.scope||state.marketFrozen||state.isSnapshot||state.snapshotRetained||state.dashboard.isSnapshot||
@@ -625,13 +676,11 @@ export function currentBreadthSample(state,now=Date.now()){
   !Number.isSafeInteger(count)||count<=0||![m.upN,m.downN].every(n=>Number.isSafeInteger(n)&&n>=0)||
   m.upN+m.downN>count||m.flatN!=null&&(!Number.isSafeInteger(m.flatN)||m.flatN<0||m.upN+m.downN+m.flatN!==count))return null;
  const q=m.scope.quality;
- if(q&&(badQuote(q)||rejectedCurrent(q)||q.observed!=null&&q.observed!==count||
-   q.oldestQuoteAt!=null&&q.oldestQuoteAt!==at||q.newestQuoteAt!=null&&
-   (!priceTime(q.newestQuoteAt)||q.newestQuoteAt<at||q.newestQuoteAt>now)))return null;
+ if(!breadthQualityMatches(state.dashboard,count,now)||q&&rejectedCurrent(q)||
+    m.upRatio!=null&&!breadthRatioMatches(m,count))return null;
  // Age is measured from the oldest quote. A clock rollback must also
  // respect the newest constituent and the recorded stock snapshot.
  const observedAt=state.dashboard.observedAt;
- if(observedAt!=null&&(!priceTime(observedAt)||observedAt>now))return null;
  const knownAt=Math.max(at,q?.newestQuoteAt??at,observedAt??at);
  return {at,knownAt,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
   decisionEligible:q?.decisionEligible===true&&q.observed===count&&q.oldestQuoteAt===at&&q.excludedSymbols===0&&q.invalidIdentityRows===0,
@@ -669,7 +718,7 @@ export function pulseBreadth(state,closeDay,now=Date.now()){
  const turnover=mood.turnoverSample;
  const total=Number.isSafeInteger(universe)&&universe>=sample.count&&q?.scope==='roster-bound-A-share-publication'?universe:null;
  return {
-  expiresAt:expiry,riskUntil,up:sample.adv,down:sample.dec,flat:mood.flatN??null,pct:Math.round(sample.ratio),
+  expiresAt:expiry,riskUntil,up:sample.adv,down:sample.dec,flat:mood.flatN??null,pct:compactBreadthRatio(sample.ratio),
   limitUp:count(mood.ztN,sample.adv),limitDown:external?null:count(mood.dtN,sample.dec),
   separateLimitDown:external?count(mood.dtN,Number.MAX_SAFE_INTEGER):null,
   turnover:turnover?.observedAt===sample.at?turnover:null,dtSrc:quoteText(mood.dtSrc)||'来源未提供',

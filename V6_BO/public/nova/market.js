@@ -36,7 +36,7 @@ import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import { stockTactics } from './tactics-view.js';
 import {archivedDividendPanel} from './dividend-evidence-view.mjs';
-import {aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
+import {dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
 export {projectDecisionBrief};
 import {h,updateReadout,createExpiryRepaint,button,empty,section,field,format,money,percent,direction,dateTime,dayLabel,note,icon,safeLink,table,plainResearchMeaning,professionalDetails} from './ui.js';
 
@@ -1165,7 +1165,7 @@ export function renderPulse(route,ctx) {
  const metrics=observedMarketValues(recovery,[['upLimit','涨停',' 家'],['downLimit','跌停',' 家'],['adv','上涨',' 家'],['dec','下跌',' 家'],['breakRate','炸板率','%'],['amount','成交额',' 亿元'],['height','连板高度',' 板'],['leader','高标反馈','%'],['diffusion','题材扩散度','%'],['premium','昨日涨停溢价','%'],['trend','全A趋势',''],['sh','上证趋势',''],['cy','创业板趋势',''],['theme','主线题材','']]);
  const marketDay=reviewDate(state.snapshotFieldDays?.dashboard||dashboard.snapshotDay||state.snapshotDay);
  const moodSource=dashboard.source||mood.source;
- const validBreadth=!liveMarket(state)&&marketDay&&moodSource&&Number.isFinite(mood.upRatio)&&mood.upRatio>=0&&mood.upRatio<=100;
+ const validBreadth=!liveMarket(state)&&marketDay&&moodSource&&dashboardBreadthRatio(dashboard,marketDay)!=null;
  // 涨跌排行 within the delivered candidate sample only — labelled as such,
  // never presented as a whole-market ranking. One compact row per stock;
  // provenance folds into the section footer instead of repeating per row.
@@ -1219,7 +1219,7 @@ export function renderPulse(route,ctx) {
    h('p',{class:'fy-muted'},'缺失字段标暂未取得；节流计数与覆盖率不代表送达或源端正常。')),
   recoveryDisclosure(state),
   phase||validBreadth?professionalDetails('历史情绪判定与报价样本（非盘中）',phase?h('p',{},(phase.historical?'最近已判定周期 · ':'')+phase.value+' · '+phase.date+' · '+phase.source+' · 取得 '+dateTime(phase.knownAt)):null,
-   validBreadth?h('div',{class:'fy-climate'},h('strong',{},percent(mood.upRatio)),h('span',{},'上涨家数占比 · '+marketDay+' · '+moodSource)):null):null,digest);
+   validBreadth?h('div',{class:'fy-climate'},h('strong',{},breadthPercentLabel(mood.upRatio)),h('span',{},'上涨家数占比 · '+marketDay+' · '+moodSource)):null):null,digest);
 
  }
  ctx.onState?.(paint);paint();return view;
@@ -3543,7 +3543,9 @@ export function createStockDrawer(ctx) {
   const conclusion=ctx.decisionPayload?.conclusions?.[code]||row?.conclusion,now=Date.now();
   const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),independentQuote(ctx.state,code)?.quoteAt]
    .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
-  if(focusComparisons.has(row))dates.push(...quoteExpiries([focusComparisons.get(row)],ctx.state,now));
+  // A historical record is immutable. Only its independent live peer expires.
+  if(!row?.historicalClose&&focusComparisons.has(row))
+   dates.push(...quoteExpiries([focusComparisons.get(row)],ctx.state,now));
   expiry.watch(dates);
  }
  function refreshQuoteLabel(){
