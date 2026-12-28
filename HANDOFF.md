@@ -8,6 +8,10 @@
 
 `6b2adaff` 的 Node 22.23.4 空目录加密恢复已用临时身份和仅回环网络验证。[两台模拟所有者设备](docs/validation/fayo-1151-evidence/ci/6b2adaff/devices.json)只恢复本人角色，退役凭据读取三项私有数据均拒绝。[未送达日志](docs/validation/fayo-1151-evidence/ci/6b2adaff/notifications.json)重复导入新增 0，390 与 1440 两个视口均匹配。没有实发、本人真机或生产变更。旧恢复脚本由服务端禁止访问（404），保留其原字节。回退时按后进先出反向撤销候选变动，不回写运行数据。
 
+UI03 [原反例](docs/validation/fayo-1151-evidence/fields/evidence/layout-switch-c09508e9.json)在 `30d27699` 的[双端回放](docs/validation/fayo-1151-evidence/fields/evidence/layout-switch-30d27699.json)中消除，17 个状态均未溢出，手机布局 10 次均可见六个导航。MD13/23 在同笔原始报价上分别核对成交量、金额与换手率，冲突标识随翻页保留。真实盘中覆盖仍待核。
+
+SYS43、REPORT11 的 `fe5316b2` 在桌面复制前交叉核对源码版本、后台文件清单与各项摘要，首启和再次打开时核对运行实例、首页与登录页。既有服务可按原管理器停止，原账户保留。离线 Windows 相关 Node 测试 126/126。本人 Windows 可见首启和手机私网尚未验收，不自动更新、授权或联网。回退时恢复同版控制器和程序，保留原 WSL 私有目录及备份。
+
 已修复升级入口的 Ubuntu 选择、私有 Node 下 npm 调用和首页误判。新版本校验首页及登录页的原始字节。同花顺的收盘日 K 备用入口独立核对 history 授权，快照和竞价仍只供观察。见[私有配置与恢复](docs/validation/hithink-candidate-1228.md)及[按号实测](docs/validation/fayo-1151-evidence/index.json)。本批未开启采集或更新本人主机。
 
 桌面副本退出后若私密验证不可用，只在本机回环登录页展开原一次性恢复入口。新闻末端写失败时可从同机投影补写，导入不替换本机待补信息。整库及两个本机记录都丢失时须用独立备份。工程和主机打包过滤凭据、持仓及新闻恢复文件。见[原编号回归和故障对照](docs/validation/fayo-1151-evidence/index.json)。
