@@ -133,17 +133,31 @@ function openAccessStore(file, appDir) {
     const stage = file+'.init-'+require('node:crypto').randomUUID();
     markAccessSettingsInitialized(stage,true);
     const staged = identity(stage+'.guard');
+    let stagedName = true;
+    function discardStageName() {
+      if (!stagedName) return;
+      try {
+        if (identity(directory,true) !== root || identity(stage+'.guard') !== staged) return;
+        fs.unlinkSync(stage+'.guard');
+        stagedName = false;
+      } catch {} // Retry in finally if cleanup was temporarily unavailable.
+    }
     try {
       return withAccountLock(stage,()=>{
         rejectLegacyWriter();
         if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
         fs.linkSync(stage+'.guard',file+'.guard');
         guard = staged;
+        // The open flock and permanent guard still refer to this inode. Remove
+        // our temporary alias before publishing an account so a crash cannot
+        // strand a second link that the backup safety check must reject.
+        verifyStorage();
+        discardStageName();
         publish();
       },{expectedGuardIdentity:staged,oldLockRecovery:false});
     } finally {
       // Never remove the authority marker, even after an interrupted write.
-      try { if (identity(stage+'.guard') === staged) fs.unlinkSync(stage+'.guard'); } catch {}
+      discardStageName();
     }
   }
   return {initial:structuredClone(saved),writePrivateSettings:persist};
