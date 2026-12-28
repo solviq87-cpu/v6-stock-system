@@ -33,7 +33,7 @@ function levelWindow(rows,code,cutoff,now){
   if(part!==row&&(part.complete===false||part.valid===false)||!dailyEvidenceAvailable(part,cutoff)||part.code!=null&&part.code!==code||part.symbol!=null&&part.symbol!==code||
     part.partial===true||part.isStale===true||part.stale===true||
     ['status','state','feedStatus','quoteStatus','evidenceStatus'].some(k=>typeof part[k]==='string'&&unavailable.test(part[k].trim())))return null;
-  for(const key of ['receivedAt','capturedAt','revisedAt','publishedAt','observedAt','asOf','sourceTimestamp']){
+  for(const key of ['receivedAt','capturedAt','revisedAt','publishedAt','observedAt','asOf','sourceTimestamp','quoteAvailableAt']){
    if(part[key]==null)continue;
    const t=evidenceTimestamp(part[key]);
    if(!clock(t)||t>cutoff)return null;

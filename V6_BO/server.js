@@ -234,16 +234,16 @@ function reviewSnapshotFields(row,history=typeof S!=='undefined'?S.klines?.get(r
       isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null})};
 }
 function researchSnapshotFields(snapshot, bar) {
-  const raw = String(bar && bar.date || '');
-  const tradeDate = /^\d{8}$/.test(raw) ? raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8) : raw;
-  return {researchEvidence:{tradeDate,source:snapshot && (snapshot.src || snapshot.source) || null,
-    receivedAt:snapshot && snapshot.receivedAt || null}};
+  const raw=String(bar?.date||'');
+  const tradeDate=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8):raw;
+  return {researchEvidence:require('./src/core/recommendation-evidence-review').projectResearchSnapshot(snapshot,bar,tradeDate,Date.now())};
 }
 function researchQuoteFields(row) {
-  const at = row && row.quoteAt;
-  return {researchEvidence:{tradeDate:Number.isSafeInteger(at) && at > 0 && at <= 8e15
-    ? new Date(at+28800000).toISOString().slice(0,10) : null,
-    source:row && row.quoteSource || null,receivedAt:row && row.receivedAt || null}};
+  const at=row?.quoteAt,code=row?.code??row?.symbol;
+  const evidence={tradeDate:Number.isSafeInteger(at)&&at>0&&at<=8e15
+    ?new Date(at+28800000).toISOString().slice(0,10):null,
+    source:row?.quoteSource||null,receivedAt:row?.receivedAt??null,...(code!=null?{code}:{})};
+  return {researchEvidence:require('./src/core/recommendation-evidence-review').projectResearchEvidence(row,evidence,Date.now())};
 }
 // Freeze the original row before buffering; later delivery cannot borrow a new quote.
 function freezeRecommendationRows(rows, historical = false) {
@@ -3336,6 +3336,23 @@ function scanDayReader() {
   const { normalizeDay } = require('./src/core/limit-reason-evidence');
   const now = Date.now(), settled = createSettledDailyResearchFilter(now);
   const {stocks,stocksAt,stocksVersion}=S;
+  const {levelWindow}=require('./src/core/decision-market-input');
+  const marketCurrent=Array.isArray(stocks)?require('./src/core/quote-batch-watch').watchQuoteBatch(stocks):null;
+  // Disk reads are local, detached copies. Pin only the shared in-memory
+  // series during this scan, never another copy of the full market history.
+  const pinned=new Map();
+  const {createHash}=require('node:crypto');
+  const {serialize}=require('node:v8');
+  const identity=value=>{
+    // Preserve null, undefined and non-finite values as distinct mutations.
+    try{return createHash('sha256').update(serialize(value)).digest('base64');}
+    catch{return null;}
+  };
+  // Plain OHLCV bars have already been validated by the provider and
+  // settlement checks. Any extra field goes through the receipt checks.
+  const ordinary=new Set(['date','open','high','low','close','volume','amount','amp','pct','chg','turnover']);
+  const extended=bar=>Object.keys(bar).some(key=>!ordinary.has(key));
+  let until=Infinity;
   const day=at=>Math.floor((at+28800000)/86400000);
   const read=(snapshot, code) => {
     let rows = snapshot.rows;
@@ -3349,6 +3366,15 @@ function scanDayReader() {
         !dailyProviderRowsValid(rows, now) || settled({ ...snapshot, rows }).length !== rows.length ||
         last.suspended === true || last.tradable === false || !last.volume ||
         !isTradeDay(new Date(last.date + 'T12:00:00+08:00'))) return null;
+    const cutoff=snapshot.receivedAt??snapshot.observedAt??now;
+    const window=levelWindow([snapshot,...rows.filter(extended)],code,cutoff,now);
+    if(!window||window.validUntil<=now)return null;
+    if(S.klines?.get?.(code)===snapshot){
+      const digest=identity(snapshot);
+      if(!digest)return null;
+      pinned.set(code,{snapshot,digest});
+    }
+    until=Math.min(until,window.validUntil??Infinity);
     return last.date;
   };
   // Keep only candidate references until ranking. Never fetch another
@@ -3360,7 +3386,7 @@ function scanDayReader() {
       histories.set(code,{...k,rows:k.rows.slice(-2).map(bar=>({...bar}))});
   };
   read.archive=(rows,basis)=>{
-    if(!Array.isArray(stocks)||!rows.length||!read.current())return basis;
+    if(!Array.isArray(stocks)||!rows.length||!read.current(false))return basis;
     try{
       return require('./src/core/pick-producer-freeze').withClosingReceipts(rows,basis,stocks,histories,
         d=>isTradeDay(new Date(d+'T12:00:00+08:00')));
@@ -3369,9 +3395,15 @@ function scanDayReader() {
       return basis;
     }
   };
-  read.current=()=>{
+  read.current=(checkInputs=true)=>{
+    if(stocks!==S.stocks||stocksAt!==S.stocksAt||stocksVersion!==S.stocksVersion)return false;
+    if(checkInputs){
+      if(marketCurrent&&!marketCurrent())return false;
+      for(const [code,{snapshot,digest}] of pinned)
+        if(S.klines?.get?.(code)!==snapshot||identity(snapshot)!==digest)return false;
+    }
     const at=Date.now();
-    return at>=now&&day(at)===day(now)&&stocks===S.stocks&&stocksAt===S.stocksAt&&stocksVersion===S.stocksVersion;
+    return at>=now&&at<until&&day(at)===day(now);
   };
   return read;
 }

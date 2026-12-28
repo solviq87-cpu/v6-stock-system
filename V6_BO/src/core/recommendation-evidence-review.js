@@ -56,6 +56,16 @@ function datedSourceIssue(row,evidence,now){
  }
  return null;
 }
+// A daily observation depends on the series as well as the individual bar.
+// Its research clock is the original receipt, never the time of this replay.
+function projectResearchSnapshot(snapshot,bar,tradeDate,now){
+  const code=snapshot?.code??snapshot?.symbol??bar?.code??bar?.symbol;
+  const evidence={tradeDate,source:snapshot?.src||snapshot?.source||null,receivedAt:snapshot?.receivedAt??null,
+    ...(code!=null?{code}:{})};
+  const cutoff=Number.isSafeInteger(evidence.receivedAt)?Math.min(evidence.receivedAt,now):now;
+  const original=projectResearchEvidence(snapshot,evidence,cutoff);
+  return projectResearchEvidence(bar,original,cutoff);
+}
 function projectResearchEvidence(row,evidence,now){
  if(!evidence||typeof evidence!=='object'||Array.isArray(evidence))return null;
  if(datedSourceIssue(row,evidence,now))return {...evidence,evidenceStatus:'invalidated'};
@@ -194,4 +204,4 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={})
   ...(purpose==='intraday-recommendation'?{boardRisk}:{}),
   reasons:[...new Set([...contra,...missing,...support].map(item=>item.message))],canRecommend,canObserve,canBroadcast,quote};
 }
-module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields,projectResearchEvidence};
+module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields,projectResearchEvidence,projectResearchSnapshot};
