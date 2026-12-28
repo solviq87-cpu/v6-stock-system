@@ -9,14 +9,14 @@ const {reserveHithink,stopHithink}=require('./hithink-free-budget');
 const {marketRequests}=require('./market-request-governor');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {aShareCalendarDate}=require('./a-share-calendar');
-const {baseQuoteEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {baseQuoteEligibility,QUOTE_NOTIFY_MAX_AGE_MS,negativeQuoteDeclaration}=require('./quote-observation-view');
 const safe=Object.freeze({provider:SOURCE,researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,canTrain:false});
 const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
 const validAmount=n=>Number.isFinite(n)&&n>=0;
 const day=t=>aShareCalendarDate(t).replaceAll('-','');
 
 function conflicting(row,at){
- return marketEvidenceAdverse(row)||row?.stale===true||
+ return marketEvidenceAdverse(row)||negativeQuoteDeclaration(row)||
   ['source','provider'].some(k=>row?.[k]!=null&&row[k]!==SOURCE)||
   (row?.currency!=null&&row.currency!=='CNY')||
   ['tradeDate','trade_date'].some(k=>row?.[k]!=null&&![aShareCalendarDate(at),day(at)].includes(row[k]))||

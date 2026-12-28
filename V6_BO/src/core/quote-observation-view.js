@@ -30,7 +30,7 @@ const delayLabel=value=>typeof value==='string'&&/(?:^|[-_:/\.\s])(?:delay|delay
 const quoteSourceAlias=row=>typeof row?.source==='string'&&row.source!==row.fundsSource&&
  providerFamily(row.source.trim().replace(/[/.\s]/,'-'))?row.source:null;
 const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||delayLabel(quoteSourceAlias(row))||
- ['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason'].some(key=>delayLabel(row?.[key]));
+ ['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason','feedStatus','status','state'].some(key=>delayLabel(row?.[key]));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('报价视图时钟无效');
@@ -82,17 +82,21 @@ const observationFlags=[...nonMarketFlags,'readOnlyBackup','imported','retracted
 const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false,expiredInstant=false}={})=>
  nonMarketQuote(row)||invalidBooleanFlags(row,['delayed','isDelayed'])||row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
  [row?.quoteMode,row?.mode].some(mode=>typeof mode==='string'&&/(?:^|[-_:/.\s])(?:cached?|replay(?:ed)?)(?:$|[-_:/.\s])/i.test(mode))||
- ['evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteMissingReason'].some(k=>{
+ // Check the wire envelope before adapters discard its status. A generic
+ // business state is not a quote label unless it explicitly vetoes the tick.
+ ['evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteMissingReason','feedStatus','status','state'].some(k=>{
   if(typeof row?.[k]!=='string')return false;
   const status=row[k].trim();
   if(expiredInstant&&(k==='quoteFreshness'&&status==='stale'||
     k==='quoteMissingReason'&&(status==='stale'||status==='stale-original-time')))return false;
   if(retainStale&&(status==='stale'||status==='stale-original-time'))return false;
   if(/^(?:conflict|conflicting|conflicting-quote-evidence)$/i.test(status))return !ignoreConflict;
+  if(/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|suspended|halted|halt|stale|stale-original-time)$/i.test(status))return true;
+  if(k==='status'||k==='state')return false;
   // The listing supplement is a dated observation with both uses disabled.
   if(k==='quoteMissingReason'&&status==='research-only')return row.canTrade!==false||row.canNotify!==false;
   if(k==='quoteMissingReason'&&/^(?:source-(?:time|date)-unavailable|observation-only-source|invalid-(?:price|reception-time)|missing-(?:source|original-time|received-time))$/i.test(status))return true;
-  return /^(?:retracted|withdrawn|revoked|invalid|invalidated|superseded|expired|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|stale-original-time|historical|future|unknown|not-realtime|unavailable|missing|cache-only|cached?|replay(?:ed)?)$/i.test(status);
+  return /^(?:invalid|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|historical|future|unknown|not-realtime|unavailable|missing|cache-only|cached?|replay(?:ed)?)$/i.test(status);
  })||
  ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt',
   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row?.[k]!=null);
