@@ -2572,7 +2572,7 @@ export function sectorSessionSummary(data,now=Date.now()){
  if(l.status==='unknown')return missing(typeof l.reason==='string'&&l.reason||'同日板块数据不完整。');
  if(!['observed','partial'].includes(l.status)||l.day!==c.tradeDate||l.sectorSnapshotHash!==c.snapshotHash||
     l.classificationVersion!==c.classificationVersion||!Array.isArray(l.boards)||!l.boards.length||
-    l.boards.length!==c.boards?.length||!Array.isArray(l.indices)||l.indices.length!==4||
+    !Array.isArray(c.boards)||l.boards.length!==c.boards.length||!Array.isArray(l.indices)||l.indices.length!==4||
     !/^[a-f0-9]{64}$/.test(l.stockSnapshotVersion)||![l.indexSnapshotAt,l.stockSnapshotAt,l.limitReceiptAt].every(time)||
     !count(l.limitPoolCount)||!l.limitPoolCount)return invalid;
  const indexCodes=['1.000001','0.399001','0.399006','1.000688'];
@@ -2617,9 +2617,9 @@ function renderSectorSession(data){
     detail('查看成员和报价时点',facts([['成员观测',clock(b.membersObservedAt)],['板块报价',clock(b.boardQuoteAt)],
       ['最早成分报价',clock(b.firstQuoteAt)],['最晚成分报价',clock(b.lastQuoteAt)],['最晚收件',clock(b.lastReceiptAt)]])));
  });
- return box(l.day+' · 板块、指数与涨停观察','按已存成分逐股核对，同日各来源的报价时点可能不同。概念可能重叠，家数不相加。',items,
-   detail('查看四个指数和涨停池来源',dataTable([['指数',r=>r.name],['涨跌',r=>ratio(r.pct)],
-     ['来源',r=>r.quoteSource==='sina-index'?'新浪':'腾讯'],['原始报价',r=>clock(r.quoteAt)]],l.indices),
+ return box('板块、指数与涨停观察',l.day+' · 按已存成分逐股核对，同日各来源的报价时点可能不同。概念可能重叠，家数不相加。',items,
+   detail('查看四个指数和涨停池来源',facts(l.indices.map(r=>[
+     r.name+' · '+(r.quoteSource==='sina-index'?'新浪':'腾讯'),ratio(r.pct)+' · '+clock(r.quoteAt)])),
      facts([['东财涨停池原始条数',l.limitPoolCount],['涨停池收件',clock(l.limitReceiptAt)],
        ['逐股行情批次',clock(l.stockSnapshotAt)],['核对时点',clock(l.asOf)]])),
    n('p','涨停占比的分母为该板块全部已存成员，分子只计东财原池命中。指数只作走势参考。','fy-note'));
