@@ -1,0 +1,31 @@
+--- a/V6_BO/src/core/wb129-learning-ledger.cjs
++++ b/V6_BO/src/core/wb129-learning-ledger.cjs
+@@ -711,4 +711,8 @@
+   const currentIC = prepared.ic.find(row => row.next === day);
+   const capture = captureThrough(prepared.capture.gaps, day);
++  // This report diagnoses the inputs. It does not originate proposals.
++  // Archived trial consumption remains separate from proposals made here.
++  const shadowTrial = { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
++      realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected };
+   return {
+     day, completedAt: iso(h.nowMs), completedAtBasis: 'historical-diagnostic-clock',
+@@ -741,7 +745,9 @@
+     factorDecay: decay,
+     purification: { mode: 'shadow-only', retiredFormalFactors: 0, watchReasons: h.reasons,
+-      shadowCandidatesMarked: h.reasons.length, formalWeightsChanged: false,
++      inputWarningCount: h.reasons.length,
++      affectedInputs: h.slim.filter(f => f.reasons.length).map(f => f.factorId),
++      shadowCandidatesMarked: shadowTrial.proposals, formalWeightsChanged: false,
+       engine: MODULE.reliability + ' / ' + MODULE.health,
+-      note: '仅标记影子候选与输入质量原因；无证据不写成坏因子、不补 0、不删除正式因子' },
++      note: '仅记录输入预警。候选数取本日报实际提议数。缺样本不补零，不删除正式因子。' },
+     trialBudget: { engine: MODULE.budget, status: budget.status, usedTrials: budget.usedTrials,
+       remainingTrials: budget.remainingTrials, maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS,
+@@ -749,6 +755,5 @@
+       archiveEvidence: budget.archiveEvidence, independenceCertified: budget.independenceCertified,
+       persistentArchives: files.length, emptyTrialRecordsNotCountedAsShadowTrialDays: budget.archiveEvidence === 'empty-input' },
+-    shadowTrial: { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
+-      realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected },
++    shadowTrial,
+     approval: { approvedPromotions: 0, rejectedProposals: 0,
+       rejectionReason: archive.promotionReviews.length ? '原影子回执仅供研究，正式晋级仍需负责人审批' : archive.reviewRefusal,
