@@ -39,7 +39,7 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   // Original bytes and changed candidate files must both match their own pins.
   const snapshots = new Map([
     ['V6_BO/src/core/daily-pick-review.js', '449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b'],
-    ['V6_BO/server.js', '2c303519b410b3b5079dcd6ce516ebf2e3e5ba46db215ea15deb7dc5612af5d6'],
+    ['V6_BO/server.js', '60d54feeac4a62396932b8b4bc20016eb1dd0f1c567533bcedd2d2dc7f0b3b52'],
     ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
     ['V6_BO/public/nova/app.js', 'f1dafb61613a830e78f9bfc8b78765a95620235c4eb561f39772039cfea65be0'],

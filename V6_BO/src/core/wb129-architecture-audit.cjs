@@ -25,8 +25,8 @@ const CANDIDATE = Object.freeze({
   diagnosticFiles: 479,
   diagnosticFingerprint: 'de2969a80ce55435d7fe4bdb6ae5965e682246bc82987cb9c0d102f195a784ee',
   signalFiles: 25,
-  signalFingerprint: '5b322ed235fdfce5ae583a78c09aa035b4f19542962b82e7a981a06f6afac279',
-  serverSha256: '2c303519b410b3b5079dcd6ce516ebf2e3e5ba46db215ea15deb7dc5612af5d6',
+  signalFingerprint: '84d586bfef9409aca96619d752ab382a70c0683c7edffbcc94739ba92b979d23',
+  serverSha256: '60d54feeac4a62396932b8b4bc20016eb1dd0f1c567533bcedd2d2dc7f0b3b52',
   seeds: 26,
 });
 
