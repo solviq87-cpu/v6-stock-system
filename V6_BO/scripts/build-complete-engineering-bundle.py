@@ -28,7 +28,11 @@ MAX_VOLUMES = 2
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
 PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
-PRIVATE_FILENAMES = {"access.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json"}
+PRIVATE_FILENAMES = {"access.json", "config.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json",
+                     ".holdings_pull_history.json", "news.json", "news-journal-tip.json", "owner-setup-token",
+                     "stocks_snapshot.json", "learnall.json", "learn_history.json", "ztpre.json"}
+PRIVATE_PREFIXES = tuple(form for name in PRIVATE_FILENAMES
+                         for form in (name + ".", "." + name + ".", "." + name + "-"))
 REQUIRED = (
     "AGENTS.md", "V6_BO/AGENTS.md", "V6_BO/server.js", "V6_BO/package.json",
     "V6_BO/public/index.html", "V6_BO/public/mobile.html", "V6_BO/public/research.html",
@@ -59,11 +63,12 @@ def check_path(value):
         raise ValueError("unsafe-path")
     if any(part.casefold() in PRIVATE_DIRS for part in path.parts):
         raise ValueError("private-path-tracked")
-    if (path.name.casefold() in PRIVATE_FILENAMES or (path.name == "config.json" and len(path.parts) <= 2)
-            or path.name.startswith((".config.json-", ".access.json-", "config.json.", "access.json."))
+    filename = path.name.casefold()
+    if (filename in PRIVATE_FILENAMES or filename.startswith(PRIVATE_PREFIXES)
+            or filename == "credentials.env" or filename.startswith("credentials.env.")
             or tuple(path.parts[:2]) in (("V6_BO", "data"), ("V6_BO", "durable"))):
         raise ValueError("private-path-tracked")
-    if (path.name.startswith(".env") and path.name != ".env.example") or path.suffix.casefold() in (".pem", ".key", ".pfx", ".p12"):
+    if (filename.startswith(".env") and path.name != ".env.example") or path.suffix.casefold() in (".pem", ".key", ".pfx", ".p12"):
         raise ValueError("private-path-tracked")
     return value
 

@@ -116,6 +116,17 @@ class BundleTests(unittest.TestCase):
             bundle.build(self.repo, sha, self.out)
         self.assertFalse(self.out.exists())
 
+    def test_hithink_and_local_recovery_files_are_not_engineering_source(self):
+        for name in ('V6_BO/config/hithink-finance/credentials.env', 'src/Credentials.ENV.bak',
+                     'V6_BO/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
+                     'V6_BO/.access.json.0b171495-e050-4552-b22d-04288761d503.tmp',
+                     'V6_BO/holdings.json.corrupt-100', 'V6_BO/news.json', 'V6_BO/news.json.bak',
+                     'V6_BO/.news.json-fc9867.tmp', 'V6_BO/run/owner-setup-token'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'private-path-tracked'):
+                bundle.check_path(name)
+        for source in ('.env.example', 'V6_BO/config/data-source-catalog.json', 'V6_BO/scripts/configure-hithink-key.py'):
+            self.assertEqual(bundle.check_path(source), source)
+
     def test_rejects_nonexact_revision_and_output_inside_repo(self):
         with self.assertRaisesRegex(ValueError, 'full-source-sha-required'):
             bundle.build(self.repo, 'HEAD', self.out)

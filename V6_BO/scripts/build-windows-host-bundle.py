@@ -19,7 +19,12 @@ SOURCE_FILES = {'package.json', 'package-lock.json', 'themeMap.json',
                 'requirements-research-sources.txt', 'requirements-six-photo-sources.txt'}
 PRIVATE_PARTS = {'.fayo-owner-recovery', 'data', 'durable', '.git', 'node_modules', '__pycache__', '.kline_cache', '.workbuddy'}
 PRIVATE_FILES = {'config.json', 'access.json', 'holdings.json', 'paper.json', 'pushlog.json',
-                 'stats.json', 'changes_state.json', '.holdings_ops.json'}
+                 'stats.json', 'changes_state.json', '.holdings_ops.json', '.holdings_pull_history.json',
+                 'news.json', 'news-journal-tip.json', 'owner-setup-token', 'stocks_snapshot.json',
+                 'learnall.json', 'learn_history.json', 'ztpre.json'}
+# Cover the original fixed stage and the .<basename>.<uuid> rollback pair.
+PRIVATE_PREFIXES = tuple(form for name in PRIVATE_FILES
+                         for form in (name + '.', '.' + name + '.', '.' + name + '-'))
 SUFFIXES = {'.sh', '.js', '.ps1', '.cmd', '.md', '.json'}
 CONTROL_DIR = 'deploy/windows-host'
 ENV_FILE = re.compile(r'\.env(?:\.|$)', re.I)
@@ -36,15 +41,17 @@ def safe_path(value):
     return p
 
 
+def private_name(value):
+    name = value.casefold()
+    return (name in PRIVATE_FILES or name.startswith(PRIVATE_PREFIXES)
+            or name.startswith('.env') or ENV_FILE.search(name) is not None)
+
+
 def selected(value):
     p = safe_path(value)
-    if any(part.casefold() in PRIVATE_PARTS for part in p.parts) or p.name.casefold() in PRIVATE_FILES:
+    if any(part.casefold() in PRIVATE_PARTS for part in p.parts) or private_name(p.name):
         return False
-    # User-level credential files (including credentials.env backups) must
-    # stay outside the Windows archive even if committed under a source root.
-    if ENV_FILE.search(p.name):
-        return False
-    if p.name.startswith(('.env', '.config.json-', '.access.json-', 'config.json.', 'access.json.')) or p.suffix.lower() in {'.pem', '.key', '.pfx', '.p12', '.zip'}:
+    if p.suffix.lower() in {'.pem', '.key', '.pfx', '.p12', '.zip'}:
         return False
     if len(p.parts) == 1:
         # Several required modules (including durable push log code) begin with _.
@@ -260,7 +267,7 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
                 continue
             if name.startswith(CONTROL_DIR + '/'):
                 control = name[len(CONTROL_DIR) + 1:]
-                if ('/' in control or ENV_FILE.search(control) or not entry.isfile() or
+                if ('/' in control or private_name(control) or not entry.isfile() or
                         PurePosixPath(control).suffix not in SUFFIXES or entry.size > 256 * 1024):
                     raise ValueError('invalid-control-file')
                 data = source.extractfile(entry).read()

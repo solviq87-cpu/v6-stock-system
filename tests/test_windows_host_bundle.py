@@ -138,6 +138,26 @@ class HostBundle(unittest.TestCase):
             self.assertFalse(any(b'PRIVATE-PROVIDER-FIXTURE' in archive.read(n) for n in archive.namelist()))
             self.assertFalse(any('credentials.env' in n.lower() for n in archive.namelist()))
 
+    def test_actual_atomic_stages_and_news_projection_never_join_the_host(self):
+        # writePrivateSettings stages .<file>.<uuid>.<suffix>, even if the
+        # original fixed staging file is already occupied.
+        for name in ('config/.access.json.0b171495-e050-4552-b22d-04288761d503.tmp',
+                     'src/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
+                     'scripts/.news.json-2f93f7.tmp', 'public/NEWS.JSON.bak',
+                     'config/.holdings.json.f234.tmp', 'config/news.json',
+                     'tools/owner-setup-token'):
+            self.put(name, 'PRIVATE-STAGE-FIXTURE')
+        self.put('config/data-source-catalog.json', '{"preserve":true}')
+        self.build(sha=self.commit())
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertIn('tian-shu-windows-host/payload/config/data-source-catalog.json', archive.namelist())
+            self.assertFalse(any(b'PRIVATE-STAGE-FIXTURE' in archive.read(n) for n in archive.namelist()))
+
+    def test_private_state_cannot_be_a_launcher(self):
+        self.put('deploy/windows-host/access.json', 'PRIVATE-STAGE-FIXTURE')
+        with self.assertRaisesRegex(ValueError, 'invalid-control-file'):
+            self.build(sha=self.commit())
+
     def test_credentials_cannot_be_smuggled_as_a_json_control_backup(self):
         self.put('deploy/windows-host/credentials.env.json', 'PRIVATE-PROVIDER-FIXTURE')
         with self.assertRaisesRegex(ValueError, 'invalid-control-file'):
