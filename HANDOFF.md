@@ -8,6 +8,12 @@
 
 `6b2adaff` 的 Node 22.23.4 空目录加密恢复已用临时身份和仅回环网络验证。[两台模拟所有者设备](docs/validation/fayo-1151-evidence/ci/6b2adaff/devices.json)只恢复本人角色，退役凭据读取三项私有数据均拒绝。[未送达日志](docs/validation/fayo-1151-evidence/ci/6b2adaff/notifications.json)重复导入新增 0，390 与 1440 两个视口均匹配。没有实发、本人真机或生产变更。旧恢复脚本由服务端禁止访问（404），保留其原字节。回退时按后进先出反向撤销候选变动，不回写运行数据。
 
+FN096、STR06/08 的[原实验双端复跑](docs/validation/fayo-1151-evidence/fields/complete_risk.py)从 17 处差异降至 0。候选 `4ead38dc` 核对模拟账、独立策略与成本窗口的风险、费率和容量。删掉原政策返回 400，按原政策可追加。专项 289/291，剩下两项仍要求旧 456 文件。MD14/15 备用补页核对同批请求、实收、时效及发布，来源独立性和自然缺页另验。
+
+`04228787` 保留了[旧模拟账户反例](docs/validation/fayo-1151-evidence/fields/complete_legacy.py)的原账。4 份历史冲突读写返回 409，第 5 份正常续写，备份一致。恢复和账户相关测试 58/58。[双端分批限价与重启复读](docs/validation/fayo-1151-evidence/fields/ab_accounts.py)只验证隔离模拟。保留明细于本地。C23 原 109 日变化及 MD10 锁定恢复可用[脚本](docs/validation/fayo-1151-evidence/direct/c09508e9/verify.py)复算。MD02 排除冲突成交量造成的虚假涨跌，未增加行情调用。
+
+FN011、C20 在上海日期切换后拒绝复用前一天归因，保留冲突原文，未登记为有效观察。日历、冻结、复盘及接口回归 112/112。新闻池 390 和 1440 两端均验证了总市值 29、200、500、2500 亿对照，独立指数权重、利空剔除、撤回和过期仍生效。
+
 UI03 [原反例](docs/validation/fayo-1151-evidence/fields/evidence/layout-switch-c09508e9.json)在 `30d27699` 的[双端回放](docs/validation/fayo-1151-evidence/fields/evidence/layout-switch-30d27699.json)中消除，17 个状态均未溢出，手机布局 10 次均可见六个导航。MD13/23 在同笔原始报价上分别核对成交量、金额与换手率，冲突标识随翻页保留。真实盘中覆盖仍待核。
 
 SYS43、REPORT11 的 `fe5316b2` 在桌面复制前交叉核对源码版本、后台文件清单与各项摘要，首启和再次打开时核对运行实例、首页与登录页。既有服务可按原管理器停止，原账户保留。离线 Windows 相关 Node 测试 126/126。本人 Windows 可见首启和手机私网尚未验收，不自动更新、授权或联网。回退时恢复同版控制器和程序，保留原 WSL 私有目录及备份。
