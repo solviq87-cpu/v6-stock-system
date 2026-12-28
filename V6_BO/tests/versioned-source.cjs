@@ -55,7 +55,16 @@ function historicalRoot(){
   }
   assert.equal(offset,blobs.length);
   for(const file of ['factor-candidate-prereg.js','evolution-diagnostic-version.js','research-workspace.js','signal-rule-manifest.js']){
-    assert.deepEqual(fs.readFileSync(path.join(current,'src/core',file)),fs.readFileSync(path.join(root,'src/core',file)),file);
+    const live=fs.readFileSync(path.join(current,'src/core',file));
+    const previous=fs.readFileSync(path.join(root,'src/core',file));
+    if(file==='research-workspace.js'){
+      // archiveReceipt changed. Pin both entire files AND the unchanged list.
+      assert.equal(sha(previous),'b1d1ee4f2adf73acd1fd84dbee71316fda13e8acdbe774669ac98999439036f8');
+      assert.equal(sha(live),'ea985f85607fe5a108816202f95dfcdbcf02a11568244aedbe47be94efc8e6e5');
+      const list=bytes=>bytes.toString().match(/const files=\[([\s\S]*?)\];/)[1];
+      assert.equal(list(live),list(previous));
+      assert.equal(list(live).split(',').filter(Boolean).length,24);
+    }else assert.deepEqual(live,previous,file);
   }
   originalRoot=root;
   return root;

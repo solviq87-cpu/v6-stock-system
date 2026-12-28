@@ -311,6 +311,11 @@ test('闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显�
  assert.equal(count('src/core/evolution-diagnostic-version.js',/const SEEDS=Object\.freeze\(\[([\s\S]*?)\]\.sort\(\)\)/),26);
  assert.equal(count('src/core/research-workspace.js',/const files=\[([\s\S]*?)\];/),24);
  assert.equal(count('src/core/signal-rule-manifest.js',/const FILES=Object\.freeze\(\[([\s\S]*?)\]\.sort\(\)\)/),25);
+ const originalRoot=versions.historical().root;
+ const candidateHashes={...LIST_HASHES,
+  'src/core/research-workspace.js':'ea985f85607fe5a108816202f95dfcdbcf02a11568244aedbe47be94efc8e6e5'};
  for(const [file,hash] of Object.entries(LIST_HASHES))
-  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,file))).digest('hex'),hash,file+' 名单原档不变');
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(originalRoot,file))).digest('hex'),hash,file+' 名单原档不变');
+ for(const [file,hash] of Object.entries(candidateHashes))
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,file))).digest('hex'),hash,file+' 候选整档与已核版本一致');
 });

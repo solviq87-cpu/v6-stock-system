@@ -44,12 +44,15 @@ test('each of the 41 failed source checks is traced to its original location and
 test('the reviewed delta is exhaustive, including removed, added and overlapping files',()=>{
  const source=versions.historical(),candidate=versions.verifyCurrent();
  const old=index(source),live=index(candidate);
- const rows=reviewed('review.json','c06372f58b087852e83be68c7685c7dcb5049b7a9de92b24fb4bb515f7d73fa5');
+ const reviews=[reviewed('review.json','c06372f58b087852e83be68c7685c7dcb5049b7a9de92b24fb4bb515f7d73fa5'),
+   reviewed('review-4da7d2f2c.json','d7445376bc2949bc764bcf0be73f8e450b1747a307013ee9964908e7647c974f')];
+ for(const rows of reviews){
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
  for(const [file,from,to,reason] of rows){
   assert.ok(reason.trim().length>6,file);
   assert.equal(old.get(file)??null,from,file);assert.notEqual(from,to,file);
   if(to===null)old.delete(file);else old.set(file,to);
+ }
  }
  assert.deepEqual(old,live);
  for(const [file,digest] of live){
@@ -92,8 +95,10 @@ test('the archived and current recovery pairs are individually content-pinned an
  const pairs=[
   ['../../fayo-1151-browser',versions.previousServer,
    '78a0ecca0ee76aa50b6c6a5ab50b5fd648eefef08a497606d790c09594f49d91','7a42646231e5997a7976298bb87dcfb03df6320de4edf21308a66539acb66b9b'],
+  ['f3635bfa','f3635bfa2e67858bbf8fa685d76674b31b6b94c0046312b7989de5a338049990',
+   'e2ebf998862ebfb35b55a818d4195854d9cc9b1464a66672ae15788de69fa5ab','46348ab4cff70fe7519a900065f7f679f6a0bd7ff93de8b03a84dec6209e8c05'],
   [versions.CANDIDATE.serverSha256.slice(0,8),versions.CANDIDATE.serverSha256,
-   'e2ebf998862ebfb35b55a818d4195854d9cc9b1464a66672ae15788de69fa5ab','46348ab4cff70fe7519a900065f7f679f6a0bd7ff93de8b03a84dec6209e8c05']
+   '15840f74dee0b48c83375ea10812be62f718bd7041ba49b705acbe5d8e49cf3e','11b6ac8631215da60d993c802eae326d42f1e0d00a17e0857e9a26fb20017e10']
  ];
  for(const [dir,server,...hashes] of pairs){
   for(const [i,file]of ['devices.json','notifications.json'].entries()){

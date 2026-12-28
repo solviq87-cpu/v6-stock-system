@@ -1,0 +1,16 @@
+[
+  ["learnall.js", "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241", "1eca69d630528c4e10f8fe5844e421b041ea96277c9d0f1ad9e45099a9617666", "EV09 样本按实际已补齐的下一根日线前进，私有模型写入和读取核对版本"],
+  ["server.js", "f3635bfa2e67858bbf8fa685d76674b31b6b94c0046312b7989de5a338049990", "2b9e6bccdf24b1b744b1095f83833fc474c7a9916300c04e5260b12a402586c6", "EV09 学习模型在途核验和状态，FN111 至 FN114 绑定扫描回执，MD25 仅在原只读权限返回同日联动"],
+  ["src/core/asset-transmission-review.js", "c04c3ce773a10f5809d00474783fb03a0c0b15af1a642fccc5d6cd62bb5c335c", "0dd5692aaec1e7e457393cfc5445080911827e99938a0b4da3f0b70b580540fd", "C18 过滤估算、撤权、跨单位和晚到的五分钟 ETF 样本"],
+  ["src/core/capital-policy-readout.js", "8c54b0ed5fd3a5f1a4a5e9df1741a2f8c1bc9f0a3d26228fd3a12142b657d76c", "543ac0340018ba41a0b6cfd615a8ed3c2d798a1b57cda7770ca2ccfc64c472c8", "C18 维持原批次行业比例、可知时间和未知状态"],
+  ["src/core/factor-research-agent.js", "3a0cb61d19f1d1c5947995615599278c3e1668b4b81cb75f334561e8a1ff156d", "e8c3b92f0da9b3b050fa3b3105b127dca0e569872ccf20b58f3345132180407f", "C21 按请求截止时点限定历史状态，拒绝当前时钟回退"],
+  ["src/core/learning-model-source.js", null, "ab13711a9a6a804fd0672441b24d0c48f84fc6b1c6f92e93d4036105410f2f25", "EV09 共享原件身份、计数、并发替换和写后读回检查"],
+  ["src/core/learning-outcome-integrity.js", null, "b16eb1229cbf8ffa58bac2fe37d82b846fcbed6a2b6ec0c74a196a291d3d71ed", "FN099 STR08 校验结果和日线主体、收盘及本版可知时点"],
+  ["src/core/limit-up-supplement.js", null, "b188cc6fe39f376dc9eea9bcd561ef85109c97eb0101de0d6dac5fba09299504", "EV09 复用原学习结果校验后，原涨停补充的有效性判断随之进入闭包"],
+  ["src/core/market-research-context.js", null, "5636e2f2728c8e51feeb0fdf87ce53b076c9af364b15da9f9c0f1d894780051e", "FN111 FN113 FN114 独立核对原评分、同批同价和候选可知时间"],
+  ["src/core/observed-market-regime.js", "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0", "beb5fc9d6140ddd83fb17493f93bfa169c9f327dbf3c3305f757e8004cadcdca", "FN111 仅采用主体、批次和内部声明与原始来源一致的市场评分"],
+  ["src/core/research-interaction-workbench.js", "8d155dfe74a6688a9d06ccd519dc7cfbf1d48396a8c6939b68351448099dab1b", "2b0119e7f2f4051236accd69a8e83aafa7ef38e56d4d8471f6873997c97e1042", "C24 C40 历史回放逐条核验原证券与当时可用价格"],
+  ["src/core/research-workspace-decision.js", "253b356fce356a885362194c1e9d5e21b47d71be0e1dd38b9cfde1b58f133b71", "3b3326e88df1648e6c328f9a7e6bc20d2f3cd49a1bd766cb7e9fe43ada6891ae", "C24 C40 存档投影禁止冲突行、晚到收盘价和未完成日线"],
+  ["src/core/research-workspace.js", "b1d1ee4f2adf73acd1fd84dbee71316fda13e8acdbe774669ac98999439036f8", "ea985f85607fe5a108816202f95dfcdbcf02a11568244aedbe47be94efc8e6e5", "C24 C40 归档回执拒绝未来请求、错码及非空分母声称无记录，24 项内容不变"],
+  ["ztpre.js", "8841dd13621dc9b3d588812dca69f9e2c07ea2129c2ca711389ac327cb4a940d", "da5903bdc2845d1fc44f83150c5f171c8e8e27954f3ec86479f2c7c7f73febdc", "EV09 已提交读者和分批入库隔离，校验标签和游标，拒绝陈旧写入"]
+]

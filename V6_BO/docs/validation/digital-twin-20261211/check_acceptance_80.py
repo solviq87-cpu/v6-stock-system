@@ -177,7 +177,7 @@ def integration_predecessor(path, raw, audit_sha):
     # Check the live input before handing the exact prior bytes to those checks.
     directory = HERE / 'source-continuity-1151-integration'
     manifest = (directory / 'manifest.json').read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != '3fe5c136f2eaa7c0f992d7999fcec5bcca9ff99128af64a64bae77508cf431b7':
+    if hashlib.sha256(manifest).hexdigest() != '6774fca7428ce711efb9687b19287e50c726b64eff12bfe75c47cdcb51d4b75f':
         raise ValueError('DTL integration continuity manifest changed')
     row = json.loads(manifest)[path]
     if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
