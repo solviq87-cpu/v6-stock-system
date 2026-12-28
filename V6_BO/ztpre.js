@@ -27,7 +27,7 @@ const A = require('./analysis.js');
 const VER = 1;
 const DB_FILE = path.join(__dirname, 'ztpre.json');
 const labels = require('./src/core/learning-outcome-integrity');
-const {createModelSource,createModelValidator} = require('./src/core/learning-model-source');
+const {createModelSource,createModelValidator,cursorReceipt} = require('./src/core/learning-model-source');
 const source = createModelSource(DB_FILE);
 // 命中口径：与全局一致，次日最高涨幅 ≥ HIT_THR 才算"涨到了"；封板另算
 const HIT_THR = 3;
@@ -229,6 +229,7 @@ function save() {
   const d=db(),updatedAt=Date.now();
   try {
     if(d.rules==null)d.rules=mineRules(d);
+    d.cursorReceipt=cursorReceipt(d);
     validateModel({...d,updatedAt},VER,['zt','hit']);
     const bytes=JSON.stringify({...d,updatedAt});
     source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}));

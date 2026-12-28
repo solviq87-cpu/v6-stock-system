@@ -121,3 +121,31 @@ for(const name of ['ztpre','learnall']){
   fs.writeFileSync(file,original);assert.equal(read().n,db.n);assert.deepEqual(saved(),original);
  });
 }
+
+for(const name of ['ztpre','learnall']){
+ test(name+' checks daily capacity and cursor damage after restart, including models without a checksum',t=>{
+  const {api,saved,load,file}=trial(t,name);
+  const input={[code]:rows,'600001':rows};
+  api.ingestAll(input);
+  const original=saved(),shape=name==='ztpre';
+  for(const legacy of [true,false]){
+   const clean=JSON.parse(original);
+   if(legacy)delete clean.cursorReceipt;
+   fs.writeFileSync(file,JSON.stringify(clean));
+   assert.equal(load().ingestAll(input).added,0);
+   for(const patch of [
+    x=>{(shape?x.throughDay:x.prog)[code]=rows[40].date;},
+    x=>{const [a,b]=Object.keys(x.days);x.days[a]+=x.days[b];delete x.days[b];},
+    x=>{x.sourceReceipt={knownAt:x.updatedAt+1};},
+    x=>{x.firstKnownAt=x.updatedAt+1;},x=>{x.status='conflict';},
+   ]){
+    const model=structuredClone(clean);patch(model);
+    const bytes=Buffer.from(JSON.stringify(model));fs.writeFileSync(file,bytes);
+    assert.throws(()=>load().ingestAll(input),/统计异常/);
+    assert.deepEqual(saved(),bytes);
+   }
+  }
+  fs.writeFileSync(file,original);
+  assert.equal(load().ingestAll(input).added,0);assert.deepEqual(saved(),original);
+ });
+}

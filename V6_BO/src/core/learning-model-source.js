@@ -1,21 +1,20 @@
 'use strict';
 const fs=require('node:fs');
 const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
-const {isAShareCalendarDate}=require('./a-share-calendar');
+const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const limit=64*1024*1024;
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const count=(n,total)=>Number.isSafeInteger(n)&&n>=0&&n<=total;
 const statsKey=/^(?:S:\d+:\d+|P:\d+:\d+:\d+:\d+)$/;
 
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
-const {aShareCalendarDate}=require('./a-share-calendar');
 
 function invalid(){
  throw Error('学习库版本或统计异常，已停写并保留原档');
 }
 function positiveSource(row){
  return record(row)&&!marketEvidenceAdverse(row,{historical:true})&&
-  !['partial','stale','invalid','retracted','withdrawn','revoked','simulated','mock','superseded','expired'].includes(String(row.status??'').trim().toLowerCase())&&
+  !['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:conflict(?:ing)?|partial|incomplete|unavailable|stale|invalid(?:ated)?|retracted|withdrawn|revoked|simulated|mock|superseded|expired)$/i.test(String(row[k]??'').trim()))&&
   ['partial','stale','invalid','unavailable'].every(k=>!Object.hasOwn(row,k)||row[k]===false);
 }
 const equal=(left,right)=>left.every((value,i)=>value===right[i]);
@@ -119,12 +118,52 @@ function marketRules(model,dims,names){
  }
 }
 
+// The day histogram counts at most one example per security/day. A market
+// cursor names its last feature day; a shape cursor names the later outcome.
+// Sweep once in reverse to bound each day even after a process restart.
+function checkCalendar(model,shape){
+ const dates=Object.keys(model.days).sort().reverse();
+ const ends=Object.values(shape?model.throughDay??{}:model.prog).sort().reverse();
+ const legacy=shape?Object.keys(model.prog).length-ends.length:0;
+ let used=0;
+ for(const day of dates){
+  const previous=used;
+  while(used<ends.length&&(shape?ends[used]>day:ends[used]>=day))used++;
+  if(model.days[day]>used+legacy||!shape&&used-previous>model.days[day])invalid();
+ }
+ if(used!==ends.length)invalid();
+ // Old databases have no per-code receipt. Keep them read-only if the
+ // outcome day is missing. Their original numeric index is not a date.
+ if(model.cursorReceipt!==undefined){
+  const receipt=model.cursorReceipt,expected=cursorReceipt(model);
+  if(!record(receipt)||receipt.version!==1||receipt.days!==expected.days||
+     model.throughDay!==undefined&&receipt.through!==expected.through)invalid();
+ }
+}
+// A consistency checksum detects single-cursor damage even where a sparse
+// multi-stock histogram could accommodate either value. Not an authenticity
+// claim. Write this only as part of a successful model commit.
+function cursorReceipt(model){
+ const hash=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ const sorted=row=>Object.keys(row).sort().map(k=>[k,row[k]]);
+ return {version:1,days:hash([model.ver,model.n,sorted(model.days),sorted(model.prog)]),
+  ...(model.throughDay!==undefined?{through:hash(sorted(model.throughDay))}:{})};
+}
+function checkSourceClocks(row,updatedAt){
+ for(const key of ['firstKnownAt','knownAt','availableAt','recordedAt','receivedAt','capturedAt','revisedAt','retrievedAt','asOf']){
+  if(row[key]==null)continue;
+  const at=require('./observed-market-timing').researchInstant(row[key]);
+  if(at===null||at>updatedAt)invalid();
+ }
+}
+
 function createModelValidator(dims,{targetNames,computeBuckets}={}){
  return function validateModel(model,version,targets){
   if(!positiveSource(model)||['quality','feed','sourceReceipt','provenance'].some(k=>Object.hasOwn(model,k)&&!positiveSource(model[k]))||
      model.ver!==version||!record(model.stat)||!record(model.days)||!record(model.prog)||
      !count(model.n,Number.MAX_SAFE_INTEGER)||targets.some(key=>!count(model[key],model.n))||
      !count(model.updatedAt,Date.now()))invalid();
+  for(const source of [model,model.quality,model.feed,model.sourceReceipt,model.provenance])if(source)checkSourceClocks(source,model.updatedAt);
   const shape=targets[0]==='zt',asOf=aShareCalendarDate(model.updatedAt);
   const known=day=>isAShareCalendarDate(day)&&day<=asOf;
   let total=0;
@@ -163,6 +202,7 @@ function createModelValidator(dims,{targetNames,computeBuckets}={}){
    }
    marketRules(model,dims,targetNames);
   }
+  checkCalendar(model,shape);
   return model;
  };
 }
@@ -213,4 +253,4 @@ function createModelSource(file){
  }
  return {read,bind,current,commit};
 }
-module.exports={createModelValidator,createModelSource};
+module.exports={createModelValidator,createModelSource,cursorReceipt};
