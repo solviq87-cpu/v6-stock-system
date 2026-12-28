@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {observation} from './helpers/competition-receipts.cjs';
 import {scorecards} from '../src/core/research-workspace-analytics.js';
-import {workspaceStatisticalRows,strategyCompetition} from '../src/core/evolution-research-statistics.js';
+import {workspaceStatisticalRows,strategyCompetition,diagnosticInputsFromEvents,researchSignalDays} from '../src/core/evolution-research-statistics.js';
 import {competitionPanel} from '../public/nova/evolution-view.js';
-import {at,event} from './helpers/research-workspace-fixtures.js';
+import {at,event,native} from './helpers/research-workspace-fixtures.js';
 import {digest} from '../src/core/research-workspace-store.js';
 
 // Same source and dates under the existing paper evaluation contract.
@@ -84,5 +84,41 @@ test('C20 the viewer checks actual strategy, common and exposure counts even if 
   const shown=text(report);
   assert.match(shown,/暂不能判断适用范围/,String(change));
   assert.doesNotMatch(shown,/fourteen-v1|different-version|100.00%|专业指标/);
+ }
+});
+
+test('C20 revoked and late signal quotes cannot add trial days or backfill the first native diagnostics',()=>{
+ const history={provider:'tencent',stocks:[{symbol:'600000',bars:original[0].data.bars}]};
+ const first=structuredClone(original[0]),d=first.data,key=d.symbol+'/'+d.tradeDate;
+ const {gptEvidence,pythonEvidence}=native();
+ d.nativeInputs={gpt:{...gptEvidence,source:'provider:observed-factors'},
+  python:{...pythonEvidence,provenance:'python-runtime:provider-native-bridge'}};
+ const later=event(d,3,d.asOf+1),read=e=>diagnosticInputsFromEvents([e,later],history,scope);
+ assert.ok(read(first).snapshots[key].gptSnapshot);
+ assert.ok(read(first).pythonEvidence[key]);
+ assert.deepEqual(researchSignalDays([first],scope),[d.tradeDate]);
+ for(const where of ['parent','signal']){
+  for(const patch of [{firstKnownAt:d.asOf+1},{withdrawn:true},{quality:{complete:false}},{sourceReceipt:{revisedAt:d.asOf+1}}]){
+   const bad=structuredClone(first);
+   Object.assign(where==='parent'?bad.data:bad.data.bars.at(-1),patch);
+   assert.deepEqual(researchSignalDays([bad],scope),[],where+JSON.stringify(patch));
+   assert.equal(read(bad).nativeEvidenceCount,0);
+  }
+ }
+ const duplicate=structuredClone(first);
+ duplicate.data.bars.push({...d.bars.at(-1)});
+ assert.deepEqual(researchSignalDays([duplicate],scope),[]);
+ assert.equal(read(duplicate).nativeEvidenceCount,0);
+ for(const section of ['gpt','scores','market','python','round']){
+  const gpt=['gpt','scores','market'].includes(section);
+  for(const patch of [{capturedAt:d.asOf+1},{firstKnownAt:d.asOf+1},{withdrawn:true},{quality:{invalidated:true}},{feedStatus:'revoked'}]){
+   const bad=structuredClone(first),input=bad.data.nativeInputs;
+   Object.assign(({gpt:input.gpt,scores:input.gpt.scores,market:input.gpt.market,python:input.python,round:input.python.rounds[1]})[section],patch);
+   const result=read(bad);
+   assert.equal(Boolean(result.snapshots[key]?.gptSnapshot),!gpt,section+JSON.stringify(patch));
+   assert.equal(Boolean(result.pythonEvidence[key]),gpt);
+   const c=comparison([bad,original[1]]);
+   assert.equal(c.commonSamples,0);assert.equal(c.denominator.reconciled,true);
+  }
  }
 });

@@ -121,6 +121,24 @@ function decisionReceiptUsable(row,symbol,cutoff){
   ['capturedAt','revisedAt','firstObservedAt','generatedAt'].every(k=>x[k]==null||
    Number.isSafeInteger(x[k])&&x[k]>0&&x[k]<=cutoff));
 }
+// Older native-only diagnostic receipts can lack a price series. If a
+// signal date is supplied, it must have a single admissible close. Trial
+// days require the original full price bar and never use this legacy path.
+function decisionSignalUsable(d,{requireDaily=false}={}){
+ if(!workspacePriceReceipt(d,d,d?.asOf))return false;
+ const basis=array(d.bars).filter(b=>b?.date===d.tradeDate);
+ if(!basis.length)return !requireDaily;
+ return basis.length===1&&workspacePriceReceipt(basis[0],d,d.asOf,{daily:true});
+}
+function decisionInputUsable(source,d){
+ if(!decisionReceiptUsable(source,d.symbol,d.asOf))return false;
+ const visible=child=>!child||typeof child!=='object'||decisionReceiptUsable(child,d.symbol,d.asOf);
+ for(const key of ['stock','sector','auction','profitRatio','lhb','aucTicks','scores','market','rounds']){
+  const value=source[key];
+  if(Array.isArray(value)?!value.every(visible):!visible(value))return false;
+ }
+ return true;
+}
 function scorecards(events,options={}){
  const {asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5}=options;
  if(!Number.isSafeInteger(asOf)||asOf<=0)throw Error('成绩单观察时点无效');
@@ -149,12 +167,15 @@ function scorecards(events,options={}){
   return acceptedRuns.get(e);
  };
  const signalReceipt=(run,s)=>{
-  if(!acceptedSignals.has(run))acceptedSignals.set(run,new Map());
-  const accepted=acceptedSignals.get(run);
+  const d=run.data;
+  if(!acceptedSignals.has(run))acceptedSignals.set(run,{
+   visible:d.asOf<=run.recordedAt&&decisionSignalUsable(d),systems:new Map()
+  });
+  const {visible,systems:accepted}=acceptedSignals.get(run);
   if(!accepted.has(s)){
-   const d=run.data,source=d.nativeInputs?.[s.id],basis=array(d.bars).filter(b=>b?.date===d.tradeDate);
-   accepted.set(s,runReceipt(run)&&basis.length<=1&&(!basis.length||workspacePriceReceipt(basis[0],d,d.asOf,{daily:true}))&&
-    decisionReceiptUsable(s,d.symbol,d.asOf)&&(source==null||decisionReceiptUsable(source,d.symbol,d.asOf)));
+   const source=d.nativeInputs?.[s.id];
+   accepted.set(s,visible&&decisionReceiptUsable(s,d.symbol,d.asOf)&&
+    (source==null||decisionInputUsable(source,d)));
   }
   return accepted.get(s);
  };
@@ -313,5 +334,5 @@ function qualityReport(decision){
  const gaps=new Map();for(const c of array(decision?.conditions).filter(c=>c.status==='unknown')){const g=gaps.get(c.field)||{field:c.field,strategies:new Set(),reason:c.reason};g.strategies.add(c.system);gaps.set(c.field,g);}
  return {sources:[...bySource.values()],gaps:[...gaps.values()].map(g=>({...g,strategies:[...g.strategies],affectedStrategies:g.strategies.size})).sort((a,b)=>b.affectedStrategies-a.affectedStrategies||a.field.localeCompare(b.field)),...FLAGS};
 }
-module.exports={analysisEvents,marketPosition,timeline,scorecards,decisionReceiptUsable,holdingDefense,qualityReport,
+module.exports={analysisEvents,marketPosition,timeline,scorecards,decisionReceiptUsable,decisionSignalUsable,decisionInputUsable,holdingDefense,qualityReport,
  buildEvaluationProtocol:evaluationProtocol.buildEvaluationProtocol,validateEvaluationProtocol:evaluationProtocol.validateEvaluationProtocol};

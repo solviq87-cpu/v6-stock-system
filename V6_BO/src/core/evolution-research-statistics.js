@@ -1,7 +1,7 @@
 'use strict';
 /** Research projections only. This module never writes an account, parameter pack or trial ledger. */
 const crypto = require('node:crypto');
-const { scorecards, decisionReceiptUsable } = require('./research-workspace-analytics');
+const { scorecards, decisionReceiptUsable, decisionSignalUsable, decisionInputUsable } = require('./research-workspace-analytics');
 const { SYSTEMS } = require('./independent-strategy-attribution');
 const { assessGlobalTrialBudget } = require('./factor-global-trial-budget');
 const { validateDataset, validateBacktestConfig } = require('./historical-validation');
@@ -420,7 +420,7 @@ function researchSignalDays(events, { asOf = Date.now() } = {}) {
     const closed = Date.parse(d.tradeDate + 'T15:10:00+08:00'), dayEnd = Date.parse(d.tradeDate + 'T23:59:59.999+08:00');
     // A later/holiday recalculation is not another research session. A late
     // first receipt cannot backfill the global trial budget's historical clock.
-    if (e.recordedAt > dayEnd || d.asOf < closed) continue;
+    if (e.recordedAt > dayEnd || d.asOf < closed || !decisionSignalUsable(d, { requireDaily: true })) continue;
     if (d.bars.some(b => b?.date === d.tradeDate && !testObservation(b) && stamp(b.knownAt) && b.knownAt >= closed && b.knownAt <= d.asOf &&
         ['open', 'high', 'low', 'close'].every(k => finite(b[k]) && b[k] > 0) && b.high >= Math.max(b.open, b.close, b.low) &&
         b.low <= Math.min(b.open, b.close, b.high) && finite(b.volume) && b.volume >= 0)) days.add(d.tradeDate);
@@ -1077,10 +1077,14 @@ function diagnosticInputsFromEvents(events, history, { asOf = Date.now() } = {})
     const d = e.data, key = d.symbol + '/' + d.tradeDate;
     if (!allowed.has(key) || seen.has(key) || (history.provider && d.provider !== history.provider) || d.priceBasis !== 'unadjusted') continue;
     seen.add(key);
+    // Keep the slot reserved when the first ordinary receipt is withdrawn
+    // or late. A later correction is not evidence known at the decision.
+    if (!decisionSignalUsable(d) || Array.isArray(d.bars) && d.bars.some(b => b?.date === d.tradeDate && testObservation(b))) continue;
     const input = d.nativeInputs || {}, context = { symbol: d.symbol, observedThrough: d.tradeDate, knownAt: e.recordedAt };
     const valid = x => {
       if (testObservation(x)) { exclusions.testNativeEvidence++; return false; }
-      return x && x.symbol === d.symbol && x.date === d.tradeDate && stamp(x.knownAt) && x.knownAt <= Math.min(asOf, e.recordedAt, d.asOf);
+      return x && x.symbol === d.symbol && x.date === d.tradeDate && stamp(x.knownAt) && x.knownAt <= Math.min(asOf, e.recordedAt, d.asOf) &&
+        decisionInputUsable(x, d);
     };
     if (valid(input.fourteen)) {
       // Preserve the original frozen child, not a reconstructed streak or
