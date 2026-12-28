@@ -34,9 +34,10 @@ function archivedPrediction(plan, ref, {signalRoot, now}) {
   assert(standardEvidenceTree(e), '原信号含演示、测试、合成或非标准样本，不能转入正式研究');
   assert(e && e.recordKind === 'trigger' && e.status === 'recorded' && e.missingReasons.length === 0 &&
     integer(record.recordedAt) && record.recordedAt >= e.triggerAt && record.recordedAt <= now &&
-    (!Object.hasOwn(e, 'capturedAt') || integer(e.capturedAt) && e.capturedAt >= e.triggerAt && e.capturedAt <= now),
+    (!Object.hasOwn(e, 'capturedAt') || integer(e.capturedAt) && e.capturedAt >= e.triggerAt && e.capturedAt <= record.recordedAt),
   '原信号未完整事前归档，不能补造预测');
-  assert(reviewProductionSignalEvidence(e).status==='recorded', '原信号内容复核未通过，不能进入正式概率研究');
+  const review=reviewProductionSignalEvidence(e);
+  assert(review.status==='recorded'&&!review.predictionVetoes?.includes(channel), '原信号内容复核未通过，不能进入正式概率研究');
   assert(e.strategyVersion === plan.modelVersion && e.strategyDependencies?.status === 'complete' &&
     e.strategyDependencies.fingerprint === plan.modelFingerprint && !artificial(e.strategyVersion),
   '原策略版本或依赖指纹与预登记不一致');
