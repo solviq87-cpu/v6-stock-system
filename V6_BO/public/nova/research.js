@@ -2556,6 +2556,75 @@ function checkSectorReceipt(r){
     throw Error('板块资料用途不符，请重新读取。');
 }
 
+// The archived membership identifies the board. A name, a leader or a
+// similarly sized sector is not evidence of the same constituent set.
+export function sectorSessionSummary(data,now=Date.now()){
+ const l=data?.sessionLinkage,c=data?.result?.current;
+ const missing=reason=>({status:'unknown',reason});
+ if(!l||!c)return null;
+ const invalid=missing('成员版本、交易日或统计股数无法核对，暂停联动判断。');
+ const time=at=>Number.isSafeInteger(at)&&at>0&&at<=8e15&&at<=l.asOf&&
+   new Date(at+28800000).toISOString().slice(0,10)===l.day;
+ const percent=n=>Number.isFinite(n)&&Math.abs(n)<=100;
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(l.researchOnly!==true||['canTrade','canNotify','canTrain','weightsChanged','verifiedLive','rankingModified',
+      'fullMarketCertified'].some(k=>l[k]!==false)||!time(l.asOf)||l.asOf>now)return invalid;
+ if(l.status==='unknown')return missing(typeof l.reason==='string'&&l.reason||'同日板块数据不完整。');
+ if(!['observed','partial'].includes(l.status)||l.day!==c.tradeDate||l.sectorSnapshotHash!==c.snapshotHash||
+    l.classificationVersion!==c.classificationVersion||!Array.isArray(l.boards)||!l.boards.length||
+    l.boards.length!==c.boards?.length||!Array.isArray(l.indices)||l.indices.length!==4||
+    !/^[a-f0-9]{64}$/.test(l.stockSnapshotVersion)||![l.indexSnapshotAt,l.stockSnapshotAt,l.limitReceiptAt].every(time)||
+    !count(l.limitPoolCount)||!l.limitPoolCount)return invalid;
+ const indexCodes=['1.000001','0.399001','0.399006','1.000688'];
+ const names=[['上证指数','上证综指','上证'],['深证成指','深成指','深成'],['创业板指','创业板指数','创业板'],['科创50','科创50指数']];
+ if(l.indices.some((r,i)=>r?.code!==indexCodes[i]||!names[i].includes(r.name)||!percent(r.pct)||!time(r.quoteAt)||!time(r.receivedAt)||
+    r.quoteAt>r.receivedAt||r.receivedAt>l.indexSnapshotAt||!['tencent-index','sina-index'].includes(r.quoteSource)))return invalid;
+ let observed=0;
+ for(const [i,row] of l.boards.entries()){
+  const original=c.boards[i];
+  if(!original||!row||row.code!==original.code||row.category!==original.category||row.name!==original.name||
+     row.memberSetHash!==original.membershipFingerprint||row.membersObservedAt!==original.membersObservedAt||
+     row.boardQuoteAt!==original.quoteAt||row.reportedPct!==original.changePct||!percent(row.reportedPct)||
+     !time(row.membersObservedAt)||!time(row.boardQuoteAt)||!count(row.memberCount)||!row.memberCount||
+     row.memberCount!==original.members?.length||!count(row.quotedCount)||row.quotedCount>row.memberCount)return invalid;
+  if(row.status==='unknown'&&row.quotedCount<row.memberCount)continue;
+  if(row.status!=='observed'||row.quotedCount!==row.memberCount||!percent(row.sectorAvgPct)||
+     !count(row.limitUpCount)||row.limitUpCount>Math.min(row.memberCount,l.limitPoolCount)||
+     !count(row.upCount)||row.upCount>row.memberCount||row.breadthPct!==100*row.upCount/row.memberCount||
+     row.limitUpRatePct!==100*row.limitUpCount/row.memberCount||![row.firstQuoteAt,row.lastQuoteAt,row.lastReceiptAt].every(time)||
+     row.firstQuoteAt>row.lastQuoteAt||row.lastQuoteAt>row.lastReceiptAt||row.lastReceiptAt>l.stockSnapshotAt||
+     !Array.isArray(row.comparisons)||row.comparisons.length!==4||l.indices.some((r,i)=>
+      row.comparisons[i]?.code!==r.code||row.comparisons[i].direction!==(row.sectorAvgPct===0||r.pct===0?'flat':
+       Math.sign(row.sectorAvgPct)===Math.sign(r.pct)?'same':'opposite')))return invalid;
+  observed++;
+ }
+ return observed&&((observed===l.boards.length)===(l.status==='observed'))?l:invalid;
+}
+function renderSectorSession(data){
+ const l=sectorSessionSummary(data);
+ if(!l)return null;
+ if(l.status==='unknown')return n('p','同日板块联动暂缺。'+l.reason,'fy-note');
+ const ratio=v=>number(v)+'%',direction={same:'同向',opposite:'反向',flat:'一方持平'};
+ const items=l.boards.map(b=>{
+  const node=n('article',undefined,'fy-stack');
+  node.append(n('h3',(b.category==='industry'?'行业':'概念')+' · '+b.name+' '+b.code));
+  if(b.status!=='observed')return append(node,n('p','同日行情可核对 '+b.quotedCount+' / '+b.memberCount+
+    ' 只，成分不足，暂停计算。','fy-note'));
+  const same=l.indices.map((r,i)=>r.name+' '+direction[b.comparisons[i].direction]).join('、');
+  return append(node,facts([['成分等权涨跌',ratio(b.sectorAvgPct)],['板块原报涨跌',ratio(b.reportedPct)],
+    ['上涨家数',b.upCount+' / '+b.memberCount+' · '+ratio(b.breadthPct)],
+    ['东财涨停池命中',b.limitUpCount+' / '+b.memberCount+' · '+ratio(b.limitUpRatePct)],['等权走势对比',same]]),
+    detail('查看成员和报价时点',facts([['成员观测',clock(b.membersObservedAt)],['板块报价',clock(b.boardQuoteAt)],
+      ['最早成分报价',clock(b.firstQuoteAt)],['最晚成分报价',clock(b.lastQuoteAt)],['最晚收件',clock(b.lastReceiptAt)]])));
+ });
+ return box(l.day+' · 板块、指数与涨停观察','按已存成分逐股核对，同日各来源的报价时点可能不同。概念可能重叠，家数不相加。',items,
+   detail('查看四个指数和涨停池来源',dataTable([['指数',r=>r.name],['涨跌',r=>ratio(r.pct)],
+     ['来源',r=>r.quoteSource==='sina-index'?'新浪':'腾讯'],['原始报价',r=>clock(r.quoteAt)]],l.indices),
+     facts([['东财涨停池原始条数',l.limitPoolCount],['涨停池收件',clock(l.limitReceiptAt)],
+       ['逐股行情批次',clock(l.stockSnapshotAt)],['核对时点',clock(l.asOf)]])),
+   n('p','涨停占比的分母为该板块全部已存成员，分子只计东财原池命中。指数只作走势参考。','fy-note'));
+}
+
 function sectorFailureText(r){
   const failures=arr(r.catalogueFailures);
   const receipt=r.directoryObservation??r.current;
@@ -2714,11 +2783,11 @@ function sources(ctx,stockOnly=false){
       const keys=new Set(catalogue.map(b=>b.category+':'+b.code));
       chosen=new Set([...chosen].filter(key=>keys.has(key)));renderChoices();
     }
-    const failures=arr(r.catalogueFailures);
-    if(!failures.length)return evidenceTree(r);
+    const failures=arr(r.catalogueFailures),session=renderSectorSession(data);
+    if(!failures.length)return session?append(n('div',undefined,'fy-stack'),session,evidenceTree(r)):evidenceTree(r);
     const notice=n('p',sectorFailureText(r),'fy-note');
     notice.dataset.directoryFailure='true';
-    return append(n('div',undefined,'fy-stack'),notice,evidenceTree(r));
+    return append(n('div',undefined,'fy-stack'),notice,session,evidenceTree(r));
   }
   async function captureDirectory(turn,body){
     try{

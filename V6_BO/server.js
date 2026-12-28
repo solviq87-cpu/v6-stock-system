@@ -29273,7 +29273,11 @@ function handle(req, res, u, body) {
     }
     return require('./src/server/stock-observation-job').runStockObservationJob(input,{...stockObservationOptions(),action:req.method==='GET'?'read-public-sectors':'capture-public-sectors'},
       req.method==='POST'?{authorize:()=>!res.destroyed&&!res.writableEnded&&!isReplica()&&isEditorReq(req,req.__tok)}:{})
-      .then(result=>reply(result.ok?200:result.httpStatus||422,result));
+      .then(result=>{
+        if(!result.ok||!result.result?.current)return reply(result.ok?200:result.httpStatus||422,result);
+        const sessionLinkage=require('./src/core/sector-session-linkage').sectorSessionLinkage(result.result,S,Date.now());
+        return reply(200,{...result,sessionLinkage});
+      });
   }
   if (['/api/research/observe-stock','/api/research/stock-observations','/api/research/sector-capture-relations'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;
