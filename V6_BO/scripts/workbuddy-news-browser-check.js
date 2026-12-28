@@ -147,8 +147,33 @@ test('news pool controls, real candidate caches and source failures are safe in 
       assert.equal(await pool.locator('img,script').count(), 0, 'news content became executable markup');
       assert.equal(await page.evaluate(() => window.__newsXss), undefined);
       assert.deepEqual(await pool.locator('a[href]').evaluateAll(links => links.map(link => link.getAttribute('href')).filter(href => /^(?:javascript|data):/i.test(href || ''))), []);
+      // The unaltered two-stock fixture used to lose the neutral control
+      // solely for ranking first by cap. Both now have to pass. Exercise
+      // the independent, dated index-weight preference on the same quotes.
+      const original = await installPolicyFixture(page);
+      assert.deepEqual(original.items, ['600001', '600002']);
+      const capSamples = await page.evaluate(() => {
+        const {snapshot, state} = window.__newsPolicyFixture;
+        return [29, 200, 500, 2500].map(cap => {
+          const stocks = snapshot.stocks.map((row, i) => i ? {...row, marketCap: cap * 1e8, floatMarketCap: 20e8} : row);
+          const rows = window.V6Policy.screen(state, {...snapshot, stocks}, 'value').items;
+          return rows.map(row => row.symbol);
+        });
+      });
+      for (const symbols of capSamples) assert.deepEqual(symbols, original.items);
+      const weightControl = async enabled => page.evaluate(enabled => {
+        window.V6Policy.setClassification({rows: [], officialWeights: {
+          source: 'isolated-browser-fixture', asOf: '2026-11-12', indexCode: '000300',
+          rows: enabled ? [{symbol: '600002', weightPct: 1}] : []
+        }});
+      }, enabled);
+      await weightControl(true);
       let initial = await installPolicyFixture(page);
       assert.equal(initial.risk.status, 'checked'); assert.deepEqual(initial.items, ['600001']);
+      const byIndex = await policyState(page);
+      assert.deepEqual(byIndex.excluded, ['600002']);
+      assert.match(byIndex.excludedReasons[0].reasons.join(' '), /权重日期 2026-11-12/);
+      assert.doesNotMatch(byIndex.excludedReasons[0].reasons.join(' '), /总市值|排名/);
       assert.equal(initial.quoteObservation?.ok, true, 'news cache test began with a quote already rejected by the source clock');
       assert.equal(initial.quoteObservation.code, 'latest-close-observation');
       await page.waitForFunction(() => !!document.querySelector('.tj-signals-panel [data-focus="600001"]'));
@@ -177,6 +202,12 @@ test('news pool controls, real candidate caches and source failures are safe in 
       assert.match(await pool.locator('[data-news-id="fixture-main"]').innerText(), /减持/);
       assert.ok(blocked.risk.articles.some(row => row.id === 'fixture-good-counter' && row.sentiment === 'good'), 'test omitted the simultaneous positive article');
       assert.equal(blocked.risk.status, 'blocked', 'positive news cancelled a separate negative article');
+      await weightControl(false);
+      const directOnly = await policyState(page);
+      assert.deepEqual(directOnly.excluded, ['600001']);
+      assert.deepEqual(directOnly.items, ['600002']);
+      assert.equal(directOnly.marketDataVersion, initial.version);
+      await weightControl(true);
       if (process.env.V6_WORKBUDDY_NEWS_SCREENSHOT_DIR) {
         fs.mkdirSync(process.env.V6_WORKBUDDY_NEWS_SCREENSHOT_DIR, { recursive: true });
         await pool.screenshot({ path: path.join(process.env.V6_WORKBUDDY_NEWS_SCREENSHOT_DIR, `news-negative-${width}.png`) });
@@ -196,6 +227,10 @@ test('news pool controls, real candidate caches and source failures are safe in 
       await refreshAt(f, 'clear', START + 1080000);
       const clear = await policyState(page);
       assert.equal(clear.risk.status, 'checked'); assert.deepEqual(clear.items, ['600001'], 'retraction did not restore candidate: ' + JSON.stringify({ width, initial, clear }));
+      await weightControl(false);
+      const both = await policyState(page);
+      assert.deepEqual(both.items, original.items);
+      assert.equal(both.marketDataVersion, initial.version);
       await page.waitForFunction(() => !!document.querySelector('.tj-signals-panel [data-focus="600001"]'));
       await pool.locator('[data-news-filter="retracted"]').click();
       assert.equal(await pool.locator('[data-news-id="fixture-main"]').count(), 1);
@@ -234,7 +269,7 @@ test('news pool controls, real candidate caches and source failures are safe in 
         await navigate(page, 'picks');
         await page.screenshot({ path: path.join(process.env.V6_WORKBUDDY_NEWS_SCREENSHOT_DIR, `news-review-${width}.png`), fullPage: true });
       }
-      report.viewports.push({ width, sourceCalls: calls.length, initial: { items: initial.items }, blocked: { status: blocked.risk.status, excluded: blocked.excluded }, indirect: indirect.risk.status, retracted: clear.risk.status, expired: expired.risk.status, sourceFailure: failed.risk.status, marketDataVersionUnchanged: failed.marketDataVersion === initial.version, sourceQuoteRemainedValid: failed.quoteObservation.ok && expired.quoteObservation.ok, ledgerUnchanged: true, pageErrors: f.errors });
+      report.viewports.push({ width, neutral: { original: original.items, capYi: [29, 200, 500, 2500], retained: capSamples, directOnly: directOnly.items, bothAfterRetraction: both.items }, sourceCalls: calls.length, initial: { items: initial.items }, blocked: { status: blocked.risk.status, excluded: blocked.excluded }, indirect: indirect.risk.status, retracted: clear.risk.status, expired: expired.risk.status, sourceFailure: failed.risk.status, marketDataVersionUnchanged: failed.marketDataVersion === initial.version, sourceQuoteRemainedValid: failed.quoteObservation.ok && expired.quoteObservation.ok, ledgerUnchanged: true, pageErrors: f.errors });
     } finally { await page.close(); }
   });
   assert.deepEqual(report.unexpectedRequests, []);
