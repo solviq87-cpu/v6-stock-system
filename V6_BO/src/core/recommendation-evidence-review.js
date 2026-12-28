@@ -15,13 +15,16 @@ const activeFlag=value=>value===true||value===1||(typeof value==='string'&&!!tex
 
 // Copy provenance alongside the originating price. It never manufactures a source,
 // timestamp, notification permission, or canTrade:true for a scored candidate.
-function reviewQuoteSnapshotFields(row){
+function reviewQuoteSnapshotFields(row,now=Date.now()){
  const input=row&&typeof row==='object'?row:{};
  const copied={...quoteSnapshotFields(input),...quoteMeasureFields(input)};
   for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','selectionEvidenceStatus','limitUpCount','streakCont','boardRiskEvidence','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
   if(Object.hasOwn(input,field))copied[field]=input[field];
  }
- return copied;
+ const fields=require('./candidate-entry-receipt').screeningFields(input,now);
+ // This exception applies only to the normalized instant-timeout marker.
+ if(fields.baseAnalysisAllowed===true&&copied.evidenceStatus==='invalidated')delete copied.evidenceStatus;
+ return {...copied,...fields};
 }
 
 function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={}){

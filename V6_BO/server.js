@@ -228,7 +228,7 @@ function reviewedRows(items, purpose = 'intraday-recommendation', now = Date.now
   });
 }
 function reviewSnapshotFields(row,history=typeof S!=='undefined'?S.klines?.get(row?.code):null) {
-  return {...require('./src/core/recommendation-evidence-review').reviewQuoteSnapshotFields(row),
+  return {...require('./src/core/recommendation-evidence-review').reviewQuoteSnapshotFields(row,Date.now()),
     boardRiskEvidence:require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(row,{now:Date.now(),
       history,
       isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null})};
@@ -996,7 +996,10 @@ function computePreselect() {
   const moodBoost=mood?.externalDecisionEligible===true&&Number.isFinite(mood.usAnalysisAvg)?
     (mood.usAnalysisAvg>0.5?0.06:mood.usAnalysisAvg< -0.5?-0.08:0):0;
   const flowBoost = mood?.bullish===true ? 0.05 : mood?.mktFlowAnalysisValue<0 ? -0.1 : 0; // 未知不等于净流出
-  const items = S.candidatePool.filter(c => (c.mainInflow || 0) > 0).slice(0, 60).map(c => {
+  const receipt=S.candidateScanReceipt,now=Date.now();
+  // Old unbound lists are for viewing only. They cannot authorize an entry.
+  const items = S.candidatePool.filter(c => Number.isFinite(c.mainInflow)&&c.mainInflow>0&&
+    (!receipt||require('./src/core/candidate-entry-receipt').candidateCurrent(c,now,S,{display:true}))).slice(0, 60).map(c => {
     const prob = A.limitUpProbability({
       score: numNeutral('score', c.score), mainPct: numNeutral('mainPct', c.mainPct), profitRatio: numNeutral('profitRatio', c.profitRatio),
       zt90: numNeutral('zt90', c.zt90), sectorZT: 0, gap: numGap(c.code, c.name, c.pct),
@@ -1004,6 +1007,8 @@ function computePreselect() {
     });
     const p = Math.min(0.97, Math.max(0.02, calibratedProb((prob + moodBoost + flowBoost + (c.focused ? 0.05 : 0)) * 100)) / 100);
     return {
+      ...(receipt?{...reviewSnapshotFields(c),scanVersion:receipt.snapshotVersion,scanFinishedAt:receipt.finishedAt}:{automaticEntryBlocked:true}),
+      mainInflow:c.mainInflow,
       code: c.code, name: c.name, price: c.price, pct: c.pct,
       profitRatio: c.profitRatio, score: c.score, paths: c.paths,
       prob: +(p * 100).toFixed(0), probKind: 'model-estimate', eventTarget: 'ztToday', calibrationCertified: false,
@@ -1015,7 +1020,6 @@ function computePreselect() {
       ].filter(Boolean).join(' · ')
     };
   }).sort((a, b) => b.prob - a.prob).slice(0, 12);
-  const receipt=S.candidateScanReceipt;
   return { time: new Date().toLocaleTimeString('zh-CN'), mood, items,
     snapshotVersion:receipt?.snapshotVersion,receivedAt:receipt?.receivedAt,finishedAt:receipt?.finishedAt };
 }
@@ -1029,6 +1033,8 @@ function analyzePreBuy(cands) {
   const scored = [];
   for (const c of cands) {
     // ① 基础门槛
+    if (c.automaticEntryBlocked||c.scanVersion!=null&&(!S.candidateScanReceipt||
+        !require('./src/core/candidate-entry-receipt').candidateCurrent(c,Date.now(),S))) continue;
     if (c.prob < 60) continue;
     // ② 利空过滤
     if (newsWarnsCode(c.code)) continue;
@@ -5873,7 +5879,9 @@ async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   const account = PAPER.pool;
   const filled = new Set(account.trades.filter(t => t.side === '买入' && Number.isSafeInteger(t.t) &&
     aShareCalendarDate(t.t) === tradeDay && /^系统精选[（(]/.test(t.reason)).map(t => t.code));
-  const pending = ranked.filter(row => !filled.has(row.code) && !account.positions[row.code]);
+  const pending = ranked.filter(row => !filled.has(row.code) && !account.positions[row.code])
+    .map(row=>({...row,automaticSelection:true}));
+  if(!scanIsCurrent())return;
   if (pending.length) paperBuy('pool', pending, paperPrices(), c => `系统精选(评分${c.score})`);
 }
 
@@ -5915,6 +5923,7 @@ async function rebuildPool({follow = false} = {}) {
     require('./src/core/a-share-calendar').aShareCalendarDate(universeReceivedAt)!==lease.date){
     root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SNAPSHOT_DAY'};
   }
+  const sourceCurrent=require('./src/core/quote-batch-watch').watchQuoteBatch(universe);
   const scanPaths=S.learn.paths, scanModel=laDb();
   const baseAt=typeof isContinuousTrading==='function'&&isContinuousTrading()?Date.now():null;
   let baseDeadline=Infinity;
@@ -5938,11 +5947,11 @@ async function rebuildPool({follow = false} = {}) {
   const listing=reconcile(roster,universe,tradeKey,universeReceivedAt);
   const policyName=policyNames(roster,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,name:policyName(row),listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,publicationAt:baseAt===null?Date.now():null,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,sourceAt:universeReceivedAt,publicationAt:baseAt===null?Date.now():null,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   if(!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
   if(all.length){
-    const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
-    for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+    const {BASE_QUOTE_MAX_AGE_MS,quoteConstraints}=require('./src/core/quote-observation-view');
+    for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS,quoteConstraints(stock).validUntil??Infinity);
     // No valid ranked input must not erase the previous pool or represent an empty hit list.
     if(!baseCurrent())return superseded();
   }
@@ -6473,7 +6482,7 @@ async function rebuildPool({follow = false} = {}) {
     published:picked.length
   };
   const scanReceiptSummary={...scanReceipt,scanStages:require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive)};
-  if(!scanIsCurrent())return superseded();
+  if(!sourceCurrent()||!scanIsCurrent())return superseded();
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceiptSummary;latestCandidateStages={receipt:scanReceiptSummary,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
@@ -18992,7 +19001,7 @@ function decisionCenterInput(includePrivate=false) {
   // The regular dashboard deliberately retains a last useful display pool.
   // An executable decision must use the CURRENT strategy membership instead:
   // a newly empty/revoked pool must not be revived by current quote prices.
-  const state={...display,pool:(S.candidatePool||[]).slice(0,50).map(row=>({...row,bad:newsWarnsCode(row.code)}))};
+  const state={...display,pool:(S.candidatePool||[]).slice(0,50).map(row=>({...row,bad:newsWarnsCode(row.code)||row.bad||false}))};
   const day=new Date(now+28800000).toISOString().slice(0,10),decisionQuotes=[],decisionLevels={},decisionQualityHistory={};
   const qualityDays=[];
   try{
@@ -19002,22 +19011,22 @@ function decisionCenterInput(includePrivate=false) {
       cursor=new Date(Date.parse(cursor+'T12:00:00Z')-86400000).toISOString().slice(0,10);
     }
   }catch{qualityDays.length=0;}
+  const {decisionPriceTick,decisionDailyInput}=require('./src/core/decision-market-input');
   for(const candidate of state.pool||[]) {
-    const quote=S.lastPx?.get(candidate.code)?.wireQuote;
-    if(!quote||quote.code!==candidate.code)continue;
-    decisionQuotes.push({...quote});
-    const history=S.klines.get(candidate.code),source=history?.src||history?.source,sourceAt=history?.receivedAt;
-    if(!history||history.adjust!=='qfq'||!source||!Number.isSafeInteger(sourceAt)||sourceAt<=0||sourceAt>now)continue;
-    const bars=(history.rows||[]).filter(bar=>/^\d{4}-\d{2}-\d{2}$/.test(bar.date||'')&&bar.date<=day&&
-      ['open','high','low','close'].every(key=>typeof bar[key]==='number'&&Number.isFinite(bar[key])&&bar[key]>0)&&
-      (bar.knownAt==null||bar.knownAt<=now));
+    const quote=decisionPriceTick(S.lastPx?.get(candidate.code),candidate.code,now);
+    if(!quote)continue;
+    decisionQuotes.push(quote);
+    const history=decisionDailyInput(S.klines.get(candidate.code),candidate.code,now);
+    if(!history)continue;
+    const {source,sourceAt,bars}=history;
     decisionQualityHistory[candidate.code]={source,knownAt:sourceAt,adjustment:'qfq',rows:bars.slice(-100),
       expectedDays:qualityDays,calendarSource:'V6 原交易日历',
       calendarKnownAt:typeof shortlineCalendarLoadedAt==='number'?shortlineCalendarLoadedAt:null};
     if(bars.length<25)continue;
     const levels=A.computeLevels(bars,quote.price);
     if(levels)decisionLevels[candidate.code]={levels,code:quote.code,price:quote.price,quoteAt:quote.quoteAt,
-      source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq'};
+      source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq',
+      ...(history.validUntil!=null?{validUntil:history.validUntil}:{})};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
   return {...state,decisionRuleFingerprint:SIGNAL_RULE_SOURCE_HASH,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
@@ -20166,6 +20175,13 @@ function paperBuy(key, cands, pm, reasonOf) {
     //    于是「按流水重算」永远算不回账户余额（每笔差半分，几十笔就积成分位误差）。
     const fee = typeof paperFeeAmount==='function'?paperFeeAmount(key,'buy',cost):+Math.max(5,cost*0.00025).toFixed(2); // 现实约束②：佣金万2.5（最低5元）
     if (cost + fee > acc.cash) { skipAdd('buyOverCash'); continue; }     // 兜底：任何情况下都不许把现金买成负数
+    // Recheck at the last point before touching cash, after authority reload
+    // and sizing, including later symbols in the same automatic basket.
+    if(!entryBinding&&(key==='pre'||c.automaticSelection===true)&&
+       (c.automaticEntryBlocked||key==='pre'&&(!S.candidateScanReceipt||!c.scanVersion)||
+        !require('./src/core/candidate-entry-receipt').candidateCurrent(c,Date.now(),S))){
+      skipAdd('buyStalePrice');continue;
+    }
     acc.cash = +(acc.cash - cost - fee).toFixed(2);
     const existingPos = acc.positions[c.code];
     if (existingPos) {

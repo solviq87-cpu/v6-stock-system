@@ -1,7 +1,7 @@
 // Backend domain rules. No page, browser, DOM, network or storage dependency.
 export function invalidPoolObservation(row){
   return !row||row.currentSourceConfirmed===false||['future','conflict'].includes(row.quoteStatus)||
-    row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence'||
+    row.quoteScreeningVeto===true||row.quoteFreshness==='delayed'||row.delayed===true||row.isDelayed===true||['conflict','invalidated','withdrawn','revoked','expired'].includes(row.evidenceStatus)||row.quoteMissingReason==='conflicting-quote-evidence'||
     row.symbol!=null&&row.symbol!==row.code||
     ['sourceConflict','quoteSourceConflict','quoteConflict','withdrawn','retracted','revoked','invalidated','superseded','expired','conflict','volumeUnitConflict']
       .some(k=>row[k]===true)||
@@ -45,6 +45,18 @@ export function systemPickDay(row, fallback, now=Date.now()){
     const ms=Date.parse(d+'T00:00:00Z');
     return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(ms)&&new Date(ms).toISOString().startsWith(d)?d:null;
   };
+  // Source availability and expiry remain binding after projection.
+  const instant=v=>Number.isSafeInteger(v)?v:typeof v==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(v)?Date.parse(v):NaN;
+  for(const part of [row,row.quality,row.feed]){
+    if(!part)continue;
+    if(part!==row&&(invalidPoolObservation({code:row.code,...part})||part.canTrade===false||part.canNotify===false||
+       part.code!=null&&part.code!==row.code||part.symbol!=null&&part.symbol!==row.code||
+       part.quoteAt!=null&&part.quoteAt!==row.quoteAt||part.quoteSource!=null&&part.quoteSource!==row.quoteSource))return null;
+    for(const key of ['firstKnownAt','knownAt','availableAt','capturedAt','revisedAt','retrievedAt','recordedAt','quoteAvailableAt','receivedAt']){
+      if(part[key]!=null&&!(instant(part[key])>0&&instant(part[key])<=now))return null;
+    }
+    for(const key of ['expiresAt','validUntil'])if(part[key]!=null&&!(instant(part[key])>=now))return null;
+  }
   const stamp=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
   if([row.quoteAt,row.quoteTimestamp].some(at=>at!=null&&at!==stamp))return null;
   if(stamp!=null&&(!Number.isSafeInteger(stamp)||stamp<=0||stamp>now))return null;

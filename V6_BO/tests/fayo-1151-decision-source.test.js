@@ -127,3 +127,106 @@ test('SYS06 redacted and pre-ledger receipts remain readable if the original bas
  assert.equal(readDecisionBoard(board,{now}).cards.length,1);
  assert.ok(freezeBoard(cfg.root,board,cfg).hash);
 });
+
+test('C37 same-print strategy veto remains effective when only its peer is refreshed',async()=>{
+ for(const change of [...adverse,{price:10.1},{quoteSource:'sina'}])for(const position of ['unshift','push']){
+  const state=setup();
+  state.pool[position]({...state.pool[0],...change});
+  const result=await buildDecisionCenter(state,{now});
+  assert.equal(result.cards.length,0,position+JSON.stringify(change));
+  assert.equal(result.conclusions[code].label,'回避');
+  assert.equal(result.decisionLedger.pending,1);
+  assert.equal(result.decisionLedger.denominator,1);
+ }
+ for(const position of ['unshift','push']){
+  const state=setup();
+  state.pool[position]({...state.pool[0],quality:{validUntil:now+50}});
+  const result=await buildDecisionCenter(state,{now});
+  assert.equal(result.cards.length,1);
+  assert.equal(result.cards[0].quoteBasis.validUntil,now+50);
+  assert.equal(result.decisionEntries[0].quoteBasis.validUntil,now+50);
+ }
+});
+
+// Run the actual server projection, including ingestPx's compact envelope.
+// No socket, source, account, journal or notification is involved here.
+function projectedInput(edit=()=>{}){
+ const vm=require('node:vm'),server=path.resolve(__dirname,'../server.js'),src=fs.readFileSync(server,'utf8');
+ const section=(start,end)=>src.slice(src.indexOf(start),src.indexOf(end,src.indexOf(start)));
+ class Clock extends Date{static now(){return now;}}
+ const view=setup(),wire=view.decisionQuotes[0];
+ const receivedAt=now-2000,rows=Array.from({length:31},(_,i)=>({
+  date:new Date(now-(31-i)*86400000).toISOString().slice(0,10),open:10,high:11,low:9,close:10,volume:1e6
+ }));
+ const history={code,src:'tencent',adjust:'qfq',receivedAt,rows};
+ const S={candidatePool:view.pool,lastPx:new Map(),klines:new Map([[code,history]])};
+ let computed=0;
+ const context={Date:Clock,Map,S,require:require('node:module').createRequire(server),
+  sharedMarketRead:()=>({...view,now:now-500}),newsWarnsCode:()=>false,paperAuthorityCalendar:{isOpen:()=>true},
+  decisionFinancialReader:()=>({read:()=>null}),approvedFactorCache:()=>({read:()=>null}),aShareCalendarDate:()=>day,
+  SIGNAL_RULE_SOURCE_HASH:'f'.repeat(64),decisionCrossChecks:new Map(),_auctionResonanceCache:new Map(),
+  A:{computeLevels:bars=>{computed++;assert.equal(bars.length,31);return {...view.decisionLevels[code].levels};}}};
+ vm.runInNewContext(section('function ingestPx(rows)','function paperPrices()')+
+   section('function decisionCenterInput(','async function decisionCenterFor('),context);
+ context.ingestPx([wire]);
+ const tick=S.lastPx.get(code);
+ assert.ok(tick?.wireQuote);
+ edit({tick,history,bar:rows.at(-2),strategy:S.candidatePool[0],receivedAt});
+ const input=context.decisionCenterInput(true);
+ return {input,computed};
+}
+
+test('C37 original wire and stored envelope agree before K or decision calculation',async()=>{
+ const clean=projectedInput();
+ assert.equal(clean.computed,1);
+ assert.equal((await buildDecisionCenter(clean.input,{now})).cards.length,1);
+ for(const edit of [...adverse,{priceConflict:true},{incompleteWire:true},{p:9.8},{symbol:'600002'},
+   {quoteSource:'eastmoney'},{mode:'historical'},{receivedAt:now},{quoteAt:now-2000}]){
+  const {input,computed}=projectedInput(({tick})=>Object.assign(tick,edit));
+  assert.equal(computed,0,JSON.stringify(edit));
+  assert.equal(input.decisionQuotes.length,0);
+  assert.equal((await buildDecisionCenter(input,{now})).cards.length,0);
+ }
+ const denied=projectedInput(({strategy})=>{strategy.bad=true;});
+ assert.equal((await buildDecisionCenter(denied.input,{now})).cards.length,0);
+ const bounded=projectedInput(({tick})=>{tick.quality={validUntil:now+300};});
+ assert.equal((await buildDecisionCenter(bounded.input,{now})).cards[0].quoteBasis.validUntil,now+300);
+});
+
+test('FD155–157 one revoked, contradictory or unavailable bar invalidates this geometry without deleting it from the source',async()=>{
+ for(const slot of ['history','bar'])for(const edit of [
+  {code:'600002'},{symbol:'600002'},{adjust:'hfq'},{frequency:'1m'},{firstKnownAt:now-1999},
+  {capturedAt:now+1},{revoked:true},{feed:{status:'withdrawn'}},{quality:{revisedAt:now-1500}},{expiresAt:now-1}]){
+  const {input,computed}=projectedInput(x=>Object.assign(x[slot],edit));
+  assert.equal(computed,0,slot+JSON.stringify(edit));
+  assert.equal(input.decisionQuotes.length,1);
+  assert.equal(input.decisionLevels[code],undefined);
+  assert.equal(input.decisionQualityHistory[code],undefined);
+  assert.equal((await buildDecisionCenter(input,{now})).cards.length,0);
+ }
+ for(const patch of [{date:'2026-11-24'},{date:'2026-11-26'},{date:'2026-11-31'},{high:9},{close:0}])
+  assert.equal(projectedInput(({bar})=>Object.assign(bar,patch)).computed,0);
+ const {input}=projectedInput(({tick,history,bar,receivedAt})=>{
+  bar.firstKnownAt=receivedAt;bar.quality={expiresAt:now+200};
+  tick.validUntil=now+300;
+  // Legacy caches may omit a declaration or a nonessential volume. A
+  // forming tail is independent of measured pre-close completeness.
+  delete history.code;delete bar.volume;
+  history.rows.at(-1).date=day;history.rows.at(-1).final=false;
+ });
+ const board=await buildDecisionCenter(input,{now});
+ assert.equal(board.cards.length,1);
+ assert.equal(board.cards[0].quoteBasis.validUntil,now+200);
+ assert.equal(board.cards[0].levelsEvidence.validUntil,now+200);
+ assert.equal(board.decisionEntries[0].quoteBasis.validUntil,now+200);
+});
+
+test('C37 supplied levels cannot bypass receipt checks through the alternate evidence shape',async()=>{
+ for(const slot of ['levels','basis','root'])for(const patch of [
+   {symbol:'600002'},{firstKnownAt:now+1},{quality:{revoked:true}},{feed:{capturedAt:now+1}},{validUntil:now-1}]){
+  const state=setup(),basis=state.decisionLevels[code],{levels}=basis;
+  const root=state.decisionLevels[code]={evidence:basis,levels};
+  Object.assign({levels,basis,root}[slot],patch);
+  assert.equal((await buildDecisionCenter(state,{now})).cards.length,0,slot+JSON.stringify(patch));
+ }
+});

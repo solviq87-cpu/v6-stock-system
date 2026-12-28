@@ -58,11 +58,11 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null,publicationAt=null}){
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null,publicationAt=null,sourceAt=null}){
   // Auction and end-of-session publications still need a same-day provider
   // clock. Historical replay never supplies a live publication cutoff.
   const {baseQuoteEligibility,publicationQuote}=require('./quote-observation-view');
-  const inspect=baseAt!==null?s=>baseQuoteEligibility(s,baseAt).screeningEligible:
+  const inspect=baseAt!==null?s=>baseQuoteEligibility(s,baseAt,sourceAt??baseAt).screeningEligible:
     publicationAt!==null?s=>publicationQuote(s,tradeDay,publicationAt):null;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){

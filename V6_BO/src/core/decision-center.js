@@ -4,6 +4,7 @@ const {validateDecisionLedger}=require('./decision-ledger');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
 const {decisionSourceVeto,decisionWindow}=require('./decision-quote-receipt');
+const {levelWindow}=require('./decision-market-input');
 const {usableFundingEvidence}=require('./decision-evidence');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {validateScanEvidence}=require('./candidate-scan-coverage');
@@ -63,7 +64,7 @@ function currentCandidates(state,now,normalizeDay,pickDay,quoteGate){
  const input=state.decisionQuotes;
  const quotes=input instanceof Map?[...input.values()]:Array.isArray(input)?input:input&&typeof input==='object'?Object.values(input):[];
  const byCode=selectDecisionQuotes(quotes,now,quoteGate);
- return list(state.pool).filter(Boolean).map(original=>{
+ const anchors=new Map(),candidates=list(state.pool).filter(Boolean).map(original=>{
   const row={...original},strategyDay=pickDay(original,normalizeDay(state.poolDay||state.snapshotFieldDays?.candidatePool),now);
   const evaluations=list(original.conditionInputs).map(e=>e?.evaluatedAt).filter(at=>validTime(at)&&at<=now&&chinaDay(at)===strategyDay);
   const strategyAt=evaluations.length?Math.max(...evaluations):validTime(original.quoteAt)?original.quoteAt:null;
@@ -108,17 +109,50 @@ function currentCandidates(state,now,normalizeDay,pickDay,quoteGate){
   const freshLevels=state.decisionLevels?.[original.code];
   if(freshLevels){
    const basis=freshLevels.evidence||freshLevels;
-   if((basis.code===undefined||basis.code===row.code)&&typeof basis.source==='string'&&basis.source.trim()&&
+   const window=levelWindow([freshLevels,basis,freshLevels.levels],row.code,basis.asOf,now);
+   const consistent=['source','sourceAt','asOf','throughDay','quoteAt','price','adjustment']
+    .every(k=>freshLevels[k]==null||basis[k]===freshLevels[k]);
+   if(window&&consistent&&(basis.code===undefined||basis.code===row.code)&&typeof basis.source==='string'&&basis.source.trim()&&
     validTime(basis.sourceAt)&&basis.sourceAt<=now&&validTime(basis.asOf)&&basis.sourceAt<=basis.asOf&&basis.asOf<=now&&
     normalizeDay(basis.throughDay)&&normalizeDay(basis.throughDay)<=chinaDay(now)&&normalizeDay(basis.throughDay)<=chinaDay(basis.sourceAt)&&
     basis.quoteAt===row.quoteAt&&(basis.price===undefined||basis.price===row.price)){
-    row.levels=freshLevels.levels;row.levelsEvidence={source:basis.source,sourceAt:basis.sourceAt,
+    if(window.validUntil!=null){
+     row.validUntil=Math.min(row.validUntil??Infinity,window.validUntil);
+     row.quoteBasis.validUntil=row.validUntil;
+    }
+    row.levels=freshLevels.levels;row.levelsEvidence={...window,source:basis.source,sourceAt:basis.sourceAt,
      asOf:basis.asOf,throughDay:normalizeDay(basis.throughDay),quoteAt:basis.quoteAt,adjustment:basis.adjustment||null};
    }else{row.levels=null;row.levelsEvidence=null;}
   }else{row.levels=null;row.levelsEvidence=null;}
   if(!row.levelsEvidence)row.decisionBlockReasons=[...list(row.decisionBlockReasons),'买卖计划缺少与原报价对应的 K 线来源或时点'];
+  if(validTime(original.quoteAt)&&typeof original.code==='string'){
+   const key=original.code+'/'+original.quoteAt;
+   if(!anchors.has(key))anchors.set(key,[]);
+   anchors.get(key).push({original,row});
+  }
   return row;
  });
+ // A vetoed strategy receipt retains its old clock, while a valid peer
+ // could receive a new quote. Resolve same-print conflicts before ranking
+ // by the refreshed clock, or the newer projection masks that veto.
+ const day=chinaDay(now);
+ for(const group of anchors.values()){
+  if(group.length<2)continue;
+  const base=group[0].original;
+  const veto=group.some(({row,original})=>original.price!==base.price||original.quoteSource!==base.quoteSource||
+   !quoteGate(row,{day,now,poolDay:day}).ok);
+  const bounds=veto?null:decisionWindow(group.map(item=>item.row));
+  for(const {row} of group){
+   if(veto){
+    row.blocked=true;
+    row.decisionBlockReasons=[...list(row.decisionBlockReasons),'同股同刻原策略报价或用途证据冲突'];
+   }else{
+    Object.assign(row,bounds);
+    Object.assign(row.quoteBasis,bounds);
+   }
+  }
+ }
+ return candidates;
 }
 
 function accountEvidence(state,now){
