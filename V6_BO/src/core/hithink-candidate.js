@@ -9,6 +9,7 @@ const {reserveHithink,stopHithink}=require('./hithink-free-budget');
 const {marketRequests}=require('./market-request-governor');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {aShareCalendarDate}=require('./a-share-calendar');
+const {baseQuoteEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const safe=Object.freeze({provider:SOURCE,researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,canTrain:false});
 const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
 const validAmount=n=>Number.isFinite(n)&&n>=0;
@@ -59,11 +60,17 @@ function parseCandidate(data,{scope,codes,at,stage}){
  return {...result,rows,status:'observation-only',reason:'per-stock-time-unavailable'};
 }
 
-// Exclude symbols already covered by the original same-session quote layer.
-// This suppresses requests only. It never certifies a primary quote.
+// This observer has no per-stock clock. It cannot repair an expired
+// instant quote, so do not spend the allowance for a valid base observation.
+// Keep the short duplicate guard for a just-arrived tick even before the base packet is complete.
+// Neither check promotes the primary or the observer to any signal layer.
 function missingCodes(codes,stocks,now){
- return codes.filter(code=>!stocks.some(r=>r?.code===code&&Number.isFinite(r.price)&&r.price>0&&
-  validTime(r.quoteAt)&&r.quoteAt<=now&&now-r.quoteAt<=15000&&r.stale!==true&&r.suspended!==true));
+ return codes.filter(code=>!stocks.some(r=>{
+  if(r?.code!==code||r.stale===true||r.suspended===true)return false;
+  if(baseQuoteEligibility(r,now).eligible)return true;
+  return Number.isFinite(r.price)&&r.price>0&&
+   validTime(r.quoteAt)&&r.quoteAt<=now&&now-r.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS;
+ }));
 }
 function sourceWindow(t,session){
  if(!validTime(t))return null;
