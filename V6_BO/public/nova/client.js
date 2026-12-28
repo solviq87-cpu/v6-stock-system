@@ -19,7 +19,7 @@ export function retainMarket(previous,incoming) {
 }
 export class ApiError extends Error { constructor(message,status=0,body=null){super(message);this.name='ApiError';this.status=status;this.body=body;} }
 // Snapshot poll cadence mirrors the server refresh-cadence SSOT focus layer
-// (重点 5s; 板块流 60s / 全市场 90s are server producer/source clocks, never
+// (重点 5s; 板块流 60s / 全市场 10min are server source/producer clocks, never
 // re-derived in the browser). The browser cannot import the server module, so
 // tests/refresh-cadence-ssot.test.js binds these constants to REFRESH_LAYERS:
 // changing the SSOT without this file (or vice versa) fails that test instead

@@ -6659,7 +6659,7 @@ function renderCapsule(){
   else if(chKey.fails){cls+=" failed";state=paused?"读取失败":"拉取失败 · 重试"}
   else if(isLive()&&_mkt.trading===false)state="休市快照";
   else if(isLive()&&(!_mkt.quoteAt||_mkt.partial||_mkt.trading!==true))state="行情待核验";
-  else if(chKey.age>15){cls+=" failed";state="行情已过期 "+Math.floor(chKey.age)+" 秒"}
+  else if(chKey.age>15){cls+=" failed";state=(isLive()?"指数已过期 ":"行情已过期 ")+Math.floor(chKey.age)+" 秒"}
   if(paused){cls+=" warn";state="已暂停"+(state?" · "+state:"")}
   cap.className=cls;$("#capState").textContent=state;
   var ms=$("#capMarketState"),up=$("#capUpdated");
@@ -6691,7 +6691,7 @@ function chanRender(c){
       if(radarDeadline<=Date.now()||radarSince>Date.now()||radarSuspended!==!!(paused||c.fails||receiptAhead()))renderRadar();
     }
     var gap=currentMarketGap();
-    var ageText=receiptAhead()?"行情时点异常":isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
+    var ageText=receiptAhead()?"行情时点异常":isLive()&&!_mkt.quoteAt?"指数时点未核实":(isLive()?"指数年龄 ":"行情年龄 ")+Math.floor(c.age)+" 秒";
     $("#refreshNow").disabled=c.fetching;
     if(c.fails&&c.failure){
       var retry=paused?"自动重试已暂停":c.fetching?"正在重试":Math.ceil(c.left)+" 秒后重试";
@@ -6755,13 +6755,13 @@ function renderPulseStatus(){
   box.hidden=!gap;
   if(box.textContent!==(gap?.detail||""))box.textContent=gap?.detail||"";
   var status=receiptAhead()?"行情时点异常":gap?gap.session+" · 暂无行情":chKey.fails?(_mkt.quoteAt?"读取失败 · 保留值已过期":"读取失败"):closed&&_mkt.raw?.closeScan?.historicalOnly?"休市 · 收盘复盘":_mkt.partial||!_mkt.quoteAt?"时点或来源待核验":
-    closed?"休市 · 历史快照":chKey.age>15?"报价已过期":_mkt.trading===true?"盘中 · 公开报价待核验":"交易时段未知";
+    closed?"休市 · 历史快照":chKey.age>15?"指数报价已过期":_mkt.trading===true?"盘中 · 公开报价待核验":"交易时段未知";
   stamp.textContent="行情 · "+status;
   stamp.className="stamp "+(chKey.fails?"error":"warn");
   $("#pulsePeriod").textContent=chKey.period;
   $("#deskPulseStamp").textContent=stamp.textContent;
   $("#deskPulseStamp").className=stamp.className;
-  $("#deskPeriods").textContent="页面读取 · 重点行情 "+chKey.period+" 秒 · 板块 "+chSector.period+" 秒 · 全市场 "+chMarket.period+" 秒";
+  $("#deskPeriods").title="页面读取 · 重点行情 "+chKey.period+" 秒 · 板块 "+chSector.period+" 秒 · 全市场 "+chMarket.period+" 秒";
 }
 function renderPaperSummary(sim){
   var choice=$("#paperChoice"),buttons=choice.parentNode.querySelectorAll("button");
@@ -6980,7 +6980,9 @@ var ticker=setInterval(function(){
 if(isLive()){
   $("#refreshNow").textContent="立即读取后台行情";
   const cap=$("#refreshCapsule");
-  cap.title="页面读取倒计时。后台全市场每 10 分钟扫描一轮，重点股刷新间隔上限 10 秒。";
+  const schedule="全市场每 10 分钟扫描一轮，重点股刷新间隔上限 10 秒";
+  $("#deskPeriods").textContent="采集计划 · "+schedule;
+  cap.title="页面读取倒计时。后台采集计划为"+schedule+"。";
   cap.setAttribute("aria-label",cap.title+"点开查看回执");
   $("#pulsePeriod").previousSibling.nodeValue="页面每 ";
   $("#pulsePeriod").nextSibling.nodeValue=" 秒读取 · 指数时点 ";
@@ -6996,7 +6998,7 @@ if(isLive()){
   rows[2].lastElementChild.textContent="以扫描与重评回执为准";
   rows[3].lastElementChild.textContent="以各池发布时间为准";
   rows[4].lastElementChild.textContent="以学习回验记录为准";
-  info.nextElementSibling.textContent="倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股刷新间隔上限 10 秒（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。";
+  info.nextElementSibling.textContent="倒计时表示页面读取间隔。后台采集计划为"+schedule+"（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。";
 }
 $("#refreshNow").addEventListener("click",function(){fetchChan(chKey,true)});
 $("#pauseBtn").addEventListener("click",function(){
@@ -9577,12 +9579,12 @@ function renderDeskStamps(){
   var quoteAt=quoteAtMs?timeText(quoteAtMs):null;
   var age=quoteAtMs?Date.now()-quoteAtMs:null;
   var fresh=!!quoteAtMs&&_mkt.trading===true&&!_mkt.partial&&age>=0&&age<=15000;
-  var quoteNote=!quoteAt?" · 时点未核实":fresh?" · 报价 "+quoteAt:
-    age<0?" · 报价 "+quoteAt+" · 时点异常（未来）":
-    _mkt.partial?" · 报价 "+quoteAt+" · 时点或来源待核验":
-    _mkt.trading===false?" · 休市快照 "+quoteAt:
-    _mkt.trading!==true?" · 报价 "+quoteAt+" · 交易时段未知":
-    " · 报价 "+quoteAt+" · 已过期 "+Math.floor(age/1000)+" 秒（超 15 秒口径）";
+  var quoteNote=!quoteAt?" · 指数时点未核实":fresh?" · 指数报价 "+quoteAt:
+    age<0?" · 指数报价 "+quoteAt+" · 时点异常（未来）":
+    _mkt.partial?" · 指数报价 "+quoteAt+" · 时点或来源待核验":
+    _mkt.trading===false?" · 指数休市快照 "+quoteAt:
+    _mkt.trading!==true?" · 指数报价 "+quoteAt+" · 交易时段未知":
+    " · 指数报价 "+quoteAt+" · 已过期 "+Math.floor(age/1000)+" 秒（超 15 秒口径）";
   // M2：C02 看情绪自身 snapAt 与 partial，不只看指数 quoteAt。
   var snapAt=SENTIMENT&&SENTIMENT.scope&&typeof SENTIMENT.scope.snapAt==="number"
     ?SENTIMENT.scope.snapAt:null;
@@ -10045,6 +10047,7 @@ function renderModeUI(){
   $("#modeLive").setAttribute("aria-pressed",live?"true":"false");
   $("#cfgMode").textContent=TIANSHU_CONFIG.mode;
   $("#cfgBase").textContent=TIANSHU_CONFIG.apiBase||"（同源）";
+  if(isLive())$("#cfgRefresh").previousElementSibling.textContent="页面读取间隔（重点/板块/全市场）";
   $("#cfgRefresh").textContent=TIANSHU_CONFIG.refresh.focus+" / "+
     TIANSHU_CONFIG.refresh.sector+" / "+TIANSHU_CONFIG.refresh.market+" ms";
   $("#footMode").textContent=live?"live 模式 · 未接通处标未接通，旧值标过期"
