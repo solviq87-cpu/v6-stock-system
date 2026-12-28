@@ -16,6 +16,7 @@ function assertPlanEntryBinding(binding,{book,quote,now,trade}={}){
     !id(binding.planId)||!hex(binding.frozenDecisionId)||!hex(binding.currentDecisionId)||!code(binding.symbol)||
     !Number.isSafeInteger(binding.accountRevision)||binding.accountRevision<1||!hex(binding.accountFingerprint)||
     book?.revision!==binding.accountRevision||book?.fingerprint!==binding.accountFingerprint||
+    Object.hasOwn(binding,'validUntil')&&(!clock(binding.validUntil)||now>binding.validUntil)||
     !clock(binding.checkedAt)||!clock(now)||now<binding.checkedAt||now-binding.checkedAt>15000||
     !quote||quote.symbol!==binding.symbol||quote.tradeDate!==binding.day||aShareCalendarDate(now)!==binding.day||
     quote.quoteAt!==binding.quoteAt||quote.price!==binding.price||quote.quoteSource!==binding.source||
@@ -25,10 +26,10 @@ function assertPlanEntryBinding(binding,{book,quote,now,trade}={}){
     trade.t<binding.checkedAt||trade.t>now||aShareCalendarDate(trade.t)!==binding.day))reject();
  return binding;
 }
-function createPlanEntryBinding({plan,card,book,quote,now}={}){
+function createPlanEntryBinding({plan,card,book,quote,now,validUntil}={}){
  if(!plan||!card||!quote||card.code!==plan.code||card.day!==plan.intendedDate||
     quote.symbol!==plan.code||quote.tradeDate!==plan.intendedDate)reject();
- const binding={scope:SCOPE,accountId:'pool',canAuthorize:false,planId:plan.id,symbol:plan.code,day:plan.intendedDate,
+ const binding={...(validUntil===undefined?{}:{validUntil}),scope:SCOPE,accountId:'pool',canAuthorize:false,planId:plan.id,symbol:plan.code,day:plan.intendedDate,
   frozenDecisionId:plan.decisionId,currentDecisionId:card.decisionId,accountRevision:book?.revision,accountFingerprint:book?.fingerprint,
   quoteFingerprint:hash(quote),quoteAt:quote.quoteAt,price:quote.price,source:quote.quoteSource,checkedAt:now};
  return Object.freeze(assertPlanEntryBinding(binding,{book,quote,now}));
